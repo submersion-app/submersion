@@ -11,6 +11,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
@@ -1613,6 +1614,17 @@ class SyncService {
     try {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
+      // A peer below v433 still names a photo's or document's one owner in
+      // the old columns (issue #5272); they become links, never one a
+      // tombstone says was removed.
+      if (await foldLegacyOwnerColumns(db) > 0) {
+        db.notifyUpdates({
+          TableUpdate.onTable(db.media),
+          TableUpdate.onTable(db.documents),
+          TableUpdate.onTable(db.mediaOwnerLinks),
+          TableUpdate.onTable(db.documentOwnerLinks),
+        });
+      }
       await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
       await moveComputerTissueScalars(db);
       // Raw SQL, which Drift's streams do not see; tell open screens, as the
@@ -2310,6 +2322,13 @@ class SyncService {
             records: data.documentTags,
             hasUpdatedAt: false,
           ),
+          // After documents and every record a document is filed under
+          // (issue #5272).
+          (
+            type: 'documentOwnerLinks',
+            records: data.documentOwnerLinks,
+            hasUpdatedAt: false,
+          ),
           // After both parents (dive centres and tags), issue #5286.
           (
             type: 'diveCenterTags',
@@ -2362,6 +2381,12 @@ class SyncService {
           (
             type: 'mediaEquipment',
             records: data.mediaEquipment,
+            hasUpdatedAt: false,
+          ),
+          // After media and every record a photo belongs to (issue #5272).
+          (
+            type: 'mediaOwnerLinks',
+            records: data.mediaOwnerLinks,
             hasUpdatedAt: false,
           ),
           (
@@ -3469,6 +3494,8 @@ class SyncService {
     'mediaTags': false,
     'mediaEquipment': false,
     'documentTags': false,
+    'mediaOwnerLinks': false,
+    'documentOwnerLinks': false,
     'diveCenterTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
@@ -3890,6 +3917,8 @@ class SyncService {
       (field: 'diveId', parent: 'dives', nullable: false),
       (field: 'speciesId', parent: 'species', nullable: false),
     ],
+    // The owner fields are the pre-v433 columns, still sent by peers below
+    // v433 and folded into media_owner_links after the apply (#5272).
     'media': [
       (field: 'diveId', parent: 'dives', nullable: true),
       (field: 'siteId', parent: 'diveSites', nullable: true),
@@ -3938,6 +3967,27 @@ class SyncService {
     'documentTags': [
       (field: 'documentId', parent: 'documents', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    // v433: the records a photo, video or document belongs to (issue
+    // #5272). Exactly one owner field is set per row.
+    'mediaOwnerLinks': [
+      (field: 'mediaId', parent: 'media', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: true),
+      (field: 'siteId', parent: 'diveSites', nullable: true),
+      (field: 'tripId', parent: 'trips', nullable: true),
+      (field: 'equipmentId', parent: 'equipment', nullable: true),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+    ],
+    'documentOwnerLinks': [
+      (field: 'documentId', parent: 'documents', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: true),
+      (field: 'siteId', parent: 'diveSites', nullable: true),
+      (field: 'tripId', parent: 'trips', nullable: true),
+      (field: 'equipmentId', parent: 'equipment', nullable: true),
+      (field: 'courseId', parent: 'courses', nullable: true),
+      (field: 'certificationId', parent: 'certifications', nullable: true),
+      (field: 'buddyId', parent: 'buddies', nullable: true),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
     ],
     // v234: equipment sharing (issue #2046). The diver keys are left to
     // repairDanglingForeignKeys like every diverId (see the note above).
