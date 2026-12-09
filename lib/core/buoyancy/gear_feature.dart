@@ -4,6 +4,13 @@ import 'package:submersion/core/constants/enums.dart';
 
 final RegExp _thicknessPattern = RegExp(r'(\d+(?:\.\d+)?)\s*mm');
 
+/// A name that says a pair of shorts is cloth rather than neoprene (#5548):
+/// board, tech, cargo or swim shorts, in one word or two ("Boardshorts"),
+/// and the German "Badeshorts".
+final RegExp _clothShortsName = RegExp(
+  r'\b(?:board|tech|cargo|swim|bade)[\s-]*shorts\b',
+);
+
 /// Parses explicit suit thickness values in millimeters.
 ///
 /// Accepts a single number with optional `mm` (`5`, `5mm`, `5.5 mm`) or
@@ -84,6 +91,15 @@ class GearFeature extends Equatable {
       prior = userBuoyancy;
       strength = _metadataStrength;
       hasUserSpec = true;
+    } else if (type == EquipmentType.shorts &&
+        traits?.shortsType == null &&
+        _clothShortsName.hasMatch(name.toLowerCase())) {
+      // Shorts (#5548) with no kind stored but named board, tech, cargo or
+      // swim shorts are cloth, so they add no lift; the name is the only
+      // signal, as it is for a thickness. A stored kind wins over it.
+      prior = 0.0;
+      strength = _attributeStrength;
+      hasUserSpec = false;
     } else {
       hasUserSpec = false;
       final attributed = _attributePrior(type, traits);

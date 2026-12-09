@@ -288,6 +288,52 @@ void main() {
       expect(tech.priorKg, 0.0);
     });
 
+    test(
+      'with no kind stored, a name that says board or tech adds no lift',
+      () {
+        GearFeature named(String name, {GearBuoyancyTraits? traits}) =>
+            GearFeature.fromEquipment(
+              id: 's',
+              type: EquipmentType.shorts,
+              name: name,
+              traits: traits,
+            );
+        for (final name in [
+          'Board shorts',
+          'Boardshorts',
+          'Tech shorts',
+          'Cargo shorts',
+          'Swim shorts',
+          'Badeshorts',
+          '2mm board shorts',
+        ]) {
+          expect(named(name).priorKg, 0.0, reason: name);
+        }
+        // A thickness stored without a kind does not outweigh the name.
+        expect(
+          named(
+            'Board shorts',
+            traits: const GearBuoyancyTraits(primaryThicknessMm: 2),
+          ).priorKg,
+          0.0,
+        );
+        // A stored kind wins over the name.
+        expect(
+          named(
+            'Board shorts',
+            traits: const GearBuoyancyTraits(
+              primaryThicknessMm: 1.5,
+              shortsType: 'neoprene',
+            ),
+          ).priorKg,
+          closeTo(0.225, 1e-9),
+        );
+        // A name that names no kind keeps the neoprene default.
+        expect(named('Neoprene shorts').priorKg, 0.2);
+        expect(named('Shorts').priorKg, 0.2);
+      },
+    );
+
     test('the mapper reads the kind from the stored item', () {
       final feature = gearFeatureFromEquipment(
         EquipmentItem(

@@ -51,7 +51,9 @@ the same shape as socks and gloves.
   no kind reads as neoprene (only neoprene is sold by the millimetre). Tech and
   board shorts add 0. With nothing filled in, the type default is 0.2 kg lift
   and 0.3 kg dry mass. A thickness parsed from a legacy name ("1.5mm shorts")
-  feeds the same neoprene rate.
+  feeds the same neoprene rate. With no kind stored, a name that says board,
+  tech, cargo or swim shorts ("Boardshorts", "Badeshorts") reads as cloth and
+  adds 0; a stored kind wins over the name.
 - **Figure:** front, back and side artwork on the hips, labelled from the
   waistband so the leader points at the shorts (chosen over the vest's
   underlayer anchor, whose leader pointed at the shoulder). A weight belt or
