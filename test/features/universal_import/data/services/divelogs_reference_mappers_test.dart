@@ -153,6 +153,30 @@ void main() {
       }
     });
 
+    test('reads English and German shorts ahead of the suit words (#5548)', () {
+      const cases = <String, EquipmentType>{
+        'Shorts': EquipmentType.shorts,
+        'Neopren-Shorts': EquipmentType.shorts,
+        'Kurze Neoprenhose': EquipmentType.shorts,
+        'Badeshorts': EquipmentType.shorts,
+        'Drysuit shorts': EquipmentType.shorts,
+        // A bag named for what it holds is a bag, as in the MacDive reader.
+        'Shorts bag': EquipmentType.bag,
+      };
+      cases.forEach((input, expected) {
+        expect(
+          DivelogsReferenceMappers.equipmentTypeForGeartypeName(input),
+          expected,
+          reason: input,
+        );
+      });
+      // A shorty is a wetsuit style, never shorts.
+      expect(
+        DivelogsReferenceMappers.equipmentTypeForGeartypeName('Shorty'),
+        isNot(EquipmentType.shorts),
+      );
+    });
+
     test('reads English and German socks ahead of the suit words (#2900)', () {
       const cases = <String, EquipmentType>{
         'Socks': EquipmentType.socks,

@@ -18,6 +18,7 @@ import 'package:submersion/features/documents/domain/entities/document_page.dart
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 /// Reads a media item's full content; null when this device cannot.
 typedef MediaBytesReader = Future<Uint8List?> Function(MediaItem item);
@@ -95,9 +96,10 @@ class EquipmentFileConverter {
     final startedOn = _db;
     final rows = await _db
         .customSelect(
+          // Each gear file once, by its first gear item (issue #5272).
           'SELECT m.id, e.diver_id FROM media m '
-          'JOIN equipment e ON e.id = m.equipment_id',
-          readsFrom: {_db.media, _db.equipment},
+          "JOIN equipment e ON e.id = ${mediaFirstOwnerSql('m', 'equipment_id')}",
+          readsFrom: {_db.media, _db.mediaOwnerLinks, _db.equipment},
         )
         .get();
     var converted = 0;

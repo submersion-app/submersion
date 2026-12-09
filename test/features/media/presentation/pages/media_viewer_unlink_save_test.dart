@@ -12,6 +12,8 @@ import 'package:submersion/features/media/presentation/widgets/media_viewer_tool
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/marine_life_id_off.dart';
 import '../../../../helpers/test_database.dart';
@@ -65,7 +67,14 @@ void main() {
     );
     holdViewerUnlink(
       photoController(tester).session!,
-      viewerUnlinkWriters(scope, container.read),
+      viewerUnlinkWriters(
+        scope,
+        container.read,
+        ownerId: viewerUnlinkOwnerId(
+          scope,
+          photoController(tester).session!.stored.item,
+        ),
+      ),
     );
     await settleViewer(tester);
   }
@@ -149,8 +158,10 @@ void main() {
         siteId: 's1',
         diverId: 'me',
       );
-      await db.customStatement(
-        "UPDATE media SET dive_id = 'd2' WHERE id = 'p2'",
+      await MediaOwnerLinkRepository().replaceKind(
+        'p2',
+        MediaOwnerKind.dive,
+        'd2',
       );
     });
     await settleViewer(tester);

@@ -58,7 +58,7 @@ void main() {
     await insertDive('d1');
     await repo.createMedia(item('m1', diveId: 'd1'));
 
-    await repo.unlinkFromDive(['m1']);
+    await repo.unlinkFromDive(['m1'], 'd1');
 
     final m = await repo.getMediaById('m1');
     expect(m, isNotNull);
@@ -71,7 +71,7 @@ void main() {
     await insertSite('s1');
     await repo.createMedia(item('m1', diveId: 'd1', siteId: 's1'));
 
-    await repo.unlinkFromSite(['m1']);
+    await repo.unlinkFromSite(['m1'], 's1');
 
     final m = await repo.getMediaById('m1');
     expect(m!.siteId, isNull);
@@ -87,7 +87,10 @@ void main() {
       await repo.createMedia(item('both', diveId: 'd1', siteId: 's1'));
       await repo.createMedia(item('site-only', siteId: 's1'));
 
-      final split = await repo.partitionForSiteUnlink(['both', 'site-only']);
+      final split = await repo.partitionForSiteUnlink([
+        'both',
+        'site-only',
+      ], 's1');
 
       expect(split.keptIds, ['both']);
       expect(split.deletable, ['site-only']);
@@ -95,14 +98,14 @@ void main() {
   );
 
   test('partitionForSiteUnlink short-circuits an empty list', () async {
-    final split = await repo.partitionForSiteUnlink(const []);
+    final split = await repo.partitionForSiteUnlink(const [], 's1');
     expect(split.keptIds, isEmpty);
     expect(split.deletable, isEmpty);
   });
 
   test('empty id lists are no-ops', () async {
-    await repo.unlinkFromDive(const []);
-    await repo.unlinkFromSite(const []);
+    await repo.unlinkFromDive(const [], 'd1');
+    await repo.unlinkFromSite(const [], 's1');
   });
 
   test('getSweepableOrphanIds spares a row kept with retain_in_library '

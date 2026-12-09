@@ -103,6 +103,8 @@ abstract final class EquipmentAttrKeys {
   static const liftCapacityKg = 'lift_capacity_kg';
   static const gloveType = 'glove_type';
   static const sockType = 'sock_type';
+  // Which shorts these are (#5548): only neoprene ones need lead.
+  static const shortsType = 'shorts_type';
   static const weightStyle = 'weight_style';
   static const insulationLevel = 'insulation_level';
   static const fillMaterial = 'fill_material';
@@ -1031,6 +1033,18 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['neoprene', 'drysuit'],
       ),
       _fillMaterial,
+    ],
+    // Shorts (#5548): neoprene shorts are sold by thickness like a suit, and
+    // shorts_type says whether these are neoprene at all, since tech and
+    // board shorts add no lift whatever their fabric's thickness.
+    EquipmentType.shorts: [
+      _size,
+      _thickness,
+      EquipmentAttributeDef(
+        key: EquipmentAttrKeys.shortsType,
+        kind: AttributeKind.choice,
+        choiceKeys: ['neoprene', 'tech', 'board'],
+      ),
     ],
     EquipmentType.o2Cell: [
       EquipmentAttributeDef(

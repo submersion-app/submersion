@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -249,10 +250,15 @@ class DiveMergeService {
           // Every segment's media moves here in step 12, and the combined
           // dive holds one shift for all of it (issue #4539).
           mediaTimeOffsetSeconds: Value(
-            mergedMediaTimeOffsetSeconds([
-              for (final row in chronologicalDiveRows)
-                (diveId: row.id, offsetSeconds: row.mediaTimeOffsetSeconds),
-            ], diveIdsWithMedia: snapshot.mediaDiveIds.values.toSet()),
+            mergedMediaTimeOffsetSeconds(
+              [
+                for (final row in chronologicalDiveRows)
+                  (diveId: row.id, offsetSeconds: row.mediaTimeOffsetSeconds),
+              ],
+              diveIdsWithMedia: {
+                for (final dives in snapshot.mediaDiveIds.values) ...dives,
+              },
+            ),
           ),
           cnsEnd: Value(
             _lastNonNullDiveColumn(
@@ -742,17 +748,8 @@ class DiveMergeService {
         );
       }
 
-      // 12. Re-point media BEFORE deleting sources (FK is setNull).
-      for (final mediaId in snapshot.mediaDiveIds.keys) {
-        await (_db.update(_db.media)..where((t) => t.id.equals(mediaId))).write(
-          MediaCompanion(diveId: Value(mergedId), updatedAt: Value(now)),
-        );
-        await _sync.markRecordPending(
-          entityType: 'media',
-          recordId: mediaId,
-          localUpdatedAt: now,
-        );
-      }
+      // 12. Move the media links BEFORE deleting sources (they cascade).
+      await moveMediaDiveLinks(_db, _sync, snapshot.mediaDiveIds, mergedId);
 
       // 12b. Documents follow the media to the merged dive (issue #2613).
       await DocumentRepository().reassignOwner(
@@ -1034,21 +1031,16 @@ class DiveMergeService {
       await DocumentRepository().restoreOwners(
         DocumentOwnerKind.dive,
         snapshot.documentDiveIds,
+        movedTo: snapshot.mergedDiveId,
       );
 
-      // Restore media pointers.
-      for (final entry in snapshot.mediaDiveIds.entries) {
-        await (_db.update(
-          _db.media,
-        )..where((t) => t.id.equals(entry.key))).write(
-          MediaCompanion(diveId: Value(entry.value), updatedAt: Value(now)),
-        );
-        await _sync.markRecordPending(
-          entityType: 'media',
-          recordId: entry.key,
-          localUpdatedAt: now,
-        );
-      }
+      // Restore media links.
+      await restoreMediaDiveLinks(
+        _db,
+        _sync,
+        snapshot.mediaDiveIds,
+        snapshot.mergedDiveId,
+      );
 
       // Routes and the other records back on their sources (issue #3918).
       await _navTracks.restoreLinks(

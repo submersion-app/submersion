@@ -171,7 +171,7 @@ void main() {
         )
         .get();
     final steps = [for (final r in plan) r.read<String>('detail')];
-    expect(steps.join('\n'), contains('idx_media_trip_id'));
+    expect(steps.join('\n'), contains('idx_media_owner_links_trip_id'));
   });
 
   test('undatedMediaIds names the rows with no capture time', () async {

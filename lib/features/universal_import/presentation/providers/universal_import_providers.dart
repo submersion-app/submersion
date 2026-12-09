@@ -46,8 +46,7 @@ import 'package:submersion/features/universal_import/data/services/payload_diver
 import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/payload_dive_rewrite.dart';
-import 'package:submersion/features/universal_import/data/services/surfacing_pressure_normalizer.dart';
-import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/universal_import/data/services/zip_expansion_service.dart';
 import 'package:submersion/features/universal_import/domain/services/bundled_photo_exporter.dart';
 import 'package:submersion/features/universal_import/domain/services/import_media_resolver.dart';
@@ -1366,10 +1365,11 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     ImportCancellationToken? cancelToken,
   }) {
     final trim = _ref.read(settingsProvider).trimTankPressureAtSurfacing;
-    return rewriteDivesInSlices(payload, (dive) {
-      final deglitched = deglitchDiveTankPressures(dive);
-      return trim ? trimDiveTankPressuresAtSurfacing(deglitched) : deglitched;
-    }, cancelToken: cancelToken);
+    return rewriteDivesInSlices(
+      payload,
+      (dive) => importedDiveTankPressures(dive, trimAtSurfacing: trim),
+      cancelToken: cancelToken,
+    );
   }
 
   // -- Step 3: Review (Selection Management) --

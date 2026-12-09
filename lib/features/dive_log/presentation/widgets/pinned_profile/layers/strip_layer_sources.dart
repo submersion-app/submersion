@@ -26,7 +26,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_metric
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/sac_segment_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_highlight.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 
 /// How strongly a phase band tints the strip.
 const double kStripPhaseAlpha = 0.18;
@@ -49,8 +48,10 @@ class StripLayerStyle {
   final Brightness brightness;
   final ColorScheme colorScheme;
 
-  /// The name of [tank], the [index]th in the dive's order (null when the
-  /// series names a tank the dive no longer has).
+  /// The name of [tank]'s pressure line. [tank] is null when the series
+  /// names a cylinder the dive no longer has, and [index] is then its place
+  /// (from 0) among such series; for a cylinder the dive holds it is the
+  /// line's place among all of them.
   final String Function(DiveTank? tank, int index) tankLabel;
 }
 
@@ -364,8 +365,15 @@ List<StripLine> _tankLines(
   ];
   final min = all.reduce(math.min);
   final max = all.reduce(math.max);
-  return [
+  // A line of no cylinder the dive holds is counted among its kind alone,
+  // so its fallback name numbers on from the dive's own (see tankLabel).
+  var orphans = 0;
+  final labelIndex = {
     for (final (i, id) in runs.keys.indexed)
+      id: _tank(inputs.diveTanks, id) == null ? orphans++ : i,
+  };
+  return [
+    for (final id in runs.keys)
       ?_line(
         StripLayer.tankPressure,
         id,
@@ -374,11 +382,7 @@ List<StripLine> _tankLines(
         min: min,
         max: max,
         estimated: series.estimatedTankIds.contains(id),
-        // Numbered as the cylinder card numbers it (#5500).
-        label: style.tankLabel(
-          _tank(inputs.diveTanks, id),
-          tankListIndex(inputs.diveTanks, id, orElse: i),
-        ),
+        label: style.tankLabel(_tank(inputs.diveTanks, id), labelIndex[id]!),
         // Read whole, as the Cylinders card reads it at the cursor.
         pressures: series.pressures[id],
       ),

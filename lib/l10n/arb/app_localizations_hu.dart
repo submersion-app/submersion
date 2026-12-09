@@ -8502,7 +8502,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Futásidő';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min víz hőm.';
+  String get diveLog_detail_stat_minTemp => 'Min hőm.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11676,6 +11676,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return '$number. palack';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$number. $role';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -15378,6 +15388,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_equipmentType_vest => 'Neoprén mellény';
+
+  @override
+  String get enum_equipmentType_shorts => 'Rövidnadrág';
 
   @override
   String get enum_equipmentType_wing => 'Szárny';
@@ -21726,6 +21739,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count már a könyvtáradban van: összekapcsolva',
+      one: 'Már a könyvtáradban van: összekapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27806,6 +27830,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Mentett tervek: rendezés';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Automata javaslata az utolsó merülésből';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Utak: rendezés';
 
   @override
@@ -28590,6 +28618,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'Kézzel megadott értékek';
+
+  @override
+  String get settings_conflict_field_removedCylinders =>
+      'Eltávolított palackok';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -30652,6 +30684,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Ide sorolva';
+
+  @override
+  String get documents_owners_add => 'Iktatás egy másik bejegyzés alá';
+
+  @override
+  String get documents_linkedExisting =>
+      'Már a könyvtáradban van: összekapcsolva';
 
   @override
   String get documents_owner_pickerTitle => 'Ide sorolás';
@@ -42291,6 +42330,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tankPresets_showInPickers => 'Megjelenítés a palackválasztókban';
 
   @override
+  String get tankPresets_suggestRegulator =>
+      'Automata javaslata az utolsó merülésből';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Palackméret választásakor kitölti az utolsó merülésen vele használt automatát';
+
+  @override
   String get tankPresets_title => 'Palacksablonok';
 
   @override
@@ -43013,6 +43060,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reparseBatch_cancelling => 'Megszakítás...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Már futott egy másik újraelemzés, ezért az Öné nem indult el. Indítsa újra, amint ez befejeződik.';
+
+  @override
   String get reparseBatch_resultTitle => 'Az újraelemzés befejeződött';
 
   @override
@@ -43088,6 +43139,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'A kézzel megadott értékek megmaradnak.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43333,6 +43388,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Nem sikerült újraszinkronizálni: az eredeti fájlban több búvárnak is van megfelelő merülése, és ennél a merülésnél nincs rögzítve, melyiktől származik';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45123,6 +45182,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get attrLabel_sock_type => 'Típus';
 
   @override
+  String get attrLabel_shorts_type => 'Típus';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Felhajtóerő';
 
   @override
@@ -45738,6 +45800,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Száraz ruha (hőszigetelő)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neoprén';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tech (zsebes)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Fürdőnadrág (textil)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'Vontatott';
@@ -58438,6 +58509,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Dekó, megálló nélkül';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolált)';
   }
@@ -62287,7 +62361,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks palacknak $dives merülésben, amely ezt a jeladót viseli, szüksége van a beállítására. Az üres méret-, anyag-, név- és felszerelésmezők kitöltődnek, és a még Hátgázra állított vagy a jeladó nevéből kiolvasott szerep lecserélődik.';
+    return '$tanks palacknak $dives merülésben, amely ezt a jeladót viseli, szüksége van a beállítására. Az üres méret-, anyag- és felszerelésmezők kitöltődnek, és a még Hátgázra állított vagy a jeladó nevéből kiolvasott szerep lecserélődik.';
   }
 
   @override
@@ -66133,6 +66207,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_info_editGear => 'Felszerelés szerkesztése';
 
   @override
+  String get media_info_attachedTo => 'Hozzárendelve';
+
+  @override
+  String get media_info_attachedToAdd => 'Hozzárendelés egy másik bejegyzéshez';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Eltávolítás innen: $name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return '$name megnyitása';
   }
@@ -67246,6 +67331,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Merülések újraelemezve';
+
+  @override
+  String get changeLog_label_resync =>
+      'Merülés újraszinkronizálva az eredeti fájlból';
 
   @override
   String get changeLog_label_splitDive => 'Merülés szétválasztva';

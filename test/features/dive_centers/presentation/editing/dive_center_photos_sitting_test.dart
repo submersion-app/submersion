@@ -53,7 +53,12 @@ void main() {
   Future<Map<String, Object?>?> media(String id) async {
     final rows = await DatabaseService.instance.database
         .customSelect(
-          'SELECT id, dive_center_id, dive_id FROM media WHERE id = ?',
+          // The first link of each kind (issue #5272).
+          'SELECT m.id, (SELECT dive_center_id FROM media_owner_links '
+          'WHERE media_id = m.id AND dive_center_id IS NOT NULL LIMIT 1) '
+          'AS dive_center_id, (SELECT dive_id FROM media_owner_links '
+          'WHERE media_id = m.id AND dive_id IS NOT NULL LIMIT 1) AS dive_id '
+          'FROM media m WHERE m.id = ?',
           variables: [Variable.withString(id)],
         )
         .get();
@@ -156,6 +161,7 @@ void main() {
     await viewerUnlinkWriters(
       ViewerUnlinkScope.diveCenter,
       container.read,
+      ownerId: 'c1',
     ).unlink(['boat']);
 
     final boat = (await media('boat'))!;

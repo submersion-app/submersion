@@ -64,7 +64,10 @@ void main() {
   Future<EditSession<EquipmentItem>> sitting() async {
     final session = EditSession(await stored());
     addTearDown(session.dispose);
-    final writers = SittingMediaWriters.forEquipment(container.read);
+    final writers = SittingMediaWriters.forEquipment(
+      container.read,
+      equipmentId: 'g1',
+    );
     holdSittingMedia(session, writers, cardId: 'photos');
     holdLegacyFiles(session, writers);
     return session;

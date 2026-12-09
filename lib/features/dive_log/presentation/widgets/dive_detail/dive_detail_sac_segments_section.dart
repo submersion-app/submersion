@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_detail_
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_rate_display.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_segment_groups.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_segments_availability.dart';
@@ -133,6 +134,7 @@ class DiveSacSegmentsSection extends ConsumerWidget {
     // resolved against the series the chart draws (#543), see
     // activeSourceProfileProvider.
     final chartProfile = watchChartProfile(ref, dive);
+    final cylinderNamer = CylinderNamer.watch(context, ref, dive.tanks);
     final selectedTimestamp =
         selectedPointIndex != null && selectedPointIndex < chartProfile.length
         ? chartProfile[selectedPointIndex].timestamp
@@ -227,6 +229,7 @@ class DiveSacSegmentsSection extends ConsumerWidget {
               laneSelector: display == GasConsumptionDisplay.both
                   ? _buildLaneSelector(context, ref, lane)
                   : null,
+              cylinderTitle: cylinderNamer.titleById,
             ),
             if (lacksVolume) ...[
               const SizedBox(height: 8),

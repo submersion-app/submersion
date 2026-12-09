@@ -282,6 +282,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setApplyDefaultTankToImports(bool value) async =>
       state = state.copyWith(applyDefaultTankToImports: value);
   @override
+  Future<void> setSuggestRegulatorFromLastDive(bool value) async =>
+      state = state.copyWith(suggestRegulatorFromLastDive: value);
+  @override
   Future<void> setGfLow(int value) async =>
       state = state.copyWith(gfLow: value);
   @override

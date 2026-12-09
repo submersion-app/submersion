@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
@@ -98,28 +100,19 @@ Future<void> _moveTripMedia(
   String toId, {
   required int now,
 }) async {
-  final rows = await db
-      .customSelect(
-        'SELECT id FROM media WHERE trip_id = ?',
-        variables: [Variable.withString(fromId)],
-      )
-      .get();
-  if (rows.isEmpty) return;
-  await db.customUpdate(
-    'UPDATE media SET trip_id = ?, updated_at = ? WHERE trip_id = ?',
-    variables: [
-      Variable.withString(toId),
-      Variable.withInt(now),
-      Variable.withString(fromId),
-    ],
-    updates: {db.media},
+  // The trip links move (issue #5272): linked to [toId], off [fromId].
+  final links = MediaOwnerLinkRepository(
+    db: db,
+    syncRepository: syncRepository,
   );
-  for (final row in rows) {
-    await syncRepository.markRecordPending(
-      entityType: 'media',
-      recordId: row.read<String>('id'),
-      localUpdatedAt: now,
+  final from = MediaOwnerRef(MediaOwnerKind.trip, fromId);
+  for (final mediaId in await links.mediaIdsOf(from)) {
+    await links.link(
+      mediaId,
+      MediaOwnerRef(MediaOwnerKind.trip, toId),
+      notify: false,
     );
+    await links.unlink(mediaId, from, notify: false);
   }
 }
 

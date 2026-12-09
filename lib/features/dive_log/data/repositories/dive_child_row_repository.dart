@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
 
 /// Writes one tank or weight row of a dive, leaving the dive's other rows as
@@ -80,9 +81,22 @@ class DiveChildRowRepository {
   /// repository, which tombstones each, and the switches' tombstones are
   /// logged here, as a dive save does (issue #32). False when the tank has
   /// gone.
-  Future<bool> deleteTank(String tankId) async {
+  ///
+  /// With [recordRemoval], the diver removed the cylinder, so it is recorded
+  /// as removed and a resync or re-parse that still reads it does not add it
+  /// back (issue #5520). A merge of duplicates or an undo leaves it off.
+  Future<bool> deleteTank(String tankId, {bool recordRemoval = false}) async {
     final row = await _tank(tankId);
     if (row == null) return false;
+    if (recordRemoval) {
+      await recordRemovedCylinders(
+        _db,
+        _sync,
+        diveId: row.diveId,
+        rows: [row],
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
     await _series.deleteForTank(row.diveId, tankId);
     final switches = await (_db.select(
       _db.gasSwitches,

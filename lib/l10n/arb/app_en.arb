@@ -5125,7 +5125,7 @@
   "diveLog_detail_stat_bottomTime": "Bottom Time",
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
-  "diveLog_detail_stat_minWaterTemp": "Min Water Temp",
+  "diveLog_detail_stat_minTemp": "Min Temp",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculated from tide model",
   "diveLog_detail_tooltip_addToFavorites": "Add to favorites",
@@ -6676,6 +6676,8 @@
     }
   },
   "diveLog_tank_title": "Cylinder {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "Remove cylinder",
   "diveLog_tank_fromOwnCylinder": "Fill from my cylinders",
   "diveLog_tank_ownCylinderFailed": "Could not fill this dive's cylinder from that one. Try again.",
@@ -7575,6 +7577,28 @@
     "placeholders": {
       "number": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleNumbered": {
+    "description": "An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleWithGas": {
+    "description": "An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
       }
     }
   },
@@ -9477,6 +9501,7 @@
   "enum_equipmentType_tool": "Tool",
   "enum_equipmentType_rashGuard": "Rash Guard",
   "enum_equipmentType_vest": "Vest",
+  "enum_equipmentType_shorts": "Shorts",
   "enum_equipmentType_wing": "Wing",
   "enum_eventSeverity_alert": "Alert",
   "enum_eventSeverity_info": "Info",
@@ -13269,6 +13294,8 @@
   "media_import_importedAndFailed": "Imported {imported}, failed {failed}",
   "media_import_importedAndSkipped": "{imported, plural, =1{Imported 1 photo} other{Imported {imported} photos}} ({skipped} already linked)",
   "media_import_importedPhotos": "Imported {count} {count, plural, =1{photo} other{photos}}",
+  "media_import_linkedExisting": "{count, plural, =1{Already in your library: linked} other{{count} already in your library: linked}}",
+  "@media_import_linkedExisting": {"description": "Import result line: picks the diver already had are linked to this record instead of copied (issue #5272).", "placeholders": {"count": {"type": "int"}}},
   "media_import_importingPhotos": "Importing {count} {count, plural, =1{photo} other{photos}}...",
   "media_lightroom_openInLightroom": "Open in Lightroom",
   "media_lightroom_suggestion_accept": "Add to this dive",
@@ -17262,6 +17289,7 @@
   "@settings_conflict_field_divePlanListSort": {
     "description": "Label for a saved list arrangement in a sync conflict"
   },
+  "settings_conflict_field_suggestRegulatorFromLastDive": "Suggest regulator from last dive",
   "settings_conflict_field_tripListSort": "Trip list sort",
   "@settings_conflict_field_tripListSort": {
     "description": "Label for a saved list arrangement in a sync conflict"
@@ -17539,6 +17567,8 @@
   "settings_conflict_field_gasSwitchesEdited": "Gas switches edited by hand",
   "settings_conflict_field_handSetFields": "Values set by hand",
   "@settings_conflict_field_handSetFields": {"description": "Sync conflict field: the dive values the diver set by hand (issue #4909)"},
+  "settings_conflict_field_removedCylinders": "Removed cylinders",
+  "@settings_conflict_field_removedCylinders": {"description": "Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)"},
   "settings_conflict_field_mediaTimeOffsetSeconds": "Media time shift",
   "settings_conflict_field_excludedFromGasStats": "Left out of gas statistics",
   "settings_conflict_field_excludedFromStats": "Left out of statistics",
@@ -18243,6 +18273,10 @@
   "documents_export_manifest_path": "Path in ZIP",
   "documents_filter_all": "All",
   "documents_detail_owner": "Filed under",
+  "documents_owners_add": "File under another record",
+  "@documents_owners_add": {"description": "Button under a document's Filed under list that files it under one more record (issue #5272)."},
+  "documents_linkedExisting": "Already in your library: linked",
+  "@documents_linkedExisting": {"description": "Shown when a new document has the same pages as one the diver already has: that one is filed under the record instead of a copy being saved (issue #5272)."},
   "documents_owner_pickerTitle": "File under",
   "documents_owner_search": "Search",
   "documents_owner_none": "Nothing to file under yet",
@@ -25775,6 +25809,8 @@
   "tankPresets_noPresets": "No cylinder presets available",
   "tankPresets_setAsDefault": "Set as default",
   "tankPresets_showInPickers": "Show in cylinder pickers",
+  "tankPresets_suggestRegulator": "Suggest regulator from last dive",
+  "tankPresets_suggestRegulator_subtitle": "Choosing a cylinder size fills in the regulator used with it on your last dive",
   "tankPresets_title": "Cylinder Presets",
   "tools_gpsLogger_title": "GPS Logger",
   "tools_weight_bodyWeightOptional": "Body Weight (optional)",
@@ -26129,6 +26165,8 @@
   "@reparseBatch_progressCount": {"description": "Bulk re-parse (issue #224)", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "reparseBatch_cancelling": "Cancelling...",
   "@reparseBatch_cancelling": {"description": "Bulk re-parse (issue #224)"},
+  "reparseBatch_alreadyRunning": "Another re-parse was already running, so yours did not start. Start it again once this one finishes.",
+  "@reparseBatch_alreadyRunning": {"description": "Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)"},
   "reparseBatch_resultTitle": "Re-parse finished",
   "@reparseBatch_resultTitle": {"description": "Bulk re-parse (issue #224)"},
   "reparseBatch_resultCancelledTitle": "Re-parse cancelled",
@@ -26165,6 +26203,8 @@
   "@reparseBatch_confirmSkipped": {"description": "Bulk re-parse (issue #224)", "placeholders": {"count": {"type": "int"}}},
   "reparseBatch_confirmHandSetKept": "Values you set by hand are kept.",
   "@reparseBatch_confirmHandSetKept": {"description": "Bulk re-parse confirmation: values set by hand are kept (issue #4909)"},
+  "reparseBatch_confirmOlderEditsMayChange": "Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.",
+  "@reparseBatch_confirmOlderEditsMayChange": {"description": "Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)"},
   "reparseBatch_noneWithRawData": "None of the selected dives have stored raw data to re-parse.",
   "@reparseBatch_noneWithRawData": {"description": "Bulk re-parse (issue #224)"},
   "diveLog_selection_tooltip_fetchConditions": "Fetch Conditions",
@@ -26345,6 +26385,10 @@
   "diveLog_detail_resyncFailed_ambiguousDiver": "Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from",
   "@diveLog_detail_resyncFailed_ambiguousDiver": {
     "description": "Snackbar shown when the original file holds a matching dive for several divers and this dive, imported before its diver was recorded, cannot say which copy is its own"
+  },
+  "diveLog_detail_resyncFailed_ambiguousCopy": "Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from",
+  "@diveLog_detail_resyncFailed_ambiguousCopy": {
+    "description": "Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart"
   },
   "diveLog_detail_resyncFailed_unexpectedError": "Could not resync: an unexpected error occurred while reading the original file",
   "@diveLog_detail_resyncFailed_unexpectedError": {
@@ -27742,6 +27786,7 @@
   "attrLabel_fill_material": "Material",
   "attrLabel_sole_type": "Sole",
   "attrLabel_sock_type": "Type",
+  "attrLabel_shorts_type": "Type",
   "attrLabel_buoyancy_kg": "Buoyancy",
   "attrLabel_dry_weight_kg": "Dry weight",
   "attrLabel_unit_type": "Unit type",
@@ -27987,6 +28032,9 @@
   "attrChoice_sole_type_soft": "Soft sole",
   "attrChoice_sock_type_neoprene": "Neoprene (wet)",
   "attrChoice_sock_type_drysuit": "Drysuit (thermal)",
+  "attrChoice_shorts_type_neoprene": "Neoprene",
+  "attrChoice_shorts_type_tech": "Tech (pockets)",
+  "attrChoice_shorts_type_board": "Board (cloth)",
   "attrChoice_dpv_style_tow_behind": "Tow-behind",
   "attrChoice_dpv_style_ride_on": "Ride-on",
   "attrChoice_dpv_style_handheld": "Handheld",
@@ -34806,6 +34854,10 @@
   "universalImport_compare_importAsNewSubtitle": "Save as separate dive",
   "universalImport_compare_consolidateSubtitle": "Add as 2nd computer reading",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Deco, no stop",
+  "@diveLog_tooltip_ndlDecoNoStop": {
+    "description": "NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop"
+  },
   "diveLog_tooltip_interpolated": "{value} (interpolated)",
   "enum_profileMetric_ascentRate_short": "Rate",
   "enum_profileMetric_cns_short": "CNS",
@@ -37393,7 +37445,7 @@
   "transmitters_section_setUp": "Set up",
   "transmitters_action_apply": "Apply to existing dives",
   "transmitters_apply_title": "Apply to existing dives?",
-  "transmitters_apply_content": "{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter's name will be replaced.",
+  "transmitters_apply_content": "{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter's name will be replaced.",
   "@transmitters_apply_content": {
     "placeholders": {
       "tanks": { "type": "int" },
@@ -39527,6 +39579,12 @@
   "media_info_gear": "Gear",
   "media_info_noGear": "No gear linked",
   "media_info_editGear": "Edit gear",
+  "media_info_attachedTo": "Attached to",
+  "@media_info_attachedTo": {"description": "Title of the photo info card listing every dive, site, trip, gear item and dive center the photo is attached to (issue #5272)."},
+  "media_info_attachedToAdd": "Attach to another record",
+  "@media_info_attachedToAdd": {"description": "Button on the Attached to card that attaches the photo to one more record."},
+  "media_info_attachedToRemove": "Remove from {name}",
+  "@media_info_attachedToRemove": {"description": "Tooltip on a record chip of the Attached to card; takes the photo off that record.", "placeholders": {"name": {"type": "String"}}},
   "media_info_openGear": "Open {name}",
   "@media_info_openGear": {"description": "Tooltip on a gear chip in the photo info panel; opens that gear item's page.", "placeholders": {"name": {"type": "String"}}},
   "media_gearSheet_title": "Gear in this photo",
@@ -39981,6 +40039,10 @@
   "changeLog_label_libraryRestored": "Library restored from a backup",
   "changeLog_label_tableEditor": "Table editor",
   "changeLog_label_reparse": "Reparsed dives",
+  "changeLog_label_resync": "Resynced a dive from its original file",
+  "@changeLog_label_resync": {
+    "description": "Change log entry title for rewriting a dive from the file it was imported from (Resync from original file)."
+  },
   "changeLog_label_splitDive": "Split a dive",
   "changeLog_label_removeSource": "Removed a data source",
   "@changeLog_label_removeSource": {
@@ -40493,7 +40555,7 @@
   "info_term_diveTypeCounting_label": "Dive types",
   "info_term_diveTypeCounting_body": "A dive with several types counts once under each, so the bars can add up to more than the number of dives.",
   "info_term_gasMixCounting_label": "Bottom gas",
-  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.",
+  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.",
   "info_term_cylinderRole_label": "Cylinder role",
   "info_term_cylinderRole_body": "What a cylinder was for on the dive: bottom gas, stage, deco, pony or bailout. Consumption is grouped by it.",
   "info_term_colourBy_label": "Color by",

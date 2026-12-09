@@ -26,6 +26,7 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
+import 'package:submersion/core/database/tables/owner_link_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -74,6 +75,7 @@ export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
+export 'package:submersion/core/database/tables/owner_link_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -153,6 +155,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     MediaPeople,
     // Gear linked to photos and videos (v395, issue #5046)
     MediaEquipment,
+    // The records a photo, video or document belongs to (v433, issue #5272)
+    MediaOwnerLinks,
+    DocumentOwnerLinks,
     PendingPhotoSuggestions,
     MediaRepairLog,
     MediaIdentificationRuns,
@@ -365,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 429;
+  static const int currentSchemaVersion = 434;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -589,7 +594,16 @@ class AppDatabase extends _$AppDatabase {
   /// here: overlayOntoLocal clears the printed runtime when such a payload
   /// changes the plan's runtime, so the lists round the total instead of
   /// showing the old plan's figure.
-  static const int minimumCompatibleSchemaVersion = 411;
+  ///
+  /// Raised 411 -> 433 by owner links (#5272): from v433 a photo, video or
+  /// document names its owners in media_owner_links and
+  /// document_owner_links, and its old single owner columns are always
+  /// null. A reader below 433 would see every such item as having no owner,
+  /// and its orphan sweep would delete them a day later and sync the
+  /// deletions back. Peers below 433 are held until they update. Their own
+  /// payloads still arrive here: the old columns keep their JSON keys, and
+  /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
+  static const int minimumCompatibleSchemaVersion = 433;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2043,6 +2057,25 @@ class AppDatabase extends _$AppDatabase {
     // gas class (issue #5510). Data only; the floor does not move. Numbered
     // 429: open work claims 427 and 428.
     429,
+    // v430: a cylinder name that is only its transmitter's label is cleared
+    // (issue #5353). Data only, repeated after each inbound sync apply; the
+    // floor does not move. Numbered 430: main holds 429, and open work
+    // (#5419, #5506) claims 427 and 428.
+    430,
+    // v432: dives.removed_cylinders, the cylinders the diver removed, so a
+    // resync or re-parse does not add them back (issue #5520). Nullable, no
+    // backfill; the floor does not move. Numbered 432: open work (#5419,
+    // #5536) claims 431.
+    432,
+    // v433: media_owner_links and document_owner_links; every single owner
+    // column on media and documents moves into them (issue #5272). The
+    // floor rises to 433. Numbered 433: open work claimed 430 to 432; main left 433 for it.
+    433,
+    // v434: diver_settings.suggest_regulator_from_last_dive, whether a
+    // chosen cylinder size fills in its last regulator (issue #5569).
+    // Defaulted on, no backfill; the floor does not move. Numbered 434: open
+    // work claims 431 (#5419, #5536) and 433 (#5570).
+    434,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

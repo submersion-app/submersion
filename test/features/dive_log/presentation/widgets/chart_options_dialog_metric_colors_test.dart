@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_legend
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 /// Issue #3012: the chart options dialog shows the diver's metric colours
 /// and links to the page where they are chosen.
 class _StubSettingsNotifier extends StateNotifier<AppSettings>
@@ -39,6 +41,7 @@ Widget _app({
                 barrierColor: Colors.transparent,
                 builder: (_) => ChartOptionsDialog(
                   config: config,
+                  cylinderNamer: testCylinderNamer(),
                   anchorOffset: const Offset(300, 0),
                   anchorSize: const Size(40, 40),
                 ),

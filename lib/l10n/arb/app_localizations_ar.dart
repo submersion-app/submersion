@@ -8684,7 +8684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+  String get diveLog_detail_stat_minTemp => 'أدنى درجة حرارة';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11882,6 +11882,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'أسطوانة $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
   }
 
   @override
@@ -15688,6 +15698,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_equipmentType_vest => 'سترة نيوبرين';
+
+  @override
+  String get enum_equipmentType_shorts => 'شورت';
 
   @override
   String get enum_equipmentType_wing => 'جناح';
@@ -22239,6 +22252,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موجودة في مكتبتك: تم الربط',
+      many: '$count موجودة في مكتبتك: تم الربط',
+      few: '$count موجودة في مكتبتك: تم الربط',
+      two: '$count موجودان في مكتبتك: تم الربط',
+      one: 'موجود في مكتبتك: تم الربط',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -28403,6 +28430,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخطط المحفوظة: الترتيب';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'اقتراح المنظم من آخر غطسة';
+
+  @override
   String get settings_conflict_field_tripListSort => 'الرحلات: الترتيب';
 
   @override
@@ -29161,6 +29192,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'قيم معدّلة يدويًا';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'أسطوانات تمت إزالتها';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -31203,6 +31237,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'مُصنّف ضمن';
+
+  @override
+  String get documents_owners_add => 'حفظ ضمن سجل آخر';
+
+  @override
+  String get documents_linkedExisting => 'موجود في مكتبتك: تم الربط';
 
   @override
   String get documents_owner_pickerTitle => 'تصنيف ضمن';
@@ -43149,6 +43189,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tankPresets_showInPickers => 'إظهار في قوائم اختيار الأسطوانة';
 
   @override
+  String get tankPresets_suggestRegulator => 'اقتراح المنظم من آخر غطسة';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'اختيار حجم الأسطوانة يملأ المنظم الذي استُخدم معها في آخر غطسة';
+
+  @override
   String get tankPresets_title => 'إعدادات الأسطوانات';
 
   @override
@@ -43883,6 +43930,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparseBatch_cancelling => 'جارٍ الإلغاء...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.';
+
+  @override
   String get reparseBatch_resultTitle => 'اكتملت إعادة التحليل';
 
   @override
@@ -43956,6 +44007,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -44206,6 +44261,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على غطسة مطابقة لأكثر من غوّاص، ولا تسجّل هذه الغطسة من أيّها جاءت';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -46057,6 +46116,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_sock_type => 'النوع';
 
   @override
+  String get attrLabel_shorts_type => 'النوع';
+
+  @override
   String get attrLabel_buoyancy_kg => 'الطفو';
 
   @override
@@ -46670,6 +46732,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'بدلة جافة (حرارية)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'نيوبرين';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'تقنية (بجيوب)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'شورت سباحة (قماش)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'سحب خلفي';
@@ -59681,6 +59752,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'تخفيف ضغط، بدون توقف';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (بالاستيفاء)';
   }
@@ -63607,7 +63681,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks أسطوانة في $dives غطسة تحمل جهاز الإرسال هذا تحتاج إلى إعداده. ستُملأ حقول الحجم والمادة والاسم والمعدات الفارغة، وسيُستبدل الدور الذي ما زال مضبوطًا على غاز الظهر أو المأخوذ من اسم جهاز الإرسال.';
+    return '$tanks أسطوانة في $dives غطسة تحمل جهاز الإرسال هذا تحتاج إلى إعداده. ستُملأ حقول الحجم والمادة والمعدات الفارغة، وسيُستبدل الدور الذي ما زال مضبوطًا على غاز الظهر أو المأخوذ من اسم جهاز الإرسال.';
   }
 
   @override
@@ -67601,6 +67675,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_info_editGear => 'تعديل المعدات';
 
   @override
+  String get media_info_attachedTo => 'مرفق بـ';
+
+  @override
+  String get media_info_attachedToAdd => 'إرفاق بسجل آخر';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'إزالة من $name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return 'فتح $name';
   }
@@ -68742,6 +68827,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'تمت إعادة تحليل الغطسات';
+
+  @override
+  String get changeLog_label_resync => 'أعيدت مزامنة غطسة من ملفها الأصلي';
 
   @override
   String get changeLog_label_splitDive => 'تم تقسيم غطسة';

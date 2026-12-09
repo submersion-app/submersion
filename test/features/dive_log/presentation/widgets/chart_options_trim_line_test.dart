@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/chart_options_
 import 'package:submersion/features/dive_log/presentation/widgets/profile_legend_config.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import '../../../../helpers/cylinder_namer_fixture.dart';
 
 class _StubSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -28,6 +29,7 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: ChartOptionsDialog(
+          cylinderNamer: testCylinderNamer(),
           config: config,
           anchorOffset: const Offset(300, 0),
           anchorSize: const Size(40, 40),

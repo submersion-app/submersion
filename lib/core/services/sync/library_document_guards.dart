@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 const Set<String> libraryDocumentChildEntities = {
   'documentPages',
   'documentTags',
+  'documentOwnerLinks',
 };
 
 /// Ids of the documents this device holds for a shared site library.

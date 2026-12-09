@@ -44,12 +44,11 @@ Future<void> clearTripMediaLinks(
   await clearDyingTripLinks(db, plan.parents.tripIds);
 }
 
-/// Clears every photo's link to [tripIds] with no stamp, as ON DELETE SET
-/// NULL would. Run it inside a transaction that deletes those trips, before
-/// they go: an upgraded database adds `trip_id` with no foreign key, so the
-/// delete clears nothing there, and a row its post-commit delete misses
-/// would keep naming a deleted trip, hidden from every profile and never
-/// swept (issue #1746). A profile's delete runs it for that profile's trips.
+/// Removes every photo's link to [tripIds] with no tombstone, as the
+/// trips' own deletes would by cascade. Run it inside a transaction that
+/// deletes those trips, before they go, so no link is left naming a deleted
+/// trip whatever happens after the commit (issues #1746, #5272). A
+/// profile's delete runs it for that profile's trips.
 Future<void> clearDyingTripLinks(AppDatabase db, Set<String> tripIds) async {
   final ids = tripIds.toList();
   for (var i = 0; i < ids.length; i += mediaCascadeIdChunk) {
@@ -59,9 +58,9 @@ Future<void> clearDyingTripLinks(AppDatabase db, Set<String> tripIds) async {
           ? i + mediaCascadeIdChunk
           : ids.length,
     );
-    await (db.update(db.media)..where((m) => m.tripId.isIn(chunk))).write(
-      const MediaCompanion(tripId: Value(null)),
-    );
+    await (db.delete(
+      db.mediaOwnerLinks,
+    )..where((l) => l.tripId.isIn(chunk))).go();
   }
 }
 
@@ -95,7 +94,7 @@ Future<void> applyTripMediaCascade({
     try {
       await coordinator.deleteMediaItems(
         batch,
-        keepIf: (row) => mediaRowLivesOn(row, plan.parents),
+        keepIf: (row, owners) => mediaRowLivesOn(row, owners, plan.parents),
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -117,17 +116,20 @@ Future<int> countTripOnlyMedia(AppDatabase db, List<String> tripIds) async {
   final marks = List.filled(ids.length, '?').join(', ');
   final row = await db
       .customSelect(
-        'SELECT COUNT(*) AS n FROM media m '
-        'WHERE m.trip_id IN ($marks) '
-        'AND m.dive_id IS NULL AND m.site_id IS NULL '
-        'AND m.equipment_id IS NULL AND m.dive_center_id IS NULL '
-        'AND m.retain_in_library = 0 '
+        'SELECT COUNT(DISTINCT m.id) AS n FROM media m '
+        'JOIN media_owner_links l ON l.media_id = m.id '
+        'AND l.trip_id IN ($marks) '
+        'WHERE m.retain_in_library = 0 '
+        // No link to anything but the dying trips (issue #5272).
+        'AND NOT EXISTS (SELECT 1 FROM media_owner_links o '
+        'WHERE o.media_id = m.id AND (o.trip_id IS NULL '
+        'OR o.trip_id NOT IN ($marks))) '
         'AND NOT EXISTS (SELECT 1 FROM trips c JOIN trips p '
-        'ON p.id = c.parent_trip_id WHERE c.id = m.trip_id '
+        'ON p.id = c.parent_trip_id WHERE c.id = l.trip_id '
         'AND p.parent_trip_id IS NULL AND p.id <> c.id '
         'AND p.id NOT IN ($marks))',
         variables: [
-          for (final id in [...ids, ...ids]) Variable.withString(id),
+          for (final id in [...ids, ...ids, ...ids]) Variable.withString(id),
         ],
       )
       .getSingle();

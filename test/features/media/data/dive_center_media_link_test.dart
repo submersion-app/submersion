@@ -129,9 +129,13 @@ void main() {
     final onDive = await photo(dive: 'd1');
     final onSite = await photo(site: 's1');
     final onGear = await photo(gear: 'g1');
-    expect((await repo.partitionForDiveUnlink([onDive])).keptIds, [onDive]);
-    expect((await repo.partitionForSiteUnlink([onSite])).keptIds, [onSite]);
-    expect((await repo.partitionForEquipmentUnlink([onGear])).keptIds, [
+    expect((await repo.partitionForDiveUnlink([onDive], 'd1')).keptIds, [
+      onDive,
+    ]);
+    expect((await repo.partitionForSiteUnlink([onSite], 's1')).keptIds, [
+      onSite,
+    ]);
+    expect((await repo.partitionForEquipmentUnlink([onGear], 'g1')).keptIds, [
       onGear,
     ]);
   });
@@ -146,7 +150,10 @@ void main() {
       deleteMedia: (ids) async => deleted.addAll(ids),
     );
 
-    final outcome = await service.unlinkFromDiveCenter([centerOnly, onDive]);
+    final outcome = await service.unlinkFromDiveCenter([
+      centerOnly,
+      onDive,
+    ], centerId: 'c1');
 
     expect(outcome.deleted, 1);
     expect(outcome.keptLinked, 1);
@@ -173,6 +180,12 @@ void main() {
     // Relinked to c2 (by sync, say) after the c1 sitting held the unlink.
     await db.customStatement(
       "UPDATE media SET dive_center_id = 'c2' WHERE id IN (?, ?)",
+      [moved, stays],
+    );
+    // A move: off c1 as well as on c2 (issue #5272).
+    await db.customStatement(
+      "DELETE FROM media_owner_links WHERE dive_center_id = 'c1' "
+      'AND media_id IN (?, ?)',
       [moved, stays],
     );
     final deleted = <String>[];

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_hero_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
@@ -65,16 +66,19 @@ class DiveDetailHeaderBlock extends StatelessWidget {
         // it. Embedded mode has its own copy under the toolbar (which
         // stays put while the body scrolls), so only the standalone page
         // renders one here; otherwise the banner would appear twice.
-        // Collapses to nothing when there is no suggestion, so no
-        // spacing of its own is needed.
+        // Each card here sits one card gap above the next, the gap the
+        // sections below keep (issue #5539). The suggestion collapses to
+        // nothing when there is none, so it carries its own gap.
         if (!embedded && !creating) ...[
-          if (stored.isPlanned)
+          if (stored.isPlanned) ...[
             PlannedDiveBanner(
               diveId: stored.id,
               onMarkLogged: onMarkLogged,
               operationReason: operationReason,
             ),
-          if (stored.isDraft)
+            const SizedBox(height: CardSpacing.gap),
+          ],
+          if (stored.isDraft) ...[
             DraftDiveBanner(
               dive: stored,
               onMarkComplete: onMarkLogged,
@@ -82,10 +86,13 @@ class DiveDetailHeaderBlock extends StatelessWidget {
               onSurfaced: onSurfaceDraft,
               operationReason: operationReason,
             ),
+            const SizedBox(height: CardSpacing.gap),
+          ],
           SiteSuggestionCard(
             diveId: stored.id,
             currentSite: stored.site,
             editing: editing,
+            margin: const EdgeInsets.only(bottom: CardSpacing.gap),
           ),
         ],
         RecordCardFrame<Dive>(card: diveHeaderCard, child: hero),

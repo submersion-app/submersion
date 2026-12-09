@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
 
 import '../../../../helpers/clock_expectations.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -222,7 +223,7 @@ void main() {
             filePath: '/photos/$id.jpg',
             createdAt: 0,
             updatedAt: 0,
-          ).copyWith(diveId: Value(diveId)),
+          ).copyWith(legacyDiveId: Value(diveId)),
         );
   }
 
@@ -801,10 +802,7 @@ void main() {
 
       await service.apply(targetDiveId: 't', secondaryDiveIds: ['s']);
 
-      final media = await (db.select(
-        db.media,
-      )..where((t) => t.id.equals('media-s'))).getSingle();
-      expect(media.diveId, 't');
+      expect(await mediaOwners(db, 'media-s', 'dive_id'), ['t']);
     });
 
     // The secondary's media moves to the target, and the shift that media
@@ -1927,10 +1925,7 @@ void main() {
         expect(sources.every((s) => s.isPrimary), isTrue);
 
         // Media pointer restored to the secondary.
-        final media = await (db.select(
-          db.media,
-        )..where((t) => t.id.equals('media-s'))).getSingle();
-        expect(media.diveId, 's');
+        expect(await mediaOwners(db, 'media-s', 'dive_id'), ['s']);
 
         // Target dive was modified, not created: undo must not tombstone
         // it -- only the secondary's original tombstone (from apply) plus

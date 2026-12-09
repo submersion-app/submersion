@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dar
 import 'package:submersion/features/dive_log/presentation/info/dive_profile_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
 import 'package:submersion/features/dive_log/presentation/utils/mini_profile_geometry.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_time_domain.dart';
@@ -82,7 +83,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_o
 import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_line_hover.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_findings_overlay.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_event_labels.dart';
@@ -344,6 +344,11 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// Whether the active source says which stops its computer asked for; null
   /// when unknown.
   final bool? hasComputerStopInfo;
+
+  /// Whether the active source's NDL and stops are both the calculation's,
+  /// so a spent NDL over an empty stop curve reads as no stop needed
+  /// ([ProfileAnalysis.decoIsPlanned]).
+  final bool decoIsPlanned;
 
   /// The lines the active source's computer recorded; null when unknown.
   final Set<ComputerMetric>? recordedComputerMetrics;
@@ -694,26 +699,6 @@ class DiveProfileChart extends ConsumerStatefulWidget {
           : 0) +
       _plotBorderWidth;
 
-  /// Builds the label for a tank's pressure row in the profile tooltip,
-  /// appending the gas type when the tank is known, e.g. "Tank 1 (EAN32)".
-  ///
-  /// [fallbackLabel] is used when the tank has no custom name; callers pass a
-  /// localized default (e.g. "Tank 1") so labeling stays translatable. The
-  /// pinned profile strip names its tank rows with it too.
-  static String tankTooltipLabel(DiveTank? tank, String fallbackLabel) {
-    final base = tank?.name ?? fallbackLabel;
-    if (tank == null) return base;
-    return '$base (${tank.gasMix.name})';
-  }
-
-  /// The [tankTooltipLabel] fallback for [tank], the [index]th cylinder
-  /// (from 0), as the legend names it: see [tankFallbackTitle].
-  static String tankDefaultLabel(
-    AppLocalizations l10n,
-    DiveTank? tank,
-    int index,
-  ) => tankFallbackTitle(l10n, tank, index + 1);
-
   /// Column widths for [tooltipRowText], used by this widget's own native
   /// bubble ([TooltipPresentation.nativeBubble]) to align its monospace
   /// label/value columns.
@@ -915,6 +900,7 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.decoStopCurve,
     this.labelCeilingAsCalculated = false,
     this.hasComputerStopInfo,
+    this.decoIsPlanned = true,
     this.recordedComputerMetrics,
     this.ascentRates,
     this.events,
@@ -1113,6 +1099,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// Whether multi-tank pressure data is available
   bool get _hasMultiTankPressure =>
       widget.tankPressures != null && widget.tankPressures!.isNotEmpty;
+
+  /// Names the tooltip's cylinders, as every other screen of the dive does.
+  /// Set at the top of each build, before any tooltip row is made.
+  late CylinderNamer _cylinderNamer;
 
   /// Get tank by ID for display purposes
   DiveTank? _getTankById(String tankId) {
@@ -2473,7 +2463,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       if (ndl == null) {
         ndlValue = '-';
       } else if (ndl < 0) {
-        ndlValue = l10n.diveLog_playbackStats_deco;
+        ndlValue =
+            widget.decoIsPlanned && _noStopAt(_activeDecoStops, spot.spotIndex)
+            ? l10n.diveLog_tooltip_ndlDecoNoStop
+            : l10n.diveLog_playbackStats_deco;
       } else if (ndl < 3600) {
         final min = ndl ~/ 60;
         final sec = ndl % 60;
@@ -2500,7 +2493,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         if (ndl == null) {
           overlayNdlValue = '-';
         } else if (ndl < 0) {
-          overlayNdlValue = l10n.diveLog_playbackStats_deco;
+          overlayNdlValue =
+              (overlay.analysis?.decoIsPlanned ?? false) &&
+                  _noStopAt(_overlayDecoStops(overlay), idx)
+              ? l10n.diveLog_tooltip_ndlDecoNoStop
+              : l10n.diveLog_playbackStats_deco;
         } else if (ndl < 3600) {
           final min = ndl ~/ 60;
           final sec = ndl % 60;
@@ -2919,6 +2916,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         sortedTankIds,
         tankComputerIds,
       );
+      // Named as every other screen of the dive names them, numbered by the
+      // cylinder's own place rather than its place among the pressure lines.
+      final titles = _cylinderNamer.seriesTitles(sortedTankIds);
       for (var i = 0; i < sortedTankIds.length; i++) {
         final tankId = sortedTankIds[i];
         if (!(_showTankPressure[tankId] ?? _showPressure)) continue;
@@ -2934,15 +2934,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 ? GasColors.forGasMix(tank.gasMix)
                 : _getTankColor(i));
         final tankLabel =
-            DiveProfileChart.tankTooltipLabel(
-              tank,
-              // Numbered as the cylinder card numbers it (#5500).
-              DiveProfileChart.tankDefaultLabel(
-                l10n,
-                tank,
-                tankListIndex(widget.tanks, tankId, orElse: i),
-              ),
-            ) +
+            titles[i] +
             _tankSourceSuffix(
               tankId,
               tankComputerIds,
@@ -3290,6 +3282,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _metricRanges.clear();
     _metricHasData.clear();
     final units = ref.watch(unitFormatterProvider);
+    _cylinderNamer = CylinderNamer.watch(
+      context,
+      ref,
+      widget.tanks ?? const [],
+    );
     final profileMetricColors = ref.watch(
       settingsProvider.select((s) => s.profileMetricColors),
     );
@@ -5383,7 +5380,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                         resolvedTouch != null &&
                         resolvedTouch.index < decoStopCurve.length &&
                         // 0 means no deco obligation at that sample (see
-                        // quantizeCeilingToStops) -- without this, hovering a
+                        // decoStopCurveFromStatuses) -- without this, hovering a
                         // no-deco dive drew a stray focus dot pinned to the
                         // surface line at every sample.
                         decoStopCurve[resolvedTouch.index] > 0)
@@ -6117,6 +6114,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           ),
     ];
   }
+
+  /// Whether [stops] is known at [index] and holds no stop there: past the
+  /// NDL, the ascent itself clears the ceiling (#5296). Only for a source
+  /// whose NDL and stops are planned ([ProfileAnalysis.decoIsPlanned]).
+  bool _noStopAt(List<double>? stops, int index) =>
+      stops != null && index < stops.length && stops[index] <= 0;
 
   /// The active source's deco stops, as drawn.
   List<double>? get _activeDecoStops =>

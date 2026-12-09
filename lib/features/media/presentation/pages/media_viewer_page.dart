@@ -152,6 +152,10 @@ class MediaViewerPage extends ConsumerStatefulWidget {
 
   /// What Unlink unlinks the item from (issue #5126); null offers none.
   final ViewerUnlinkScope? unlinkScope;
+
+  /// The record the viewer was opened from, which its Unlink removes the
+  /// photo from (issue #5272); null: the photo's first link of the scope.
+  final String? unlinkOwnerId;
   const MediaViewerPage({
     super.key,
     required this.mediaList,
@@ -162,6 +166,7 @@ class MediaViewerPage extends ConsumerStatefulWidget {
     this.focusSpeciesId,
     this.scratch,
     this.unlinkScope,
+    this.unlinkOwnerId,
   });
 
   @override
@@ -188,6 +193,9 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
 
   @override
   ViewerUnlinkScope? get unlinkScope => widget.unlinkScope;
+
+  @override
+  String? get unlinkOwnerId => widget.unlinkOwnerId;
   @override
   void onPhotoUnlinked(String mediaId) => _closeWhenEmptied();
 

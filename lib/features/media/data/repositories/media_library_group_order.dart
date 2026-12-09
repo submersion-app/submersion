@@ -55,7 +55,6 @@ List<LibraryGroupKey> libraryGroupKeys(
   required $TripsTable trips,
   required $DiveCentersTable diveCenters,
 }) {
-  final m = db.media;
   switch (grouping) {
     case MediaLibraryGrouping.none:
       return const [];
@@ -76,11 +75,13 @@ List<LibraryGroupKey> libraryGroupKeys(
       // groupByDive's precedence: a row goes under its dive, else its trip
       // (issue #1746), else its site, else its equipment item, else its dive
       // center (issue #1744), else Unlinked, which it renders last.
-      final isDive = m.diveId.isNotNull();
-      final isTrip = m.tripId.isNotNull();
-      final isSite = m.siteId.isNotNull();
-      final isEquipment = m.equipmentId.isNotNull();
-      final isDiveCenter = m.diveCenterId.isNotNull();
+      // The joined tables are each the row's first link of that kind
+      // (issue #5272).
+      final isDive = dives.id.isNotNull();
+      final isTrip = trips.id.isNotNull();
+      final isSite = attachedSites.id.isNotNull();
+      final isEquipment = equipment.id.isNotNull();
+      final isDiveCenter = diveCenters.id.isNotNull();
       return [
         LibraryGroupKey<int>(
           CaseWhenExpression<int>(
@@ -135,11 +136,11 @@ List<LibraryGroupKey> libraryGroupKeys(
         // Keeps two dives on the same date, or two sites of one name, apart.
         LibraryGroupKey<String>(
           coalesce<String>([
-            m.diveId,
-            m.tripId,
-            m.siteId,
-            m.equipmentId,
-            m.diveCenterId,
+            dives.id,
+            trips.id,
+            attachedSites.id,
+            equipment.id,
+            diveCenters.id,
             const Constant(''),
           ]),
           descending: false,

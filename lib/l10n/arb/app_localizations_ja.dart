@@ -8201,7 +8201,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'ランタイム';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11258,6 +11258,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'タンク$number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role$number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -14848,6 +14858,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_equipmentType_vest => 'ベスト';
+
+  @override
+  String get enum_equipmentType_shorts => 'ショートパンツ';
 
   @override
   String get enum_equipmentType_wing => 'ウイング';
@@ -21007,6 +21020,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件はライブラリにあります: リンクしました',
+      one: 'ライブラリにあります: リンクしました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -26826,6 +26850,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => '保存済みプランの並べ替え';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      '前回のダイブのレギュレーターを提案';
+
+  @override
   String get settings_conflict_field_tripListSort => 'トリップ一覧の並べ替え';
 
   @override
@@ -27519,6 +27547,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => '手動で設定した値';
+
+  @override
+  String get settings_conflict_field_removedCylinders => '削除したタンク';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'メディアの時刻のずれ';
@@ -29457,6 +29488,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get documents_detail_owner => '保存先';
+
+  @override
+  String get documents_owners_add => '別の記録にも分類';
+
+  @override
+  String get documents_linkedExisting => 'ライブラリにあります: リンクしました';
 
   @override
   String get documents_owner_pickerTitle => '保存先';
@@ -40673,6 +40710,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tankPresets_showInPickers => 'タンクの選択肢に表示';
 
   @override
+  String get tankPresets_suggestRegulator => '前回のダイブのレギュレーターを提案';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'タンクのサイズを選ぶと、前回のダイブでそのタンクに使ったレギュレーターが入力されます';
+
+  @override
   String get tankPresets_title => 'タンクのプリセット';
 
   @override
@@ -41366,6 +41410,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_cancelling => 'キャンセル中…';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '別の再解析がすでに実行中のため、今回の再解析は開始されませんでした。現在の再解析が終わってから、もう一度開始してください。';
+
+  @override
   String get reparseBatch_resultTitle => '再解析が完了しました';
 
   @override
@@ -41438,6 +41486,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '手動で設定した値はそのまま残ります。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '以前のバージョンのアプリで変更したダイブモード、ディリュエント、保守性、ボトムタイム、シリンダーの値は置き換えられる場合があります。';
 
   @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
@@ -41674,6 +41726,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '再同期できませんでした：元のファイルには複数のダイバーに一致するダイブがあり、このダイブがどのダイバーのものか記録されていません';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -43410,6 +43466,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrLabel_sock_type => '種類';
 
   @override
+  String get attrLabel_shorts_type => '種類';
+
+  @override
   String get attrLabel_buoyancy_kg => '浮力';
 
   @override
@@ -44023,6 +44082,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'ドライスーツ用（保温）';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'ネオプレン';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'テック（ポケット付き）';
+
+  @override
+  String get attrChoice_shorts_type_board => 'ボードショーツ（布）';
 
   @override
   String get attrChoice_dpv_style_tow_behind => '牽引型';
@@ -56351,6 +56419,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60分';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => '減圧、停止不要';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value（補間）';
   }
@@ -60017,7 +60088,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、名前、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
+    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
   }
 
   @override
@@ -63772,6 +63843,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_info_editGear => '器材を編集';
 
   @override
+  String get media_info_attachedTo => '添付先';
+
+  @override
+  String get media_info_attachedToAdd => '別の記録に添付';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return '$nameから外す';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return '$nameを開く';
   }
@@ -64843,6 +64925,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'ダイブを再解析';
+
+  @override
+  String get changeLog_label_resync => '元のファイルからダイブを再同期';
 
   @override
   String get changeLog_label_splitDive => 'ダイブを分割';
