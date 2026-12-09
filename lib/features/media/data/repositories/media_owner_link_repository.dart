@@ -9,6 +9,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 
 /// The records a photo or video belongs to (issue #5272). Reads and writes
 /// `media_owner_links` only.
@@ -402,7 +403,13 @@ class MediaOwnerLinkRepository {
     return ids.length;
   }
 
-  void _notify() => _db.notifyUpdates({TableUpdate.onTable(_db.media)});
+  /// Readers of media see the change, and sync is told, as the column
+  /// writes these links replaced did. A caller inside a sitting passes
+  /// notify: false and tells sync once, after its commit.
+  void _notify() {
+    _db.notifyUpdates({TableUpdate.onTable(_db.media)});
+    SyncEventBus.notifyLocalChange();
+  }
 
   static MediaOwnerRef? _refOf(QueryRow row) {
     for (final (kind, column) in _columns) {

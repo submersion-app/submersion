@@ -108,6 +108,8 @@ class HeldMediaReleaser {
         'mediaIdentificationCrops',
         await ids('media_identification_crops', 'id'),
       ),
+      // What the photo is on (issue #5272).
+      ('mediaOwnerLinks', await ids('media_owner_links', 'id')),
     ];
   }
 }

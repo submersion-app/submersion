@@ -635,6 +635,36 @@ void main() {
     expect(labelled, ['record_edit:media:owners']);
   });
 
+  test('taking a photo off a dive is History of the dive it left', () async {
+    await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11), diverId: 'me');
+    await MediaOwnerLinkRepository().link(
+      'p1',
+      const MediaOwnerRef(MediaOwnerKind.dive, 'd2'),
+    );
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    final session = await sitting('p1');
+    session.set(
+      photoOwnersField,
+      MediaOwnerEdits.none.removing(
+        const MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+      ),
+    );
+
+    await save(session);
+    await changeLog.settleAll();
+
+    final roots = await db
+        .customSelect(
+          'SELECT root_table, root_id FROM change_log_operations '
+          'WHERE label IS NOT NULL',
+        )
+        .get();
+    expect(roots.map((r) => (r.data['root_table'], r.data['root_id'])), [
+      ('dives', 'd1'),
+    ]);
+  });
+
   test('an owner removed in the sitting is taken off at Save', () async {
     await insertTestSite('s2', 'Steinwand');
     final links = MediaOwnerLinkRepository();

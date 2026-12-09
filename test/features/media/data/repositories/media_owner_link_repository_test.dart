@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -145,6 +146,22 @@ void main() {
       pending.map((r) => r.recordId),
       contains(mediaOwnerLinkId('m1', 'site', 's1')),
     );
+  });
+
+  // Linking from a record page tells sync, as the column write it replaced
+  // did; a sitting passes notify: false and tells sync once at its commit.
+  test('a link made with notify tells sync; one without does not', () async {
+    var told = 0;
+    final sub = SyncEventBus.changes.listen((_) => told++);
+    addTearDown(sub.cancel);
+
+    await repo.linkAll(['m1'], site);
+    await Future<void>.delayed(Duration.zero);
+    expect(told, 1);
+
+    await repo.link('m1', dive1, notify: false);
+    await Future<void>.delayed(Duration.zero);
+    expect(told, 1);
   });
 
   // Issue #5272: a species tagged on a photo on several dives is a sighting

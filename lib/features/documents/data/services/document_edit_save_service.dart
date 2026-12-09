@@ -13,6 +13,7 @@ import 'package:submersion/features/documents/presentation/providers/document_pr
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 
 const _log = LoggerService('DocumentEditSaveService');
 
@@ -192,6 +193,8 @@ class DocumentEditSaveService {
     for (final owner in record.document.owners) {
       await _documents.linkOwner(owner, [id]);
     }
+    // No sitting committed this write to tell sync for it.
+    SyncEventBus.notifyLocalChange();
     return read(id);
   }
 

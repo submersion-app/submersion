@@ -55,6 +55,9 @@ const Set<String> heldMediaChildEntities = {
   'mediaIdentificationRuns',
   'mediaIdentifications',
   'mediaIdentificationCrops',
+  // The records it is on (issue #5272): held with it, or a peer gets the
+  // links of a photo it does not have and the photo, later, with none.
+  'mediaOwnerLinks',
 };
 
 /// Whether a device that published [manifest] would delete media the hold
