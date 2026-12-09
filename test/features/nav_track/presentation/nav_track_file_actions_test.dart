@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
@@ -27,7 +28,7 @@ class _FakeRepository extends NavTrackRepository {
 class _FakeImportService implements NavTrackImportService {
   _FakeImportService({this.error, this.updated = true, this.recordedAt = 0});
 
-  /// Thrown by `parseFile` when it is a [NavTrackParseException], else by
+  /// Thrown by `readFile` when it is a [NavTrackParseException], else by
   /// `updateFromFile`.
   final Object? error;
   final bool updated;
@@ -38,13 +39,20 @@ class _FakeImportService implements NavTrackImportService {
   final updates = <({String routeId, Uint8List bytes, String? fileName})>[];
 
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) {
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) async {
     if (error is NavTrackParseException) throw error!;
-    return ParsedNavTrack(
-      points: [
-        NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
-        NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
-      ],
+    return (
+      parsed: ParsedNavTrack(
+        points: [
+          NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
+          NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
+        ],
+      ),
+      sourceFile: bytes,
     );
   }
 

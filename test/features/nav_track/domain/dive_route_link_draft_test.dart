@@ -44,8 +44,12 @@ void main() {
     expect(draft.hasChanges, isFalse);
   });
 
-  StagedRouteFileUpdate stagedUpdate() =>
-      (points: kTestNavTrackPoints, sourceFile: Uint8List.fromList([1, 2]));
+  StagedRouteFileUpdate stagedUpdate() => (
+    points: kTestNavTrackPoints,
+    sourceFile: Uint8List.fromList([1, 2]),
+    anchor: null,
+    sourceMetadata: null,
+  );
 
   test('updated stages a file update for Save on a route already here', () {
     // Issue #4231: nothing is written until the dive saves.

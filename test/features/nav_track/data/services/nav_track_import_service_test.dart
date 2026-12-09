@@ -638,7 +638,7 @@ void main() {
 
       final updated = await service.updateFromFile(
         routeId: id,
-        parsed: service.parseFile(bytes),
+        parsed: (await service.readFile(bytes)).parsed,
         sourceFile: bytes,
         sourceRef: '011.DAT.csv',
       );
@@ -652,11 +652,9 @@ void main() {
       ]);
     });
 
-    test('parseFile rejects a file it cannot read', () {
-      expect(
-        () => service.parseFile(
-          Uint8List.fromList('not,a,route\n1,2,3'.codeUnits),
-        ),
+    test('readFile rejects a file it cannot read', () async {
+      await expectLater(
+        service.readFile(Uint8List.fromList('not,a,route\n1,2,3'.codeUnits)),
         throwsA(isA<NavTrackParseException>()),
       );
     });
@@ -664,7 +662,7 @@ void main() {
     test('isSameRecording tells the route\'s own recording from another '
         'one of the same name', () async {
       final bytes = _fixture('seacraft_enc3_short.csv');
-      final parsed = service.parseFile(bytes);
+      final parsed = (await service.readFile(bytes)).parsed;
       final id = await routeRepo.insertImportedRoute(
         points: parsed.points,
         source: NavTrackSource.seacraftEnc,

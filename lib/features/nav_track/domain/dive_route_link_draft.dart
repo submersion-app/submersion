@@ -1,14 +1,18 @@
 import 'dart:typed_data';
 
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 
 /// A stored route's data read again from its file, waiting for the dive to
-/// be saved (issue #4231): the samples parsed from [sourceFile], and the
-/// file itself.
+/// be saved (issue #4231): the samples parsed from [sourceFile], the file
+/// itself, and what the file says on its own: the anchor a route without one
+/// takes, and its settings (null when it has none).
 typedef StagedRouteFileUpdate = ({
   List<NavTrackPoint> points,
   Uint8List sourceFile,
+  GeoPoint? anchor,
+  Map<String, Object?>? sourceMetadata,
 });
 
 /// The Dive Edit page's pending underwater route links (spec

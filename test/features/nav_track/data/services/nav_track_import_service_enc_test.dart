@@ -1,0 +1,276 @@
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/sync_clock.dart';
+import 'package:submersion/core/utils/geo_math.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
+import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
+import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
+
+import '../../../../helpers/test_database.dart';
+import 'parsers/seacraft_enc_fixtures.dart';
+
+const int _t0 = 1700000000;
+
+/// A minute of swimming east at 5 m, one record a second, starting 30 m
+/// north and 20 m east of the console's origin; record 30 carries a marker.
+Uint8List _dat() => encDat([
+  for (var i = 0; i < 60; i++)
+    EncRecordSpec(
+      utcSeconds: _t0 + i,
+      north: 30,
+      east: 20.0 + i,
+      depth: i == 0 ? 0 : 5,
+      distance: i.toDouble(),
+      speed10: 600,
+      aux: i == 30 ? -1 : 400,
+    ),
+]);
+
+const _origin = GeoPoint(10, 20);
+
+void main() {
+  late AppDatabase db;
+  late NavTrackRepository routeRepo;
+  late NavTrackImportService service;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    SyncClock.instance.configure(nodeId: 'node-test', now: () => 1000);
+    routeRepo = NavTrackRepository();
+    service = NavTrackImportService(
+      routeRepository: routeRepo,
+      diveRepository: DiveRepository(),
+      deviceOffsetMinutesAt: (_) => 60,
+    );
+  });
+
+  tearDown(() async {
+    SyncClock.instance.reset();
+    await tearDownTestDatabase();
+  });
+
+  Future<void> seedDive(String id, int wallClockSeconds) => db
+      .into(db.dives)
+      .insert(
+        DivesCompanion.insert(
+          id: id,
+          diveDateTime: wallClockSeconds * 1000,
+          exitTime: Value((wallClockSeconds + 3600) * 1000),
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+
+  group('navTrackSourceKey', () {
+    test('gives every name of one console recording the same key', () {
+      for (final name in [
+        '013.DAT',
+        '013.dat',
+        '013.zip',
+        '013.DAT.csv',
+        'Route_SEACRAFT 12345678 013.DAT.csv',
+      ]) {
+        expect(navTrackSourceKey(name), 'enc:013', reason: name);
+      }
+    });
+
+    test('keeps any other name as it is', () {
+      expect(navTrackSourceKey('track.csv'), 'track.csv');
+      expect(navTrackSourceKey('1013.DAT'), '1013.DAT');
+    });
+  });
+
+  group('a .dat file', () {
+    test('takes the time zone a stored dive implies', () async {
+      // The dive's wall clock runs two hours ahead of the console's UTC.
+      await seedDive('d1', _t0 + 7200 + 10);
+
+      final preview = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(preview.parsed.points.first.timestamp, _t0 + 7200);
+      expect(preview.candidateDives.map((d) => d.id), ['d1']);
+      final bundle = readSeacraftEncBundle(preview.sourceFile);
+      expect(bundle.utcOffsetMinutes, 120);
+      expect(bundle.routeNumber, '013');
+      expect(bundle.dat, _dat());
+    });
+
+    test('falls back to the device zone without a dive', () async {
+      final preview = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(preview.parsed.points.first.timestamp, _t0 + 3600);
+      expect(readSeacraftEncBundle(preview.sourceFile).utcOffsetMinutes, 60);
+    });
+
+    test('keeps the console markers and rebases on the start', () async {
+      final preview = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(preview.parsed.markers.single.index, 30);
+      expect(preview.parsed.points.first.north, 0);
+      expect(preview.parsed.points.first.east, 0);
+    });
+
+    test('rejects a file that is not whole records', () async {
+      await expectLater(
+        service.prepare(Uint8List(37), fileName: '013.DAT'),
+        throwsA(isA<NavTrackParseException>()),
+      );
+    });
+  });
+
+  group('a bundle', () {
+    Uint8List bundle({int? offset, bool withLoc = true, bool plan = true}) {
+      final start = offsetToGeoPoint(_origin, east: 20, north: 30);
+      return SeacraftEncBundle(
+        routeNumber: '013',
+        dat: _dat(),
+        loc: withLoc
+            ? encLoc([
+                (
+                  utcSeconds: _t0 + 10,
+                  lat: offsetToGeoPoint(start, east: 10, north: 0).latitude,
+                  lon: offsetToGeoPoint(start, east: 10, north: 0).longitude,
+                ),
+              ])
+            : null,
+        settings: Uint8List.fromList(
+          encSettings(
+            planLat: plan ? _origin.latitude : null,
+            planLon: plan ? _origin.longitude : null,
+          ).codeUnits,
+        ),
+        utcOffsetMinutes: offset,
+      ).encode();
+    }
+
+    test('keeps a bundle with its manifest byte for byte', () async {
+      final bytes = bundle(offset: 180);
+
+      final preview = await service.prepare(bytes, fileName: '013.zip');
+
+      expect(preview.sourceFile, same(bytes));
+      expect(preview.parsed.points.first.timestamp, _t0 + 3 * 3600);
+    });
+
+    test('stores the anchor from the console GPS and the settings', () async {
+      final preview = await service.prepare(
+        bundle(offset: 0),
+        fileName: '013.zip',
+      );
+      final id = await service.commit(
+        parsed: preview.parsed,
+        sourceRef: preview.sourceRef,
+        diverId: null,
+        sourceFile: preview.sourceFile,
+      );
+
+      final route = (await routeRepo.getById(id))!;
+      final start = offsetToGeoPoint(_origin, east: 20, north: 30);
+      expect(
+        distanceMeters(
+          GeoPoint(route.anchorLatitude!, route.anchorLongitude!),
+          start,
+        ),
+        lessThan(1),
+      );
+      expect(route.sourceMetadata!['MODE'], 'M-P');
+      expect((await routeRepo.getMarkers(route)).single.rawValue, -1);
+    });
+
+    test('anchors on the plan origin without GPS', () async {
+      final preview = await service.prepare(
+        bundle(offset: 0, withLoc: false),
+        fileName: '013.zip',
+      );
+      expect(
+        distanceMeters(
+          preview.parsed.anchor!,
+          offsetToGeoPoint(_origin, east: 20, north: 30),
+        ),
+        lessThan(1),
+      );
+    });
+
+    test('has no anchor of its own without GPS or a plan', () async {
+      final preview = await service.prepare(
+        bundle(offset: 0, withLoc: false, plan: false),
+        fileName: '013.zip',
+      );
+      expect(preview.parsed.anchor, isNull);
+    });
+
+    test('is offered as an update of the same recording from a CSV '
+        'name', () async {
+      final first = await service.prepare(_dat(), fileName: '013.DAT');
+      await service.commit(
+        parsed: first.parsed,
+        sourceRef: 'Route_SEACRAFT 12345678 013.DAT.csv',
+        diverId: null,
+        sourceFile: first.sourceFile,
+      );
+
+      final again = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(again.duplicateOfRouteId, isNotNull);
+      expect(again.duplicateIsSameRecording, isTrue);
+    });
+  });
+
+  group('updating from a file', () {
+    Future<String> insertRoute({GeoPoint? anchor}) async {
+      final preview = await service.prepare(_dat(), fileName: '013.DAT');
+      return routeRepo.insertImportedRoute(
+        points: preview.parsed.points,
+        source: NavTrackSource.seacraftEnc,
+        sourceRef: '013.DAT',
+        anchorLatitude: anchor?.latitude,
+        anchorLongitude: anchor?.longitude,
+      );
+    }
+
+    final consoleAnchor = ParsedNavTrack(
+      points: const [],
+      anchor: const GeoPoint(1, 2),
+      sourceMetadata: const {'MODE': 'D-P'},
+    );
+
+    Future<void> update(String id) async {
+      final read = await service.readFile(_dat(), fileName: '013.DAT');
+      await service.updateFromFile(
+        routeId: id,
+        parsed: ParsedNavTrack(
+          points: read.parsed.points,
+          anchor: consoleAnchor.anchor,
+          sourceMetadata: consoleAnchor.sourceMetadata,
+        ),
+        sourceFile: read.sourceFile,
+      );
+    }
+
+    test('gives a route without an anchor the console anchor', () async {
+      final id = await insertRoute();
+      await update(id);
+      final route = (await routeRepo.getById(id))!;
+      expect(route.anchorLatitude, 1);
+      expect(route.anchorLongitude, 2);
+      expect(route.sourceMetadata!['MODE'], 'D-P');
+    });
+
+    test('never moves an anchor the route already has', () async {
+      final id = await insertRoute(anchor: const GeoPoint(5, 6));
+      await update(id);
+      final route = (await routeRepo.getById(id))!;
+      expect(route.anchorLatitude, 5);
+      expect(route.anchorLongitude, 6);
+    });
+  });
+}

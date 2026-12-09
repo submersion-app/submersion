@@ -85,6 +85,7 @@ NavTrackImportPreview _preview({
     duplicateIsSameRecording:
         duplicateIsSameRecording ?? duplicateOfRouteId != null,
     sourceRef: '005.DAT.csv',
+    sourceFile: Uint8List(0),
     diverId: diverId,
   );
 }
@@ -348,7 +349,11 @@ Future<GoRouter> _pumpWithRouter(
 /// them without touching a real database.
 class _RecordingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   String? lastUpdatedRouteId;
   Uint8List? lastUpdatedSourceFile;
@@ -409,7 +414,11 @@ class _RecordingImportService implements NavTrackImportService {
 /// own parse-error branch (as opposed to the preview's).
 class _ParseRejectingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -448,7 +457,11 @@ class _ParseRejectingImportService implements NavTrackImportService {
 /// of a commit that never lands.
 class _ThrowingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -1434,7 +1447,11 @@ void main() {
 
 class _FailingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -1474,7 +1491,11 @@ class _FailingImportService implements NavTrackImportService {
 /// branch (as opposed to the localized parse-reason text).
 class _GenericFailingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({

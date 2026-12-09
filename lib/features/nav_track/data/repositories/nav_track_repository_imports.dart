@@ -165,11 +165,17 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   /// them, and [sourceFile], the original file they came from. A non-null
   /// [sourceRef] also records the new file's name. Returns false when the
   /// route no longer exists, so nothing was updated.
+  ///
+  /// [anchorIfMissing], the file's own anchor, is written only to a route
+  /// that has no anchor at all: one the diver set or the route inherited is
+  /// never overwritten. A non-null [sourceMetadata] replaces the stored one.
   Future<bool> updateImportedData(
     String routeId, {
     required List<NavTrackPoint> points,
     required Uint8List sourceFile,
     String? sourceRef,
+    GeoPoint? anchorIfMissing,
+    Map<String, Object?>? sourceMetadata,
   }) async {
     try {
       if (points.length < 2) {
@@ -199,10 +205,27 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
               durationSeconds: Value(stats.durationSeconds),
               points: Value(encodeNavTrackPoints(points)),
               sourceFile: Value(_encodeSourceFileOrNull(routeId, sourceFile)),
+              sourceMetadata: sourceMetadata == null
+                  ? const Value.absent()
+                  : Value(encodeNavTrackSourceMetadata(sourceMetadata)),
               updatedAt: Value(now),
             ),
           );
       if (rowsAffected == 0) return false;
+      if (anchorIfMissing != null) {
+        await (_db.update(_db.navTracks)..where(
+              (t) =>
+                  t.id.equals(routeId) &
+                  t.anchorLatitude.isNull() &
+                  t.anchorLongitude.isNull(),
+            ))
+            .write(
+              NavTracksCompanion(
+                anchorLatitude: Value(anchorIfMissing.latitude),
+                anchorLongitude: Value(anchorIfMissing.longitude),
+              ),
+            );
+      }
       await _markPending(routeId, now);
       return true;
     } catch (e, stackTrace) {

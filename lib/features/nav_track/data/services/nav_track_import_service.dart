@@ -4,7 +4,10 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/gps_log/data/services/track_import/track_timezone_resolver.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_csv_parser.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_matcher.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_segmenter.dart';
@@ -45,6 +48,12 @@ class NavTrackImportPreview {
 
   final String sourceRef;
 
+  /// The bytes to store with the route: the picked file itself, or for a
+  /// Seacraft ENC `.dat` or a ZIP without the app's manifest, the bundle
+  /// built from it (design spec 2026-12-09-seacraft-enc-ble-import-design.md,
+  /// D2, D12).
+  final Uint8List sourceFile;
+
   /// The diver this preview was prepared for: whose dives it proposes and
   /// whose routes it checked for a duplicate. Saving passes it back to
   /// [NavTrackImportService.commit], so switching profile while the review
@@ -61,6 +70,7 @@ class NavTrackImportPreview {
     required this.duplicateOfRouteId,
     this.duplicateIsSameRecording = false,
     required this.sourceRef,
+    required this.sourceFile,
     this.diverId,
   });
 
@@ -72,6 +82,31 @@ class NavTrackImportPreview {
       (stats.maxSpeed == null || stats.maxSpeed == 0);
 }
 
+/// A route file read for import: the route, and the bytes to keep with it.
+typedef NavTrackFileRead = ({ParsedNavTrack parsed, Uint8List sourceFile});
+
+/// The key two routes from the same console recording share, whichever way
+/// they arrived (design spec 2026-12-09-seacraft-enc-ble-import-design.md,
+/// D6): a name ending in `<nnn>.DAT`, `<nnn>.DAT.csv` or `<nnn>.zip`, in any
+/// case and after any prefix, becomes `enc:<nnn>`. Any other name is its
+/// own key.
+String navTrackSourceKey(String sourceRef) {
+  final match = _encRouteName.firstMatch(sourceRef);
+  return match == null ? sourceRef : 'enc:${match.group(1)}';
+}
+
+final _encRouteName = RegExp(
+  r'(?:^|\D)(\d{3})\.(?:dat(?:\.csv)?|zip)$',
+  caseSensitive: false,
+);
+
+/// The console's route number in a file name such as `013.DAT`, or `000`.
+String _routeNumberOf(String? fileName) {
+  if (fileName == null) return '000';
+  final match = _encRouteName.firstMatch(fileName);
+  return match?.group(1) ?? '000';
+}
+
 /// Prepares and commits a Seacraft ENC route import in two steps, so the
 /// review page can let the diver adjust the dive link, the site and the
 /// clock offset before anything is persisted.
@@ -79,39 +114,94 @@ class NavTrackImportService {
   final NavTrackRepository _routeRepository;
   final DiveRepository _diveRepository;
   final Future<String?> Function() _currentDiverId;
+  final int Function(DateTime utc) _deviceOffsetMinutesAt;
 
   /// [currentDiverId] resolves the active diver, whose dives the review
   /// proposes and who owns the new route. Omitted (or resolving to null),
   /// every dive is considered and the route is ownerless.
+  ///
+  /// [deviceOffsetMinutesAt] is the device's time zone offset at an instant,
+  /// the fallback for a recording in real UTC that no dive places (D3).
   NavTrackImportService({
     NavTrackRepository? routeRepository,
     DiveRepository? diveRepository,
     Future<String?> Function()? currentDiverId,
+    int Function(DateTime utc)? deviceOffsetMinutesAt,
   }) : _routeRepository = routeRepository ?? NavTrackRepository(),
        _diveRepository = diveRepository ?? DiveRepository(),
-       _currentDiverId = currentDiverId ?? _noDiver;
+       _currentDiverId = currentDiverId ?? _noDiver,
+       _deviceOffsetMinutesAt = deviceOffsetMinutesAt ?? _deviceOffset;
 
   static Future<String?> _noDiver() async => null;
 
-  /// Parses [bytes] as a Seacraft ENC CSV. Throws [NavTrackParseException]
-  /// (with its [NavTrackParseReason]) on anything the diver needs to act on;
-  /// callers surface that through `navTrackParseErrorText`, never a raw
-  /// message. Writes nothing.
+  static int _deviceOffset(DateTime utc) =>
+      utc.toLocal().timeZoneOffset.inMinutes;
+
+  /// Reads [bytes] as a route for import or for an update: a Seacraft ENC
+  /// CSV, a `.dat` (told by [fileName]) or a ZIP bundle. A recording in
+  /// real UTC is put on the dives' wall clock with the offset [dives]
+  /// constrain, otherwise the device's zone at the recording time (D3), and
+  /// kept as a bundle that records that offset. Without [dives], the active
+  /// diver's are read.
+  ///
+  /// Throws [NavTrackParseException] when [bytes] are not a route.
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) async {
+    final SeacraftEncBundle picked;
+    if (isSeacraftEncBundleBytes(bytes)) {
+      picked = readSeacraftEncBundleForImport(bytes);
+    } else if (fileName != null && fileName.toLowerCase().endsWith('.dat')) {
+      picked = SeacraftEncBundle(
+        routeNumber: _routeNumberOf(fileName),
+        dat: bytes,
+      );
+    } else {
+      return (parsed: parseSeacraftEncCsv(bytes), sourceFile: bytes);
+    }
+    if (picked.utcOffsetMinutes != null) {
+      return (parsed: readSeacraftEncRoute(picked), sourceFile: bytes);
+    }
+    final span = seacraftEncUtcSpan(picked.dat);
+    final deviceOffset = _deviceOffsetMinutesAt(span.first);
+    final offset =
+        resolveOffsetFromDives(
+          firstFixUtc: span.first,
+          lastFixUtc: span.last,
+          dives:
+              dives ??
+              await _diveRepository.getAllDives(
+                diverId: await _currentDiverId(),
+              ),
+          deviceOffsetMinutes: deviceOffset,
+        ) ??
+        deviceOffset;
+    final bundle = picked.copyWith(utcOffsetMinutes: offset);
+    return (parsed: readSeacraftEncRoute(bundle), sourceFile: bundle.encode());
+  }
+
+  /// Reads [bytes] ([readFile]) and gathers what the review page shows.
+  /// Throws [NavTrackParseException] (with its [NavTrackParseReason]) on
+  /// anything the diver needs to act on; callers surface that through
+  /// `navTrackParseErrorText`, never a raw message. Writes nothing.
   Future<NavTrackImportPreview> prepare(
     Uint8List bytes, {
     String? fileName,
   }) async {
-    final parsed = parseSeacraftEncCsv(bytes);
+    // Resolved once: the time zone, the proposal and the duplicate check
+    // must agree on whose dives and routes they read.
+    final diverId = await _currentDiverId();
+    final dives = await _diveRepository.getAllDives(diverId: diverId);
+
+    final read = await readFile(bytes, fileName: fileName, dives: dives);
+    final parsed = read.parsed;
     final stats = NavTrackStats.of(parsed.points);
     final segmentation = NavTrackSegmenter.classify(parsed.points);
 
     final routeStartSeconds = parsed.points.first.timestamp;
     final routeEndSeconds = parsed.points.last.timestamp;
-
-    // Resolved once: the proposal and the duplicate check must agree on
-    // whose dives and routes they read.
-    final diverId = await _currentDiverId();
-    final dives = await _diveRepository.getAllDives(diverId: diverId);
     final candidates = NavTrackMatcher.candidatesFor(
       routeStartSeconds: routeStartSeconds,
       routeEndSeconds: routeEndSeconds,
@@ -141,6 +231,7 @@ class NavTrackImportService {
       duplicateOfRouteId: duplicate?.id,
       duplicateIsSameRecording: duplicate?.sameRecording ?? false,
       sourceRef: sourceRef,
+      sourceFile: read.sourceFile,
       diverId: diverId,
     );
   }
@@ -158,7 +249,9 @@ class NavTrackImportService {
   /// scope. It owns an unlinked route.
   ///
   /// [sourceFile] is the file [parsed] came from, stored with the route
-  /// (issue #4231).
+  /// (issue #4231). An anchor the file carries ([ParsedNavTrack.anchor]) is
+  /// stored as the route's own and wins over [siteId]'s pin; its settings
+  /// become the route's source metadata.
   Future<String> commit({
     required ParsedNavTrack parsed,
     required String sourceRef,
@@ -179,14 +272,19 @@ class NavTrackImportService {
     diverId: diverId,
     siteId: siteId,
     equipmentId: equipmentId,
+    anchorLatitude: parsed.anchor?.latitude,
+    anchorLongitude: parsed.anchor?.longitude,
+    sourceMetadata: parsed.sourceMetadata,
     sourceFile: sourceFile,
   );
 
   /// Replaces [routeId]'s data with [parsed], the file [sourceFile] read
   /// again, and keeps every setting on the route (issue #4231): the dive
   /// link, site, name, device, anchor and correction. A non-null
-  /// [sourceRef] also records the file's name. Returns false when the route
-  /// no longer exists.
+  /// [sourceRef] also records the file's name. A route with no anchor at all
+  /// takes the file's own ([ParsedNavTrack.anchor], D7); the file's settings
+  /// replace the source metadata. Returns false when the route no longer
+  /// exists.
   Future<bool> updateFromFile({
     required String routeId,
     required ParsedNavTrack parsed,
@@ -197,13 +295,9 @@ class NavTrackImportService {
     points: parsed.points,
     sourceFile: sourceFile,
     sourceRef: sourceRef,
+    anchorIfMissing: parsed.anchor,
+    sourceMetadata: parsed.sourceMetadata,
   );
-
-  /// Parses [bytes], a file the diver picked to update a stored route from
-  /// (issue #4231), so the caller can compare it with that route before
-  /// anything is written. Throws [NavTrackParseException] when the file is
-  /// not a route this app reads.
-  ParsedNavTrack parseFile(Uint8List bytes) => parseSeacraftEncCsv(bytes);
 
   /// True when [parsed] is [route]'s own recording read again: the two
   /// recording windows overlap in time. A file of the same name recorded at
@@ -239,6 +333,7 @@ class NavTrackImportService {
     String? diverId,
   }) async {
     final windowMs = duplicateWindow.inMilliseconds;
+    final key = navTrackSourceKey(sourceRef);
     final startMs = startSeconds * 1000;
     final endMs = endSeconds * 1000;
     // Only routes [diverId] can see: updating overwrites the duplicate's
@@ -250,7 +345,8 @@ class NavTrackImportService {
       // Only an ENC route can be updated from an ENC file: a route of
       // another source with the same file name keeps its own data.
       if (route.source != NavTrackSource.seacraftEnc) continue;
-      if (route.sourceRef != sourceRef) continue;
+      final ref = route.sourceRef;
+      if (ref == null || navTrackSourceKey(ref) != key) continue;
       if (_overlaps(route, startMs, endMs)) {
         return (id: route.id, sameRecording: true);
       }

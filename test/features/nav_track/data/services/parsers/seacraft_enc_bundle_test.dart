@@ -1,0 +1,107 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+
+Uint8List _zip(Map<String, List<int>> files) {
+  final archive = Archive();
+  files.forEach((name, bytes) => archive.add(ArchiveFile.bytes(name, bytes)));
+  return ZipEncoder().encodeBytes(archive);
+}
+
+void main() {
+  final dat = Uint8List.fromList(List.generate(72, (i) => i));
+  final loc = Uint8List.fromList(List.generate(16, (i) => 200 - i));
+  final settings = Uint8List.fromList(latin1.encode('MODE:M-P\r\n'));
+
+  test('keeps every file byte for byte through encode and read', () {
+    final bytes = SeacraftEncBundle(
+      routeNumber: '013',
+      dat: dat,
+      loc: loc,
+      settings: settings,
+      utcOffsetMinutes: 120,
+    ).encode();
+
+    expect(isSeacraftEncBundleBytes(bytes), isTrue);
+    final read = readSeacraftEncBundle(bytes);
+    expect(read.routeNumber, '013');
+    expect(read.dat, dat);
+    expect(read.loc, loc);
+    expect(read.settings, settings);
+    expect(read.utcOffsetMinutes, 120);
+  });
+
+  test('stores the files under the console names', () {
+    final bytes = SeacraftEncBundle(routeNumber: '007', dat: dat).encode();
+    final names = ZipDecoder().decodeBytes(bytes).map((f) => f.name).toSet();
+    expect(names, {'007.DAT', kSeacraftEncManifestName});
+  });
+
+  test('reads a ZIP made by hand, in a folder, any case', () {
+    final read = readSeacraftEncBundle(
+      _zip({
+        'route/005.dat': dat,
+        'route/005.loc': loc,
+        'route/notes.txt': [1, 2],
+        '__MACOSX/._005.dat': [0],
+      }),
+    );
+    expect(read.routeNumber, '005');
+    expect(read.dat, dat);
+    expect(read.loc, loc);
+    expect(read.settings, isNull);
+    expect(read.utcOffsetMinutes, isNull);
+  });
+
+  test('rejects an archive without a recording', () {
+    expect(
+      () => readSeacraftEncBundle(_zip({'005.LOC': loc})),
+      throwsA(isA<SeacraftEncBundleException>()),
+    );
+  });
+
+  test('rejects an archive with two recordings', () {
+    expect(
+      () => readSeacraftEncBundle(_zip({'005.DAT': dat, '006.DAT': dat})),
+      throwsA(isA<SeacraftEncBundleException>()),
+    );
+  });
+
+  test('rejects a member over its cap', () {
+    expect(
+      () => readSeacraftEncBundle(
+        _zip({'005.DAT': dat, '005.T': Uint8List(64 * 1024 + 1)}),
+      ),
+      throwsA(isA<SeacraftEncBundleException>()),
+    );
+  });
+
+  test('rejects bytes that are not a ZIP', () {
+    final bytes = Uint8List.fromList([0x50, 0x4B, 0x03, 0x04, 1, 2, 3]);
+    expect(
+      () => readSeacraftEncBundle(bytes),
+      throwsA(isA<SeacraftEncBundleException>()),
+    );
+  });
+
+  test('ignores a manifest offset that cannot be a time zone', () {
+    final read = readSeacraftEncBundle(
+      _zip({
+        '005.DAT': dat,
+        kSeacraftEncManifestName: utf8.encode('{"utcOffsetMinutes": 99999}'),
+      }),
+    );
+    expect(read.utcOffsetMinutes, isNull);
+  });
+
+  test('a CSV is not a bundle', () {
+    expect(
+      isSeacraftEncBundleBytes(Uint8List.fromList(utf8.encode('Time,X'))),
+      isFalse,
+    );
+  });
+}

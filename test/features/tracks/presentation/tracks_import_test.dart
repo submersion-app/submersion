@@ -34,7 +34,11 @@ Uint8List _fixture(String name) =>
 /// Hands back a fixed preview so the flow can be followed past the picker.
 class _PreparedNavImport implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -78,6 +82,7 @@ class _PreparedNavImport implements NavTrackImportService {
       nearbyDives: const [],
       duplicateOfRouteId: null,
       sourceRef: fileName ?? '',
+      sourceFile: bytes,
     );
   }
 

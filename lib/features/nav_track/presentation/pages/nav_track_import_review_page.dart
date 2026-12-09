@@ -303,7 +303,12 @@ class _NavTrackImportReviewPageState
     if (widget.returnResult) {
       Navigator.of(context).pop<NavTrackImportResult>((
         routeId: routeId,
-        update: (points: preview.parsed.points, sourceFile: widget.bytes),
+        update: (
+          points: preview.parsed.points,
+          sourceFile: preview.sourceFile,
+          anchor: preview.parsed.anchor,
+          sourceMetadata: preview.parsed.sourceMetadata,
+        ),
       ));
       return;
     }
@@ -317,7 +322,7 @@ class _NavTrackImportReviewPageState
           .updateFromFile(
             routeId: routeId,
             parsed: preview.parsed,
-            sourceFile: widget.bytes,
+            sourceFile: preview.sourceFile,
           );
       // Deleted since the review opened (here or by a sync): nothing was
       // written, so say so rather than open a track that is gone. The diver
@@ -366,7 +371,7 @@ class _NavTrackImportReviewPageState
             name: name.isEmpty ? null : name,
             deviceName: _equipmentName,
             equipmentId: _equipmentId,
-            sourceFile: widget.bytes,
+            sourceFile: preview.sourceFile,
           );
     } on NavTrackParseException catch (e) {
       if (!mounted) return;
