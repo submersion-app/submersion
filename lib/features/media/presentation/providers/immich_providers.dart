@@ -6,7 +6,6 @@ import 'package:submersion/features/media/data/immich/immich_settings.dart';
 import 'package:submersion/features/media/data/immich/immich_window.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
-import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 
 final immichSettingsStoreProvider = Provider<ImmichSettingsStore>(
   (ref) => ImmichSettingsStore(),
@@ -62,22 +61,5 @@ final immichDiveMediaProvider = FutureProvider.autoDispose
       return [
         for (final asset in await api.assetsIn(window))
           immichMediaItem(asset, api, diveId: diveId),
-      ];
-    });
-
-/// The trip's Immich photos as media items; null when Immich is not set up.
-final immichTripMediaProvider = FutureProvider.autoDispose
-    .family<List<MediaItem>?, String>((ref, tripId) async {
-      final api = ref.watch(immichApiProvider);
-      if (api == null) return null;
-      final window = await ref.watch(
-        tripByIdProvider(
-          tripId,
-        ).selectAsync((trip) => trip == null ? null : immichTripWindow(trip)),
-      );
-      if (window == null) return null;
-      return [
-        for (final asset in await api.assetsIn(window))
-          immichMediaItem(asset, api),
       ];
     });

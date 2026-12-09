@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -52,8 +49,6 @@ class TripPhotoSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mediaCountAsync = ref.watch(mediaCountForTripProvider(tripId));
     final previewAsync = ref.watch(tripMediaPreviewProvider(tripId));
-    final hasImmichPhotos =
-        ref.watch(immichTripMediaProvider(tripId)).value?.isNotEmpty ?? false;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -135,7 +130,6 @@ class TripPhotoSection extends ConsumerWidget {
             previewAsync.when(
               data: (preview) {
                 if (preview.mediaCount == 0) {
-                  if (hasImmichPhotos) return const SizedBox.shrink();
                   return _EmptyState(
                     onScanPressed: onScanPressed,
                     onAddPressed: onAddPressed,
@@ -157,7 +151,6 @@ class TripPhotoSection extends ConsumerWidget {
                 style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
               ),
             ),
-            ImmichPhotos(photos: immichTripMediaProvider(tripId)),
           ],
         ),
       ),

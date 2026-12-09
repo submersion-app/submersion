@@ -9,7 +9,7 @@ import 'package:submersion/features/media/data/immich/immich_settings.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_load_state.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The longest reach before or after a dive, in minutes.
