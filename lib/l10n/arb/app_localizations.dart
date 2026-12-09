@@ -70615,6 +70615,12 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get attrLabel_sock_type;
 
+  /// No description provided for @attrLabel_shorts_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get attrLabel_shorts_type;
+
   /// No description provided for @attrLabel_buoyancy_kg.
   ///
   /// In en, this message translates to:
@@ -71832,6 +71838,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drysuit (thermal)'**
   String get attrChoice_sock_type_drysuit;
+
+  /// No description provided for @attrChoice_shorts_type_neoprene.
+  ///
+  /// In en, this message translates to:
+  /// **'Neoprene'**
+  String get attrChoice_shorts_type_neoprene;
+
+  /// No description provided for @attrChoice_shorts_type_tech.
+  ///
+  /// In en, this message translates to:
+  /// **'Tech (pockets)'**
+  String get attrChoice_shorts_type_tech;
+
+  /// No description provided for @attrChoice_shorts_type_board.
+  ///
+  /// In en, this message translates to:
+  /// **'Board (cloth)'**
+  String get attrChoice_shorts_type_board;
 
   /// No description provided for @attrChoice_dpv_style_tow_behind.
   ///

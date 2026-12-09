@@ -45152,6 +45152,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get attrLabel_sock_type => 'Típus';
 
   @override
+  String get attrLabel_shorts_type => 'Típus';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Felhajtóerő';
 
   @override
@@ -45767,6 +45770,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Száraz ruha (hőszigetelő)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neoprén';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tech (zsebes)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Fürdőnadrág (textil)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'Vontatott';

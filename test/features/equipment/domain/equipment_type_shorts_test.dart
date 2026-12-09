@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/buoyancy/gear_buoyancy_traits.dart';
+import 'package:submersion/core/buoyancy/gear_feature.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_piece_ids.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_groups.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/features/equipment/domain/constants/observation_tag_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
+import 'package:submersion/features/equipment/domain/services/gear_feature_mapper.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_composer.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_model.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_artwork.gen.dart';
@@ -128,6 +135,130 @@ void main() {
         'shorts_side',
       ]);
       expect(trimArtwork, contains('shorts_side'));
+    });
+  });
+
+  group('attributes', () {
+    final shared = {
+      ...EquipmentAttributeCatalog.universal,
+      ...EquipmentAttributeCatalog.purchase,
+      ...EquipmentAttributeCatalog.appearance,
+    }.map((d) => d.key).toSet();
+
+    test('shorts record size, thickness and kind', () {
+      final keys = EquipmentAttributeCatalog.attributesFor(
+        EquipmentType.shorts,
+      ).map((d) => d.key).where((k) => !shared.contains(k)).toList();
+      expect(keys, [
+        EquipmentAttrKeys.size,
+        EquipmentAttrKeys.thicknessMm,
+        EquipmentAttrKeys.shortsType,
+      ]);
+    });
+
+    test('the kind is a choice of neoprene, tech and board', () {
+      final kind = EquipmentAttributeCatalog.defFor(
+        EquipmentAttrKeys.shortsType,
+      )!;
+      expect(kind.key, 'shorts_type');
+      expect(kind.kind, AttributeKind.choice);
+      expect(kind.choiceKeys, ['neoprene', 'tech', 'board']);
+    });
+
+    test('every field and option has a label in every locale', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        for (final def in EquipmentAttributeCatalog.attributesFor(
+          EquipmentType.shorts,
+        )) {
+          expect(
+            attributeLabel(l10n, def.key),
+            isNot(def.key),
+            reason: '${locale.languageCode}: attrLabel_${def.key}',
+          );
+          for (final option in def.choiceKeys) {
+            expect(
+              attributeChoiceLabel(l10n, def.key, option),
+              isNot(option),
+              reason: '${locale.languageCode}: attrChoice_${def.key}_$option',
+            );
+          }
+        }
+      }
+    });
+  });
+
+  group('buoyancy', () {
+    GearFeature shorts({double? mm, String? kind}) => GearFeature.fromEquipment(
+      id: 's',
+      type: EquipmentType.shorts,
+      name: 'Shorts',
+      traits: GearBuoyancyTraits(primaryThicknessMm: mm, shortsType: kind),
+    );
+
+    test('neoprene lifts 0.15 kg per millimetre', () {
+      expect(shorts(mm: 1.5, kind: 'neoprene').priorKg, closeTo(0.225, 1e-9));
+    });
+
+    test('a thickness with no kind is read as neoprene', () {
+      // Only neoprene is sold by the millimetre.
+      expect(shorts(mm: 3).priorKg, closeTo(0.45, 1e-9));
+    });
+
+    test('tech and board shorts add no lift, whatever the thickness', () {
+      expect(shorts(mm: 3, kind: 'tech').priorKg, 0.0);
+      expect(shorts(mm: 3, kind: 'board').priorKg, 0.0);
+      expect(shorts(kind: 'board').priorKg, 0.0);
+    });
+
+    test('an implausible thickness is clamped', () {
+      expect(shorts(mm: 15).priorKg, 1.5);
+    });
+
+    test('with nothing filled in they fall back to their own default', () {
+      expect(shorts().priorKg, 0.2);
+      expect(shorts().dryMassKg, 0.3);
+    });
+
+    test('a thickness stated only in the name still counts', () {
+      final named = GearFeature.fromEquipment(
+        id: 's',
+        type: EquipmentType.shorts,
+        name: 'Neosport 1.5mm Xspan Shorts',
+      );
+      expect(named.priorKg, closeTo(0.225, 1e-9));
+      // Unless the kind says they are not neoprene.
+      final tech = GearFeature.fromEquipment(
+        id: 's',
+        type: EquipmentType.shorts,
+        name: '2mm tech shorts',
+        traits: const GearBuoyancyTraits(shortsType: 'tech'),
+      );
+      expect(tech.priorKg, 0.0);
+    });
+
+    test('the mapper reads the kind from the stored item', () {
+      final feature = gearFeatureFromEquipment(
+        EquipmentItem(
+          id: 's',
+          name: 'Tech shorts',
+          type: EquipmentType.shorts,
+          attributes: [
+            EquipmentAttribute.curated(
+              equipmentId: 's',
+              key: EquipmentAttrKeys.thicknessMm,
+              valueText: '3',
+              valueNum: 3,
+            ),
+            EquipmentAttribute.curated(
+              equipmentId: 's',
+              key: EquipmentAttrKeys.shortsType,
+              valueText: 'tech',
+            ),
+          ],
+        ),
+      )!;
+      expect(feature.priorKg, 0.0);
     });
   });
 }

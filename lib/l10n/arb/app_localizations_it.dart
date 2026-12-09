@@ -45427,6 +45427,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get attrLabel_sock_type => 'Tipo';
 
   @override
+  String get attrLabel_shorts_type => 'Tipo';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Galleggiabilità';
 
   @override
@@ -46043,6 +46046,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Muta stagna (termiche)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neoprene';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tecnico (con tasche)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Boardshort (tessuto)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'A traino';
