@@ -19,6 +19,11 @@ class EncTimeoutException extends EncProtocolException {
   const EncTimeoutException(super.message);
 }
 
+/// The link to the console went away.
+class EncConnectionClosedException extends EncProtocolException {
+  const EncConnectionClosedException() : super('connection closed');
+}
+
 /// A transfer was stopped by [EncSession.cancel].
 class EncCancelledException implements Exception {
   const EncCancelledException();
@@ -53,7 +58,7 @@ class EncSession {
     _subscription = _transport.notifications.listen(
       _onNotification,
       onError: (Object e) => _fail(e),
-      onDone: () => _fail(const EncProtocolException('connection closed')),
+      onDone: () => _fail(const EncConnectionClosedException()),
     );
   }
 

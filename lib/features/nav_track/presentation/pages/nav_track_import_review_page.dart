@@ -86,6 +86,27 @@ Future<NavTrackImportResult?> navigateToNavTrackReviewForResult(
   );
 }
 
+/// Opens the review page for a route the Seacraft ENC download page fetched
+/// (design spec 2026-12-09-seacraft-enc-ble-import-design.md, D10): the page
+/// works as usual but closes itself after saving, back to the download page,
+/// which keeps downloading underneath. True when the route was saved (new or
+/// as an update), false or null when the diver left without saving.
+Future<bool?> navigateToNavTrackReviewAndClose(
+  BuildContext context,
+  Uint8List bytes, {
+  required String fileName,
+}) {
+  return Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => NavTrackImportReviewPage(
+        bytes: bytes,
+        fileName: fileName,
+        closeOnSave: true,
+      ),
+    ),
+  );
+}
+
 /// Reviews a parsed Seacraft ENC route before it is written: the link
 /// proposal, the dive site, warnings, and the save action (spec
 /// 2026-09-10-underwater-nav-track-design.md, "Review page").
@@ -103,6 +124,7 @@ class NavTrackImportReviewPage extends ConsumerStatefulWidget {
     required this.fileName,
     this.preview,
     this.returnResult = false,
+    this.closeOnSave = false,
   });
 
   final Uint8List bytes;
@@ -117,6 +139,10 @@ class NavTrackImportReviewPage extends ConsumerStatefulWidget {
   /// the route is saved unlinked, and the page pops with a
   /// [NavTrackImportResult] instead of opening the route.
   final bool returnResult;
+
+  /// Close mode (see [navigateToNavTrackReviewAndClose]): after saving, the
+  /// page confirms and pops with true instead of opening the route.
+  final bool closeOnSave;
 
   @override
   ConsumerState<NavTrackImportReviewPage> createState() =>
@@ -345,6 +371,9 @@ class _NavTrackImportReviewPageState
       return;
     }
     if (!mounted) return;
+    if (widget.closeOnSave) {
+      return _close(l10n.navTrack_review_trackUpdatedConfirmation);
+    }
     _leaveFor(routeId, l10n.navTrack_review_trackUpdatedConfirmation);
   }
 
@@ -397,7 +426,18 @@ class _NavTrackImportReviewPageState
     }
     // Outside the try: the route is written by now, so nothing below may be
     // reported as a failed save (and invite a second, duplicate one).
+    if (widget.closeOnSave) {
+      return _close(l10n.navTrack_review_trackSavedConfirmation);
+    }
     _leaveFor(id, l10n.navTrack_review_trackSavedConfirmation);
+  }
+
+  /// Confirms with [message] and closes the page, reporting a save.
+  void _close(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    Navigator.of(context).pop<bool>(true);
   }
 
   /// Leaves the review for the route [id], confirming with [message].

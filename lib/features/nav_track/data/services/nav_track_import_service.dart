@@ -182,6 +182,23 @@ class NavTrackImportService {
     return (parsed: readSeacraftEncRoute(bundle), sourceFile: bundle.encode());
   }
 
+  /// The sample counts of the active diver's stored Seacraft ENC routes, by
+  /// route key ([navTrackSourceKey]), for telling which routes on a console
+  /// are already in the log (design spec
+  /// 2026-12-09-seacraft-enc-ble-import-design.md, D9).
+  Future<Map<String, Set<int>>> storedEncPointCounts() async {
+    final routes = await _routeRepository.getAll(
+      diverId: await _currentDiverId(),
+    );
+    final counts = <String, Set<int>>{};
+    for (final route in routes) {
+      final ref = route.sourceRef;
+      if (route.source != NavTrackSource.seacraftEnc || ref == null) continue;
+      (counts[navTrackSourceKey(ref)] ??= {}).add(route.pointCount);
+    }
+    return counts;
+  }
+
   /// Reads [bytes] ([readFile]) and gathers what the review page shows.
   /// Throws [NavTrackParseException] (with its [NavTrackParseReason]) on
   /// anything the diver needs to act on; callers surface that through
