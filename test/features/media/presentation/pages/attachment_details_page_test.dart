@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show UpdateKind, Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/database_service.dart';
@@ -270,8 +270,12 @@ void main() {
   Future<void> unlinkFromSite(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
     await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
-        const MediaCompanion(siteId: Value(null)),
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc2' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);

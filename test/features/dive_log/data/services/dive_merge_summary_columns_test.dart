@@ -103,7 +103,7 @@ void main() {
           MediaCompanion.insert(
             id: id,
             filePath: '$id.jpg',
-            diveId: Value(diveId),
+            legacyDiveId: Value(diveId),
             createdAt: 0,
             updatedAt: 0,
           ),

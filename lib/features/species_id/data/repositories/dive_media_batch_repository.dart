@@ -27,26 +27,28 @@ class DiveMediaBatchRepository {
     if (diveIds.isEmpty) return byDive;
     final db = _db;
     for (final chunk in seriesIdChunks(diveIds)) {
+      // Through the owner links: a photo on two of the dives is looked at
+      // under each, with that dive's enrichment (issue #5272).
+      final l = db.mediaOwnerLinks;
+      final e = db.mediaEnrichment;
       final query =
           db.select(db.media).join([
+              innerJoin(l, l.mediaId.equalsExp(db.media.id)),
               leftOuterJoin(
-                db.mediaEnrichment,
-                db.mediaEnrichment.mediaId.equalsExp(db.media.id),
+                e,
+                e.mediaId.equalsExp(db.media.id) & e.diveId.equalsExp(l.diveId),
               ),
             ])
             // A missing file is not looked at: when the share listed it
             // again under a new row, that row is (issue #5404).
-            ..where(
-              db.media.diveId.isIn(chunk) & db.media.isOrphaned.equals(false),
-            )
+            ..where(l.diveId.isIn(chunk) & db.media.isOrphaned.equals(false))
             ..orderBy([OrderingTerm.asc(db.media.takenAt)]);
       for (final row in await query.get()) {
         final item = mediaItemFromRow(
           row.readTable(db.media),
-          row.readTableOrNull(db.mediaEnrichment),
+          row.readTableOrNull(e),
         );
-        final diveId = item.diveId;
-        if (diveId != null) byDive[diveId]?.add(item);
+        byDive[row.readTable(l).diveId!]?.add(item);
       }
     }
     return byDive;
@@ -70,7 +72,8 @@ class DiveMediaBatchRepository {
     final rows = await db
         .customSelect(
           'SELECT d.id AS id FROM dives d '
-          'WHERE EXISTS (SELECT 1 FROM media m WHERE m.dive_id = d.id '
+          'WHERE EXISTS (SELECT 1 FROM media m JOIN media_owner_links ol '
+          'ON ol.media_id = m.id WHERE ol.dive_id = d.id '
           'AND m.is_orphaned = 0 AND m.file_type NOT IN ($notBrowsed)'
           '${addedAfter == null ? '' : ' AND m.created_at > ?'}) '
           '${diverId == null ? '' : 'AND d.diver_id = ? '}'

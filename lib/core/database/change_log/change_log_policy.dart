@@ -78,6 +78,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'diver_weight_entries': ChangeLogClass.tracked,
   'divers': ChangeLogClass.tracked,
   'dives': ChangeLogClass.tracked,
+  'document_owner_links': ChangeLogClass.tracked,
   'document_pages': ChangeLogClass.tracked,
   'document_tags': ChangeLogClass.tracked,
   'documents': ChangeLogClass.tracked,
@@ -109,6 +110,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'liveaboard_detail_records': ChangeLogClass.tracked,
   'media': ChangeLogClass.tracked,
   'media_equipment': ChangeLogClass.tracked,
+  'media_owner_links': ChangeLogClass.tracked,
   'media_people': ChangeLogClass.tracked,
   'media_smart_albums': ChangeLogClass.tracked,
   'media_species': ChangeLogClass.tracked,
@@ -324,6 +326,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'dive_tags': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_tanks': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_weights': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
+  'document_owner_links': ChangeLogParent(
+    rootTable: 'documents',
+    column: 'document_id',
+  ),
   'document_pages': ChangeLogParent(
     rootTable: 'documents',
     column: 'document_id',
@@ -393,9 +399,9 @@ const Map<String, ChangeLogParent> changeLogParents = {
     rootTable: 'trips',
     column: 'trip_id',
   ),
-  'media': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'media_enrichment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_equipment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_owner_links': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_people': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_species': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_tags': ChangeLogParent(rootTable: 'media', column: 'media_id'),
@@ -494,6 +500,20 @@ const Map<String, Set<String>> _ignoredStamps = {
   'dive_computer_connections': {'last_used_at'},
   'dive_data_sources': {'last_parsed_at'},
   'media_stores': {'last_sweep_at'},
+  // The pre-v433 owner columns (issue #5272): a trigger folds anything
+  // written to them into an owner link and clears them, so neither the
+  // write nor the clearing is the diver's edit.
+  'media': {'dive_id', 'site_id', 'trip_id', 'equipment_id', 'dive_center_id'},
+  'documents': {
+    'dive_id',
+    'site_id',
+    'trip_id',
+    'equipment_id',
+    'course_id',
+    'certification_id',
+    'buddy_id',
+    'dive_center_id',
+  },
 };
 
 /// Bookkeeping columns that also hold something the diver chose, so an

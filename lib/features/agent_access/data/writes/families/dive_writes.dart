@@ -385,8 +385,16 @@ class DiveWrites extends WritableEntry {
         ? 0
         : await countRows(
             'media',
-            '"dive_id" = ?1 AND "equipment_id" IS NULL '
-                'AND "site_id" IN (${marksFrom2(sites.length)})',
+            // On this dive and one of the sites, and on nothing else (issue
+            // #5272).
+            'EXISTS (SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND l.dive_id = ?1) AND EXISTS (SELECT 1 FROM '
+                'media_owner_links l WHERE l.media_id = media.id AND '
+                'l.site_id IN (${marksFrom2(sites.length)})) AND NOT EXISTS '
+                '(SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND (l.dive_id IS NULL OR l.dive_id <> ?1) AND '
+                '(l.site_id IS NULL OR l.site_id NOT IN '
+                '(${marksFrom2(sites.length)})))',
             id,
             sites,
           );

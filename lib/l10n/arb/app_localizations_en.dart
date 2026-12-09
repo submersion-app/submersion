@@ -21521,6 +21521,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count already in your library: linked',
+      one: 'Already in your library: linked',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -30333,6 +30344,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Filed under';
+
+  @override
+  String get documents_owners_add => 'File under another record';
+
+  @override
+  String get documents_linkedExisting => 'Already in your library: linked';
 
   @override
   String get documents_owner_pickerTitle => 'File under';
@@ -65549,6 +65566,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Edit gear';
+
+  @override
+  String get media_info_attachedTo => 'Attached to';
+
+  @override
+  String get media_info_attachedToAdd => 'Attach to another record';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Remove from $name';
+  }
 
   @override
   String media_info_openGear(String name) {

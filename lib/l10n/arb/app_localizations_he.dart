@@ -21366,6 +21366,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כבר בספרייה שלך: קושרו',
+      one: 'כבר בספרייה שלך: קושר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -30074,6 +30085,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'מתויק תחת';
+
+  @override
+  String get documents_owners_add => 'תיוק תחת רשומה נוספת';
+
+  @override
+  String get documents_linkedExisting => 'כבר בספרייה שלך: קושר';
 
   @override
   String get documents_owner_pickerTitle => 'תיוק תחת';
@@ -65194,6 +65211,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'עריכת ציוד';
+
+  @override
+  String get media_info_attachedTo => 'מצורף אל';
+
+  @override
+  String get media_info_attachedToAdd => 'צירוף לרשומה נוספת';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'הסרה מ-$name';
+  }
 
   @override
   String media_info_openGear(String name) {

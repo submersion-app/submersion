@@ -642,8 +642,8 @@ void main() {
             takenAt: const Value(t),
             createdAt: t,
             updatedAt: t,
-            equipmentId: Value(id),
-            diveId: Value(dive),
+            legacyEquipmentId: Value(id),
+            legacyDiveId: Value(dive),
           ),
         );
     await photo('only-gear');

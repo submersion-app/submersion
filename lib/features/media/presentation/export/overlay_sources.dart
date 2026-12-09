@@ -40,6 +40,14 @@ typedef OverlaySourcesReader =
       AppLocalizations l10n,
     );
 
+/// The dive [item] is drawn over: the one its enrichment is for, which is
+/// the dive it is shown on (issue #5272: a photo can be on several), else
+/// its first dive.
+String? overlayDiveOf(MediaItem item) {
+  final enriched = item.enrichment?.diveId;
+  return enriched != null && enriched.isNotEmpty ? enriched : item.diveId;
+}
+
 /// [enrichedDives], shared across one gathering (a sheet's reads, an
 /// export), keeps a dive's media from being worked out once per item.
 Future<OverlaySources> readOverlaySources(
@@ -50,7 +58,7 @@ Future<OverlaySources> readOverlaySources(
   Set<String>? enrichedDives,
 }) async {
   final units = ref.read(unitFormatterProvider).settings;
-  final diveId = item.diveId;
+  final diveId = overlayDiveOf(item);
   // A library row comes without its enrichment; the viewer reads the
   // stored one, or works it out for the dive, and so does the export.
   final enrichment = await resolveEnrichment(

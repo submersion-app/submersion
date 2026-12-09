@@ -1199,7 +1199,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'm1',
-              diveId: const Value('d1'),
+              legacyDiveId: const Value('d1'),
               filePath: '/photos/m1.jpg',
               fileType: const Value('photo'),
               sourceType: const Value('localFile'),

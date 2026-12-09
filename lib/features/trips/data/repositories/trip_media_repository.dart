@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
@@ -45,8 +46,11 @@ class TripMediaRepository {
 
   @visibleForTesting
   static final tripRowsSql =
-      'm.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')}) '
-      'AND +m.dive_id IS NULL';
+      // Driven by the trip's links (idx_media_owner_links_trip_id), not a
+      // walk of every photo (issue #5272).
+      'm.id IN (SELECT tl.media_id FROM media_owner_links tl '
+      'WHERE tl.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')})) '
+      "AND NOT ${mediaHasOwnerSql('m', 'dive_id')}";
 
   /// Writes to what [getPreview] reads: `media`, and the trip tables that
   /// decide which trips' own photos the viewer sees (issue #1746). Narrower
@@ -57,12 +61,22 @@ class TripMediaRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // Which photos are the trip's own (issue #5272).
+          _db.mediaOwnerLinks,
           _db.trips,
           _db.tripShares,
           _db.tripHides,
         ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
+
+  /// The first of a photo `m`'s dives that is one of `trip_dives`: a photo
+  /// can be on a dive off the trip too (issue #5272), and is shown under
+  /// the trip's.
+  static const _firstTripDive =
+      '(SELECT ol.dive_id FROM media_owner_links ol '
+      'WHERE ol.media_id = m.id AND ol.dive_id IN (SELECT id FROM trip_dives) '
+      'ORDER BY ol.created_at, ol.id LIMIT 1)';
 
   /// The earliest [tripMediaPreviewLimit] items of each dive, and of each
   /// day's photos on the trip itself, with the counts of everything in each,
@@ -91,12 +105,15 @@ class TripMediaRepository {
         ),
         grouped AS (
           SELECT m.id, m.taken_at, m.file_type,
-            CASE WHEN m.dive_id IS NOT NULL THEN 'd:' || m.dive_id
+            CASE WHEN $_firstTripDive IS NOT NULL
+              THEN 'd:' || $_firstTripDive
               ELSE 't:' || date(COALESCE(m.taken_at, m.created_at) / 1000,
                 'unixepoch')
             END AS part
           FROM media m
-          WHERE m.dive_id IN (SELECT id FROM trip_dives)
+          WHERE EXISTS (SELECT 1 FROM media_owner_links pl
+              WHERE pl.media_id = m.id
+              AND pl.dive_id IN (SELECT id FROM trip_dives))
             OR ($tripRowsSql${_visibleTo(diverId)})
         ),
         ranked AS (
@@ -140,7 +157,8 @@ class TripMediaRepository {
           mediaCount: partRows.first.read<int>('media_count'),
           photoCount: partRows.first.read<int>('photo_count'),
         );
-        final diveId = items.first.diveId;
+        final part = partRows.first.read<String>('part');
+        final diveId = part.startsWith('d:') ? part.substring(2) : null;
         if (diveId != null) {
           byDiveId[diveId] = group;
         } else {
@@ -200,11 +218,13 @@ class TripMediaRepository {
         -- excluded dives like the logbook does
         SELECT m.*, $enrichmentColumns
         FROM media m
-        LEFT JOIN media_enrichment e ON e.media_id = m.id
-        WHERE m.dive_id IN (
-          SELECT id FROM dives
-          WHERE ${tripDivesScopeSql('dives', '?1')}
-          $diverClause
+        LEFT JOIN media_enrichment e ON ${enrichmentJoinSql(m: 'm')}
+        WHERE EXISTS (SELECT 1 FROM media_owner_links gl
+          WHERE gl.media_id = m.id AND gl.dive_id IN (
+            SELECT id FROM dives
+            WHERE ${tripDivesScopeSql('dives', '?1')}
+            $diverClause
+          )
         )
         OR ($tripRowsSql${_visibleTo(diverId)})
         ORDER BY m.taken_at IS NULL, m.taken_at, m.id
@@ -216,7 +236,9 @@ class TripMediaRepository {
           )
           .get();
 
-      return [for (final row in rows) mediaItemFromJoinedRow(_db, row)];
+      return await withOwners(_db, [
+        for (final row in rows) mediaItemFromJoinedRow(_db, row),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media for trip: $tripId',
