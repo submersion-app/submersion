@@ -36,7 +36,10 @@ class SiteDiveMediaRepository {
   /// than [MediaRepository.watchMediaChanges] on purpose: opening a photo
   /// backfills its enrichment, which changes no count.
   Stream<void> watchCountChanges() => _db
-      .tableUpdates(TableUpdateQuery.onTable(_db.media))
+      // The dive links too (issue #5272): a sync writes those alone.
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([_db.media, _db.mediaOwnerLinks]),
+      )
       .debounce(MediaRepository.changeTickDebounce);
 
   /// How many media items the dives at [siteId] hold. What Site Details

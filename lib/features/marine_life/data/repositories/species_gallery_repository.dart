@@ -27,6 +27,8 @@ class SpeciesGalleryRepository {
         db.mediaIdentifications,
         db.mediaSpecies,
         db.media,
+        // The records each photo is on (issue #5272).
+        db.mediaOwnerLinks,
         db.mediaIdentificationCrops,
         db.trips,
         db.tripShares,

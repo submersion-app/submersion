@@ -50,7 +50,12 @@ class GearPhotoRepository {
   /// sync, which touches no media row).
   Stream<void> watchGearPhotoChanges() => _db
       .tableUpdates(
-        TableUpdateQuery.onAllTables([_db.media, _db.equipmentObservations]),
+        // The gear links too (issue #5272): a sync writes those alone.
+        TableUpdateQuery.onAllTables([
+          _db.media,
+          _db.mediaOwnerLinks,
+          _db.equipmentObservations,
+        ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
 
@@ -62,6 +67,7 @@ class GearPhotoRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          _db.mediaOwnerLinks,
           _db.equipmentObservations,
           _db.equipment,
           _db.equipmentShares,

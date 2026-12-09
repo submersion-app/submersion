@@ -79,6 +79,8 @@ class CoverPhotoRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.dives,
           _db.diveSites,
           _db.trips,
@@ -106,7 +108,7 @@ class CoverPhotoRepository {
             Variable(ownerId),
             if (viewerId != null) Variable(viewerId),
           ],
-          readsFrom: {_db.media, _db.dives, _db.trips},
+          readsFrom: {_db.media, _db.mediaOwnerLinks, _db.dives, _db.trips},
         )
         .get();
     if (rows.isEmpty) return null;
@@ -137,7 +139,12 @@ class CoverPhotoRepository {
                   Variable(ownerId),
                   if (viewerId != null) Variable(viewerId),
                 ],
-                readsFrom: {_db.media, _db.dives, _db.trips},
+                readsFrom: {
+                  _db.media,
+                  _db.mediaOwnerLinks,
+                  _db.dives,
+                  _db.trips,
+                },
               )
               .get())
         row.read<String>('id'),
@@ -171,7 +178,13 @@ class CoverPhotoRepository {
           'FROM ${owner.table} o JOIN media m ON m.id = o.cover_media_id '
           'WHERE $rule',
           variables: [if (viewerId != null) Variable(viewerId)],
-          readsFrom: {_db.media, _db.dives, _db.diveSites, _db.trips},
+          readsFrom: {
+            _db.media,
+            _db.mediaOwnerLinks,
+            _db.dives,
+            _db.diveSites,
+            _db.trips,
+          },
         )
         .get();
     return {

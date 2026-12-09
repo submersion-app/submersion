@@ -143,6 +143,8 @@ class SpeciesFactsRepository {
       _db.mediaEnrichment,
       _db.mediaSpecies,
       _db.media,
+      // The records each photo is on (issue #5272).
+      _db.mediaOwnerLinks,
     ]),
   );
 

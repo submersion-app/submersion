@@ -783,6 +783,8 @@ class MediaLibraryRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.dives,
           _db.diveSites,
           _db.mediaSpecies,
@@ -821,6 +823,8 @@ class MediaLibraryRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.mediaTags,
           _db.mediaPeople,
         ]),
@@ -847,6 +851,8 @@ class MediaLibraryRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.mediaTags,
           _db.mediaPeople,
           _db.mediaSpecies,
