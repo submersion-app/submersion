@@ -15,6 +15,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_attr_condi
 import 'package:submersion/features/equipment/domain/services/gear_feature_mapper.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_composer.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_model.dart';
+import 'package:submersion/features/equipment/figure/domain/figure_position.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_zone.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -107,7 +108,7 @@ void main() {
       final shorts = model.placed.singleWhere((p) => p.item.id == 's');
       expect(suit.zone, FigureZone.suit);
       // Labelled from the thigh, so the leader points at the shorts.
-      expect(shorts.zone, FigureZone.thighRight);
+      expect(shorts.zone, FigureZone.thighLeft);
       expect(shorts.pieceIds, ['shorts_front', 'shorts_back']);
       expect(model.tray, isEmpty);
     });
@@ -123,7 +124,7 @@ void main() {
         ]);
         expect(model.tray, isEmpty);
         final shorts = model.placed.singleWhere((p) => p.item.id == 's');
-        expect(shorts.zone, FigureZone.thighRight);
+        expect(shorts.zone, FigureZone.thighLeft);
       },
     );
 
@@ -149,6 +150,10 @@ void main() {
       expect(zones['p2'], FigureZone.thighRight);
       expect(zones['s'], FigureZone.underlayer);
       expect(model.tray, isEmpty);
+    });
+
+    test('every spot draws them alike, so no position is offered', () {
+      expect(pickableFigureZones(EquipmentType.shorts, const {}), isEmpty);
     });
 
     test('the trim view draws them side-on from the same piece', () {

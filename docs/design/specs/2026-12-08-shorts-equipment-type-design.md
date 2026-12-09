@@ -53,7 +53,7 @@ the same shape as socks and gloves.
   and 0.3 kg dry mass. A thickness parsed from a legacy name ("1.5mm shorts")
   feeds the same neoprene rate.
 - **Figure:** front, back and side artwork on the hips, labelled from the
-  right thigh so the leader points at the shorts (chosen over the vest's
+  thigh so the leader points at the shorts (chosen over the vest's
   underlayer anchor, whose leader pointed at the shoulder). Thigh pockets
   keep the thigh; the shorts then fall back to the underlayer, suit and waist
   anchors, and never take the suit slot from a wetsuit or drysuit in the same
