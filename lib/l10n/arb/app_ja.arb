@@ -12649,6 +12649,7 @@
   "reparseBatch_confirmMessage": "生データが保存されている{count}本のダイブを再解析します。プロファイルとセンサーのデータは更新されますが、メモ、サイト、バディなどの編集内容は保持されます。",
   "reparseBatch_confirmSkipped": "生データのない選択済みダイブ（スキップ）：{count}",
   "reparseBatch_confirmHandSetKept": "手動で設定した値はそのまま残ります。",
+  "reparseBatch_confirmOlderEditsMayChange": "以前のバージョンのアプリで変更したダイブモード、ディリュエント、保守性、ボトムタイム、シリンダーの値は置き換えられる場合があります。",
   "reparseBatch_noneWithRawData": "選択したダイブには、再解析できる生データが保存されていません。",
   "diveLog_selection_tooltip_fetchConditions": "コンディションを取得",
   "diveLog_selection_tooltip_reparse": "再解析",

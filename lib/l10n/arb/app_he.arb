@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "הפעל את מנתח הצלילות מחדש על {count} צלילות שיש להן נתונים גולמיים שמורים. פעולה זו מעדכנת את נתוני הפרופיל והחיישנים אך שומרת על ההערות, האתרים, השותפים ושאר העריכות.",
   "reparseBatch_confirmSkipped": "צלילות נבחרות ללא נתונים גולמיים (ידולגו): {count}",
   "reparseBatch_confirmHandSetKept": "ערכים שהגדרת ידנית נשמרים.",
+  "reparseBatch_confirmOlderEditsMayChange": "מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.",
   "reparseBatch_noneWithRawData": "לאף אחת מהצלילות שנבחרו אין נתונים גולמיים שמורים לניתוח מחדש.",
   "diveLog_selection_tooltip_fetchConditions": "אחזור תנאים",
   "diveLog_selection_tooltip_reparse": "נתח מחדש",

@@ -43355,6 +43355,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'I valori impostati a mano vengono mantenuti.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Modalità immersione, diluente, conservatorismo, tempo di fondo e valori delle bombole modificati in una versione precedente dell\'app possono essere sostituiti.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Nessuna delle immersioni selezionate ha dati grezzi salvati da rianalizzare.';
 

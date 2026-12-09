@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "Relance l'analyseur de plongées pour {count} plongées disposant de données brutes stockées. Cela met à jour les profils et données de capteurs, mais préserve vos notes, sites, équipiers et autres modifications.",
   "reparseBatch_confirmSkipped": "Plongées sélectionnées sans données brutes (ignorées) : {count}",
   "reparseBatch_confirmHandSetKept": "Les valeurs saisies à la main sont conservées.",
+  "reparseBatch_confirmOlderEditsMayChange": "Le mode de plongée, le diluant, le conservatisme, le temps au fond et les valeurs de bloc modifiés dans une ancienne version de l'app peuvent être remplacés.",
   "reparseBatch_noneWithRawData": "Aucune des plongées sélectionnées n'a de données brutes stockées à réanalyser.",
   "diveLog_selection_tooltip_fetchConditions": "Récupérer les conditions",
   "diveLog_selection_tooltip_reparse": "Réanalyser",

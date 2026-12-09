@@ -43062,6 +43062,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Handmatig ingestelde waarden blijven behouden.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Duikmodus, diluent, conservatisme, bodemtijd en flessenwaarden die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.';
 

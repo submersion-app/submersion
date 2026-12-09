@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "对 {count} 次已存储原始数据的潜水重新运行潜水解析器。这将更新剖面图和传感器数据,但会保留您的笔记、地点、潜伴和其他编辑内容。",
   "reparseBatch_confirmSkipped": "所选潜水中没有原始数据的(将跳过):{count}",
   "reparseBatch_confirmHandSetKept": "你手动设置的数值会被保留。",
+  "reparseBatch_confirmOlderEditsMayChange": "你在旧版应用中更改的潜水模式、稀释气体、保守程度、底部时间和气瓶数值可能会被替换。",
   "reparseBatch_noneWithRawData": "所选潜水均没有可重新解析的原始数据。",
   "diveLog_selection_tooltip_fetchConditions": "获取环境条件",
   "diveLog_selection_tooltip_reparse": "重新解析",

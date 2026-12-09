@@ -72,6 +72,10 @@ Future<bool> confirmBatchReparse(
           // A batch asks nothing per dive (issue #4909).
           const SizedBox(height: 12),
           Text(l10n.reparseBatch_confirmHandSetKept),
+          // No snapshot records these, so an older edit carries no sign
+          // (issue #5528).
+          const SizedBox(height: Spacing.s8),
+          Text(l10n.reparseBatch_confirmOlderEditsMayChange),
           if (skipped > 0) ...[
             const SizedBox(height: 12),
             Text(l10n.reparseBatch_confirmSkipped(skipped)),

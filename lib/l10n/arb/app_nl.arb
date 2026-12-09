@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "Voer de duikparser opnieuw uit voor {count} duiken met opgeslagen ruwe data. Dit werkt profiel- en sensordata bij, maar behoudt je notities, locaties, buddy's en andere wijzigingen.",
   "reparseBatch_confirmSkipped": "Geselecteerde duiken zonder ruwe data (overgeslagen): {count}",
   "reparseBatch_confirmHandSetKept": "Handmatig ingestelde waarden blijven behouden.",
+  "reparseBatch_confirmOlderEditsMayChange": "Duikmodus, diluent, conservatisme, bodemtijd en flessenwaarden die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.",
   "reparseBatch_noneWithRawData": "Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.",
   "diveLog_selection_tooltip_fetchConditions": "Omstandigheden ophalen",
   "diveLog_selection_tooltip_reparse": "Opnieuw verwerken",

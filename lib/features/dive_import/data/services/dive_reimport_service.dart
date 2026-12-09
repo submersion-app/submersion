@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_rep
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
     as codec;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -25,6 +26,7 @@ import 'package:submersion/features/dive_log/domain/entities/computer_tissue_sna
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_role_upgrade.dart';
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/source_ownership.dart';
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
@@ -168,6 +170,7 @@ class DiveReimportService {
           diveData: fileData,
           now: now,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
+          source: primary,
           startSetByHand: startSetByHand,
         );
       }
@@ -355,22 +358,33 @@ class DiveReimportService {
   ///
   /// A value the diver set by hand stays unless its field is in
   /// [replaceHandSet] (issue #4909), and so does a start [startSetByHand]
-  /// names, whose mark is stored from here on (issue #5523).
+  /// names, whose mark is stored from here on (issue #5523), and one
+  /// [source], the primary as read before this resync rewrites its snapshot,
+  /// shows was corrected before marks existed (issue #5528).
   Future<void> _updateDiveRow({
     required Dive diveRow,
     required Map<String, dynamic> diveData,
     required DateTime now,
     required Iterable<HandSetChange> replaceHandSet,
+    required DiveDataSourcesData? source,
     required bool startSetByHand,
   }) async {
     final diveId = diveRow.id;
     final marked = startSetByHand
         ? withHandSetMark(diveRow, HandSetField.entryTime)
         : diveRow;
+    final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
     final guarded = keepHandSetFields(
-      await _diveRowCompanion(diveId: diveId, diveData: diveData, now: now),
+      await _diveRowCompanion(
+        diveId: diveId,
+        diveData: diveData,
+        now: now,
+        editDepths: editDepths,
+      ),
       marked,
       replace: replaceHandSet,
+      source: source,
+      depthsFromEdit: editDepths != null,
     );
     // A replaced field already wrote the marks left; otherwise the start's
     // mark is new and nothing else would write it.
@@ -415,15 +429,29 @@ class DiveReimportService {
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
     final writesDive = sourceRows.isEmpty || sourceRows.any((r) => r.isPrimary);
+    final primary = sourceRows.where((r) => r.isPrimary).firstOrNull;
+    final editDepths = writesDive
+        ? await _profileSeries.liveEditDepthSummary(diveId)
+        : null;
+    final depthsFromEdit = editDepths != null;
     return [
-      if (writesDive && HandSetMarks.decode(diveRow.handSetFields).isNotEmpty)
+      if (writesDive &&
+          (HandSetMarks.decode(diveRow.handSetFields).isNotEmpty ||
+              correctedBeforeMarks(
+                diveRow,
+                primary,
+                depthsFromEdit: depthsFromEdit,
+              ).isNotEmpty))
         ...keepHandSetFields(
           await _diveRowCompanion(
             diveId: diveId,
             diveData: diveData,
             now: DateTime.now(),
+            editDepths: editDepths,
           ),
           diveRow,
+          source: primary,
+          depthsFromEdit: depthsFromEdit,
         ).kept,
       if (_ownsEverything(sourceRows))
         ...await _previewCylinderChanges(diveId: diveId, diveData: diveData),
@@ -482,10 +510,12 @@ class DiveReimportService {
   }
 
   /// The dive row values [diveData] gives [diveId] (see [_updateDiveRow]).
+  /// [editDepths] are a live profile edit's, which the dive keeps showing.
   Future<DivesCompanion> _diveRowCompanion({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
+    required ProfileDepthSummary? editDepths,
   }) async {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
@@ -502,7 +532,6 @@ class DiveReimportService {
     final exitLongitude = _asDouble(diveData['exitLongitude']);
 
     final maxDepth = _asDouble(diveData['maxDepth']);
-    final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
     final diveMode = _parsedDiveModeOrNull(diveData['diveMode']);
     final decoAlgorithm = _asString(diveData['decoAlgorithm']);
     final decoConservatism = _asInt(diveData['decoConservatism']);
@@ -529,8 +558,10 @@ class DiveReimportService {
       bottomTime: Value(bottomTime),
       waterTemp: waterTemp != null ? Value(waterTemp) : const Value.absent(),
       diveMode: diveMode != null ? Value(diveMode.code) : const Value.absent(),
-      // NOT NULL: a parse without a start CNS puts back the default.
-      cnsStart: Value(_asDouble(diveData['cnsStart']) ?? 0),
+      // Only a file that reports a start CNS writes one: the stored value
+      // came from a download, a cloud sync or the first import, and a file
+      // silent on it is no reason to drop it to 0 (issue #5528).
+      cnsStart: Value.absentIfNull(_asDouble(diveData['cnsStart'])),
       cnsEnd: Value(_asDouble(diveData['cnsEnd'])),
       otu: Value(_asDouble(diveData['otu'])),
       decoAlgorithm: Value(decoAlgorithm),

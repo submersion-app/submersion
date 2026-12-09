@@ -40735,6 +40735,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_confirmHandSetKept => '你手动设置的数值会被保留。';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '你在旧版应用中更改的潜水模式、稀释气体、保守程度、底部时间和气瓶数值可能会被替换。';
+
+  @override
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
 
   @override

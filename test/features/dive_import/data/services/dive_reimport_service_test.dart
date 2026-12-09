@@ -1392,8 +1392,8 @@ void main() {
       expect(dive.decoConservatism, 1);
     });
 
-    test('a parse without a start CNS puts the column back to its default '
-        'of 0 (issue #2555)', () async {
+    test('a parse without a start CNS leaves the stored one (issue '
+        '#5528)', () async {
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1409,7 +1409,9 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.cnsStart, 0.0);
+      // From a download, a cloud sync or the first import: a file silent on
+      // it is no reason to drop it to 0.
+      expect(dive.cnsStart, 7.0);
     });
 
     test('writes the computer tissue snapshot the file parse carries, and '

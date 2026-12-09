@@ -12179,6 +12179,7 @@
   "reparseBatch_confirmMessage": "Den Tauchgang-Parser für {count} Tauchgänge mit gespeicherten Rohdaten erneut ausführen. Dies aktualisiert Profil- und Sensordaten, behält aber Notizen, Tauchplätze, Tauchpartner und andere Bearbeitungen bei.",
   "reparseBatch_confirmSkipped": "Ausgewählte Tauchgänge ohne Rohdaten (übersprungen): {count}",
   "reparseBatch_confirmHandSetKept": "Von Hand gesetzte Werte bleiben erhalten.",
+  "reparseBatch_confirmOlderEditsMayChange": "Tauchmodus, Diluent, Konservatismus, Grundzeit und Flaschenwerte, die du in einer älteren Version der App geändert hast, können ersetzt werden.",
   "reparseBatch_noneWithRawData": "Keiner der ausgewählten Tauchgänge hat gespeicherte Rohdaten zum Neu-Auswerten.",
   "diveLog_selection_tooltip_fetchConditions": "Bedingungen abrufen",
   "diveLog_selection_tooltip_reparse": "Neu auswerten",

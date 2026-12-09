@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "Volver a ejecutar el analizador de inmersiones para {count} inmersiones con datos sin procesar almacenados. Esto actualiza los datos de perfil y sensores, pero conserva tus notas, sitios, compañeros y otras ediciones.",
   "reparseBatch_confirmSkipped": "Inmersiones seleccionadas sin datos sin procesar (se omiten): {count}",
   "reparseBatch_confirmHandSetKept": "Los valores que fijaste a mano se conservan.",
+  "reparseBatch_confirmOlderEditsMayChange": "El modo de buceo, el diluyente, el conservadurismo, el tiempo de fondo y los valores de botella que cambiaste en una versión anterior de la app pueden reemplazarse.",
   "reparseBatch_noneWithRawData": "Ninguna de las inmersiones seleccionadas tiene datos sin procesar almacenados para reanalizar.",
   "diveLog_selection_tooltip_fetchConditions": "Obtener condiciones",
   "diveLog_selection_tooltip_reparse": "Reanalizar",

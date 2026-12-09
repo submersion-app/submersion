@@ -43319,6 +43319,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os valores definidos manualmente são mantidos.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Modo de mergulho, diluente, conservadorismo, tempo de fundo e valores de cilindro que você alterou numa versão anterior do app podem ser substituídos.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Nenhum dos mergulhos selecionados tem dados brutos armazenados para reanalisar.';
 

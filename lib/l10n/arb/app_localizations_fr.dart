@@ -43449,6 +43449,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les valeurs saisies à la main sont conservées.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Le mode de plongée, le diluant, le conservatisme, le temps au fond et les valeurs de bloc modifiés dans une ancienne version de l\'app peuvent être remplacés.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Aucune des plongées sélectionnées n\'a de données brutes stockées à réanalyser.';
 

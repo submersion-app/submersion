@@ -67445,6 +67445,12 @@ abstract class AppLocalizations {
   /// **'Values you set by hand are kept.'**
   String get reparseBatch_confirmHandSetKept;
 
+  /// Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.'**
+  String get reparseBatch_confirmOlderEditsMayChange;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:

@@ -43104,6 +43104,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kézzel megadott értékek megmaradnak.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.';
 

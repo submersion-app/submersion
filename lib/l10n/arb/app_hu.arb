@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "A merüléselemző újrafuttatása {count} merülésre, amelyekhez nyers adat tartozik. Ez frissíti a profil- és érzékelőadatokat, de megőrzi a jegyzeteket, helyszíneket, búvártársakat és egyéb szerkesztéseket.",
   "reparseBatch_confirmSkipped": "Kijelölt merülések nyers adat nélkül (kihagyva): {count}",
   "reparseBatch_confirmHandSetKept": "A kézzel megadott értékek megmaradnak.",
+  "reparseBatch_confirmOlderEditsMayChange": "A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.",
   "reparseBatch_noneWithRawData": "A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.",
   "diveLog_selection_tooltip_fetchConditions": "Körülmények lekérése",
   "diveLog_selection_tooltip_reparse": "Újraelemzés",

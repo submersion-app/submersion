@@ -13,6 +13,7 @@ import 'package:submersion/core/constants/surface_pressure_limits.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/profile/surfacing_pressure.dart';
@@ -323,6 +324,7 @@ class ReparseService {
           surfacePressure: filledSurfacePressure,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
           preserveStart: replayingRaw && originalSource.entryTime != null,
+          source: originalSource,
         );
       } else if (filledSurfacePressure != null) {
         await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -617,7 +619,12 @@ class ReparseService {
     pigeon.ParsedDive parsed,
     String? descriptorVendor,
   ) async {
-    if (HandSetMarks.decode(diveRow.handSetFields).isEmpty) return const [];
+    final marked = HandSetMarks.decode(diveRow.handSetFields).isNotEmpty;
+    // An edit only takes fields away, so with none named before reading the
+    // series there is nothing to read them for.
+    if (!marked && correctedBeforeMarks(diveRow, sourceRow).isEmpty) {
+      return const [];
+    }
     final diveId = diveRow.id;
     final keptEdits = _keptEdits(
       await _profileSeries.getIdentitiesForDive(diveId),
@@ -626,6 +633,14 @@ class ReparseService {
       sourceRow.computerId,
       [for (final r in sourceRows) (id: r.id, computerId: r.computerId)],
     );
+    if (!marked &&
+        correctedBeforeMarks(
+          diveRow,
+          sourceRow,
+          depthsFromEdit: keptEdits.anyLive,
+        ).isEmpty) {
+      return const [];
+    }
     final companion = await _diveRowCompanion(
       diveRow: diveRow,
       parsed: parsed,
@@ -635,7 +650,12 @@ class ReparseService {
       surfacePressure: null,
       preserveStart: sourceRow.rawData != null && sourceRow.entryTime != null,
     );
-    return keepHandSetFields(companion, diveRow).kept;
+    return keepHandSetFields(
+      companion,
+      diveRow,
+      source: sourceRow,
+      depthsFromEdit: keptEdits.anyLive,
+    ).kept;
   }
 
   /// The ids of [table]'s rows on [diveId].
@@ -879,7 +899,9 @@ class ReparseService {
 
   /// Writes [_diveRowCompanion]'s values over [diveRow], keeping each value
   /// the diver set by hand unless its field is in [replaceHandSet] (issue
-  /// #4909). Returns the kept values this parse would have changed.
+  /// #4909), and each one [source], the source as read before this parse
+  /// rewrote it, shows was corrected before marks existed (issue #5528).
+  /// Returns the kept values this parse would have changed.
   Future<List<HandSetChange>> _updateDiveRow({
     required Dive diveRow,
     required pigeon.ParsedDive parsed,
@@ -889,6 +911,7 @@ class ReparseService {
     required double? surfacePressure,
     required Iterable<HandSetChange> replaceHandSet,
     required bool preserveStart,
+    required DiveDataSourcesData source,
   }) async {
     final guarded = keepHandSetFields(
       await _diveRowCompanion(
@@ -902,6 +925,8 @@ class ReparseService {
       ),
       diveRow,
       replace: replaceHandSet,
+      source: source,
+      depthsFromEdit: beneathEdit,
     );
     await (db.update(
       db.dives,

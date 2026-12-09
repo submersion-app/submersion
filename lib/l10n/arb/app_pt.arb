@@ -12022,6 +12022,7 @@
   "reparseBatch_confirmMessage": "Reexecute o analisador de mergulhos em {count} mergulhos com dados brutos armazenados. Isso atualiza os dados de perfil e de sensores, mas preserva suas notas, locais, parceiros e outras edições.",
   "reparseBatch_confirmSkipped": "Mergulhos selecionados sem dados brutos (ignorados): {count}",
   "reparseBatch_confirmHandSetKept": "Os valores definidos manualmente são mantidos.",
+  "reparseBatch_confirmOlderEditsMayChange": "Modo de mergulho, diluente, conservadorismo, tempo de fundo e valores de cilindro que você alterou numa versão anterior do app podem ser substituídos.",
   "reparseBatch_noneWithRawData": "Nenhum dos mergulhos selecionados tem dados brutos armazenados para reanalisar.",
   "diveLog_selection_tooltip_fetchConditions": "Obter condições",
   "diveLog_selection_tooltip_reparse": "Reanalisar",
