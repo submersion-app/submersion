@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -234,7 +235,15 @@ void main() {
     expect(await pendingCount(db, 'mediaSpecies', 'ms1'), 1);
     final shared = await media.getMediaById('shared');
     expect((shared?.siteId, shared?.diveId), ('s1', 'd1'));
-    expect(await pendingCount(db, 'media', 'shared'), 1);
+    // The site link comes back as its own record (issue #5272).
+    expect(
+      await pendingCount(
+        db,
+        'mediaOwnerLinks',
+        mediaOwnerLinkId('shared', 'site', 's1'),
+      ),
+      1,
+    );
   });
 
   group('remote blob deletes', () {

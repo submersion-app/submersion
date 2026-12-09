@@ -214,7 +214,10 @@ void main() {
       expect(snap.gasSwitchRows, hasLength(2));
       expect(snap.tankSeriesRows, hasLength(2));
       expect(snap.dataSourceRows, hasLength(2));
-      expect(snap.mediaDiveIds, {'media-a': 'a', 'media-b': 'b'});
+      expect(snap.mediaDiveIds, {
+        'media-a': {'a'},
+        'media-b': {'b'},
+      });
     });
   });
 

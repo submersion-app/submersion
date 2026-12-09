@@ -261,7 +261,9 @@ Future<List<domain.MediaItem>> recheckDoomed(
 /// cascaded those links away locally with no tombstone; a link still there
 /// (the plan ran before the parent was deleted) is removed and tombstoned.
 /// The signer write clears the column only while it still names the dying
-/// buddy (`NULLIF`), so a row relinked since the plan keeps its new signer.
+/// buddy (`NULLIF`), so a row re-signed since the plan keeps its new signer;
+/// it is stamped either way, since the buddy's delete may already have
+/// cleared it locally with no stamp.
 ///
 /// Sends no local-change notice: the caller announces the whole deletion.
 ///
@@ -288,17 +290,16 @@ Future<void> unlinkMediaFromDeletedParents(
         if (s.signerId == null) return;
         final written = await db.customUpdate(
           'UPDATE media SET signer_id = NULLIF(signer_id, ?), updated_at = ? '
-          'WHERE id = ? AND signer_id = ?',
+          'WHERE id = ?',
           variables: [
             Variable<String>(s.signerId),
             Variable<int>(now),
             Variable<String>(s.id),
-            Variable<String>(s.signerId),
           ],
           updates: {db.media},
           updateKind: UpdateKind.update,
         );
-        // Deleted or re-signed since the plan: nothing to publish.
+        // Deleted since the plan: nothing to publish.
         if (written == 0) return;
         await sync.markRecordPending(
           entityType: 'media',
