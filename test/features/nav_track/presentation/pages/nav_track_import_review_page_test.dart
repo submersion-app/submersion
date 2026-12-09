@@ -1452,6 +1452,95 @@ void main() {
       expect(results, [null]);
     });
   });
+
+  group('close mode (Seacraft ENC download)', () {
+    Future<List<bool?>> pumpCloseMode(
+      WidgetTester tester, {
+      required NavTrackImportPreview preview,
+      required NavTrackImportService service,
+    }) async {
+      final results = <bool?>[];
+      final base = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...base,
+            navTrackImportServiceProvider.overrideWithValue(service),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () async => results.add(
+                    await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => NavTrackImportReviewPage(
+                          bytes: Uint8List(0),
+                          fileName: '013.DAT',
+                          preview: preview,
+                          closeOnSave: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: const Text('HOST'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('HOST'));
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    testWidgets('saves, then closes back to the download page', (tester) async {
+      final service = _RecordingImportService();
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(),
+        service: service,
+      );
+
+      await _tapSave(tester);
+
+      expect(service.commitCount, 1);
+      expect(results, [true]);
+      expect(find.text('HOST'), findsOneWidget);
+    });
+
+    testWidgets('updates the duplicate, then closes', (tester) async {
+      final service = _RecordingImportService();
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(duplicateOfRouteId: 'existing-route'),
+        service: service,
+      );
+
+      await _tapSave(tester);
+
+      expect(service.updateCount, 1);
+      expect(results, [true]);
+    });
+
+    testWidgets('reports nothing saved when the diver backs out', (
+      tester,
+    ) async {
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(),
+        service: _RecordingImportService(),
+      );
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(results, [null]);
+    });
+  });
 }
 
 class _FailingImportService implements NavTrackImportService {

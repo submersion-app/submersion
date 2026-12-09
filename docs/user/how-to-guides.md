@@ -12,6 +12,7 @@ The rest of this user guide is a reference that explains every option of each fe
 ## Use the app
 
 - [Log GPS Tracks on Your Phone](how-to-gps-track-logging.md): record a boat day so each dive gets its position.
+- [Download Routes from a Seacraft ENC](how-to-seacraft-enc.md): bring a scooter console's routes in over Bluetooth, placed on the map from its own GPS.
 - [Log a Dive from Your Computer](how-to-log-a-dive.md): download your dives and turn one into a complete log entry.
 - [Customize the Display](how-to-customize-display.md): your theme, units, Dashboard, dive list and navigation.
 

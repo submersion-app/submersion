@@ -285,6 +285,38 @@ on import.
 D13. **The CSV path is unchanged.** CSV import, markers and export behave as
 before.
 
+Decisions taken while building it:
+
+D18. **A route downloads whole or not at all.** If the `.LOC` or `.T` of a
+route fails after its `.DAT` arrived, the route is marked failed rather than
+offered without them: the bundle is meant to be the console's complete record.
+*Alternative:* keep the `.DAT` alone; rejected because a later retry would then
+meet an "already imported" route with its GPS missing.
+
+D19. **The download carries no time zone.** The page bundles the files without
+an offset, and the review goes through the same `readFile` as a ZIP picked by
+hand: the offset is resolved against the dives there and written into the
+stored bundle's manifest. One path for both, and the download page needs no
+access to the dives.
+
+D20. **Where the action shows.** The Tracks page offers the download where the
+device can download a dive computer (`DeviceCapabilities.diveComputerDownload`,
+false in the browser), and the demo seal for dive computer downloads guards it.
+
+D21. **Leaving pops at once.** After the diver confirms leaving, the page closes
+immediately; disposing its controller cancels the transfer, sends `@BRK#` and
+disconnects in the background, so a slow or dead link never holds the diver on
+the page.
+
+D22. **The menu label follows the stored name.** "Export original files" shows
+for a route whose `sourceRef` does not end in `.csv`; reading the stored blob to
+decide would inflate it each time the menu opens. The export itself checks the
+bytes, so a mislabelled route still exports correctly.
+
+D23. **Update from file reads the console's files too.** The route page's
+"Update from file" accepts `.csv`, `.dat` and `.zip`, and its name check
+compares route keys (D6), so `013.DAT` and `... 013.DAT.csv` are no mismatch.
+
 ## Architecture
 
 ```text

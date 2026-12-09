@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_file_actions.dart';
@@ -121,6 +122,38 @@ Future<void> _pump(
 }
 
 void main() {
+  group('exportFileName', () {
+    final bundle = SeacraftEncBundle(
+      routeNumber: '013',
+      dat: Uint8List(72),
+    ).encode();
+
+    test('keeps a CSV under its own name', () {
+      expect(
+        NavTrackFileActions.exportFileName(_route(), _file),
+        '023.DAT.csv',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), _file),
+        'r1.csv',
+      );
+    });
+
+    test('names the console files after the route', () {
+      expect(
+        NavTrackFileActions.exportFileName(
+          _route(sourceRef: '013.DAT'),
+          bundle,
+        ),
+        '013.zip',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), bundle),
+        'r1.zip',
+      );
+    });
+  });
+
   group('exportCsv (issue #4231)', () {
     testWidgets('hands the stored file out under the name it was imported '
         'with', (tester) async {
