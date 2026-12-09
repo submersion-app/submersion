@@ -18,6 +18,7 @@ import 'package:submersion/features/media/domain/entities/media_library_filter.d
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 /// Species tags on photos: the `media_species` link table.
 ///
@@ -529,7 +530,7 @@ class MediaSpeciesRepository {
                                  THEN ms.media_id END) AS videos
       FROM media_species ms
       JOIN media m ON m.id = ms.media_id
-      WHERE m.dive_id = ?
+      WHERE ${mediaOwnedBySql('m', 'dive_id', '?')}
       GROUP BY ms.species_id
     ''',
           variables: [Variable.withString(diveId)],
@@ -554,7 +555,8 @@ class MediaSpeciesRepository {
   }) async {
     if (speciesIds != null && speciesIds.isEmpty) return const {};
     final diverClause = diverId != null
-        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+        ? "AND (${mediaFirstOwnerSql('m', 'dive_id')} IS NULL "
+              'OR d.diver_id = ?) '
               'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}'
         : '';
     final speciesClause = speciesIds == null
@@ -572,7 +574,7 @@ class MediaSpeciesRepository {
                ) AS rn
         FROM media_species ms
         JOIN media m ON m.id = ms.media_id
-        LEFT JOIN dives d ON d.id = m.dive_id
+        LEFT JOIN dives d ON d.id = ${mediaFirstOwnerSql('m', 'dive_id')}
         WHERE 1=1 $diverClause $speciesClause
       ) WHERE rn = 1
     ''',

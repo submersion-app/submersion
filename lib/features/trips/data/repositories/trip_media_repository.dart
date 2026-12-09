@@ -46,8 +46,10 @@ class TripMediaRepository {
 
   @visibleForTesting
   static final tripRowsSql =
-      'EXISTS (SELECT 1 FROM media_owner_links tl WHERE tl.media_id = m.id '
-      'AND tl.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')})) '
+      // Driven by the trip's links (idx_media_owner_links_trip_id), not a
+      // walk of every photo (issue #5272).
+      'm.id IN (SELECT tl.media_id FROM media_owner_links tl '
+      'WHERE tl.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')})) '
       "AND NOT ${mediaHasOwnerSql('m', 'dive_id')}";
 
   /// Writes to what [getPreview] reads: `media`, and the trip tables that

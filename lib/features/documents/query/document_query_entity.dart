@@ -48,6 +48,7 @@ QueryRelation _owner(String key, QuerySubject target, String column) =>
       joinSql:
           '{to}.id IN (SELECT dol.$column FROM document_owner_links dol '
           'WHERE dol.document_id = {from}.id)',
+      tables: const ['document_owner_links'],
       isMany: true,
       labelKey: 'query_documents_$key',
     );
@@ -87,6 +88,7 @@ final documentQueryEntity = QueryEntity(
         "AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
   ],
   textSearchTables: const [
+    'document_owner_links',
     'dive_sites',
     'trips',
     'equipment',

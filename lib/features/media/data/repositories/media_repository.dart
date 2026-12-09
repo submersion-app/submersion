@@ -847,10 +847,7 @@ class MediaRepository {
     }
     try {
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ]);
       if (sourceTypes != null) {
         query.where(
@@ -859,11 +856,13 @@ class MediaRepository {
       }
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by source types: '
@@ -885,19 +884,20 @@ class MediaRepository {
     String subscriptionId,
   ) async {
     try {
+      // One row per photo, with its first dive's enrichment, and the
+      // records it is on (issue #5272).
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.subscriptionId.equals(subscriptionId));
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by subscription: $subscriptionId',
@@ -954,7 +954,9 @@ class MediaRepository {
           found.putIfAbsent(url, () => mediaItemFromRow(row, null));
         }
       }
-      return found;
+      // With the records each is on (issue #5272).
+      final owned = await withOwners(_db, found.values.toList());
+      return {for (final m in owned) m.url!: m};
     } catch (e, stackTrace) {
       _log.error(
         'Failed to find detached manifest entries',
@@ -1295,20 +1297,19 @@ class MediaRepository {
     try {
       final query =
           _db.select(_db.media).join([
-            leftOuterJoin(
-              _db.mediaEnrichment,
-              _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-            ),
+            leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
           ])..where(
             _db.media.isOrphaned.equals(true) &
                 _db.media.originDeviceId.equals(deviceId),
           );
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get orphaned media for device $deviceId',
@@ -1352,7 +1353,9 @@ class MediaRepository {
                       t.originDeviceId.equals(deviceId)),
             ))
             .get();
-    return [for (final row in rows) mediaItemFromRow(row, null)];
+    return withOwners(_db, [
+      for (final row in rows) mediaItemFromRow(row, null),
+    ]);
   }
 
   /// Gallery rows that record no origin device, with the asset id each was
@@ -1609,18 +1612,17 @@ class MediaRepository {
   Future<List<domain.MediaItem>> getOrphanedMedia() async {
     try {
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.isOrphaned.equals(true));
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get orphaned media',

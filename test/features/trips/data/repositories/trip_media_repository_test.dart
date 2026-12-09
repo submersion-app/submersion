@@ -301,7 +301,7 @@ void main() {
     }
 
     for (final dives in const [20, 100, 300]) {
-      test('$dives dives: one statement each, previews capped', () async {
+      test('$dives dives: a fixed statement count, previews capped', () async {
         await db.close();
         final logging = AppDatabase(
           NativeDatabase.memory(
@@ -322,7 +322,9 @@ void main() {
         });
 
         expect(previewStatements, 1);
-        expect(fullStatements, 1);
+        // The rows, then the records they are on (issue #5272) in one
+        // statement however many there are.
+        expect(fullStatements, 2);
 
         final diveCount = dives - (dives + 2) ~/ 3;
         expect(preview.byDiveId, hasLength(diveCount));

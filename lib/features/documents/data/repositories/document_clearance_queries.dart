@@ -6,6 +6,10 @@ part of 'document_repository.dart';
 mixin _DocumentClearanceQueries {
   AppDatabase get _db;
 
+  /// [docs] with the records each is filed under (issue #5272): a buddy's
+  /// clearance is told from the diver's own by its owner.
+  Future<List<Document>> _withOwners(List<Document> docs);
+
   /// [diverId]'s documents that can remind: an expiry date, not a card,
   /// and not a medical clearance a later one supersedes (#4541). Undated
   /// clearances are read too, since one issued later supersedes by its
@@ -24,7 +28,7 @@ mixin _DocumentClearanceQueries {
             .get();
     return [
       for (final d in withoutSupersededClearances(
-        rows.map(documentFromRow).toList(),
+        await _withOwners(rows.map(documentFromRow).toList()),
       ))
         if (d.remindsOnExpiry) d,
     ];
@@ -38,7 +42,7 @@ mixin _DocumentClearanceQueries {
               (t) => t.diverId.equals(diverId) & t.type.equals(_clearance),
             ))
             .get();
-    return rows.map(documentFromRow).toList();
+    return _withOwners(rows.map(documentFromRow).toList());
   }
 
   /// The medical clearances among [ids], by diver: the divers a delete of

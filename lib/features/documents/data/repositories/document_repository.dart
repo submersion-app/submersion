@@ -172,6 +172,7 @@ class DocumentRepository with _DocumentClearanceQueries {
       DocumentOwnerLinkRepository(syncRepository: _syncRepository);
 
   /// [docs] with their owners.
+  @override
   Future<List<Document>> _withOwners(List<Document> docs) async {
     if (docs.isEmpty) return docs;
     final owners = await _links.ownersOfMany(docs.map((d) => d.id));

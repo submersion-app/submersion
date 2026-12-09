@@ -3314,7 +3314,17 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              final media = await _serializer.fetchRecord('media', mediaId);
+              // What the row is on lives in its links (issue #5272).
+              final row = await _serializer.fetchRecord('media', mediaId);
+              final media = row == null
+                  ? null
+                  : {
+                      ...row,
+                      ...?(await mediaOwnerKeys(
+                        DatabaseService.instance.database,
+                        mediaId: mediaId,
+                      ))[mediaId],
+                    };
               final tripRow = media?['tripId'] != null;
               final centerLinked = media?['diveCenterId'] != null;
               // A build below the trip rung reads a trip photo with a site

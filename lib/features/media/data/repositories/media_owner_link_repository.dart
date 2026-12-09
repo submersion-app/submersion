@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -160,22 +162,24 @@ class MediaOwnerLinkRepository {
     Iterable<String> mediaIds,
   ) async {
     final ids = mediaIds.toSet().toList();
+    if (ids.isEmpty) return const {};
     final refs = <String, List<MediaOwnerRef>>{};
-    for (final chunk in seriesIdChunks(ids)) {
-      final rows = await _db
-          .customSelect(
-            'SELECT media_id, dive_id, site_id, trip_id, equipment_id, '
-            'dive_center_id FROM media_owner_links '
-            'WHERE media_id IN (${_marks(chunk)}) ORDER BY created_at, id',
-            variables: _vars(chunk),
-            readsFrom: {_db.mediaOwnerLinks},
-          )
-          .get();
-      for (final row in rows) {
-        final ref = _refOf(row);
-        if (ref == null) continue;
-        (refs[row.read<String>('media_id')] ??= []).add(ref);
-      }
+    // One statement however many photos: the ids go as one bound JSON
+    // array, so a gallery's read costs the same at 20 photos or 20,000.
+    final rows = await _db
+        .customSelect(
+          'SELECT media_id, dive_id, site_id, trip_id, equipment_id, '
+          'dive_center_id FROM media_owner_links '
+          'WHERE media_id IN (SELECT value FROM json_each(?)) '
+          'ORDER BY created_at, id',
+          variables: [Variable.withString(jsonEncode(ids))],
+          readsFrom: {_db.mediaOwnerLinks},
+        )
+        .get();
+    for (final row in rows) {
+      final ref = _refOf(row);
+      if (ref == null) continue;
+      (refs[row.read<String>('media_id')] ??= []).add(ref);
     }
     return {for (final e in refs.entries) e.key: MediaOwners(e.value)};
   }

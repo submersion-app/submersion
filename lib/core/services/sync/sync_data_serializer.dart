@@ -1978,6 +1978,11 @@ class SyncDataSerializer {
       // row's own state as the tables stream.
       final keptSince = <String>{};
       final libraryDocuments = await libraryDocumentIds(_db);
+      // What each media row is on, which its own columns no longer say
+      // (issue #5272), for the held check below.
+      final ownerKeys = holdUnplacedMedia
+          ? await mediaOwnerKeys(_db)
+          : const <String, Map<String, String>>{};
       // A link this device still holds goes out as the value it held (issue
       // #4954), never as the repair's null.
       final heldLinks = await HeldReferenceStore(
@@ -2010,7 +2015,7 @@ class SyncDataSerializer {
           // the children that stream after it.
           if (holdUnplacedMedia &&
               spec.key == 'media' &&
-              isHeldCandidateMediaRow(row)) {
+              isHeldCandidateMediaRow({...row, ...?ownerKeys[row['id']]})) {
             final id = row['id'];
             if (id is String) keptSince.add(id);
             return;
@@ -2731,7 +2736,10 @@ class SyncDataSerializer {
     // A file kept with no place while the export ran is held as well, and
     // recorded so the release finds it.
     final keptSince = holdUnplacedMedia
-        ? unplacedKeptMediaIn(data).difference(heldMedia)
+        ? unplacedKeptMediaIn(
+            data,
+            ownerKeys: await mediaOwnerKeys(_db),
+          ).difference(heldMedia)
         : const <String>{};
     if (keptSince.isNotEmpty) {
       await HeldMediaStore(database: _db).hold(keptSince, at: DateTime.now());

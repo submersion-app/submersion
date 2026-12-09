@@ -315,8 +315,10 @@ void main() {
       await covers.setCover(CoverOwner.site, siteId, photo);
       await covers.setCover(CoverOwner.dive, diveId, photo);
       await covers.setCover(CoverOwner.trip, tripId, photo);
+      // Off the dive (issue #5272: a dive is a link).
       await db.customUpdate(
-        'UPDATE media SET dive_id = NULL WHERE id = ?',
+        'DELETE FROM media_owner_links WHERE media_id = ? '
+        'AND dive_id IS NOT NULL',
         variables: [Variable(photo)],
       );
 

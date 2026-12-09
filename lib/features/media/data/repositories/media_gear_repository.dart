@@ -239,20 +239,28 @@ class MediaGearRepository {
     for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
       final rows = await _db
           .customSelect(
-            'SELECT m.*, d.dive_number AS g_dive_number, '
+            // A photo once for each of these dives it is on (issue #5272).
+            'SELECT m.*, ol.dive_id AS g_dive_id, '
+            'd.dive_number AS g_dive_number, '
             'd.dive_date_time AS g_dive_at, s.name AS g_site_name '
-            'FROM media m JOIN dives d ON d.id = m.dive_id '
+            'FROM media m JOIN media_owner_links ol ON ol.media_id = m.id '
+            'JOIN dives d ON d.id = ol.dive_id '
             'LEFT JOIN dive_sites s ON s.id = d.site_id '
-            'WHERE m.dive_id IN (${_marks(chunk)}) AND $linkableSql',
+            'WHERE ol.dive_id IN (${_marks(chunk)}) AND $linkableSql',
             variables: _vars(chunk),
-            readsFrom: {_db.media, _db.dives, _db.diveSites},
+            readsFrom: {
+              _db.media,
+              _db.mediaOwnerLinks,
+              _db.dives,
+              _db.diveSites,
+            },
           )
           .get();
       for (final r in rows) {
         final at = r.read<int>('g_dive_at');
         out.add((
           at: at,
-          dive: r.read<String>('dive_id'),
+          dive: r.read<String>('g_dive_id'),
           entry: MediaLibraryEntry(
             item: mediaItemFromRow(_db.media.map(r.data)),
             diveNumber: r.readNullable<int>('g_dive_number'),
