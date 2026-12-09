@@ -11,7 +11,9 @@ import 'package:submersion/features/media/data/repositories/media_library_group_
 import 'package:submersion/features/media/data/repositories/media_library_rows.dart';
 import 'package:submersion/features/media/data/repositories/media_library_tile_markers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/services/trip_media_scanner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
@@ -73,45 +75,53 @@ class MediaLibraryRepository {
   /// photo.
   Expression<bool> get _galleryRow => _rows.galleryRow;
 
-  /// Dive-linked rows belong to their dive's diver; unlinked and site-only
-  /// rows are diver-global. A photo on a trip itself (issue #1746) shows
-  /// only where its trip does: to its owner and the profiles it is shared
-  /// with, unless hidden. Needs `dives` joined on `media.dive_id`.
+  /// Dive-linked rows belong to their dives' divers: a row shows when one
+  /// of its dives is [diverId]'s (issue #5272). Rows on no dive are
+  /// diver-global. A photo on a trip itself (issue #1746) shows only where
+  /// its trip does: to its owner and the profiles it is shared with, unless
+  /// hidden.
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
     final m = _db.media;
-    return (m.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+    return (MediaOwnerLinkRepository.hasOwnerOfKind(
+              _db,
+              MediaOwnerKind.dive,
+            ).not() |
+            MediaOwnerLinkRepository.ownedByQuery(
+              _db,
+              MediaOwnerKind.dive,
+              _db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.id])
+                ..where(_db.dives.diverId.equals(diverId)),
+            )) &
         VisibilityFilter.tripMediaVisibleTo(_db, m, diverId);
   }
+
+  Expression<bool> _hasOwner(MediaOwnerKind kind) =>
+      MediaOwnerLinkRepository.hasOwnerOfKind(_db, kind);
 
   /// Rows attached to any of [kinds] (issue #4224), by the row's own links in
   /// [MediaAttachmentKind]'s precedence, the one `groupByDive` and the By
   /// dive group key use. Reads only media columns, so it adds no join.
   Expression<bool> _attachedToFacet(Set<MediaAttachmentKind> kinds) {
-    final m = _db.media;
-    final noDive = m.diveId.isNull();
-    final noTrip = m.tripId.isNull();
-    final noSite = m.siteId.isNull();
+    final dive = _hasOwner(MediaOwnerKind.dive);
+    final trip = _hasOwner(MediaOwnerKind.trip);
+    final site = _hasOwner(MediaOwnerKind.site);
+    final gear = _hasOwner(MediaOwnerKind.equipment);
+    final center = _hasOwner(MediaOwnerKind.diveCenter);
     return [
       for (final kind in kinds)
         switch (kind) {
-          MediaAttachmentKind.dive => m.diveId.isNotNull(),
-          MediaAttachmentKind.trip => noDive & m.tripId.isNotNull(),
-          MediaAttachmentKind.site => noDive & noTrip & m.siteId.isNotNull(),
+          MediaAttachmentKind.dive => dive,
+          MediaAttachmentKind.trip => dive.not() & trip,
+          MediaAttachmentKind.site => dive.not() & trip.not() & site,
           MediaAttachmentKind.equipment =>
-            noDive & noTrip & noSite & m.equipmentId.isNotNull(),
+            dive.not() & trip.not() & site.not() & gear,
           MediaAttachmentKind.diveCenter =>
-            noDive &
-                noTrip &
-                noSite &
-                m.equipmentId.isNull() &
-                m.diveCenterId.isNotNull(),
-          MediaAttachmentKind.unlinked =>
-            noDive &
-                noTrip &
-                noSite &
-                m.equipmentId.isNull() &
-                m.diveCenterId.isNull(),
+            dive.not() & trip.not() & site.not() & gear.not() & center,
+          MediaAttachmentKind.unlinked => MediaOwnerLinkRepository.hasAnyOwner(
+            _db,
+          ).not(),
         },
     ].reduce((a, b) => a | b);
   }
@@ -215,11 +225,30 @@ class MediaLibraryRepository {
     }
     final diveId = filter.diveId;
     if (diveId != null) {
-      where = where & m.diveId.equals(diveId);
+      where =
+          where &
+          MediaOwnerLinkRepository.ownedBy(_db, MediaOwnerKind.dive, diveId);
     }
+    BaseSelectStatement divesWhere(Expression<bool> Function() test) =>
+        _db.selectOnly(d)
+          ..addColumns([d.id])
+          ..where(test());
     final siteId = filter.siteId;
     if (siteId != null) {
-      where = where & (d.siteId.equals(siteId) | m.siteId.equals(siteId));
+      // Photos of the site's dives and photos on the site itself, on any
+      // of their links (issue #5272).
+      where =
+          where &
+          (MediaOwnerLinkRepository.ownedByQuery(
+                _db,
+                MediaOwnerKind.dive,
+                divesWhere(() => d.siteId.equals(siteId)),
+              ) |
+              MediaOwnerLinkRepository.ownedBy(
+                _db,
+                MediaOwnerKind.site,
+                siteId,
+              ));
     }
     final tripId = filter.tripId;
     if (tripId != null) {
@@ -227,10 +256,25 @@ class MediaLibraryRepository {
       // #1746), for the trip and its side trips.
       where =
           where &
-          (d.tripId.equals(tripId) |
-              d.tripId.isInQuery(_sideTripIds(tripId)) |
-              m.tripId.equals(tripId) |
-              m.tripId.isInQuery(_sideTripIds(tripId)));
+          (MediaOwnerLinkRepository.ownedByQuery(
+                _db,
+                MediaOwnerKind.dive,
+                divesWhere(
+                  () =>
+                      d.tripId.equals(tripId) |
+                      d.tripId.isInQuery(_sideTripIds(tripId)),
+                ),
+              ) |
+              MediaOwnerLinkRepository.ownedBy(
+                _db,
+                MediaOwnerKind.trip,
+                tripId,
+              ) |
+              MediaOwnerLinkRepository.ownedByQuery(
+                _db,
+                MediaOwnerKind.trip,
+                _sideTripIds(tripId),
+              ));
     }
     final speciesId = filter.speciesId;
     if (speciesId != null) {
@@ -284,7 +328,9 @@ class MediaLibraryRepository {
     if (filter.notPlacedInDive) {
       // Only dive rows: a row with no dive cannot be placed in one.
       where =
-          where & m.diveId.isNotNull() & LibraryTileMarkers.hasTimeInDive.not();
+          where &
+          _hasOwner(MediaOwnerKind.dive) &
+          LibraryTileMarkers.hasTimeInDive.not();
     }
     // taken_at is stored as wall-clock-as-UTC millis, so a bound picked in
     // local time has to be normalised the same way before it can be
@@ -467,13 +513,20 @@ class MediaLibraryRepository {
       final rows = await query.get();
       final hasMore = rows.length > limit;
       final visible = hasMore ? rows.sublist(0, limit) : rows;
+      final owners = await MediaOwnerLinkRepository(
+        db: _db,
+      ).ownersOfMany([for (final row in visible) row.readTable(m).id]);
 
       final entries = visible.map((row) {
         final mediaRow = row.readTable(m);
         final diveRow = row.readTableOrNull(d);
         final siteRow = row.readTableOrNull(s);
         return MediaLibraryEntry(
-          item: mediaItemFromRow(mediaRow),
+          item: mediaItemFromRow(
+            mediaRow,
+            null,
+            owners[mediaRow.id] ?? MediaOwners.none,
+          ),
           diveNumber: diveRow?.diveNumber,
           // dive_date_time is wall-clock-as-UTC, exactly as
           // DiveRepositoryImpl hydrates it. Reading it as a local instant
@@ -560,7 +613,14 @@ class MediaLibraryRepository {
       final d = _db.dives;
       final query =
           _db.select(m).join([
-              leftOuterJoin(d, d.id.equalsExp(m.diveId), useColumns: false),
+              leftOuterJoin(
+                d,
+                MediaOwnerLinkRepository.joinsFirstOwner(
+                  d,
+                  MediaOwnerKind.dive,
+                ),
+                useColumns: false,
+              ),
             ])
             ..where(
               m.fileType.isNotIn(kSignatureFileTypes) &
@@ -569,7 +629,9 @@ class MediaLibraryRepository {
             )
             ..orderBy([OrderingTerm.desc(_dateKey), OrderingTerm.desc(m.id)]);
       final rows = await query.get();
-      return rows.map((row) => mediaItemFromRow(row.readTable(m))).toList();
+      return await withOwners(_db, [
+        for (final row in rows) mediaItemFromRow(row.readTable(m)),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get missing media rows',
@@ -613,14 +675,29 @@ class MediaLibraryRepository {
 
       final query =
           _db.select(m).join([
-              leftOuterJoin(d, d.id.equalsExp(m.diveId)),
+              leftOuterJoin(
+                d,
+                MediaOwnerLinkRepository.joinsFirstOwner(
+                  d,
+                  MediaOwnerKind.dive,
+                ),
+              ),
               leftOuterJoin(s, s.id.equalsExp(d.siteId)),
-              leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
+              leftOuterJoin(
+                attached,
+                MediaOwnerLinkRepository.joinsFirstOwner(
+                  attached,
+                  MediaOwnerKind.site,
+                ),
+              ),
             ])
             ..where(where)
             ..orderBy([OrderingTerm.asc(_dateKey), OrderingTerm.asc(m.id)]);
 
       final rows = await query.get();
+      final owners = await MediaOwnerLinkRepository(
+        db: _db,
+      ).ownersOfMany([for (final row in rows) row.readTable(m).id]);
       final points = <MediaMapPoint>[];
       for (final row in rows) {
         final mediaRow = row.readTable(m);
@@ -648,7 +725,11 @@ class MediaLibraryRepository {
         points.add(
           MediaMapPoint(
             entry: MediaLibraryEntry(
-              item: mediaItemFromRow(mediaRow),
+              item: mediaItemFromRow(
+                mediaRow,
+                null,
+                owners[mediaRow.id] ?? MediaOwners.none,
+              ),
               diveNumber: diveRow?.diveNumber,
               // Wall-clock-as-UTC, exactly as getPage hydrates it.
               diveDateTime: diveRow == null
@@ -687,7 +768,11 @@ class MediaLibraryRepository {
     final count = countAll();
     final query =
         _db.selectOnly(m).join([
-            leftOuterJoin(d, d.id.equalsExp(m.diveId), useColumns: false),
+            leftOuterJoin(
+              d,
+              MediaOwnerLinkRepository.joinsFirstOwner(d, MediaOwnerKind.dive),
+              useColumns: false,
+            ),
           ])
           ..addColumns([count])
           ..where(_baseWhere(diverId, filter) & _mappable);

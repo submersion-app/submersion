@@ -41,7 +41,9 @@ import 'package:submersion/features/dive_sites/domain/services/site_location_mer
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_restore.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_dive_links.dart';
@@ -812,7 +814,7 @@ class SiteRepository {
         : const MediaRowsSnapshot();
     final mediaSiteIds = undoable
         ? await readMediaSiteIds(_db, ids)
-        : const <String, String>{};
+        : const <String, Set<String>>{};
     final now = DateTime.now().millisecondsSinceEpoch;
     final links = await _db.transaction(() async {
       final cleared = await readLinksToSites(_db, ids, clearedAt: now);
@@ -1188,13 +1190,12 @@ class SiteRepository {
           if (dive.siteId != null) dive.id: dive.siteId!,
       };
 
-      final affectedMedia = await (_db.select(
-        _db.media,
-      )..where((t) => t.siteId.isIn(duplicateIds))).get();
-      final mediaOriginalSiteIds = {
-        for (final media in affectedMedia)
-          if (media.siteId != null) media.id: media.siteId!,
-      };
+      // The merged-away sites each photo was on (issue #5272: maybe
+      // several), and which of them were on the survivor already.
+      final mediaOriginalSiteIds = await readMediaSiteIds(_db, duplicateIds);
+      final mediaOnSurvivor = (await readMediaSiteIds(_db, [
+        originalSurvivor.id,
+      ])).keys.toSet();
 
       final affectedFeatures = await (_db.select(
         _db.siteFeatures,
@@ -1339,6 +1340,7 @@ class SiteRepository {
         deletedSites: deletedSites,
         diveOriginalSiteIds: diveOriginalSiteIds,
         mediaOriginalSiteIds: mediaOriginalSiteIds,
+        mediaOnSurvivor: mediaOnSurvivor,
         featureOriginalSiteIds: featureOriginalSiteIds,
         planOriginalSiteIds: merged.plans,
         deletedSpeciesEntries: deletedSpecies,
@@ -1505,17 +1507,21 @@ class SiteRepository {
           );
         }
 
-        // 4. Re-point media back to their original sites
-        for (final entry in snapshot.mediaOriginalSiteIds.entries) {
-          await (_db.update(
-            _db.media,
-          )..where((t) => t.id.equals(entry.key))).write(
-            MediaCompanion(siteId: Value(entry.value), updatedAt: Value(now)),
-          );
-          await _syncRepository.markRecordPending(
-            entityType: 'media',
-            recordId: entry.key,
-            localUpdatedAt: now,
+        // 4. Re-link media to their original sites, and off the survivor
+        // where the merge put them there (issue #5272).
+        await relinkMediaToSites(
+          _db,
+          _syncRepository,
+          snapshot.mediaOriginalSiteIds,
+          now: now,
+        );
+        final links = MediaOwnerLinkRepository(syncRepository: _syncRepository);
+        for (final mediaId in snapshot.mediaOriginalSiteIds.keys) {
+          if (snapshot.mediaOnSurvivor.contains(mediaId)) continue;
+          await links.unlink(
+            mediaId,
+            MediaOwnerRef(MediaOwnerKind.site, snapshot.originalSurvivor.id),
+            notify: false,
           );
         }
 
@@ -2044,25 +2050,24 @@ class SiteRepository {
     int now,
   ) async {
     if (duplicateIds.isEmpty) return;
-
-    final affectedMedia = await (_db.select(
-      _db.media,
-    )..where((t) => t.siteId.isIn(duplicateIds))).get();
-
-    if (affectedMedia.isEmpty) return;
-
-    await (_db.update(
-      _db.media,
-    )..where((t) => t.siteId.isIn(duplicateIds))).write(
-      MediaCompanion(siteId: Value(survivorId), updatedAt: Value(now)),
-    );
-
-    for (final media in affectedMedia) {
-      await _syncRepository.markRecordPending(
-        entityType: 'media',
-        recordId: media.id,
-        localUpdatedAt: now,
+    // Each photo on a merged-away site moves its link to the survivor; one
+    // on two of them, or already on the survivor, ends with one link there
+    // (issue #5272).
+    final links = MediaOwnerLinkRepository(syncRepository: _syncRepository);
+    for (final MapEntry(key: mediaId, value: sites)
+        in (await readMediaSiteIds(_db, duplicateIds)).entries) {
+      await links.link(
+        mediaId,
+        MediaOwnerRef(MediaOwnerKind.site, survivorId),
+        notify: false,
       );
+      for (final siteId in sites) {
+        await links.unlink(
+          mediaId,
+          MediaOwnerRef(MediaOwnerKind.site, siteId),
+          notify: false,
+        );
+      }
     }
   }
 
@@ -2144,7 +2149,12 @@ class MergeSnapshot {
   final domain.DiveSite originalSurvivor;
   final List<domain.DiveSite> deletedSites;
   final Map<String, String> diveOriginalSiteIds;
-  final Map<String, String> mediaOriginalSiteIds;
+  /// The merged-away sites each photo was on (issue #5272).
+  final Map<String, Set<String>> mediaOriginalSiteIds;
+
+  /// The photos among [mediaOriginalSiteIds] already on the survivor before
+  /// the merge, which an undo leaves there.
+  final Set<String> mediaOnSurvivor;
 
   /// Site feature id -> the site it belonged to before the merge.
   final Map<String, String> featureOriginalSiteIds;
@@ -2183,6 +2193,7 @@ class MergeSnapshot {
     required this.deletedSites,
     required this.diveOriginalSiteIds,
     required this.mediaOriginalSiteIds,
+    this.mediaOnSurvivor = const {},
     this.featureOriginalSiteIds = const {},
     this.planOriginalSiteIds = const {},
     required this.deletedSpeciesEntries,

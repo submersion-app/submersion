@@ -89,6 +89,23 @@ class MediaOwnerLinkRepository {
     );
   }
 
+  /// A join condition matching [owner] (a table of [kind]'s records, maybe
+  /// aliased) to the first record of [kind] the media row [media] links
+  /// to, so a join adds at most one row per photo however many it links.
+  static Expression<bool> joinsFirstOwner(
+    TableInfo owner,
+    MediaOwnerKind kind, {
+    String media = 'media',
+  }) => CustomExpression<bool>(
+    '"${owner.aliasedName}".id = (${firstOwnerSql(kind, media: media)})',
+  );
+
+  /// SQL for the first record of [kind] the media row [media] links to.
+  static String firstOwnerSql(MediaOwnerKind kind, {String media = 'media'}) =>
+      'SELECT ol.${kind.column} FROM media_owner_links ol '
+      'WHERE ol.media_id = "$media".id AND ol.${kind.column} IS NOT NULL '
+      'ORDER BY ol.created_at, ol.id LIMIT 1';
+
   /// SQL true when the media row [alias] links to the record bound to the
   /// next `?` of [kind].
   static String ownedBySql(MediaOwnerKind kind, {String alias = 'media'}) =>

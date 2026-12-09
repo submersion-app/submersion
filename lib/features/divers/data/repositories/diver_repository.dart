@@ -574,7 +574,8 @@ class DiverRepository {
       try {
         await _mediaDeletionCoordinator.deleteMediaItems(
           batch,
-          keepIf: (row) => mediaRowLivesOn(row, plan.parents),
+          keepIf: (row, owners) =>
+              mediaRowLivesOn(row, owners, plan.parents),
         );
       } catch (e, stackTrace) {
         _log.error(

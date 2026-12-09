@@ -1,92 +1,35 @@
-import 'package:drift/drift.dart';
-
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// Writes to a photo's home on a trip itself (issue #1746). Kept out of
 /// `media_repository.dart`, which is past the file size limit.
 
-/// Moves each photo in [diveByMediaId] from its trip to its dive: the dive
-/// set, the trip cleared, stamped and marked pending. Only a row still on a
-/// trip and on no dive moves, so one changed meanwhile (unlinked, or moved
-/// by a peer) keeps its new state.
+/// Moves each photo in [diveByMediaId] from its trip to its dive: linking
+/// the dive drops the trip links (a photo is on a dive or on a trip, never
+/// both). Only a photo still on a trip and on no dive moves, so one changed
+/// meanwhile (unlinked, or moved by a peer) keeps its new state.
 Future<void> moveTripMediaToDive(
   AppDatabase db,
   SyncRepository sync,
   Map<String, String> diveByMediaId,
 ) async {
   if (diveByMediaId.isEmpty) return;
-  final now = DateTime.now().millisecondsSinceEpoch;
+  final links = MediaOwnerLinkRepository(db: db, syncRepository: sync);
   await db.transaction(() async {
+    final owners = await links.ownersOfMany(diveByMediaId.keys);
     for (final MapEntry(key: id, value: diveId) in diveByMediaId.entries) {
-      final written = await db.customUpdate(
-        'UPDATE media SET dive_id = ?, trip_id = NULL, updated_at = ? '
-        'WHERE id = ? AND trip_id IS NOT NULL AND dive_id IS NULL',
-        variables: [
-          Variable.withString(diveId),
-          Variable.withInt(now),
-          Variable.withString(id),
-        ],
-        updates: {db.media},
-        updateKind: UpdateKind.update,
-      );
-      if (written == 0) continue;
-      await sync.markRecordPending(
-        entityType: 'media',
-        recordId: id,
-        localUpdatedAt: now,
-      );
-    }
-  });
-  SyncEventBus.notifyLocalChange();
-}
-
-/// Splits [mediaIds] for an unlink from their trip: rows a dive, site, gear
-/// item or dive center still links, and rows the diver kept in the library,
-/// are kept with the trip cleared; the rest leave the library (as the dive
-/// and site unlinks do).
-Future<({List<String> deletable, List<String> keptIds})> partitionForTripUnlink(
-  AppDatabase db,
-  List<String> mediaIds,
-) async {
-  if (mediaIds.isEmpty) return (deletable: <String>[], keptIds: <String>[]);
-  final rows = await (db.select(
-    db.media,
-  )..where((t) => t.id.isIn(mediaIds))).get();
-  final deletable = <String>[];
-  final keptIds = <String>[];
-  for (final row in rows) {
-    if (row.retainInLibrary ||
-        row.diveId != null ||
-        row.siteId != null ||
-        row.equipmentId != null ||
-        row.diveCenterId != null) {
-      keptIds.add(row.id);
-    } else {
-      deletable.add(row.id);
-    }
-  }
-  return (deletable: deletable, keptIds: keptIds);
-}
-
-/// Clears the trip link of [mediaIds], stamped and marked pending.
-Future<void> unlinkMediaFromTrip(
-  AppDatabase db,
-  SyncRepository sync,
-  List<String> mediaIds,
-) async {
-  if (mediaIds.isEmpty) return;
-  final now = DateTime.now().millisecondsSinceEpoch;
-  await db.transaction(() async {
-    await (db.update(db.media)..where((t) => t.id.isIn(mediaIds))).write(
-      MediaCompanion(tripId: const Value(null), updatedAt: Value(now)),
-    );
-    for (final id in mediaIds) {
-      await sync.markRecordPending(
-        entityType: 'media',
-        recordId: id,
-        localUpdatedAt: now,
+      final current = owners[id] ?? MediaOwners.none;
+      final onTripOnly =
+          current.idsOf(MediaOwnerKind.trip).isNotEmpty &&
+          current.idsOf(MediaOwnerKind.dive).isEmpty;
+      if (!onTripOnly) continue;
+      await links.link(
+        id,
+        MediaOwnerRef(MediaOwnerKind.dive, diveId),
+        notify: false,
       );
     }
   });

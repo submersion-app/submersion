@@ -642,7 +642,7 @@ class MediaRepository {
   /// Returns the ids actually deleted: [ids] less any row [keepIf] kept.
   Future<List<String>> deleteMultipleMedia(
     List<String> ids, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
   }) async {
     if (ids.isEmpty) return const [];
     try {
@@ -650,13 +650,17 @@ class MediaRepository {
       final deleted = await _db.transaction(() async {
         var targets = ids;
         if (keepIf != null) {
-          targets = [
-            for (final chunk in seriesIdChunks(ids))
-              for (final row in await (_db.select(
-                _db.media,
-              )..where((t) => t.id.isIn(chunk))).get())
-                if (!keepIf(row)) row.id,
-          ];
+          targets = [];
+          for (final chunk in seriesIdChunks(ids)) {
+            final owners = await _owners.ownersOfMany(chunk);
+            for (final row in await (_db.select(
+              _db.media,
+            )..where((t) => t.id.isIn(chunk))).get()) {
+              if (!keepIf(row, owners[row.id] ?? MediaOwners.none)) {
+                targets.add(row.id);
+              }
+            }
+          }
           if (targets.isEmpty) return const <String>[];
         }
         // Before the parents: the enrichment rows would otherwise vanish on
@@ -2289,7 +2293,7 @@ class MediaRepository {
   /// contentHash/filename/type); `unlinkIds` survive on another record, or
   /// kept in the library, and only lose their links to the dying owners.
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
-  _partitionForOwnerDeletion(MediaOwnerKind kind, List<String> ownerIds) async {
+  partitionForOwnerDeletion(MediaOwnerKind kind, List<String> ownerIds) async {
     // Not a correctness guard: bulk callers legitimately hand over empty
     // collections, and there is no reason to make the database prove that
     // nothing matches.
@@ -2363,10 +2367,10 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// [_partitionForOwnerDeletion] for dying dives.
+  /// [partitionForOwnerDeletion] for dying dives.
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
   partitionMediaForDiveDeletion(List<String> diveIds) =>
-      _partitionForOwnerDeletion(MediaOwnerKind.dive, diveIds);
+      partitionForOwnerDeletion(MediaOwnerKind.dive, diveIds);
 
   /// Unlinks surviving media from the deleted dives [diveIds], tombstoned.
   /// The enrichment is dive-scoped (depth and elapsed time on THAT dive's
@@ -2384,10 +2388,10 @@ class MediaRepository {
     });
   }
 
-  /// [_partitionForOwnerDeletion] for dying sites.
+  /// [partitionForOwnerDeletion] for dying sites.
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
   partitionMediaForSiteDeletion(List<String> siteIds) =>
-      _partitionForOwnerDeletion(MediaOwnerKind.site, siteIds);
+      partitionForOwnerDeletion(MediaOwnerKind.site, siteIds);
 
   /// Unlinks surviving media from the deleted sites [siteIds], tombstoned.
   /// Leaves `retain_in_library` as it is: a row the diver kept (issue
@@ -2397,10 +2401,10 @@ class MediaRepository {
     List<String> siteIds,
   ) => _unlinkFromDeletedOwners(MediaOwnerKind.site, mediaIds, siteIds);
 
-  /// [_partitionForOwnerDeletion] for dying gear (issue #1517).
+  /// [partitionForOwnerDeletion] for dying gear (issue #1517).
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
   partitionMediaForEquipmentDeletion(List<String> equipmentIds) =>
-      _partitionForOwnerDeletion(MediaOwnerKind.equipment, equipmentIds);
+      partitionForOwnerDeletion(MediaOwnerKind.equipment, equipmentIds);
 
   /// Unlinks surviving media from the deleted gear [equipmentIds],
   /// tombstoned. The check-in link goes too (issue #3355): the item's

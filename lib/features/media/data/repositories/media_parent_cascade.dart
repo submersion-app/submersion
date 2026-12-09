@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
-/// The parents a deletion is about to remove, keyed by the media column
-/// that references each kind.
+/// The parents a deletion is about to remove, keyed by the kind of owner
+/// link (issue #5272) or, for buddies, the signer column.
 ///
 /// A deletion that takes several kinds at once (a diver takes their dives,
 /// private sites, gear and buddies) must classify each media row against all
@@ -39,6 +41,15 @@ class DyingMediaParents {
   /// logbook link, so it never keeps a row alive or dooms one.
   final Set<String> buddyIds;
 
+  /// The dying parents of [kind].
+  Set<String> of(MediaOwnerKind kind) => switch (kind) {
+    MediaOwnerKind.dive => diveIds,
+    MediaOwnerKind.site => siteIds,
+    MediaOwnerKind.equipment => equipmentIds,
+    MediaOwnerKind.trip => tripIds,
+    MediaOwnerKind.diveCenter => diveCenterIds,
+  };
+
   bool get isEmpty =>
       diveIds.isEmpty &&
       siteIds.isEmpty &&
@@ -48,26 +59,17 @@ class DyingMediaParents {
       buddyIds.isEmpty;
 }
 
-/// A media row that outlives the deletion. Each field names the dying parent
-/// the row linked through that column, or is null where the link was not
-/// dying (absent, or a surviving parent).
+/// A media row that outlives the deletion: its links to dying parents
+/// ([dyingOwners]) go, and so does its signer when that buddy is dying.
 class MediaSurvivor {
   const MediaSurvivor(
     this.id, {
-    this.diveId,
-    this.siteId,
-    this.equipmentId,
-    this.tripId,
-    this.diveCenterId,
+    this.dyingOwners = const [],
     this.signerId,
   });
 
   final String id;
-  final String? diveId;
-  final String? siteId;
-  final String? equipmentId;
-  final String? tripId;
-  final String? diveCenterId;
+  final List<MediaOwnerRef> dyingOwners;
   final String? signerId;
 }
 
@@ -119,22 +121,20 @@ class MediaCascadePlan {
 String? _dyingOf(String? link, Set<String> dying) =>
     link != null && dying.contains(link) ? link : null;
 
-/// Whether some logbook link on [row] names a parent that is not dying.
-/// That link alone keeps the row, whatever else dies around it. A row the
-/// diver kept in the library (`retain_in_library`, issue #5122) always lives
-/// on, with no place once its last parent goes.
+/// Whether some owner link of a row ([owners]) names a parent that is not
+/// dying. That link alone keeps the row, whatever else dies around it. A
+/// row the diver kept in the library (`retain_in_library`, issue #5122)
+/// always lives on, with no place once its last parent goes.
 ///
 /// Public so a caller can hand it to `MediaDeletionCoordinator` as `keepIf`,
 /// where it is judged inside the delete's own transaction.
-bool mediaRowLivesOn(MediaData row, DyingMediaParents parents) =>
+bool mediaRowLivesOn(
+  MediaData row,
+  MediaOwners owners,
+  DyingMediaParents parents,
+) =>
     row.retainInLibrary ||
-    (row.diveId != null && !parents.diveIds.contains(row.diveId)) ||
-    (row.siteId != null && !parents.siteIds.contains(row.siteId)) ||
-    (row.equipmentId != null &&
-        !parents.equipmentIds.contains(row.equipmentId)) ||
-    (row.tripId != null && !parents.tripIds.contains(row.tripId)) ||
-    (row.diveCenterId != null &&
-        !parents.diveCenterIds.contains(row.diveCenterId));
+    owners.refs.any((r) => !parents.of(r.kind).contains(r.id));
 
 /// Reads what a deletion of [parents] does to media. Call it before the
 /// deletion: afterwards ON DELETE SET NULL has already cleared the links
@@ -151,52 +151,53 @@ Future<MediaCascadePlan> planMediaCascade(
 ) async {
   if (parents.isEmpty) return MediaCascadePlan.empty;
 
-  // One read per column and chunk, merged by id: a row reached through two
+  // One read per kind and chunk, merged by id: a row reached through two
   // dying parents must be classified once.
-  final byId = <String, MediaData>{};
-  Future<void> reach(
-    Set<String> ids,
-    Expression<bool> Function($MediaTable m, List<String> chunk) where,
-  ) async {
-    for (final chunk in _chunks(ids.toList())) {
-      for (final row in await (db.select(
-        db.media,
-      )..where((m) => where(m, chunk))).get()) {
-        byId[row.id] = row;
+  final ids = <String>{};
+  final links = db.mediaOwnerLinks;
+  for (final kind in MediaOwnerKind.values) {
+    for (final chunk in _chunks(parents.of(kind).toList())) {
+      for (final row in await (db.selectOnly(links)
+            ..addColumns([links.mediaId])
+            ..where(
+              MediaOwnerLinkRepository.linkColumn(links, kind).isIn(chunk),
+            ))
+          .get()) {
+        ids.add(row.read(links.mediaId)!);
       }
     }
   }
-
-  await reach(parents.diveIds, (m, c) => m.diveId.isIn(c));
-  await reach(parents.siteIds, (m, c) => m.siteId.isIn(c));
-  await reach(parents.equipmentIds, (m, c) => m.equipmentId.isIn(c));
-  await reach(parents.tripIds, (m, c) => m.tripId.isIn(c));
-  await reach(parents.diveCenterIds, (m, c) => m.diveCenterId.isIn(c));
-  await reach(parents.buddyIds, (m, c) => m.signerId.isIn(c));
+  for (final chunk in _chunks(parents.buddyIds.toList())) {
+    for (final row in await (db.selectOnly(db.media)
+          ..addColumns([db.media.id])
+          ..where(db.media.signerId.isIn(chunk)))
+        .get()) {
+      ids.add(row.read(db.media.id)!);
+    }
+  }
+  final owners = await MediaOwnerLinkRepository(db: db).ownersOfMany(ids);
 
   final doomed = <domain.MediaItem>[];
   final survivors = <MediaSurvivor>[];
-  for (final row in byId.values) {
-    final linked =
-        row.diveId != null ||
-        row.siteId != null ||
-        row.equipmentId != null ||
-        row.tripId != null ||
-        row.diveCenterId != null;
-    if (linked && !mediaRowLivesOn(row, parents)) {
-      doomed.add(mediaItemFromRow(row));
-    } else {
-      survivors.add(
-        MediaSurvivor(
-          row.id,
-          diveId: _dyingOf(row.diveId, parents.diveIds),
-          siteId: _dyingOf(row.siteId, parents.siteIds),
-          equipmentId: _dyingOf(row.equipmentId, parents.equipmentIds),
-          tripId: _dyingOf(row.tripId, parents.tripIds),
-          diveCenterId: _dyingOf(row.diveCenterId, parents.diveCenterIds),
-          signerId: _dyingOf(row.signerId, parents.buddyIds),
-        ),
-      );
+  for (final chunk in _chunks(ids.toList())) {
+    for (final row in await (db.select(
+      db.media,
+    )..where((m) => m.id.isIn(chunk))).get()) {
+      final rowOwners = owners[row.id] ?? MediaOwners.none;
+      if (rowOwners.isNotEmpty && !mediaRowLivesOn(row, rowOwners, parents)) {
+        doomed.add(mediaItemFromRow(row, null, rowOwners));
+      } else {
+        survivors.add(
+          MediaSurvivor(
+            row.id,
+            dyingOwners: [
+              for (final r in rowOwners.refs)
+                if (parents.of(r.kind).contains(r.id)) r,
+            ],
+            signerId: _dyingOf(row.signerId, parents.buddyIds),
+          ),
+        );
+      }
     }
   }
 
@@ -236,38 +237,37 @@ Future<List<domain.MediaItem>> recheckDoomed(
   MediaCascadePlan plan,
 ) async {
   final still = <domain.MediaItem>[];
+  final repo = MediaOwnerLinkRepository(db: db);
   for (final chunk in _chunks([for (final m in plan.doomed) m.id])) {
+    final owners = await repo.ownersOfMany(chunk);
     for (final row in await (db.select(
       db.media,
     )..where((m) => m.id.isIn(chunk))).get()) {
-      if (!mediaRowLivesOn(row, plan.parents)) {
-        still.add(mediaItemFromRow(row));
+      final rowOwners = owners[row.id] ?? MediaOwners.none;
+      if (!mediaRowLivesOn(row, rowOwners, plan.parents)) {
+        still.add(mediaItemFromRow(row, null, rowOwners));
       }
     }
   }
   return still;
 }
 
-/// Clears each survivor's links to the parents a deletion removed, stamps
-/// the row and marks it pending, so peers take the unlink rather than each
-/// nulling the link silently on its own schedule (issue #1954).
+/// Removes each survivor's links to the parents a deletion removed,
+/// tombstoned, and clears a dying signer with the row stamped, so peers take
+/// the unlink rather than each dropping the link silently on its own
+/// schedule (issue #1954).
 ///
-/// Runs after the deletion commits, when ON DELETE SET NULL has already
-/// cleared those links locally with no stamp. So the write cannot be scoped
-/// on the link still naming the parent. `NULLIF(column, dying)` clears a
-/// link only while it still names the parent the plan saw dying (or is
-/// already null): a row relinked since the plan keeps its new link. A null
-/// argument leaves the column unchanged, because `x = NULL` is never true.
+/// Runs after the deletion commits, when the owner deletes have already
+/// cascaded those links away locally with no tombstone; a link still there
+/// (the plan ran before the parent was deleted) is removed and tombstoned.
+/// The signer write clears the column only while it still names the dying
+/// buddy (`NULLIF`), so a row relinked since the plan keeps its new signer.
 ///
 /// Sends no local-change notice: the caller announces the whole deletion.
 ///
-/// One transaction per survivor, so a row's unlink and its pending mark land
-/// together or not at all, and one row that cannot be written does not roll
-/// the others back: each survivor's unlink is the only thing that publishes
-/// it. A failure is rethrown after the rest have been tried, so the caller
-/// still hears about it. A survivor left unpublished this way is not lost:
-/// its dying link is gone locally, and every peer clears the same link
-/// itself when it applies the parent's tombstone.
+/// One transaction per survivor, so one row that cannot be written does not
+/// roll the others back. A failure is rethrown after the rest have been
+/// tried, so the caller still hears about it.
 Future<void> unlinkMediaFromDeletedParents(
   AppDatabase db,
   SyncRepository sync,
@@ -275,36 +275,30 @@ Future<void> unlinkMediaFromDeletedParents(
 ) async {
   if (survivors.isEmpty) return;
   final now = DateTime.now().millisecondsSinceEpoch;
+  final links = MediaOwnerLinkRepository(db: db, syncRepository: sync);
   Object? firstError;
   StackTrace? firstStack;
   var failed = 0;
   for (final s in survivors) {
     try {
       await db.transaction(() async {
+        for (final owner in s.dyingOwners) {
+          await links.unlink(s.id, owner, notify: false);
+        }
+        if (s.signerId == null) return;
         final written = await db.customUpdate(
-          'UPDATE media SET '
-          'dive_id = NULLIF(dive_id, ?), '
-          'site_id = NULLIF(site_id, ?), '
-          'equipment_id = NULLIF(equipment_id, ?), '
-          'trip_id = NULLIF(trip_id, ?), '
-          'dive_center_id = NULLIF(dive_center_id, ?), '
-          'signer_id = NULLIF(signer_id, ?), '
-          'updated_at = ? '
-          'WHERE id = ?',
+          'UPDATE media SET signer_id = NULLIF(signer_id, ?), updated_at = ? '
+          'WHERE id = ? AND signer_id = ?',
           variables: [
-            Variable<String>(s.diveId),
-            Variable<String>(s.siteId),
-            Variable<String>(s.equipmentId),
-            Variable<String>(s.tripId),
-            Variable<String>(s.diveCenterId),
             Variable<String>(s.signerId),
             Variable<int>(now),
             Variable<String>(s.id),
+            Variable<String>(s.signerId),
           ],
           updates: {db.media},
           updateKind: UpdateKind.update,
         );
-        // Deleted since the plan: nothing survived to publish.
+        // Deleted or re-signed since the plan: nothing to publish.
         if (written == 0) return;
         await sync.markRecordPending(
           entityType: 'media',
