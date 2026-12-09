@@ -16,6 +16,9 @@ import 'package:submersion/features/tags/presentation/providers/tag_link_provide
 import 'package:submersion/features/tags/presentation/widgets/tag_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 
 /// The details under a document's pages on a narrow screen. Collapsed it
 /// is one line (type, expiry, what it is filed under) so the pages get the
@@ -311,15 +314,33 @@ class _OwnersRow extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final catalog = ref.watch(certificationCatalogSyncProvider);
     final shown = <(DocumentOwner, String)>[];
     for (final owner in owners) {
       final options =
-          ref.watch(documentOwnerOptionsProvider(owner.kind)).value ??
+          ref
+              .watch(
+                documentOwnerOptionsAmongProvider((
+                  kind: owner.kind,
+                  ids: owner.id ?? '',
+                )),
+              )
+              .value ??
           const <DocumentOwnerOption>[];
       for (final o in options) {
         if (o.id != owner.id) continue;
+        // A certification goes by its title, derived when it has no
+        // custom one (#3366).
+        final name = switch (o.certification) {
+          final fields? => certificationTitleFieldsL10n(
+            fields,
+            l10n,
+            catalog: catalog,
+          ),
+          null => o.label.trim(),
+        };
         final text = [
-          if (o.label.trim().isNotEmpty) o.label.trim(),
+          if (name.isNotEmpty) name,
           if (o.subtitle?.trim() case final s? when s.isNotEmpty) s,
           if (o.date case final d?) units.formatDate(d),
         ].join(' · ');
@@ -338,10 +359,10 @@ class _OwnersRow extends ConsumerWidget {
         ),
       ),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.only(top: Spacing.s4),
         child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
           children: [
             for (final (owner, text) in shown)
               ActionChip(

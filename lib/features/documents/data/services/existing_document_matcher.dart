@@ -2,6 +2,7 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/documents/domain/entities/document.dart';
 
 /// Finds a document the diver already has with the same pages, so one made
 /// again from another record is filed under it too instead of being saved
@@ -29,9 +30,15 @@ class ExistingDocumentMatcher {
         .customSelect(
           'SELECT p.document_id AS id, p.size_bytes AS size '
           'FROM document_pages p JOIN documents d ON d.id = p.document_id '
+          // A certification card stays with its certification: never
+          // filed under another record this way.
           'WHERE d.diver_id = ? AND d.shared_library_id IS NULL '
+          'AND d.type != ? '
           'ORDER BY d.created_at, d.id, p.page_index',
-          variables: [Variable.withString(diverId)],
+          variables: [
+            Variable.withString(diverId),
+            Variable.withString(DocumentType.certificationCard.storage),
+          ],
         )
         .get();
     final candidates = <String, List<int>>{};

@@ -16,6 +16,7 @@ import 'package:submersion/features/media/presentation/editing/photo_edit_fields
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The kinds of record a photo or video can be attached to.
 const _mediaOwnerKinds = {
@@ -89,7 +90,12 @@ class MediaInfoAttachedSection extends ConsumerWidget {
       final visible = {
         for (final o
             in ref
-                    .watch(documentOwnerOptionsProvider(_documentKind(kind)))
+                    .watch(
+                      documentOwnerOptionsAmongProvider((
+                        kind: _documentKind(kind),
+                        ids: ids.join(','),
+                      )),
+                    )
                     .value ??
                 const <DocumentOwnerOption>[])
           o.id: o,
@@ -104,7 +110,7 @@ class MediaInfoAttachedSection extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -114,15 +120,15 @@ class MediaInfoAttachedSection extends ConsumerWidget {
             ),
             const Divider(),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Spacing.s8,
+              runSpacing: Spacing.s8,
               children: [
                 for (final (owner, label) in shown)
                   _chip(context, owner, label, held: canRemove ? held : null),
               ],
             ),
             if (canEdit) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.s8),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(

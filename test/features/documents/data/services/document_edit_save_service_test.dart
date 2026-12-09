@@ -554,6 +554,20 @@ void main() {
       expect(created.id, 'n1');
     });
 
+    test('a certification card is never filed under another record', () async {
+      await db.customStatement(
+        "UPDATE documents SET type = 'certificationCard' WHERE id = 'doc'",
+      );
+
+      final created = await matching.create(
+        record: fresh([_page(0)]),
+        changedCardIds: const ['details'],
+      );
+
+      expect(created.id, 'n1');
+      expect((await documents.getById('doc'))!.owners, isEmpty);
+    });
+
     test('the oldest of two identical documents is the one linked', () async {
       await documents.save(
         Document(

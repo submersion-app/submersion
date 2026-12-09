@@ -208,7 +208,7 @@ class PhotoEditSaveService {
     final links = MediaOwnerLinkRepository();
     for (final owner in had.difference(has)) {
       if (owner.kind == MediaOwnerKind.dive) {
-        await _media.unlinkFromDive([id], owner.id);
+        await _media.unlinkFromDive([id], owner.id, notify: false);
       } else {
         await links.unlink(id, owner, notify: false);
       }

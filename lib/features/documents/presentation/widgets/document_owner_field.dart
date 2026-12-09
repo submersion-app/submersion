@@ -10,6 +10,7 @@ import 'package:submersion/features/documents/presentation/providers/document_ow
 import 'package:submersion/features/documents/presentation/widgets/document_owner_picker_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The kinds a document can be filed under besides Personal.
 final _recordKinds = {
@@ -52,15 +53,15 @@ class DocumentOwnersField extends StatelessWidget {
                       documentOwnerKindIcon(DocumentOwnerKind.personal),
                       size: 18,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Spacing.s8),
                     Text(
                       documentOwnerKindLabel(l10n, DocumentOwnerKind.personal),
                     ),
                   ],
                 )
               : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: Spacing.s8,
+                  runSpacing: Spacing.s8,
                   children: [
                     for (final owner in owners)
                       _OwnerChip(

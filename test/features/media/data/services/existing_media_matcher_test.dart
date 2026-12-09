@@ -100,6 +100,19 @@ void main() {
     );
   });
 
+  test('a site with no diver is every diver\'s: its photo matches, and an '
+      'import onto it links', () async {
+    await insertTestSite('shared', 'Blue Hole');
+    await asset('p', platformAssetId: 'IMG_1');
+    await MediaOwnerLinkRepository().link(
+      'p',
+      const MediaOwnerRef(MediaOwnerKind.site, 'shared'),
+    );
+
+    expect(await matcher.match(platformAssetId: 'IMG_1', diverId: 'me'), 'p');
+    expect(await matcher.match(platformAssetId: 'IMG_1', diverId: null), 'p');
+  });
+
   test('no identity, no match', () async {
     await asset('p');
     await on('p', 'd1');

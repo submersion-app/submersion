@@ -168,8 +168,8 @@ void main() {
       t,
       DocumentDetailsCard(document: doc, ownerLabel: 'Bonaire'),
       extra: [
-        documentOwnerOptionsProvider.overrideWith(
-          (ref, kind) async => switch (kind) {
+        documentOwnerOptionsAmongProvider.overrideWith(
+          (ref, key) async => switch (key.kind) {
             DocumentOwnerKind.trip => const [
               DocumentOwnerOption('t1', 'Bonaire'),
             ],

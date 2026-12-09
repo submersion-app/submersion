@@ -2950,11 +2950,22 @@ class MediaRepository {
   /// Drops that dive's enrichment in the same transaction: it was computed
   /// against the dive being left, so keeping it would leave the photo
   /// reporting that dive's depth and elapsed time elsewhere.
-  Future<void> unlinkFromDive(List<String> mediaIds, String diveId) async {
+  ///
+  /// [notify] false tells no one: a caller inside a sitting's write tells
+  /// sync once, after its commit.
+  Future<void> unlinkFromDive(
+    List<String> mediaIds,
+    String diveId, {
+    bool notify = true,
+  }) async {
     if (mediaIds.isEmpty) return;
     await _db.transaction(() async {
       await _dropEnrichmentForDives(mediaIds, {diveId});
-      await _unlinkOwner(mediaIds, MediaOwnerRef(MediaOwnerKind.dive, diveId));
+      await _unlinkOwner(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.dive, diveId),
+        notify: notify,
+      );
     });
   }
 
@@ -3006,7 +3017,11 @@ class MediaRepository {
     MediaOwnerRef(MediaOwnerKind.equipment, equipmentId),
   );
 
-  Future<void> _unlinkOwner(List<String> mediaIds, MediaOwnerRef owner) async {
+  Future<void> _unlinkOwner(
+    List<String> mediaIds,
+    MediaOwnerRef owner, {
+    bool notify = true,
+  }) async {
     if (mediaIds.isEmpty) return;
     await _db.transaction(() async {
       for (final id in mediaIds.toSet()) {
@@ -3014,7 +3029,7 @@ class MediaRepository {
       }
     });
     _db.notifyUpdates({TableUpdate.onTable(_db.media)});
-    SyncEventBus.notifyLocalChange();
+    if (notify) SyncEventBus.notifyLocalChange();
   }
 
   Future<void> _unlinkColumns(

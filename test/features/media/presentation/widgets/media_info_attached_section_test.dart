@@ -55,6 +55,20 @@ void main() {
     int extraSites = 0,
     double width = 500,
   }) async {
+    List<DocumentOwnerOption> optionsOf(DocumentOwnerKind kind) =>
+        switch (kind) {
+          DocumentOwnerKind.dive => [
+            DocumentOwnerOption(
+              'd1',
+              '#12',
+              subtitle: 'Salt Pier',
+              date: DateTime(2026, 9, 1, 9),
+            ),
+          ],
+          DocumentOwnerKind.site => sites(extraSites),
+          _ => const <DocumentOwnerOption>[],
+        };
+
     tester.view.physicalSize = Size(width, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -80,18 +94,13 @@ void main() {
         overrides: [
           ...await getBaseOverrides(),
           documentOwnerOptionsProvider.overrideWith(
-            (ref, kind) async => switch (kind) {
-              DocumentOwnerKind.dive => [
-                DocumentOwnerOption(
-                  'd1',
-                  '#12',
-                  subtitle: 'Salt Pier',
-                  date: DateTime(2026, 9, 1, 9),
-                ),
-              ],
-              DocumentOwnerKind.site => sites(extraSites),
-              _ => const <DocumentOwnerOption>[],
-            },
+            (ref, kind) async => optionsOf(kind),
+          ),
+          documentOwnerOptionsAmongProvider.overrideWith(
+            (ref, key) async => [
+              for (final o in optionsOf(key.kind))
+                if (key.ids.split(',').contains(o.id)) o,
+            ],
           ),
         ],
         child: MaterialApp.router(

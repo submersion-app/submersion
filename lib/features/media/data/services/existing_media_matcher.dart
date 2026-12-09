@@ -28,7 +28,9 @@ class ExistingMediaMatcher {
   };
 
   /// The id of the oldest live row of [diverId]'s with any of the given
-  /// identities, or null. With no identity there is nothing to match.
+  /// identities, or null. With no identity there is nothing to match. A
+  /// record with no diver (a shared or older site, say) is every diver's,
+  /// and a null [diverId] matches rows on such records only.
   Future<String?> match({
     String? platformAssetId,
     String? cloudAssetId,
@@ -37,7 +39,6 @@ class ExistingMediaMatcher {
     String? url,
     required String? diverId,
   }) async {
-    if (diverId == null) return null;
     final identities = <(String, String)>[
       if (_given(platformAssetId) case final v?) ('platform_asset_id', v),
       if (_given(cloudAssetId) case final v?) ('cloud_asset_id', v),
@@ -49,7 +50,9 @@ class ExistingMediaMatcher {
     final same = identities.map((i) => 'm.${i.$1} = ?').join(' OR ');
     final theirs = _owned.entries
         .map(
-          (e) => 'l.${e.key} IN (SELECT id FROM ${e.value} WHERE diver_id = ?)',
+          (e) =>
+              'l.${e.key} IN (SELECT id FROM ${e.value} '
+              'WHERE diver_id IS NULL OR diver_id = ?)',
         )
         .join(' OR ');
     final row = await _db
@@ -63,8 +66,7 @@ class ExistingMediaMatcher {
           'ORDER BY m.created_at, m.id LIMIT 1',
           variables: [
             for (final i in identities) Variable.withString(i.$2),
-            for (var k = 0; k < _owned.length; k++)
-              Variable.withString(diverId),
+            for (var k = 0; k < _owned.length; k++) Variable<String>(diverId),
           ],
         )
         .getSingleOrNull();
