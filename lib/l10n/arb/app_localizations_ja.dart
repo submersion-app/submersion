@@ -26836,6 +26836,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => '保存済みプランの並べ替え';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      '前回のダイブのレギュレーターを提案';
+
+  @override
   String get settings_conflict_field_tripListSort => 'トリップ一覧の並べ替え';
 
   @override
@@ -40684,6 +40688,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'タンクの選択肢に表示';
+
+  @override
+  String get tankPresets_suggestRegulator => '前回のダイブのレギュレーターを提案';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'タンクのサイズを選ぶと、前回のダイブでそのタンクに使ったレギュレーターが入力されます';
 
   @override
   String get tankPresets_title => 'タンクのプリセット';

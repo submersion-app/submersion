@@ -13853,6 +13853,7 @@ class SyncDataSerializer {
       'defaultStartPressure': 200.0,
       'defaultTankPreset': 'al80',
       'applyDefaultTankToImports': false,
+      'suggestRegulatorFromLastDive': true,
       // Decompression settings
       'gfLow': 50,
       'gfHigh': 85,

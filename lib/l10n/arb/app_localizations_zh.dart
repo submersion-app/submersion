@@ -26428,6 +26428,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => '已保存的计划：排序';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      '根据上次潜水建议调节器';
+
+  @override
   String get settings_conflict_field_tripListSort => '旅行：排序';
 
   @override
@@ -39976,6 +39980,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => '在气瓶选择列表中显示';
+
+  @override
+  String get tankPresets_suggestRegulator => '根据上次潜水建议调节器';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      '选择气瓶规格时，填入上次潜水时与其搭配使用的调节器';
 
   @override
   String get tankPresets_title => '气瓶预设';

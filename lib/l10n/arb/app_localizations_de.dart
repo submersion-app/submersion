@@ -27890,6 +27890,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gespeicherte Pläne: Sortierung';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Atemregler vom letzten Tauchgang vorschlagen';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Reisen: Sortierung';
 
   @override
@@ -42449,6 +42453,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'In der Flaschenauswahl anzeigen';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Atemregler vom letzten Tauchgang vorschlagen';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Bei Wahl einer Flaschengröße wird der Atemregler eingetragen, der beim letzten Tauchgang daran hing';
 
   @override
   String get tankPresets_title => 'Flaschenvorlagen';

@@ -328,6 +328,9 @@ class DiverSettingsRepository {
                 defaultStartPressure: Value(s.defaultStartPressure),
                 defaultTankPreset: Value(s.defaultTankPreset),
                 applyDefaultTankToImports: Value(s.applyDefaultTankToImports),
+                suggestRegulatorFromLastDive: Value(
+                  s.suggestRegulatorFromLastDive,
+                ),
                 gfLow: Value(s.gfLow),
                 gfHigh: Value(s.gfHigh),
                 ppO2MaxWorking: Value(s.ppO2MaxWorking),
@@ -785,6 +788,9 @@ class DiverSettingsRepository {
       defaultStartPressure: Value(settings.defaultStartPressure),
       defaultTankPreset: Value(settings.defaultTankPreset),
       applyDefaultTankToImports: Value(settings.applyDefaultTankToImports),
+      suggestRegulatorFromLastDive: Value(
+        settings.suggestRegulatorFromLastDive,
+      ),
       gfLow: Value(settings.gfLow),
       gfHigh: Value(settings.gfHigh),
       ppO2MaxWorking: Value(settings.ppO2MaxWorking),
@@ -1112,6 +1118,7 @@ class DiverSettingsRepository {
       defaultStartPressure: row.defaultStartPressure,
       defaultTankPreset: row.defaultTankPreset,
       applyDefaultTankToImports: row.applyDefaultTankToImports,
+      suggestRegulatorFromLastDive: row.suggestRegulatorFromLastDive,
       gfLow: row.gfLow,
       gfHigh: row.gfHigh,
       ppO2MaxWorking: row.ppO2MaxWorking,
