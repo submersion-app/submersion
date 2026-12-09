@@ -12707,6 +12707,7 @@
   "diveLog_detail_resyncFailed_storedFileMissing": "再同期できませんでした：元のファイルがこのデバイスにありません",
   "diveLog_detail_resyncFailed_noMatchingDive": "再同期できませんでした：元のファイルに一致するダイブがもうありません",
   "diveLog_detail_resyncFailed_ambiguousDiver": "再同期できませんでした：元のファイルには複数のダイバーに一致するダイブがあり、このダイブがどのダイバーのものか記録されていません",
+  "diveLog_detail_resyncFailed_ambiguousCopy": "再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません",
   "diveLog_detail_resyncFailed_unexpectedError": "再同期できませんでした：元のファイルの読み込み中に予期しないエラーが発生しました",
   "universalImport_label_replaceSource": "ソースを置き換え",
   "universalImport_label_replaceSourceSubtitle": "同じコンピューターから更新",

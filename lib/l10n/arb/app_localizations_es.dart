@@ -43626,6 +43626,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo resincronizar: el archivo original tiene una inmersión coincidente para más de un buceador y esta inmersión no registra de cuál procede';
 
   @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'No se pudo resincronizar: el archivo original contiene esta inmersión más de una vez y esta inmersión no registra de qué copia procede';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'No se pudo resincronizar: se produjo un error inesperado al leer el archivo original';
 

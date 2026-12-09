@@ -42882,6 +42882,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from';
 
   @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Could not resync: an unexpected error occurred while reading the original file';
 

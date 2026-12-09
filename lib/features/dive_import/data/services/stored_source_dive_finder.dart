@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -80,6 +83,13 @@ class StoredSourceLookup {
 /// #5523): a start moved by hand leaves the primary source's recorded start
 /// on the file's clock, and a whole-hour clock repair, which moves that
 /// start too, leaves the file's dive a whole number of hours away.
+///
+/// A logbook can also hold one dive twice, as duplicate rows or as the same
+/// dive from two computers, and both copies score alike. Among the matches
+/// the copy whose source UUID, then computer serial, is the one the source
+/// stored is preferred; copies nothing tells apart are refused rather than
+/// picked by file order, since a resync replaces the profile and clears what
+/// the wrong copy lacks (#5517).
 class StoredSourceDiveFinder {
   StoredSourceDiveFinder({
     required this.db,
@@ -266,7 +276,7 @@ class StoredSourceDiveFinder {
     ];
 
     final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
-    final atDiveStart = _matchAt(candidates, dive, diveStart);
+    final atDiveStart = _matchAt(candidates, dive, source, diveStart);
     // A start the diver moved: the source's window still reads the file's
     // clock, and the dive keeps the diver's start. Taken only when the start
     // did move and it matches better than the dive's own, so a start nudged
@@ -275,7 +285,7 @@ class StoredSourceDiveFinder {
     final atRecordedStart =
         recordedStart == null || !_startMovedOff(dive, recordedStart)
         ? null
-        : _matchAt(candidates, dive, recordedStart, byEntryTime: true);
+        : _matchAt(candidates, dive, source, recordedStart, byEntryTime: true);
     if (atRecordedStart?.lookup.parsedDive case final parsed?
         when atDiveStart == null ||
             atRecordedStart!.score > atDiveStart.score) {
@@ -284,23 +294,24 @@ class StoredSourceDiveFinder {
     if ((atDiveStart ?? atRecordedStart)?.lookup case final lookup?) {
       return lookup;
     }
-    return _matchWholeHoursAway(candidates, dive, diveStart);
+    return _matchWholeHoursAway(candidates, dive, source, diveStart);
   }
 
   /// The candidate that matches [dive] started at [start] with its score,
-  /// failed with ambiguousDiver when divers' copies both match, or null when
-  /// none does. [byEntryTime] compares each candidate's entry time, falling
-  /// back to its start: the value an import records as the source's start.
+  /// or null when none does. Failed with ambiguousDiver when divers' copies
+  /// both match, and with ambiguousCopy when copies of the dive tie and
+  /// nothing [source] recorded tells them apart (#5517). [byEntryTime]
+  /// compares each candidate's entry time, falling back to its start: the
+  /// value an import records as the source's start.
   ({StoredSourceLookup lookup, double score})? _matchAt(
     List<Map<String, dynamic>> candidates,
     Dive dive,
+    DiveDataSourcesData source,
     DateTime start, {
     bool byEntryTime = false,
   }) {
-    Map<String, dynamic>? best;
-    var bestScore = 0.0;
-    // Every diver key with a probable match, for the no-stored-key check.
-    final matchingDivers = <String?>{};
+    // Every probable match with its score, in file order.
+    final matches = <({Map<String, dynamic> dive, double score})>[];
     for (final candidate in candidates) {
       final score = _score(
         candidate,
@@ -310,19 +321,20 @@ class StoredSourceDiveFinder {
             ? (candidate['entryTime'] ?? candidate['dateTime']) as DateTime?
             : null,
       );
-      if (score == null) continue;
-      if (_matcher.isProbableDuplicate(score)) {
-        matchingDivers.add(candidate[SourceDiver.mapKey] as String?);
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        best = candidate;
-      }
+      if (score == null || !_matcher.isProbableDuplicate(score)) continue;
+      matches.add((dive: candidate, score: score));
     }
+    if (matches.isEmpty) return null;
 
-    if (best == null || !_matcher.isProbableDuplicate(bestScore)) return null;
-    // With a stored key every candidate is already the same diver's, so the
-    // set can only exceed one entry for a source that predates the key.
+    final own = _ownCopies(matches, (m) => m.dive, source);
+    final bestScore = own.map((m) => m.score).reduce(math.max);
+    // Every diver with a copy left. With a stored key every candidate is
+    // already the same diver's, so this can only exceed one entry for a
+    // source that predates the key, and then only when its UUID or serial
+    // did not already name one diver's copy.
+    final matchingDivers = {
+      for (final m in own) m.dive[SourceDiver.mapKey] as String?,
+    };
     if (matchingDivers.length > 1) {
       return (
         lookup: const StoredSourceLookup.failed(
@@ -331,7 +343,22 @@ class StoredSourceDiveFinder {
         score: bestScore,
       );
     }
-    return (lookup: StoredSourceLookup.found(best), score: bestScore);
+    final best = [
+      for (final m in own)
+        if (m.score == bestScore) m.dive,
+    ];
+    // The scorer is coarse (time within 5 minutes, depth within 10%,
+    // duration within 3 minutes all score full), so two copies of one dive
+    // tie at 1.0 and the first in the file would win every time.
+    if (best.length > 1) {
+      return (
+        lookup: const StoredSourceLookup.failed(
+          DiveResyncFailure.ambiguousCopy,
+        ),
+        score: bestScore,
+      );
+    }
+    return (lookup: StoredSourceLookup.found(best.single), score: bestScore);
   }
 
   /// The one candidate that matches [dive] once its clock is moved back by a
@@ -342,6 +369,7 @@ class StoredSourceDiveFinder {
   StoredSourceLookup _matchWholeHoursAway(
     List<Map<String, dynamic>> candidates,
     Dive dive,
+    DiveDataSourcesData source,
     DateTime diveStart,
   ) {
     final matches = <({Map<String, dynamic> candidate, Duration shift})>[];
@@ -361,16 +389,19 @@ class StoredSourceDiveFinder {
     if (matches.isEmpty) {
       return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
     }
+    // A copy of the dive the file holds twice is still named by what the
+    // source recorded about it (#5517).
+    final own = _ownCopies(matches, (m) => m.candidate, source);
     final divers = {
-      for (final m in matches) m.candidate[SourceDiver.mapKey] as String?,
+      for (final m in own) m.candidate[SourceDiver.mapKey] as String?,
     };
     if (divers.length > 1) {
       return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
     }
-    if (matches.length > 1) {
+    if (own.length > 1) {
       return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
     }
-    final match = matches.single;
+    final match = own.single;
     return StoredSourceLookup.found(match.candidate, clockShift: match.shift);
   }
 
@@ -410,6 +441,47 @@ class StoredSourceDiveFinder {
       existingMaxDepth: dive.maxDepth ?? 0.0,
       existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
     );
+  }
+
+  /// The [matches] that [source] recorded as its own: narrowed to the ones
+  /// whose parsed dive carries its source UUID, then within those to its
+  /// computer serial under the shared serial identity (normalized, and a
+  /// Shearwater's hex and decimal forms as one; see
+  /// `computer_serial_identity.dart`). A value no match carries narrows
+  /// nothing, so a parser that stopped emitting it (or a source that never
+  /// stored it) falls back to them all. Identity only chooses among dives
+  /// that already match by content: it never makes a different dive match
+  /// (#5517).
+  static List<T> _ownCopies<T>(
+    List<T> matches,
+    Map<String, dynamic> Function(T) diveOf,
+    DiveDataSourcesData source,
+  ) {
+    var own = matches;
+    final storedUuid = source.sourceUuid;
+    if (storedUuid != null && storedUuid.isNotEmpty) {
+      own = _narrowed(own, (m) => diveOf(m)['sourceUuid'] == storedUuid);
+    }
+    return _narrowed(
+      own,
+      (m) => computerSerialsMatch(
+        source.computerSerial,
+        diveOf(m)['diveComputerSerial'] as String?,
+        shearwater: shearwaterPair(
+          modelA: source.computerModel,
+          modelB: diveOf(m)['diveComputerModel'] as String?,
+        ),
+      ),
+    );
+  }
+
+  /// The items of [own] that [isOwn], or all of [own] when none is.
+  static List<T> _narrowed<T>(List<T> own, bool Function(T) isOwn) {
+    final narrowed = [
+      for (final m in own)
+        if (isOwn(m)) m,
+    ];
+    return narrowed.isEmpty ? own : narrowed;
   }
 
   /// The [ImportOptions] the import parsed [file] with (issue #5521).
