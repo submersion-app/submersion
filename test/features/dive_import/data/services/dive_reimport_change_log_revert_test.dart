@@ -214,6 +214,36 @@ void main() {
     await revert((await resyncOperations()).single);
 
     expect(await hasReview(), isFalse);
+    await repository.settleAll();
+    final logged = await db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM change_log_events "
+          "WHERE table_name = 'dive_safety_reviews'",
+        )
+        .getSingle();
+    expect(logged.read<int>('c'), 0);
+  });
+
+  test('reverting the revert of a resync never brings back the review '
+      'computed for the old profile', () async {
+    await seedImportedDive();
+    await forget();
+    await resync();
+    final operationId = (await resyncOperations()).single;
+    await revert(operationId);
+    // The dive page recomputed the review against the restored profile.
+    await storeReview();
+
+    await repository.settleAll();
+    final undo = await db
+        .customSelect(
+          'SELECT id FROM change_log_operations WHERE revert_of_id = ?',
+          variables: [Variable.withString(operationId)],
+        )
+        .getSingle();
+    await revert(undo.read<String>('id'));
+
+    expect(await hasReview(), isFalse);
   });
 
   test('reverting a resync that kept the profile but rewrote the gradient '
