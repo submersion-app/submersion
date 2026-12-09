@@ -246,7 +246,6 @@ class DiveReimportService {
       ),
     );
 
-    SyncEventBus.notifyLocalChange();
     final computersAdded = await _inResyncEntry(
       diveId: diveId,
       operationId: operationId,
@@ -264,6 +263,9 @@ class DiveReimportService {
         );
       },
     );
+    // Once, after every write the resync files, so sync picks the dive up
+    // whole.
+    SyncEventBus.notifyLocalChange();
     return DiveReimportResult.updated(
       profilePreserved: profilePreserved,
       computersAdded: computersAdded,
