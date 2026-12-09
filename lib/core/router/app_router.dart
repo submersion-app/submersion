@@ -182,6 +182,7 @@ import 'package:submersion/features/settings/presentation/pages/notes_edit_page.
 import 'package:submersion/features/settings/presentation/pages/body_weight_edit_page.dart';
 import 'package:submersion/features/settings/presentation/pages/prior_experience_edit_page.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
+import 'package:submersion/features/media/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
@@ -2038,6 +2039,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'network-sources',
                     name: 'networkSources',
                     builder: (context, state) => const NetworkSourcesPage(),
+                  ),
+                  GoRoute(
+                    path: 'immich',
+                    name: 'immich',
+                    builder: (context, state) => const ImmichSettingsPage(),
                   ),
                 ],
               ),

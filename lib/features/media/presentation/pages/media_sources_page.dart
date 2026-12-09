@@ -219,6 +219,17 @@ class MediaSourcesPage extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.photo_album_outlined),
+              title: Text(context.l10n.media_immich_title),
+              subtitle: Text(context.l10n.media_immich_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  context.pushSettingsPage('/settings/media-sources/immich'),
+            ),
+          ),
           // Lightroom entry point hidden pending Adobe review
           // (lightroomUiEnabled). Wraps the spacer too so no orphan gap
           // is left behind when hidden.

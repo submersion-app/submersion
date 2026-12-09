@@ -6,6 +6,7 @@ import 'package:submersion/features/backup/presentation/pages/backup_settings_pa
 import 'package:submersion/features/backup/presentation/pages/unrecognized_backups_page.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_settings_page.dart';
 import 'package:submersion/features/maps/presentation/pages/offline_maps_page.dart';
+import 'package:submersion/features/media/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
@@ -90,6 +91,7 @@ Widget? dataPanePage(Uri location) {
     ['photos-media', 'offline'] => const OfflineCopiesPage(),
     ['media-sources'] => const MediaSourcesPage(),
     ['media-sources', 'network-sources'] => const NetworkSourcesPage(),
+    ['media-sources', 'immich'] => const ImmichSettingsPage(),
     ['marine-life-identification'] => const MarineLifeIdentificationPage(),
     // Hidden pending Adobe review; while it is, the route redirects to Media
     // Sources, so a push is left to the router.
