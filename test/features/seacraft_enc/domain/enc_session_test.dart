@@ -1,0 +1,159 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/seacraft_enc/domain/enc_protocol.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
+
+import 'fake_enc_console.dart';
+
+Uint8List _bytes(int length, [int seed = 0]) =>
+    Uint8List.fromList(List.generate(length, (i) => (i * 7 + seed) & 0xFF));
+
+void main() {
+  final dat = _bytes(36 * 9);
+  final loc = _bytes(16 * 5, 3);
+
+  EncSession sessionFor(FakeEncConsole console) => EncSession(
+    console,
+    lineTimeout: const Duration(milliseconds: 200),
+    settleDelay: Duration.zero,
+  );
+
+  test('lists the DATA folder', () async {
+    final console = FakeEncConsole({
+      '013.DAT': dat,
+      '013.LOC': loc,
+      'CFG.TXT': _bytes(3),
+    });
+    final session = sessionFor(console);
+
+    final entries = await session.list();
+
+    expect(entries.map((e) => (e.name, e.size)), [
+      ('013.DAT', dat.length),
+      ('013.LOC', loc.length),
+      ('CFG.TXT', 3),
+    ]);
+    expect(console.commands, ['@BRK#', '@LST DATA #']);
+    await session.dispose();
+  });
+
+  test('reads a route block by block with progress', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+    final progress = <int>[];
+
+    final data = await session.readRoute(
+      '013',
+      expectedSize: dat.length,
+      onProgress: progress.add,
+    );
+
+    expect(data, dat);
+    expect(progress, [72, 144, 216, 288, 324]);
+    expect(console.commands.first, '@RD 013#');
+    expect(console.commands.last, '@BRK#');
+    await session.dispose();
+  });
+
+  test('reads any file, with blocks of another size', () async {
+    final console = FakeEncConsole({'013.LOC': loc}, blockSize: 48, mtu: 155);
+    final session = sessionFor(console);
+
+    expect(await session.readFile('013.LOC', expectedSize: loc.length), loc);
+    expect(console.commands.first, '@RBF DATA/013.LOC#');
+    await session.dispose();
+  });
+
+  test('accepts blocks without a checksum', () async {
+    final console = FakeEncConsole({'013.DAT': dat}, withChecksums: false);
+    final session = sessionFor(console);
+
+    expect(await session.readRoute('013', expectedSize: dat.length), dat);
+    await session.dispose();
+  });
+
+  test('fails the file on a checksum error and stops the console', () async {
+    final console = FakeEncConsole({'013.DAT': dat}, corruptBlock: 2);
+    final session = sessionFor(console);
+
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length),
+      throwsA(isA<EncProtocolException>()),
+    );
+    expect(console.commands.last, '@BRK#');
+
+    // The session stays usable for the next file.
+    final again = FakeEncConsole({'013.DAT': dat});
+    final next = sessionFor(again);
+    expect(await next.readRoute('013', expectedSize: dat.length), dat);
+    await session.dispose();
+    await next.dispose();
+  });
+
+  test('fails when the console goes silent', () async {
+    final console = FakeEncConsole({'013.DAT': dat}, silentAfterBlocks: 2);
+    final session = sessionFor(console);
+
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length),
+      throwsA(isA<EncTimeoutException>()),
+    );
+    await session.dispose();
+  });
+
+  test('fails when the file is shorter than listed', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length + 36),
+      throwsA(isA<EncProtocolException>()),
+    );
+    await session.dispose();
+  });
+
+  test('fails when the link drops', () async {
+    final console = FakeEncConsole({'013.DAT': dat}, silentAfterBlocks: 1);
+    final session = EncSession(
+      console,
+      lineTimeout: const Duration(seconds: 5),
+      settleDelay: Duration.zero,
+    );
+
+    final read = session.readRoute('013', expectedSize: dat.length);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await console.disconnect();
+
+    await expectLater(read, throwsA(isA<EncProtocolException>()));
+    await session.dispose();
+  });
+
+  test('cancel stops a transfer and sends a break', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+
+    final read = session.readRoute(
+      '013',
+      expectedSize: dat.length,
+      onProgress: (received) {
+        if (received >= 144) session.cancel();
+      },
+    );
+
+    await expectLater(read, throwsA(isA<EncCancelledException>()));
+    expect(console.commands.last, '@BRK#');
+    await session.dispose();
+  });
+
+  test('refuses a second command while one runs', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+
+    final first = session.readRoute('013', expectedSize: dat.length);
+    expect(() => session.list(), throwsStateError);
+    await first;
+    await session.dispose();
+  });
+}

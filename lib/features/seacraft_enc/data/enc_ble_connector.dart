@@ -1,0 +1,172 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:universal_ble/universal_ble.dart';
+
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
+
+final _log = LoggerService.forClass(EncBleConnector);
+
+/// The console's Bluetooth module (Microchip RN487x, "Transparent UART").
+const String kEncServiceUuid = '49535343-fe7d-4ae5-8fa9-9fafd205e455';
+const String kEncCharacteristicUuid = '49535343-1e4d-4bd9-ba61-23c647249616';
+
+/// Every console advertises as `SEACRAFT-<serial>`.
+const String kEncNamePrefix = 'SEACRAFT-';
+
+/// [EncConsoleConnector] over `universal_ble` (design spec
+/// 2026-12-09-seacraft-enc-ble-import-design.md, D8). Scans by name only, so
+/// the dive computer scan is not involved and never shows the console.
+class EncBleConnector implements EncConsoleConnector {
+  const EncBleConnector();
+
+  @override
+  Future<EncBluetoothState> prepare() async {
+    try {
+      if (BleCapabilities.requiresRuntimePermission &&
+          !await UniversalBle.hasPermissions()) {
+        await UniversalBle.requestPermissions();
+        if (!await UniversalBle.hasPermissions()) {
+          return EncBluetoothState.unauthorized;
+        }
+      }
+      final state = await UniversalBle.getBluetoothAvailabilityState();
+      return switch (state) {
+        AvailabilityState.poweredOn => EncBluetoothState.ready,
+        AvailabilityState.poweredOff ||
+        AvailabilityState.resetting => EncBluetoothState.off,
+        AvailabilityState.unauthorized => EncBluetoothState.unauthorized,
+        _ => EncBluetoothState.unsupported,
+      };
+    } on Object catch (e) {
+      _log.warning('Bluetooth availability check failed: $e');
+      return EncBluetoothState.unsupported;
+    }
+  }
+
+  @override
+  Stream<EncConsoleSighting> scan() {
+    final seen = <String>{};
+    late final StreamController<EncConsoleSighting> controller;
+    StreamSubscription<BleDevice>? subscription;
+    controller = StreamController<EncConsoleSighting>(
+      onListen: () async {
+        subscription = UniversalBle.scanStream.listen((device) {
+          final name = device.name ?? device.rawName ?? '';
+          if (!name.startsWith(kEncNamePrefix)) return;
+          if (!seen.add(device.deviceId)) return;
+          controller.add(
+            EncConsoleSighting(deviceId: device.deviceId, name: name),
+          );
+        }, onError: controller.addError);
+        try {
+          await UniversalBle.startScan(
+            scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
+          );
+        } on Object catch (e, stackTrace) {
+          controller.addError(e, stackTrace);
+        }
+      },
+      onCancel: () async {
+        await subscription?.cancel();
+        try {
+          await UniversalBle.stopScan();
+        } on Object catch (e) {
+          _log.info('Stopping the console scan failed: $e');
+        }
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<EncConsoleConnection> connect(String deviceId) async {
+    _EncBleConnection? connection;
+    try {
+      await UniversalBle.connect(
+        deviceId,
+        timeout: const Duration(seconds: 20),
+      );
+      try {
+        // Larger notifications cost nothing; the console sends at its own
+        // pace either way.
+        await UniversalBle.requestMtu(deviceId, 247);
+      } on Object catch (e) {
+        _log.info('MTU request refused, staying at the default: $e');
+      }
+      final services = await UniversalBle.discoverServices(deviceId);
+      final hasSerial = services.any(
+        (s) => s.uuid.toLowerCase() == kEncServiceUuid,
+      );
+      if (!hasSerial) {
+        throw StateError('$deviceId has no serial service');
+      }
+      connection = _EncBleConnection(deviceId);
+      await UniversalBle.subscribeNotifications(
+        deviceId,
+        kEncServiceUuid,
+        kEncCharacteristicUuid,
+      );
+      return connection;
+    } on Object {
+      await connection?.close();
+      try {
+        await UniversalBle.disconnect(deviceId);
+      } on Object {
+        // Already gone.
+      }
+      rethrow;
+    }
+  }
+}
+
+class _EncBleConnection implements EncConsoleConnection {
+  _EncBleConnection(this.deviceId) {
+    _valueSub = UniversalBle.characteristicValueStream(
+      deviceId,
+      kEncCharacteristicUuid,
+    ).listen((value) => _notifications.add(value));
+    _connectionSub = UniversalBle.connectionStream(deviceId).listen((up) {
+      if (!up) _drop();
+    });
+  }
+
+  final String deviceId;
+  final _notifications = StreamController<List<int>>();
+  late final StreamSubscription<Uint8List> _valueSub;
+  late final StreamSubscription<bool> _connectionSub;
+  bool _closed = false;
+
+  @override
+  Stream<List<int>> get notifications => _notifications.stream;
+
+  @override
+  Future<void> write(Uint8List bytes) {
+    if (_closed) throw StateError('the console is disconnected');
+    return UniversalBle.write(
+      deviceId,
+      kEncServiceUuid,
+      kEncCharacteristicUuid,
+      bytes,
+    );
+  }
+
+  void _drop() {
+    if (_closed) return;
+    _closed = true;
+    _valueSub.cancel();
+    _connectionSub.cancel();
+    _notifications.close();
+  }
+
+  @override
+  Future<void> close() async {
+    _drop();
+    try {
+      await UniversalBle.disconnect(deviceId);
+    } on Object {
+      // Already gone.
+    }
+  }
+}
