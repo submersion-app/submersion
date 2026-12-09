@@ -209,14 +209,18 @@ Future<void> recordRemovedCylinders(
   required int now,
 }) async {
   if (rows.isEmpty) return;
-  final record = await RemovedCylinders.read(db, diveId);
-  if (record.reconciled.isEmpty && record.removed.isEmpty) {
-    final source = await (db.select(
-      db.diveDataSources,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    if (source.isEmpty) return;
-  }
-  await record
-      .withRemoved(rows.map(RemovedCylinder.fromRow))
-      .write(db, sync, diveId: diveId, now: now);
+  // Read, merge and write in one transaction, so two removals that overlap
+  // cannot both read the same record and drop each other's cylinder.
+  await db.transaction(() async {
+    final record = await RemovedCylinders.read(db, diveId);
+    if (record.reconciled.isEmpty && record.removed.isEmpty) {
+      final source = await (db.select(
+        db.diveDataSources,
+      )..where((t) => t.diveId.equals(diveId))).get();
+      if (source.isEmpty) return;
+    }
+    await record
+        .withRemoved(rows.map(RemovedCylinder.fromRow))
+        .write(db, sync, diveId: diveId, now: now);
+  });
 }

@@ -264,6 +264,16 @@ void main() {
         expect(record.removed.single.startPressure, 150.0);
       });
 
+      test('overlapping removals each keep their cylinder', () async {
+        await Future.wait([
+          repo.deleteTank('t1', recordRemoval: true),
+          repo.deleteTank('t2', recordRemoval: true),
+        ]);
+
+        final record = await RemovedCylinders.read(db, 'd1');
+        expect(record.removed.map((c) => c.tankOrder), unorderedEquals([0, 1]));
+      });
+
       test('a delete that is not the diver\'s records nothing', () async {
         await repo.deleteTank('t2');
 
