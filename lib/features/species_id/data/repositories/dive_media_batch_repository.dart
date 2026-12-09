@@ -72,7 +72,8 @@ class DiveMediaBatchRepository {
     final rows = await db
         .customSelect(
           'SELECT d.id AS id FROM dives d '
-          'WHERE EXISTS (SELECT 1 FROM media m WHERE m.dive_id = d.id '
+          'WHERE EXISTS (SELECT 1 FROM media m JOIN media_owner_links ol '
+          'ON ol.media_id = m.id WHERE ol.dive_id = d.id '
           'AND m.is_orphaned = 0 AND m.file_type NOT IN ($notBrowsed)'
           '${addedAfter == null ? '' : ' AND m.created_at > ?'}) '
           '${diverId == null ? '' : 'AND d.diver_id = ? '}'

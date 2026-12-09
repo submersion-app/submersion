@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
@@ -56,13 +57,20 @@ class CoverPhotoRepository {
     final ownDives = viewer == null ? '' : ' AND d.diver_id = $viewer';
     return "m.file_type = 'photo' AND ${switch (owner) {
       // Every diver's dives at a site, as Site Details shows them.
-      CoverOwner.site => '((m.site_id = $ownerId$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
-      CoverOwner.dive => 'm.dive_id = $ownerId',
-      CoverOwner.trip => '((m.trip_id IN (SELECT $ownerId UNION ALL '
-          '${sideTripIdsSql(ownerId)})$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE '
-          '${tripDivesScopeSql('d', ownerId)}$ownDives))',
+      // Through the owner links (issue #5272).
+      CoverOwner.site =>
+        '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
+            '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+            'ON d.id = cl.dive_id WHERE cl.media_id = m.id '
+            'AND d.site_id = $ownerId))',
+      CoverOwner.dive => mediaOwnedBySql('m', 'dive_id', ownerId),
+      CoverOwner.trip =>
+        '((EXISTS (SELECT 1 FROM media_owner_links cl WHERE cl.media_id = '
+            'm.id AND cl.trip_id IN (SELECT $ownerId UNION ALL '
+            '${sideTripIdsSql(ownerId)}))$visible) OR EXISTS '
+            '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+            'ON d.id = cl.dive_id WHERE cl.media_id = m.id AND '
+            '${tripDivesScopeSql('d', ownerId)}$ownDives))',
     }}";
   }
 

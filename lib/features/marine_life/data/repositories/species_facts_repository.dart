@@ -119,8 +119,9 @@ class SpeciesFactsRepository {
       SELECT me.media_id, AVG(me.depth_meters) AS depth_meters
       FROM media_species ms
       JOIN media m ON m.id = ms.media_id
-      JOIN dives d ON d.id = m.dive_id
-      JOIN media_enrichment me ON me.media_id = m.id
+      JOIN media_owner_links ol ON ol.media_id = m.id
+      JOIN dives d ON d.id = ol.dive_id
+      JOIN media_enrichment me ON me.media_id = m.id AND me.dive_id = d.id
       WHERE ms.species_id = ?
         AND me.depth_meters IS NOT NULL
         ${_diverClause(diverId)}${DiveStatsScope.and(alias: 'd')}

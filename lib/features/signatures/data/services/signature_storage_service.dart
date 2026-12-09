@@ -145,8 +145,10 @@ class SignatureStorageService {
       final results = await _db
           .customSelect(
             '''
-        SELECT m.* FROM media m
-        INNER JOIN dive_courses dc ON dc.dive_id = m.dive_id
+        SELECT m.id, ol.dive_id AS dive_id, m.image_data, m.signer_id,
+          m.signer_name, m.taken_at FROM media m
+        INNER JOIN media_owner_links ol ON ol.media_id = m.id
+        INNER JOIN dive_courses dc ON dc.dive_id = ol.dive_id
         WHERE dc.course_id = ? AND m.file_type = ?
         ORDER BY m.taken_at DESC
       ''',

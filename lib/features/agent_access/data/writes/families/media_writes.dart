@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -356,8 +357,10 @@ class MediaWrites extends WritableEntry {
     final row = await _r.db
         .customSelect(
           'SELECT COALESCE('
-          '(SELECT d.diver_id FROM dives d WHERE d.id = m.dive_id), '
-          '(SELECT s.diver_id FROM dive_sites s WHERE s.id = m.site_id)'
+          '(SELECT d.diver_id FROM dives d '
+          "WHERE d.id = ${mediaFirstOwnerSql('m', 'dive_id')}), "
+          '(SELECT s.diver_id FROM dive_sites s '
+          "WHERE s.id = ${mediaFirstOwnerSql('m', 'site_id')})"
           ') AS owner FROM media m WHERE m.id = ?',
           variables: [Variable.withString(mediaId)],
         )
