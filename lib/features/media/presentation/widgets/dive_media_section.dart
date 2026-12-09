@@ -42,6 +42,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 
 /// The height the dive card packs its media rows at, smaller than the
 /// library's so the card sits within a details page (issue #4739).
@@ -287,7 +288,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
 
   /// Ids for the controller, from the grid's positional selection.
   List<String> _idsFor(List<MediaItem> media, Set<int> indices) => indices
-      .where((i) => i >= 0 && i < media.length)
+      .where((i) => i >= 0 && i < media.length && !isImmichItem(media[i]))
       .map((i) => media[i].id)
       .toList();
 
@@ -417,9 +418,16 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     final session = widget.editing ?? scope?.session;
     final stored = ref.watch(mediaForDiveProvider(widget.diveId));
     // During a sitting, the media it holds: added ones in, unlinked out.
-    final mediaAsync = session == null
-        ? stored
-        : stored.whenData((media) => mediaInSitting(session, media));
+    // The dive's Immich photos join by capture time; never stored, they take
+    // no part in selection, unlink or the learned shapes.
+    final immich =
+        ref.watch(immichDiveMediaProvider(widget.diveId)).value ??
+        const <MediaItem>[];
+    final mediaAsync =
+        (session == null
+                ? stored
+                : stored.whenData((media) => mediaInSitting(session, media)))
+            .whenData((media) => withImmich(media, immich));
     _scheduleEnrichmentBackfill(mediaAsync.valueOrNull);
     // The shapes the library has learned from decoded thumbnails, so a photo
     // stored sideways lays out the way it is shown. Watched here, in this
@@ -437,8 +445,10 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
 
     // Drop checked media that is no longer attached to this dive, so an
     // unlink can never reach an item that is not on screen.
-    final visibleIds =
-        mediaAsync.value?.map((m) => m.id).toList() ?? const <String>[];
+    final visibleIds = [
+      for (final m in mediaAsync.value ?? const <MediaItem>[])
+        if (!isImmichItem(m)) m.id,
+    ];
     // Judged here, in build: _canWrite watches a provider.
     final canWrite = _canWrite;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -477,10 +487,10 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     ColorScheme colorScheme,
     TextTheme textTheme,
   ) {
-    final selectionMedia = mediaAsync.value ?? const <MediaItem>[];
-    final hasImmichPhotos =
-        ref.watch(immichDivePhotosProvider(widget.diveId)).value?.isNotEmpty ??
-        false;
+    final selectionMedia = [
+      for (final m in mediaAsync.value ?? const <MediaItem>[])
+        if (!isImmichItem(m)) m,
+    ];
     // Only the open card adds, holding what it adds in its sitting.
     final editing = widget.editing;
     final adding = _canAttach ? editing : null;
@@ -632,7 +642,6 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
             mediaAsync.when(
               data: (media) {
                 if (media.isEmpty) {
-                  if (hasImmichPhotos) return const SizedBox.shrink();
                   return MediaEmptyState(
                     icon: Icons.photo_camera_outlined,
                     message: context.l10n.media_diveMediaSection_emptyState,
@@ -670,7 +679,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            ImmichPhotos(photos: immichDivePhotosProvider(widget.diveId)),
+            ImmichLoadState(photos: immichDivePhotosProvider(widget.diveId)),
             // Lightroom suggestions hidden pending Adobe review
             // (lightroomUiEnabled).
             if (lightroomUiEnabled)
@@ -760,8 +769,11 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
           targetSize: mediaThumbnailDecodeTarget(cell),
           // Teaches the library a photo's displayed shape, which
           // relays this card out too.
-          onImageSize: (size) =>
-              ref.read(mediaLearnedAspectsProvider.notifier).report(item, size),
+          onImageSize: isImmichItem(item)
+              ? null
+              : (size) => ref
+                    .read(mediaLearnedAspectsProvider.notifier)
+                    .report(item, size),
         );
         return MediaHoverRegion(
           // By item, not by grid slot: the grid keys its cells by

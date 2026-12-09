@@ -145,7 +145,8 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // downloaded), so show the poster with an Open-in-Lightroom play
           // affordance instead of the local player, which would otherwise
           // fail with "video file not found".
-          if (item.sourceType == MediaSourceType.serviceConnector) {
+          if (item.sourceType == MediaSourceType.serviceConnector &&
+              !isImmichItem(item)) {
             return PhotoViewGalleryPageOptions.customChild(
               minScale: PhotoViewComputedScale.contained,
               maxScale: PhotoViewComputedScale.contained,

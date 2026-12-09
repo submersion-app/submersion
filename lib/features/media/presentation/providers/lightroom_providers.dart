@@ -21,6 +21,8 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/media/data/resolvers/immich_media_resolver.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 
 /// Connect-time IMS auth manager on the legacy single-connection key: the
 /// OAuth dance runs before any account row exists, so its tokens land here
@@ -132,6 +134,7 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
     cache: () => ref
         .read(mediaStoreRuntimeProvider.future)
         .then((runtime) => runtime?.cache),
+    immich: ImmichMediaResolver(() => ref.read(immichApiProvider)),
   );
 });
 

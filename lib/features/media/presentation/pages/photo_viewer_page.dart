@@ -9,6 +9,8 @@ import 'package:submersion/features/media/presentation/pages/media_viewer_page.d
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 
 /// Dive-scoped wrapper around [MediaViewerPage]: resolves the dive's media
 /// list reactively, then hands off. Kept so the dive-detail call sites (the
@@ -35,6 +37,8 @@ class PhotoViewerPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mediaAsync = ref.watch(mediaForDiveProvider(diveId));
+    final immich =
+        ref.watch(immichDiveMediaProvider(diveId)).value ?? const <MediaItem>[];
     return mediaAsync.when(
       // One shape whether or not the dive's sitting is open, so the viewer
       // keeps its place, and its own sitting, when that one ends under it.
@@ -43,9 +47,12 @@ class PhotoViewerPage extends ConsumerWidget {
         builder: (context, _) {
           final session = diveEditing?.session;
           return _viewer(
-            session == null || session.isDisposed
-                ? stored
-                : mediaInSitting(session, stored),
+            withImmich(
+              session == null || session.isDisposed
+                  ? stored
+                  : mediaInSitting(session, stored),
+              immich,
+            ),
           );
         },
       ),

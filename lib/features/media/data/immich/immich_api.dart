@@ -10,6 +10,8 @@ class ImmichAsset {
     required this.id,
     required this.takenAt,
     required this.isVideo,
+    this.width,
+    this.height,
   });
 
   final String id;
@@ -18,6 +20,10 @@ class ImmichAsset {
   /// dive times.
   final DateTime takenAt;
   final bool isVideo;
+
+  /// Pixel size as Immich reports it; null when it does not know.
+  final int? width;
+  final int? height;
 }
 
 class ImmichException implements Exception {
@@ -55,6 +61,11 @@ class ImmichApi {
   String thumbnailUrl(String assetId, {bool preview = false}) => _uri(
     '/assets/$assetId/thumbnail?size=${preview ? 'preview' : 'thumbnail'}',
   ).toString();
+
+  Uri videoUrl(String assetId) => _uri('/assets/$assetId/video/playback');
+
+  /// Whether [uri] is on this server's API, so it takes [headers].
+  bool owns(Uri uri) => uri.toString().startsWith('${settings.serverUrl}/api/');
 
   /// The signed-in user's name or email; throws when the server or key fail.
   Future<String> userName() async {
@@ -163,6 +174,8 @@ class ImmichApi {
       id: json['id']! as String,
       takenAt: takenAt,
       isVideo: type == 'VIDEO',
+      width: (json['width'] as num?)?.toInt(),
+      height: (json['height'] as num?)?.toInt(),
     );
   }
 

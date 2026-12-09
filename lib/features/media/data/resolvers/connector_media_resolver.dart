@@ -9,6 +9,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 
 /// Resolver for `serviceConnector` media rows. Dispatches by the row's
 /// connector type; v1 knows only Lightroom.
@@ -29,11 +30,15 @@ class ConnectorMediaResolver implements MediaSourceResolver {
     required Future<LightroomApiClient?> Function() apiClient,
     required Future<String?> Function() catalogId,
     required Future<MediaCacheStore?> Function() cache,
-  }) : _hasLightroomAccount = hasLightroomAccount,
+    MediaSourceResolver? immich,
+  }) : _immich = immich,
+       _hasLightroomAccount = hasLightroomAccount,
        _apiClient = apiClient,
        _catalogId = catalogId,
        _cache = cache;
 
+  /// Serves Immich items, which are never stored; null declines them.
+  final MediaSourceResolver? _immich;
   final bool _hasLightroomAccount;
   final Future<LightroomApiClient?> Function() _apiClient;
   final Future<String?> Function() _catalogId;
@@ -44,22 +49,37 @@ class ConnectorMediaResolver implements MediaSourceResolver {
   MediaSourceType get sourceType => MediaSourceType.serviceConnector;
 
   @override
-  bool canResolveOnThisDevice(MediaItem item) =>
-      _hasLightroomAccount && item.remoteAssetId != null;
+  bool canResolveOnThisDevice(MediaItem item) => isImmichItem(item)
+      ? _immich?.canResolveOnThisDevice(item) ?? false
+      : _hasLightroomAccount && item.remoteAssetId != null;
 
   @override
-  Future<MediaSourceData> resolve(MediaItem item) =>
-      _resolveRendition(item, size: '2048', kind: MediaCacheKind.original);
+  Future<MediaSourceData> resolve(MediaItem item) => isImmichItem(item)
+      ? _immich?.resolve(item) ?? Future.value(_noImmich)
+      : _resolveRendition(item, size: '2048', kind: MediaCacheKind.original);
 
   @override
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
     required Size target,
-  }) =>
-      _resolveRendition(item, size: 'thumbnail2x', kind: MediaCacheKind.thumb);
+  }) => isImmichItem(item)
+      ? _immich?.resolveThumbnail(item, target: target) ??
+            Future.value(_noImmich)
+      : _resolveRendition(
+          item,
+          size: 'thumbnail2x',
+          kind: MediaCacheKind.thumb,
+        );
+
+  static const _noImmich = UnavailableData(
+    kind: UnavailableKind.signInRequired,
+  );
 
   @override
   Future<VerifyResult> verify(MediaItem item) async {
+    if (isImmichItem(item)) {
+      return _immich?.verify(item) ?? VerifyResult.unauthenticated;
+    }
     if (!_hasLightroomAccount) return VerifyResult.unauthenticated;
     if (item.remoteAssetId == null) return VerifyResult.notFound;
     return VerifyResult.available;

@@ -23,7 +23,9 @@ extension _ViewerChrome on _MediaViewerPageState {
     final reuploadable = mediaReuploadAvailable(ref) && !_rowless(currentItem);
     // A file not kept (issue #5122) has nothing of the logbook's to edit,
     // move, upload or write to: only its species.
-    final scratch = widget.scratch != null;
+    // An Immich item is shown, never stored: it offers nothing to edit.
+    final immich = isImmichItem(currentItem);
+    final scratch = widget.scratch != null || immich;
     return Consumer(
       // Its own Consumer: the labels action follows analysis as it runs, and
       // only the toolbar is rebuilt for it, not the whole viewer. Only that
@@ -146,7 +148,7 @@ extension _ViewerChrome on _MediaViewerPageState {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
-          onMarineLifeLabels: labels.onPressed,
+          onMarineLifeLabels: immich ? null : labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,
           marineLifeTone: labels.tone,

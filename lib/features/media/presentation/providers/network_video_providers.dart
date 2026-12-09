@@ -5,14 +5,19 @@ import 'package:submersion/features/media/data/synology/synology_share_link.dart
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 
 /// The download cache network videos play from.
 final networkVideoCacheProvider = Provider<NetworkVideoCache>((ref) {
   final credentials = ref.watch(networkCredentialsServiceProvider);
+  final immich = ref.watch(immichApiProvider);
   return NetworkVideoCache(
     client: ref.watch(httpClientProvider),
     directory: () async => (await cacheLocation()).networkVideos,
-    headersFor: credentials.headersFor,
+    headersFor: (uri) async => immich != null && immich.owns(uri)
+        ? immich.headers
+        : credentials.headersFor(uri),
   );
 });
 
@@ -32,7 +37,8 @@ bool isNetworkVideo(MediaItem item) =>
     item.isVideo &&
     (item.url?.isNotEmpty ?? false) &&
     (item.sourceType == MediaSourceType.networkUrl ||
-        item.sourceType == MediaSourceType.manifestEntry);
+        item.sourceType == MediaSourceType.manifestEntry ||
+        isImmichItem(item));
 
 /// Whether [item] is a network photo whose original file may be a motion
 /// photo: not a rendition (a shared album's xl thumbnail, which is what a

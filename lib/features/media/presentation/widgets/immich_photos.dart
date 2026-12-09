@@ -69,6 +69,41 @@ class ImmichPhotos extends ConsumerWidget {
   }
 }
 
+/// A thin progress bar while [photos] loads and the reason when it fails;
+/// the photos themselves show in the media grid.
+class ImmichLoadState extends ConsumerWidget {
+  const ImmichLoadState({super.key, required this.photos});
+
+  final ProviderListenable<AsyncValue<List<ImmichAsset>?>> photos;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(immichApiProvider) == null) return const SizedBox.shrink();
+    return switch (ref.watch(photos)) {
+      AsyncError(:final error) => Padding(
+        padding: const EdgeInsets.only(top: Spacing.s8),
+        child: Row(
+          children: [
+            const Icon(Icons.cloud_off_outlined, size: 16),
+            const SizedBox(width: Spacing.s8),
+            Expanded(
+              child: Text(
+                context.l10n.media_immich_failed('$error'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+      AsyncLoading() => const Padding(
+        padding: EdgeInsets.only(top: Spacing.s8),
+        child: LinearProgressIndicator(),
+      ),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
 class _Tile extends StatelessWidget {
   const _Tile({required this.api, required this.asset, required this.onTap});
 
@@ -115,7 +150,7 @@ class _Tile extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(Spacing.s2),
                     child: Icon(
-                      Icons.cloud_outlined,
+                      Icons.image_outlined,
                       size: 14,
                       color: scheme.onSurface,
                     ),
