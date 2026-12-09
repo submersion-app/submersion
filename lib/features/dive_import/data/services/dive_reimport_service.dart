@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -214,12 +215,15 @@ class DiveReimportService {
         );
 
         // A tank the file gained is new, with no source yet (v251, issue
-        // #2716); the dive's sources are already in place.
+        // #2716); the dive's sources are already in place. Only a cylinder
+        // this resync wrote: one the diver added and the file left alone
+        // keeps its clock (issue #5529).
         await attributeTankSources(
           db,
           _syncRepository,
           diveId,
           now: now.millisecondsSinceEpoch,
+          only: tanks.written,
         );
       }
 
@@ -431,6 +435,9 @@ class DiveReimportService {
   /// names, whose mark is stored from here on (issue #5523), and one
   /// [source], the primary as read before this resync rewrites its snapshot,
   /// shows was corrected before marks existed (issue #5528).
+  ///
+  /// A file that changes no value writes nothing and stages nothing, so the
+  /// row keeps its clock (issue #5529).
   Future<void> _updateDiveRow({
     required Dive diveRow,
     required Map<String, dynamic> diveData,
@@ -464,6 +471,16 @@ class DiveReimportService {
         : guarded.companion.copyWith(
             handSetFields: Value(marked.handSetFields),
           );
+    // A file that changes nothing leaves the row and its clock alone: a
+    // fresh stamp would let this device's copy beat a newer edit made on
+    // another device (issue #5529). A start mark added above is a change.
+    if (changedColumns(
+      companion,
+      diveRow,
+      ignore: const {'updated_at'},
+    ).isEmpty) {
+      return;
+    }
     await (db.update(
       db.dives,
     )..where((t) => t.id.equals(diveId))).write(companion);
@@ -698,6 +715,7 @@ class DiveReimportService {
     final starts = pairing.starts;
 
     final idsByIndex = <String?>[];
+    final written = <String>{};
     for (var i = 0; i < tanksData.length; i++) {
       final t = tanksData[i];
       final startPressure = _asDouble(t['startPressure']);
@@ -728,38 +746,40 @@ class DiveReimportService {
           cylinderNumber: pairing.cylinderNumberOf(row),
           replace: replaceCylinders,
         );
+        final write = guarded.companion.copyWith(
+          usageDuration: usageSeconds != null
+              ? Value(usageSeconds)
+              : const Value.absent(),
+          transmitterSerial: switch (serialToFill(
+            row,
+            readingSerial: serial,
+            readingStartPressure: startPressure,
+          )) {
+            final fill? => Value(fill),
+            null => const Value.absent(),
+          },
+          // The role stays the diver's, save an Avelo Hydrotank stored as
+          // back gas before the Hydrotank role, the case a Shearwater Cloud
+          // import has no re-parse for (issue #4665). Written before the
+          // transmitter setup below, which fills only a back gas. Pairing
+          // in order is no evidence the row is the Hydrotank, so the role
+          // waits for a serial or start pressure that says so.
+          tankRole:
+              identifiesStoredCylinder(row, serials[i], starts[i]) &&
+                  upgradesToHydrotank(
+                    storedRole: row.tankRole,
+                    storedRoleSource: row.roleSource,
+                    parsedRole: fileRole,
+                  )
+              ? Value(TankRole.hydrotank.name)
+              : const Value.absent(),
+        );
+        // A cylinder the file leaves as it is keeps its clock (issue #5529).
+        if (changedColumns(write, row).isEmpty) continue;
+        written.add(row.id);
         await (db.update(
           db.diveTanks,
-        )..where((tank) => tank.id.equals(row.id))).write(
-          guarded.companion.copyWith(
-            usageDuration: usageSeconds != null
-                ? Value(usageSeconds)
-                : const Value.absent(),
-            transmitterSerial: switch (serialToFill(
-              row,
-              readingSerial: serial,
-              readingStartPressure: startPressure,
-            )) {
-              final fill? => Value(fill),
-              null => const Value.absent(),
-            },
-            // The role stays the diver's, save an Avelo Hydrotank stored as
-            // back gas before the Hydrotank role, the case a Shearwater Cloud
-            // import has no re-parse for (issue #4665). Written before the
-            // transmitter setup below, which fills only a back gas. Pairing
-            // in order is no evidence the row is the Hydrotank, so the role
-            // waits for a serial or start pressure that says so.
-            tankRole:
-                identifiesStoredCylinder(row, serials[i], starts[i]) &&
-                    upgradesToHydrotank(
-                      storedRole: row.tankRole,
-                      storedRoleSource: row.roleSource,
-                      parsedRole: fileRole,
-                    )
-                ? Value(TankRole.hydrotank.name)
-                : const Value.absent(),
-          ),
-        );
+        )..where((tank) => tank.id.equals(row.id))).write(write);
         // Stamps the row's clock too, so a peer's older copy cannot put
         // back a mark this write took away.
         await _syncRepository.markRecordPending(
@@ -774,6 +794,7 @@ class DiveReimportService {
       } else {
         final newId = _uuid.v4();
         idsByIndex.add(newId);
+        written.add(newId);
         await db
             .into(db.diveTanks)
             .insert(
@@ -800,7 +821,11 @@ class DiveReimportService {
       }
     }
 
-    return _ParsedTanks.from(tanksData: tanksData, idsByIndex: idsByIndex);
+    return _ParsedTanks.from(
+      tanksData: tanksData,
+      idsByIndex: idsByIndex,
+      written: written,
+    );
   }
 
   /// The file's cylinders in [diveData], as a parser writes them.
@@ -1119,18 +1144,37 @@ class DiveReimportService {
   /// snapshot so the Sources panel doesn't show pre-resync numbers. No-op
   /// if there is no primary source row.
   ///
-  /// Written unconditionally, as `ReparseService._updateSourceRow` writes it:
-  /// these columns record what this parse reported, so a value it stops
-  /// reporting has to go. The window and the duration are derived the way the
-  /// first import derived them for the row it synthesised -- `duration` holds
-  /// the bottom time, and UDDF never sets the `duration` key at all.
+  /// Every column is written, as `ReparseService._updateSourceRow` writes
+  /// them: these columns record what this parse reported, so a value it
+  /// stops reporting has to go. A parse that changes none of them leaves the
+  /// row and its clock alone (issue #5529). The window and the duration are
+  /// derived the way the first import derived them for the row it
+  /// synthesised: `duration` holds the runtime the parse reports, never the
+  /// bottom time (issue #2421).
   Future<void> _updateDataSourceSnapshot({
     required DiveDataSourcesData? primary,
     required Map<String, dynamic> diveData,
     required DateTime now,
   }) async {
     if (primary == null) return;
+    final values = _snapshotValues(diveData);
+    // Unchanged, the row keeps its clock (issue #5529).
+    if (changedColumns(values, primary).isEmpty) return;
 
+    await (db.update(
+      db.diveDataSources,
+    )..where((t) => t.id.equals(primary.id))).write(values);
+    await _syncRepository.markRecordPending(
+      entityType: 'diveDataSources',
+      recordId: primary.id,
+      localUpdatedAt: now.millisecondsSinceEpoch,
+    );
+  }
+
+  /// The source snapshot columns [diveData] gives the primary row.
+  static DiveDataSourcesCompanion _snapshotValues(
+    Map<String, dynamic> diveData,
+  ) {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
     final avgDepth = _asDouble(diveData['avgDepth']);
@@ -1139,29 +1183,20 @@ class DiveReimportService {
         ? dateTime.add(runtime)
         : _asDateTime(diveData['exitTime']);
 
-    await (db.update(
-      db.diveDataSources,
-    )..where((t) => t.id.equals(primary.id))).write(
-      DiveDataSourcesCompanion(
-        maxDepth: Value(_asDouble(diveData['maxDepth'])),
-        avgDepth: Value(avgDepth == 0.0 ? null : avgDepth),
-        // The runtime the parse reports, never the bottom time derived from
-        // it (issue #2421).
-        duration: Value(runtime?.inSeconds),
-        waterTemp: Value(_asDouble(diveData['waterTemp'])),
-        entryTime: Value(entryTime),
-        exitTime: Value(exitTime),
-        decoAlgorithm: Value(_asString(diveData['decoAlgorithm'])),
-        gradientFactorLow: Value(_asInt(diveData['gradientFactorLow'])),
-        gradientFactorHigh: Value(_asInt(diveData['gradientFactorHigh'])),
-        cns: Value(_asDouble(diveData['cnsEnd'])),
-        otu: Value(_asDouble(diveData['otu'])),
-      ),
-    );
-    await _syncRepository.markRecordPending(
-      entityType: 'diveDataSources',
-      recordId: primary.id,
-      localUpdatedAt: now.millisecondsSinceEpoch,
+    return DiveDataSourcesCompanion(
+      maxDepth: Value(_asDouble(diveData['maxDepth'])),
+      avgDepth: Value(avgDepth == 0.0 ? null : avgDepth),
+      // The runtime the parse reports, never the bottom time derived from
+      // it (issue #2421).
+      duration: Value(runtime?.inSeconds),
+      waterTemp: Value(_asDouble(diveData['waterTemp'])),
+      entryTime: Value(entryTime),
+      exitTime: Value(exitTime),
+      decoAlgorithm: Value(_asString(diveData['decoAlgorithm'])),
+      gradientFactorLow: Value(_asInt(diveData['gradientFactorLow'])),
+      gradientFactorHigh: Value(_asInt(diveData['gradientFactorHigh'])),
+      cns: Value(_asDouble(diveData['cnsEnd'])),
+      otu: Value(_asDouble(diveData['otu'])),
     );
   }
 }
@@ -1177,11 +1212,13 @@ class _ParsedTanks {
     required this.idsByIndex,
     required this.idByTankRef,
     required this.idByGasMixRef,
+    required this.written,
   });
 
   factory _ParsedTanks.from({
     required List<Map<String, dynamic>> tanksData,
     required List<String?> idsByIndex,
+    Set<String> written = const {},
   }) {
     // A file tank resync could place on no stored cylinder has no id, but it
     // stays in both maps as null: a switch that names it, or whose mix it
@@ -1206,10 +1243,15 @@ class _ParsedTanks {
       idsByIndex: idsByIndex,
       idByTankRef: idByTankRef,
       idByGasMixRef: idByGasMixRef,
+      written: Set.unmodifiable(written),
     );
   }
 
   final List<String?> idsByIndex;
+
+  /// The cylinders this resync added or changed a value on: the only ones
+  /// it attributes to a source (issue #5529).
+  final Set<String> written;
 
   /// A null value is a file tank this resync left unplaced.
   final Map<String, String?> idByTankRef;

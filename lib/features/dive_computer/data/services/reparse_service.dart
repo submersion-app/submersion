@@ -11,6 +11,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
@@ -194,7 +195,7 @@ class ReparseService {
       // ------------------------------------------------------------------
       // 1. Update DiveDataSources snapshot fields
       // ------------------------------------------------------------------
-      await (_updateSourceRow(
+      final sourceChanged = await (_updateSourceRow(
         prior: originalSource,
         parsed: parsed,
         descriptorVendor: descriptorVendor,
@@ -314,8 +315,9 @@ class ReparseService {
       //    edit, and the depths under an edit are read from what stays live.
       // ------------------------------------------------------------------
       var handSetKept = const <HandSetChange>[];
+      var diveChanged = filledSurfacePressure != null;
       if (sourceRow.isPrimary) {
-        handSetKept = await _updateDiveRow(
+        final written = await _updateDiveRow(
           diveRow: diveRow,
           parsed: parsed,
           now: now,
@@ -326,6 +328,8 @@ class ReparseService {
           preserveStart: replayingRaw && originalSource.entryTime != null,
           source: originalSource,
         );
+        handSetKept = written.kept;
+        diveChanged = written.changed;
       } else if (filledSurfacePressure != null) {
         await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
           DivesCompanion(
@@ -420,6 +424,10 @@ class ReparseService {
       //    no cylinder at all (see [resolvedTanks] above).
       // ------------------------------------------------------------------
       var cylindersKept = const <CylinderHandSetChange>[];
+      // The cylinders this parse added or changed a value on: only these are
+      // stamped and staged, so a cylinder it left as it was (the diver's own
+      // stage among them) keeps the clock of its last real edit.
+      final cylindersWritten = <String>{};
       var insertedSwitchIds = const <String>[];
       if (rewritesTanks) {
         // Resolved once: the bailout claim reads them, and so does the
@@ -449,6 +457,7 @@ class ReparseService {
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
         final tankIdsByIndex = carried.tankIdsByIndex;
+        cylindersWritten.addAll(carried.written);
         // A cylinder the carry-over kept without pairing it (a value the
         // diver set by hand, a stored gas switch naming it, or no source
         // index) keeps its pressure series: this parse writes none for it,
@@ -465,15 +474,7 @@ class ReparseService {
               in storedSeriesTanks.entries)
             if (!keptUnpaired.contains(tankId)) seriesId,
         ], diveId: diveId);
-        // A tank this parse gained is new, with no source yet (v251, issue
-        // #2716); a single-source dive's one source is it.
-        await attributeTankSources(
-          db,
-          _sync,
-          diveId,
-          now: now.millisecondsSinceEpoch,
-        );
-        final backfillKept = await _replaceTankPressureProfiles(
+        final backfill = await _replaceTankPressureProfiles(
           diveId: diveId,
           computerId: computerId,
           sourceId: sourceRow.id,
@@ -482,7 +483,21 @@ class ReparseService {
           cylinderNumbers: carried.cylinderNumbers,
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
-        cylindersKept = [...carried.kept, ...backfillKept];
+        cylindersWritten.addAll(backfill.written);
+        // A tank this parse gained is new, with no source yet (v251, issue
+        // #2716); a single-source dive's one source is it. Only a cylinder
+        // this parse wrote, in the carry-over or the pressure backfill: one
+        // the diver added and the parse left alone keeps its clock (issue
+        // #5529). After the backfill, so its pressure series are in place
+        // for the attribution to read.
+        await attributeTankSources(
+          db,
+          _sync,
+          diveId,
+          now: now.millisecondsSinceEpoch,
+          only: Set.of(cylindersWritten),
+        );
+        cylindersKept = [...carried.kept, ...backfill.kept];
         if (rewritesSwitches) {
           insertedSwitchIds = await _insertGasSwitches(
             diveId: diveId,
@@ -504,11 +519,12 @@ class ReparseService {
       // ------------------------------------------------------------------
       // 7. Stage what this re-parse wrote. Each rewritten child is staged
       //    itself and travels without the dive
-      //    (SyncDataSerializer.parentGatedChildEntities). The dive row is
-      //    staged only when it changed (the primary path, or a secondary one
-      //    that filled the surface pressure): re-stamping an unchanged dive
-      //    would let this device's copy win over a newer edit to it made on
-      //    another device.
+      //    (SyncDataSerializer.parentGatedChildEntities). The dive row, the
+      //    source row and each cylinder are staged only when a value on them
+      //    changed: they resolve whole-row by clock, so re-stamping one the
+      //    parse left as it was would let this device's copy win over a
+      //    newer edit to it made on another device, and a bulk re-parse did
+      //    that to every dive (issue #5529).
       // ------------------------------------------------------------------
       final stagedAt = now.millisecondsSinceEpoch;
       Future<void> stage(String entityType, Iterable<String> ids) async {
@@ -521,15 +537,17 @@ class ReparseService {
         }
       }
 
-      await stage('diveDataSources', [sourceRowId]);
+      if (sourceChanged) await stage('diveDataSources', [sourceRowId]);
       if (rewritesEvents) {
         await stage(
           'diveProfileEvents',
           await _idsOf(db.diveProfileEvents, diveId),
         );
       }
-      if (rewritesTanks) {
-        await stage('diveTanks', await _idsOf(db.diveTanks, diveId));
+      if (cylindersWritten.isNotEmpty) {
+        // A written cylinder a later step merged away is tombstoned instead.
+        final remaining = (await _idsOf(db.diveTanks, diveId)).toSet();
+        await stage('diveTanks', cylindersWritten.where(remaining.contains));
       }
       // gasSwitches is only touched (deleted + re-inserted) alongside tanks,
       // and never on a dive whose list the diver edited; see the guards
@@ -537,9 +555,7 @@ class ReparseService {
       // diver's kept ones would let this copy win over a newer edit to them
       // on another device.
       await stage('gasSwitches', insertedSwitchIds);
-      if (sourceRow.isPrimary || filledSurfacePressure != null) {
-        await stage('dives', [diveId]);
-      }
+      if (diveChanged) await stage('dives', [diveId]);
 
       // ------------------------------------------------------------------
       // 8. Drop the stored safety review when this re-parse rewrote what it
@@ -551,7 +567,9 @@ class ReparseService {
       //    a valid review alone, rather than tombstoning it on every peer.
       //    Both reparseDive and ReparseBatchService.run land here.
       // ------------------------------------------------------------------
-      if (sourceRow.isPrimary || ownsStrand || filledSurfacePressure != null) {
+      // diveChanged covers both dive-row cases: a primary that changed a
+      // value, and any source that filled the surface pressure.
+      if (diveChanged || ownsStrand) {
         await SafetyFindingsRepository.clearReviewForDive(db, _sync, diveId);
       }
 
@@ -820,7 +838,10 @@ class ReparseService {
   static DateTime? _parsedEntryTime(pigeon.ParsedDive parsed) =>
       parsedDiveStartTime(parsed);
 
-  Future<void> _updateSourceRow({
+  /// Writes this parse's snapshot over [prior], returning whether any value
+  /// changed. A parse that changes nothing leaves the row alone, its clock
+  /// and [DiveDataSourcesData.lastParsedAt] included (issue #5529).
+  Future<bool> _updateSourceRow({
     required DiveDataSourcesData prior,
     required pigeon.ParsedDive parsed,
     required String? descriptorVendor,
@@ -839,70 +860,76 @@ class ReparseService {
         : _parsedEntryTime(parsed) ?? prior.entryTime;
     final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
     final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
+    final values = DiveDataSourcesCompanion(
+      maxDepth: Value(parsed.maxDepthMeters),
+      avgDepth: Value(
+        parsed.avgDepthMeters != 0.0 ? parsed.avgDepthMeters : null,
+      ),
+      duration: Value(parsed.durationSeconds),
+      waterTemp: Value(_minWaterTemp(parsed)),
+      // Derived from the samples, matching how the download path fills this
+      // column. Written unconditionally so a parser change that drops CNS
+      // clears the old value instead of leaving a stale one behind.
+      cns: Value(_extractMaxCns(parsed.samples)),
+      decoAlgorithm: Value(parsed.decoAlgorithm),
+      gradientFactorLow: Value(parsed.gfLow),
+      gradientFactorHigh: Value(parsed.gfHigh),
+      // What the computer read, so a parse that no longer reads a fix (or
+      // reads one off the globe) clears it here; the dive keeps its own.
+      entryLatitude: Value(entryFix?.latitude),
+      entryLongitude: Value(entryFix?.longitude),
+      exitLatitude: Value(exitFix?.latitude),
+      exitLongitude: Value(exitFix?.longitude),
+      // The download path stamps this window when it inserts the row, so a
+      // re-parse has to refresh it or the source keeps advertising the
+      // original download's clock while the dive itself moves (#1207).
+      // These are load-bearing: DiveSplitService dates a split-out dive
+      // from them and DiveConsolidationService carries them onto the
+      // target.
+      //
+      // Raw parse frame, deliberately unshifted by timeOffsetSeconds. The
+      // samples in _replaceDiveProfiles are re-based onto the dive's
+      // timeline; this window is not, because consolidation copies a
+      // folded-in source's entry/exit across untouched and records the
+      // shift in timeOffsetSeconds instead.
+      entryTime: entryTime != null ? Value(entryTime) : const Value.absent(),
+      exitTime: entryTime != null
+          ? Value(entryTime.add(Duration(seconds: parsed.durationSeconds)))
+          : const Value.absent(),
+      descriptorVendor: Value(descriptorVendor),
+      descriptorProduct: Value(descriptorProduct),
+      descriptorModel: Value(descriptorModel),
+      libdivecomputerVersion: Value(libdivecomputerVersion),
+      // Only update rawData/rawFingerprint when caller provides non-null
+      // values. Value.absent() tells Drift to leave the column untouched.
+      rawData: rawData != null ? Value(rawData) : const Value.absent(),
+      rawFingerprint: rawFingerprint != null
+          ? Value(rawFingerprint)
+          : const Value.absent(),
+    );
+    if (changedColumns(values, prior).isEmpty) return false;
     await (db.update(
       db.diveDataSources,
     )..where((t) => t.id.equals(prior.id))).write(
-      DiveDataSourcesCompanion(
+      values.copyWith(
         // The row's own clock, so this write is newer than any peer's copy
         // on its own; the stage() after the rewrite marks it for publishing
         // (#2644).
         hlc: Value(await _sync.issueRowClock()),
-        maxDepth: Value(parsed.maxDepthMeters),
-        avgDepth: Value(
-          parsed.avgDepthMeters != 0.0 ? parsed.avgDepthMeters : null,
-        ),
-        duration: Value(parsed.durationSeconds),
-        waterTemp: Value(_minWaterTemp(parsed)),
-        // Derived from the samples, matching how the download path fills this
-        // column. Written unconditionally so a parser change that drops CNS
-        // clears the old value instead of leaving a stale one behind.
-        cns: Value(_extractMaxCns(parsed.samples)),
-        decoAlgorithm: Value(parsed.decoAlgorithm),
-        gradientFactorLow: Value(parsed.gfLow),
-        gradientFactorHigh: Value(parsed.gfHigh),
-        // What the computer read, so a parse that no longer reads a fix (or
-        // reads one off the globe) clears it here; the dive keeps its own.
-        entryLatitude: Value(entryFix?.latitude),
-        entryLongitude: Value(entryFix?.longitude),
-        exitLatitude: Value(exitFix?.latitude),
-        exitLongitude: Value(exitFix?.longitude),
-        // The download path stamps this window when it inserts the row, so a
-        // re-parse has to refresh it or the source keeps advertising the
-        // original download's clock while the dive itself moves (#1207).
-        // These are load-bearing: DiveSplitService dates a split-out dive
-        // from them and DiveConsolidationService carries them onto the
-        // target.
-        //
-        // Raw parse frame, deliberately unshifted by timeOffsetSeconds. The
-        // samples in _replaceDiveProfiles are re-based onto the dive's
-        // timeline; this window is not, because consolidation copies a
-        // folded-in source's entry/exit across untouched and records the
-        // shift in timeOffsetSeconds instead.
-        entryTime: entryTime != null ? Value(entryTime) : const Value.absent(),
-        exitTime: entryTime != null
-            ? Value(entryTime.add(Duration(seconds: parsed.durationSeconds)))
-            : const Value.absent(),
-        descriptorVendor: Value(descriptorVendor),
-        descriptorProduct: Value(descriptorProduct),
-        descriptorModel: Value(descriptorModel),
-        libdivecomputerVersion: Value(libdivecomputerVersion),
         lastParsedAt: Value(now),
-        // Only update rawData/rawFingerprint when caller provides non-null
-        // values. Value.absent() tells Drift to leave the column untouched.
-        rawData: rawData != null ? Value(rawData) : const Value.absent(),
-        rawFingerprint: rawFingerprint != null
-            ? Value(rawFingerprint)
-            : const Value.absent(),
       ),
     );
+    return true;
   }
 
   /// Writes [_diveRowCompanion]'s values over [diveRow], keeping each value
   /// the diver set by hand unless its field is in [replaceHandSet] (issue
   /// #4909), and each one [source], the source as read before this parse
   /// rewrote it, shows was corrected before marks existed (issue #5528).
-  /// Returns the kept values this parse would have changed.
-  Future<List<HandSetChange>> _updateDiveRow({
+  /// Returns the kept values this parse would have changed, and whether it
+  /// changed any value; one that changes none writes nothing, so the row's
+  /// `updated_at` stays too (issue #5529).
+  Future<({List<HandSetChange> kept, bool changed})> _updateDiveRow({
     required Dive diveRow,
     required pigeon.ParsedDive parsed,
     required DateTime now,
@@ -928,10 +955,17 @@ class ReparseService {
       source: source,
       depthsFromEdit: beneathEdit,
     );
-    await (db.update(
-      db.dives,
-    )..where((t) => t.id.equals(diveRow.id))).write(guarded.companion);
-    return guarded.kept;
+    final changed = changedColumns(
+      guarded.companion,
+      diveRow,
+      ignore: const {'updated_at'},
+    ).isNotEmpty;
+    if (changed) {
+      await (db.update(
+        db.dives,
+      )..where((t) => t.id.equals(diveRow.id))).write(guarded.companion);
+    }
+    return (kept: guarded.kept, changed: changed);
   }
 
   /// The dive row values [parsed] gives [diveRow], as read before this
@@ -1383,11 +1417,16 @@ class ReparseService {
   ///
   /// [cylinderNumbers] numbers the dive's cylinders as they stood before
   /// this re-parse, as the review numbered them.
+  ///
+  /// [written] holds the cylinders this added, or changed a value on: a
+  /// stored one the parse would leave as it is gets no write and no clock
+  /// (issue #5529).
   Future<
     ({
       Map<int, String> tankIdsByIndex,
       Map<String, int> cylinderNumbers,
       List<CylinderHandSetChange> kept,
+      Set<String> written,
     })
   >
   _carryOverTanks({
@@ -1402,6 +1441,7 @@ class ReparseService {
   }) async {
     final tankIdsByIndex = <int, String>{};
     final kept = <CylinderHandSetChange>[];
+    final written = <String>{};
     // Get existing tanks
     final existingTanks = await _tanksInPageOrder(diveId);
     final cylinderNumbers = _cylinderNumbersOf(existingTanks);
@@ -1641,6 +1681,8 @@ class ReparseService {
           replace: replaceCylinders,
         );
         kept.addAll(guarded.kept);
+        if (changedColumns(guarded.companion, existing).isEmpty) continue;
+        written.add(existing.id);
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals(existing.id))).write(
@@ -1654,6 +1696,7 @@ class ReparseService {
         // New tank: insert with defaults, registry applied.
         final newTankId = _uuid.v4();
         tankIdsByIndex[tank.index] = newTankId;
+        written.add(newTankId);
         await db
             .into(db.diveTanks)
             .insert(
@@ -1738,6 +1781,7 @@ class ReparseService {
       tankIdsByIndex: tankIdsByIndex,
       cylinderNumbers: cylinderNumbers,
       kept: List<CylinderHandSetChange>.unmodifiable(kept),
+      written: Set<String>.unmodifiable(written),
     );
   }
 
@@ -1762,8 +1806,10 @@ class ReparseService {
   ///
   /// Returns each start or end pressure the diver set by hand that the
   /// backfill would have changed, and kept: every one not in
-  /// [replaceCylinders].
-  Future<List<CylinderHandSetChange>> _replaceTankPressureProfiles({
+  /// [replaceCylinders]; and the cylinders whose pressure it changed, the
+  /// only ones it stamps (issue #5529).
+  Future<({List<CylinderHandSetChange> kept, Set<String> written})>
+  _replaceTankPressureProfiles({
     required String diveId,
     required String? computerId,
     required String sourceId,
@@ -1772,7 +1818,8 @@ class ReparseService {
     required Map<String, int> cylinderNumbers,
     Iterable<CylinderHandSetChange> replaceCylinders = const [],
   }) async {
-    if (tankIdsByIndex.isEmpty) return const [];
+    const none = (kept: <CylinderHandSetChange>[], written: <String>{});
+    if (tankIdsByIndex.isEmpty) return none;
 
     // Group sample pressures by tank index. A sample can carry a reading per
     // air-integrated transmitter (issue #1223), so this walks tankPressuresBar
@@ -1786,7 +1833,7 @@ class ReparseService {
           tankPressuresBar: s.tankPressuresBar,
         ),
     ]);
-    if (pressuresByTank.isEmpty) return const [];
+    if (pressuresByTank.isEmpty) return none;
 
     // Insert the pressure time-series for each known tank.
     for (final entry in pressuresByTank.entries) {
@@ -1812,6 +1859,7 @@ class ReparseService {
     // as the carry-over keeps it (issue #5057), unless the diver chose the
     // reading the preview showed.
     final kept = <CylinderHandSetChange>[];
+    final written = <String>{};
     for (final MapEntry(key: index, value: endpoints) in _backfilledEndpoints(
       parsed,
     ).entries) {
@@ -1834,12 +1882,16 @@ class ReparseService {
       );
       kept.addAll(guarded.kept);
       final write = guarded.companion;
-      if (!write.startPressure.present && !write.endPressure.present) continue;
+      if (changedColumns(write, row).isEmpty) continue;
+      written.add(tankId);
       await (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
         write.copyWith(hlc: Value(await _sync.issueRowClock())),
       );
     }
-    return List<CylinderHandSetChange>.unmodifiable(kept);
+    return (
+      kept: List<CylinderHandSetChange>.unmodifiable(kept),
+      written: Set<String>.unmodifiable(written),
+    );
   }
 
   // ==========================================================================
