@@ -58,13 +58,58 @@ class ImmichApi {
 
   /// The signed-in user's name or email; throws when the server or key fail.
   Future<String> userName() async {
-    final json = await _send(http.Request('GET', _uri('/users/me')));
+    final json =
+        await _send(http.Request('GET', _uri('/users/me')))
+            as Map<String, Object?>;
     return (json['name'] as String?)?.trim().isNotEmpty == true
         ? json['name']! as String
         : json['email'] as String? ?? '';
   }
 
+  /// The caller's own photos, those of partners shown on their timeline, and
+  /// those other users added to albums shared with the caller.
   Future<List<ImmichAsset>> assetsIn(ImmichWindow window) async {
+    final byId = <String, ImmichAsset>{
+      for (final a in await _search(window)) a.id: a,
+    };
+    for (final albumId in await _sharedAlbumsOverlapping(window)) {
+      for (final a in await _search(window, albumId: albumId)) {
+        byId[a.id] = a;
+      }
+    }
+    return byId.values.toList()..sort((a, b) => a.takenAt.compareTo(b.takenAt));
+  }
+
+  /// Albums other users shared with the caller whose photos span [window].
+  /// Their date range is wall clock, like the window.
+  Future<List<String>> _sharedAlbumsOverlapping(ImmichWindow window) async {
+    final albums =
+        await _send(http.Request('GET', _uri('/albums?isOwned=false')))
+            as List<Object?>;
+    return [
+      for (final album in albums.cast<Map<String, Object?>>())
+        if (_overlaps(album, window)) album['id']! as String,
+    ];
+  }
+
+  bool _overlaps(Map<String, Object?> album, ImmichWindow window) {
+    final start = album['startDate'] as String?;
+    final end = album['endDate'] as String?;
+    if (start == null || end == null) return false;
+    final first = parseExternalDateAsWallClockUtc(start);
+    final last = parseExternalDateAsWallClockUtc(end);
+    return first != null &&
+        last != null &&
+        !first.isAfter(window.end) &&
+        !last.isBefore(window.start);
+  }
+
+  /// Pages through the metadata search. With [albumId] the search is not
+  /// limited to the caller's own photos.
+  Future<List<ImmichAsset>> _search(
+    ImmichWindow window, {
+    String? albumId,
+  }) async {
     final assets = <ImmichAsset>[];
     String? page = '1';
     while (page != null) {
@@ -73,11 +118,13 @@ class ImmichApi {
         ..body = jsonEncode({
           'takenAfter': window.start.subtract(_maxZoneOffset).toIso8601String(),
           'takenBefore': window.end.add(_maxZoneOffset).toIso8601String(),
+          if (albumId != null) 'albumIds': [albumId],
           'page': int.parse(page),
           'size': _pageSize,
           'order': 'asc',
         });
-      final result = (await _send(request))['assets'] as Map<String, Object?>;
+      final json = await _send(request) as Map<String, Object?>;
+      final result = json['assets']! as Map<String, Object?>;
       for (final item in result['items']! as List<Object?>) {
         final asset = _parse(item! as Map<String, Object?>);
         if (asset != null &&
@@ -88,7 +135,6 @@ class ImmichApi {
       }
       page = result['nextPage'] as String?;
     }
-    assets.sort((a, b) => a.takenAt.compareTo(b.takenAt));
     return assets;
   }
 
@@ -105,7 +151,7 @@ class ImmichApi {
     );
   }
 
-  Future<Map<String, Object?>> _send(http.Request request) async {
+  Future<Object?> _send(http.Request request) async {
     request.headers.addAll(headers);
     final http.Response response;
     try {
@@ -119,6 +165,6 @@ class ImmichApi {
     if (response.statusCode != 200) {
       throw ImmichException('Server answered ${response.statusCode}');
     }
-    return jsonDecode(response.body) as Map<String, Object?>;
+    return jsonDecode(response.body);
   }
 }
