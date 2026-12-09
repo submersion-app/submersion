@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -112001,6 +111998,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Settings page and Media Sources row title for the Immich photo server connection; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get media_immich_title;
+
+  /// Media Sources row subtitle for the Immich connection
+  ///
+  /// In en, this message translates to:
+  /// **'Show photos from your Immich server on dive and trip pages'**
+  String get media_immich_subtitle;
+
+  /// Explanation at the top of the Immich settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device.'**
+  String get media_immich_description;
+
+  /// Immich settings: label of the server URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get media_immich_serverUrl;
+
+  /// Immich settings: label of the API key field
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get media_immich_apiKey;
+
+  /// Immich settings: help under the API key field; the path names Immich's own menus
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key in Immich under Account Settings > API Keys. Read access to assets is enough.'**
+  String get media_immich_apiKeyHelp;
+
+  /// Immich settings: how many minutes before a dive's entry photos still count for the dive
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before the dive'**
+  String get media_immich_minutesBefore;
+
+  /// Immich settings: how many minutes after a dive's exit photos still count for the dive
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes after the dive'**
+  String get media_immich_minutesAfter;
+
+  /// Immich settings: button that checks the connection and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Test and save'**
+  String get media_immich_save;
+
+  /// Immich settings: button that removes the server and key from this device
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get media_immich_disconnect;
+
+  /// Title of the card of Immich photos on a dive or trip page
+  ///
+  /// In en, this message translates to:
+  /// **'From Immich'**
+  String get media_immich_stripTitle;
+
+  /// Immich photo card: shown when the server has no photos in the dive's or trip's time window
+  ///
+  /// In en, this message translates to:
+  /// **'No photos on your Immich server from this time.'**
+  String get media_immich_none;
+
+  /// Immich photo viewer: tooltip of the button that opens the photo in Immich's web app
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Immich'**
+  String get media_immich_openInImmich;
+
+  /// Title of the card of Immich photos on a dive or trip page, with the number of photos
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{From Immich: {count} photo} other{From Immich: {count} photos}}'**
+  String media_immich_stripTitleCount(int count);
+
+  /// Immich photo card: shown when the server cannot be reached or refuses the key
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load photos from Immich: {error}'**
+  String media_immich_failed(String error);
+
+  /// Immich settings: snackbar after a successful connection test
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Immich as {name}'**
+  String media_immich_connectedAs(String name);
 }
 
 class _AppLocalizationsDelegate

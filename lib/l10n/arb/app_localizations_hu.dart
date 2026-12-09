@@ -71644,4 +71644,68 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get media_immich_title => 'Immich';
+
+  @override
+  String get media_immich_subtitle =>
+      'Show photos from your Immich server on dive and trip pages';
+
+  @override
+  String get media_immich_description =>
+      'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device.';
+
+  @override
+  String get media_immich_serverUrl => 'Server address';
+
+  @override
+  String get media_immich_apiKey => 'API key';
+
+  @override
+  String get media_immich_apiKeyHelp =>
+      'Create a key in Immich under Account Settings > API Keys. Read access to assets is enough.';
+
+  @override
+  String get media_immich_minutesBefore => 'Minutes before the dive';
+
+  @override
+  String get media_immich_minutesAfter => 'Minutes after the dive';
+
+  @override
+  String get media_immich_save => 'Test and save';
+
+  @override
+  String get media_immich_disconnect => 'Disconnect';
+
+  @override
+  String get media_immich_stripTitle => 'From Immich';
+
+  @override
+  String get media_immich_none =>
+      'No photos on your Immich server from this time.';
+
+  @override
+  String get media_immich_openInImmich => 'Open in Immich';
+
+  @override
+  String media_immich_stripTitleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From Immich: $count photos',
+      one: 'From Immich: $count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_immich_failed(String error) {
+    return 'Could not load photos from Immich: $error';
+  }
+
+  @override
+  String media_immich_connectedAs(String name) {
+    return 'Connected to Immich as $name';
+  }
 }
