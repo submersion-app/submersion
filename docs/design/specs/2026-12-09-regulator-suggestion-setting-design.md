@@ -34,8 +34,8 @@ dive's regulator.
 ## Approaches
 
 1. **Synced diver setting (picked).** A new `diver_settings` column, toggled
-   from Tank presets > Default settings, next to "Apply default tank to
-   imports". Follows the diver across devices; costs a migration rung, sync
+   from Cylinder Presets > Default Cylinder (`TankPresetsPage`), next to
+   "Also apply to imported dives". Follows the diver across devices; costs a migration rung, sync
    serializer and conflict catalogue entries, and strings in every locale.
 2. **Device-only preference.** No schema change, but every device needs its
    own toggle, and moving a device preference into synced settings later is
@@ -54,8 +54,8 @@ dive's regulator.
   `true`), `copyWith`, repository read and write, a
   `setSuggestRegulatorFromLastDive` setter on the settings notifier, a sync
   serializer default, and a conflict catalogue field with its label.
-- **UI:** a `SwitchListTile` in Tank presets > Default settings, under
-  "Apply default tank to imports". Title "Suggest regulator from last dive";
+- **UI:** a `SwitchListTile` in Cylinder Presets > Default Cylinder
+  (`TankPresetsPage`), under "Also apply to imported dives". Title "Suggest regulator from last dive";
   subtitle along the lines of "Choosing a cylinder size fills in the
   regulator used with it on your last dive".
 - **Behaviour:** `_TankEditorState._prefillRegulatorFor` returns before the

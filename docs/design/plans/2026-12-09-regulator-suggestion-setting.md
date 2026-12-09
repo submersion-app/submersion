@@ -4,7 +4,7 @@
 
 **Goal:** A synced per-diver switch, "Suggest regulator from last dive", that stops the tank editor prefilling a regulator when a cylinder size is chosen.
 
-**Architecture:** A new boolean `diver_settings` column (default on) flows through the usual settings path (Drift table, migration rung and beforeOpen backstop, `AppSettings`, repository, notifier setter, sync serializer default, conflict catalogue). The Tank presets page shows the switch; `_prefillRegulatorFor` in the tank editor reads it and returns early when it is off.
+**Architecture:** A new boolean `diver_settings` column (default on) flows through the usual settings path (Drift table, migration rung and beforeOpen backstop, `AppSettings`, repository, notifier setter, sync serializer default, conflict catalogue). The Cylinder Presets page (`TankPresetsPage`) shows the switch; `_prefillRegulatorFor` in the tank editor reads it and returns early when it is off.
 
 **Tech Stack:** Flutter, Riverpod, Drift, ARB localization.
 
@@ -62,13 +62,13 @@
 - [ ] **Step 4: Run** both files plus any repository round-trip or serializer key test the analyzer or a grep for `applyDefaultTankToImports` under `test/` points at; expect PASS.
 - [ ] **Step 5: Commit** `feat(settings): carry the suggest-regulator setting through sync`.
 
-### Task 3: Switch on the Tank presets page and the editor check
+### Task 3: Switch on the Cylinder Presets page and the editor check
 
 **Files:**
 - Modify: `lib/features/tank_presets/presentation/pages/tank_presets_page.dart` (a `SwitchListTile` after the imports switch, key `Key('suggest-regulator-switch')`)
 - Modify: `lib/features/dive_log/presentation/widgets/tank_editor.dart` (`_prefillRegulatorFor`: return when `!ref.read(settingsProvider).suggestRegulatorFromLastDive`, before the lookup)
 - Modify: `lib/l10n/arb/app_*.arb` (`tankPresets_suggestRegulator`, `tankPresets_suggestRegulator_subtitle`)
-- Test: `test/features/dive_log/presentation/widgets/tank_editor_regulator_test.dart`, the Tank presets page test (`test/features/tank_presets/presentation/pages/`)
+- Test: `test/features/dive_log/presentation/widgets/tank_editor_regulator_test.dart`, the Cylinder Presets page test (`test/features/tank_presets/presentation/pages/`)
 
 - [ ] **Step 1: Write failing tests.** In the tank editor test, let `_pump` take `AppSettings? settings` and seed the mock notifier with it. `with suggestions off, a preset leaves the regulator empty`: `_LastRegulators(['reg-a'])`, settings off, pick AL80; expect the repository saw no lookup (`diverIds` empty) and `changed?.regulatorIds ?? []` is empty. On the page: `the suggest-regulator switch reflects and sets the setting`: shows on by default; tapping it calls the setter with false.
 - [ ] **Step 2: Run** both; expect FAIL.
