@@ -5,7 +5,7 @@ part of 'media_viewer_page.dart';
 extension _ViewerChrome on _MediaViewerPageState {
   /// Whether [item] has no stored row, or its read has not answered yet.
   bool _rowless(MediaItem item) =>
-      noStoredRow(ref.watch(mediaByIdProvider(item.id)));
+      isImmichItem(item) || noStoredRow(ref.watch(mediaByIdProvider(item.id)));
 
   Widget _toolbar(
     BuildContext context, {
@@ -62,7 +62,9 @@ extension _ViewerChrome on _MediaViewerPageState {
           onReupload: reuploadable && !scratch
               ? (anchor) => showMediaReuploadMenu(anchor, ref, currentItem)
               : null,
-          onShare: (anchor) => _shareCurrentPhoto(currentItem, anchor),
+          onShare: immich
+              ? null
+              : (anchor) => _shareCurrentPhoto(currentItem, anchor),
           onWriteMetadata: () => _writeMetadataToPhoto(currentItem),
           onTagSpecies: () {
             // Read at the tap: a sitting that ended since leaves nothing to

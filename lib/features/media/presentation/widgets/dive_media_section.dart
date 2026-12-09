@@ -7,20 +7,21 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/presentation/helpers/lightroom_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/helpers/media_link_replacer.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/utils/file_reveal.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/features/media/presentation/widgets/lightroom_suggestions_row.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
@@ -42,7 +43,6 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
 
 /// The height the dive card packs its media rows at, smaller than the
 /// library's so the card sits within a details page (issue #4739).
@@ -288,7 +288,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
 
   /// Ids for the controller, from the grid's positional selection.
   List<String> _idsFor(List<MediaItem> media, Set<int> indices) => indices
-      .where((i) => i >= 0 && i < media.length && !isImmichItem(media[i]))
+      .where((i) => i >= 0 && i < media.length)
       .map((i) => media[i].id)
       .toList();
 
@@ -423,12 +423,11 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     final immich =
         ref.watch(immichDiveMediaProvider(widget.diveId)).value ??
         const <MediaItem>[];
-    final mediaAsync =
-        (session == null
-                ? stored
-                : stored.whenData((media) => mediaInSitting(session, media)))
-            .whenData((media) => withImmich(media, immich));
-    _scheduleEnrichmentBackfill(mediaAsync.valueOrNull);
+    final held = session == null
+        ? stored
+        : stored.whenData((media) => mediaInSitting(session, media));
+    final mediaAsync = held.whenData((media) => withImmich(media, immich));
+    _scheduleEnrichmentBackfill(held.valueOrNull);
     // The shapes the library has learned from decoded thumbnails, so a photo
     // stored sideways lays out the way it is shown. Watched here, in this
     // State's build, so the subscription lives with the card rather than
@@ -551,7 +550,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                   // The only way into selection: entry by long-press was
                   // removed, so nothing but this control opens the mode.
                   mediaAsync.whenOrNull(
-                        data: (media) => media.isEmpty || !_canWrite
+                        data: (media) => media.every(isImmichItem) || !_canWrite
                             ? const SizedBox.shrink()
                             : IconButton(
                                 key: const ValueKey('enter_selection'),
@@ -679,7 +678,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            ImmichLoadState(photos: immichDivePhotosProvider(widget.diveId)),
+            ImmichLoadState(photos: immichDiveMediaProvider(widget.diveId)),
             // Lightroom suggestions hidden pending Adobe review
             // (lightroomUiEnabled).
             if (lightroomUiEnabled)
@@ -706,6 +705,10 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
       physics: const NeverScrollableScrollPhysics(),
       startInSelectionMode: _isSelectionMode,
       initialSelection: _indicesFor(media),
+      disabledIndices: {
+        for (var i = 0; i < media.length; i++)
+          if (isImmichItem(media[i])) i,
+      },
       // The controller owns the mode, because only it knows how the
       // mode was entered: a Select-button entry must survive at
       // zero checked, an incidental one must evaporate. Letting the

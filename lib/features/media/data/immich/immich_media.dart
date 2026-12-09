@@ -28,16 +28,26 @@ MediaItem immichMediaItem(ImmichAsset asset, ImmichApi api, {String? diveId}) =>
     );
 
 /// [stored] with [immich] placed by capture time; the stored items keep
-/// their order.
+/// their order. An Immich photo that is also stored (same second, same
+/// size, e.g. imported from a phone that backs up to Immich) is left out.
 List<MediaItem> withImmich(List<MediaItem> stored, List<MediaItem> immich) {
-  if (immich.isEmpty) return stored;
+  final storedKeys = {for (final m in stored) _sameShot(m)};
+  final extra = [
+    for (final m in immich)
+      if (_sameShot(m) == null || !storedKeys.contains(_sameShot(m))) m,
+  ];
+  if (extra.isEmpty) return stored;
   final merged = <MediaItem>[];
   var i = 0;
   for (final item in stored) {
-    while (i < immich.length && immich[i].takenAt.isBefore(item.takenAt)) {
-      merged.add(immich[i++]);
+    while (i < extra.length && extra[i].takenAt.isBefore(item.takenAt)) {
+      merged.add(extra[i++]);
     }
     merged.add(item);
   }
-  return merged..addAll(immich.skip(i));
+  return merged..addAll(extra.skip(i));
 }
+
+(int, int, int)? _sameShot(MediaItem m) => m.width == null || m.height == null
+    ? null
+    : (m.takenAt.millisecondsSinceEpoch ~/ 1000, m.width!, m.height!);

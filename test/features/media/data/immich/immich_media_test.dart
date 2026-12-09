@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:submersion/features/media/data/immich/immich_api.dart';
 import 'package:submersion/features/media/data/immich/immich_media.dart';
@@ -61,5 +61,11 @@ void main() {
     expect(item.url, 'https://immich.example/api/assets/v/video/playback');
     expect(api.owns(Uri.parse(item.url!)), isTrue);
     expect(api.owns(Uri.parse('https://other.example/api/x')), isFalse);
+  });
+
+  test('leaves out an Immich photo that is also stored', () {
+    final copy = stored('s', 10).copyWith(width: 4000, height: 3000);
+    final merged = withImmich([copy], [immich('dup', 10), immich('new', 20)]);
+    expect(merged.map((m) => m.id), ['s', 'immich:new']);
   });
 }

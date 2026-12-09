@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 
 /// Dive-scoped wrapper around [MediaViewerPage]: resolves the dive's media
 /// list reactively, then hands off. Kept so the dive-detail call sites (the

@@ -2,6 +2,7 @@ import 'dart:ui' show Size;
 
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
@@ -9,7 +10,6 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
 
 /// Resolver for `serviceConnector` media rows. Dispatches by the row's
 /// connector type; v1 knows only Lightroom.

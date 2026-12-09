@@ -220,7 +220,9 @@ class MediaViewerToolbar extends ConsumerWidget {
   final int totalCount;
   final VoidCallback onClose;
   final VoidCallback onEnterFullscreen;
-  final void Function(Rect? anchor) onShare;
+
+  /// Null hides Share (an Immich photo, which has no file here).
+  final void Function(Rect? anchor)? onShare;
   final VoidCallback onShowInfo;
   final VoidCallback onWriteMetadata;
   final VoidCallback onTagSpecies;
@@ -416,15 +418,16 @@ class MediaViewerToolbar extends ConsumerWidget {
           priority: 7,
           onPressed: (anchor) => onExportOverlays!(shareAnchorFrom(anchor)),
         ),
-      MediaViewerAction(
-        id: 'share',
-        icon: Icons.share,
-        label: l10n.media_photoViewer_shareTooltip,
-        priority: 1,
-        // The anchor is the tapped button's context, so the iPad popover
-        // points at it (or at the overflow button when shared from the menu).
-        onPressed: (anchor) => onShare(shareAnchorFrom(anchor)),
-      ),
+      if (onShare case final share?)
+        MediaViewerAction(
+          id: 'share',
+          icon: Icons.share,
+          label: l10n.media_photoViewer_shareTooltip,
+          priority: 1,
+          // The anchor is the tapped button's context, so the iPad popover
+          // points at it (or at the overflow button when shared from the menu).
+          onPressed: (anchor) => share(shareAnchorFrom(anchor)),
+        ),
       // Last of all, so a phone keeps the actions it showed before this was
       // added, and Unlink waits in the overflow menu (issue #5126).
       if (onUnlinkMedia != null && !readOnly && editBar != null)

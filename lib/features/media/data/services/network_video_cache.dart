@@ -74,6 +74,19 @@ class NetworkVideoCache {
   static String _keyOf(Uri url) =>
       sha1.convert(utf8.encode(url.toString())).toString();
 
+  /// Deletes every cached video; one still playing is kept.
+  Future<void> clear() async {
+    final dir = await _directory();
+    if (!await dir.exists()) return;
+    await for (final entry in dir.list()) {
+      try {
+        await entry.delete();
+      } on FileSystemException catch (e) {
+        _log.debug('Video cache kept a file in use: ${e.message}');
+      }
+    }
+  }
+
   /// A local file holding the video at [url], downloading it when it is not
   /// here yet; null when it could not be fetched (logged, never thrown: the
   /// viewer shows its own "not found" then).

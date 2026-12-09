@@ -23,11 +23,12 @@ class ImmichMediaResolver implements MediaSourceResolver {
   Future<MediaSourceData> resolve(MediaItem item) async =>
       _rendition(item, preview: true);
 
+  /// The 250 px thumbnail, or the preview for a tile drawn larger.
   @override
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
     required Size target,
-  }) async => _rendition(item, preview: false);
+  }) async => _rendition(item, preview: target.longestSide > 250);
 
   @override
   Future<VerifyResult> verify(MediaItem item) async =>
@@ -40,9 +41,9 @@ class ImmichMediaResolver implements MediaSourceResolver {
       return const UnavailableData(kind: UnavailableKind.signInRequired);
     }
     return NetworkData(
-      url: Uri.parse(api.thumbnailUrl(id, preview: preview)),
+      url: api.thumbnailUrl(id, preview: preview),
       headers: api.headers,
-      servedTier: preview ? ServedTier.original : ServedTier.thumbnail,
+      servedTier: preview ? ServedTier.rendition : ServedTier.thumbnail,
     );
   }
 }

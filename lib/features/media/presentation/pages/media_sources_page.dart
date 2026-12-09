@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
@@ -219,7 +220,7 @@ class MediaSourcesPage extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Card(
             child: ListTile(
               leading: const Icon(Icons.photo_album_outlined),

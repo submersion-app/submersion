@@ -1,12 +1,25 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/data/immich/immich_api.dart';
 import 'package:submersion/features/media/data/immich/immich_settings.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The longest reach before or after a dive, in minutes.
+const _maxMinutes = 720;
+
+/// [text] as a whole number of minutes from 0 to [_maxMinutes], else null.
+int? _minutes(String text) {
+  final value = int.tryParse(text.trim());
+  return value != null && value >= 0 && value <= _maxMinutes ? value : null;
+}
 
 /// Sets up the Immich server whose photos show on dive and trip pages.
 class ImmichSettingsPage extends ConsumerStatefulWidget {
@@ -29,10 +42,12 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     super.initState();
     ref.read(immichSettingsProvider.future).then((s) {
       if (s == null || !mounted) return;
-      _url.text = s.serverUrl;
-      _key.text = s.apiKey;
-      _before.text = '${s.minutesBefore}';
-      _after.text = '${s.minutesAfter}';
+      setState(() {
+        _url.text = s.serverUrl;
+        _key.text = s.apiKey;
+        _before.text = '${s.minutesBefore}';
+        _after.text = '${s.minutesAfter}';
+      });
     });
   }
 
@@ -44,12 +59,12 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save(int minutesBefore, int minutesAfter) async {
     final settings = ImmichSettings(
       serverUrl: ImmichSettings.normalizeUrl(_url.text),
       apiKey: _key.text.trim(),
-      minutesBefore: int.tryParse(_before.text) ?? 30,
-      minutesAfter: int.tryParse(_after.text) ?? 60,
+      minutesBefore: minutesBefore,
+      minutesAfter: minutesAfter,
     );
     setState(() {
       _busy = true;
@@ -66,21 +81,31 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
         SnackBar(content: Text(context.l10n.media_immich_connectedAs(name))),
       );
     } on ImmichException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = immichErrorText(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  /// Forgets the server, and the photos and videos cached from it. The
+  /// caches are not kept per source, so other sources' files go too and
+  /// download again when shown.
   Future<void> _disconnect() async {
     await ref.read(immichSettingsProvider.notifier).clear();
     _key.clear();
+    await DefaultCacheManager().emptyCache();
+    await ref.read(networkVideoCacheProvider).clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final connected = ref.watch(immichSettingsProvider).value != null;
+    final before = _minutes(_before.text);
+    final after = _minutes(_after.text);
+    final plainHttp = ImmichSettings.normalizeUrl(
+      _url.text,
+    ).startsWith('http://');
     return Scaffold(
       appBar: AppBar(title: Text(l10n.media_immich_title)),
       body: ListView(
@@ -92,9 +117,11 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
             controller: _url,
             keyboardType: TextInputType.url,
             autocorrect: false,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l10n.media_immich_serverUrl,
               hintText: 'https://photos.example.com',
+              helperText: plainHttp ? l10n.media_immich_httpWarning : null,
             ),
           ),
           const SizedBox(height: Spacing.s12),
@@ -115,8 +142,12 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
                 child: TextField(
                   controller: _before,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.media_immich_minutesBefore,
+                    errorText: before == null
+                        ? l10n.media_immich_minutesInvalid
+                        : null,
                   ),
                 ),
               ),
@@ -125,8 +156,12 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
                 child: TextField(
                   controller: _after,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.media_immich_minutesAfter,
+                    errorText: after == null
+                        ? l10n.media_immich_minutesInvalid
+                        : null,
                   ),
                 ),
               ),
@@ -156,7 +191,9 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
                 ),
               const SizedBox(width: Spacing.s8),
               FilledButton(
-                onPressed: _busy ? null : _save,
+                onPressed: _busy || before == null || after == null
+                    ? null
+                    : () => _save(before, after),
                 child: Text(l10n.media_immich_save),
               ),
             ],

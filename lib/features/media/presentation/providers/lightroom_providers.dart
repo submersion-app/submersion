@@ -12,17 +12,17 @@ import 'package:submersion/core/services/lightroom/lightroom_redirect_capture.da
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
+import 'package:submersion/features/media/data/resolvers/immich_media_resolver.dart';
 import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/media/data/resolvers/immich_media_resolver.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 
 /// Connect-time IMS auth manager on the legacy single-connection key: the
 /// OAuth dance runs before any account row exists, so its tokens land here

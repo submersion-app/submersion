@@ -1,12 +1,12 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/media/data/immich/immich_api.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/data/immich/immich_settings.dart';
 import 'package:submersion/features/media/data/immich/immich_window.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
-import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 final immichSettingsStoreProvider = Provider<ImmichSettingsStore>(
   (ref) => ImmichSettingsStore(),
@@ -40,45 +40,44 @@ final immichApiProvider = Provider<ImmichApi?>((ref) {
   return ImmichApi(client: ref.watch(httpClientProvider), settings: settings);
 });
 
-/// The Immich photos taken during a dive; null when Immich is not set up.
-final immichDivePhotosProvider = FutureProvider.autoDispose
-    .family<List<ImmichAsset>?, String>((ref, diveId) async {
+/// The dive's Immich photos as media items; null when Immich is not set up.
+/// Searches again only when the dive's time window changes, not on every
+/// write to the dive.
+final immichDiveMediaProvider = FutureProvider.autoDispose
+    .family<List<MediaItem>?, String>((ref, diveId) async {
       final api = ref.watch(immichApiProvider);
       if (api == null) return null;
-      final dive = await ref.watch(diveProvider(diveId).future);
-      if (dive == null) return null;
-      return api.assetsIn(
-        immichDiveWindow(
-          dive,
-          minutesBefore: api.settings.minutesBefore,
-          minutesAfter: api.settings.minutesAfter,
+      final window = await ref.watch(
+        diveProvider(diveId).selectAsync(
+          (dive) => dive == null
+              ? null
+              : immichDiveWindow(
+                  dive,
+                  minutesBefore: api.settings.minutesBefore,
+                  minutesAfter: api.settings.minutesAfter,
+                ),
         ),
       );
+      if (window == null) return null;
+      return [
+        for (final asset in await api.assetsIn(window))
+          immichMediaItem(asset, api, diveId: diveId),
+      ];
     });
 
-/// The Immich photos taken during a trip; null when Immich is not set up.
-final immichTripPhotosProvider = FutureProvider.autoDispose
-    .family<List<ImmichAsset>?, String>((ref, tripId) async {
+/// The trip's Immich photos as media items; null when Immich is not set up.
+final immichTripMediaProvider = FutureProvider.autoDispose
+    .family<List<MediaItem>?, String>((ref, tripId) async {
       final api = ref.watch(immichApiProvider);
       if (api == null) return null;
-      final trip = await ref.watch(tripByIdProvider(tripId).future);
-      if (trip == null) return null;
-      return api.assetsIn(immichTripWindow(trip));
-    });
-
-/// The dive's Immich photos as media items, by capture time; empty when
-/// Immich is not set up, while they load, or when the server fails.
-final immichDiveMediaProvider = Provider.autoDispose
-    .family<AsyncValue<List<MediaItem>>, String>((ref, diveId) {
-      final api = ref.watch(immichApiProvider);
-      return ref
-          .watch(immichDivePhotosProvider(diveId))
-          .whenData(
-            (assets) => api == null || assets == null
-                ? const <MediaItem>[]
-                : [
-                    for (final asset in assets)
-                      immichMediaItem(asset, api, diveId: diveId),
-                  ],
-          );
+      final window = await ref.watch(
+        tripByIdProvider(
+          tripId,
+        ).selectAsync((trip) => trip == null ? null : immichTripWindow(trip)),
+      );
+      if (window == null) return null;
+      return [
+        for (final asset in await api.assetsIn(window))
+          immichMediaItem(asset, api),
+      ];
     });

@@ -1,12 +1,12 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/data/services/network_video_cache.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
-import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 
 /// The download cache network videos play from.
 final networkVideoCacheProvider = Provider<NetworkVideoCache>((ref) {

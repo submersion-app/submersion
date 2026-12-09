@@ -30,11 +30,8 @@ void main() {
     final client = MockClient((request) async {
       if (request.url.path == '/api/albums') {
         return json([
-          {
-            'id': 'shared',
-            'startDate': '2026-05-01T08:00:00.000Z',
-            'endDate': '2026-05-01T12:00:00.000Z',
-          },
+          {'id': 'owned'},
+          {'id': 'shared'},
         ]);
       }
       final body = jsonDecode(request.body) as Map<String, Object?>;
@@ -64,16 +61,73 @@ void main() {
     expect(filter.containsKey('albumIds'), isFalse);
     expect(bodies.first.containsKey('takenAfter'), isFalse);
     expect(bodies[1]['cursor'], 'c2');
+    // Every album, owned or shared, in one search.
     expect((bodies[2]['filter']! as Map)['albumIds'], {
-      'any': ['shared'],
+      'any': ['owned', 'shared'],
     });
+  });
+
+  test('stops when the server repeats its cursor', () async {
+    var searches = 0;
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/albums') return json([]);
+      searches++;
+      return json({
+        'assets': {'items': [], 'nextCursor': 'same'},
+      });
+    });
+
+    await ImmichApi(client: client, settings: settings).assetsIn(window);
+
+    expect(searches, 2);
+  });
+
+  test('a login page in front of the server reads as badAnswer', () async {
+    final client = MockClient(
+      (_) async => http.Response('<html>Sign in</html>', 200),
+    );
+    expect(
+      ImmichApi(client: client, settings: settings).userName(),
+      throwsA(
+        isA<ImmichException>().having(
+          (e) => e.error,
+          'error',
+          ImmichError.badAnswer,
+        ),
+      ),
+    );
+  });
+
+  test('a server without the 3.2 search reads as tooOld', () async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/albums') return json([]);
+      return json({
+        'assets': {'items': [], 'nextPage': null},
+      });
+    });
+    expect(
+      ImmichApi(client: client, settings: settings).assetsIn(window),
+      throwsA(
+        isA<ImmichException>().having(
+          (e) => e.error,
+          'error',
+          ImmichError.tooOld,
+        ),
+      ),
+    );
   });
 
   test('a refused key reads as an ImmichException', () async {
     final client = MockClient((_) async => http.Response('', 401));
     expect(
       ImmichApi(client: client, settings: settings).userName(),
-      throwsA(isA<ImmichException>()),
+      throwsA(
+        isA<ImmichException>().having(
+          (e) => e.error,
+          'error',
+          ImmichError.keyRejected,
+        ),
+      ),
     );
   });
 
