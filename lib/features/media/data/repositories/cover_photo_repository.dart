@@ -58,19 +58,17 @@ class CoverPhotoRepository {
     return "m.file_type = 'photo' AND ${switch (owner) {
       // Every diver's dives at a site, as Site Details shows them.
       // Through the owner links (issue #5272).
-      CoverOwner.site =>
-        '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
-            '(SELECT 1 FROM media_owner_links cl JOIN dives d '
-            'ON d.id = cl.dive_id WHERE cl.media_id = m.id '
-            'AND d.site_id = $ownerId))',
+      CoverOwner.site => '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id '
+          'AND d.site_id = $ownerId))',
       CoverOwner.dive => mediaOwnedBySql('m', 'dive_id', ownerId),
-      CoverOwner.trip =>
-        '((EXISTS (SELECT 1 FROM media_owner_links cl WHERE cl.media_id = '
-            'm.id AND cl.trip_id IN (SELECT $ownerId UNION ALL '
-            '${sideTripIdsSql(ownerId)}))$visible) OR EXISTS '
-            '(SELECT 1 FROM media_owner_links cl JOIN dives d '
-            'ON d.id = cl.dive_id WHERE cl.media_id = m.id AND '
-            '${tripDivesScopeSql('d', ownerId)}$ownDives))',
+      CoverOwner.trip => '((EXISTS (SELECT 1 FROM media_owner_links cl WHERE cl.media_id = '
+          'm.id AND cl.trip_id IN (SELECT $ownerId UNION ALL '
+          '${sideTripIdsSql(ownerId)}))$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id AND '
+          '${tripDivesScopeSql('d', ownerId)}$ownDives))',
     }}";
   }
 

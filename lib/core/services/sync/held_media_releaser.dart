@@ -43,15 +43,16 @@ class HeldMediaReleaser {
     // #5272).
     final l = _db.mediaOwnerLinks;
     final placed = {
-      for (final r in await (_db.selectOnly(l)
-            ..addColumns([l.mediaId])
-            ..where(
-              l.mediaId.isIn(present) &
-                  (l.diveId.isNotNull() |
-                      l.siteId.isNotNull() |
-                      l.equipmentId.isNotNull()),
-            ))
-          .get())
+      for (final r
+          in await (_db.selectOnly(l)
+                ..addColumns([l.mediaId])
+                ..where(
+                  l.mediaId.isIn(present) &
+                      (l.diveId.isNotNull() |
+                          l.siteId.isNotNull() |
+                          l.equipmentId.isNotNull()),
+                ))
+              .get())
         r.read(l.mediaId)!,
     };
     final ready = [

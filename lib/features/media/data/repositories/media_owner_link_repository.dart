@@ -198,10 +198,7 @@ class MediaOwnerLinkRepository {
     var inserted = false;
     await _db.transaction(() async {
       if (owner.kind == MediaOwnerKind.dive) {
-        await _deleteWhere(
-          'media_id = ? AND trip_id IS NOT NULL',
-          [mediaId],
-        );
+        await _deleteWhere('media_id = ? AND trip_id IS NOT NULL', [mediaId]);
       }
       inserted = await _insert(mediaId, owner);
     });
@@ -232,10 +229,10 @@ class MediaOwnerLinkRepository {
     MediaOwnerRef owner, {
     bool notify = true,
   }) async {
-    final removed = await _deleteWhere('media_id = ? AND ${owner.kind.column} = ?', [
-      mediaId,
-      owner.id,
-    ]);
+    final removed = await _deleteWhere(
+      'media_id = ? AND ${owner.kind.column} = ?',
+      [mediaId, owner.id],
+    );
     if (notify && removed > 0) _notify();
     return removed > 0;
   }
@@ -371,8 +368,7 @@ class MediaOwnerLinkRepository {
     return ids.length;
   }
 
-  void _notify() =>
-      _db.notifyUpdates({TableUpdate.onTable(_db.media)});
+  void _notify() => _db.notifyUpdates({TableUpdate.onTable(_db.media)});
 
   static MediaOwnerRef? _refOf(QueryRow row) {
     for (final (kind, column) in _columns) {

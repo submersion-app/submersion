@@ -33,11 +33,10 @@ class Media extends Table {
 
   /// Pre-v433 owner column; see [legacyDiveId].
   @JsonKey('siteId')
-  TextColumn get legacySiteId => text().named('site_id').nullable().references(
-    DiveSites,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  TextColumn get legacySiteId => text()
+      .named('site_id')
+      .nullable()
+      .references(DiveSites, #id, onDelete: KeyAction.setNull)();
   TextColumn get filePath => text()();
   TextColumn get fileType => text().withDefault(
     const Constant('photo'),

@@ -62,11 +62,7 @@ class DyingMediaParents {
 /// A media row that outlives the deletion: its links to dying parents
 /// ([dyingOwners]) go, and so does its signer when that buddy is dying.
 class MediaSurvivor {
-  const MediaSurvivor(
-    this.id, {
-    this.dyingOwners = const [],
-    this.signerId,
-  });
+  const MediaSurvivor(this.id, {this.dyingOwners = const [], this.signerId});
 
   final String id;
   final List<MediaOwnerRef> dyingOwners;
@@ -157,21 +153,23 @@ Future<MediaCascadePlan> planMediaCascade(
   final links = db.mediaOwnerLinks;
   for (final kind in MediaOwnerKind.values) {
     for (final chunk in _chunks(parents.of(kind).toList())) {
-      for (final row in await (db.selectOnly(links)
-            ..addColumns([links.mediaId])
-            ..where(
-              MediaOwnerLinkRepository.linkColumn(links, kind).isIn(chunk),
-            ))
-          .get()) {
+      for (final row
+          in await (db.selectOnly(links)
+                ..addColumns([links.mediaId])
+                ..where(
+                  MediaOwnerLinkRepository.linkColumn(links, kind).isIn(chunk),
+                ))
+              .get()) {
         ids.add(row.read(links.mediaId)!);
       }
     }
   }
   for (final chunk in _chunks(parents.buddyIds.toList())) {
-    for (final row in await (db.selectOnly(db.media)
-          ..addColumns([db.media.id])
-          ..where(db.media.signerId.isIn(chunk)))
-        .get()) {
+    for (final row
+        in await (db.selectOnly(db.media)
+              ..addColumns([db.media.id])
+              ..where(db.media.signerId.isIn(chunk)))
+            .get()) {
       ids.add(row.read(db.media.id)!);
     }
   }

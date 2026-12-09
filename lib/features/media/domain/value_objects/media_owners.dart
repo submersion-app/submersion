@@ -91,20 +91,24 @@ class MediaOwners extends Equatable {
     if (has(ref)) return this;
     return MediaOwners([
       for (final r in refs)
-        if (!(ref.kind == MediaOwnerKind.dive &&
-            r.kind == MediaOwnerKind.trip))
+        if (!(ref.kind == MediaOwnerKind.dive && r.kind == MediaOwnerKind.trip))
           r,
       ref,
     ]);
   }
 
-  MediaOwners removing(MediaOwnerRef ref) =>
-      MediaOwners([for (final r in refs) if (r != ref) r]);
+  MediaOwners removing(MediaOwnerRef ref) => MediaOwners([
+    for (final r in refs)
+      if (r != ref) r,
+  ]);
 
   /// With every [kind] ref replaced by [id] (none when null). Setting a
   /// dive drops trip refs, as [adding] does.
   MediaOwners replacingKind(MediaOwnerKind kind, String? id) {
-    final kept = MediaOwners([for (final r in refs) if (r.kind != kind) r]);
+    final kept = MediaOwners([
+      for (final r in refs)
+        if (r.kind != kind) r,
+    ]);
     return id == null ? kept : kept.adding(MediaOwnerRef(kind, id));
   }
 

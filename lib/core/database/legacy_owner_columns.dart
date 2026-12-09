@@ -149,9 +149,9 @@ Future<List<LegacyOwnerColumn>> _presentColumns(
   ];
 }
 
-Future<int> _count(AppDatabase db, String table) async => (await db
-    .customSelect('SELECT COUNT(*) AS n FROM $table')
-    .getSingle()).read<int>('n');
+Future<int> _count(AppDatabase db, String table) async =>
+    (await db.customSelect('SELECT COUNT(*) AS n FROM $table').getSingle())
+        .read<int>('n');
 
 Future<bool> _tableExists(AppDatabase db, String table) async =>
     (await db

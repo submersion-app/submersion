@@ -250,12 +250,15 @@ class DiveMergeService {
           // Every segment's media moves here in step 12, and the combined
           // dive holds one shift for all of it (issue #4539).
           mediaTimeOffsetSeconds: Value(
-            mergedMediaTimeOffsetSeconds([
-              for (final row in chronologicalDiveRows)
-                (diveId: row.id, offsetSeconds: row.mediaTimeOffsetSeconds),
-            ], diveIdsWithMedia: {
-              for (final dives in snapshot.mediaDiveIds.values) ...dives,
-            }),
+            mergedMediaTimeOffsetSeconds(
+              [
+                for (final row in chronologicalDiveRows)
+                  (diveId: row.id, offsetSeconds: row.mediaTimeOffsetSeconds),
+              ],
+              diveIdsWithMedia: {
+                for (final dives in snapshot.mediaDiveIds.values) ...dives,
+              },
+            ),
           ),
           cnsEnd: Value(
             _lastNonNullDiveColumn(

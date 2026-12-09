@@ -297,7 +297,10 @@ class MediaUnlinkService {
   }
 
   /// Of [mediaIds], those on trip [tripId] itself.
-  Future<List<String>> _onTripItself(List<String> mediaIds, String tripId) async {
+  Future<List<String>> _onTripItself(
+    List<String> mediaIds,
+    String tripId,
+  ) async {
     final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
     final owner = MediaOwnerRef(MediaOwnerKind.trip, tripId);
     return [

@@ -2055,8 +2055,10 @@ class SiteRepository {
     // on two of them, or already on the survivor, ends with one link there
     // (issue #5272).
     final links = MediaOwnerLinkRepository(syncRepository: _syncRepository);
-    for (final MapEntry(key: mediaId, value: sites)
-        in (await readMediaSiteIds(_db, duplicateIds)).entries) {
+    for (final MapEntry(key: mediaId, value: sites) in (await readMediaSiteIds(
+      _db,
+      duplicateIds,
+    )).entries) {
       await links.link(
         mediaId,
         MediaOwnerRef(MediaOwnerKind.site, survivorId),
@@ -2150,6 +2152,7 @@ class MergeSnapshot {
   final domain.DiveSite originalSurvivor;
   final List<domain.DiveSite> deletedSites;
   final Map<String, String> diveOriginalSiteIds;
+
   /// The merged-away sites each photo was on (issue #5272).
   final Map<String, Set<String>> mediaOriginalSiteIds;
 

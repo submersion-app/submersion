@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -13,6 +11,8 @@ import 'package:submersion/features/media/presentation/providers/resolved_asset_
 import 'package:submersion/features/media/presentation/widgets/media_species_chips_row.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/species_photo_fixtures.dart';
@@ -22,10 +22,8 @@ import 'video_viewer_test_harness.dart';
 /// What the viewer tells the diver when a sitting cannot go on (issue
 /// #4527): its photo or video deleted, or moved to another dive.
 void main() {
-  late AppDatabase db;
-
   setUp(() async {
-    db = await setUpTestDatabase();
+    await setUpTestDatabase();
     addTearDown(SyncCoordinator.reset);
     await seedViewerData();
   });
@@ -54,8 +52,11 @@ void main() {
         at: DateTime(2024, 1, 11, 9),
         diverId: 'me',
       );
-      await (db.update(db.media)..where((m) => m.id.equals('p2'))).write(
-        const MediaCompanion(legacyDiveId: Value('d2')),
+      // A move replaces the dive link (issue #5272).
+      await MediaOwnerLinkRepository().replaceKind(
+        'p2',
+        MediaOwnerKind.dive,
+        'd2',
       );
     });
     await settleViewer(tester);

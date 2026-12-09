@@ -48,11 +48,12 @@ class DiveCenterMediaRepository {
     }
   }
 
-  Expression<bool> _ownedBy(String centerId) => MediaOwnerLinkRepository.ownedBy(
-    _db,
-    MediaOwnerKind.diveCenter,
-    centerId,
-  );
+  Expression<bool> _ownedBy(String centerId) =>
+      MediaOwnerLinkRepository.ownedBy(
+        _db,
+        MediaOwnerKind.diveCenter,
+        centerId,
+      );
 
   /// Gallery rows linked to [centerId], carrying only what gallery dedupe
   /// reads, so the picker can mark the photos the center already has.

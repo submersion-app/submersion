@@ -31,21 +31,15 @@ class MediaOwnerLinks extends Table {
   TextColumn get id => text()();
   TextColumn get mediaId =>
       text().references(Media, #id, onDelete: KeyAction.cascade)();
-  TextColumn get diveId => text().nullable().references(
-    Dives,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get diveId =>
+      text().nullable().references(Dives, #id, onDelete: KeyAction.cascade)();
   TextColumn get siteId => text().nullable().references(
     DiveSites,
     #id,
     onDelete: KeyAction.cascade,
   )();
-  TextColumn get tripId => text().nullable().references(
-    Trips,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get tripId =>
+      text().nullable().references(Trips, #id, onDelete: KeyAction.cascade)();
   TextColumn get equipmentId => text().nullable().references(
     Equipment,
     #id,
@@ -84,41 +78,29 @@ class DocumentOwnerLinks extends Table {
   TextColumn get id => text()();
   TextColumn get documentId =>
       text().references(Documents, #id, onDelete: KeyAction.cascade)();
-  TextColumn get diveId => text().nullable().references(
-    Dives,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get diveId =>
+      text().nullable().references(Dives, #id, onDelete: KeyAction.cascade)();
   TextColumn get siteId => text().nullable().references(
     DiveSites,
     #id,
     onDelete: KeyAction.cascade,
   )();
-  TextColumn get tripId => text().nullable().references(
-    Trips,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get tripId =>
+      text().nullable().references(Trips, #id, onDelete: KeyAction.cascade)();
   TextColumn get equipmentId => text().nullable().references(
     Equipment,
     #id,
     onDelete: KeyAction.cascade,
   )();
-  TextColumn get courseId => text().nullable().references(
-    Courses,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get courseId =>
+      text().nullable().references(Courses, #id, onDelete: KeyAction.cascade)();
   TextColumn get certificationId => text().nullable().references(
     Certifications,
     #id,
     onDelete: KeyAction.cascade,
   )();
-  TextColumn get buddyId => text().nullable().references(
-    Buddies,
-    #id,
-    onDelete: KeyAction.cascade,
-  )();
+  TextColumn get buddyId =>
+      text().nullable().references(Buddies, #id, onDelete: KeyAction.cascade)();
   TextColumn get diveCenterId => text().nullable().references(
     DiveCenters,
     #id,

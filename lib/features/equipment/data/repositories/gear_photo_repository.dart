@@ -217,9 +217,7 @@ class GearPhotoRepository {
 
   /// Gallery rows already linked to [equipmentId], for the import dedupe.
   Future<List<MediaItem>> galleryLinksFor(String equipmentId) async => [
-    for (final item in await _photosOf(
-      (t) => _onGear(equipmentId),
-    ))
+    for (final item in await _photosOf((t) => _onGear(equipmentId)))
       if (item.platformAssetId?.isNotEmpty ?? false) item,
   ];
 
@@ -230,9 +228,7 @@ class GearPhotoRepository {
     String equipmentId, {
     Set<String> ignoring = const {},
   }) async => {
-    for (final item in await _photosOf(
-      (t) => _onGear(equipmentId),
-    ))
+    for (final item in await _photosOf((t) => _onGear(equipmentId)))
       if (!ignoring.contains(item.id))
         if (item.localPath case final path? when path.isNotEmpty) path,
   };

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
@@ -137,8 +138,9 @@ void main() {
     expect(await isPending(kept), isTrue);
   });
 
-  test('a trip photo with a site survives with trip_id cleared and a pending '
-      'mark', () async {
+  // Its trip link goes with the trip, on every device by the trip's own
+  // tombstone (issue #5272).
+  test('a trip photo with a site survives off the trip', () async {
     await trip('t1');
     await site('s1');
     final id = await photo(tripId: 't1', siteId: 's1');
@@ -150,7 +152,6 @@ void main() {
     expect(row, isNotNull);
     expect(row!.tripId, isNull);
     expect(row.siteId, 's1');
-    expect(await isPending(id), isTrue);
   });
 
   test('a kept trip photo survives', () async {
@@ -171,7 +172,12 @@ void main() {
     await trips.deleteTrip('c');
 
     expect((await read(id))!.tripId, 'p');
-    expect(await isPending(id), isTrue);
+    // The move travels as the new link record (issue #5272).
+    final pending = await SyncRepository().getPendingRecords();
+    expect(
+      pending.map((r) => r.recordId),
+      contains(mediaOwnerLinkId(id, 'trip', 'p')),
+    );
   });
 
   test('deleting a parent trip leaves its side trip its photos', () async {

@@ -13,11 +13,9 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 /// `MediaOwnerLinkRepository`: ids derived from the link, inserts marked
 /// pending, deletes tombstoned, and a relink clears its tombstone.
 class DocumentOwnerLinkRepository {
-  DocumentOwnerLinkRepository({
-    AppDatabase? db,
-    SyncRepository? syncRepository,
-  }) : _dbOverride = db,
-       _syncRepository = syncRepository ?? SyncRepository();
+  DocumentOwnerLinkRepository({AppDatabase? db, SyncRepository? syncRepository})
+    : _dbOverride = db,
+      _syncRepository = syncRepository ?? SyncRepository();
 
   final AppDatabase? _dbOverride;
   final SyncRepository _syncRepository;
@@ -137,10 +135,7 @@ class DocumentOwnerLinkRepository {
 
   /// Makes [owners] [documentId]'s whole set of links: the missing ones are
   /// made, the others removed, tombstoned.
-  Future<void> replaceAll(
-    String documentId,
-    List<DocumentOwner> owners,
-  ) async {
+  Future<void> replaceAll(String documentId, List<DocumentOwner> owners) async {
     final current = await ownersOf(documentId);
     for (final owner in current) {
       if (!owners.contains(owner)) await unlink(documentId, owner);
@@ -153,9 +148,7 @@ class DocumentOwnerLinkRepository {
   Future<Set<String>> unlinkAllOf(DocumentOwner owner) async {
     final ids = await documentIdsOf(owner);
     if (ids.isEmpty) return ids;
-    await _deleteWhere('${kDocumentOwnerColumns[owner.kind]} = ?', [
-      owner.id!,
-    ]);
+    await _deleteWhere('${kDocumentOwnerColumns[owner.kind]} = ?', [owner.id!]);
     return ids;
   }
 

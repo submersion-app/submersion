@@ -406,8 +406,7 @@ class DiveCenterRepository {
       if (doomed.isNotEmpty) {
         await _mediaDeletionCoordinator.deleteMediaItems(
           doomed,
-          keepIf: (row, owners) =>
-              mediaRowLivesOn(row, owners, plan.parents),
+          keepIf: (row, owners) => mediaRowLivesOn(row, owners, plan.parents),
           holdRemoteDelete: holdRemoteMedia,
         );
       }

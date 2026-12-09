@@ -175,9 +175,7 @@ class DocumentRepository with _DocumentClearanceQueries {
   Future<List<Document>> _withOwners(List<Document> docs) async {
     if (docs.isEmpty) return docs;
     final owners = await _links.ownersOfMany(docs.map((d) => d.id));
-    return [
-      for (final d in docs) d.copyWith(owners: owners[d.id] ?? const []),
-    ];
+    return [for (final d in docs) d.copyWith(owners: owners[d.id] ?? const [])];
   }
 
   /// SQL for "a shared site library [viewer] belongs to" (issue #4713);
@@ -605,9 +603,7 @@ class DocumentRepository with _DocumentClearanceQueries {
     if (ownerIds.isEmpty) return;
     final affected = <String>{};
     for (final ownerId in ownerIds.toSet()) {
-      affected.addAll(
-        await _links.unlinkAllOf(DocumentOwner(kind, ownerId)),
-      );
+      affected.addAll(await _links.unlinkAllOf(DocumentOwner(kind, ownerId)));
     }
     final stillFiled = await _links.ownersOfMany(affected);
     await _deleteIds([
@@ -742,10 +738,7 @@ class DocumentRepository with _DocumentClearanceQueries {
   /// records (issue #5272; a sitting on the record holds the link until
   /// Save, issue #4527). A shared library document keeps its one site
   /// (issue #4713).
-  Future<void> linkOwner(
-    DocumentOwner owner,
-    List<String> documentIds,
-  ) async {
+  Future<void> linkOwner(DocumentOwner owner, List<String> documentIds) async {
     if (documentIds.isEmpty || owner.isPersonal) return;
     final library = await _libraryAmong(documentIds);
     if (library.isNotEmpty) {

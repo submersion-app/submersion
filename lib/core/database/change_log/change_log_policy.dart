@@ -503,13 +503,7 @@ const Map<String, Set<String>> _ignoredStamps = {
   // The pre-v433 owner columns (issue #5272): a trigger folds anything
   // written to them into an owner link and clears them, so neither the
   // write nor the clearing is the diver's edit.
-  'media': {
-    'dive_id',
-    'site_id',
-    'trip_id',
-    'equipment_id',
-    'dive_center_id',
-  },
+  'media': {'dive_id', 'site_id', 'trip_id', 'equipment_id', 'dive_center_id'},
   'documents': {
     'dive_id',
     'site_id',

@@ -117,10 +117,7 @@ class SignatureStorageService {
   Future<Signature?> getSignatureForDive(String diveId) async {
     try {
       final query = _db.select(_db.media)
-        ..where(
-          (t) =>
-              _onDive(diveId) & t.fileType.equals(_signatureFileType),
-        )
+        ..where((t) => _onDive(diveId) & t.fileType.equals(_signatureFileType))
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)])
         ..limit(1);
 
@@ -201,10 +198,7 @@ class SignatureStorageService {
   Future<bool> hasSignature(String diveId) async {
     try {
       final query = _db.select(_db.media)
-        ..where(
-          (t) =>
-              _onDive(diveId) & t.fileType.equals(_signatureFileType),
-        )
+        ..where((t) => _onDive(diveId) & t.fileType.equals(_signatureFileType))
         ..limit(1);
 
       final row = await query.getSingleOrNull();
@@ -290,9 +284,7 @@ class SignatureStorageService {
   Future<List<Signature>> getBuddySignaturesForDive(String diveId) async {
     try {
       final query = _db.select(_db.media)
-        ..where(
-          (t) => _onDive(diveId) & t.signatureType.equals('buddy'),
-        )
+        ..where((t) => _onDive(diveId) & t.signatureType.equals('buddy'))
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]);
 
       final rows = await query.get();
@@ -345,9 +337,7 @@ class SignatureStorageService {
         final m = _db.media;
         final l = _db.mediaOwnerLinks;
         final rows =
-            await (_db.select(m).join([
-                    innerJoin(l, l.mediaId.equalsExp(m.id)),
-                  ])
+            await (_db.select(m).join([innerJoin(l, l.mediaId.equalsExp(m.id))])
                   ..where(
                     l.diveId.isIn(chunk) &
                         (m.fileType.equals(_signatureFileType) |

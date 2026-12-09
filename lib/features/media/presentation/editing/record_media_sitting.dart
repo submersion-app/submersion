@@ -57,13 +57,12 @@ class SittingMediaWriters {
     ProviderRead read, {
     required String diveId,
   }) => SittingMediaWriters._app(
-        read,
-        unlinkFrom: (service, ids) =>
-            service.unlinkFromDive(ids, diveId: diveId),
-        replace: (proposals, afterCommit, onRollback) async => read(
-          mediaRepairServiceProvider,
-        ).apply(proposals, afterCommit: afterCommit, onRollback: onRollback),
-      );
+    read,
+    unlinkFrom: (service, ids) => service.unlinkFromDive(ids, diveId: diveId),
+    replace: (proposals, afterCommit, onRollback) async => read(
+      mediaRepairServiceProvider,
+    ).apply(proposals, afterCommit: afterCommit, onRollback: onRollback),
+  );
 
   /// A site's (issue #4527, phase 2): as [SittingMediaWriters.forDive],
   /// unlinking from the site.
@@ -71,24 +70,23 @@ class SittingMediaWriters {
     ProviderRead read, {
     required String siteId,
   }) => SittingMediaWriters._app(
-        read,
-        unlinkFrom: (service, ids) =>
-            service.unlinkFromSite(ids, siteId: siteId),
-        // A site's attachments are not relinked from a sitting.
-        replace: (_, _, _) async =>
-            throw UnsupportedError('a site sitting relinks no media'),
-        // The card's bulk Set category, one write per category.
-        setCategories: (categories) async {
-          final byCategory = <SiteAttachmentCategory?, List<String>>{};
-          for (final e in categories.entries) {
-            (byCategory[e.value] ??= []).add(e.key);
-          }
-          final repository = read(siteAttachmentRepositoryProvider);
-          for (final e in byCategory.entries) {
-            await repository.setSiteCategory(e.value, e.key);
-          }
-        },
-      );
+    read,
+    unlinkFrom: (service, ids) => service.unlinkFromSite(ids, siteId: siteId),
+    // A site's attachments are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a site sitting relinks no media'),
+    // The card's bulk Set category, one write per category.
+    setCategories: (categories) async {
+      final byCategory = <SiteAttachmentCategory?, List<String>>{};
+      for (final e in categories.entries) {
+        (byCategory[e.value] ??= []).add(e.key);
+      }
+      final repository = read(siteAttachmentRepositoryProvider);
+      for (final e in byCategory.entries) {
+        await repository.setSiteCategory(e.value, e.key);
+      }
+    },
+  );
 
   /// A gear item's (issue #4527, phase 3, plan 6): as
   /// [SittingMediaWriters.forSite], unlinking from the item, which also
@@ -97,13 +95,13 @@ class SittingMediaWriters {
     ProviderRead read, {
     required String equipmentId,
   }) => SittingMediaWriters._app(
-        read,
-        unlinkFrom: (service, ids) =>
-            service.unlinkFromEquipment(ids, equipmentId: equipmentId),
-        // A gear item's photos are not relinked from a sitting.
-        replace: (_, _, _) async =>
-            throw UnsupportedError('a gear item sitting relinks no media'),
-      );
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromEquipment(ids, equipmentId: equipmentId),
+    // A gear item's photos are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a gear item sitting relinks no media'),
+  );
 
   /// A dive center's (issue #1744): as [SittingMediaWriters.forEquipment],
   /// unlinking from the center. A row a dive, site or piece of gear still
@@ -143,17 +141,17 @@ class SittingMediaWriters {
     ProviderRead read, {
     required String tripId,
   }) => SittingMediaWriters._app(
-        read,
-        unlinkFrom: (service, ids) =>
-            service.unlinkFromTripPhotos(ids, tripId: tripId),
-        replace: (_, _, _) async =>
-            throw UnsupportedError('a trip sitting relinks no media'),
-        moveToDive: (diveByMediaId) => moveTripMediaToDive(
-          DatabaseService.instance.database,
-          SyncRepository(),
-          diveByMediaId,
-        ),
-      );
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromTripPhotos(ids, tripId: tripId),
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a trip sitting relinks no media'),
+    moveToDive: (diveByMediaId) => moveTripMediaToDive(
+      DatabaseService.instance.database,
+      SyncRepository(),
+      diveByMediaId,
+    ),
+  );
 
   /// The app's writers, every record's alike but for what an unlink
   /// unlinks from ([unlinkFrom]) and how a link is replaced ([replace]).

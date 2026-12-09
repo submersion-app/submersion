@@ -17,10 +17,11 @@ Future<Map<String, Set<String>>> readMediaDiveIds(
   final l = db.mediaOwnerLinks;
   final result = <String, Set<String>>{};
   for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
-    for (final row in await (db.selectOnly(l)
-          ..addColumns([l.mediaId, l.diveId])
-          ..where(l.diveId.isIn(chunk)))
-        .get()) {
+    for (final row
+        in await (db.selectOnly(l)
+              ..addColumns([l.mediaId, l.diveId])
+              ..where(l.diveId.isIn(chunk)))
+            .get()) {
       final String mediaId = row.read(l.mediaId)!;
       final String diveId = row.read(l.diveId)!;
       result.putIfAbsent(mediaId, () => <String>{}).add(diveId);

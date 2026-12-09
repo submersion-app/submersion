@@ -268,7 +268,10 @@ class MediaRepository {
 
       final mediaRow = row.readTable(_db.media);
       final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-      return await withOwnersOne(_db, mediaItemFromRow(mediaRow, enrichmentRow));
+      return await withOwnersOne(
+        _db,
+        mediaItemFromRow(mediaRow, enrichmentRow),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by id: $id',
@@ -379,67 +382,67 @@ class MediaRepository {
 
       // The row and its owners land together (issue #5272).
       await _db.transaction(() async {
-      await _db
-          .into(_db.media)
-          .insert(
-            MediaCompanion(
-              id: Value(id),
-              observationId: Value(item.observationId),
-              filePath: Value(item.filePath ?? ''),
-              fileType: Value(mediaTypeToDbString(item.mediaType)),
-              platformAssetId: Value(item.platformAssetId),
-              originalFilename: Value(item.originalFilename),
-              latitude: Value(item.latitude),
-              longitude: Value(item.longitude),
-              takenAt: Value(item.takenAt.millisecondsSinceEpoch),
-              width: Value(item.width),
-              height: Value(item.height),
-              durationSeconds: Value(item.durationSeconds),
-              caption: Value(item.caption),
-              isFavorite: Value(item.isFavorite),
-              thumbnailGeneratedAt: Value(
-                item.thumbnailGeneratedAt?.millisecondsSinceEpoch,
+        await _db
+            .into(_db.media)
+            .insert(
+              MediaCompanion(
+                id: Value(id),
+                observationId: Value(item.observationId),
+                filePath: Value(item.filePath ?? ''),
+                fileType: Value(mediaTypeToDbString(item.mediaType)),
+                platformAssetId: Value(item.platformAssetId),
+                originalFilename: Value(item.originalFilename),
+                latitude: Value(item.latitude),
+                longitude: Value(item.longitude),
+                takenAt: Value(item.takenAt.millisecondsSinceEpoch),
+                width: Value(item.width),
+                height: Value(item.height),
+                durationSeconds: Value(item.durationSeconds),
+                caption: Value(item.caption),
+                isFavorite: Value(item.isFavorite),
+                thumbnailGeneratedAt: Value(
+                  item.thumbnailGeneratedAt?.millisecondsSinceEpoch,
+                ),
+                lastVerifiedAt: Value(
+                  item.lastVerifiedAt?.millisecondsSinceEpoch,
+                ),
+                isOrphaned: Value(item.isOrphaned),
+                signerId: Value(item.signerId),
+                signerName: Value(item.signerName),
+                imageData: Value(item.imageData),
+                sourceType: Value(item.sourceType.name),
+                localPath: Value(item.localPath),
+                bookmarkRef: Value(item.bookmarkRef),
+                url: Value(item.url),
+                subscriptionId: Value(item.subscriptionId),
+                entryKey: Value(item.entryKey),
+                connectorAccountId: Value(item.connectorAccountId),
+                remoteAssetId: Value(item.remoteAssetId),
+                originDeviceId: Value(effectiveDeviceId),
+                cloudAssetId: Value(item.cloudAssetId),
+                contentHash: Value(item.contentHash),
+                contentSizeBytes: Value(item.contentSizeBytes),
+                remoteUploadedAt: Value(
+                  item.remoteUploadedAt?.millisecondsSinceEpoch,
+                ),
+                remoteThumbUploadedAt: Value(
+                  item.remoteThumbUploadedAt?.millisecondsSinceEpoch,
+                ),
+                compressedLevel: Value(item.compressedLevel),
+                compressedSizeBytes: Value(item.compressedSizeBytes),
+                remoteCompressedUploadedAt: Value(
+                  item.remoteCompressedUploadedAt?.millisecondsSinceEpoch,
+                ),
+                remoteStoreId: Value(item.remoteStoreId),
+                retainInLibrary: Value(item.retainInLibrary),
+                manualElapsedSeconds: Value(item.manualElapsedSeconds),
+                siteCategory: Value(item.siteCategory?.storageKey),
+                displaySize: Value(item.displaySizeOverride?.storageKey),
+                colorAdjustment: Value(item.colorAdjustment?.toJsonString()),
+                createdAt: Value(now.millisecondsSinceEpoch),
+                updatedAt: Value(now.millisecondsSinceEpoch),
               ),
-              lastVerifiedAt: Value(
-                item.lastVerifiedAt?.millisecondsSinceEpoch,
-              ),
-              isOrphaned: Value(item.isOrphaned),
-              signerId: Value(item.signerId),
-              signerName: Value(item.signerName),
-              imageData: Value(item.imageData),
-              sourceType: Value(item.sourceType.name),
-              localPath: Value(item.localPath),
-              bookmarkRef: Value(item.bookmarkRef),
-              url: Value(item.url),
-              subscriptionId: Value(item.subscriptionId),
-              entryKey: Value(item.entryKey),
-              connectorAccountId: Value(item.connectorAccountId),
-              remoteAssetId: Value(item.remoteAssetId),
-              originDeviceId: Value(effectiveDeviceId),
-              cloudAssetId: Value(item.cloudAssetId),
-              contentHash: Value(item.contentHash),
-              contentSizeBytes: Value(item.contentSizeBytes),
-              remoteUploadedAt: Value(
-                item.remoteUploadedAt?.millisecondsSinceEpoch,
-              ),
-              remoteThumbUploadedAt: Value(
-                item.remoteThumbUploadedAt?.millisecondsSinceEpoch,
-              ),
-              compressedLevel: Value(item.compressedLevel),
-              compressedSizeBytes: Value(item.compressedSizeBytes),
-              remoteCompressedUploadedAt: Value(
-                item.remoteCompressedUploadedAt?.millisecondsSinceEpoch,
-              ),
-              remoteStoreId: Value(item.remoteStoreId),
-              retainInLibrary: Value(item.retainInLibrary),
-              manualElapsedSeconds: Value(item.manualElapsedSeconds),
-              siteCategory: Value(item.siteCategory?.storageKey),
-              displaySize: Value(item.displaySizeOverride?.storageKey),
-              colorAdjustment: Value(item.colorAdjustment?.toJsonString()),
-              createdAt: Value(now.millisecondsSinceEpoch),
-              updatedAt: Value(now.millisecondsSinceEpoch),
-            ),
-          );
+            );
         await _owners.addAll(id, item.owners);
       });
 
@@ -2306,15 +2309,16 @@ class MediaRepository {
     // owners would be doomed twice.
     final mediaIds = <String>{
       for (final chunk in seriesIdChunks(dying.toList()))
-        for (final row in await (_db.selectOnly(_db.mediaOwnerLinks)
-              ..addColumns([_db.mediaOwnerLinks.mediaId])
-              ..where(
-                MediaOwnerLinkRepository.linkColumn(
-                  _db.mediaOwnerLinks,
-                  kind,
-                ).isIn(chunk),
-              ))
-            .get())
+        for (final row
+            in await (_db.selectOnly(_db.mediaOwnerLinks)
+                  ..addColumns([_db.mediaOwnerLinks.mediaId])
+                  ..where(
+                    MediaOwnerLinkRepository.linkColumn(
+                      _db.mediaOwnerLinks,
+                      kind,
+                    ).isIn(chunk),
+                  ))
+                .get())
           row.read(_db.mediaOwnerLinks.mediaId)!,
     };
     final owners = await _owners.ownersOfMany(mediaIds);
@@ -2329,9 +2333,7 @@ class MediaRepository {
         // shows, or an invoice still filed against another piece of gear.
         final keep =
             row.retainInLibrary ||
-            rowOwners.refs.any(
-              (r) => r.kind != kind || !dying.contains(r.id),
-            );
+            rowOwners.refs.any((r) => r.kind != kind || !dying.contains(r.id));
         if (keep) {
           unlinkIds.add(row.id);
         } else {
@@ -2705,10 +2707,11 @@ class MediaRepository {
     final owners = await _owners.ownersOfMany(mediaIds);
     final existing = {
       for (final chunk in seriesIdChunks(mediaIds.toSet().toList()))
-        for (final row in await (_db.selectOnly(_db.media)
-              ..addColumns([_db.media.id])
-              ..where(_db.media.id.isIn(chunk)))
-            .get())
+        for (final row
+            in await (_db.selectOnly(_db.media)
+                  ..addColumns([_db.media.id])
+                  ..where(_db.media.id.isIn(chunk)))
+                .get())
           row.read(_db.media.id)!,
     };
     final deletable = <String>[];
