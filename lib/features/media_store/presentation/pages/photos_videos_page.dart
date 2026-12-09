@@ -63,6 +63,14 @@ class PhotosVideosPage extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.pushSettingsPage('/settings/media-sources'),
           ),
+          ListTile(
+            leading: const Icon(Icons.photo_album_outlined),
+            title: Text(l10n.media_immich_title),
+            subtitle: Text(l10n.media_immich_subtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                context.pushSettingsPage('/settings/media-sources/immich'),
+          ),
           // Only where species identification runs (issue #4668), under its
           // own header: it is not a source of photos (issue #4773).
           if (marineLifeIdEnabled) ...[
