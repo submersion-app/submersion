@@ -225,7 +225,7 @@ void main() {
     final ref = refOf(
       make(
         overrides: [
-          videoFileAccessProvider.overrideWithValue(<T>({
+          backgroundVideoFileAccessProvider.overrideWithValue(<T>({
             path,
             bookmarkRef,
             required read,
@@ -249,7 +249,7 @@ void main() {
       make(
         overrides: [
           videoBookmarksApplyProvider.overrideWithValue(true),
-          videoFileAccessProvider.overrideWithValue(<T>({
+          backgroundVideoFileAccessProvider.overrideWithValue(<T>({
             path,
             bookmarkRef,
             required read,
@@ -273,7 +273,7 @@ void main() {
       make(
         overrides: [
           videoBookmarksApplyProvider.overrideWithValue(true),
-          videoFileAccessProvider.overrideWithValue(<T>({
+          backgroundVideoFileAccessProvider.overrideWithValue(<T>({
             path,
             bookmarkRef,
             required read,
