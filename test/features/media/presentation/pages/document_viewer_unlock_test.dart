@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show UpdateKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
@@ -203,8 +203,12 @@ void main() {
     await pumpDocument(tester, pushed: true);
 
     await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(legacySiteId: Value(null)),
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc1' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);
@@ -221,8 +225,12 @@ void main() {
     await holdCategory(tester, from: 'Uncategorized', category: 'Site map');
 
     await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(legacySiteId: Value(null)),
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc1' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);

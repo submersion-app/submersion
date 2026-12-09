@@ -5,6 +5,9 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -61,14 +64,20 @@ void main() {
       final row = (await media.getMediaById(id))!;
       expect(row.diveId, 'd1');
       expect(row.tripId, isNull);
-      expect(await isPending(id), isTrue);
+      // The move travels as its link records (issue #5272).
+      final pending = await SyncRepository().getPendingRecords();
+      expect(
+        pending.map((r) => r.recordId),
+        contains(mediaOwnerLinkId(id, 'dive', 'd1')),
+      );
     },
   );
 
   test('a row whose trip was cleared meanwhile is left alone', () async {
     final id = await tripPhoto();
-    await media.updateMedia(
-      (await media.getMediaById(id))!.copyWith(tripId: null),
+    await MediaOwnerLinkRepository().unlink(
+      id,
+      const MediaOwnerRef(MediaOwnerKind.trip, 'T'),
     );
     await SyncRepository().clearPendingRecords();
 

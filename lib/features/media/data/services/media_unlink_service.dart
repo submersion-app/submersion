@@ -225,7 +225,20 @@ class MediaUnlinkService {
   }) async {
     if (mediaIds.isEmpty) return;
     final owner = MediaOwnerRef(MediaOwnerKind.trip, tripId);
-    final split = await repository.partitionForOwnerUnlink(mediaIds, owner);
+    final linked = await repository.partitionForOwnerUnlink(mediaIds, owner);
+    // A photo the diver kept in the library (issue #5122) stays too, with
+    // no place, as the trip unlink always kept it.
+    final retained = {
+      for (final item in await repository.getMediaByIds(linked.deletable))
+        if (item.retainInLibrary) item.id,
+    };
+    final split = (
+      keptIds: [...linked.keptIds, ...retained],
+      deletable: [
+        for (final id in linked.deletable)
+          if (!retained.contains(id)) id,
+      ],
+    );
     if (split.keptIds.isNotEmpty) {
       final links = MediaOwnerLinkRepository();
       for (final id in split.keptIds) {
