@@ -183,4 +183,32 @@ void main() {
       'd1',
     );
   });
+
+  // A link names its record and nothing else: to a record this device
+  // deleted, it is dropped, never kept naming nothing.
+  test('a link to a record deleted here is not applied', () async {
+    await db.customStatement(
+      "INSERT INTO dives (id, dive_date_time, created_at, updated_at) VALUES ('d2', 0, 0, 0)",
+    );
+    await db.customStatement("DELETE FROM dives WHERE id = 'd2'");
+    await SyncRepository().logDeletion(entityType: 'dives', recordId: 'd2');
+    final id = mediaOwnerLinkId('m1', 'dive', 'd2');
+    final payload = payloadOf(
+      SyncData(
+        mediaOwnerLinks: [
+          {
+            'id': id,
+            'mediaId': 'm1',
+            'diveId': 'd2',
+            'createdAt': 5,
+            'hlc': const Hlc(5, 0, 'peer-dev').toString(),
+          },
+        ],
+      ),
+    );
+
+    await buildService().debugApplyPayload(payload);
+
+    expect(await rows('SELECT id FROM media_owner_links'), isEmpty);
+  });
 }

@@ -4099,25 +4099,27 @@ class SyncService {
       (field: 'tagId', parent: 'tags', nullable: false),
     ],
     // v433: the records a photo, video or document belongs to (issue
-    // #5272). Exactly one owner field is set per row.
+    // #5272). Exactly one owner field is set per row. Not nullable: a link
+    // IS its reference, so one to a record deleted here is dropped, as the
+    // record's cascade drops it, never kept naming nothing.
     'mediaOwnerLinks': [
       (field: 'mediaId', parent: 'media', nullable: false),
-      (field: 'diveId', parent: 'dives', nullable: true),
-      (field: 'siteId', parent: 'diveSites', nullable: true),
-      (field: 'tripId', parent: 'trips', nullable: true),
-      (field: 'equipmentId', parent: 'equipment', nullable: true),
-      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+      (field: 'diveId', parent: 'dives', nullable: false),
+      (field: 'siteId', parent: 'diveSites', nullable: false),
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
     ],
     'documentOwnerLinks': [
       (field: 'documentId', parent: 'documents', nullable: false),
-      (field: 'diveId', parent: 'dives', nullable: true),
-      (field: 'siteId', parent: 'diveSites', nullable: true),
-      (field: 'tripId', parent: 'trips', nullable: true),
-      (field: 'equipmentId', parent: 'equipment', nullable: true),
-      (field: 'courseId', parent: 'courses', nullable: true),
-      (field: 'certificationId', parent: 'certifications', nullable: true),
-      (field: 'buddyId', parent: 'buddies', nullable: true),
-      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+      (field: 'diveId', parent: 'dives', nullable: false),
+      (field: 'siteId', parent: 'diveSites', nullable: false),
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
+      (field: 'courseId', parent: 'courses', nullable: false),
+      (field: 'certificationId', parent: 'certifications', nullable: false),
+      (field: 'buddyId', parent: 'buddies', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
     ],
     // v234: equipment sharing (issue #2046). The diver keys are left to
     // repairDanglingForeignKeys like every diverId (see the note above).

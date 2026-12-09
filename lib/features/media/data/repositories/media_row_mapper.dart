@@ -141,7 +141,7 @@ domain.MediaItem mediaItemFromRow(
 }
 
 /// [items] with their owners read from `media_owner_links` (issue #5272),
-/// one query per 500 items.
+/// in one query however many there are.
 Future<List<domain.MediaItem>> withOwners(
   AppDatabase db,
   List<domain.MediaItem> items,
