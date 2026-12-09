@@ -112256,7 +112256,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_marker_bendChip.
   ///
   /// In en, this message translates to:
-  /// **'Bend {heading}°'**
+  /// **'Bend, compass heading {heading}°'**
   String plannerOverhead_marker_bendChip(String heading);
 
   /// No description provided for @plannerOverhead_marker_ignored.

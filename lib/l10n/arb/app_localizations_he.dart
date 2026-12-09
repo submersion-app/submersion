@@ -70762,7 +70762,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'פנייה $heading°';
+    return 'פנייה, כיוון מצפן $heading°';
   }
 
   @override

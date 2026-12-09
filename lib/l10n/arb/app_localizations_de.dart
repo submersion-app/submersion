@@ -72090,7 +72090,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Knick $heading°';
+    return 'Knick, Kompasskurs $heading°';
   }
 
   @override

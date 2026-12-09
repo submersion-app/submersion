@@ -67705,7 +67705,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return '转弯 $heading°';
+    return '转弯，罗盘航向 $heading°';
   }
 
   @override

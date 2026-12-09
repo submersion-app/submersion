@@ -20755,7 +20755,7 @@
   "plannerOverhead_marker_turnBackChip": "Terug naar {label}",
   "plannerOverhead_marker_bend": "Bocht",
   "plannerOverhead_marker_bendHelp": "De gang verandert hier van richting, zonder splitsing. Koers en stroming hieronder gelden vanaf hier.",
-  "plannerOverhead_marker_bendChip": "Bocht {heading}°",
+  "plannerOverhead_marker_bendChip": "Bocht, kompaskoers {heading}°",
   "plannerOverhead_marker_ignored": "Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd",
   "plannerOverhead_marker_dependentsTitle": "Markeringen leiden terug naar {label}",
   "plannerOverhead_marker_dependentsBody": "{count, plural, one{Eén markering leidt terug naar {label}. Zonder deze splitsing vindt ze geen weg meer en wordt ze genegeerd.} other{{count} markeringen leiden terug naar {label}. Zonder deze splitsing vinden ze geen weg meer en worden ze genegeerd.}}",

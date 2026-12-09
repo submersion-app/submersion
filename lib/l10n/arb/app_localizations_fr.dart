@@ -72375,7 +72375,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Coude $heading°';
+    return 'Coude, cap compas $heading°';
   }
 
   @override

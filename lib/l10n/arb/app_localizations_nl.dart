@@ -71807,7 +71807,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Bocht $heading°';
+    return 'Bocht, kompaskoers $heading°';
   }
 
   @override

@@ -72242,7 +72242,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Curva $heading°';
+    return 'Curva, rotta bussola $heading°';
   }
 
   @override

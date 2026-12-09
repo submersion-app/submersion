@@ -20755,7 +20755,7 @@
   "plannerOverhead_marker_turnBackChip": "Voltar para {label}",
   "plannerOverhead_marker_bend": "Curva",
   "plannerOverhead_marker_bendHelp": "A galeria muda de direção aqui, sem bifurcação. O rumo e a corrente abaixo valem a partir daqui.",
-  "plannerOverhead_marker_bendChip": "Curva {heading}°",
+  "plannerOverhead_marker_bendChip": "Curva, rumo da bússola {heading}°",
   "plannerOverhead_marker_ignored": "Esta junção não é alcançada antes deste ponto, por isso o marcador é ignorado",
   "plannerOverhead_marker_dependentsTitle": "Há marcadores que voltam para {label}",
   "plannerOverhead_marker_dependentsBody": "{count, plural, one{Um marcador volta para {label}. Sem esta junção não encontra caminho e é ignorado.} other{{count} marcadores voltam para {label}. Sem esta junção não encontram caminho e são ignorados.}}",

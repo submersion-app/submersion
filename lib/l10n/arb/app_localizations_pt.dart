@@ -72208,7 +72208,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Curva $heading°';
+    return 'Curva, rumo da bússola $heading°';
   }
 
   @override

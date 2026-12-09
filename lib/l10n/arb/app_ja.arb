@@ -20754,7 +20754,7 @@
   "plannerOverhead_marker_turnBackChip": "{label}へ戻る",
   "plannerOverhead_marker_bend": "曲がり角",
   "plannerOverhead_marker_bendHelp": "ここで通路が分岐なしに向きを変えます。下の方位と流れはここから適用されます。",
-  "plannerOverhead_marker_bendChip": "曲がり角 {heading}°",
+  "plannerOverhead_marker_bendChip": "曲がり角・コンパス方位 {heading}°",
   "plannerOverhead_marker_ignored": "このジャンクションはこの地点より前に到達しないため、マーカーは無視されます",
   "plannerOverhead_marker_dependentsTitle": "{label}へ戻るマーカーがあります",
   "plannerOverhead_marker_dependentsBody": "{count, plural, other{{count}個のマーカーが{label}へ戻ります。このジャンクションがないとそこへの経路がなくなり、無視されます。}}",

@@ -20755,7 +20755,7 @@
   "plannerOverhead_marker_turnBackChip": "חזרה אל {label}",
   "plannerOverhead_marker_bend": "פנייה",
   "plannerOverhead_marker_bendHelp": "המעבר משנה כאן כיוון, ללא הסתעפות. הכיוון והזרם שלמטה חלים מכאן והלאה.",
-  "plannerOverhead_marker_bendChip": "פנייה {heading}°",
+  "plannerOverhead_marker_bendChip": "פנייה, כיוון מצפן {heading}°",
   "plannerOverhead_marker_ignored": "הצומת הזה לא מושג לפני הנקודה הזו, ולכן מתעלמים מהסימון",
   "plannerOverhead_marker_dependentsTitle": "סימונים מובילים חזרה אל {label}",
   "plannerOverhead_marker_dependentsBody": "{count, plural, one{סימון אחד מוביל חזרה אל {label}. בלי הצומת הזה אין לו דרך לשם, ולכן מתעלמים ממנו.} other{{count} סימונים מובילים חזרה אל {label}. בלי הצומת הזה אין להם דרך לשם, ולכן מתעלמים מהם.}}",

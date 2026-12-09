@@ -73408,7 +73408,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'انعطاف $heading°';
+    return 'انعطاف، اتجاه البوصلة $heading°';
   }
 
   @override

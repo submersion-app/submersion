@@ -69251,7 +69251,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return '曲がり角 $heading°';
+    return '曲がり角・コンパス方位 $heading°';
   }
 
   @override

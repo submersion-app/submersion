@@ -20755,7 +20755,7 @@
   "plannerOverhead_marker_turnBackChip": "Vissza ide: {label}",
   "plannerOverhead_marker_bend": "Kanyar",
   "plannerOverhead_marker_bendHelp": "A járat itt irányt vált, elágazás nélkül. Az alábbi irány és áramlás innentől érvényes.",
-  "plannerOverhead_marker_bendChip": "Kanyar {heading}°",
+  "plannerOverhead_marker_bendChip": "Kanyar, iránytű-irány {heading}°",
   "plannerOverhead_marker_ignored": "Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja",
   "plannerOverhead_marker_dependentsTitle": "Jelölők vezetnek vissza ide: {label}",
   "plannerOverhead_marker_dependentsBody": "{count, plural, one{Egy jelölő vezet vissza ide: {label}. Ezen elágazás nélkül nem talál oda utat, ezért figyelmen kívül marad.} other{{count} jelölő vezet vissza ide: {label}. Ezen elágazás nélkül nem találnak oda utat, ezért figyelmen kívül maradnak.}}",

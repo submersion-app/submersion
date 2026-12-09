@@ -20880,7 +20880,7 @@
   "plannerOverhead_marker_turnBackChip": "Zurück zu {label}",
   "plannerOverhead_marker_bend": "Knick",
   "plannerOverhead_marker_bendHelp": "Der Gang ändert hier die Richtung, ohne Abzweigung. Kurs und Strömung unten gelten ab hier.",
-  "plannerOverhead_marker_bendChip": "Knick {heading}°",
+  "plannerOverhead_marker_bendChip": "Knick, Kompasskurs {heading}°",
   "plannerOverhead_marker_ignored": "Diese Abzweigung wird vor diesem Punkt nicht erreicht, die Markierung wird ignoriert",
   "plannerOverhead_marker_dependentsTitle": "Markierungen führen zu {label} zurück",
   "plannerOverhead_marker_dependentsBody": "{count, plural, one{Eine Markierung führt zu {label} zurück. Ohne diese Abzweigung findet sie keinen Weg mehr dorthin und wird ignoriert.} other{{count} Markierungen führen zu {label} zurück. Ohne diese Abzweigung finden sie keinen Weg mehr dorthin und werden ignoriert.}}",

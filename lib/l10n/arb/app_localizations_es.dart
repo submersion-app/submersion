@@ -72276,7 +72276,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Giro $heading°';
+    return 'Giro, rumbo de brújula $heading°';
   }
 
   @override

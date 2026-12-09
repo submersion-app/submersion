@@ -540,7 +540,7 @@ void main() {
     expect(marker.kind, RouteMarkerKind.bend);
     expect(marker.label, isEmpty);
     expect(marker.next.headingDeg, 45);
-    expect(find.text('Bend 45°'), findsOneWidget);
+    expect(find.text('Bend, compass heading 45°'), findsOneWidget);
   });
 
   testWidgets('a segment with marker chips shows one drag handle on desktop', (

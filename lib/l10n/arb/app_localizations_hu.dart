@@ -71795,7 +71795,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String plannerOverhead_marker_bendChip(String heading) {
-    return 'Kanyar $heading°';
+    return 'Kanyar, iránytű-irány $heading°';
   }
 
   @override
