@@ -4,9 +4,10 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/owner_link_identity.dart';
 
 /// One pre-v433 owner column and the table its id points at (issue #5272).
-typedef _LegacyOwnerColumn = ({String kind, String column, String table});
+typedef LegacyOwnerColumn = ({String kind, String column, String table});
 
-const List<_LegacyOwnerColumn> _mediaColumns = [
+/// The owner columns `media` had before v433.
+const List<LegacyOwnerColumn> legacyMediaOwnerColumns = [
   (kind: 'dive', column: 'dive_id', table: 'dives'),
   (kind: 'site', column: 'site_id', table: 'dive_sites'),
   (kind: 'trip', column: 'trip_id', table: 'trips'),
@@ -14,7 +15,8 @@ const List<_LegacyOwnerColumn> _mediaColumns = [
   (kind: 'diveCenter', column: 'dive_center_id', table: 'dive_centers'),
 ];
 
-const List<_LegacyOwnerColumn> _documentColumns = [
+/// The owner columns `documents` had before v433.
+const List<LegacyOwnerColumn> legacyDocumentOwnerColumns = [
   (kind: 'dive', column: 'dive_id', table: 'dives'),
   (kind: 'site', column: 'site_id', table: 'dive_sites'),
   (kind: 'trip', column: 'trip_id', table: 'trips'),
@@ -25,126 +27,131 @@ const List<_LegacyOwnerColumn> _documentColumns = [
   (kind: 'diveCenter', column: 'dive_center_id', table: 'dive_centers'),
 ];
 
-/// Moves every non-null pre-v433 owner column on `media` and `documents`
-/// into a link row, then clears the column (issue #5272). Returns how many
-/// links it created.
+typedef _Fold = ({
+  String itemTable,
+  String linkTable,
+  String itemColumn,
+  String entityType,
+  List<LegacyOwnerColumn> columns,
+});
+
+const List<_Fold> _folds = [
+  (
+    itemTable: 'media',
+    linkTable: 'media_owner_links',
+    itemColumn: 'media_id',
+    entityType: 'mediaOwnerLinks',
+    columns: legacyMediaOwnerColumns,
+  ),
+  (
+    itemTable: 'documents',
+    linkTable: 'document_owner_links',
+    itemColumn: 'document_id',
+    entityType: 'documentOwnerLinks',
+    columns: legacyDocumentOwnerColumns,
+  ),
+];
+
+/// Installs the v433 owner-column triggers on `media` and `documents`
+/// (issue #5272). Whatever writes an old single owner column (a payload
+/// from a peer below v433, whose JSON keys did not change, or any raw SQL)
+/// gets a link to that owner instead, and the column is cleared:
 ///
-/// It is the v433 rung, and it runs again after every inbound sync apply:
-/// a peer below v433 still sends the old columns (their JSON keys did not
-/// change), and this turns what it sent into links.
+/// - the link id is [mediaOwnerLinkId] / [documentOwnerLinkId], so every
+///   device folds a column to the same row;
+/// - a link a tombstone says was removed is not made again, so a link
+///   removed on an upgraded device stays removed when an older peer
+///   re-sends the column;
+/// - an owner that does not exist makes no link;
+/// - a new link has no hlc, so the next sync's HLC backfill publishes it.
 ///
-/// - A link id comes from [mediaOwnerLinkId] / [documentOwnerLinkId], so
-///   every device folds the same column to the same row.
-/// - A link with a tombstone is never made again: a link removed on an
-///   upgraded device stays removed when an older peer re-sends the column.
-/// - An owner that no longer exists makes no link.
-/// - A new link has no hlc, so the next sync's HLC backfill publishes it.
-/// - Clearing the column touches neither the item's hlc nor updated_at:
-///   the column means nothing from v433, so the cleared value is local.
-///
-/// Guarded on every table and column, since migration fixtures build
-/// partial schemas.
+/// Idempotent, and guarded on every table and column, since migration
+/// fixtures build partial schemas. Triggers are not recursive here (SQLite's
+/// default), so clearing the columns does not fire them again.
+Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
+  for (final fold in _folds) {
+    final present = await _presentColumns(db, fold);
+    if (present.isEmpty) continue;
+    final body = _triggerBody(fold, present);
+    final when = present.map((c) => 'NEW.${c.column} IS NOT NULL').join(' OR ');
+    await db.customStatement(
+      'CREATE TRIGGER IF NOT EXISTS ${fold.itemTable}_owner_fold_i '
+      'AFTER INSERT ON ${fold.itemTable} WHEN $when BEGIN $body END',
+    );
+    await db.customStatement(
+      'CREATE TRIGGER IF NOT EXISTS ${fold.itemTable}_owner_fold_u '
+      'AFTER UPDATE OF ${present.map((c) => c.column).join(', ')} '
+      'ON ${fold.itemTable} WHEN $when BEGIN $body END',
+    );
+  }
+}
+
+/// Folds every owner column already set into links (the v433 rung):
+/// installs the triggers and rewrites each set column in place, which
+/// fires them. Returns how many links it created.
 Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
+  await assertLegacyOwnerTriggers(db);
   var created = 0;
-  await db.transaction(() async {
-    created += await _fold(
-      db,
-      itemTable: 'media',
-      linkTable: 'media_owner_links',
-      itemColumn: 'media_id',
-      entityType: 'mediaOwnerLinks',
-      columns: _mediaColumns,
-      linkId: mediaOwnerLinkId,
+  for (final fold in _folds) {
+    final present = await _presentColumns(db, fold);
+    if (present.isEmpty) continue;
+    final before = await _count(db, fold.linkTable);
+    await db.customStatement(
+      'UPDATE ${fold.itemTable} SET '
+      '${present.map((c) => '${c.column} = ${c.column}').join(', ')} '
+      'WHERE ${present.map((c) => '${c.column} IS NOT NULL').join(' OR ')}',
     );
-    created += await _fold(
-      db,
-      itemTable: 'documents',
-      linkTable: 'document_owner_links',
-      itemColumn: 'document_id',
-      entityType: 'documentOwnerLinks',
-      columns: _documentColumns,
-      linkId: documentOwnerLinkId,
-    );
-  });
+    created += await _count(db, fold.linkTable) - before;
+  }
   return created;
 }
 
-Future<int> _fold(
-  AppDatabase db, {
-  required String itemTable,
-  required String linkTable,
-  required String itemColumn,
-  required String entityType,
-  required List<_LegacyOwnerColumn> columns,
-  required String Function(String itemId, String kind, String ownerId) linkId,
-}) async {
-  if (!await _tableExists(db, itemTable) ||
-      !await _tableExists(db, linkTable)) {
-    return 0;
-  }
-  final itemColumns = await _columnsOf(db, itemTable);
-  final present = [
-    for (final c in columns)
-      if (itemColumns.contains(c.column)) c,
-  ];
-  if (present.isEmpty) return 0;
-
-  final rows = await db
-      .customSelect(
-        'SELECT id, created_at, '
-        '${present.map((c) => c.column).join(', ')} FROM $itemTable '
-        'WHERE ${present.map((c) => '${c.column} IS NOT NULL').join(' OR ')}',
-      )
-      .get();
-  if (rows.isEmpty) return 0;
-
-  final tombstoned = {
-    for (final r
-        in await db
-            .customSelect(
-              'SELECT record_id FROM deletion_log WHERE entity_type = ?',
-              variables: [Variable<String>(entityType)],
-            )
-            .get())
-      r.read<String>('record_id'),
-  };
-  final ownerTables = {
+String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
+  final inserts = [
     for (final c in present)
-      if (await _tableExists(db, c.table)) c.table,
-  };
-
-  var created = 0;
-  for (final row in rows) {
-    final itemId = row.read<String>('id');
-    final createdAt = row.read<int>('created_at');
-    for (final c in present) {
-      final ownerId = row.readNullable<String>(c.column);
-      if (ownerId == null || !ownerTables.contains(c.table)) continue;
-      final id = linkId(itemId, c.kind, ownerId);
-      if (tombstoned.contains(id)) continue;
-      created += await db.customUpdate(
-        'INSERT OR IGNORE INTO $linkTable '
-        '(id, $itemColumn, ${c.column}, created_at) '
-        'SELECT ?, ?, ?, ? WHERE EXISTS '
-        '(SELECT 1 FROM ${c.table} WHERE id = ?)',
-        variables: [
-          Variable<String>(id),
-          Variable<String>(itemId),
-          Variable<String>(ownerId),
-          Variable<int>(createdAt),
-          Variable<String>(ownerId),
-        ],
-        updateKind: UpdateKind.insert,
-      );
-    }
-  }
-  await db.customStatement(
-    'UPDATE $itemTable SET '
-    '${present.map((c) => '${c.column} = NULL').join(', ')} '
-    'WHERE ${present.map((c) => '${c.column} IS NOT NULL').join(' OR ')}',
-  );
-  return created;
+      () {
+        final id = ownerLinkIdSql('NEW.id', c.kind, 'NEW.${c.column}');
+        return 'INSERT OR IGNORE INTO ${fold.linkTable} '
+            '(id, ${fold.itemColumn}, ${c.column}, created_at) '
+            'SELECT $id, NEW.id, NEW.${c.column}, NEW.created_at '
+            'WHERE NEW.${c.column} IS NOT NULL '
+            'AND EXISTS (SELECT 1 FROM ${c.table} WHERE id = NEW.${c.column}) '
+            'AND NOT EXISTS (SELECT 1 FROM deletion_log '
+            "WHERE entity_type = '${fold.entityType}' AND record_id = $id);";
+      }(),
+  ];
+  final clear =
+      'UPDATE ${fold.itemTable} SET '
+      '${present.map((c) => '${c.column} = NULL').join(', ')} '
+      'WHERE id = NEW.id;';
+  return '${inserts.join(' ')} $clear';
 }
+
+/// [fold]'s owner columns whose item column and owner table exist, or none
+/// when its link table or the deletion log does not.
+Future<List<LegacyOwnerColumn>> _presentColumns(
+  AppDatabase db,
+  _Fold fold,
+) async {
+  if (!await _tableExists(db, fold.itemTable) ||
+      !await _tableExists(db, fold.linkTable) ||
+      !await _tableExists(db, 'deletion_log')) {
+    return const [];
+  }
+  final columns = {
+    for (final r
+        in await db.customSelect('PRAGMA table_info(${fold.itemTable})').get())
+      r.read<String>('name'),
+  };
+  return [
+    for (final c in fold.columns)
+      if (columns.contains(c.column) && await _tableExists(db, c.table)) c,
+  ];
+}
+
+Future<int> _count(AppDatabase db, String table) async => (await db
+    .customSelect('SELECT COUNT(*) AS n FROM $table')
+    .getSingle()).read<int>('n');
 
 Future<bool> _tableExists(AppDatabase db, String table) async =>
     (await db
@@ -154,8 +161,3 @@ Future<bool> _tableExists(AppDatabase db, String table) async =>
             )
             .get())
         .isNotEmpty;
-
-Future<Set<String>> _columnsOf(AppDatabase db, String table) async => {
-  for (final r in await db.customSelect('PRAGMA table_info($table)').get())
-    r.read<String>('name'),
-};

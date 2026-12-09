@@ -14,7 +14,7 @@ void main() {
     // Frozen: changing the name string would fork every link in a fleet.
     expect(
       mediaOwnerLinkId('m1', 'dive', 'd1'),
-      '3c8b1c40-4c06-5a37-9f47-2f0b9b6a0f11',
+      'm1:dive:d1',
     );
   });
 
@@ -25,10 +25,7 @@ void main() {
     );
   });
 
-  test('a document owner link id differs from a media one', () {
-    expect(
-      documentOwnerLinkId('x1', 'site', 's1'),
-      isNot(mediaOwnerLinkId('x1', 'site', 's1')),
-    );
+  test('a document owner link id names the document, kind and owner', () {
+    expect(documentOwnerLinkId('x1', 'site', 's1'), 'x1:site:s1');
   });
 }

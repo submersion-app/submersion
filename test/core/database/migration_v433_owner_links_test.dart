@@ -159,6 +159,22 @@ void main() {
     expect(names, isEmpty);
   });
 
+  test('writing an old owner column after v433 makes a link', () async {
+    final db = reopen(await databaseAt(429, (_) async {}));
+
+    await insertMedia(db, 'm2', diveId: 'd1');
+    await db.customStatement("UPDATE media SET site_id = 's1' WHERE id = 'm2'");
+
+    expect(
+      (await rows(db, 'SELECT id FROM media_owner_links ORDER BY id'))
+          .map((r) => r['id']),
+      [mediaOwnerLinkId('m2', 'dive', 'd1'), mediaOwnerLinkId('m2', 'site', 's1')],
+    );
+    expect(await rows(db, "SELECT dive_id, site_id FROM media WHERE id = 'm2'"), [
+      {'dive_id': null, 'site_id': null},
+    ]);
+  });
+
   test('a link to the same owner is made once', () async {
     final db = reopen(
       await databaseAt(429, (db) => insertMedia(db, 'm1', diveId: 'd1')),

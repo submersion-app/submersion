@@ -602,7 +602,7 @@ class AppDatabase extends _$AppDatabase {
   /// and its orphan sweep would delete them a day later and sync the
   /// deletions back. Peers below 433 are held until they update. Their own
   /// payloads still arrive here: the old columns keep their JSON keys, and
-  /// foldLegacyOwnerColumns turns them into links after each apply.
+  /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
   static const int minimumCompatibleSchemaVersion = 433;
 
   /// Every schema version that has a migration block in onUpgrade.

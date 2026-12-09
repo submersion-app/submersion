@@ -46,6 +46,8 @@ extension OwnerLinkMigrations on AppDatabase {
         );
       }
     }
+    // What writes an old owner column becomes a link (a peer below v433).
+    await assertLegacyOwnerTriggers(this);
   }
 
   /// v433: ownership moves into the link tables. The per-owner asset

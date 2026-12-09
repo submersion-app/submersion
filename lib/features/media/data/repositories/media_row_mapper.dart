@@ -7,6 +7,8 @@ import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/entities/site_attachment_category.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 const _log = LoggerService('MediaRowMapper');
 
@@ -17,6 +19,31 @@ const _log = LoggerService('MediaRowMapper');
 String enrichmentSelectColumns(AppDatabase db) => db.mediaEnrichment.$columns
     .map((c) => 'e.${c.$name} AS "e.${c.$name}"')
     .join(', ');
+
+/// SQL picking the one enrichment row a media row shows, for a LEFT JOIN
+/// of `media_enrichment` as [e] next to `media` as [m]: the row for the
+/// photo's first dive link (issue #5272: a photo on two dives has one row
+/// per dive). A read about one dive joins on that dive's id instead.
+String enrichmentJoinSql({String m = 'media', String e = 'e'}) =>
+    '$e.media_id = $m.id AND '
+    '$e.dive_id = (${firstDiveLinkSql.replaceAll('__m__', m)})';
+
+/// SQL for the first dive a media row `__m__` links to, or NULL.
+const firstDiveLinkSql =
+    'SELECT ol.dive_id FROM media_owner_links ol WHERE ol.media_id = __m__.id '
+    'AND ol.dive_id IS NOT NULL ORDER BY ol.created_at, ol.id LIMIT 1';
+
+/// The Drift join condition for `media_enrichment` next to `media`, as
+/// [enrichmentJoinSql]: [diveId]'s row, or the first dive link's.
+Expression<bool> enrichmentJoinOn(AppDatabase db, {String? diveId}) {
+  final byMedia = db.mediaEnrichment.mediaId.equalsExp(db.media.id);
+  if (diveId != null) return byMedia & db.mediaEnrichment.diveId.equals(diveId);
+  return byMedia &
+      CustomExpression<bool>(
+        'media_enrichment.dive_id = '
+        '(${firstDiveLinkSql.replaceAll('__m__', 'media')})',
+      );
+}
 
 /// Maps a raw row holding `media.*` and [enrichmentSelectColumns]; the
 /// enrichment is null when the LEFT JOIN found none.
@@ -32,18 +59,18 @@ domain.MediaItem mediaItemFromJoinedRow(AppDatabase db, QueryRow row) =>
 /// MediaItem. Shared by MediaRepository and MediaLibraryRepository so the
 /// two can never drift apart on hydration rules (takenAt is UTC, source
 /// type parsing, enrichment merge).
+///
+/// A row carries no owners (they are link rows, issue #5272): pass
+/// [owners], or hydrate a list with [withOwners].
 domain.MediaItem mediaItemFromRow(
   MediaData row, [
   MediaEnrichmentData? enrichmentRow,
+  MediaOwners owners = MediaOwners.none,
 ]) {
   return domain.MediaItem(
     id: row.id,
-    diveId: row.diveId,
-    siteId: row.siteId,
-    equipmentId: row.equipmentId,
-    diveCenterId: row.diveCenterId,
+    owners: owners,
     observationId: row.observationId,
-    tripId: row.tripId,
     platformAssetId: row.platformAssetId,
     filePath: row.filePath,
     originalFilename: row.originalFilename,
@@ -113,12 +140,31 @@ domain.MediaItem mediaItemFromRow(
   );
 }
 
+/// [items] with their owners read from `media_owner_links` (issue #5272),
+/// one query per 500 items.
+Future<List<domain.MediaItem>> withOwners(
+  AppDatabase db,
+  List<domain.MediaItem> items,
+) async {
+  if (items.isEmpty) return items;
+  final owners = await MediaOwnerLinkRepository(
+    db: db,
+  ).ownersOfMany(items.map((i) => i.id));
+  return [
+    for (final item in items)
+      item.copyWith(owners: owners[item.id] ?? MediaOwners.none),
+  ];
+}
+
+/// [item] with its owners, or null for null.
+Future<domain.MediaItem?> withOwnersOne(
+  AppDatabase db,
+  domain.MediaItem? item,
+) async => item == null ? null : (await withOwners(db, [item])).single;
+
 /// The columns [galleryLinkFromRow] reads.
 List<Expression<Object>> galleryLinkColumns($MediaTable m) => [
   m.id,
-  m.diveId,
-  m.siteId,
-  m.tripId,
   m.platformAssetId,
   m.originalFilename,
   m.fileType,
@@ -133,15 +179,13 @@ List<Expression<Object>> galleryLinkColumns($MediaTable m) => [
 /// time, size and filename, hydrated by the same rules as
 /// [mediaItemFromRow]. Every other field keeps its default. The point is
 /// what is NOT read: `image_data` holds whole signature images and gallery
-/// dedupe runs before every import and picker open.
+/// dedupe runs before every import and picker open. Owners come from
+/// [withOwners].
 domain.MediaItem galleryLinkFromRow(TypedResult row, $MediaTable m) {
   final id = row.read(m.id)!;
   final takenAt = row.read(m.takenAt);
   return domain.MediaItem(
     id: id,
-    diveId: row.read(m.diveId),
-    siteId: row.read(m.siteId),
-    tripId: row.read(m.tripId),
     platformAssetId: row.read(m.platformAssetId),
     originalFilename: row.read(m.originalFilename),
     mediaType: parseMediaType(row.read(m.fileType)!),

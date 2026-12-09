@@ -500,6 +500,26 @@ const Map<String, Set<String>> _ignoredStamps = {
   'dive_computer_connections': {'last_used_at'},
   'dive_data_sources': {'last_parsed_at'},
   'media_stores': {'last_sweep_at'},
+  // The pre-v433 owner columns (issue #5272): a trigger folds anything
+  // written to them into an owner link and clears them, so neither the
+  // write nor the clearing is the diver's edit.
+  'media': {
+    'dive_id',
+    'site_id',
+    'trip_id',
+    'equipment_id',
+    'dive_center_id',
+  },
+  'documents': {
+    'dive_id',
+    'site_id',
+    'trip_id',
+    'equipment_id',
+    'course_id',
+    'certification_id',
+    'buddy_id',
+    'dive_center_id',
+  },
 };
 
 /// Bookkeeping columns that also hold something the diver chose, so an

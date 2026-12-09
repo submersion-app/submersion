@@ -874,7 +874,10 @@ class SiteRepository {
         );
       }
       if (split.unlinkIds.isNotEmpty) {
-        await _mediaRepository.unlinkMediaFromDeletedSites(split.unlinkIds);
+        await _mediaRepository.unlinkMediaFromDeletedSites(
+          split.unlinkIds,
+          ids,
+        );
       }
     } catch (e, stackTrace) {
       _log.error(
