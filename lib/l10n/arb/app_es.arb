@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "Reanalizando inmersiones",
   "reparseBatch_progressCount": "Reanalizando {done} de {total} inmersiones",
   "reparseBatch_cancelling": "Cancelando...",
+  "reparseBatch_alreadyRunning": "Ya había otro reanálisis en curso, así que el tuyo no ha empezado. Vuelve a lanzarlo cuando este termine.",
   "reparseBatch_resultTitle": "Reanálisis terminado",
   "reparseBatch_resultCancelledTitle": "Reanálisis cancelado",
   "reparseBatch_resultErrorTitle": "El reanálisis se detuvo por un error",

@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "Duiken opnieuw verwerken",
   "reparseBatch_progressCount": "{done} van {total} duiken opnieuw verwerken",
   "reparseBatch_cancelling": "Annuleren...",
+  "reparseBatch_alreadyRunning": "Er liep al een andere heranalyse, dus die van jou is niet gestart. Start hem opnieuw zodra deze klaar is.",
   "reparseBatch_resultTitle": "Opnieuw verwerken voltooid",
   "reparseBatch_resultCancelledTitle": "Opnieuw verwerken geannuleerd",
   "reparseBatch_resultErrorTitle": "Opnieuw verwerken gestopt door een fout",

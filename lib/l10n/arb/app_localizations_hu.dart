@@ -43023,6 +43023,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reparseBatch_cancelling => 'Megszakítás...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Már futott egy másik újraelemzés, ezért az Öné nem indult el. Indítsa újra, amint ez befejeződik.';
+
+  @override
   String get reparseBatch_resultTitle => 'Az újraelemzés befejeződött';
 
   @override

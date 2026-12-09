@@ -43368,6 +43368,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annulation...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Une autre réanalyse était déjà en cours, la vôtre n\'a donc pas démarré. Relancez-la une fois celle-ci terminée.';
+
+  @override
   String get reparseBatch_resultTitle => 'Réanalyse terminée';
 
   @override

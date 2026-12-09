@@ -26153,6 +26153,8 @@
   "@reparseBatch_progressCount": {"description": "Bulk re-parse (issue #224)", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "reparseBatch_cancelling": "Cancelling...",
   "@reparseBatch_cancelling": {"description": "Bulk re-parse (issue #224)"},
+  "reparseBatch_alreadyRunning": "Another re-parse was already running, so yours did not start. Start it again once this one finishes.",
+  "@reparseBatch_alreadyRunning": {"description": "Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)"},
   "reparseBatch_resultTitle": "Re-parse finished",
   "@reparseBatch_resultTitle": {"description": "Bulk re-parse (issue #224)"},
   "reparseBatch_resultCancelledTitle": "Re-parse cancelled",

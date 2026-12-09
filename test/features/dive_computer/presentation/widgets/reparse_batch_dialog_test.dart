@@ -98,16 +98,29 @@ void main() {
   late List<Dive> knownDives;
   var lookupFails = false;
 
-  Future<void> pumpHost(WidgetTester tester, List<String> diveIds) async {
+  Future<void> pumpHost(
+    WidgetTester tester,
+    List<String> diveIds, {
+    List<String> otherDiveIds = const [],
+  }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
           builder: (context, state) => Scaffold(
             body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () => runReparseBatch(context, ref, diveIds),
-                child: const Text('Start'),
+              builder: (context, ref, _) => Column(
+                children: [
+                  TextButton(
+                    onPressed: () => runReparseBatch(context, ref, diveIds),
+                    child: const Text('Start'),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        runReparseBatch(context, ref, otherDiveIds),
+                    child: const Text('Start other'),
+                  ),
+                ],
               ),
             ),
           ),
@@ -122,6 +135,7 @@ void main() {
     await tester.pumpWidget(
       testAppRouter(
         router: router,
+        locale: const Locale('en'),
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           reparseBatchServiceProvider.overrideWithValue(batch),
@@ -256,6 +270,82 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Missing dive computer details'), findsOne);
+  });
+
+  testWidgets('a request during a run says it was not started (#5530)', (
+    tester,
+  ) async {
+    batch = _GatedBatch(2);
+    await pumpHost(tester, ['d1', 'd2'], otherDiveIds: ['d3']);
+    expect(find.textContaining('was already running'), findsNothing);
+
+    // The dialog is taken down from outside while the run carries on.
+    Navigator.of(tester.element(find.byType(ReparseBatchDialog))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ReparseBatchDialog), findsNothing);
+
+    await tester.tap(find.text('Start other'));
+    await tester.pump();
+    expect(find.text('Re-parsing dives'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsOneWidget);
+
+    // The results still say so: the diver's own request never ran.
+    batch
+      ..release(0)
+      ..release(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Re-parse finished'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsOneWidget);
+  });
+
+  testWidgets('repeating the running request shows it without the note', (
+    tester,
+  ) async {
+    batch = _GatedBatch(2);
+    await pumpHost(tester, ['d1', 'd2']);
+    Navigator.of(tester.element(find.byType(ReparseBatchDialog))).pop();
+    await tester.pumpAndSettle();
+
+    // The same request again: the run going is the diver's own.
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('Re-parsing dives'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsNothing);
+
+    batch
+      ..release(0)
+      ..release(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Re-parse finished'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsNothing);
+  });
+
+  test('isRunning matches only the same dive IDs and computer', () async {
+    batch = _GatedBatch(2);
+    final container = ProviderContainer(
+      overrides: [
+        reparseBatchServiceProvider.overrideWithValue(batch),
+        reparseParseFnProvider.overrideWithValue(
+          (vendor, product, model, raw) => throw UnimplementedError(),
+        ),
+        reparseDiveLookupProvider.overrideWithValue((ids) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(reparseBatchProvider.notifier);
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c1'), isFalse);
+
+    final run = notifier.start(['d1', 'd2'], computerId: 'c1');
+    expect(notifier.isRunning(['d2', 'd1'], computerId: 'c1'), isTrue);
+    expect(notifier.isRunning(['d1', 'd2']), isFalse);
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c2'), isFalse);
+    expect(notifier.isRunning(['d1'], computerId: 'c1'), isFalse);
+
+    batch
+      ..release(0)
+      ..release(1);
+    await run;
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c1'), isFalse);
   });
 
   testWidgets('back does not close the dialog while running', (tester) async {

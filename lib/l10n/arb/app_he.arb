@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "מנתח צלילות מחדש",
   "reparseBatch_progressCount": "מנתח מחדש {done} מתוך {total} צלילות",
   "reparseBatch_cancelling": "מבטל...",
+  "reparseBatch_alreadyRunning": "ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.",
   "reparseBatch_resultTitle": "הניתוח מחדש הסתיים",
   "reparseBatch_resultCancelledTitle": "הניתוח מחדש בוטל",
   "reparseBatch_resultErrorTitle": "הניתוח מחדש נעצר בגלל שגיאה",

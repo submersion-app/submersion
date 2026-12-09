@@ -42560,6 +42560,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelling...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Another re-parse was already running, so yours did not start. Start it again once this one finishes.';
+
+  @override
   String get reparseBatch_resultTitle => 'Re-parse finished';
 
   @override

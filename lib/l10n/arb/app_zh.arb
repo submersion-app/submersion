@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "正在重新解析潜水",
   "reparseBatch_progressCount": "正在重新解析第 {done} 次,共 {total} 次潜水",
   "reparseBatch_cancelling": "正在取消...",
+  "reparseBatch_alreadyRunning": "另一项重新解析已在进行中，因此您的请求未启动。请在当前重新解析完成后再次启动。",
   "reparseBatch_resultTitle": "重新解析完成",
   "reparseBatch_resultCancelledTitle": "重新解析已取消",
   "reparseBatch_resultErrorTitle": "重新解析因错误而停止",
