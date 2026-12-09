@@ -34,7 +34,7 @@ stays ideal-gas, and the sheet says so), light redundancy.
 ### Overhead settings (`PlanOverhead`)
 
 Stored as JSON in a new nullable column `dive_plans.overhead_json` (schema
-v431), the same way `annotations_json` stores plan notes (#3533). Older
+v435), the same way `annotations_json` stores plan notes (#3533). Older
 builds ignore the column. `null` or `enabled: false` means no overhead.
 
 ```text
@@ -193,7 +193,7 @@ Units follow the active diver's settings everywhere.
 | # | Question | Decision | Rejected | Why |
 |---|---|---|---|---|
 | D1 | Reuse the DPV mission? | Reuse its pure building blocks where they fit; not its tables | Overhead as a mission mode | Mission tables carry required scooter columns (D2). |
-| D2 | Where do team and route live? | JSON column `overhead_json` on `dive_plans` (v431) | Team rows in `dive_plan_mission_members` without a mission row | An older build saving a plan without a mission calls `deleteAll` on team rows, and that deletion syncs. A JSON column is ignored by older builds. |
+| D2 | Where do team and route live? | JSON column `overhead_json` on `dive_plans` (v435) | Team rows in `dive_plan_mission_members` without a mission row | An older build saving a plan without a mission calls `deleteAll` on team rows, and that deletion syncs. A JSON column is ignored by older builds. |
 | D4 | Cylinders per diver | Active diver: the plan's back-gas cylinders, summed. Buddies: one cylinder | A full cylinder list per buddy | No double entry of the diver's own cylinders. |
 | D5 | Floor of usable gas | The diver's reserve | `max(reserve, minimum gas)` | No direct ascent in an overhead. |
 | D6 | Who turns the team? | The first diver to use their share | A computed abort point as in the DPV mission | This is how cave teams dive. |

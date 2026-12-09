@@ -323,6 +323,37 @@ void main() {
       );
       expect(route.blockedByCurrent, isTrue);
     });
+
+    test('a loop around a passage the team cannot swim back is no way out '
+        'while the team is still in that passage', () {
+      // Entrance - T1 - T2 - back at T1 through a passage whose current
+      // carries the team along but cannot be swum against. Once that
+      // passage is behind them the loop is a way out; inside it, it is not:
+      // back is against the current, and onward was never seen.
+      final segments = [
+        _seg('a', 20, 300, 0),
+        _seg('b', 20, 300, 1),
+        _seg('c', 20, 300, 2),
+        _seg('d', 20, 200, 3),
+      ];
+      final route = _route(
+        segments,
+        markers: [
+          _junction('1', 'a', 'T1'),
+          _junction(
+            '2',
+            'b',
+            'T2',
+            next: const PassageInfo(currentMetersPerMinute: -20),
+          ),
+          _junction('3', 'c', 'T1'),
+        ],
+        pace: 15,
+      );
+      expect(route.exitLegsAt(900), isNotNull);
+      expect(route.exitLegsAt(750), isNull);
+      expect(route.blockedByCurrent, isTrue);
+    });
   });
 
   group('bends', () {

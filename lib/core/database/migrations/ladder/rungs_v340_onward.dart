@@ -647,13 +647,6 @@ extension RungsFromV340 on AppDatabase {
     }
     if (from < 430) await reportProgress();
 
-    // v431 (issue #5534): dive_plans.overhead_json, the overhead (cave)
-    // settings of an open-circuit plan. Additive and nullable, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 431: main
-    // holds 430.
-    if (from < 431) await _assertPlanOverheadColumn();
-    if (from < 431) await reportProgress();
-
     // v432 (issue #5520): dives.removed_cylinders, the cylinders the diver
     // removed, so a resync or re-parse does not add them back. Nullable, no
     // backfill; re-asserted in beforeOpen. The floor does not move.
@@ -678,5 +671,12 @@ extension RungsFromV340 on AppDatabase {
     // 433 (#5570).
     if (from < 434) await _assertRegulatorSuggestionColumn();
     if (from < 434) await reportProgress();
+
+    // v435 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 435: main
+    // holds 434, and 431 stays with #5419, which claimed it too.
+    if (from < 435) await _assertPlanOverheadColumn();
+    if (from < 435) await reportProgress();
   }
 }

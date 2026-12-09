@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 434;
+  static const int currentSchemaVersion = 435;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2062,10 +2062,6 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 430: main holds 429, and open work
     // (#5419, #5506) claims 427 and 428.
     430,
-    // v431: dive_plans.overhead_json, the overhead (cave) settings of an
-    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
-    // the floor does not move. Numbered 431: main holds 430.
-    431,
     // v432: dives.removed_cylinders, the cylinders the diver removed, so a
     // resync or re-parse does not add them back (issue #5520). Nullable, no
     // backfill; the floor does not move. Numbered 432: open work (#5419,
@@ -2080,6 +2076,11 @@ class AppDatabase extends _$AppDatabase {
     // Defaulted on, no backfill; the floor does not move. Numbered 434: open
     // work claims 431 (#5419, #5536) and 433 (#5570).
     434,
+    // v435: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Numbered 435: main holds 434, and 431 stays
+    // with #5419, which claimed it too.
+    435,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

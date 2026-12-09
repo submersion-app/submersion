@@ -337,6 +337,9 @@ class OverheadRoute {
       _stepsSeconds(exitSteps, paceMpm, withCurrent: withCurrent);
 
   /// Whether any passage of the way in cannot be swum against its current.
+  /// A loop around such a passage does not help: while the team is still in
+  /// it, back is against the current and onward was never seen, so
+  /// [exitLegsAt] has no way out there.
   bool get blockedByCurrent =>
       passages.any((p) => p.forwardBlocked(paceMpm)) ||
       passages.any((p) => p.backwardFactor(paceMpm) == null);

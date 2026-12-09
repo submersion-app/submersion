@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v431: dive_plans.overhead_json, the overhead (cave) settings of an
+/// Schema v435: dive_plans.overhead_json, the overhead (cave) settings of an
 /// open-circuit plan (issue #5534). Additive and nullable, so the sync floor
 /// holds.
 void main() {
@@ -35,25 +35,25 @@ void main() {
               .getSingle())
           .data;
 
-  test('v431 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(431));
-    expect(AppDatabase.migrationVersions, contains(431));
+  test('v435 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(435));
+    expect(AppDatabase.migrationVersions, contains(435));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(431));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(435));
   });
 
   test(
-    'upgrading from v429 adds the column, empty, and keeps the row',
+    'upgrading from v434 adds the column, empty, and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(429));
+      final db = AppDatabase(dbAt(434));
       addTearDown(db.close);
       expect(await row(db), {'name': 'Cave', 'overhead_json': null});
     },
   );
 
-  for (final version in [430, 431]) {
+  for (final version in [434, 435]) {
     test(
       'a database at v$version already carrying the column keeps its settings',
       () async {

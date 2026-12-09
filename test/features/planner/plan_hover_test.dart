@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_route_sketch.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
@@ -233,6 +234,20 @@ void main() {
       ),
       [(start: 1, end: 2)],
     );
+  });
+
+  test('an edit to the overhead settings lets a pinned range go', () {
+    // The team pace moves the exit's times without touching a segment.
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final plan = container.read(divePlanNotifierProvider.notifier);
+    plan.setOverheadEnabled(true);
+    final pin = container.read(planPinnedRangeProvider.notifier);
+    pin.state = const [(start: 10, end: 20)];
+    expect(container.read(planPinnedRangeProvider), isNotNull);
+
+    plan.editOverhead((o) => o.copyWith(teamPaceMetersPerMinute: 12));
+    expect(container.read(planPinnedRangeProvider), isNull);
   });
 
   group('planPassageMoments', () {
