@@ -204,7 +204,7 @@ void main() {
 
     await tester.runAsync(
       () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(siteId: Value(null)),
+        const MediaCompanion(legacySiteId: Value(null)),
       ),
     );
     await settleViewer(tester, rounds: 10);
@@ -222,7 +222,7 @@ void main() {
 
     await tester.runAsync(
       () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(siteId: Value(null)),
+        const MediaCompanion(legacySiteId: Value(null)),
       ),
     );
     await settleViewer(tester, rounds: 10);

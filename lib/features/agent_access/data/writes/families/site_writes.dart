@@ -133,7 +133,10 @@ class SiteWrites extends WritableEntry {
         ? 0
         : await countRows(
             'media',
-            '"site_id" = ?1 AND "dive_id" IN (${marksFrom2(dives.length)})',
+            'EXISTS (SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND l.site_id = ?1) AND EXISTS (SELECT 1 FROM '
+                'media_owner_links l WHERE l.media_id = media.id AND '
+                'l.dive_id IN (${marksFrom2(dives.length)}))',
             id,
             dives,
           );

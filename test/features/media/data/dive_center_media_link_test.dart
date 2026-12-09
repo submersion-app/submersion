@@ -129,9 +129,13 @@ void main() {
     final onDive = await photo(dive: 'd1');
     final onSite = await photo(site: 's1');
     final onGear = await photo(gear: 'g1');
-    expect((await repo.partitionForDiveUnlink([onDive])).keptIds, [onDive]);
-    expect((await repo.partitionForSiteUnlink([onSite])).keptIds, [onSite]);
-    expect((await repo.partitionForEquipmentUnlink([onGear])).keptIds, [
+    expect((await repo.partitionForDiveUnlink([onDive], 'd1')).keptIds, [
+      onDive,
+    ]);
+    expect((await repo.partitionForSiteUnlink([onSite], 's1')).keptIds, [
+      onSite,
+    ]);
+    expect((await repo.partitionForEquipmentUnlink([onGear], 'g1')).keptIds, [
       onGear,
     ]);
   });
@@ -146,7 +150,10 @@ void main() {
       deleteMedia: (ids) async => deleted.addAll(ids),
     );
 
-    final outcome = await service.unlinkFromDiveCenter([centerOnly, onDive]);
+    final outcome = await service.unlinkFromDiveCenter([
+      centerOnly,
+      onDive,
+    ], centerId: 'c1');
 
     expect(outcome.deleted, 1);
     expect(outcome.keptLinked, 1);

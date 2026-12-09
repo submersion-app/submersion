@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/equipment/data/services/equipment_item_fold.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 /// Merging two dive computers folds the duplicate's Equipment item into the
 /// survivor's (issue #3676): everything the diver kept on it moves, a link
@@ -416,7 +417,7 @@ void main() {
           DocumentsCompanion.insert(
             id: 'doc',
             diverId: const Value('d1'),
-            equipmentId: const Value('from'),
+            legacyEquipmentId: const Value('from'),
             type: 'receipt',
             createdAt: 0,
             updatedAt: 0,
@@ -428,7 +429,7 @@ void main() {
           MediaCompanion.insert(
             id: 'pic',
             filePath: '/photos/pic.jpg',
-            equipmentId: const Value('from'),
+            legacyEquipmentId: const Value('from'),
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -436,14 +437,8 @@ void main() {
 
     await fold();
 
-    final doc = await (db.select(
-      db.documents,
-    )..where((t) => t.id.equals('doc'))).getSingle();
-    expect(doc.equipmentId, 'into');
-    final pic = await (db.select(
-      db.media,
-    )..where((t) => t.id.equals('pic'))).getSingle();
-    expect(pic.equipmentId, 'into');
+    expect(await documentOwner(db, 'doc', 'equipment_id'), 'into');
+    expect(await mediaOwner(db, 'pic', 'equipment_id'), 'into');
   });
 
   test('the emptied item is deleted and tombstoned; the surviving item takes '

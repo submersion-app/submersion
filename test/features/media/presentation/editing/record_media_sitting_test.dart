@@ -275,7 +275,7 @@ void main() {
       throw StateError('read at unlock');
     }
 
-    SittingMediaWriters.forDive(reading);
+    SittingMediaWriters.forDive(reading, diveId: 'd1');
     expect(read, isEmpty);
   });
 
@@ -347,7 +347,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await SittingMediaWriters.forSite(container.read).setCategories!({
+      await SittingMediaWriters.forSite(
+        container.read,
+        siteId: 's1',
+      ).setCategories!({
         'm1': SiteAttachmentCategory.parking,
         'm2': null,
         'm3': SiteAttachmentCategory.parking,

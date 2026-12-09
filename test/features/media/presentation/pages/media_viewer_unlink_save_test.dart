@@ -65,7 +65,14 @@ void main() {
     );
     holdViewerUnlink(
       photoController(tester).session!,
-      viewerUnlinkWriters(scope, container.read),
+      viewerUnlinkWriters(
+        scope,
+        container.read,
+        ownerId: viewerUnlinkOwnerId(
+          scope,
+          photoController(tester).session!.stored.item,
+        ),
+      ),
     );
     await settleViewer(tester);
   }

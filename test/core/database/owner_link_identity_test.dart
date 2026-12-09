@@ -12,10 +12,7 @@ void main() {
       mediaOwnerLinkId('m1', 'dive', 'd1'),
     );
     // Frozen: changing the name string would fork every link in a fleet.
-    expect(
-      mediaOwnerLinkId('m1', 'dive', 'd1'),
-      'm1:dive:d1',
-    );
+    expect(mediaOwnerLinkId('m1', 'dive', 'd1'), 'm1:dive:d1');
   });
 
   test('the owner kind is part of a media link id', () {

@@ -8,6 +8,7 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
@@ -335,7 +336,7 @@ class _FailingCoordinator extends MediaDeletionCoordinator {
   @override
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) async => throw StateError('media store unavailable');
 }

@@ -23,12 +23,14 @@ void main() {
         "VALUES ('$id', '', '$fileType', 1, 1)",
       );
 
-  Future<int> tombstones(String id) async => (await db
-      .customSelect(
-        'SELECT COUNT(*) AS n FROM deletion_log '
-        "WHERE entity_type = 'mediaOwnerLinks' AND record_id = '$id'",
-      )
-      .getSingle()).read<int>('n');
+  Future<int> tombstones(String id) async =>
+      (await db
+              .customSelect(
+                'SELECT COUNT(*) AS n FROM deletion_log '
+                "WHERE entity_type = 'mediaOwnerLinks' AND record_id = '$id'",
+              )
+              .getSingle())
+          .read<int>('n');
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -38,9 +40,13 @@ void main() {
       "VALUES ('me', 'me', 0, 0)",
     );
     for (final id in ['d1', 'd2']) {
-      await db.customStatement("INSERT INTO dives (id) VALUES ('$id')");
+      await db.customStatement(
+        "INSERT INTO dives (id, dive_date_time, created_at, updated_at) VALUES ('$id', 0, 0, 0)",
+      );
     }
-    await db.customStatement("INSERT INTO dive_sites (id) VALUES ('s1')");
+    await db.customStatement(
+      "INSERT INTO dive_sites (id, name, created_at, updated_at) VALUES ('s1', 's1', 0, 0)",
+    );
     await db.customStatement(
       'INSERT INTO trips (id, name, start_date, end_date, created_at, '
       "updated_at) VALUES ('t1', 'Trip', 0, 0, 0, 0)",
@@ -99,7 +105,9 @@ void main() {
       await repo.link('x$i', site);
     }
 
-    final owners = await repo.ownersOfMany([for (var i = 0; i < 600; i++) 'x$i']);
+    final owners = await repo.ownersOfMany([
+      for (var i = 0; i < 600; i++) 'x$i',
+    ]);
 
     expect(owners.length, 600);
     expect(owners['x599'], const MediaOwners([site]));

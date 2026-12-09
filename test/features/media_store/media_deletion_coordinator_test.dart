@@ -303,7 +303,7 @@ void main() {
       await purging().deleteMediaItems([
         photo('p6', hash: 'c6'),
         photo('p7', hash: 'c7'),
-      ], keepIf: (row) => row.id == 'p6');
+      ], keepIf: (row, _) => row.id == 'p6');
 
       expect(await repo.getMediaById('p6'), isNotNull);
       expect(await repo.getMediaById('p7'), isNull);

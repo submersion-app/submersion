@@ -10,6 +10,8 @@ import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
 
+import '../../../../helpers/media_owner_test_helpers.dart';
+
 /// Stub `UrlMetadataExtractor` that lets each test script per-call results
 /// (success / failure) and per-call gating (block/release) so the test can
 /// drive the pipeline's bounded-concurrency and per-host throttle behaviour
@@ -305,8 +307,8 @@ void main() {
 
       final row = await rowOf(ids.single);
       expect(row.sourceType, 'networkUrl');
-      expect(row.diveId, 'd1');
-      expect(row.siteId, isNull);
+      expect(await mediaOwner(db, row.id, 'dive_id'), 'd1');
+      expect(await mediaOwner(db, row.id, 'site_id'), isNull);
       expect(row.url, url);
       expect(row.width, 1024);
       expect(row.height, 768);
@@ -332,9 +334,9 @@ void main() {
       ], subscriptionId: null);
 
       final row = await rowOf(ids.single);
-      expect(row.diveId, isNull);
-      expect(row.siteId, isNull);
-      expect(row.equipmentId, isNull);
+      expect(await mediaOwner(db, row.id, 'dive_id'), isNull);
+      expect(await mediaOwner(db, row.id, 'site_id'), isNull);
+      expect(await mediaOwner(db, row.id, 'equipment_id'), isNull);
       expect(row.retainInLibrary, isTrue);
     });
 
@@ -363,8 +365,8 @@ void main() {
         ], subscriptionId: null);
 
         final row = await rowOf(ids.single);
-        expect(row.diveCenterId, 'c1');
-        expect(row.diveId, isNull);
+        expect(await mediaOwner(db, row.id, 'dive_center_id'), 'c1');
+        expect(await mediaOwner(db, row.id, 'dive_id'), isNull);
         expect(row.url, url);
       },
     );
@@ -443,8 +445,8 @@ void main() {
       ]);
 
       final row = await rowOf(ids.single);
-      expect(row.siteId, 'site-1');
-      expect(row.diveId, isNull);
+      expect(await mediaOwner(db, row.id, 'site_id'), 'site-1');
+      expect(await mediaOwner(db, row.id, 'dive_id'), isNull);
     });
 
     test('a failed fetch writes an orphaned row with diagnostics', () async {
@@ -465,7 +467,7 @@ void main() {
       final row = await rowOf(ids.single);
       expect(row.isOrphaned, isTrue);
       expect(row.lastVerifiedAt, isNull);
-      expect(row.diveId, 'd1');
+      expect(await mediaOwner(db, row.id, 'dive_id'), 'd1');
       final diag = await (db.select(
         db.mediaFetchDiagnostics,
       )..where((t) => t.mediaItemId.equals(ids.single))).getSingle();
@@ -511,7 +513,7 @@ void main() {
       expect(row.takenAt, entry.takenAt!.millisecondsSinceEpoch);
       expect(row.caption, 'San Francisco');
       expect(row.fileType, 'photo');
-      expect(row.diveId, 'd1');
+      expect(await mediaOwner(db, row.id, 'dive_id'), 'd1');
       expect(row.lastVerifiedAt, isNotNull);
     });
 

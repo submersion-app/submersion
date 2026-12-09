@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -152,7 +153,7 @@ void main() {
             filePath: '/photos/$id.jpg',
             createdAt: 0,
             updatedAt: 0,
-          ).copyWith(diveId: Value(id)),
+          ).copyWith(legacyDiveId: Value(id)),
         );
   }
 
@@ -318,7 +319,9 @@ void main() {
 
       // Media re-pointed, not orphaned.
       final media = await db.select(db.media).get();
-      expect(media.every((m) => m.diveId == mergedId), isTrue);
+      for (final m in media) {
+        expect(await mediaOwners(db, m.id, 'dive_id'), [mergedId]);
+      }
 
       // Merged stats.
       final mergedRow = await (db.select(
@@ -637,10 +640,7 @@ void main() {
         expect(sources.every((s) => s.isPrimary), isTrue); // original flag back
 
         // Media pointers restored.
-        final media = await (db.select(
-          db.media,
-        )..where((t) => t.id.equals('media-a'))).getSingle();
-        expect(media.diveId, 'a');
+        expect(await mediaOwners(db, 'media-a', 'dive_id'), ['a']);
 
         // Merged dive tombstoned.
         final tombstones = await (db.select(

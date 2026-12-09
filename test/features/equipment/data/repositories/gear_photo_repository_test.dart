@@ -364,7 +364,7 @@ void main() {
       diveId: dive.id,
     );
 
-    await media.unlinkMediaFromDeletedEquipment([kept.id]);
+    await media.unlinkMediaFromDeletedEquipment([kept.id], [item.id]);
 
     final read = await media.getMediaById(kept.id);
     expect(read!.equipmentId, isNull);

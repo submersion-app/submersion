@@ -30,8 +30,12 @@ void main() {
       'INSERT INTO divers (id, name, is_default, created_at, updated_at) '
       "VALUES ('diver', 'Ana', 1, 0, 0)",
     );
-    await db.customStatement("INSERT INTO dives (id) VALUES ('d1')");
-    await db.customStatement("INSERT INTO dive_sites (id) VALUES ('s1')");
+    await db.customStatement(
+      "INSERT INTO dives (id, dive_date_time, created_at, updated_at) VALUES ('d1', 0, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_sites (id, name, created_at, updated_at) VALUES ('s1', 's1', 0, 0)",
+    );
     await db.customStatement(
       'INSERT INTO media (id, file_path, created_at, updated_at) '
       "VALUES ('m1', '/p/m1.jpg', 1, 1)",
@@ -82,7 +86,11 @@ void main() {
 
   test("a v429 peer's media row with diveId becomes a dive link", () async {
     final payload = payloadOf(
-      SyncData(media: [await legacyRow('media', 'm1', {'diveId': 'd1'})]),
+      SyncData(
+        media: [
+          await legacyRow('media', 'm1', {'diveId': 'd1'}),
+        ],
+      ),
     );
 
     await buildService().debugApplyPayload(payload);
@@ -97,7 +105,11 @@ void main() {
 
   test('a base file from an older peer is folded too', () async {
     final payload = payloadOf(
-      SyncData(media: [await legacyRow('media', 'm1', {'siteId': 's1'})]),
+      SyncData(
+        media: [
+          await legacyRow('media', 'm1', {'siteId': 's1'}),
+        ],
+      ),
     );
     final dir = await Directory.systemTemp.createTemp('legacy_owner_columns');
     addTearDown(() => dir.delete(recursive: true));
@@ -119,7 +131,11 @@ void main() {
         recordId: mediaOwnerLinkId('m1', 'dive', 'd1'),
       );
       final payload = payloadOf(
-        SyncData(media: [await legacyRow('media', 'm1', {'diveId': 'd1'})]),
+        SyncData(
+          media: [
+            await legacyRow('media', 'm1', {'diveId': 'd1'}),
+          ],
+        ),
       );
 
       await buildService().debugApplyPayload(payload);
@@ -131,7 +147,9 @@ void main() {
   test("a v429 peer's document row with siteId becomes a site link", () async {
     final payload = payloadOf(
       SyncData(
-        documents: [await legacyRow('documents', 'x1', {'siteId': 's1'})],
+        documents: [
+          await legacyRow('documents', 'x1', {'siteId': 's1'}),
+        ],
       ),
     );
 
@@ -160,6 +178,9 @@ void main() {
 
     await buildService().debugApplyPayload(payload);
 
-    expect((await serializer.fetchRecord('mediaOwnerLinks', id))?['diveId'], 'd1');
+    expect(
+      (await serializer.fetchRecord('mediaOwnerLinks', id))?['diveId'],
+      'd1',
+    );
   });
 }

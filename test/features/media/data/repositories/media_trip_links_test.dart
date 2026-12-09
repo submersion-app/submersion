@@ -113,7 +113,7 @@ void main() {
 
     test('a trip-only photo is deleted', () async {
       final id = await tripPhoto();
-      await service.unlinkFromTrip([id]);
+      await service.unlinkFromTrip([id], tripId: 'T');
       expect(deleted, [id]);
     });
 
@@ -130,7 +130,7 @@ void main() {
           updatedAt: DateTime.utc(2026, 4, 12),
         ),
       );
-      await service.unlinkFromTrip(['kept']);
+      await service.unlinkFromTrip(['kept'], tripId: 'T');
       expect(deleted, isEmpty);
       expect((await media.getMediaById('kept'))!.tripId, isNull);
     });
@@ -150,7 +150,7 @@ void main() {
         ),
       )).id;
 
-      await service.unlinkFromTripPhotos([onTrip, onDive]);
+      await service.unlinkFromTripPhotos([onTrip, onDive], tripId: 'T');
 
       expect(deleted, unorderedEquals([onTrip, onDive]));
     });
@@ -165,14 +165,17 @@ void main() {
       }
 
       expect(
-        await service.idsWithUserMetadataAtRiskForTripPhotos([kept, goes]),
+        await service.idsWithUserMetadataAtRiskForTripPhotos([
+          kept,
+          goes,
+        ], tripId: 'T'),
         {goes},
       );
     });
 
     test('a photo with a site keeps its row with the trip cleared', () async {
       final id = await tripPhoto(siteId: 's1');
-      await service.unlinkFromTrip([id]);
+      await service.unlinkFromTrip([id], tripId: 'T');
       expect(deleted, isEmpty);
       final row = (await media.getMediaById(id))!;
       expect(row.tripId, isNull);

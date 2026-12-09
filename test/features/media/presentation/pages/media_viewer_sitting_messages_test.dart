@@ -55,7 +55,7 @@ void main() {
         diverId: 'me',
       );
       await (db.update(db.media)..where((m) => m.id.equals('p2'))).write(
-        const MediaCompanion(diveId: Value('d2')),
+        const MediaCompanion(legacyDiveId: Value('d2')),
       );
     });
     await settleViewer(tester);

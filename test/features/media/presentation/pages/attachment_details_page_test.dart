@@ -271,7 +271,7 @@ void main() {
     final db = DatabaseService.instance.database;
     await tester.runAsync(
       () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
-        const MediaCompanion(siteId: Value(null)),
+        const MediaCompanion(legacySiteId: Value(null)),
       ),
     );
     await settleViewer(tester, rounds: 10);

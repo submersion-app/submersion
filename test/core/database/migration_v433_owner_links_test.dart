@@ -28,8 +28,21 @@ void main() {
       "INSERT INTO divers (id, name, is_default, created_at, updated_at) "
       "VALUES ('diver', 'Ana', 1, 0, 0)",
     );
-    await db.customStatement("INSERT INTO dives (id) VALUES ('d1')");
-    await db.customStatement("INSERT INTO dive_sites (id) VALUES ('s1')");
+    await db.customStatement(
+      "INSERT INTO dives (id, dive_date_time, created_at, updated_at) VALUES ('d1', 0, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_sites (id, name, created_at, updated_at) VALUES ('s1', 's1', 0, 0)",
+    );
+    // A library below v433 has no owner-column triggers yet.
+    for (final trigger in const [
+      'media_owner_fold_i',
+      'media_owner_fold_u',
+      'documents_owner_fold_i',
+      'documents_owner_fold_u',
+    ]) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+    }
     await seed(db);
     await db.customStatement('PRAGMA user_version = $userVersion');
     await db.close();
@@ -44,8 +57,9 @@ void main() {
     return db;
   }
 
-  Future<List<Map<String, Object?>>> rows(AppDatabase db, String sql) async =>
-      [for (final r in await db.customSelect(sql).get()) r.data];
+  Future<List<Map<String, Object?>>> rows(AppDatabase db, String sql) async => [
+    for (final r in await db.customSelect(sql).get()) r.data,
+  ];
 
   Future<void> insertMedia(
     AppDatabase db,
@@ -101,7 +115,10 @@ void main() {
     );
 
     expect(
-      await rows(db, 'SELECT id, document_id, site_id FROM document_owner_links'),
+      await rows(
+        db,
+        'SELECT id, document_id, site_id FROM document_owner_links',
+      ),
       [
         {
           'id': documentOwnerLinkId('x1', 'site', 's1'),
@@ -166,13 +183,21 @@ void main() {
     await db.customStatement("UPDATE media SET site_id = 's1' WHERE id = 'm2'");
 
     expect(
-      (await rows(db, 'SELECT id FROM media_owner_links ORDER BY id'))
-          .map((r) => r['id']),
-      [mediaOwnerLinkId('m2', 'dive', 'd1'), mediaOwnerLinkId('m2', 'site', 's1')],
+      (await rows(
+        db,
+        'SELECT id FROM media_owner_links ORDER BY id',
+      )).map((r) => r['id']),
+      [
+        mediaOwnerLinkId('m2', 'dive', 'd1'),
+        mediaOwnerLinkId('m2', 'site', 's1'),
+      ],
     );
-    expect(await rows(db, "SELECT dive_id, site_id FROM media WHERE id = 'm2'"), [
-      {'dive_id': null, 'site_id': null},
-    ]);
+    expect(
+      await rows(db, "SELECT dive_id, site_id FROM media WHERE id = 'm2'"),
+      [
+        {'dive_id': null, 'site_id': null},
+      ],
+    );
   });
 
   test('a link to the same owner is made once', () async {
