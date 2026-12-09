@@ -6391,6 +6391,7 @@
   "media_import_importedAndFailed": "{imported} geïmporteerd, {failed} mislukt",
   "media_import_importedAndSkipped": "{imported, plural, =1{1 foto geïmporteerd} other{{imported} foto's geïmporteerd}} ({skipped} al gekoppeld)",
   "media_import_importedPhotos": "{count} {count, plural, =1{foto} other{foto's}} geïmporteerd",
+  "media_import_linkedExisting": "{count, plural, =1{Al in je bibliotheek: gekoppeld} other{{count} al in je bibliotheek: gekoppeld}}",
   "media_import_importingPhotos": "{count} {count, plural, =1{foto} other{foto's}} importeren...",
   "media_lightroom_openInLightroom": "Openen in Lightroom",
   "media_lightroom_suggestion_accept": "Toevoegen aan deze duik",

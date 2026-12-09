@@ -22125,6 +22125,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موجودة في مكتبتك: تم الربط',
+      many: '$count موجودة في مكتبتك: تم الربط',
+      few: '$count موجودة في مكتبتك: تم الربط',
+      two: '$count موجودان في مكتبتك: تم الربط',
+      one: 'موجود في مكتبتك: تم الربط',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

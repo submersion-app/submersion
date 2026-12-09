@@ -6110,6 +6110,7 @@
   "media_import_importedAndFailed": "{imported} importálva, {failed} sikertelen",
   "media_import_importedAndSkipped": "{imported, plural, =1{1 fotó importálva} other{{imported} fotó importálva}} ({skipped} már hozzákapcsolva)",
   "media_import_importedPhotos": "{count} {count, plural, =1{fotó} other{fotó}} importálva",
+  "media_import_linkedExisting": "{count, plural, =1{Már a könyvtáradban van: összekapcsolva} other{{count} már a könyvtáradban van: összekapcsolva}}",
   "media_import_importingPhotos": "{count} {count, plural, =1{fotó} other{fotó}} importálása...",
   "media_lightroom_openInLightroom": "Megnyitás a Lightroomban",
   "media_lightroom_suggestion_accept": "Hozzáadás ehhez a merüléshez",

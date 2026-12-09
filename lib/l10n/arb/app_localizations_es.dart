@@ -21699,6 +21699,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ya están en tu biblioteca: vinculados',
+      one: 'Ya está en tu biblioteca: vinculado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

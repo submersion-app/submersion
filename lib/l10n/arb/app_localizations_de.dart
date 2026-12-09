@@ -21682,6 +21682,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schon in deiner Mediathek: verknüpft',
+      one: 'Schon in deiner Mediathek: verknüpft',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

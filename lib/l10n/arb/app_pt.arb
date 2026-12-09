@@ -6391,6 +6391,7 @@
   "media_import_importedAndFailed": "Importadas {imported}, falharam {failed}",
   "media_import_importedAndSkipped": "{imported, plural, =1{{imported} foto importada} other{{imported} fotos importadas}} ({skipped} já vinculadas)",
   "media_import_importedPhotos": "{count} {count, plural, =1{foto importada} other{fotos importadas}}",
+  "media_import_linkedExisting": "{count, plural, =1{Já está na sua biblioteca: associado} other{{count} já estão na sua biblioteca: associados}}",
   "media_import_importingPhotos": "Importando {count} {count, plural, =1{foto} other{fotos}}...",
   "media_lightroom_openInLightroom": "Abrir no Lightroom",
   "media_lightroom_suggestion_accept": "Adicionar a este mergulho",

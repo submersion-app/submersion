@@ -6391,6 +6391,7 @@
   "media_import_importedAndFailed": "تم استيراد {imported}، فشل {failed}",
   "media_import_importedAndSkipped": "{imported, plural, =1{تم استيراد صورة واحدة} two{تم استيراد صورتين} few{تم استيراد {imported} صور} many{تم استيراد {imported} صورة} other{تم استيراد {imported} صورة}} ({skipped} مرتبطة بالفعل)",
   "media_import_importedPhotos": "تم استيراد {count, plural, =1{صورة واحدة} two{صورتين} few{{count} صور} many{{count} صورة} other{{count} صورة}}",
+  "media_import_linkedExisting": "{count, plural, =1{موجود في مكتبتك: تم الربط} two{{count} موجودان في مكتبتك: تم الربط} few{{count} موجودة في مكتبتك: تم الربط} many{{count} موجودة في مكتبتك: تم الربط} other{{count} موجودة في مكتبتك: تم الربط}}",
   "media_import_importingPhotos": "جارٍ استيراد {count, plural, =1{صورة واحدة} two{صورتين} few{{count} صور} many{{count} صورة} other{{count} صورة}}...",
   "media_lightroom_openInLightroom": "فتح في Lightroom",
   "media_lightroom_suggestion_accept": "إضافة إلى هذه الغطسة",

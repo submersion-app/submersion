@@ -6542,6 +6542,7 @@
   "media_import_importedAndFailed": "{imported} importiert, {failed} fehlgeschlagen",
   "media_import_importedAndSkipped": "{imported, plural, =1{1 Foto importiert} other{{imported} Fotos importiert}} ({skipped} bereits verknüpft)",
   "media_import_importedPhotos": "{count} {count, plural, =1{Foto} other{Fotos}} importiert",
+  "media_import_linkedExisting": "{count, plural, =1{Schon in deiner Mediathek: verknüpft} other{{count} schon in deiner Mediathek: verknüpft}}",
   "media_import_importingPhotos": "{count} {count, plural, =1{Foto} other{Fotos}} werden importiert...",
   "media_lightroom_openInLightroom": "In Lightroom öffnen",
   "media_lightroom_suggestion_accept": "Zu diesem Tauchgang hinzufügen",

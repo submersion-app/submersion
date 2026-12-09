@@ -6217,6 +6217,7 @@
   "media_import_importedAndFailed": "インポート{imported}、失敗{failed}",
   "media_import_importedAndSkipped": "{imported, plural, =1{1枚の写真をインポートしました} other{{imported}枚の写真をインポートしました}}（{skipped}枚はリンク済み）",
   "media_import_importedPhotos": "{count}枚の{count, plural, =1{写真} other{写真}}をインポートしました",
+  "media_import_linkedExisting": "{count, plural, =1{ライブラリにあります: リンクしました} other{{count}件はライブラリにあります: リンクしました}}",
   "media_import_importingPhotos": "{count}枚の{count, plural, =1{写真} other{写真}}をインポート中…",
   "media_lightroom_openInLightroom": "Lightroomで開く",
   "media_lightroom_suggestion_accept": "このダイブに追加",

@@ -21612,6 +21612,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count már a könyvtáradban van: összekapcsolva',
+      one: 'Már a könyvtáradban van: összekapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

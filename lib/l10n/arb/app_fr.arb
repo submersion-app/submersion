@@ -6110,6 +6110,7 @@
   "media_import_importedAndFailed": "{imported} importées, {failed} échouées",
   "media_import_importedAndSkipped": "{imported, plural, =1{{imported} photo importée} other{{imported} photos importées}} ({skipped} déjà associées)",
   "media_import_importedPhotos": "{count} {count, plural, =1{photo importée} other{photos importées}}",
+  "media_import_linkedExisting": "{count, plural, =1{Déjà dans votre bibliothèque : lié} other{{count} déjà dans votre bibliothèque : liés}}",
   "media_import_importingPhotos": "Importation de {count} {count, plural, =1{photo} other{photos}}...",
   "media_lightroom_openInLightroom": "Ouvrir dans Lightroom",
   "media_lightroom_suggestion_accept": "Ajouter à cette plongée",

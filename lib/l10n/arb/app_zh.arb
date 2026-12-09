@@ -6536,6 +6536,7 @@
   "media_import_importedAndFailed": "已导入 {imported}，失败 {failed}",
   "media_import_importedAndSkipped": "{imported, plural, =1{已导入 1 张照片} other{已导入 {imported} 张照片}}（{skipped} 张已关联）",
   "media_import_importedPhotos": "已导入 {count} {count, plural, =1{张照片} other{张照片}}",
+  "media_import_linkedExisting": "{count, plural, =1{已在你的媒体库中：已链接} other{{count} 项已在你的媒体库中：已链接}}",
   "media_import_importingPhotos": "正在导入 {count} {count, plural, =1{张照片} other{张照片}}...",
   "media_lightroom_openInLightroom": "在 Lightroom 中打开",
   "media_lightroom_suggestion_accept": "添加到此潜水",

@@ -33980,6 +33980,12 @@ abstract class AppLocalizations {
   /// **'Imported {count} {count, plural, =1{photo} other{photos}}'**
   String media_import_importedPhotos(int count);
 
+  /// Import result line: picks the diver already had are linked to this record instead of copied (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Already in your library: linked} other{{count} already in your library: linked}}'**
+  String media_import_linkedExisting(int count);
+
   /// No description provided for @media_import_importingPhotos.
   ///
   /// In en, this message translates to:
