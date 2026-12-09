@@ -131,6 +131,9 @@ class DocumentRepository with _DocumentClearanceQueries {
     TableUpdateQuery.allOf([
       TableUpdateQuery.onTable(_db.documents),
       TableUpdateQuery.onTable(_db.documentPages),
+      // What a document is filed under (issue #5272): a record's card and
+      // a sync write these links alone.
+      TableUpdateQuery.onTable(_db.documentOwnerLinks),
       TableUpdateQuery.onTable(_db.certifications),
     ]),
   );

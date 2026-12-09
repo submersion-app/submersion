@@ -61,6 +61,8 @@ class TripMediaRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // Which photos are the trip's own (issue #5272).
+          _db.mediaOwnerLinks,
           _db.trips,
           _db.tripShares,
           _db.tripHides,

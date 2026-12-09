@@ -40,7 +40,13 @@ class CardPhotoRepository {
   /// species writes do not rerun the whole-log queries.
   Stream<void> watchChanges() => _db
       .tableUpdates(
-        TableUpdateQuery.onAllTables([_db.media, _db.mediaPeople, _db.buddies]),
+        // The owner links too (issue #5272): a sync writes those alone.
+        TableUpdateQuery.onAllTables([
+          _db.media,
+          _db.mediaOwnerLinks,
+          _db.mediaPeople,
+          _db.buddies,
+        ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
 
@@ -66,7 +72,7 @@ class CardPhotoRepository {
             'JOIN media_owner_links ol ON ol.media_id = m.id '
             'AND ol.dive_id IS NOT NULL WHERE $_photoWhere',
             variables: _photoVariables,
-            readsFrom: {_db.media},
+            readsFrom: {_db.media, _db.mediaOwnerLinks},
           )
           .get();
       if (photoRows.isEmpty) return const {};
