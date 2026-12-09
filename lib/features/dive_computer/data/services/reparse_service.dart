@@ -394,13 +394,14 @@ class ReparseService {
             diveId: diveId,
           );
         }
+        // The pressure series themselves go after the carry-over below,
+        // which decides the cylinders whose series this parse replaces.
         if (rewritesTanks) {
           seriesStarts = await _seriesStartsOf(
             diveId,
             sourceId: sourceRow.id,
             computerId: computerId,
           );
-          await _tankSeries.deleteForDive(diveId);
         }
         await _insertEvents(
           diveId: diveId,
@@ -432,6 +433,9 @@ class ReparseService {
         )..where((t) => t.diveId.equals(diveId))).get();
         // The cylinders they name, which carry-over must not remove.
         final switchedTankIds = {for (final row in keptSwitches) row.tankId};
+        // The dive's pressure series by cylinder, read before the carry-over
+        // removes any cylinder, whose series its delete cascades away.
+        final storedSeriesTanks = await _seriesTanksOf(diveId);
         final carried = await _carryOverTanks(
           diveId: diveId,
           computerId: computerId,
@@ -443,6 +447,22 @@ class ReparseService {
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
         final tankIdsByIndex = carried.tankIdsByIndex;
+        // A cylinder the carry-over kept without pairing it (a value the
+        // diver set by hand, a stored gas switch naming it, or no source
+        // index) keeps its pressure series: this parse writes none for it,
+        // so deleting it would lose that history for good (issue #5524), as
+        // resync already avoids (#276). Every other series goes and is
+        // tombstoned, so a peer's upsert does not keep it beside the series
+        // re-inserted below: the paired cylinders' (a parser fix can drop a
+        // false record), and those of the cylinders the carry-over removed.
+        final keptUnpaired = {
+          ...await _idsOf(db.diveTanks, diveId),
+        }.difference(tankIdsByIndex.values.toSet());
+        await _deleteAndTombstone(TankPressureSeriesRepository.entityType, [
+          for (final MapEntry(key: seriesId, value: tankId)
+              in storedSeriesTanks.entries)
+            if (!keptUnpaired.contains(tankId)) seriesId,
+        ], diveId: diveId);
         // A tank this parse gained is new, with no source yet (v251, issue
         // #2716); a single-source dive's one source is it.
         await attributeTankSources(
@@ -662,6 +682,7 @@ class ReparseService {
     final table = switch (entityType) {
       'diveProfileEvents' => 'dive_profile_events',
       'gasSwitches' => 'gas_switches',
+      TankPressureSeriesRepository.entityType => 'tank_pressure_series',
       _ => throw ArgumentError.value(entityType, 'entityType'),
     };
     // In chunks: a long dive's events can outnumber SQLite's ~999
@@ -1711,8 +1732,8 @@ class ReparseService {
   /// each tank's start/end pressure from the profile when the parsed tank
   /// summary lacks explicit values (air-integrated transmitters store pressure
   /// in the sample stream, not the tank header). Mirrors the download path so
-  /// re-parsing does not drop tank pressure. tankPressureProfiles for this dive
-  /// were already cleared by the single-source replace step above.
+  /// re-parsing does not drop tank pressure. The series of every cylinder in
+  /// [tankIdsByIndex] were already cleared after the carry-over above.
   ///
   /// Returns each start or end pressure the diver set by hand that the
   /// backfill would have changed, and kept: every one not in

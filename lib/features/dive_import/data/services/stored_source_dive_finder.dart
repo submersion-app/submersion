@@ -21,10 +21,43 @@ class StoredSourceLookup {
   final Map<String, dynamic>? parsedDive;
   final DiveResyncFailure? failure;
 
-  const StoredSourceLookup.found(Map<String, dynamic> this.parsedDive)
-    : failure = null;
+  /// How far the dive's clock was moved from the file's by a whole-hour
+  /// clock repair (Data Quality's shift, Settings > Fix dive times), to add
+  /// to the file's times so a resync keeps the correction (issue #5523).
+  /// Zero for a dive still on the file's clock.
+  final Duration clockShift;
+
+  /// Whether the dive's start no longer matches the file and was found by
+  /// the start its source recorded instead: the diver moved it, so a resync
+  /// treats it as set by hand even when no mark says so, as for a start
+  /// corrected before marks were stored (issue #5523).
+  final bool startSetByHand;
+
+  const StoredSourceLookup.found(
+    Map<String, dynamic> this.parsedDive, {
+    this.clockShift = Duration.zero,
+    this.startSetByHand = false,
+  }) : failure = null;
   const StoredSourceLookup.failed(DiveResyncFailure this.failure)
-    : parsedDive = null;
+    : parsedDive = null,
+      clockShift = Duration.zero,
+      startSetByHand = false;
+
+  /// [parsedDive] with its times on the dive's clock: moved by
+  /// [clockShift], everything else as the file reads it.
+  Map<String, dynamic>? get parsedDiveOnDiveClock {
+    final parsed = parsedDive;
+    if (parsed == null || clockShift == Duration.zero) return parsed;
+    return {
+      ...parsed,
+      for (final key in _timeKeys)
+        if (parsed[key] case final DateTime time) key: time.add(clockShift),
+    };
+  }
+
+  /// The parse's wall-clock times; profile, events and switches are offsets
+  /// from the start and move with it.
+  static const _timeKeys = ['dateTime', 'entryTime', 'exitTime'];
 }
 
 /// Finds a file-imported dive inside the original file it came from (the
@@ -41,17 +74,22 @@ class StoredSourceLookup {
 /// `sourceDiverKey` restricts the candidates; a source imported before that
 /// key was stored is refused when more than one diver has a match (#1921).
 ///
+/// The file is parsed with the [ImportOptions] the import built (#5521),
+/// because some parsers read them: Ratio XML takes the computer model, serial
+/// and dive number from the file name, FIT the dive name, and UDDF stamps the
+/// source app.
+///
+/// A dive whose start was corrected after import is still found (issue
+/// #5523): a start moved by hand leaves the primary source's recorded start
+/// on the file's clock, and a whole-hour clock repair, which moves that
+/// start too, leaves the file's dive a whole number of hours away.
+///
 /// A logbook can also hold one dive twice, as duplicate rows or as the same
 /// dive from two computers, and both copies score alike. Among the matches
 /// the copy whose source UUID, then computer serial, is the one the source
 /// stored is preferred; copies nothing tells apart are refused rather than
 /// picked by file order, since a resync replaces the profile and clears what
 /// the wrong copy lacks (#5517).
-///
-/// The file is parsed with the [ImportOptions] the import built (#5521),
-/// because some parsers read them: Ratio XML takes the computer model, serial
-/// and dive number from the file name, FIT the dive name, and UDDF stamps the
-/// source app.
 class StoredSourceDiveFinder {
   StoredSourceDiveFinder({
     required this.db,
@@ -64,23 +102,61 @@ class StoredSourceDiveFinder {
   final ImportedFileRepository importedFiles;
   final ImportParser Function(ImportFormat) parserFor;
   static const _matcher = DiveMatcher();
+
+  /// The largest clock error a whole-hour repair corrects: the whole span of
+  /// UTC offsets, UTC-12 to UTC+14, so a computer set to any zone is found.
+  static const _maxClockErrorHours = 26;
+
+  /// How far from a whole number of hours the file's dive may sit, the
+  /// tolerance the clock-offset finding is raised with.
+  static const _wholeHourTolerance = Duration(minutes: 5);
   static final _log = LoggerService.forClass(StoredSourceDiveFinder);
 
   /// [diveId] as its stored file parses it now.
   Future<StoredSourceLookup> find(String diveId) async {
-    final dive = await (db.select(
-      db.dives,
-    )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+    final (dive, source) = await _diveAndPrimary(diveId);
     if (dive == null) {
       return const StoredSourceLookup.failed(DiveResyncFailure.diveMissing);
     }
+    return _match(dive, source, null);
+  }
+
+  /// Whether [find] may say [diveId]'s start was set by hand, without
+  /// reading its file: the start its primary source recorded is neither the
+  /// dive's start nor its entry time, which an import records it from and
+  /// the editor moves with the start. A preview of a dive with no mark asks
+  /// this before parsing.
+  Future<bool> startMayBeSetByHand(String diveId) async {
+    final (dive, source) = await _diveAndPrimary(diveId);
+    final recordedStart = source?.entryTime;
+    if (dive == null || recordedStart == null) return false;
+    return _startMovedOff(dive, recordedStart);
+  }
+
+  /// Whether [dive]'s start has moved off the [recordedStart] its primary
+  /// source holds: it is neither the dive's start nor its entry time, the
+  /// value an import records it from and the editor moves with the start.
+  /// A parser fix moves the file, never the dive, so it never counts.
+  static bool _startMovedOff(Dive dive, DateTime recordedStart) {
+    // Seconds: the source's start is stored to the second.
+    final recorded = recordedStart.millisecondsSinceEpoch ~/ 1000;
+    return recorded != dive.diveDateTime ~/ 1000 &&
+        (dive.entryTime == null || recorded != dive.entryTime! ~/ 1000);
+  }
+
+  /// [diveId]'s row and its primary source, either null when missing.
+  Future<(Dive?, DiveDataSourcesData?)> _diveAndPrimary(String diveId) async {
+    final dive = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+    if (dive == null) return (null, null);
     final source =
         await (db.select(db.diveDataSources)
               ..where((t) => t.diveId.equals(diveId))
               ..where((t) => t.isPrimary.equals(true))
               ..limit(1))
             .getSingleOrNull();
-    return _match(dive, source, null);
+    return (dive, source);
   }
 
   /// Each of [diveIds] found in its stored file, keyed by dive id. The dives
@@ -199,45 +275,59 @@ class StoredSourceDiveFinder {
           candidate,
     ];
 
-    // Scoring quirk worth knowing before touching thresholds: maxDepth
-    // carries 30% of the weight, so a parser fix to a depth bug (the classic
-    // ft/m conversion) can itself push the score under the 0.70 threshold and
-    // refuse the resync it exists to deliver. The duration weight is the only
-    // margin left for that, so both sides of it must measure the same
-    // quantity: the candidate's total time (`runtime`, else the `duration` the
-    // parsers that fill only that one emit) against the dive's own total time.
-    // `dives.bottomTime` is profile-derived and excludes the ascent and its
-    // shallow stops, so scoring a total time against it spends the margin on a
-    // difference that is not a disagreement. It is still the fallback, because
-    // a dive imported before `runtime` was filled has nothing else.
-    //
+    final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
+    final atDiveStart = _matchAt(candidates, dive, source, diveStart);
+    // A start the diver moved: the source's window still reads the file's
+    // clock, and the dive keeps the diver's start. Taken only when the start
+    // did move and it matches better than the dive's own, so a start nudged
+    // within the matcher's window is kept too.
+    final recordedStart = source.entryTime;
+    final atRecordedStart =
+        recordedStart == null || !_startMovedOff(dive, recordedStart)
+        ? null
+        : _matchAt(candidates, dive, source, recordedStart, byEntryTime: true);
+    if (atRecordedStart?.lookup.parsedDive case final parsed?
+        when atDiveStart == null ||
+            atRecordedStart!.score > atDiveStart.score) {
+      return StoredSourceLookup.found(parsed, startSetByHand: true);
+    }
+    if ((atDiveStart ?? atRecordedStart)?.lookup case final lookup?) {
+      return lookup;
+    }
+    return _matchWholeHoursAway(candidates, dive, source, diveStart);
+  }
+
+  /// The candidate that matches [dive] started at [start] with its score,
+  /// or null when none does. Failed with ambiguousDiver when divers' copies
+  /// both match, and with ambiguousCopy when copies of the dive tie and
+  /// nothing [source] recorded tells them apart (#5517). [byEntryTime]
+  /// compares each candidate's entry time, falling back to its start: the
+  /// value an import records as the source's start.
+  ({StoredSourceLookup lookup, double score})? _matchAt(
+    List<Map<String, dynamic>> candidates,
+    Dive dive,
+    DiveDataSourcesData source,
+    DateTime start, {
+    bool byEntryTime = false,
+  }) {
     // Every probable match with its score, in file order.
     final matches = <({Map<String, dynamic> dive, double score})>[];
     for (final candidate in candidates) {
-      final candidateTime = candidate['dateTime'] as DateTime?;
-      if (candidateTime == null) continue;
-      final candidateDepth = (candidate['maxDepth'] as num?)?.toDouble() ?? 0.0;
-      final candidateDuration =
-          ((candidate['runtime'] ?? candidate['duration']) as Duration?)
-              ?.inSeconds ??
-          0;
-      final score = _matcher.calculateMatchScore(
-        wearableStartTime: candidateTime,
-        wearableMaxDepth: candidateDepth,
-        wearableDurationSeconds: candidateDuration,
-        existingStartTime: wallClockUtcFromMillis(dive.diveDateTime),
-        existingMaxDepth: dive.maxDepth ?? 0.0,
-        existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
+      final score = _score(
+        candidate,
+        dive,
+        start,
+        candidateStart: byEntryTime
+            ? (candidate['entryTime'] ?? candidate['dateTime']) as DateTime?
+            : null,
       );
-      if (_matcher.isProbableDuplicate(score)) {
-        matches.add((dive: candidate, score: score));
-      }
+      if (score == null || !_matcher.isProbableDuplicate(score)) continue;
+      matches.add((dive: candidate, score: score));
     }
+    if (matches.isEmpty) return null;
 
-    if (matches.isEmpty) {
-      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
-    }
-    final own = _ownCopies(matches, source);
+    final own = _ownCopies(matches, (m) => m.dive, source);
+    final bestScore = own.map((m) => m.score).reduce(math.max);
     // Every diver with a copy left. With a stored key every candidate is
     // already the same diver's, so this can only exceed one entry for a
     // source that predates the key, and then only when its UUID or serial
@@ -246,9 +336,13 @@ class StoredSourceDiveFinder {
       for (final m in own) m.dive[SourceDiver.mapKey] as String?,
     };
     if (matchingDivers.length > 1) {
-      return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
+      return (
+        lookup: const StoredSourceLookup.failed(
+          DiveResyncFailure.ambiguousDiver,
+        ),
+        score: bestScore,
+      );
     }
-    final bestScore = own.map((m) => m.score).reduce(math.max);
     final best = [
       for (final m in own)
         if (m.score == bestScore) m.dive,
@@ -257,50 +351,135 @@ class StoredSourceDiveFinder {
     // duration within 3 minutes all score full), so two copies of one dive
     // tie at 1.0 and the first in the file would win every time.
     if (best.length > 1) {
-      return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousCopy);
+      return (
+        lookup: const StoredSourceLookup.failed(
+          DiveResyncFailure.ambiguousCopy,
+        ),
+        score: bestScore,
+      );
     }
-    return StoredSourceLookup.found(best.single);
+    return (lookup: StoredSourceLookup.found(best.single), score: bestScore);
   }
 
-  /// The [matches] that [source] recorded as its own: narrowed to the copies
-  /// carrying its source UUID, then within those to its computer serial
-  /// under the shared serial identity (normalized, and a Shearwater's hex
-  /// and decimal forms as one; see `computer_serial_identity.dart`). A value
-  /// no match carries narrows nothing, so a parser that stopped emitting it
-  /// (or a source that never stored it) falls back to them all. Identity
-  /// only chooses among dives that already match by content: it never makes
-  /// a different dive match (#5517).
-  static List<({Map<String, dynamic> dive, double score})> _ownCopies(
-    List<({Map<String, dynamic> dive, double score})> matches,
+  /// The one candidate that matches [dive] once its clock is moved back by a
+  /// whole number of hours, the shift a clock repair makes to the dive and
+  /// its source together. Two such candidates are refused rather than
+  /// guessed between: a day of similar dives can put two of them each a
+  /// whole number of hours away.
+  StoredSourceLookup _matchWholeHoursAway(
+    List<Map<String, dynamic>> candidates,
+    Dive dive,
+    DiveDataSourcesData source,
+    DateTime diveStart,
+  ) {
+    final matches = <({Map<String, dynamic> candidate, Duration shift})>[];
+    for (final candidate in candidates) {
+      final candidateTime = candidate['dateTime'] as DateTime?;
+      if (candidateTime == null) continue;
+      final offset = diveStart.difference(candidateTime);
+      final hours = (offset.inSeconds / Duration.secondsPerHour).round();
+      if (hours == 0 || hours.abs() > _maxClockErrorHours) continue;
+      final shift = Duration(hours: hours);
+      if ((offset - shift).abs() > _wholeHourTolerance) continue;
+      final score = _score(candidate, dive, diveStart.subtract(shift));
+      if (score == null || !_matcher.isProbableDuplicate(score)) continue;
+      matches.add((candidate: candidate, shift: shift));
+    }
+
+    if (matches.isEmpty) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
+    }
+    // A copy of the dive the file holds twice is still named by what the
+    // source recorded about it (#5517).
+    final own = _ownCopies(matches, (m) => m.candidate, source);
+    final divers = {
+      for (final m in own) m.candidate[SourceDiver.mapKey] as String?,
+    };
+    if (divers.length > 1) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
+    }
+    if (own.length > 1) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
+    }
+    final match = own.single;
+    return StoredSourceLookup.found(match.candidate, clockShift: match.shift);
+  }
+
+  /// How well [candidate] matches [dive] started at [start], or null for a
+  /// candidate with no start to compare. [candidateStart] stands in for the
+  /// candidate's own `dateTime`.
+  ///
+  /// Scoring quirk worth knowing before touching thresholds: maxDepth
+  /// carries 30% of the weight, so a parser fix to a depth bug (the classic
+  /// ft/m conversion) can itself push the score under the 0.70 threshold and
+  /// refuse the resync it exists to deliver. The duration weight is the only
+  /// margin left for that, so both sides of it must measure the same
+  /// quantity: the candidate's total time (`runtime`, else the `duration` the
+  /// parsers that fill only that one emit) against the dive's own total time.
+  /// `dives.bottomTime` is profile-derived and excludes the ascent and its
+  /// shallow stops, so scoring a total time against it spends the margin on a
+  /// difference that is not a disagreement. It is still the fallback, because
+  /// a dive imported before `runtime` was filled has nothing else.
+  double? _score(
+    Map<String, dynamic> candidate,
+    Dive dive,
+    DateTime start, {
+    DateTime? candidateStart,
+  }) {
+    final candidateTime = candidateStart ?? candidate['dateTime'] as DateTime?;
+    if (candidateTime == null) return null;
+    final candidateDepth = (candidate['maxDepth'] as num?)?.toDouble() ?? 0.0;
+    final candidateDuration =
+        ((candidate['runtime'] ?? candidate['duration']) as Duration?)
+            ?.inSeconds ??
+        0;
+    return _matcher.calculateMatchScore(
+      wearableStartTime: candidateTime,
+      wearableMaxDepth: candidateDepth,
+      wearableDurationSeconds: candidateDuration,
+      existingStartTime: start,
+      existingMaxDepth: dive.maxDepth ?? 0.0,
+      existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
+    );
+  }
+
+  /// The [matches] that [source] recorded as its own: narrowed to the ones
+  /// whose parsed dive carries its source UUID, then within those to its
+  /// computer serial under the shared serial identity (normalized, and a
+  /// Shearwater's hex and decimal forms as one; see
+  /// `computer_serial_identity.dart`). A value no match carries narrows
+  /// nothing, so a parser that stopped emitting it (or a source that never
+  /// stored it) falls back to them all. Identity only chooses among dives
+  /// that already match by content: it never makes a different dive match
+  /// (#5517).
+  static List<T> _ownCopies<T>(
+    List<T> matches,
+    Map<String, dynamic> Function(T) diveOf,
     DiveDataSourcesData source,
   ) {
     var own = matches;
     final storedUuid = source.sourceUuid;
     if (storedUuid != null && storedUuid.isNotEmpty) {
-      own = _narrowed(own, (dive) => dive['sourceUuid'] == storedUuid);
+      own = _narrowed(own, (m) => diveOf(m)['sourceUuid'] == storedUuid);
     }
-    own = _narrowed(
+    return _narrowed(
       own,
-      (dive) => computerSerialsMatch(
+      (m) => computerSerialsMatch(
         source.computerSerial,
-        dive['diveComputerSerial'] as String?,
+        diveOf(m)['diveComputerSerial'] as String?,
         shearwater: shearwaterPair(
           modelA: source.computerModel,
-          modelB: dive['diveComputerModel'] as String?,
+          modelB: diveOf(m)['diveComputerModel'] as String?,
         ),
       ),
     );
-    return own;
   }
 
-  /// The copies in [own] that [isOwn], or all of [own] when none is.
-  static List<({Map<String, dynamic> dive, double score})> _narrowed(
-    List<({Map<String, dynamic> dive, double score})> own,
-    bool Function(Map<String, dynamic> dive) isOwn,
-  ) {
+  /// The items of [own] that [isOwn], or all of [own] when none is.
+  static List<T> _narrowed<T>(List<T> own, bool Function(T) isOwn) {
     final narrowed = [
       for (final m in own)
-        if (isOwn(m.dive)) m,
+        if (isOwn(m)) m,
     ];
     return narrowed.isEmpty ? own : narrowed;
   }
