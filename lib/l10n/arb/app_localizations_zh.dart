@@ -28915,6 +28915,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documents_owners_add => '归档到其他记录';
 
   @override
+  String get documents_linkedExisting => '已在你的媒体库中：已链接';
+
+  @override
   String get documents_owner_pickerTitle => '归档到';
 
   @override

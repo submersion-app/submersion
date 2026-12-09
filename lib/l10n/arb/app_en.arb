@@ -18209,6 +18209,8 @@
   "documents_detail_owner": "Filed under",
   "documents_owners_add": "File under another record",
   "@documents_owners_add": {"description": "Button under a document's Filed under list that files it under one more record (issue #5272)."},
+  "documents_linkedExisting": "Already in your library: linked",
+  "@documents_linkedExisting": {"description": "Shown when a new document has the same pages as one the diver already has: that one is filed under the record instead of a copy being saved (issue #5272)."},
   "documents_owner_pickerTitle": "File under",
   "documents_owner_search": "Search",
   "documents_owner_none": "Nothing to file under yet",

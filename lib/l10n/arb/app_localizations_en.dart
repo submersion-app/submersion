@@ -30210,6 +30210,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_owners_add => 'File under another record';
 
   @override
+  String get documents_linkedExisting => 'Already in your library: linked';
+
+  @override
   String get documents_owner_pickerTitle => 'File under';
 
   @override

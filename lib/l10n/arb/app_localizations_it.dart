@@ -30726,6 +30726,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documents_owners_add => 'Archivia sotto un altro elemento';
 
   @override
+  String get documents_linkedExisting => 'Già nella tua libreria: collegato';
+
+  @override
   String get documents_owner_pickerTitle => 'Archivia in';
 
   @override

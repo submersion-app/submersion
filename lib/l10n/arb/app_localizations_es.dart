@@ -30725,6 +30725,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documents_owners_add => 'Archivar en otro registro';
 
   @override
+  String get documents_linkedExisting => 'Ya está en tu biblioteca: vinculado';
+
+  @override
   String get documents_owner_pickerTitle => 'Archivar en';
 
   @override

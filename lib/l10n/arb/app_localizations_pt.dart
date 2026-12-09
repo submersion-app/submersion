@@ -30694,6 +30694,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documents_owners_add => 'Arquivar noutro registo';
 
   @override
+  String get documents_linkedExisting => 'Já está na sua biblioteca: associado';
+
+  @override
   String get documents_owner_pickerTitle => 'Arquivar em';
 
   @override

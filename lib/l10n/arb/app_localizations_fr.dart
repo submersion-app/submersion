@@ -30774,6 +30774,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documents_owners_add => 'Classer sous un autre élément';
 
   @override
+  String get documents_linkedExisting => 'Déjà dans votre bibliothèque : lié';
+
+  @override
   String get documents_owner_pickerTitle => 'Classer dans';
 
   @override

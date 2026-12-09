@@ -7682,6 +7682,7 @@
   "documents_filter_all": "Tutti",
   "documents_detail_owner": "Archiviato in",
   "documents_owners_add": "Archivia sotto un altro elemento",
+  "documents_linkedExisting": "Già nella tua libreria: collegato",
   "documents_owner_pickerTitle": "Archivia in",
   "documents_owner_search": "Cerca",
   "documents_owner_none": "Ancora niente in cui archiviare",

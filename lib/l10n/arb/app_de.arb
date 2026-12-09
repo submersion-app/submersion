@@ -8119,6 +8119,7 @@
   "documents_filter_all": "Alle",
   "documents_detail_owner": "Abgelegt unter",
   "documents_owners_add": "Unter einem weiteren Eintrag ablegen",
+  "documents_linkedExisting": "Schon in deiner Mediathek: verknüpft",
   "documents_owner_pickerTitle": "Ablegen unter",
   "documents_owner_search": "Suchen",
   "documents_owner_none": "Noch nichts zum Ablegen vorhanden",

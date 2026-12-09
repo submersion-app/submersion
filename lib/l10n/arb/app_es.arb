@@ -7963,6 +7963,7 @@
   "documents_filter_all": "Todos",
   "documents_detail_owner": "Archivado en",
   "documents_owners_add": "Archivar en otro registro",
+  "documents_linkedExisting": "Ya está en tu biblioteca: vinculado",
   "documents_owner_pickerTitle": "Archivar en",
   "documents_owner_search": "Buscar",
   "documents_owner_none": "Todavía no hay dónde archivarlo",

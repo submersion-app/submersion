@@ -7967,6 +7967,7 @@
   "documents_filter_all": "הכול",
   "documents_detail_owner": "מתויק תחת",
   "documents_owners_add": "תיוק תחת רשומה נוספת",
+  "documents_linkedExisting": "כבר בספרייה שלך: קושר",
   "documents_owner_pickerTitle": "תיוק תחת",
   "documents_owner_search": "חיפוש",
   "documents_owner_none": "עדיין אין במה לתייק",

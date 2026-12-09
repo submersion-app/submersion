@@ -30525,6 +30525,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documents_owners_add => 'Onder een ander item opbergen';
 
   @override
+  String get documents_linkedExisting => 'Al in je bibliotheek: gekoppeld';
+
+  @override
   String get documents_owner_pickerTitle => 'Opslaan bij';
 
   @override

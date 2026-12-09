@@ -48336,6 +48336,12 @@ abstract class AppLocalizations {
   /// **'File under another record'**
   String get documents_owners_add;
 
+  /// Shown when a new document has the same pages as one the diver already has: that one is filed under the record instead of a copy being saved (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your library: linked'**
+  String get documents_linkedExisting;
+
   /// No description provided for @documents_owner_pickerTitle.
   ///
   /// In en, this message translates to:

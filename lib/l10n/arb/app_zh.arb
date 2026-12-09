@@ -8109,6 +8109,7 @@
   "documents_filter_all": "全部",
   "documents_detail_owner": "归档于",
   "documents_owners_add": "归档到其他记录",
+  "documents_linkedExisting": "已在你的媒体库中：已链接",
   "documents_owner_pickerTitle": "归档到",
   "documents_owner_search": "搜索",
   "documents_owner_none": "暂无可归档的位置",

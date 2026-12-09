@@ -29952,6 +29952,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documents_owners_add => 'תיוק תחת רשומה נוספת';
 
   @override
+  String get documents_linkedExisting => 'כבר בספרייה שלך: קושר';
+
+  @override
   String get documents_owner_pickerTitle => 'תיוק תחת';
 
   @override

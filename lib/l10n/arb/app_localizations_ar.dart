@@ -31102,6 +31102,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documents_owners_add => 'حفظ ضمن سجل آخر';
 
   @override
+  String get documents_linkedExisting => 'موجود في مكتبتك: تم الربط';
+
+  @override
   String get documents_owner_pickerTitle => 'تصنيف ضمن';
 
   @override

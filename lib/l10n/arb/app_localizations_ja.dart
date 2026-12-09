@@ -29357,6 +29357,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documents_owners_add => '別の記録にも分類';
 
   @override
+  String get documents_linkedExisting => 'ライブラリにあります: リンクしました';
+
+  @override
   String get documents_owner_pickerTitle => '保存先';
 
   @override

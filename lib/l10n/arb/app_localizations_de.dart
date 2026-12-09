@@ -30650,6 +30650,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documents_owners_add => 'Unter einem weiteren Eintrag ablegen';
 
   @override
+  String get documents_linkedExisting => 'Schon in deiner Mediathek: verknüpft';
+
+  @override
   String get documents_owner_pickerTitle => 'Ablegen unter';
 
   @override

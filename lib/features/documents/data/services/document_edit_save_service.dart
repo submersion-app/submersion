@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/record_sitting_writer.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/library_document_stamper.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
+import 'package:submersion/features/documents/data/services/existing_document_matcher.dart';
 import 'package:submersion/features/documents/presentation/editing/document_edit_fields.dart';
 import 'package:submersion/features/documents/presentation/editing/document_record.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
@@ -22,7 +24,9 @@ class DocumentEditSaveService {
     this._documents,
     this._tags, {
     LibraryDocumentStamper? library,
-  }) : _library = library ?? LibraryDocumentStamper(documents: _documents);
+    ExistingDocumentMatcher? existing,
+  }) : _library = library ?? LibraryDocumentStamper(documents: _documents),
+       _existing = existing;
 
   final DocumentRepository _documents;
   final TagLinkRepository _tags;
@@ -31,6 +35,10 @@ class DocumentEditSaveService {
   /// shares a new one there by default (issue #4713). Both run after the
   /// sitting commits: a rolled-back sitting must not leave a clock behind.
   final LibraryDocumentStamper _library;
+
+  /// Finds a document the diver already has with the same pages (issue
+  /// #5272); null saves every new document as new.
+  final ExistingDocumentMatcher? _existing;
 
   /// Document [id] as stored: its row, its pages without their content,
   /// and its tags (null when they cannot be read). Null when it is gone.
@@ -151,6 +159,7 @@ class DocumentEditSaveService {
     required Iterable<String> changedCardIds,
     Future<void> Function()? alsoWrite,
   }) async {
+    if (await _fileExisting(record) case final existing?) return existing;
     final created = await _createSitting(
       record: record,
       changedCardIds: changedCardIds,
@@ -164,6 +173,26 @@ class DocumentEditSaveService {
       return await read(record.id) ?? created;
     }
     return created;
+  }
+
+  /// The document the diver already has with [record]'s pages, now also
+  /// filed under [record]'s records (issue #5272); null to create [record].
+  /// What the new one's details said is not kept: the existing document is
+  /// the one with those pages.
+  Future<DocumentRecord?> _fileExisting(DocumentRecord record) async {
+    final matcher = _existing;
+    final diverId = record.document.diverId;
+    if (matcher == null || diverId == null || record.pages.isEmpty) {
+      return null;
+    }
+    final bytes = [for (final p in record.pages) ?p.bytes];
+    if (bytes.length != record.pages.length) return null;
+    final id = await matcher.matchPages(bytes, diverId: diverId);
+    if (id == null) return null;
+    for (final owner in record.document.owners) {
+      await _documents.linkOwner(owner, [id]);
+    }
+    return read(id);
   }
 
   Future<DocumentRecord> _createSitting({
@@ -192,5 +221,7 @@ final documentEditSaveServiceProvider = Provider<DocumentEditSaveService>(
   (ref) => DocumentEditSaveService(
     ref.watch(documentRepositoryProvider),
     ref.watch(tagLinkRepositoryProvider(domain.TagScope.documents)),
+    // A document the diver already has is filed, not saved twice (#5272).
+    existing: ExistingDocumentMatcher(DatabaseService.instance.database),
   ),
 );

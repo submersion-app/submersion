@@ -30548,6 +30548,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documents_owners_add => 'Iktatás egy másik bejegyzés alá';
 
   @override
+  String get documents_linkedExisting =>
+      'Már a könyvtáradban van: összekapcsolva';
+
+  @override
   String get documents_owner_pickerTitle => 'Ide sorolás';
 
   @override

@@ -7682,6 +7682,7 @@
   "documents_filter_all": "Tous",
   "documents_detail_owner": "Classé dans",
   "documents_owners_add": "Classer sous un autre élément",
+  "documents_linkedExisting": "Déjà dans votre bibliothèque : lié",
   "documents_owner_pickerTitle": "Classer dans",
   "documents_owner_search": "Rechercher",
   "documents_owner_none": "Rien dans lequel classer pour l'instant",

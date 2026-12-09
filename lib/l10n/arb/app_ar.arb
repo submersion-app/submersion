@@ -7963,6 +7963,7 @@
   "documents_filter_all": "الكل",
   "documents_detail_owner": "مُصنّف ضمن",
   "documents_owners_add": "حفظ ضمن سجل آخر",
+  "documents_linkedExisting": "موجود في مكتبتك: تم الربط",
   "documents_owner_pickerTitle": "تصنيف ضمن",
   "documents_owner_search": "بحث",
   "documents_owner_none": "لا يوجد ما يُصنَّف ضمنه بعد",

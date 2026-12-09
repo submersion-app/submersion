@@ -7682,6 +7682,7 @@
   "documents_filter_all": "Mind",
   "documents_detail_owner": "Ide sorolva",
   "documents_owners_add": "Iktatás egy másik bejegyzés alá",
+  "documents_linkedExisting": "Már a könyvtáradban van: összekapcsolva",
   "documents_owner_pickerTitle": "Ide sorolás",
   "documents_owner_search": "Keresés",
   "documents_owner_none": "Még nincs mihez sorolni",
