@@ -27919,6 +27919,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Planos salvos: ordenação';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Sugerir regulador do último mergulho';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Viagens: ordenação';
 
   @override
@@ -42511,6 +42515,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'Mostrar nos seletores de cilindro';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Sugerir regulador do último mergulho';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Ao escolher um tamanho de cilindro, preenche o regulador usado com ele no seu último mergulho';
 
   @override
   String get tankPresets_title => 'Presets de Cilindro';

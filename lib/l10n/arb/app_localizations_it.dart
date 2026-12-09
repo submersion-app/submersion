@@ -27930,6 +27930,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Piani salvati: ordinamento';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Suggerisci l\'erogatore dell\'ultima immersione';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Viaggi: ordinamento';
 
   @override
@@ -42549,6 +42553,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'Mostra nei selettori di bombola';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Suggerisci l\'erogatore dell\'ultima immersione';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Scegliendo una misura di bombola si compila l\'erogatore usato con essa nella tua ultima immersione';
 
   @override
   String get tankPresets_title => 'Preset bombole';

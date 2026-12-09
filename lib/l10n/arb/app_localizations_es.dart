@@ -27930,6 +27930,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Planes guardados: orden';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Sugerir regulador de la última inmersión';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Viajes: orden';
 
   @override
@@ -42568,6 +42572,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tankPresets_showInPickers =>
       'Mostrar en los selectores de botella';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Sugerir regulador de la última inmersión';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Al elegir un tamaño de botella se rellena el regulador usado con ella en tu última inmersión';
 
   @override
   String get tankPresets_title => 'Presets de botella';

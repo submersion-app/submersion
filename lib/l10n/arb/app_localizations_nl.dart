@@ -27767,6 +27767,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Opgeslagen plannen: sortering';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Ademautomaat van laatste duik voorstellen';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Reizen: sortering';
 
   @override
@@ -42259,6 +42263,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'Tonen in flessenkiezers';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Ademautomaat van laatste duik voorstellen';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Bij het kiezen van een flesmaat wordt de ademautomaat ingevuld die je er bij je laatste duik mee gebruikte';
 
   @override
   String get tankPresets_title => 'Flesinstellingen';

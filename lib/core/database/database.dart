@@ -365,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 432;
+  static const int currentSchemaVersion = 434;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2053,6 +2053,11 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 432: open work (#5419,
     // #5536) claims 431.
     432,
+    // v434: diver_settings.suggest_regulator_from_last_dive, whether a
+    // chosen cylinder size fills in its last regulator (issue #5569).
+    // Defaulted on, no backfill; the floor does not move. Numbered 434: open
+    // work claims 431 (#5419, #5536) and 433 (#5570).
+    434,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

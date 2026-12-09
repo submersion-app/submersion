@@ -43542,6 +43542,12 @@ abstract class AppLocalizations {
   /// **'Saved plans sort'**
   String get settings_conflict_field_divePlanListSort;
 
+  /// No description provided for @settings_conflict_field_suggestRegulatorFromLastDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest regulator from last dive'**
+  String get settings_conflict_field_suggestRegulatorFromLastDive;
+
   /// Label for a saved list arrangement in a sync conflict
   ///
   /// In en, this message translates to:
@@ -66196,6 +66202,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show in cylinder pickers'**
   String get tankPresets_showInPickers;
+
+  /// No description provided for @tankPresets_suggestRegulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest regulator from last dive'**
+  String get tankPresets_suggestRegulator;
+
+  /// No description provided for @tankPresets_suggestRegulator_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a cylinder size fills in the regulator used with it on your last dive'**
+  String get tankPresets_suggestRegulator_subtitle;
 
   /// No description provided for @tankPresets_title.
   ///

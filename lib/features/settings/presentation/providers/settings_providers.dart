@@ -469,6 +469,11 @@ class AppSettings implements UnitFormatterSettings {
   final String? defaultTankPreset;
   final bool applyDefaultTankToImports;
 
+  /// Whether choosing a cylinder size in the tank editor fills in the
+  /// regulator last used with it (issue #5569). Off leaves the field for the
+  /// diver to fill in.
+  final bool suggestRegulatorFromLastDive;
+
   /// Built-in tank preset slugs hidden from the pickers (issue #2305). The
   /// Tank Presets page still lists them, import matching still uses them.
   final Set<String> hiddenTankPresetIds;
@@ -1109,6 +1114,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultStartPressure = 200.0,
     this.defaultTankPreset = 'al80',
     this.applyDefaultTankToImports = false,
+    this.suggestRegulatorFromLastDive = true,
     this.hiddenTankPresetIds = const {},
     this.hiddenBuiltInIds = const {},
     // Decompression defaults
@@ -1381,6 +1387,7 @@ class AppSettings implements UnitFormatterSettings {
     String? defaultTankPreset,
     bool clearDefaultTankPreset = false,
     bool? applyDefaultTankToImports,
+    bool? suggestRegulatorFromLastDive,
     Set<String>? hiddenTankPresetIds,
     Map<String, Set<String>>? hiddenBuiltInIds,
     int? gfLow,
@@ -1640,6 +1647,8 @@ class AppSettings implements UnitFormatterSettings {
           : (defaultTankPreset ?? this.defaultTankPreset),
       applyDefaultTankToImports:
           applyDefaultTankToImports ?? this.applyDefaultTankToImports,
+      suggestRegulatorFromLastDive:
+          suggestRegulatorFromLastDive ?? this.suggestRegulatorFromLastDive,
       hiddenTankPresetIds: hiddenTankPresetIds ?? this.hiddenTankPresetIds,
       hiddenBuiltInIds: hiddenBuiltInIds ?? this.hiddenBuiltInIds,
       gfLow: gfLow ?? this.gfLow,
@@ -2945,6 +2954,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));
+
+  Future<void> setSuggestRegulatorFromLastDive(bool value) =>
+      _update((s) => s.copyWith(suggestRegulatorFromLastDive: value));
 
   // Decompression & Safety setters
 
