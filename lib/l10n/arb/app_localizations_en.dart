@@ -27527,6 +27527,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => 'Saved plans sort';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Suggest regulator from last dive';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Trip list sort';
 
   @override
@@ -41866,6 +41870,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'Show in cylinder pickers';
+
+  @override
+  String get tankPresets_suggestRegulator => 'Suggest regulator from last dive';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Choosing a cylinder size fills in the regulator used with it on your last dive';
 
   @override
   String get tankPresets_title => 'Cylinder Presets';

@@ -17288,6 +17288,7 @@
   "@settings_conflict_field_divePlanListSort": {
     "description": "Label for a saved list arrangement in a sync conflict"
   },
+  "settings_conflict_field_suggestRegulatorFromLastDive": "Suggest regulator from last dive",
   "settings_conflict_field_tripListSort": "Trip list sort",
   "@settings_conflict_field_tripListSort": {
     "description": "Label for a saved list arrangement in a sync conflict"
@@ -25807,6 +25808,8 @@
   "tankPresets_noPresets": "No cylinder presets available",
   "tankPresets_setAsDefault": "Set as default",
   "tankPresets_showInPickers": "Show in cylinder pickers",
+  "tankPresets_suggestRegulator": "Suggest regulator from last dive",
+  "tankPresets_suggestRegulator_subtitle": "Choosing a cylinder size fills in the regulator used with it on your last dive",
   "tankPresets_title": "Cylinder Presets",
   "tools_gpsLogger_title": "GPS Logger",
   "tools_weight_bodyWeightOptional": "Body Weight (optional)",

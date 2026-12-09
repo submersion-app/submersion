@@ -50,6 +50,25 @@ void main() {
       expect(updated.applyDefaultTankToImports, true);
     });
 
+    // Issue #5569: on by default, so nothing changes until a diver turns
+    // the suggestion off.
+    test('has suggestRegulatorFromLastDive true as default', () {
+      const settings = AppSettings();
+      expect(settings.suggestRegulatorFromLastDive, true);
+    });
+
+    test('copyWith updates suggestRegulatorFromLastDive', () {
+      const settings = AppSettings();
+      final updated = settings.copyWith(suggestRegulatorFromLastDive: false);
+      expect(updated.suggestRegulatorFromLastDive, false);
+      expect(
+        updated
+            .copyWith(defaultTankPreset: 'hp100')
+            .suggestRegulatorFromLastDive,
+        false,
+      );
+    });
+
     test('copyWith can clear defaultTankPreset', () {
       const settings = AppSettings(defaultTankPreset: 'hp100');
       final updated = settings.copyWith(clearDefaultTankPreset: true);

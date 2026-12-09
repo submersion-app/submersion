@@ -27317,6 +27317,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => 'תוכניות שמורות: מיון';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'הצע רגולטור מהצלילה האחרונה';
+
+  @override
   String get settings_conflict_field_tripListSort => 'טיולים: מיון';
 
   @override
@@ -41532,6 +41536,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'הצג בבוררי הבלונים';
+
+  @override
+  String get tankPresets_suggestRegulator => 'הצע רגולטור מהצלילה האחרונה';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'בחירת גודל בלון ממלאת את הרגולטור ששימש איתו בצלילה האחרונה שלך';
 
   @override
   String get tankPresets_title => 'תבניות בלון';

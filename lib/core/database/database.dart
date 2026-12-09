@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 433;
+  static const int currentSchemaVersion = 434;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2069,8 +2069,13 @@ class AppDatabase extends _$AppDatabase {
     432,
     // v433: media_owner_links and document_owner_links; every single owner
     // column on media and documents moves into them (issue #5272). The
-    // floor rises to 433. Numbered 433: main holds 432 and open work claims 431.
+    // floor rises to 433. Numbered 433: open work claimed 430 to 432; main left 433 for it.
     433,
+    // v434: diver_settings.suggest_regulator_from_last_dive, whether a
+    // chosen cylinder size fills in its last regulator (issue #5569).
+    // Defaulted on, no backfill; the floor does not move. Numbered 434: open
+    // work claims 431 (#5419, #5536) and 433 (#5570).
+    434,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -194,8 +194,12 @@ extension TableBackstopsFromV217 on AppDatabase {
     await _assertMediaEquipmentSchema();
 
     // v433 backstop: the owner link tables (issue #5272; synced,
-    // idempotent). The fold itself never runs here.
+    // idempotent), then the fold of any owner a legacy column still holds:
+    // a database that reached v434 on a build without the v433 rung skipped
+    // it, and would otherwise open with every photo and document on no
+    // record. A no-op once the columns are empty.
     await _assertOwnerLinkSchema();
+    await foldLegacyOwnerColumns(this);
 
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289

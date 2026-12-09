@@ -27827,6 +27827,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Mentett tervek: rendezés';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Automata javaslata az utolsó merülésből';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Utak: rendezés';
 
   @override
@@ -42321,6 +42325,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'Megjelenítés a palackválasztókban';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Automata javaslata az utolsó merülésből';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Palackméret választásakor kitölti az utolsó merülésen vele használt automatát';
 
   @override
   String get tankPresets_title => 'Palacksablonok';

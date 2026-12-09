@@ -28427,6 +28427,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخطط المحفوظة: الترتيب';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'اقتراح المنظم من آخر غطسة';
+
+  @override
   String get settings_conflict_field_tripListSort => 'الرحلات: الترتيب';
 
   @override
@@ -43180,6 +43184,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tankPresets_showInPickers => 'إظهار في قوائم اختيار الأسطوانة';
+
+  @override
+  String get tankPresets_suggestRegulator => 'اقتراح المنظم من آخر غطسة';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'اختيار حجم الأسطوانة يملأ المنظم الذي استُخدم معها في آخر غطسة';
 
   @override
   String get tankPresets_title => 'إعدادات الأسطوانات';

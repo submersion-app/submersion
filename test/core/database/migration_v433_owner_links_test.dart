@@ -103,6 +103,27 @@ void main() {
     ]);
   });
 
+  // A library that reached v434 on a build without this rung skipped it:
+  // the open-time backstop folds its owners all the same.
+  test(
+    'a library at v434 that skipped v433 has its owners folded on open',
+    () async {
+      final db = reopen(
+        await databaseAt(434, (db) => insertMedia(db, 'm1', diveId: 'd1')),
+      );
+
+      expect(
+        await rows(db, 'SELECT media_id, dive_id FROM media_owner_links'),
+        [
+          {'media_id': 'm1', 'dive_id': 'd1'},
+        ],
+      );
+      expect(await rows(db, 'SELECT dive_id FROM media'), [
+        {'dive_id': null},
+      ]);
+    },
+  );
+
   test('v433 moves a document owner column into one link', () async {
     final db = reopen(
       await databaseAt(

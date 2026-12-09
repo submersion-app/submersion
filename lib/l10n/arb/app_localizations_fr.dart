@@ -27993,6 +27993,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plans enregistrés: tri';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Suggérer le détendeur de la dernière plongée';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Voyages: tri';
 
   @override
@@ -42657,6 +42661,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tankPresets_showInPickers =>
       'Afficher dans les sélecteurs de bloc';
+
+  @override
+  String get tankPresets_suggestRegulator =>
+      'Suggérer le détendeur de la dernière plongée';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Choisir une taille de bloc renseigne le détendeur utilisé avec lui lors de votre dernière plongée';
 
   @override
   String get tankPresets_title => 'Presets de blocs';

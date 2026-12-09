@@ -390,6 +390,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: divePlanListSortLabeler,
   ),
+  'suggestRegulatorFromLastDive': ConflictField(
+    (l) => l.settings_conflict_field_suggestRegulatorFromLastDive,
+    FieldKind.boolean,
+  ),
   'tripListSort': ConflictField(
     (l) => l.settings_conflict_field_tripListSort,
     FieldKind.enumValue,

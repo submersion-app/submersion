@@ -87,6 +87,7 @@ part 'helpers/data_source_migrations.dart';
 part 'helpers/deco_status_migrations.dart';
 part 'helpers/deco_zone_migrations.dart';
 part 'helpers/map_overlay_migrations.dart';
+part 'helpers/regulator_suggestion_migrations.dart';
 part 'helpers/derived_metrics_migrations.dart';
 part 'helpers/dive_computer_auto_download_migrations.dart';
 part 'helpers/dive_computer_connection_migrations.dart';
