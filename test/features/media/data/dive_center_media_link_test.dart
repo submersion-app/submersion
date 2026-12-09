@@ -182,6 +182,12 @@ void main() {
       "UPDATE media SET dive_center_id = 'c2' WHERE id IN (?, ?)",
       [moved, stays],
     );
+    // A move: off c1 as well as on c2 (issue #5272).
+    await db.customStatement(
+      "DELETE FROM media_owner_links WHERE dive_center_id = 'c1' "
+      'AND media_id IN (?, ?)',
+      [moved, stays],
+    );
     final deleted = <String>[];
     final service = MediaUnlinkService(
       repository: repo,
