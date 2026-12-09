@@ -244,6 +244,25 @@ void main() {
     expect(await hlcOf('dive_tanks', 'computers'), clock);
   });
 
+  test('a cylinder only the pressure backfill writes is attributed to the '
+      'source', () async {
+    await seedDive();
+    // The carry-over leaves this cylinder as it is (its gas already matches
+    // the parse), so only the backfill from the samples writes it.
+    await db.customStatement(
+      "UPDATE dive_tanks SET o2_percent = 32 WHERE id = 'computers'",
+    );
+
+    await reparse(airIntegrated: true);
+
+    final tank = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('computers'))).getSingle();
+    expect(tank.startPressure, 200, reason: 'filled from the samples');
+    expect(tank.sourceId, 'src-1');
+    expect(await pending('diveTanks'), contains('computers'));
+  });
+
   test('a peer\'s unsynced edit to the dive survives a re-parse that '
       'changed nothing', () async {
     addTearDown(SyncClock.instance.reset);

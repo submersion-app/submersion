@@ -474,17 +474,6 @@ class ReparseService {
               in storedSeriesTanks.entries)
             if (!keptUnpaired.contains(tankId)) seriesId,
         ], diveId: diveId);
-        // A tank this parse gained is new, with no source yet (v251, issue
-        // #2716); a single-source dive's one source is it. Only a cylinder
-        // this parse wrote: one the diver added and the parse left alone
-        // keeps its clock (issue #5529).
-        await attributeTankSources(
-          db,
-          _sync,
-          diveId,
-          now: now.millisecondsSinceEpoch,
-          only: carried.written,
-        );
         final backfill = await _replaceTankPressureProfiles(
           diveId: diveId,
           computerId: computerId,
@@ -495,6 +484,19 @@ class ReparseService {
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
         cylindersWritten.addAll(backfill.written);
+        // A tank this parse gained is new, with no source yet (v251, issue
+        // #2716); a single-source dive's one source is it. Only a cylinder
+        // this parse wrote, in the carry-over or the pressure backfill: one
+        // the diver added and the parse left alone keeps its clock (issue
+        // #5529). After the backfill, so its pressure series are in place
+        // for the attribution to read.
+        await attributeTankSources(
+          db,
+          _sync,
+          diveId,
+          now: now.millisecondsSinceEpoch,
+          only: Set.of(cylindersWritten),
+        );
         cylindersKept = [...carried.kept, ...backfill.kept];
         if (rewritesSwitches) {
           insertedSwitchIds = await _insertGasSwitches(
