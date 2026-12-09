@@ -653,5 +653,30 @@ extension RungsFromV340 on AppDatabase {
     // holds 430.
     if (from < 431) await _assertPlanOverheadColumn();
     if (from < 431) await reportProgress();
+
+    // v432 (issue #5520): dives.removed_cylinders, the cylinders the diver
+    // removed, so a resync or re-parse does not add them back. Nullable, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 432: open work (#5419, #5536) claims 431.
+    if (from < 432) await _assertDiveRemovedCylindersColumn();
+    if (from < 432) await reportProgress();
+
+    // v433 (issue #5272): a photo, video or document can belong to many
+    // records. Every single owner column moves into media_owner_links or
+    // document_owner_links (ids derived from the link, tombstoned links
+    // skipped, new links unstamped for the HLC backfill) and is cleared.
+    // The same fold runs after every inbound sync apply for peers below
+    // v433. The floor rises to 433. Numbered 433: open work claimed 430 to
+    // 432; main left 433 for it.
+    if (from < 433) await _moveOwnersIntoLinks();
+    if (from < 433) await reportProgress();
+
+    // v434 (issue #5569): diver_settings.suggest_regulator_from_last_dive,
+    // whether choosing a cylinder size fills in the regulator last used with
+    // it. Defaulted on, no backfill; re-asserted in beforeOpen. The floor
+    // does not move. Numbered 434: open work claims 431 (#5419, #5536) and
+    // 433 (#5570).
+    if (from < 434) await _assertRegulatorSuggestionColumn();
+    if (from < 434) await reportProgress();
   }
 }

@@ -19,7 +19,10 @@ class _FakeImportedFiles extends ImportedFileRepository {
   _FakeImportedFiles(this.files);
 
   @override
-  Future<Uint8List?> read(String id) async => files[id];
+  Future<StoredImportedFile?> readFile(String id) async {
+    final bytes = files[id];
+    return bytes == null ? null : StoredImportedFile(bytes: bytes);
+  }
 }
 
 class _FakeParser implements ImportParser {
@@ -53,6 +56,8 @@ void main() {
     String sourceFileFormat = 'uddf',
     int? runtimeSeconds,
     String? sourceDiverKey,
+    DateTime? sourceEntryTime,
+    DateTime? entryTime,
   }) async {
     const diveId = 'dive-1';
     await db
@@ -64,6 +69,7 @@ void main() {
             maxDepth: Value(maxDepth),
             bottomTime: Value(bottomTimeSeconds),
             runtime: Value(runtimeSeconds),
+            entryTime: Value(entryTime?.millisecondsSinceEpoch),
             createdAt: dateTime.millisecondsSinceEpoch,
             updatedAt: dateTime.millisecondsSinceEpoch,
           ),
@@ -80,6 +86,7 @@ void main() {
             sourceFileFormat: Value(sourceFileFormat),
             importedFileId: Value(importedFileId),
             sourceDiverKey: Value(sourceDiverKey),
+            entryTime: Value(sourceEntryTime),
           ),
         );
     return diveId;
@@ -373,6 +380,47 @@ void main() {
         );
       },
     );
+
+    // Corrected before marks existed: no mark, but the source snapshot
+    // still holds the file's 18.6 m (#5528).
+    Future<DiveResyncOrchestrator> correctedUnmarked() async {
+      final orchestrator = await markedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = NULL, cns_start = 12',
+      );
+      await db.customStatement('UPDATE dive_data_sources SET max_depth = 18.6');
+      return orchestrator;
+    }
+
+    test('a resync keeps a value corrected before marks existed', () async {
+      final orchestrator = await correctedUnmarked();
+
+      expect((await orchestrator.resync('dive-1')).succeeded, isTrue);
+
+      expect((await stored()).maxDepth, 19.0);
+    });
+
+    test('the preview lists a value corrected before marks existed', () async {
+      final orchestrator = await correctedUnmarked();
+
+      final changes = await orchestrator.previewHandSetChanges('dive-1');
+
+      expect(
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
+        [(HandSetField.maxDepth, 19.0, 18.2)],
+      );
+    });
+
+    test('a resync keeps the starting CNS when the file has none', () async {
+      final orchestrator = await correctedUnmarked();
+
+      await orchestrator.resync('dive-1');
+
+      expect((await stored()).cnsStart, 12);
+    });
 
     test('a resync takes the file\'s value where the diver chose it', () async {
       final orchestrator = await markedDive();
@@ -745,15 +793,171 @@ void main() {
       test('resyncs when every matching dive is the same diver\'s', () async {
         final dive = await resyncAgainst([
           diveBy('name:Ann Lee', maxDepth: 18.4),
+          // Still a probable match, but ranked below the first: within 5
+          // minutes the two would tie, and a tie is ambiguousCopy (#5517).
           diveBy(
             'name:Ann Lee',
             maxDepth: 18.2,
-            offset: const Duration(minutes: 5),
+            offset: const Duration(minutes: 8),
           ),
         ], expectOutcome: (o) => expect(o.succeeded, isTrue));
 
         expect(dive.maxDepth, 18.4);
       });
+    });
+  });
+
+  // A dive whose start was corrected after import (issue #5523).
+  group('a corrected start', () {
+    final fileStart = DateTime(2026, 9, 1, 9);
+
+    DiveResyncOrchestrator orchestrator() => DiveResyncOrchestrator(
+      db: db,
+      importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+      parserFor: (_) => _FakeParser(
+        ImportPayload(
+          entities: {
+            ImportEntityType.dives: [
+              {
+                'dateTime': fileStart,
+                'maxDepth': 18.2,
+                'duration': const Duration(minutes: 41),
+              },
+            ],
+          },
+        ),
+      ),
+    );
+
+    Future<Dive> stored() =>
+        (db.select(db.dives)..where((t) => t.id.equals('dive-1'))).getSingle();
+
+    Future<DiveDataSourcesData> source() => (db.select(
+      db.diveDataSources,
+    )..where((t) => t.id.equals('src-1'))).getSingle();
+
+    test('a whole-hour clock repair resyncs and keeps the corrected clock, '
+        'on the dive and its source', () async {
+      final corrected = fileStart.add(const Duration(hours: 2));
+      await seedDiveWithSource(
+        dateTime: corrected,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: corrected,
+      );
+
+      final outcome = await orchestrator().resync('dive-1');
+
+      expect(outcome.succeeded, isTrue);
+      final dive = await stored();
+      expect(dive.maxDepth, 18.2);
+      expect(dive.diveDateTime, corrected.millisecondsSinceEpoch);
+      expect(
+        dive.exitTime,
+        corrected.add(const Duration(minutes: 41)).millisecondsSinceEpoch,
+      );
+      expect((await source()).entryTime, corrected);
+      expect(dive.handSetFields, isNull);
+    });
+
+    DiveResyncOrchestrator neverParses() => DiveResyncOrchestrator(
+      db: db,
+      importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+      parserFor: (_) => throw StateError('must not parse'),
+    );
+
+    test('the preview of an unmoved dive with nothing marked reads no '
+        'file', () async {
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: fileStart,
+      );
+
+      expect(await neverParses().previewHandSetChanges('dive-1'), isEmpty);
+    });
+
+    test('nor does one whose recorded start is its entry time', () async {
+      // The app's UDDF records an entry time ahead of the start.
+      final entry = fileStart.subtract(const Duration(minutes: 1));
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        entryTime: entry,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: entry,
+      );
+
+      expect(await neverParses().previewHandSetChanges('dive-1'), isEmpty);
+    });
+
+    group('a start moved by hand with no mark', () {
+      final moved = fileStart.add(const Duration(hours: 3, minutes: 20));
+
+      Future<void> seed() => seedDiveWithSource(
+        dateTime: moved,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: fileStart,
+      );
+
+      test('a resync keeps it, and marks it set by hand', () async {
+        await seed();
+
+        final outcome = await orchestrator().resync('dive-1');
+
+        expect(outcome.succeeded, isTrue);
+        final dive = await stored();
+        expect(dive.maxDepth, 18.2);
+        expect(dive.diveDateTime, moved.millisecondsSinceEpoch);
+        expect(
+          dive.exitTime,
+          moved.add(const Duration(minutes: 41)).millisecondsSinceEpoch,
+        );
+        expect(
+          HandSetMarks.decode(dive.handSetFields),
+          contains(HandSetField.entryTime.name),
+        );
+        // The source still records the file's clock.
+        expect((await source()).entryTime, fileStart);
+      });
+
+      test('the preview lists it with the file\'s start', () async {
+        await seed();
+
+        final changes = await orchestrator().previewHandSetChanges('dive-1');
+
+        final start = changes.whereType<HandSetChange>().single;
+        expect(start.field, HandSetField.entryTime);
+        expect(start.parsedValue, (
+          fileStart.millisecondsSinceEpoch,
+          fileStart.millisecondsSinceEpoch,
+        ));
+        expect((await stored()).handSetFields, isNull);
+      });
+
+      test(
+        'a resync takes the file\'s start where the diver chose it',
+        () async {
+          await seed();
+          final changes = await orchestrator().previewHandSetChanges('dive-1');
+
+          final outcome = await orchestrator().resync(
+            'dive-1',
+            replaceHandSet: changes,
+          );
+
+          expect(outcome.succeeded, isTrue);
+          final dive = await stored();
+          expect(dive.diveDateTime, fileStart.millisecondsSinceEpoch);
+          expect(HandSetMarks.decode(dive.handSetFields), isEmpty);
+        },
+      );
     });
   });
 }

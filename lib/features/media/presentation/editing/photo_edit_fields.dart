@@ -7,6 +7,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/site_attachment_category.dart';
 import 'package:submersion/features/media/domain/services/media_repair_types.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owner_edits.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/helpers/media_time_choice.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -23,6 +24,7 @@ const photoDetailsCardId = 'details';
 const photoFileCardId = 'file';
 const photoTagsCardId = 'tags';
 const photoGearCardId = 'gear';
+const photoOwnersCardId = 'owners';
 
 /// The viewer's held Unlink (issue #5126), named in History as Unlink.
 const photoUnlinkCardId = 'unlink';
@@ -60,6 +62,17 @@ final photoGearField = EditField<PhotoRecord, MediaGearEdits>(
   read: (_) => MediaGearEdits.none,
   write: (record, edits) =>
       record.copyWith(gearIds: edits.applyTo(record.gearIds)),
+);
+
+/// The records the photo is attached to (#5272), as edits on its stored
+/// owners.
+final photoOwnersField = EditField<PhotoRecord, MediaOwnerEdits>(
+  id: 'photoOwners',
+  cardId: photoOwnersCardId,
+  read: (_) => MediaOwnerEdits.none,
+  write: (record, edits) => record.copyWith(
+    item: record.item.copyWith(owners: edits.applyTo(record.item.owners)),
+  ),
 );
 
 /// The moment in the dive the diver pinned the photo to.
@@ -243,7 +256,9 @@ MediaItem photoShownItem(
     enrichment: MediaEnrichment(
       id: existing?.id ?? '',
       mediaId: item.id,
-      diveId: item.diveId ?? existing?.diveId ?? '',
+      // The dive in view, whose enrichment this is: a photo can be on
+      // several, and its first need not be this one (issue #5272).
+      diveId: existing?.diveId ?? item.diveId ?? '',
       depthMeters: result.depthMeters,
       temperatureCelsius: result.temperatureCelsius,
       elapsedSeconds: result.elapsedSeconds,

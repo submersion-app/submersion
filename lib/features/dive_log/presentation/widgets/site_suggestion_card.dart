@@ -82,9 +82,15 @@ class SiteSuggestionCard extends ConsumerWidget {
     required this.diveId,
     required this.currentSite,
     required this.editing,
+    this.margin = EdgeInsets.zero,
   });
 
   final String diveId;
+
+  /// Space around the card when it shows, given by the page. The card
+  /// draws nothing until a suggestion loads, so the gap that separates it
+  /// from its neighbours must go with it (issue #5539).
+  final EdgeInsetsGeometry margin;
 
   /// The site the dive page shows for the dive while it is locked: the
   /// persisted one.
@@ -189,6 +195,7 @@ class SiteSuggestionCard extends ConsumerWidget {
       onCreate: onCreate,
       onAddLocation: onAddLocation,
       onDismiss: onDismiss,
+      margin: margin,
     );
     if (session != null) {
       return _sittingBanner(

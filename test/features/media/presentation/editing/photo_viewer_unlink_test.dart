@@ -170,6 +170,7 @@ void main() {
     final writers = viewerUnlinkWriters(
       ViewerUnlinkScope.library,
       <T>(_) => throw StateError('nothing is read'),
+      ownerId: null,
     );
     expect(() => writers.replace(const [], [], []), throwsUnsupportedError);
   });

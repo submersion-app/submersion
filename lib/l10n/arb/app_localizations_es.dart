@@ -8524,7 +8524,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tiempo total';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp. mín. del agua';
+  String get diveLog_detail_stat_minTemp => 'Temp. mínima';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -15424,6 +15424,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_equipmentType_vest => 'Chaleco de neopreno';
 
   @override
+  String get enum_equipmentType_shorts => 'Pantalón corto';
+
+  @override
   String get enum_equipmentType_wing => 'Ala';
 
   @override
@@ -21827,6 +21830,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ya están en tu biblioteca: vinculados',
+      one: 'Ya está en tu biblioteca: vinculado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27933,6 +27947,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Planes guardados: orden';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Sugerir regulador de la última inmersión';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Viajes: orden';
 
   @override
@@ -28733,6 +28751,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'Valores fijados a mano';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Botellas eliminadas';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -30843,6 +30864,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Archivado en';
+
+  @override
+  String get documents_owners_add => 'Archivar en otro registro';
+
+  @override
+  String get documents_linkedExisting => 'Ya está en tu biblioteca: vinculado';
 
   @override
   String get documents_owner_pickerTitle => 'Archivar en';
@@ -42570,6 +42597,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar en los selectores de botella';
 
   @override
+  String get tankPresets_suggestRegulator =>
+      'Sugerir regulador de la última inmersión';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Al elegir un tamaño de botella se rellena el regulador usado con ella en tu última inmersión';
+
+  @override
   String get tankPresets_title => 'Presets de botella';
 
   @override
@@ -43298,6 +43333,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelando...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Ya había otro reanálisis en curso, así que el tuyo no ha empezado. Vuelve a lanzarlo cuando este termine.';
+
+  @override
   String get reparseBatch_resultTitle => 'Reanálisis terminado';
 
   @override
@@ -43373,6 +43412,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Los valores que fijaste a mano se conservan.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'El modo de buceo, el diluyente, el conservadurismo, el tiempo de fondo y los valores de botella que cambiaste en una versión anterior de la app pueden reemplazarse.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43623,6 +43666,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'No se pudo resincronizar: el archivo original tiene una inmersión coincidente para más de un buceador y esta inmersión no registra de cuál procede';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'No se pudo resincronizar: el archivo original contiene esta inmersión más de una vez y esta inmersión no registra de qué copia procede';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45437,6 +45484,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get attrLabel_sock_type => 'Tipo';
 
   @override
+  String get attrLabel_shorts_type => 'Tipo';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Flotabilidad';
 
   @override
@@ -46058,6 +46108,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Traje seco (térmicos)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neopreno';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Técnico (con bolsillos)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Bañador (tela)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'De remolque';
@@ -58834,6 +58893,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, sin parada';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolado)';
   }
@@ -66579,6 +66641,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_info_editGear => 'Editar equipo';
 
   @override
+  String get media_info_attachedTo => 'Adjunto a';
+
+  @override
+  String get media_info_attachedToAdd => 'Adjuntar a otro registro';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Quitar de $name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return 'Abrir $name';
   }
@@ -67698,6 +67771,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Inmersiones reanalizadas';
+
+  @override
+  String get changeLog_label_resync =>
+      'Inmersión resincronizada desde su archivo original';
 
   @override
   String get changeLog_label_splitDive => 'Inmersión dividida';

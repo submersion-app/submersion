@@ -140,10 +140,15 @@ void main() {
           table.indexOf(EquipmentType.drysuit) + 1,
         );
       }
-      // In the exposure family, after the suits and ahead of the hood.
+      // In the exposure family, after the suits and ahead of the shorts
+      // (#5548) and the hood.
       expect(
         kCanonicalTypeOrder.indexOf(EquipmentType.vest),
-        kCanonicalTypeOrder.indexOf(EquipmentType.hood) - 1,
+        kCanonicalTypeOrder.indexOf(EquipmentType.drysuit) + 1,
+      );
+      expect(
+        kCanonicalTypeOrder.indexOf(EquipmentType.vest),
+        lessThan(kCanonicalTypeOrder.indexOf(EquipmentType.hood)),
       );
     });
 

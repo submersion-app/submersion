@@ -200,7 +200,7 @@ class SiteMediaListNotifier extends StateNotifier<AsyncValue<List<MediaItem>>> {
   Future<SiteUnlinkOutcome> unlinkMultipleMedia(List<String> ids) async {
     final outcome = await _ref
         .read(mediaUnlinkServiceProvider)
-        .unlinkFromSite(ids);
+        .unlinkFromSite(ids, siteId: _siteId);
     await refresh();
     return outcome;
   }

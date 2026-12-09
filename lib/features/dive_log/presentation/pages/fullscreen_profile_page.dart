@@ -631,6 +631,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                                 analysis?.computerStopsWithCalculatedCeiling ??
                                 false,
                             hasComputerStopInfo: analysis?.hasComputerStopInfo,
+                            decoIsPlanned: analysis?.decoIsPlanned ?? true,
                             recordedComputerMetrics:
                                 analysis?.recordedComputerMetrics,
                             ascentRates: analysis?.ascentRates,

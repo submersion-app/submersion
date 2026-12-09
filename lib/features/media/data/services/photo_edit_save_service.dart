@@ -8,7 +8,9 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/data/services/photo_record_reader.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
@@ -130,15 +132,17 @@ class PhotoEditSaveService {
       ),
       body: () => _db.transaction(() async {
         final stored = await _reader.read(mediaId, diverId: diverId);
+        // Still on the record the sitting began on (issue #5272: a photo
+        // can be on several, so not "the first link is that record").
+        bool lost(MediaOwnerKind kind, String? id) =>
+            id != null && !stored!.item.owners.has(MediaOwnerRef(kind, id));
         if (stored == null ||
-            (siteAtStart != null && stored.item.siteId != siteAtStart) ||
-            (equipmentAtStart != null &&
-                stored.item.equipmentId != equipmentAtStart) ||
-            (diveCenterAtStart != null &&
-                stored.item.diveCenterId != diveCenterAtStart)) {
+            lost(MediaOwnerKind.site, siteAtStart) ||
+            lost(MediaOwnerKind.equipment, equipmentAtStart) ||
+            lost(MediaOwnerKind.diveCenter, diveCenterAtStart)) {
           throw PhotoGoneError(mediaId);
         }
-        if (diveAtStart != null && stored.item.diveId != diveAtStart.id) {
+        if (lost(MediaOwnerKind.dive, diveAtStart?.id)) {
           throw PhotoMovedError(mediaId);
         }
         final merged = apply(stored);
@@ -181,10 +185,38 @@ class PhotoEditSaveService {
     if (!setEquals(after.gearIds.toSet(), before.gearIds.toSet())) {
       await _gear.replaceGear(id, after.gearIds);
     }
+    await _writeOwners(id, before, after);
     final diveId = after.item.diveId;
     final shift = after.diveShiftSeconds;
     if (diveId != null && shift != null && shift != before.diveShiftSeconds) {
       await _dives.setMediaTimeOffsetSeconds(diveId, shift);
+    }
+  }
+
+  /// The records the sitting attached the photo to and took it off (issue
+  /// #5272), against the owners stored now: a link made elsewhere since
+  /// the sitting began is kept. A dive left takes that dive's depth and
+  /// time with it.
+  Future<void> _writeOwners(
+    String id,
+    PhotoRecord before,
+    PhotoRecord after,
+  ) async {
+    final had = before.item.owners.refs.toSet();
+    final has = after.item.owners.refs.toSet();
+    if (setEquals(had, has)) return;
+    final links = MediaOwnerLinkRepository();
+    for (final owner in had.difference(has)) {
+      if (owner.kind == MediaOwnerKind.dive) {
+        await _media.unlinkFromDive([id], owner.id, notify: false);
+      } else {
+        await links.unlink(id, owner, notify: false);
+      }
+    }
+    for (final owner in after.item.owners.refs) {
+      if (!had.contains(owner)) {
+        await links.link(id, owner, notify: false);
+      }
     }
   }
 

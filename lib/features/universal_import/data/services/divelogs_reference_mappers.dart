@@ -65,12 +65,14 @@ abstract final class DivelogsReferenceMappers {
     if (MacDiveValueMapper.vestGarment.hasMatch(lower)) {
       return EquipmentType.vest;
     }
-    // Socks (#2900) ahead of the suit rows, which would read the "trocken"
-    // of "Trockentauchsocken" as a drysuit. Asked of the MacDive reader
-    // rather than its pattern, so a "Sock bag" is settled as a bag the way
+    // Socks (#2900) and shorts (#5548) ahead of the suit rows, which would
+    // read the "trocken" of "Trockentauchsocken" as a drysuit and claim
+    // "Drysuit shorts". Asked of the MacDive reader rather than its
+    // patterns, so a "Sock bag" or "Shorts bag" is settled as a bag the way
     // that reader settles it, and the bag row below claims it here too.
-    if (MacDiveValueMapper.equipmentType(lower) == EquipmentType.socks) {
-      return EquipmentType.socks;
+    final garment = MacDiveValueMapper.equipmentType(lower);
+    if (garment == EquipmentType.socks || garment == EquipmentType.shorts) {
+      return garment!;
     }
     for (final (keywords, type) in _leadingKeywords) {
       if (keywords.any(lower.contains)) return type;

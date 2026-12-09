@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 /// Gear items linked to photos and videos (issue #5046): "this photo shows
 /// my drysuit". Reads and writes the `media_equipment` junction only.
@@ -36,10 +37,11 @@ class MediaGearRepository {
 
   /// The media a link may name: photos and videos that are neither a
   /// signature nor a gear photo, as `m`.
-  static const linkableSql =
+  static final linkableSql =
       "m.file_type IN ('photo', 'video') "
       "AND m.source_type <> 'signature' "
-      'AND m.equipment_id IS NULL';
+      // Not a gear photo: on no gear item itself (issue #5272).
+      "AND NOT ${mediaHasOwnerSql('m', 'equipment_id')}";
 
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
@@ -173,9 +175,10 @@ class MediaGearRepository {
           'SELECT m.id AS id FROM media m '
           'JOIN media_equipment l ON l.media_id = m.id '
           'JOIN equipment e ON e.id = l.equipment_id '
-          'LEFT JOIN dives d ON d.id = m.dive_id '
+          "LEFT JOIN dives d ON d.id = ${mediaFirstOwnerSql('m', 'dive_id')} "
           'WHERE l.equipment_id = ?1 AND $linkableSql '
-          'AND (?2 IS NULL OR m.dive_id IS NULL OR d.diver_id = ?2) '
+          "AND (?2 IS NULL OR ${mediaFirstOwnerSql('m', 'dive_id')} IS NULL "
+          'OR d.diver_id = ?2) '
           // A photo on a trip itself shows where its trip does (#1746).
           'AND (?2 IS NULL OR ${VisibilityFilter.tripMediaVisibleSql('m', '?2')}) '
           // The gear's own visibility: owned, or shared with the viewer.
@@ -188,6 +191,7 @@ class MediaGearRepository {
           ],
           readsFrom: {
             _db.media,
+            _db.mediaOwnerLinks,
             _db.mediaEquipment,
             _db.dives,
             _db.equipment,
@@ -239,20 +243,28 @@ class MediaGearRepository {
     for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
       final rows = await _db
           .customSelect(
-            'SELECT m.*, d.dive_number AS g_dive_number, '
+            // A photo once for each of these dives it is on (issue #5272).
+            'SELECT m.*, ol.dive_id AS g_dive_id, '
+            'd.dive_number AS g_dive_number, '
             'd.dive_date_time AS g_dive_at, s.name AS g_site_name '
-            'FROM media m JOIN dives d ON d.id = m.dive_id '
+            'FROM media m JOIN media_owner_links ol ON ol.media_id = m.id '
+            'JOIN dives d ON d.id = ol.dive_id '
             'LEFT JOIN dive_sites s ON s.id = d.site_id '
-            'WHERE m.dive_id IN (${_marks(chunk)}) AND $linkableSql',
+            'WHERE ol.dive_id IN (${_marks(chunk)}) AND $linkableSql',
             variables: _vars(chunk),
-            readsFrom: {_db.media, _db.dives, _db.diveSites},
+            readsFrom: {
+              _db.media,
+              _db.mediaOwnerLinks,
+              _db.dives,
+              _db.diveSites,
+            },
           )
           .get();
       for (final r in rows) {
         final at = r.read<int>('g_dive_at');
         out.add((
           at: at,
-          dive: r.read<String>('dive_id'),
+          dive: r.read<String>('g_dive_id'),
           entry: MediaLibraryEntry(
             item: mediaItemFromRow(_db.media.map(r.data)),
             diveNumber: r.readNullable<int>('g_dive_number'),

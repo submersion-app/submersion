@@ -5,6 +5,9 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -61,14 +64,20 @@ void main() {
       final row = (await media.getMediaById(id))!;
       expect(row.diveId, 'd1');
       expect(row.tripId, isNull);
-      expect(await isPending(id), isTrue);
+      // The move travels as its link records (issue #5272).
+      final pending = await SyncRepository().getPendingRecords();
+      expect(
+        pending.map((r) => r.recordId),
+        contains(mediaOwnerLinkId(id, 'dive', 'd1')),
+      );
     },
   );
 
   test('a row whose trip was cleared meanwhile is left alone', () async {
     final id = await tripPhoto();
-    await media.updateMedia(
-      (await media.getMediaById(id))!.copyWith(tripId: null),
+    await MediaOwnerLinkRepository().unlink(
+      id,
+      const MediaOwnerRef(MediaOwnerKind.trip, 'T'),
     );
     await SyncRepository().clearPendingRecords();
 
@@ -113,7 +122,7 @@ void main() {
 
     test('a trip-only photo is deleted', () async {
       final id = await tripPhoto();
-      await service.unlinkFromTrip([id]);
+      await service.unlinkFromTrip([id], tripId: 'T');
       expect(deleted, [id]);
     });
 
@@ -130,7 +139,7 @@ void main() {
           updatedAt: DateTime.utc(2026, 4, 12),
         ),
       );
-      await service.unlinkFromTrip(['kept']);
+      await service.unlinkFromTrip(['kept'], tripId: 'T');
       expect(deleted, isEmpty);
       expect((await media.getMediaById('kept'))!.tripId, isNull);
     });
@@ -150,7 +159,7 @@ void main() {
         ),
       )).id;
 
-      await service.unlinkFromTripPhotos([onTrip, onDive]);
+      await service.unlinkFromTripPhotos([onTrip, onDive], tripId: 'T');
 
       expect(deleted, unorderedEquals([onTrip, onDive]));
     });
@@ -165,14 +174,17 @@ void main() {
       }
 
       expect(
-        await service.idsWithUserMetadataAtRiskForTripPhotos([kept, goes]),
+        await service.idsWithUserMetadataAtRiskForTripPhotos([
+          kept,
+          goes,
+        ], tripId: 'T'),
         {goes},
       );
     });
 
     test('a photo with a site keeps its row with the trip cleared', () async {
       final id = await tripPhoto(siteId: 's1');
-      await service.unlinkFromTrip([id]);
+      await service.unlinkFromTrip([id], tripId: 'T');
       expect(deleted, isEmpty);
       final row = (await media.getMediaById(id))!;
       expect(row.tripId, isNull);

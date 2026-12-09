@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_computer/data/services/transmitter_regi
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
+
 /// Issue #3668: with the diver's switch on, re-parsing a rebreather dive
 /// removes the cylinders of open-circuit gases no transmitter read and the
 /// diver never breathed, but never one the diver edited, and never a cylinder
@@ -376,6 +378,9 @@ void main() {
     'a registered bailout transmitter still takes the unused Air gas',
     () async {
       await storeTransmitters();
+      // Accounted for, so the bailout transmitter is one the parse gained
+      // (issue #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
       final service = ReparseService(
         db: db,
         omitUnusedOcGases: true,

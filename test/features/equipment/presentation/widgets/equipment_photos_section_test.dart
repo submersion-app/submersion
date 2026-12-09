@@ -36,8 +36,9 @@ class _RecordingUnlink extends MediaUnlinkService {
 
   @override
   Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) async {
     calls.add(mediaIds);
     return EquipmentUnlinkOutcome(deleted: mediaIds.length, keptLinked: 0);
   }
@@ -95,7 +96,7 @@ void main() {
     addTearDown(session.dispose);
     holdSittingMedia(
       session,
-      SittingMediaWriters.forEquipment(container.read),
+      SittingMediaWriters.forEquipment(container.read, equipmentId: 'reg-1'),
       cardId: 'photos',
     );
     return session;

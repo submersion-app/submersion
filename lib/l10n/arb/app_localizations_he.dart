@@ -8348,7 +8348,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+  String get diveLog_detail_stat_minTemp => 'טמפ\' מזערית';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -15108,6 +15108,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentType_vest => 'אפוד ניאופרן';
 
   @override
+  String get enum_equipmentType_shorts => 'מכנסיים קצרים';
+
+  @override
   String get enum_equipmentType_wing => 'כנף';
 
   @override
@@ -21366,6 +21369,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כבר בספרייה שלך: קושרו',
+      one: 'כבר בספרייה שלך: קושר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27309,6 +27323,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => 'תוכניות שמורות: מיון';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'הצע רגולטור מהצלילה האחרונה';
+
+  @override
   String get settings_conflict_field_tripListSort => 'טיולים: מיון';
 
   @override
@@ -28060,6 +28078,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'ערכים שהוגדרו ידנית';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'בלונים שהוסרו';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'הסטת זמן המדיה';
@@ -30067,6 +30088,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'מתויק תחת';
+
+  @override
+  String get documents_owners_add => 'תיוק תחת רשומה נוספת';
+
+  @override
+  String get documents_linkedExisting => 'כבר בספרייה שלך: קושר';
 
   @override
   String get documents_owner_pickerTitle => 'תיוק תחת';
@@ -41517,6 +41544,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tankPresets_showInPickers => 'הצג בבוררי הבלונים';
 
   @override
+  String get tankPresets_suggestRegulator => 'הצע רגולטור מהצלילה האחרונה';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'בחירת גודל בלון ממלאת את הרגולטור ששימש איתו בצלילה האחרונה שלך';
+
+  @override
   String get tankPresets_title => 'תבניות בלון';
 
   @override
@@ -42226,6 +42260,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_cancelling => 'מבטל...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.';
+
+  @override
   String get reparseBatch_resultTitle => 'הניתוח מחדש הסתיים';
 
   @override
@@ -42298,6 +42336,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => 'ערכים שהגדרת ידנית נשמרים.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42541,6 +42583,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'לא ניתן היה לסנכרן מחדש: בקובץ המקורי יש צלילה תואמת ליותר מצולל אחד, ובצלילה הזו לא נשמר מאיזו מהן היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -44299,6 +44345,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrLabel_sock_type => 'סוג';
 
   @override
+  String get attrLabel_shorts_type => 'סוג';
+
+  @override
   String get attrLabel_buoyancy_kg => 'ציפה';
 
   @override
@@ -44912,6 +44961,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'חליפה יבשה (תרמיות)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'ניאופרן';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'טכני (עם כיסים)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'מכנסי גלישה (בד)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'נגרר';
@@ -57566,6 +57624,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'דקו, ללא עצירה';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (אינטרפולציה)';
   }
@@ -65155,6 +65216,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_info_editGear => 'עריכת ציוד';
 
   @override
+  String get media_info_attachedTo => 'מצורף אל';
+
+  @override
+  String get media_info_attachedToAdd => 'צירוף לרשומה נוספת';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'הסרה מ-$name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return 'פתיחת $name';
   }
@@ -66247,6 +66319,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'צלילות נותחו מחדש';
+
+  @override
+  String get changeLog_label_resync => 'צלילה סונכרנה מחדש מהקובץ המקורי שלה';
 
   @override
   String get changeLog_label_splitDive => 'צלילה פוצלה';

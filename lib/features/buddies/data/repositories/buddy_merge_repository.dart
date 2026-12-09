@@ -628,6 +628,7 @@ class BuddyMergeRepository {
         await DocumentRepository().restoreOwners(
           DocumentOwnerKind.buddy,
           snapshot.documentOriginalBuddyIds,
+          movedTo: snapshot.originalSurvivor.id,
         );
 
         // 6. Restore certification buddy-owner links (issue #553). The deleted
