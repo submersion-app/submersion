@@ -73265,73 +73265,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_immich_subtitle =>
-      'Show photos from your Immich server on dive pages';
+      'عرض الصور من خادم Immich الخاص بك في صفحات الغطس';
 
   @override
   String get media_immich_description =>
-      'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
+      'تعرض صفحات الغطس الصور الموجودة على خادم Immich الخاص بك والتي التُقطت أثناء الغطسة. يكتفي Submersion بعرضها: لا يحفظ أي شيء ولا يرفعه. يبقى عنوان الخادم ومفتاح API على هذا الجهاز. يتطلب Immich 3.2 أو أحدث.';
 
   @override
-  String get media_immich_serverUrl => 'Server address';
+  String get media_immich_serverUrl => 'عنوان الخادم';
 
   @override
-  String get media_immich_apiKey => 'API key';
+  String get media_immich_apiKey => 'مفتاح API';
 
   @override
   String get media_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
+      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, album.read, user.read.';
 
   @override
-  String get media_immich_minutesBefore => 'Minutes before the dive';
+  String get media_immich_minutesBefore => 'دقائق قبل الغطسة';
 
   @override
-  String get media_immich_minutesAfter => 'Minutes after the dive';
+  String get media_immich_minutesAfter => 'دقائق بعد الغطسة';
 
   @override
-  String get media_immich_save => 'Test and save';
+  String get media_immich_save => 'اختبار وحفظ';
 
   @override
-  String get media_immich_disconnect => 'Disconnect';
+  String get media_immich_disconnect => 'قطع الاتصال';
 
   @override
   String get media_immich_tileTooltip =>
-      'Shown from Immich, not stored in Submersion';
+      'معروضة من Immich، وغير محفوظة في Submersion';
 
   @override
-  String get media_immich_error_unreachable =>
-      'The server could not be reached';
+  String get media_immich_error_unreachable => 'تعذر الوصول إلى الخادم';
 
   @override
-  String get media_immich_error_keyRejected =>
-      'The server did not accept the API key';
+  String get media_immich_error_keyRejected => 'لم يقبل الخادم مفتاح API';
 
   @override
-  String get media_immich_error_tooOld =>
-      'The server needs Immich 3.2 or later';
+  String get media_immich_error_tooOld => 'يتطلب الخادم Immich 3.2 أو أحدث';
 
   @override
-  String get media_immich_error_badAnswer =>
-      'The address does not answer like an Immich server';
+  String get media_immich_error_badAnswer => 'العنوان لا يستجيب كخادم Immich';
 
   @override
   String media_immich_error_status(int code) {
-    return 'The server answered with error $code';
+    return 'أجاب الخادم بالخطأ $code';
   }
 
   @override
-  String get media_immich_httpWarning =>
-      'Without https, the API key travels unencrypted';
+  String get media_immich_httpWarning => 'بدون https ينتقل مفتاح API دون تشفير';
 
   @override
-  String get media_immich_minutesInvalid => 'Enter 0 to 720';
+  String get media_immich_minutesInvalid => 'أدخل قيمة من 0 إلى 720';
 
   @override
   String media_immich_failed(String error) {
-    return 'Could not load photos from Immich: $error';
+    return 'تعذر تحميل الصور من Immich: $error';
   }
 
   @override
   String media_immich_connectedAs(String name) {
-    return 'Connected to Immich as $name';
+    return 'متصل بـ Immich باسم $name';
   }
 }

@@ -71650,73 +71650,72 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_immich_subtitle =>
-      'Show photos from your Immich server on dive pages';
+      'Fotók megjelenítése az Immich-szerveredről a merülések oldalán';
 
   @override
   String get media_immich_description =>
-      'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
+      'A merülések oldala megmutatja az Immich-szervereden lévő, a merülés alatt készült fotókat. A Submersion csak megjeleníti őket: semmit nem tárol és nem tölt fel. A szervercím és az API-kulcs ezen az eszközön marad. Immich 3.2 vagy újabb szükséges.';
 
   @override
-  String get media_immich_serverUrl => 'Server address';
+  String get media_immich_serverUrl => 'Szervercím';
 
   @override
-  String get media_immich_apiKey => 'API key';
+  String get media_immich_apiKey => 'API-kulcs';
 
   @override
   String get media_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, album.read, user.read.';
 
   @override
-  String get media_immich_minutesBefore => 'Minutes before the dive';
+  String get media_immich_minutesBefore => 'Percek a merülés előtt';
 
   @override
-  String get media_immich_minutesAfter => 'Minutes after the dive';
+  String get media_immich_minutesAfter => 'Percek a merülés után';
 
   @override
-  String get media_immich_save => 'Test and save';
+  String get media_immich_save => 'Teszt és mentés';
 
   @override
-  String get media_immich_disconnect => 'Disconnect';
+  String get media_immich_disconnect => 'Leválasztás';
 
   @override
   String get media_immich_tileTooltip =>
-      'Shown from Immich, not stored in Submersion';
+      'Az Immichből megjelenítve, nincs tárolva a Submersionben';
 
   @override
-  String get media_immich_error_unreachable =>
-      'The server could not be reached';
+  String get media_immich_error_unreachable => 'A szerver nem érhető el';
 
   @override
   String get media_immich_error_keyRejected =>
-      'The server did not accept the API key';
+      'A szerver nem fogadta el az API-kulcsot';
 
   @override
   String get media_immich_error_tooOld =>
-      'The server needs Immich 3.2 or later';
+      'A szerverhez Immich 3.2 vagy újabb kell';
 
   @override
   String get media_immich_error_badAnswer =>
-      'The address does not answer like an Immich server';
+      'A cím nem úgy válaszol, mint egy Immich-szerver';
 
   @override
   String media_immich_error_status(int code) {
-    return 'The server answered with error $code';
+    return 'A szerver $code hibával válaszolt';
   }
 
   @override
   String get media_immich_httpWarning =>
-      'Without https, the API key travels unencrypted';
+      'https nélkül az API-kulcs titkosítatlanul utazik';
 
   @override
-  String get media_immich_minutesInvalid => 'Enter 0 to 720';
+  String get media_immich_minutesInvalid => 'Adj meg 0 és 720 közötti értéket';
 
   @override
   String media_immich_failed(String error) {
-    return 'Could not load photos from Immich: $error';
+    return 'Nem sikerült betölteni a fotókat az Immichből: $error';
   }
 
   @override
   String media_immich_connectedAs(String name) {
-    return 'Connected to Immich as $name';
+    return 'Csatlakozva az Immichhez mint $name';
   }
 }

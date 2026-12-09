@@ -72130,73 +72130,73 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_immich_subtitle =>
-      'Show photos from your Immich server on dive pages';
+      'Muestra fotos de tu servidor Immich en las páginas de inmersión';
 
   @override
   String get media_immich_description =>
-      'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
+      'Las páginas de inmersión muestran las fotos de tu servidor Immich tomadas durante la inmersión. Submersion solo las muestra: no guarda ni sube nada. La dirección del servidor y la clave API se quedan en este dispositivo. Requiere Immich 3.2 o posterior.';
 
   @override
-  String get media_immich_serverUrl => 'Server address';
+  String get media_immich_serverUrl => 'Dirección del servidor';
 
   @override
-  String get media_immich_apiKey => 'API key';
+  String get media_immich_apiKey => 'Clave API';
 
   @override
   String get media_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
+      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, album.read, user.read.';
 
   @override
-  String get media_immich_minutesBefore => 'Minutes before the dive';
+  String get media_immich_minutesBefore => 'Minutos antes de la inmersión';
 
   @override
-  String get media_immich_minutesAfter => 'Minutes after the dive';
+  String get media_immich_minutesAfter => 'Minutos después de la inmersión';
 
   @override
-  String get media_immich_save => 'Test and save';
+  String get media_immich_save => 'Probar y guardar';
 
   @override
-  String get media_immich_disconnect => 'Disconnect';
+  String get media_immich_disconnect => 'Desconectar';
 
   @override
   String get media_immich_tileTooltip =>
-      'Shown from Immich, not stored in Submersion';
+      'Mostrada desde Immich, no guardada en Submersion';
 
   @override
   String get media_immich_error_unreachable =>
-      'The server could not be reached';
+      'No se pudo conectar con el servidor';
 
   @override
   String get media_immich_error_keyRejected =>
-      'The server did not accept the API key';
+      'El servidor no aceptó la clave API';
 
   @override
   String get media_immich_error_tooOld =>
-      'The server needs Immich 3.2 or later';
+      'El servidor requiere Immich 3.2 o posterior';
 
   @override
   String get media_immich_error_badAnswer =>
-      'The address does not answer like an Immich server';
+      'La dirección no responde como un servidor Immich';
 
   @override
   String media_immich_error_status(int code) {
-    return 'The server answered with error $code';
+    return 'El servidor respondió con el error $code';
   }
 
   @override
   String get media_immich_httpWarning =>
-      'Without https, the API key travels unencrypted';
+      'Sin https, la clave API viaja sin cifrar';
 
   @override
-  String get media_immich_minutesInvalid => 'Enter 0 to 720';
+  String get media_immich_minutesInvalid => 'Introduce un valor de 0 a 720';
 
   @override
   String media_immich_failed(String error) {
-    return 'Could not load photos from Immich: $error';
+    return 'No se pudieron cargar las fotos de Immich: $error';
   }
 
   @override
   String media_immich_connectedAs(String name) {
-    return 'Connected to Immich as $name';
+    return 'Conectado a Immich como $name';
   }
 }

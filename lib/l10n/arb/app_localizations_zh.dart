@@ -67565,74 +67565,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_immich_title => 'Immich';
 
   @override
-  String get media_immich_subtitle =>
-      'Show photos from your Immich server on dive pages';
+  String get media_immich_subtitle => '在潜水页面中显示 Immich 服务器上的照片';
 
   @override
   String get media_immich_description =>
-      'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
+      '潜水页面会显示 Immich 服务器上在潜水期间拍摄的照片。Submersion 只负责显示：不会保存或上传任何内容。服务器地址和 API 密钥仅保存在此设备上。需要 Immich 3.2 或更高版本。';
 
   @override
-  String get media_immich_serverUrl => 'Server address';
+  String get media_immich_serverUrl => '服务器地址';
 
   @override
-  String get media_immich_apiKey => 'API key';
+  String get media_immich_apiKey => 'API 密钥';
 
   @override
   String get media_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
+      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, album.read, user.read。';
 
   @override
-  String get media_immich_minutesBefore => 'Minutes before the dive';
+  String get media_immich_minutesBefore => '潜水前的分钟数';
 
   @override
-  String get media_immich_minutesAfter => 'Minutes after the dive';
+  String get media_immich_minutesAfter => '潜水后的分钟数';
 
   @override
-  String get media_immich_save => 'Test and save';
+  String get media_immich_save => '测试并保存';
 
   @override
-  String get media_immich_disconnect => 'Disconnect';
+  String get media_immich_disconnect => '断开连接';
 
   @override
-  String get media_immich_tileTooltip =>
-      'Shown from Immich, not stored in Submersion';
+  String get media_immich_tileTooltip => '来自 Immich 的显示，未保存在 Submersion 中';
 
   @override
-  String get media_immich_error_unreachable =>
-      'The server could not be reached';
+  String get media_immich_error_unreachable => '无法连接到服务器';
 
   @override
-  String get media_immich_error_keyRejected =>
-      'The server did not accept the API key';
+  String get media_immich_error_keyRejected => '服务器未接受该 API 密钥';
 
   @override
-  String get media_immich_error_tooOld =>
-      'The server needs Immich 3.2 or later';
+  String get media_immich_error_tooOld => '服务器需要 Immich 3.2 或更高版本';
 
   @override
-  String get media_immich_error_badAnswer =>
-      'The address does not answer like an Immich server';
+  String get media_immich_error_badAnswer => '该地址的响应不像 Immich 服务器';
 
   @override
   String media_immich_error_status(int code) {
-    return 'The server answered with error $code';
+    return '服务器返回错误 $code';
   }
 
   @override
-  String get media_immich_httpWarning =>
-      'Without https, the API key travels unencrypted';
+  String get media_immich_httpWarning => '未使用 https 时，API 密钥将以明文传输';
 
   @override
-  String get media_immich_minutesInvalid => 'Enter 0 to 720';
+  String get media_immich_minutesInvalid => '请输入 0 到 720';
 
   @override
   String media_immich_failed(String error) {
-    return 'Could not load photos from Immich: $error';
+    return '无法从 Immich 加载照片：$error';
   }
 
   @override
   String media_immich_connectedAs(String name) {
-    return 'Connected to Immich as $name';
+    return '已以 $name 身份连接到 Immich';
   }
 }
