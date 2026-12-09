@@ -107,8 +107,8 @@ void main() {
       final suit = model.placed.singleWhere((p) => p.item.id == 'w');
       final shorts = model.placed.singleWhere((p) => p.item.id == 's');
       expect(suit.zone, FigureZone.suit);
-      // Labelled from the thigh, so the leader points at the shorts.
-      expect(shorts.zone, FigureZone.thighLeft);
+      // Labelled from the waistband, so the leader points at the shorts.
+      expect(shorts.zone, FigureZone.waist);
       expect(shorts.pieceIds, ['shorts_front', 'shorts_back']);
       expect(model.tray, isEmpty);
     });
@@ -124,13 +124,38 @@ void main() {
         ]);
         expect(model.tray, isEmpty);
         final shorts = model.placed.singleWhere((p) => p.item.id == 's');
-        expect(shorts.zone, FigureZone.thighLeft);
+        expect(shorts.zone, FigureZone.waist);
       },
     );
 
-    test('two thigh pockets keep the thighs; the shorts move up', () {
+    test('a weight belt keeps the waist; the shorts move to the thigh', () {
+      final model = composeFigure(const [
+        FigureItemInput(id: 'w', type: EquipmentType.weights, name: 'Belt'),
+        FigureItemInput(id: 's', type: EquipmentType.shorts, name: 'Shorts'),
+      ]);
+      final zones = {for (final p in model.placed) p.item.id: p.zone};
+      expect(zones['w'], FigureZone.waist);
+      expect(zones['s'], FigureZone.thighLeft);
+      expect(model.tray, isEmpty);
+    });
+
+    test('with no weight belt, a second SMB keeps the thigh', () {
+      final model = composeFigure(const [
+        FigureItemInput(id: 's', type: EquipmentType.shorts, name: 'Tech'),
+        FigureItemInput(id: 'a', type: EquipmentType.smb, name: 'SMB'),
+        FigureItemInput(id: 'b', type: EquipmentType.smb, name: 'Backup SMB'),
+      ]);
+      final zones = {for (final p in model.placed) p.item.id: p.zone};
+      expect(zones['s'], FigureZone.waist);
+      expect(zones['a'], FigureZone.buttDRing);
+      expect(zones['b'], FigureZone.thighLeft);
+      expect(model.tray, isEmpty);
+    });
+
+    test('belt and two thigh pockets taken, the shorts move up', () {
       const thigh = {'pocket_mount': 'thigh'};
       final model = composeFigure(const [
+        FigureItemInput(id: 'w', type: EquipmentType.weights, name: 'Belt'),
         FigureItemInput(
           id: 'p1',
           type: EquipmentType.gearPocket,

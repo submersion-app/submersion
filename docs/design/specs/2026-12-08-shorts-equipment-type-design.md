@@ -53,11 +53,11 @@ the same shape as socks and gloves.
   and 0.3 kg dry mass. A thickness parsed from a legacy name ("1.5mm shorts")
   feeds the same neoprene rate.
 - **Figure:** front, back and side artwork on the hips, labelled from the
-  thigh so the leader points at the shorts (chosen over the vest's
-  underlayer anchor, whose leader pointed at the shoulder). Thigh pockets
-  keep the thigh; the shorts then fall back to the underlayer, suit and waist
-  anchors, and never take the suit slot from a wetsuit or drysuit in the same
-  set. The trim view maps it to a `shorts_side` piece.
+  waistband so the leader points at the shorts (chosen over the vest's
+  underlayer anchor, whose leader pointed at the shoulder). A weight belt or
+  waist pocket keeps the waist; the shorts then fall back to the left thigh,
+  the underlayer and the suit zone, and never take the suit slot from a
+  wetsuit or drysuit in the same set. The trim view maps it to a `shorts_side` piece.
 - **Icon:** a drawn shorts glyph in the equipment icon font.
 - **Importers:** MacDive, divelogs.de and the name reader match "shorts",
   "boardshorts" and German "Shorts"/"kurze Neoprenhose" as whole words ahead

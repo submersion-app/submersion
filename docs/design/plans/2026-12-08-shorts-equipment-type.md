@@ -16,7 +16,7 @@
 - Buoyancy: neoprene `0.15 kg/mm`, clamped to `1.5 kg`; a thickness with no kind is neoprene; tech and board `0.0`; type default `0.2 kg` lift, `0.3 kg` dry mass.
 - Shorts are never a suit: not in `EquipmentAttrCondition.suitTypes`, never in a suit zone ahead of a suit.
 - "shorty" / "shortie" / "short john" stay wetsuits in every reader.
-- Labels in all 13 locales; no English fallback outside `en`.
+- Labels in all 12 locales; German keeps the loanword "Shorts".
 - No em-dashes anywhere; no emojis; colours and sizes from the existing APIs.
 
 ## Review Focus
@@ -82,7 +82,7 @@
 - Create: `scripts/artwork/figure_side/shorts_side.svg` (viewBox 0 0 400 200: hip `ellipse cx=146 cy=103 rx=16 ry=17`, thigh `M144 86 L182 88 L182 114 L144 118 Z`)
 - Modify: both `manifest.json` files (front/back layer 24, roles `itemColor` x3 + `itemShade`; side segment `torso`, layer 21)
 - Regenerate: `figure_artwork.gen.dart`, `trim_artwork.gen.dart` via `python3.14 scripts/artwork/build_figure_artwork.py` and `build_trim_artwork.py` (then `--verify`)
-- Modify: `lib/features/equipment/figure/domain/figure_placement.dart` (zones `[underlayer, suit, waist, thighLeft]`, pieces `['shorts_front','shorts_back']`, default `FigureColors.black`)
+- Modify: `lib/features/equipment/figure/domain/figure_placement.dart` (zones `[waist, thighLeft, underlayer, suit]`, all unmirrored so no position choice is offered, pieces `['shorts_front','shorts_back']`, default `FigureColors.black`)
 - Modify: `lib/features/dive_log/domain/services/trim/trim_piece_ids.dart` (`'shorts': ['shorts_side']`)
 - Test: `equipment_type_shorts_test.dart` group "figure"; `test/features/dive_log/domain/services/trim/` piece id test if one exists
 

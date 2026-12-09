@@ -305,27 +305,29 @@ abstract final class FigurePlacement {
           defaultColor: FigureColors.black,
         );
       // Shorts (#5548) are drawn on the hips over whatever suit is on and
-      // labelled from the thigh, so the leader points at the shorts and
+      // labelled from their waistband, so the leader points at the shorts and
       // they never take the suit zone from a wetsuit or drysuit in the same
-      // set. Thigh pockets rank ahead in the canonical order and keep the
-      // thigh; the shorts then fall back to the vest's underlayer anchor, and
-      // last to the waist, which a weight belt likewise claims first. Only
+      // set. Only a weight belt or a waist pocket claims the waist, and both
+      // rank ahead in the canonical order, so the shorts take it from no
+      // later item. With a belt on, they move to the thigh, then the vest's
+      // underlayer anchor and the suit zone; the thigh comes after the waist
+      // because an SMB falls back to it once the butt D-ring is taken. Only
       // unmirrored zones: a mirrored one would count as a second drawing and
       // offer the diver a position choice that changes nothing.
       case EquipmentType.shorts:
         const pieces = ['shorts_front', 'shorts_back'];
         return const FigurePlacementSpec(
           zones: [
+            FigureZone.waist,
             FigureZone.thighLeft,
             FigureZone.underlayer,
             FigureZone.suit,
-            FigureZone.waist,
           ],
           piecesByZone: {
+            FigureZone.waist: pieces,
             FigureZone.thighLeft: pieces,
             FigureZone.underlayer: pieces,
             FigureZone.suit: pieces,
-            FigureZone.waist: pieces,
           },
           defaultColor: FigureColors.black,
         );
