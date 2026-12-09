@@ -9,6 +9,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/writes/families/dive_entry_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_link_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_notes_rules.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_weather_fields.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_rules.dart'
     show foreignSlotLinks;
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
@@ -105,6 +106,9 @@ class DiveWrites extends WritableEntry {
     'water_type': FieldCodec.enumName(WaterType.values, nullable: true),
     'altitude_m': const FieldCodec.number(min: -500, max: 6000, nullable: true),
     'weather_description': _text,
+    // The weather a conditions fetch writes (fetch_conditions), which a
+    // diver can also enter by hand in the editor.
+    ...weatherFields,
     'buddy_roles': const FieldCodec.idLists(),
     'dive_number': const FieldCodec.integer(
       min: 1,
@@ -640,6 +644,18 @@ class DiveWrites extends WritableEntry {
       waterType: field('water_type'),
       altitude: field('altitude_m'),
       weatherDescription: field('weather_description'),
+      windSpeed: field('wind_speed_m_s'),
+      windDirection: field('wind_direction'),
+      cloudCover: field('cloud_cover'),
+      precipitation: field('precipitation'),
+      humidity: field('humidity_percent'),
+      weatherCode: field('weather_code'),
+      surfacePressure: field('surface_pressure_bar'),
+      weatherSource: field('weather_source'),
+      // Unix seconds, where most columns hold milliseconds (issue #4119).
+      weatherFetchedAt: v.containsKey('weather_fetched_at')
+          ? Value(weatherStamp(v['weather_fetched_at'] as DateTime?))
+          : const Value.absent(),
     );
   }
 

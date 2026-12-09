@@ -1,0 +1,82 @@
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart' show Dive;
+import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
+import 'package:submersion/features/weather/domain/entities/weather_data.dart';
+
+/// The dive fields, by document key, that fetched [weather] gives the dive
+/// stored as [row], as `fetch_conditions` asks the planner to write them.
+///
+/// Without [refetch] it fills, as the app's fetch for selected dives does
+/// ([DiveRepository.fillDiveConditions]): only empty columns are set, and the
+/// source and fetch time are stamped only on a dive whose weather has no
+/// source yet, so hand-entered weather is never relabelled as fetched. An
+/// empty map means the archive had nothing for the dive's gaps.
+///
+/// With [refetch] it replaces, as the app does for a dive moved to another
+/// site ([DiveRepository.replaceDiveConditions]): wind, direction, cloud,
+/// precipitation, humidity and code are set to the fetch, a missing value
+/// clearing the stored one; air temperature and surface pressure are only
+/// filled, since they are often the dive computer's own readings; and the
+/// source and fetch time are stamped. Null when the fetch holds none of the
+/// replaced values, as the archive answers for its last days: that would
+/// only clear the dive's weather.
+///
+/// The description is never written: it holds the diver's own words.
+Map<String, Object?>? conditionsFetchFields(
+  Dive row,
+  WeatherData weather, {
+  required bool refetch,
+  required DateTime fetchedAt,
+}) {
+  final fetched = <String, Object?>{
+    'wind_speed_m_s': weather.windSpeed,
+    'wind_direction': weather.windDirection?.name,
+    'cloud_cover': weather.cloudCover?.name,
+    'precipitation': weather.precipitation?.name,
+    'humidity_percent': weather.humidity,
+    'weather_code': weather.weatherCode,
+  };
+  final stored = <String, Object?>{
+    'wind_speed_m_s': row.windSpeed,
+    'wind_direction': row.windDirection,
+    'cloud_cover': row.cloudCover,
+    'precipitation': row.precipitation,
+    'humidity_percent': row.humidity,
+    'weather_code': row.weatherCode,
+    'air_temp_c': row.airTemp,
+    'surface_pressure_bar': row.surfacePressure,
+  };
+  final fillOnly = <String, Object?>{
+    'air_temp_c': weather.airTemp,
+    'surface_pressure_bar': weather.surfacePressure,
+  };
+  final stamp = <String, Object?>{
+    'weather_source': WeatherSource.openMeteo.name,
+    'weather_fetched_at': instant(fetchedAt),
+  };
+
+  Map<String, Object?> filled(Map<String, Object?> incoming) => {
+    for (final MapEntry(:key, :value) in incoming.entries)
+      if (stored[key] == null && value != null) key: value,
+  };
+
+  if (refetch) {
+    if (fetched.values.every((value) => value == null)) return null;
+    return {...fetched, ...filled(fillOnly), ...stamp};
+  }
+  final fields = filled({...fetched, ...fillOnly});
+  if (fields.isEmpty) return const {};
+  return {...fields, if (row.weatherSource == null) ...stamp};
+}
+
+/// Whether [row] has a weather column a fill could still set: the columns
+/// the app's fetch treats as its gap.
+bool hasConditionsGap(Dive row) =>
+    row.windSpeed == null ||
+    row.windDirection == null ||
+    row.cloudCover == null ||
+    row.precipitation == null ||
+    row.humidity == null ||
+    row.weatherCode == null ||
+    row.airTemp == null ||
+    row.surfacePressure == null;

@@ -62,10 +62,16 @@ extension DiveConditionsQueries on DiveRepository {
   /// yet, so it could only ever come back as "no data available".
   ///
   /// Shared by the candidate list and both counts so they can never disagree
-  /// about what "missing conditions" means.
-  Expression<bool> _conditionsScope({String? diverId, List<String>? diveIds}) {
-    var condition =
-        _hasConditionsGap(_db.dives) & _db.dives.isPlanned.equals(false);
+  /// about what "missing conditions" means. With [missingOnly] false, a dive
+  /// whose weather is complete counts too: an agent's refetch replaces
+  /// weather that is already there.
+  Expression<bool> _conditionsScope({
+    String? diverId,
+    List<String>? diveIds,
+    bool missingOnly = true,
+  }) {
+    var condition = _db.dives.isPlanned.equals(false);
+    if (missingOnly) condition = condition & _hasConditionsGap(_db.dives);
     if (diverId != null) {
       condition = condition & _db.dives.diverId.equals(diverId);
     }

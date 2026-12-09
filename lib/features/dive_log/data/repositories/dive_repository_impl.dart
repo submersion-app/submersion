@@ -1472,6 +1472,16 @@ class DiveRepository {
   Future<List<ConditionsCandidate>> getDivesNeedingConditions({
     String? diverId,
     Set<String>? diveIds,
+  }) => getConditionsCandidates(diverId: diverId, diveIds: diveIds);
+
+  /// Logged dives a conditions fetch has a location for, restricted to
+  /// [diveIds] when given, newest first. With [missingOnly], only those with
+  /// an empty weather column, as [getDivesNeedingConditions]; without it,
+  /// complete ones too, for a fetch that replaces their weather.
+  Future<List<ConditionsCandidate>> getConditionsCandidates({
+    String? diverId,
+    Set<String>? diveIds,
+    bool missingOnly = true,
   }) async {
     try {
       final sites = _db.diveSites;
@@ -1492,7 +1502,11 @@ class DiveRepository {
             sites.longitude,
           ])
           ..where(
-            _conditionsScope(diverId: diverId, diveIds: chunk) &
+            _conditionsScope(
+                  diverId: diverId,
+                  diveIds: chunk,
+                  missingOnly: missingOnly,
+                ) &
                 _hasConditionsLocation(sites),
           );
         query.join([leftOuterJoin(sites, sites.id.equalsExp(dives.siteId))]);

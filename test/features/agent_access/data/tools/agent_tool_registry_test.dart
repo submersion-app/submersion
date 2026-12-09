@@ -87,6 +87,7 @@ void main() {
           'sql_query',
           'compute_plan',
           'preview_changes',
+          'fetch_conditions',
           'apply_changes',
           'revert_operation',
         ]),

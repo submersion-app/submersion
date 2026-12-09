@@ -182,6 +182,7 @@ void main() {
           'sql_query',
           'compute_plan',
           'preview_changes',
+          'fetch_conditions',
           'apply_changes',
           'revert_operation',
           // This test's own probe for the client name.
@@ -255,6 +256,13 @@ void main() {
             'operations': [
               {'op': 'delete', 'entity': 'dives', 'id': 'dive-20'},
             ],
+          },
+        ),
+        (
+          'fetch_conditions',
+          <String, dynamic>{
+            'label': 'x',
+            'dive_ids': ['dive-20'],
           },
         ),
         ('apply_changes', <String, dynamic>{'plan_id': 'p'}),
