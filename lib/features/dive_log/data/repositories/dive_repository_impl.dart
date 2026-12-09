@@ -1756,10 +1756,18 @@ class DiveRepository {
           // time, so a row without one yields no point. Counting it here
           // would inflate the post-import offer and then hand the review
           // page a dive it cannot place.
+          final ownerLinks = _db.mediaOwnerLinks;
           final hasPhotoGps = existsQuery(
             _db.select(_db.media)..where(
               (m) =>
-                  m.diveId.equalsExp(t.id) &
+                  existsQuery(
+                    _db.selectOnly(ownerLinks)
+                      ..addColumns([ownerLinks.id])
+                      ..where(
+                        ownerLinks.mediaId.equalsExp(m.id) &
+                            ownerLinks.diveId.equalsExp(t.id),
+                      ),
+                  ) &
                   m.latitude.isNotNull() &
                   m.longitude.isNotNull() &
                   m.takenAt.isNotNull() &

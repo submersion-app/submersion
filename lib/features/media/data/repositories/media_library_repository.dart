@@ -83,17 +83,7 @@ class MediaLibraryRepository {
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
     final m = _db.media;
-    return (MediaOwnerLinkRepository.hasOwnerOfKind(
-              _db,
-              MediaOwnerKind.dive,
-            ).not() |
-            MediaOwnerLinkRepository.ownedByQuery(
-              _db,
-              MediaOwnerKind.dive,
-              _db.selectOnly(_db.dives)
-                ..addColumns([_db.dives.id])
-                ..where(_db.dives.diverId.equals(diverId)),
-            )) &
+    return MediaOwnerLinkRepository.onNoDiveOrDiversDive(_db, diverId) &
         VisibilityFilter.tripMediaVisibleTo(_db, m, diverId);
   }
 

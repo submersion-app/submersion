@@ -10751,8 +10751,9 @@ class SyncDataSerializer {
         // ON DELETE SET NULL does: an upgraded database adds media.trip_id
         // with no foreign key, so a photo the deleting peer never saw would
         // keep naming the trip, hidden from every profile and never swept.
-        await (_db.update(_db.media)..where((m) => m.tripId.equals(recordId)))
-            .write(const MediaCompanion(tripId: Value(null)));
+        await (_db.delete(
+          _db.mediaOwnerLinks,
+        )..where((l) => l.tripId.equals(recordId))).go();
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
       case 'liveaboardDetails':

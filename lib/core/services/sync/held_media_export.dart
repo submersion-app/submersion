@@ -110,15 +110,22 @@ Future<Set<String>> heldMediaIdsForExport(
 }) async {
   if (!holding) return const {};
   final m = db.media;
+  final l = db.mediaOwnerLinks;
+  // By the owner links (issue #5272).
+  Expression<bool> has(GeneratedColumn<String> column) => existsQuery(
+    db.selectOnly(l)
+      ..addColumns([l.id])
+      ..where(l.mediaId.equalsExp(m.id) & column.isNotNull()),
+  );
   final rows =
       await (db.selectOnly(m)
             ..addColumns([m.id])
             ..where(
-              ((m.retainInLibrary.equals(true) | m.diveCenterId.isNotNull()) &
-                      m.diveId.isNull() &
-                      m.siteId.isNull() &
-                      m.equipmentId.isNull()) |
-                  (m.tripId.isNotNull() & m.diveId.isNull()),
+              ((m.retainInLibrary.equals(true) | has(l.diveCenterId)) &
+                      has(l.diveId).not() &
+                      has(l.siteId).not() &
+                      has(l.equipmentId).not()) |
+                  (has(l.tripId) & has(l.diveId).not()),
             ))
           .get();
   final ids = {for (final row in rows) row.read(m.id)!};

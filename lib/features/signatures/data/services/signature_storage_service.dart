@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -16,6 +18,7 @@ import 'package:submersion/features/signatures/domain/entities/signature.dart';
 class SignatureStorageService {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
+  final _links = MediaOwnerLinkRepository();
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(SignatureStorageService);
 
@@ -64,7 +67,6 @@ class SignatureStorageService {
           .insert(
             MediaCompanion(
               id: Value(id),
-              diveId: Value(diveId),
               imageData: Value(imageBytes),
               filePath: const Value(_signatureFilePath),
               fileType: const Value(_signatureFileType),
@@ -78,6 +80,11 @@ class SignatureStorageService {
             ),
           );
 
+      // A signature belongs to its one dive for good (issue #5272).
+      await _links.addAll(
+        id,
+        MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, diveId)]),
+      );
       await _syncRepository.markRecordPending(
         entityType: 'media',
         recordId: id,
@@ -112,7 +119,7 @@ class SignatureStorageService {
       final query = _db.select(_db.media)
         ..where(
           (t) =>
-              t.diveId.equals(diveId) & t.fileType.equals(_signatureFileType),
+              _onDive(diveId) & t.fileType.equals(_signatureFileType),
         )
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)])
         ..limit(1);
@@ -121,7 +128,7 @@ class SignatureStorageService {
 
       if (row == null) return null;
 
-      return _mapRowToSignature(row);
+      return _mapRowToSignature(row, diveId);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get signature for dive: $diveId',
@@ -194,7 +201,7 @@ class SignatureStorageService {
       final query = _db.select(_db.media)
         ..where(
           (t) =>
-              t.diveId.equals(diveId) & t.fileType.equals(_signatureFileType),
+              _onDive(diveId) & t.fileType.equals(_signatureFileType),
         )
         ..limit(1);
 
@@ -231,7 +238,6 @@ class SignatureStorageService {
           .insert(
             MediaCompanion(
               id: Value(id),
-              diveId: Value(diveId),
               imageData: Value(imageBytes),
               filePath: const Value(_signatureFilePath),
               fileType: const Value(_buddySignatureFileType),
@@ -245,6 +251,10 @@ class SignatureStorageService {
             ),
           );
 
+      await _links.addAll(
+        id,
+        MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, diveId)]),
+      );
       await _syncRepository.markRecordPending(
         entityType: 'media',
         recordId: id,
@@ -279,12 +289,12 @@ class SignatureStorageService {
     try {
       final query = _db.select(_db.media)
         ..where(
-          (t) => t.diveId.equals(diveId) & t.signatureType.equals('buddy'),
+          (t) => _onDive(diveId) & t.signatureType.equals('buddy'),
         )
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]);
 
       final rows = await query.get();
-      return rows.map(_mapRowToSignature).toList();
+      return [for (final row in rows) _mapRowToSignature(row, diveId)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get buddy signatures for dive: $diveId',
@@ -301,14 +311,14 @@ class SignatureStorageService {
       final query = _db.select(_db.media)
         ..where(
           (t) =>
-              t.diveId.equals(diveId) &
+              _onDive(diveId) &
               (t.fileType.equals(_signatureFileType) |
                   t.signatureType.equals('buddy')),
         )
         ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]);
 
       final rows = await query.get();
-      return rows.map(_mapRowToSignature).toList();
+      return [for (final row in rows) _mapRowToSignature(row, diveId)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get all signatures for dive: $diveId',
@@ -330,20 +340,24 @@ class SignatureStorageService {
     try {
       final byDive = <String, List<Signature>>{};
       for (final chunk in seriesIdChunks(diveIds)) {
+        final m = _db.media;
+        final l = _db.mediaOwnerLinks;
         final rows =
-            await (_db.select(_db.media)
+            await (_db.select(m).join([
+                    innerJoin(l, l.mediaId.equalsExp(m.id)),
+                  ])
                   ..where(
-                    (t) =>
-                        t.diveId.isIn(chunk) &
-                        (t.fileType.equals(_signatureFileType) |
-                            t.signatureType.equals('buddy')),
+                    l.diveId.isIn(chunk) &
+                        (m.fileType.equals(_signatureFileType) |
+                            m.signatureType.equals('buddy')),
                   )
-                  ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]))
+                  ..orderBy([OrderingTerm.desc(m.takenAt)]))
                 .get();
         for (final row in rows) {
+          final diveId = row.readTable(l).diveId!;
           byDive
-              .putIfAbsent(row.diveId!, () => [])
-              .add(_mapRowToSignature(row));
+              .putIfAbsent(diveId, () => [])
+              .add(_mapRowToSignature(row.readTable(m), diveId));
         }
       }
       return byDive;
@@ -363,7 +377,7 @@ class SignatureStorageService {
       final query = _db.select(_db.media)
         ..where(
           (t) =>
-              t.diveId.equals(diveId) &
+              _onDive(diveId) &
               t.signerId.equals(buddyId) &
               t.signatureType.equals('buddy'),
         )
@@ -453,10 +467,14 @@ class SignatureStorageService {
 
   // Private mapping methods
 
-  Signature _mapRowToSignature(MediaData row) {
+  /// The dive [row] was read for: a signature's one dive link.
+  Expression<bool> _onDive(String diveId) =>
+      MediaOwnerLinkRepository.ownedBy(_db, MediaOwnerKind.dive, diveId);
+
+  Signature _mapRowToSignature(MediaData row, String diveId) {
     return Signature(
       id: row.id,
-      diveId: row.diveId!,
+      diveId: diveId,
       imageData: row.imageData,
       signerId: row.signerId,
       signerName: row.signerName ?? 'Unknown',

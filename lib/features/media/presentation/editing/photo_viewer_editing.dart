@@ -69,6 +69,10 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// What this viewer's Unlink unlinks from (issue #5126); null offers none.
   ViewerUnlinkScope? get unlinkScope => null;
 
+  /// The record the viewer was opened from, which its Unlink removes the
+  /// photo from (issue #5272); null leaves it to [viewerUnlinkOwnerId].
+  String? get unlinkOwnerId => null;
+
   /// Whether the sitting holds the photo's Unlink.
   bool get photoUnlinkHeld => viewerUnlinkHeld(photoSitting);
 
@@ -89,13 +93,23 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     // The container's read, not this page's: the write runs in a save that
     // can finish after the page has gone.
     final read = ProviderScope.containerOf(context, listen: false).read;
-    if (!await confirmViewerUnlink(context, ref, scope, item.id)) return;
+    final ownerId = viewerUnlinkOwnerId(
+      scope,
+      item,
+      contextOwnerId: unlinkOwnerId,
+    );
+    if (!await confirmViewerUnlink(context, ref, scope, item.id, ownerId)) {
+      return;
+    }
     // The sitting may have ended, or moved on, while the dialog was up.
     final session = photoSitting;
     if (!mounted || session == null || session.stored.item.id != item.id) {
       return;
     }
-    holdViewerUnlink(session, viewerUnlinkWriters(scope, read));
+    holdViewerUnlink(
+      session,
+      viewerUnlinkWriters(scope, read, ownerId: ownerId),
+    );
     // The photo is about to go: close what changes it (the colour panel,
     // people tag mode), as a lock does.
     if (viewerUnlinkHeld(session)) onPhotoLocked();

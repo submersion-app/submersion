@@ -1,5 +1,6 @@
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
@@ -101,9 +102,9 @@ class DiveMergeSnapshot {
     };
   }
 
-  /// Media id -> original dive id, so an undo can point media back at its
-  /// source dive.
-  final Map<String, String> mediaDiveIds;
+  /// Media id -> its source dives (issue #5272: maybe several), so an undo
+  /// can put the photo back on them.
+  final Map<String, Set<String>> mediaDiveIds;
 
   /// Document id -> original dive id (issue #2613), so an undo can file
   /// each document under its source dive again.
@@ -145,9 +146,6 @@ class DiveMergeSnapshot {
     List<String> diveIds,
     String mergedDiveId,
   ) async {
-    final mediaRows = await (db.select(
-      db.media,
-    )..where((t) => t.diveId.isIn(diveIds))).get();
     final series = ProfileSeriesRepository(
       database: db,
       syncRepository: SyncRepository(database: db),
@@ -206,7 +204,7 @@ class DiveMergeSnapshot {
       buddyRoleRows: await (db.select(
         db.diveBuddyRoles,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
-      mediaDiveIds: {for (final m in mediaRows) m.id: m.diveId!},
+      mediaDiveIds: await readMediaDiveIds(db, diveIds),
       documentDiveIds: {
         for (final d in await (db.select(
           db.documents,

@@ -279,7 +279,9 @@ class MediaWrites extends WritableEntry {
     if (v.containsKey('dive_id')) {
       final dive = v['dive_id'] as String?;
       if (dive == null) {
-        await media.unlinkFromDive([id]);
+        // Clearing dive_id leaves the photo's first dive (issue #5272).
+        final first = (await media.getMediaById(id))?.diveId;
+        if (first != null) await media.unlinkFromDive([id], first);
       } else {
         await _tagging.moveMediaToDive([id], dive);
       }

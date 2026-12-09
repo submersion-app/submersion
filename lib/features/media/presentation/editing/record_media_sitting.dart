@@ -53,10 +53,13 @@ class SittingMediaWriters {
   /// it is used: a sitting starts on every unlock, and most never write
   /// media. [read] must outlive the page (the provider container's), since
   /// a save can finish after the page has gone.
-  factory SittingMediaWriters.forDive(ProviderRead read) =>
-      SittingMediaWriters._app(
+  factory SittingMediaWriters.forDive(
+    ProviderRead read, {
+    required String diveId,
+  }) => SittingMediaWriters._app(
         read,
-        unlinkFrom: (service, ids) => service.unlinkFromDive(ids),
+        unlinkFrom: (service, ids) =>
+            service.unlinkFromDive(ids, diveId: diveId),
         replace: (proposals, afterCommit, onRollback) async => read(
           mediaRepairServiceProvider,
         ).apply(proposals, afterCommit: afterCommit, onRollback: onRollback),
@@ -64,10 +67,13 @@ class SittingMediaWriters {
 
   /// A site's (issue #4527, phase 2): as [SittingMediaWriters.forDive],
   /// unlinking from the site.
-  factory SittingMediaWriters.forSite(ProviderRead read) =>
-      SittingMediaWriters._app(
+  factory SittingMediaWriters.forSite(
+    ProviderRead read, {
+    required String siteId,
+  }) => SittingMediaWriters._app(
         read,
-        unlinkFrom: (service, ids) => service.unlinkFromSite(ids),
+        unlinkFrom: (service, ids) =>
+            service.unlinkFromSite(ids, siteId: siteId),
         // A site's attachments are not relinked from a sitting.
         replace: (_, _, _) async =>
             throw UnsupportedError('a site sitting relinks no media'),
@@ -87,10 +93,13 @@ class SittingMediaWriters {
   /// A gear item's (issue #4527, phase 3, plan 6): as
   /// [SittingMediaWriters.forSite], unlinking from the item, which also
   /// clears a cover that named an unlinked photo.
-  factory SittingMediaWriters.forEquipment(ProviderRead read) =>
-      SittingMediaWriters._app(
+  factory SittingMediaWriters.forEquipment(
+    ProviderRead read, {
+    required String equipmentId,
+  }) => SittingMediaWriters._app(
         read,
-        unlinkFrom: (service, ids) => service.unlinkFromEquipment(ids),
+        unlinkFrom: (service, ids) =>
+            service.unlinkFromEquipment(ids, equipmentId: equipmentId),
         // A gear item's photos are not relinked from a sitting.
         replace: (_, _, _) async =>
             throw UnsupportedError('a gear item sitting relinks no media'),
@@ -100,12 +109,11 @@ class SittingMediaWriters {
   /// unlinking from the center. A row a dive, site or piece of gear still
   /// needs keeps it; the original file is never touched.
   ///
-  /// With [centerId], the center the sitting is on, a photo another center
-  /// has taken since is left alone. The viewer passes none: its save checks
-  /// the center itself.
+  /// A photo no longer on [centerId] (moved since, by sync say) is left
+  /// alone.
   factory SittingMediaWriters.forDiveCenter(
     ProviderRead read, {
-    String? centerId,
+    required String centerId,
   }) => SittingMediaWriters._app(
     read,
     unlinkFrom: (service, ids) =>
@@ -131,10 +139,13 @@ class SittingMediaWriters {
   /// trip itself (issue #1746). An unlink takes a photo off the trip, and a
   /// move takes a trip photo to the dive it now falls in. A trip's sitting
   /// relinks nothing.
-  factory SittingMediaWriters.forTrip(ProviderRead read) =>
-      SittingMediaWriters._app(
+  factory SittingMediaWriters.forTrip(
+    ProviderRead read, {
+    required String tripId,
+  }) => SittingMediaWriters._app(
         read,
-        unlinkFrom: (service, ids) => service.unlinkFromTripPhotos(ids),
+        unlinkFrom: (service, ids) =>
+            service.unlinkFromTripPhotos(ids, tripId: tripId),
         replace: (_, _, _) async =>
             throw UnsupportedError('a trip sitting relinks no media'),
         moveToDive: (diveByMediaId) => moveTripMediaToDive(

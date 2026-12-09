@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -207,12 +209,11 @@ class EquipmentItemFold {
         fromId,
       ], intoId);
     });
-    final mediaIds = [
-      for (final r in await (_db.select(
-        _db.media,
-      )..where((t) => t.equipmentId.equals(fromId))).get())
-        r.id,
-    ];
+    // The photos and papers filed under the folded item move to the
+    // survivor; their links to it cascade with its delete (issue #5272).
+    final mediaIds = (await MediaOwnerLinkRepository().mediaIdsOf(
+      MediaOwnerRef(MediaOwnerKind.equipment, fromId),
+    )).toList();
     await (_mediaRepository ?? MediaRepository()).linkMediaToEquipment(
       mediaIds,
       intoId,

@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fie
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -653,20 +654,10 @@ class DiveConsolidationService {
 
         // Media re-pointed to the target BEFORE the secondary is deleted
         // (FK is setNull).
-        for (final entry in snapshot.mediaDiveIds.entries.where(
-          (e) => e.value == secondary.id,
-        )) {
-          await (_db.update(
-            _db.media,
-          )..where((t) => t.id.equals(entry.key))).write(
-            MediaCompanion(diveId: Value(targetDiveId), updatedAt: Value(now)),
-          );
-          await _sync.markRecordPending(
-            entityType: 'media',
-            recordId: entry.key,
-            localUpdatedAt: now,
-          );
-        }
+        await moveMediaDiveLinks(_db, _sync, {
+          for (final e in snapshot.mediaDiveIds.entries)
+            if (e.value.contains(secondary.id)) e.key: {secondary.id},
+        }, targetDiveId);
 
         // Tags: union by tagId, target wins.
         for (final row in snapshot.tagRows.where(
@@ -924,7 +915,9 @@ class DiveConsolidationService {
             snapshot.diveRows.firstWhere((r) => r.id == secondary.id),
         ],
         targetHasProfile: plan.primary.profile.isNotEmpty,
-        diveIdsWithMedia: snapshot.mediaDiveIds.values.toSet(),
+        diveIdsWithMedia: {
+          for (final dives in snapshot.mediaDiveIds.values) ...dives,
+        },
       );
       // The events above came across under fresh ids, so annotation links in
       // Notes a secondary fills in follow them (#4109).
@@ -1524,19 +1517,8 @@ class DiveConsolidationService {
         snapshot.documentDiveIds,
       );
 
-      // Restore media pointers.
-      for (final entry in snapshot.mediaDiveIds.entries) {
-        await (_db.update(
-          _db.media,
-        )..where((t) => t.id.equals(entry.key))).write(
-          MediaCompanion(diveId: Value(entry.value), updatedAt: Value(now)),
-        );
-        await _sync.markRecordPending(
-          entityType: 'media',
-          recordId: entry.key,
-          localUpdatedAt: now,
-        );
-      }
+      // Restore media links.
+      await restoreMediaDiveLinks(_db, _sync, snapshot.mediaDiveIds, mergedId);
 
       // Routes and the other records back on their dives (issue #3918).
       await _navTracks.restoreLinks([

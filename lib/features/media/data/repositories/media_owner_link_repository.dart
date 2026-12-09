@@ -73,6 +73,21 @@ class MediaOwnerLinkRepository {
   static Expression<bool> hasOwnerOfKind(AppDatabase db, MediaOwnerKind kind) =>
       _exists(db, (l) => linkColumn(l, kind).isNotNull());
 
+  /// True for `media` rows on no dive, or on a dive of [diverId]: the
+  /// dive side of a library's diver scope (issue #5272).
+  static Expression<bool> onNoDiveOrDiversDive(
+    AppDatabase db,
+    String diverId,
+  ) =>
+      hasOwnerOfKind(db, MediaOwnerKind.dive).not() |
+      ownedByQuery(
+        db,
+        MediaOwnerKind.dive,
+        db.selectOnly(db.dives)
+          ..addColumns([db.dives.id])
+          ..where(db.dives.diverId.equals(diverId)),
+      );
+
   /// True for `media` rows linked to any record.
   static Expression<bool> hasAnyOwner(AppDatabase db) =>
       _exists(db, (_) => const Constant(true));

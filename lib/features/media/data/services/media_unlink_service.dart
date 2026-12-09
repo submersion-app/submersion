@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
@@ -240,19 +241,31 @@ class MediaUnlinkService {
   /// ([unlinkFromDive]) and a photo on the trip itself the trip
   /// ([unlinkFromTrip]).
   ///
-  /// [tripDiveIds] are the trip's dives (its side trips' included): a dive
-  /// photo leaves each of them it is on, never a dive of another trip.
+  /// A dive photo leaves each of the trip's dives (its side trips'
+  /// included) it is on, never a dive of another trip.
   Future<void> unlinkFromTripPhotos(
     List<String> mediaIds, {
     required String tripId,
-    required Set<String> tripDiveIds,
   }) async {
     if (mediaIds.isEmpty) return;
+    final tripDiveIds = await _tripDiveIds(tripId);
     for (final (diveId, ids) in await _tripPhotoDives(mediaIds, tripDiveIds)) {
       await unlinkFromDive(ids, diveId: diveId);
     }
     final onTrip = await _onTripItself(mediaIds, tripId);
     if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip, tripId: tripId);
+  }
+
+  /// The dives of [tripId] and of its side trips (issue #3658).
+  Future<Set<String>> _tripDiveIds(String tripId) async {
+    final rows = await DatabaseService.instance.database
+        .customSelect(
+          'SELECT id FROM dives WHERE trip_id = ? OR trip_id IN '
+          '(SELECT id FROM trips WHERE parent_trip_id = ?)',
+          variables: [Variable.withString(tripId), Variable.withString(tripId)],
+        )
+        .get();
+    return {for (final r in rows) r.read<String>('id')};
   }
 
   /// [mediaIds] grouped by each of [tripDiveIds] they are on.
@@ -287,9 +300,9 @@ class MediaUnlinkService {
   Future<Set<String>> idsWithUserMetadataAtRiskForTripPhotos(
     List<String> mediaIds, {
     required String tripId,
-    required Set<String> tripDiveIds,
   }) async {
     if (mediaIds.isEmpty) return {};
+    final tripDiveIds = await _tripDiveIds(tripId);
     // A photo is at risk when it is on nothing outside this trip.
     final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
     final deletable = [
@@ -371,7 +384,7 @@ class MediaUnlinkService {
   /// a delete that fails leaves no photo half removed.
   Future<EquipmentUnlinkOutcome> removeGearPhotos(
     List<String> mediaIds, {
-    required String equipmentId,
+    String? equipmentId,
   }) async {
     if (mediaIds.isEmpty) {
       return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
@@ -405,25 +418,40 @@ class MediaUnlinkService {
   /// The equipment twin of [unlinkFromSite]: rows a dive or site still
   /// references keep their row with the equipment link cleared, everything
   /// else leaves the library through the same destructive path.
+  ///
+  /// With no [equipmentId] (the Gear gallery, a check-in's photos), each
+  /// photo leaves every gear item it is on.
   Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
     List<String> mediaIds, {
-    required String equipmentId,
+    String? equipmentId,
   }) => _unlinkFromEquipment(mediaIds, equipmentId, deleteMedia);
 
   Future<EquipmentUnlinkOutcome> _unlinkFromEquipment(
     List<String> mediaIds,
-    String equipmentId,
+    String? equipmentId,
     Future<void> Function(List<String> ids) delete,
   ) async {
     if (mediaIds.isEmpty) {
       return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
     }
-    final split = await repository.partitionForEquipmentUnlink(
-      mediaIds,
-      equipmentId,
-    );
-    if (split.keptIds.isNotEmpty) {
-      await repository.unlinkFromEquipment(split.keptIds, equipmentId);
+    final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
+    List<String> gearOf(String id) => equipmentId != null
+        ? [equipmentId]
+        : (owners[id] ?? MediaOwners.none).idsOf(MediaOwnerKind.equipment);
+    final keptIds = <String>[];
+    final deletable = <String>[];
+    for (final id in mediaIds.toSet()) {
+      var rest = owners[id] ?? MediaOwners.none;
+      for (final gear in gearOf(id)) {
+        rest = rest.removing(MediaOwnerRef(MediaOwnerKind.equipment, gear));
+      }
+      (rest.isNotEmpty ? keptIds : deletable).add(id);
+    }
+    final split = (deletable: deletable, keptIds: keptIds);
+    for (final id in split.keptIds) {
+      for (final gear in gearOf(id)) {
+        await repository.unlinkFromEquipment([id], gear);
+      }
     }
     if (split.deletable.isNotEmpty) {
       await delete(split.deletable);
