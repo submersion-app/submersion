@@ -66264,6 +66264,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_reparse => 'צלילות נותחו מחדש';
 
   @override
+  String get changeLog_label_resync => 'צלילה סונכרנה מחדש מהקובץ המקורי שלה';
+
+  @override
   String get changeLog_label_splitDive => 'צלילה פוצלה';
 
   @override

@@ -19515,6 +19515,7 @@
   "changeLog_label_libraryRestored": "Bibliothèque restaurée depuis une sauvegarde",
   "changeLog_label_tableEditor": "Éditeur de tableau",
   "changeLog_label_reparse": "Plongées réanalysées",
+  "changeLog_label_resync": "Plongée resynchronisée à partir de son fichier original",
   "changeLog_label_splitDive": "Plongée scindée",
   "changeLog_label_removeSource": "Source de données supprimée",
   "changeLog_label_removeDuplicateCylinders": "Blocs en double supprimés",
