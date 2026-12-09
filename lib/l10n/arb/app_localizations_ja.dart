@@ -8201,7 +8201,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'ランタイム';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -41379,6 +41379,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_cancelling => 'キャンセル中…';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '別の再解析がすでに実行中のため、今回の再解析は開始されませんでした。現在の再解析が終わってから、もう一度開始してください。';
+
+  @override
   String get reparseBatch_resultTitle => '再解析が完了しました';
 
   @override
@@ -41451,6 +41455,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '手動で設定した値はそのまま残ります。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '以前のバージョンのアプリで変更したダイブモード、ディリュエント、保守性、ボトムタイム、シリンダーの値は置き換えられる場合があります。';
 
   @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
@@ -41687,6 +41695,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '再同期できませんでした：元のファイルには複数のダイバーに一致するダイブがあり、このダイブがどのダイバーのものか記録されていません';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

@@ -8537,7 +8537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Durée totale';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp eau min';
+  String get diveLog_detail_stat_minTemp => 'Temp. min';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -43371,6 +43371,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annulation...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Une autre réanalyse était déjà en cours, la vôtre n\'a donc pas démarré. Relancez-la une fois celle-ci terminée.';
+
+  @override
   String get reparseBatch_resultTitle => 'Réanalyse terminée';
 
   @override
@@ -43446,6 +43450,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Les valeurs saisies à la main sont conservées.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Le mode de plongée, le diluant, le conservatisme, le temps au fond et les valeurs de bloc modifiés dans une ancienne version de l\'app peuvent être remplacés.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43695,6 +43703,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Impossible de resynchroniser : le fichier original contient une plongée correspondante pour plusieurs plongeurs, et cette plongée n\'indique pas de laquelle elle provient';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

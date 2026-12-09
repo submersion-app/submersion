@@ -8518,7 +8518,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Laufzeit';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
+  String get diveLog_detail_stat_minTemp => 'Min. Temp.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -43176,6 +43176,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reparseBatch_cancelling => 'Wird abgebrochen...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Es lief bereits eine andere Neuanalyse, daher wurde deine nicht gestartet. Starte sie erneut, sobald diese abgeschlossen ist.';
+
+  @override
   String get reparseBatch_resultTitle => 'Neu-Auswertung abgeschlossen';
 
   @override
@@ -43250,6 +43254,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Von Hand gesetzte Werte bleiben erhalten.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Tauchmodus, Diluent, Konservatismus, Grundzeit und Flaschenwerte, die du in einer älteren Version der App geändert hast, können ersetzt werden.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43498,6 +43506,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält einen passenden Tauchgang für mehrere Taucher, und bei diesem Tauchgang ist nicht gespeichert, von welchem er stammt';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält diesen Tauchgang mehrfach, und bei diesem Tauchgang ist nicht gespeichert, aus welcher Kopie er stammt';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

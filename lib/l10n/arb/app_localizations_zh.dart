@@ -8081,7 +8081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -40660,6 +40660,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_cancelling => '正在取消...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '另一项重新解析已在进行中，因此您的请求未启动。请在当前重新解析完成后再次启动。';
+
+  @override
   String get reparseBatch_resultTitle => '重新解析完成';
 
   @override
@@ -40732,6 +40736,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '你手动设置的数值会被保留。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '你在旧版应用中更改的潜水模式、稀释气体、保守程度、底部时间和气瓶数值可能会被替换。';
 
   @override
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
@@ -40960,6 +40968,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '无法重新同步：原始文件中有多位潜水员的匹配潜水记录，而此潜水记录未保存它来自哪一位';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '无法重新同步：原始文件中多次包含此潜水记录，而此潜水记录未保存它来自哪一份副本';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

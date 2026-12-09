@@ -13222,11 +13222,11 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_minWaterTemp.
+  /// No description provided for @diveLog_detail_stat_minTemp.
   ///
   /// In en, this message translates to:
-  /// **'Min Water Temp'**
-  String get diveLog_detail_stat_minWaterTemp;
+  /// **'Min Temp'**
+  String get diveLog_detail_stat_minTemp;
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -67337,6 +67337,12 @@ abstract class AppLocalizations {
   /// **'Cancelling...'**
   String get reparseBatch_cancelling;
 
+  /// Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)
+  ///
+  /// In en, this message translates to:
+  /// **'Another re-parse was already running, so yours did not start. Start it again once this one finishes.'**
+  String get reparseBatch_alreadyRunning;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:
@@ -67444,6 +67450,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values you set by hand are kept.'**
   String get reparseBatch_confirmHandSetKept;
+
+  /// Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.'**
+  String get reparseBatch_confirmOlderEditsMayChange;
 
   /// Bulk re-parse (issue #224)
   ///
@@ -67795,6 +67807,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from'**
   String get diveLog_detail_resyncFailed_ambiguousDiver;
+
+  /// Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
+  String get diveLog_detail_resyncFailed_ambiguousCopy;
 
   /// Snackbar shown when reading or parsing the stored original file threw
   ///

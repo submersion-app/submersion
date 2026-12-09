@@ -114,7 +114,9 @@ class LocalMediaHandler: NSObject {
                     ))
                 return
             }
-            resolveBookmark(blob: blob.data, result: result)
+            // Absent from older callers: they may mount, as before #5546.
+            let mayMount = (args["mayMount"] as? Bool) ?? true
+            resolveBookmark(blob: blob.data, mayMount: mayMount, result: result)
         case "releaseBookmark":
             guard let args = call.arguments as? [String: Any],
                 let key = args["bookmarkRef"] as? String
@@ -180,9 +182,13 @@ class LocalMediaHandler: NSObject {
             var scoped = false
             if let blob = bookmarkBlob {
                 var stale = false
+                // Never mounts the volume (issue #5546): a tile render must
+                // not mount a network share. A bookmark to a file on an
+                // unmounted share fails here and the tile keeps its
+                // placeholder until the share is back.
                 url = try? URL(
                     resolvingBookmarkData: blob,
-                    options: [.withSecurityScope],
+                    options: [.withSecurityScope, .withoutMounting],
                     relativeTo: nil, bookmarkDataIsStale: &stale)
                 if let u = url { scoped = u.startAccessingSecurityScopedResource() }
             } else if let p = path {
@@ -269,13 +275,21 @@ class LocalMediaHandler: NSObject {
     /// blocks here too. `active` is main-thread-owned state and is mutated back
     /// on main, which also keeps the ref's registration ordered ahead of the
     /// Dart side ever seeing it.
-    private func resolveBookmark(blob: Data, result: @escaping FlutterResult) {
+    ///
+    /// `mayMount` false adds `.withoutMounting`, for reads the diver did not
+    /// ask for (issue #5546): a bookmark to a file on an unmounted network
+    /// share then fails instead of mounting the share.
+    private func resolveBookmark(
+        blob: Data, mayMount: Bool, result: @escaping FlutterResult
+    ) {
+        let options: URL.BookmarkResolutionOptions =
+            mayMount ? [.withSecurityScope] : [.withSecurityScope, .withoutMounting]
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             var stale = false
             do {
                 let url = try URL(
                     resolvingBookmarkData: blob,
-                    options: .withSecurityScope,
+                    options: options,
                     relativeTo: nil,
                     bookmarkDataIsStale: &stale
                 )
