@@ -77,6 +77,7 @@ import 'package:submersion/core/services/shared_library/library_site_notes.dart'
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
+import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
@@ -4788,8 +4789,26 @@ class SyncService {
         // remote HLC wins; an exact tie or a local-newer HLC keeps local.
         if (localHlc != null && remoteHlc != null) {
           if (remoteHlc.compareTo(localHlc) > 0) {
-            toUpsert.add(overlayOntoLocal(entityType, recordToApply, local));
+            toUpsert.add(
+              withRemovedCylindersUnion(
+                entityType,
+                overlayOntoLocal(entityType, recordToApply, local),
+                local,
+              ),
+            );
             applied += 1;
+          } else if (local != null) {
+            // The local row stands, but the removals the peer recorded join
+            // it (issue #5520).
+            final kept = withRemovedCylindersUnion(
+              entityType,
+              local,
+              recordToApply,
+            );
+            if (!identical(kept, local)) {
+              toUpsert.add(kept);
+              applied += 1;
+            }
           }
           continue;
         }
@@ -4815,7 +4834,13 @@ class SyncService {
         if (remoteUpdatedAt == null ||
             localUpdatedAt == null ||
             remoteUpdatedAt >= localUpdatedAt) {
-          toUpsert.add(overlayOntoLocal(entityType, recordToApply, local));
+          toUpsert.add(
+            withRemovedCylindersUnion(
+              entityType,
+              overlayOntoLocal(entityType, recordToApply, local),
+              local,
+            ),
+          );
           applied += 1;
         }
       } catch (e, stackTrace) {

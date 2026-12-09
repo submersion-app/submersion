@@ -165,6 +165,21 @@ class RemovedCylinders {
     removed: removed,
   );
 
+  /// Two copies of the column merged: every cylinder either removed and
+  /// every source either accounted for. Sync merges the column this way
+  /// whichever copy of the dive wins, so a removal recorded on one device
+  /// survives an edit made on another. Null only when both are.
+  static String? union(String? a, String? b) {
+    if (a == null || a.isEmpty) return b;
+    if (b == null || b.isEmpty || a == b) return a;
+    final left = RemovedCylinders.decode(a);
+    final right = RemovedCylinders.decode(b);
+    return RemovedCylinders(
+      reconciled: {...left.reconciled, ...right.reconciled},
+      removed: left.removed,
+    ).withRemoved(right.removed).encode();
+  }
+
   String encode() => jsonEncode({
     'reconciled': [...reconciled]..sort(),
     'removed': [for (final c in removed) c.toJson()],
