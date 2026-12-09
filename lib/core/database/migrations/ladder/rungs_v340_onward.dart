@@ -653,5 +653,13 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 432: open work (#5419, #5536) claims 431.
     if (from < 432) await _assertDiveRemovedCylindersColumn();
     if (from < 432) await reportProgress();
+
+    // v434 (issue #5569): diver_settings.suggest_regulator_from_last_dive,
+    // whether choosing a cylinder size fills in the regulator last used with
+    // it. Defaulted on, no backfill; re-asserted in beforeOpen. The floor
+    // does not move. Numbered 434: open work claims 431 (#5419, #5536) and
+    // 433 (#5570).
+    if (from < 434) await _assertRegulatorSuggestionColumn();
+    if (from < 434) await reportProgress();
   }
 }

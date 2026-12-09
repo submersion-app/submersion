@@ -437,6 +437,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'site_detail_sections': 'Site detail page card order, visibility and fold state: JSON array in the dive_detail_sections format',
     'site_list_view_mode': 'List view modes for other features',
     'site_match_sensitivity': 'Auto site matching sensitivity: strict | balanced | relaxed',
+    'suggest_regulator_from_last_dive': 'Whether choosing a cylinder size in the tank editor fills in the regulator last used with it',
     'theme_mode': 'Theme',
     'time_format': 'Time/Date format settings',
     'tissue_color_scheme': 'Tissue visualization settings',
