@@ -72099,7 +72099,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Routen herunterladen',
-      one: '1 Route herunterladen',
+      one: '$count Route herunterladen',
       zero: 'Herunterladen',
     );
     return '$_temp0';

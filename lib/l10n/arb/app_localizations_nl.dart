@@ -71817,7 +71817,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count routes downloaden',
-      one: '1 route downloaden',
+      one: '$count route downloaden',
       zero: 'Downloaden',
     );
     return '$_temp0';

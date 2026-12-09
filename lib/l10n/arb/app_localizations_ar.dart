@@ -73415,7 +73415,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تنزيل $count مسارات',
+      other: 'تنزيل $count مسار',
+      many: 'تنزيل $count مسارًا',
+      few: 'تنزيل $count مسارات',
+      two: 'تنزيل مسارين',
       one: 'تنزيل مسار واحد',
       zero: 'تنزيل',
     );

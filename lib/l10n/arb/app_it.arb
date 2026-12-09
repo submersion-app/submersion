@@ -20754,7 +20754,7 @@
   "seacraftEnc_download_withGps": "con GPS",
   "seacraftEnc_download_gpsOnly": "Solo posizioni GPS, nessuna registrazione",
   "seacraftEnc_download_imported": "Già importato",
-  "seacraftEnc_download_start": "{count, plural, =0{Scarica} =1{Scarica 1 percorso} other{Scarica {count} percorsi}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Scarica} =1{Scarica {count} percorso} other{Scarica {count} percorsi}}",
   "seacraftEnc_download_waiting": "In attesa",
   "seacraftEnc_download_progress": "{percent}%",
   "seacraftEnc_download_review": "Rivedi",

@@ -20754,7 +20754,7 @@
   "seacraftEnc_download_withGps": "com GPS",
   "seacraftEnc_download_gpsOnly": "Apenas posições GPS, sem gravação",
   "seacraftEnc_download_imported": "Já importada",
-  "seacraftEnc_download_start": "{count, plural, =0{Baixar} =1{Baixar 1 rota} other{Baixar {count} rotas}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Baixar} =1{Baixar {count} rota} other{Baixar {count} rotas}}",
   "seacraftEnc_download_waiting": "Aguardando",
   "seacraftEnc_download_progress": "{percent}%",
   "seacraftEnc_download_review": "Revisar",

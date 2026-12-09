@@ -72214,7 +72214,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Baixar $count rotas',
-      one: 'Baixar 1 rota',
+      one: 'Baixar $count rota',
       zero: 'Baixar',
     );
     return '$_temp0';

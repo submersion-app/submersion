@@ -71152,7 +71152,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Download $count routes',
-      one: 'Download 1 route',
+      one: 'Download $count route',
       zero: 'Download',
     );
     return '$_temp0';

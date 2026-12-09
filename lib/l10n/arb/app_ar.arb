@@ -20754,7 +20754,7 @@
   "seacraftEnc_download_withGps": "مع GPS",
   "seacraftEnc_download_gpsOnly": "مواقع GPS فقط، بلا تسجيل",
   "seacraftEnc_download_imported": "مستورد مسبقاً",
-  "seacraftEnc_download_start": "{count, plural, =0{تنزيل} =1{تنزيل مسار واحد} other{تنزيل {count} مسارات}}",
+  "seacraftEnc_download_start": "{count, plural, =0{تنزيل} =1{تنزيل مسار واحد} two{تنزيل مسارين} few{تنزيل {count} مسارات} many{تنزيل {count} مسارًا} other{تنزيل {count} مسار}}",
   "seacraftEnc_download_waiting": "في الانتظار",
   "seacraftEnc_download_progress": "{percent}%",
   "seacraftEnc_download_review": "مراجعة",

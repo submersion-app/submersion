@@ -72249,7 +72249,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Scarica $count percorsi',
-      one: 'Scarica 1 percorso',
+      one: 'Scarica $count percorso',
       zero: 'Scarica',
     );
     return '$_temp0';

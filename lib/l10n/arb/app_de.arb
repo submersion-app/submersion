@@ -20879,7 +20879,7 @@
   "seacraftEnc_download_withGps": "mit GPS",
   "seacraftEnc_download_gpsOnly": "Nur GPS-Positionen, keine Aufzeichnung",
   "seacraftEnc_download_imported": "Bereits importiert",
-  "seacraftEnc_download_start": "{count, plural, =0{Herunterladen} =1{1 Route herunterladen} other{{count} Routen herunterladen}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Herunterladen} =1{{count} Route herunterladen} other{{count} Routen herunterladen}}",
   "seacraftEnc_download_waiting": "Wartet",
   "seacraftEnc_download_progress": "{percent} %",
   "seacraftEnc_download_review": "Prüfen",

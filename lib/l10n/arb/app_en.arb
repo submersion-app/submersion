@@ -41632,7 +41632,7 @@
   "seacraftEnc_download_withGps": "with GPS",
   "seacraftEnc_download_gpsOnly": "GPS fixes only, no recording",
   "seacraftEnc_download_imported": "Already imported",
-  "seacraftEnc_download_start": "{count, plural, =0{Download} =1{Download 1 route} other{Download {count} routes}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Download} =1{Download {count} route} other{Download {count} routes}}",
   "@seacraftEnc_download_start": {"placeholders": {"count": {"type": "int"}}},
   "seacraftEnc_download_waiting": "Waiting",
   "seacraftEnc_download_progress": "{percent}%",

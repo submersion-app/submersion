@@ -112245,7 +112245,7 @@ abstract class AppLocalizations {
   /// No description provided for @seacraftEnc_download_start.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Download} =1{Download 1 route} other{Download {count} routes}}'**
+  /// **'{count, plural, =0{Download} =1{Download {count} route} other{Download {count} routes}}'**
   String seacraftEnc_download_start(int count);
 
   /// No description provided for @seacraftEnc_download_waiting.

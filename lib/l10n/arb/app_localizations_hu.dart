@@ -71805,7 +71805,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count útvonal letöltése',
-      one: '1 útvonal letöltése',
+      one: '$count útvonal letöltése',
       zero: 'Letöltés',
     );
     return '$_temp0';

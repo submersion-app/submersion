@@ -72383,7 +72383,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Télécharger $count routes',
-      one: 'Télécharger 1 route',
+      one: 'Télécharger $count route',
       zero: 'Télécharger',
     );
     return '$_temp0';

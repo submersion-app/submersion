@@ -72283,7 +72283,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Descargar $count rutas',
-      one: 'Descargar 1 ruta',
+      one: 'Descargar $count ruta',
       zero: 'Descargar',
     );
     return '$_temp0';

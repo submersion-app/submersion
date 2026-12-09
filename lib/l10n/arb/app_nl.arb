@@ -20754,7 +20754,7 @@
   "seacraftEnc_download_withGps": "met GPS",
   "seacraftEnc_download_gpsOnly": "Alleen GPS-posities, geen opname",
   "seacraftEnc_download_imported": "Al geïmporteerd",
-  "seacraftEnc_download_start": "{count, plural, =0{Downloaden} =1{1 route downloaden} other{{count} routes downloaden}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Downloaden} =1{{count} route downloaden} other{{count} routes downloaden}}",
   "seacraftEnc_download_waiting": "Wacht",
   "seacraftEnc_download_progress": "{percent}%",
   "seacraftEnc_download_review": "Controleren",

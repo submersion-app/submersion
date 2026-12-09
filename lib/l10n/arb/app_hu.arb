@@ -20754,7 +20754,7 @@
   "seacraftEnc_download_withGps": "GPS-szel",
   "seacraftEnc_download_gpsOnly": "Csak GPS-pozíciók, felvétel nélkül",
   "seacraftEnc_download_imported": "Már importálva",
-  "seacraftEnc_download_start": "{count, plural, =0{Letöltés} =1{1 útvonal letöltése} other{{count} útvonal letöltése}}",
+  "seacraftEnc_download_start": "{count, plural, =0{Letöltés} =1{{count} útvonal letöltése} other{{count} útvonal letöltése}}",
   "seacraftEnc_download_waiting": "Várakozik",
   "seacraftEnc_download_progress": "{percent}%",
   "seacraftEnc_download_review": "Ellenőrzés",
