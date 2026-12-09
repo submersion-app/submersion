@@ -19514,6 +19514,7 @@
   "changeLog_label_libraryRestored": "Biblioteca restaurada desde una copia",
   "changeLog_label_tableEditor": "Editor de tabla",
   "changeLog_label_reparse": "Inmersiones reanalizadas",
+  "changeLog_label_resync": "Inmersión resincronizada desde su archivo original",
   "changeLog_label_splitDive": "Inmersión dividida",
   "changeLog_label_removeSource": "Fuente de datos eliminada",
   "changeLog_label_removeDuplicateCylinders": "Botellas duplicadas eliminadas",

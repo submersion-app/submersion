@@ -67795,6 +67795,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changeLog_label_reparse => 'Plongées réanalysées';
 
   @override
+  String get changeLog_label_resync =>
+      'Plongée resynchronisée à partir de son fichier original';
+
+  @override
   String get changeLog_label_splitDive => 'Plongée scindée';
 
   @override

@@ -67522,6 +67522,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get changeLog_label_reparse => 'Tauchgänge neu ausgewertet';
 
   @override
+  String get changeLog_label_resync =>
+      'Tauchgang aus der Originaldatei neu synchronisiert';
+
+  @override
   String get changeLog_label_splitDive => 'Tauchgang geteilt';
 
   @override

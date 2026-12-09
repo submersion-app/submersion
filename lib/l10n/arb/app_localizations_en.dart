@@ -66627,6 +66627,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_reparse => 'Reparsed dives';
 
   @override
+  String get changeLog_label_resync => 'Resynced a dive from its original file';
+
+  @override
   String get changeLog_label_splitDive => 'Split a dive';
 
   @override

@@ -19514,6 +19514,7 @@
   "changeLog_label_libraryRestored": "Bibliotheek hersteld uit een back-up",
   "changeLog_label_tableEditor": "Tabelbewerker",
   "changeLog_label_reparse": "Duiken opnieuw verwerkt",
+  "changeLog_label_resync": "Duik opnieuw gesynchroniseerd vanuit het originele bestand",
   "changeLog_label_splitDive": "Duik gesplitst",
   "changeLog_label_removeSource": "Gegevensbron verwijderd",
   "changeLog_label_removeDuplicateCylinders": "Dubbele flessen verwijderd",

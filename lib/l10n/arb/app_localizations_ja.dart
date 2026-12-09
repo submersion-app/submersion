@@ -64870,6 +64870,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_reparse => 'ダイブを再解析';
 
   @override
+  String get changeLog_label_resync => '元のファイルからダイブを再同期';
+
+  @override
   String get changeLog_label_splitDive => 'ダイブを分割';
 
   @override
