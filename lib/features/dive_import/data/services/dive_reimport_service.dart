@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_import/data/services/missing_computer_a
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
@@ -214,6 +215,18 @@ class DiveReimportService {
         diveData: fileData,
         now: now,
       );
+
+      // Drop the stored safety review when this resync rewrote what it
+      // graded, the dive row or the profile and what hangs off it, so it
+      // recomputes on next view, as a re-parse's does (#1641). A dive left
+      // wholly alone keeps a review that is still valid.
+      if (primary != null || sourceRows.isEmpty || ownsEverything) {
+        await SafetyFindingsRepository.clearReviewForDive(
+          db,
+          _syncRepository,
+          diveId,
+        );
+      }
     }
 
     // Filed under a resync entry of its own, so the History entry keeps the

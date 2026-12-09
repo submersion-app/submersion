@@ -177,6 +177,69 @@ void main() {
     expect(result.updated, isTrue);
   }
 
+  /// A safety review stored for the dive's current profile.
+  Future<void> storeReview() => db
+      .into(db.diveSafetyReviews)
+      .insert(
+        DiveSafetyReviewsCompanion.insert(
+          diveId: 'dive',
+          engineVersion: 1,
+          reviewedAt: 2000,
+        ),
+      );
+
+  Future<bool> hasReview() async =>
+      await (db.select(
+        db.diveSafetyReviews,
+      )..where((t) => t.diveId.equals('dive'))).getSingleOrNull() !=
+      null;
+
+  test('a resync drops the stored safety review so it recomputes', () async {
+    await seedImportedDive();
+    await storeReview();
+
+    await resync();
+
+    expect(await hasReview(), isFalse);
+  });
+
+  test('reverting a resync drops the safety review computed for the '
+      'resynced profile', () async {
+    await seedImportedDive();
+    await forget();
+    await resync();
+    // The dive page recomputed the review against the resynced profile.
+    await storeReview();
+
+    await revert((await resyncOperations()).single);
+
+    expect(await hasReview(), isFalse);
+  });
+
+  test('reverting an edit that leaves the profile alone keeps the safety '
+      'review', () async {
+    await seedImportedDive();
+    await forget();
+    await ChangeLogScope.bulk(
+      db,
+      label: ChangeLogLabels.bulkEdit,
+      body: () => (db.update(db.dives)..where((t) => t.id.equals('dive')))
+          .write(const DivesCompanion(notes: Value('Edited'))),
+    );
+    await storeReview();
+    await repository.settleAll();
+    final edit = await db
+        .customSelect(
+          'SELECT id FROM change_log_operations WHERE label = ?',
+          variables: [Variable.withString(ChangeLogLabels.bulkEdit)],
+        )
+        .getSingle();
+
+    await revert(edit.read<String>('id'));
+
+    expect(await hasReview(), isTrue);
+  });
+
   test('files a resync under one entry of its own', () async {
     await seedImportedDive();
     await forget();
