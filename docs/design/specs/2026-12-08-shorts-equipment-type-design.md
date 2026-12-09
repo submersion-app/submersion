@@ -17,7 +17,7 @@ history tell those configurations apart.
 - A drawing on the diver figure and the trim view, and an icon glyph.
 - Importers that read shorts without stealing a shorty wetsuit.
 - The issue's example item, and one or two more sourced pairs, in the
-  equipment catalogue.
+  equipment catalogue (a separate change in the catalogue's own repository).
 
 ## Non-goals
 
@@ -58,10 +58,14 @@ the same shape as socks and gloves.
   maps it to a `shorts_side` piece.
 - **Icon:** a drawn shorts glyph in the equipment icon font.
 - **Importers:** MacDive, divelogs.de and the name reader match "shorts",
-  "boardshorts" and German "Shorts"/"Neoprenhose" as whole words ahead of the
-  suit words; `short(y|ie)` stays a wetsuit.
-- **Catalogue:** Neosport 1.5mm XSPAN Shorts plus one or two more, each with a
-  source checked on the maker's page.
+  "boardshorts" and German "Shorts"/"kurze Neoprenhose" as whole words ahead
+  of the suit words; `short(y|ie)` stays a wetsuit. A bare "Neoprenhose" is
+  not read as shorts, because it also names long neoprene trousers.
+- **Catalogue:** not in this change. The built-in catalogue is built in the
+  `submersion-app/equipment-catalogue` repository, whose schema lists every
+  type and attribute key, and reaches the app by intake. The Neosport 1.5mm
+  XSPAN Shorts and one or two more sourced pairs go there in a separate
+  change, once its schema learns `shorts` and `shorts_type`.
 - **Localisation:** the type label, the kind field and its three choices in
   all locales.
 
