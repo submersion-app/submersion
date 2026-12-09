@@ -67666,6 +67666,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seacraftEnc_download_searching => '正在搜索控制台...';
 
   @override
+  String get seacraftEnc_download_scanFailed => '搜索控制台失败。请确认蓝牙已开启，然后重新搜索。';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return '正在连接 $name...';
   }

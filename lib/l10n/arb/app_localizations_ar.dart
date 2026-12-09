@@ -73370,6 +73370,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get seacraftEnc_download_searching => 'جارٍ البحث عن وحدات التحكم...';
 
   @override
+  String get seacraftEnc_download_scanFailed =>
+      'تعذر البحث عن وحدات التحكم. تحقق من تشغيل البلوتوث، ثم ابحث مرة أخرى.';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return 'جارٍ الاتصال بـ $name...';
   }

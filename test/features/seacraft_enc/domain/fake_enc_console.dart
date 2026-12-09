@@ -46,6 +46,8 @@ class FakeEncConsole implements EncTransport {
 
   Future<void> disconnect() => _out.close();
 
+  bool get disconnected => _out.isClosed;
+
   @override
   Future<void> write(Uint8List bytes) async {
     final command = ascii.decode(bytes).trimRight();
@@ -117,6 +119,23 @@ class FakeConnection extends FakeEncConsole implements EncConsoleConnection {
 
   bool closed = false;
 
+  /// Drops the link at the next route read and fails that write the way a
+  /// platform write does, not with [EncConnectionClosedException].
+  bool dropOnNextRead = false;
+
+  @override
+  bool get isClosed => closed || disconnected;
+
+  @override
+  Future<void> write(Uint8List bytes) async {
+    if (dropOnNextRead && ascii.decode(bytes).startsWith('@RD ')) {
+      dropOnNextRead = false;
+      unawaited(disconnect());
+      throw StateError('write failed');
+    }
+    return super.write(bytes);
+  }
+
   @override
   Future<void> close() async => closed = true;
 }
@@ -124,20 +143,30 @@ class FakeConnection extends FakeEncConsole implements EncConsoleConnection {
 class FakeConnector implements EncConsoleConnector {
   FakeConnector(this.connection, {this.state = EncBluetoothState.ready});
 
-  final FakeConnection connection;
+  /// The link the next [connect] hands out; a test swaps it to connect
+  /// again.
+  FakeConnection connection;
   final EncBluetoothState state;
+
+  /// The running scan's sightings; every scan after the first gets its own.
+  late StreamController<EncConsoleSighting> sightings = _newScan();
+  bool _scanned = false;
+
   // An onCancel of its own: a cancel without one hands back a future of the
   // root zone, which a widget test's fake clock never completes.
-  late final sightings = StreamController<EncConsoleSighting>(
-    onCancel: () async {},
-  );
+  StreamController<EncConsoleSighting> _newScan() =>
+      StreamController<EncConsoleSighting>(onCancel: () async {});
   bool failConnect = false;
 
   @override
   Future<EncBluetoothState> prepare() async => state;
 
   @override
-  Stream<EncConsoleSighting> scan() => sightings.stream;
+  Stream<EncConsoleSighting> scan() {
+    if (_scanned) sightings = _newScan();
+    _scanned = true;
+    return sightings.stream;
+  }
 
   @override
   Future<EncConsoleConnection> connect(String deviceId) async {

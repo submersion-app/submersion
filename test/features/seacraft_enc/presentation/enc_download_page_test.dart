@@ -86,6 +86,22 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
   });
 
+  testWidgets('offers a new search when the scan fails', (tester) async {
+    final connector = FakeConnector(FakeConnection({}));
+    await pumpPage(tester, connector);
+
+    connector.sightings.addError(StateError('adapter busy'));
+    await tester.pump();
+
+    expect(find.textContaining('Searching for consoles failed'), findsOne);
+    await tester.tap(find.text('Search again'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Searching for consoles...'), findsOneWidget);
+    await leavePage(tester);
+  });
+
   testWidgets('lists the routes with the new ones preselected', (tester) async {
     final connector = FakeConnector(FakeConnection(files()));
     await pumpPage(tester, connector);

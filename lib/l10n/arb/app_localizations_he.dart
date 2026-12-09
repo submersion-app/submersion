@@ -70721,6 +70721,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get seacraftEnc_download_searching => 'מחפש קונסולות...';
 
   @override
+  String get seacraftEnc_download_scanFailed =>
+      'החיפוש אחר קונסולות נכשל. ודא ש-Bluetooth מופעל ואז חפש שוב.';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return 'מתחבר אל $name...';
   }

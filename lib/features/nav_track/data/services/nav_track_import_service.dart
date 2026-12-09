@@ -162,7 +162,11 @@ class NavTrackImportService {
       return (parsed: parseSeacraftEncCsv(bytes), sourceFile: bytes);
     }
     if (picked.utcOffsetMinutes != null) {
-      return (parsed: readSeacraftEncRoute(picked), sourceFile: bytes);
+      // Re-encoded, so files of a ZIP the reader ignores are not stored.
+      return (
+        parsed: readSeacraftEncRoute(picked),
+        sourceFile: picked.encode(),
+      );
     }
     final span = seacraftEncUtcSpan(picked.dat);
     final deviceOffset = _deviceOffsetMinutesAt(span.first);

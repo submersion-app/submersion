@@ -64,4 +64,14 @@ void main() {
     );
     expect(preselectedEncRoutes([gpsOnly], const {}), isEmpty);
   });
+
+  test('a recording of a single sample counts as none', () {
+    final routes = encRoutesFrom(const [
+      EncFileEntry('004.DAT', 36),
+      EncFileEntry('005.DAT', 72),
+    ]);
+
+    expect(routes.map((r) => r.hasRecording), [isTrue, isFalse]);
+    expect(preselectedEncRoutes(routes, const {}), {'005'});
+  });
 }

@@ -1,3 +1,4 @@
+import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -150,12 +151,21 @@ void main() {
       ).encode();
     }
 
-    test('keeps a bundle with its manifest byte for byte', () async {
-      final bytes = bundle(offset: 180);
+    test('keeps the files of a bundle with its manifest byte for byte and '
+        'drops the rest of the ZIP', () async {
+      final archive = ZipDecoder().decodeBytes(bundle(offset: 180))
+        ..add(ArchiveFile.bytes('photo.jpg', Uint8List(4000)));
+      final bytes = ZipEncoder().encodeBytes(archive);
 
       final preview = await service.prepare(bytes, fileName: '013.zip');
 
-      expect(preview.sourceFile, same(bytes));
+      final stored = readSeacraftEncBundle(preview.sourceFile);
+      expect(stored.dat, _dat());
+      expect(stored.utcOffsetMinutes, 180);
+      final names = [
+        for (final f in ZipDecoder().decodeBytes(preview.sourceFile)) f.name,
+      ];
+      expect(names, isNot(contains('photo.jpg')));
       expect(preview.parsed.points.first.timestamp, _t0 + 3 * 3600);
     });
 
@@ -224,12 +234,15 @@ void main() {
   });
 
   group('updating from a file', () {
-    Future<String> insertRoute({GeoPoint? anchor}) async {
+    Future<String> insertRoute({
+      GeoPoint? anchor,
+      String sourceRef = '013.DAT',
+    }) async {
       final preview = await service.prepare(_dat(), fileName: '013.DAT');
       return routeRepo.insertImportedRoute(
         points: preview.parsed.points,
         source: NavTrackSource.seacraftEnc,
-        sourceRef: '013.DAT',
+        sourceRef: sourceRef,
         anchorLatitude: anchor?.latitude,
         anchorLongitude: anchor?.longitude,
       );
@@ -269,6 +282,15 @@ void main() {
       final route = (await routeRepo.getById(id))!;
       expect(route.anchorLatitude, 5);
       expect(route.anchorLongitude, 6);
+    });
+
+    test('a route from the CSV drops the .csv once the console files '
+        'replace it', () async {
+      final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
+      await update(id);
+      final route = (await routeRepo.getById(id))!;
+      expect(route.sourceRef, 'Route 2026.11.03 013.DAT');
+      expect(navTrackSourceKey(route.sourceRef!), 'enc:013');
     });
   });
 }

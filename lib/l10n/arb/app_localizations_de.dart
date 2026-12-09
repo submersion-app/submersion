@@ -72050,6 +72050,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seacraftEnc_download_searching => 'Suche nach Konsolen...';
 
   @override
+  String get seacraftEnc_download_scanFailed =>
+      'Die Suche nach Konsolen ist fehlgeschlagen. Prüfe, ob Bluetooth eingeschaltet ist, und suche dann erneut.';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return 'Verbinde mit $name...';
   }

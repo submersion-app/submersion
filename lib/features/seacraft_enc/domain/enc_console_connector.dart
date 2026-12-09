@@ -15,6 +15,9 @@ class EncConsoleSighting {
 
 /// An open link to one console.
 abstract interface class EncConsoleConnection implements EncTransport {
+  /// True once the link dropped or [close] was called.
+  bool get isClosed;
+
   /// Disconnects. Safe to call more than once.
   Future<void> close();
 }

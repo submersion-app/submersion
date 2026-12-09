@@ -20743,6 +20743,7 @@
   "seacraftEnc_download_tryAgain": "重试",
   "seacraftEnc_download_scanHint": "请打开控制台并关闭 Seacraft 应用：应用连接期间无法找到控制台。",
   "seacraftEnc_download_searching": "正在搜索控制台...",
+  "seacraftEnc_download_scanFailed": "搜索控制台失败。请确认蓝牙已开启，然后重新搜索。",
   "seacraftEnc_download_connecting": "正在连接 {name}...",
   "seacraftEnc_download_connectFailed": "无法读取控制台。请确认它已开机且在附近，然后重新搜索。",
   "seacraftEnc_download_searchAgain": "重新搜索",

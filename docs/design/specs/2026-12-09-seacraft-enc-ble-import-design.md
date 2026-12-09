@@ -317,6 +317,38 @@ D23. **Update from file reads the console's files too.** The route page's
 "Update from file" accepts `.csv`, `.dat` and `.zip`, and its name check
 compares route keys (D6), so `013.DAT` and `... 013.DAT.csv` are no mismatch.
 
+Decisions taken after the code review:
+
+D24. **Another console starts with a clean slate.** Route numbers repeat on
+every console, so connecting a different console after a dropped link clears
+the downloads of the previous one, unsaved ones included. *Alternative:* key
+the downloads by console; rejected because the old console's routes are no
+longer listed, so its unsaved downloads could neither be reviewed nor
+discarded, only warned about on leaving.
+
+D25. **A bundle replacing a CSV renames the route's source.** When the
+console's files replace a route imported from the official CSV and the caller
+gives no name (the review page's update, the dive edit page's staged update),
+the stored name drops its `.csv` (`... 013.DAT.csv` to `... 013.DAT`). The
+route key stays (D6), the menu label (D22) and the export name follow the
+stored file. The export name drops only known endings (`.DAT`, `.csv`, `.zip`),
+so dots inside a name stay.
+
+D26. **A ZIP is stored as the bundle it was read as.** A picked ZIP is
+re-encoded from the files the reader took, so unrelated members (photos, a
+whole folder) never reach the database or the sync. The console's files stay
+byte for byte; the ZIP container itself is not kept.
+
+D27. **A recording needs two samples.** A `.DAT` under two 36-byte records
+counts as no recording: it is neither preselected nor selectable, since the
+import rejects it anyway.
+
+D28. **A dropped link is detected on any failure.** A drop often surfaces as a
+failed write before the closed notification stream, so after any failed route
+the page checks whether the link is closed and, if so, shows the "search
+again" banner. A scan that fails offers a new search instead of searching
+forever.
+
 ## Architecture
 
 ```text

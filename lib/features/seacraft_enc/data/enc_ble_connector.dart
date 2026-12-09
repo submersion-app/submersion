@@ -5,6 +5,7 @@ import 'package:universal_ble/universal_ble.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 
 final _log = LoggerService.forClass(EncBleConnector);
 
@@ -50,6 +51,15 @@ class EncBleConnector implements EncConsoleConnector {
     final seen = <String>{};
     late final StreamController<EncConsoleSighting> controller;
     StreamSubscription<BleDevice>? subscription;
+    var cancelled = false;
+    Future<void> stopScan() async {
+      try {
+        await UniversalBle.stopScan();
+      } on Object catch (e) {
+        _log.info('Stopping the console scan failed: $e');
+      }
+    }
+
     controller = StreamController<EncConsoleSighting>(
       onListen: () async {
         subscription = UniversalBle.scanStream.listen((device) {
@@ -64,17 +74,17 @@ class EncBleConnector implements EncConsoleConnector {
           await UniversalBle.startScan(
             scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
           );
+          // Cancelled while the scan was starting: onCancel's stop came
+          // before the start, so stop again now that it runs.
+          if (cancelled) await stopScan();
         } on Object catch (e, stackTrace) {
-          controller.addError(e, stackTrace);
+          if (!cancelled) controller.addError(e, stackTrace);
         }
       },
       onCancel: () async {
+        cancelled = true;
         await subscription?.cancel();
-        try {
-          await UniversalBle.stopScan();
-        } on Object catch (e) {
-          _log.info('Stopping the console scan failed: $e');
-        }
+        await stopScan();
       },
     );
     return controller.stream;
@@ -142,9 +152,12 @@ class _EncBleConnection implements EncConsoleConnection {
   Stream<List<int>> get notifications => _notifications.stream;
 
   @override
-  Future<void> write(Uint8List bytes) {
-    if (_closed) throw StateError('the console is disconnected');
-    return UniversalBle.write(
+  bool get isClosed => _closed;
+
+  @override
+  Future<void> write(Uint8List bytes) async {
+    if (_closed) throw const EncConnectionClosedException();
+    await UniversalBle.write(
       deviceId,
       kEncServiceUuid,
       kEncCharacteristicUuid,

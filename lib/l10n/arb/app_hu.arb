@@ -20743,6 +20743,7 @@
   "seacraftEnc_download_tryAgain": "Újra",
   "seacraftEnc_download_scanHint": "Kapcsold be a konzolt, és zárd be a Seacraft alkalmazást: amíg az kapcsolódik, a konzol nem található.",
   "seacraftEnc_download_searching": "Konzolok keresése...",
+  "seacraftEnc_download_scanFailed": "A konzolok keresése nem sikerült. Ellenőrizd, hogy a Bluetooth be van-e kapcsolva, majd keress újra.",
   "seacraftEnc_download_connecting": "Kapcsolódás: {name}...",
   "seacraftEnc_download_connectFailed": "A konzol nem olvasható. Ellenőrizd, hogy be van-e kapcsolva és a közelben van-e, majd keress újra.",
   "seacraftEnc_download_searchAgain": "Keresés újra",

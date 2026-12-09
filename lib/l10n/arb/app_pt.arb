@@ -20743,6 +20743,7 @@
   "seacraftEnc_download_tryAgain": "Tentar novamente",
   "seacraftEnc_download_scanHint": "Ligue o console e feche o app da Seacraft: enquanto ele estiver conectado, o console não é encontrado.",
   "seacraftEnc_download_searching": "Procurando consoles...",
+  "seacraftEnc_download_scanFailed": "Não foi possível procurar consoles. Verifique se o Bluetooth está ligado e procure novamente.",
   "seacraftEnc_download_connecting": "Conectando a {name}...",
   "seacraftEnc_download_connectFailed": "Não foi possível ler o console. Verifique se está ligado e por perto e procure novamente.",
   "seacraftEnc_download_searchAgain": "Procurar novamente",

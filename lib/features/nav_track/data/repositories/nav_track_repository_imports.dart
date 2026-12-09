@@ -168,7 +168,13 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   ///
   /// [anchorIfMissing], the file's own anchor, is written only to a route
   /// that has no anchor at all: one the diver set or the route inherited is
-  /// never overwritten. A non-null [sourceMetadata] replaces the stored one.
+  /// never overwritten. A site's pin counts as inherited, since [link] and
+  /// the import write it into the anchor columns; a site without
+  /// coordinates leaves them empty and the file's anchor fills them. A
+  /// non-null [sourceMetadata] replaces the stored one.
+  ///
+  /// When the console's files replace a CSV and no [sourceRef] is given,
+  /// the route's name drops the `.csv` ([_bundleRefFor]).
   Future<bool> updateImportedData(
     String routeId, {
     required List<NavTrackPoint> points,
@@ -187,14 +193,13 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       }
       final now = DateTime.now().millisecondsSinceEpoch;
       final stats = NavTrackStats.of(points);
+      final newRef = sourceRef ?? await _bundleRefFor(routeId, sourceFile);
       final rowsAffected =
           await (_db.update(
             _db.navTracks,
           )..where((t) => t.id.equals(routeId))).write(
             NavTracksCompanion(
-              sourceRef: sourceRef == null
-                  ? const Value.absent()
-                  : Value(sourceRef),
+              sourceRef: newRef == null ? const Value.absent() : Value(newRef),
               startTime: Value(points.first.timestamp * 1000),
               endTime: Value(points.last.timestamp * 1000),
               pointCount: Value(points.length),
@@ -236,6 +241,24 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       );
       rethrow;
     }
+  }
+
+  /// The name a route imported from the official app's CSV takes once the
+  /// console's own files replace that CSV: the CSV's name without `.csv`
+  /// (`... 013.DAT.csv` -> `... 013.DAT`), so the route keeps its key and
+  /// its export is the bundle. Null when nothing changes.
+  Future<String?> _bundleRefFor(String routeId, Uint8List sourceFile) async {
+    if (!isSeacraftEncBundleBytes(sourceFile)) return null;
+    final table = _db.navTracks;
+    final row =
+        await (_db.selectOnly(table)
+              ..addColumns([table.sourceRef])
+              ..where(table.id.equals(routeId)))
+            .getSingleOrNull();
+    final ref = row?.read(table.sourceRef);
+    if (ref == null || !ref.toLowerCase().endsWith('.csv')) return null;
+    final stem = ref.substring(0, ref.length - 4);
+    return stem.isEmpty ? null : stem;
   }
 
   /// The original file [routeId] was imported from (issue #4231), or null

@@ -112176,6 +112176,12 @@ abstract class AppLocalizations {
   /// **'Searching for consoles...'**
   String get seacraftEnc_download_searching;
 
+  /// No description provided for @seacraftEnc_download_scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for consoles failed. Check that Bluetooth is on, then search again.'**
+  String get seacraftEnc_download_scanFailed;
+
   /// No description provided for @seacraftEnc_download_connecting.
   ///
   /// In en, this message translates to:

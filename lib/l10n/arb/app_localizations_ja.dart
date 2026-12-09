@@ -69211,6 +69211,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seacraftEnc_download_searching => 'コンソールを検索中...';
 
   @override
+  String get seacraftEnc_download_scanFailed =>
+      'コンソールを検索できませんでした。Bluetoothがオンになっていることを確認してから、もう一度検索してください。';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return '$nameに接続中...';
   }

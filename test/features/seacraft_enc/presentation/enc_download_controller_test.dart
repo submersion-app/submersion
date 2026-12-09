@@ -132,6 +132,65 @@ void main() {
     controller.dispose();
   });
 
+  test('a failed write on a dropped link reports the drop', () async {
+    final connection = FakeConnection(files())..dropOnNextRead = true;
+    final controller = controllerFor(FakeConnector(connection));
+    await controller.start();
+    await controller.connect(_console);
+
+    await controller.downloadSelected();
+
+    expect(controller.phase, EncDownloadPhase.disconnected);
+    expect(controller.downloadOf('001')!.status, EncRouteStatus.failed);
+    controller.dispose();
+  });
+
+  test('another console does not inherit the downloads', () async {
+    final connector = FakeConnector(FakeConnection(files()));
+    final controller = controllerFor(connector);
+    await controller.start();
+    await controller.connect(_console);
+    await controller.downloadSelected();
+    expect(controller.downloadOf('001')!.status, EncRouteStatus.ready);
+
+    await controller.rescan();
+    connector.connection = FakeConnection(files());
+    await controller.connect(
+      const EncConsoleSighting(deviceId: 'other', name: 'SEACRAFT-OTHER'),
+    );
+
+    expect(controller.downloadOf('001'), isNull);
+    expect(controller.selected, {'001', '002'});
+    controller.dispose();
+  });
+
+  test('a saved route shows as imported', () async {
+    var stored = <String, Set<int>>{};
+    final controller = EncDownloadController(
+      connector: FakeConnector(FakeConnection(files())),
+      storedPointCounts: () async => stored,
+      sessionFor: (transport) => EncSession(
+        transport,
+        lineTimeout: const Duration(milliseconds: 200),
+        settleDelay: Duration.zero,
+      ),
+    );
+    await controller.start();
+    await controller.connect(_console);
+    await controller.downloadSelected();
+    final route = controller.routes.firstWhere((r) => r.number == '001');
+    expect(controller.isImported(route), isFalse);
+
+    stored = {
+      'enc:001': {4},
+    };
+    await controller.markSaved('001');
+
+    expect(controller.downloadOf('001')!.status, EncRouteStatus.saved);
+    expect(controller.isImported(route), isTrue);
+    controller.dispose();
+  });
+
   test('reports a failed connection', () async {
     final connector = FakeConnector(FakeConnection(files()))
       ..failConnect = true;

@@ -101,6 +101,12 @@ class NavTrackFileActions {
         SnackBar(content: Text(navTrackParseErrorText(l10n, e))),
       );
       return false;
+    } catch (e, stackTrace) {
+      _log.error('Route file read failed', error: e, stackTrace: stackTrace);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.navTrack_list_importFailed(e.toString()))),
+      );
+      return false;
     }
     if (!context.mounted) return false;
     final parsed = read.parsed;
@@ -233,12 +239,17 @@ class NavTrackFileActions {
     }
   }
 
-  /// The name [route]'s stored [file] is exported under.
+  /// The name [route]'s stored [file] is exported under. A bundle drops the
+  /// file endings it was imported under (`013.DAT`, `... 013.DAT.csv`,
+  /// `013.zip`) and nothing else, so dots inside the name stay.
   static String exportFileName(NavTrack route, Uint8List file) {
     final ref = route.sourceRef;
     if (!isSeacraftEncBundleBytes(file)) return ref ?? '${route.id}.csv';
     if (ref == null) return '${route.id}.zip';
-    final dot = ref.indexOf('.');
-    return '${dot > 0 ? ref.substring(0, dot) : ref}.zip';
+    final stem = ref.replaceFirst(
+      RegExp(r'(\.dat)?(\.csv|\.zip)?$', caseSensitive: false),
+      '',
+    );
+    return '${stem.isEmpty ? route.id : stem}.zip';
   }
 }

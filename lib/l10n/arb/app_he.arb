@@ -20743,6 +20743,7 @@
   "seacraftEnc_download_tryAgain": "נסה שוב",
   "seacraftEnc_download_scanHint": "הפעל את הקונסולה וסגור את אפליקציית Seacraft: כל עוד היא מחוברת, הקונסולה לא תימצא.",
   "seacraftEnc_download_searching": "מחפש קונסולות...",
+  "seacraftEnc_download_scanFailed": "החיפוש אחר קונסולות נכשל. ודא ש-Bluetooth מופעל ואז חפש שוב.",
   "seacraftEnc_download_connecting": "מתחבר אל {name}...",
   "seacraftEnc_download_connectFailed": "לא ניתן לקרוא את הקונסולה. ודא שהיא פועלת וקרובה, ואז חפש שוב.",
   "seacraftEnc_download_searchAgain": "חפש שוב",

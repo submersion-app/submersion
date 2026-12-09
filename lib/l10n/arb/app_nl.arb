@@ -20743,6 +20743,7 @@
   "seacraftEnc_download_tryAgain": "Opnieuw proberen",
   "seacraftEnc_download_scanHint": "Zet de console aan en sluit de Seacraft-app: zolang die verbonden is, wordt de console niet gevonden.",
   "seacraftEnc_download_searching": "Zoeken naar consoles...",
+  "seacraftEnc_download_scanFailed": "Zoeken naar consoles is mislukt. Controleer of Bluetooth aan staat en zoek opnieuw.",
   "seacraftEnc_download_connecting": "Verbinden met {name}...",
   "seacraftEnc_download_connectFailed": "De console kon niet worden gelezen. Controleer of hij aan staat en dichtbij is, en zoek opnieuw.",
   "seacraftEnc_download_searchAgain": "Opnieuw zoeken",

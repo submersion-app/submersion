@@ -78,7 +78,7 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
       bundle,
       fileName: route.datName,
     );
-    if (saved == true) _controller.markSaved(route.number);
+    if (saved == true) await _controller.markSaved(route.number);
   }
 
   Future<bool> _confirmLeave() async {
@@ -142,6 +142,14 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
           onAction: c.start,
         );
       case EncDownloadPhase.scanning:
+        if (c.error != null && c.consoles.isEmpty) {
+          return _Message(
+            icon: Icons.error_outline,
+            text: l10n.seacraftEnc_download_scanFailed,
+            action: l10n.seacraftEnc_download_searchAgain,
+            onAction: c.rescan,
+          );
+        }
         return _Scanning(controller: c);
       case EncDownloadPhase.connecting:
         return _Message(

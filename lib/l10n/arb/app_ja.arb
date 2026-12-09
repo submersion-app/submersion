@@ -20742,6 +20742,7 @@
   "seacraftEnc_download_tryAgain": "再試行",
   "seacraftEnc_download_scanHint": "コンソールの電源を入れ、Seacraftアプリを閉じてください。アプリが接続している間はコンソールが見つかりません。",
   "seacraftEnc_download_searching": "コンソールを検索中...",
+  "seacraftEnc_download_scanFailed": "コンソールを検索できませんでした。Bluetoothがオンになっていることを確認してから、もう一度検索してください。",
   "seacraftEnc_download_connecting": "{name}に接続中...",
   "seacraftEnc_download_connectFailed": "コンソールを読み取れませんでした。電源が入っていて近くにあることを確認し、もう一度検索してください。",
   "seacraftEnc_download_searchAgain": "再検索",

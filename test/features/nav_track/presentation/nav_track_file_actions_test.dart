@@ -152,6 +152,20 @@ void main() {
         'r1.zip',
       );
     });
+
+    test('drops only the file endings, not dots inside the name', () {
+      for (final (ref, name) in [
+        ('Route 2026.11.03 013.DAT.csv', 'Route 2026.11.03 013.zip'),
+        ('Route 2026.11.03 013.DAT', 'Route 2026.11.03 013.zip'),
+        ('013.zip', '013.zip'),
+        ('013.dat', '013.zip'),
+      ]) {
+        expect(
+          NavTrackFileActions.exportFileName(_route(sourceRef: ref), bundle),
+          name,
+        );
+      }
+    });
   });
 
   group('exportCsv (issue #4231)', () {

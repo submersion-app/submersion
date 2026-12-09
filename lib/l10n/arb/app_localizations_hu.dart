@@ -71757,6 +71757,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get seacraftEnc_download_searching => 'Konzolok keresése...';
 
   @override
+  String get seacraftEnc_download_scanFailed =>
+      'A konzolok keresése nem sikerült. Ellenőrizd, hogy a Bluetooth be van-e kapcsolva, majd keress újra.';
+
+  @override
   String seacraftEnc_download_connecting(String name) {
     return 'Kapcsolódás: $name...';
   }

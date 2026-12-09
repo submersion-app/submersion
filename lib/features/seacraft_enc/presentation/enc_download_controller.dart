@@ -152,6 +152,11 @@ class EncDownloadController extends ChangeNotifier {
   Future<void> connect(EncConsoleSighting sighting) async {
     await _scan?.cancel();
     _scan = null;
+    // Route numbers repeat on every console: another console's downloads
+    // would show on this one's routes.
+    if (_console != null && _console!.deviceId != sighting.deviceId) {
+      _downloads.clear();
+    }
     _console = sighting;
     _error = null;
     _set(EncDownloadPhase.connecting);
@@ -286,7 +291,10 @@ class EncDownloadController extends ChangeNotifier {
         EncRouteStatus.failed,
         error: e,
       );
-      if (e is EncConnectionClosedException) {
+      // A dropped link often shows first as a failed write rather than as
+      // the closed notifications.
+      if (e is EncConnectionClosedException ||
+          (_connection?.isClosed ?? false)) {
         await _closeLink();
         _set(EncDownloadPhase.disconnected);
       }
@@ -294,8 +302,9 @@ class EncDownloadController extends ChangeNotifier {
     _notify();
   }
 
-  /// Marks route [number] as saved after its review.
-  void markSaved(String number) {
+  /// Marks route [number] as saved after its review and refreshes which
+  /// routes are in the log.
+  Future<void> markSaved(String number) async {
     final download = _downloads[number];
     if (download == null) return;
     _downloads[number] = EncRouteDownload(
@@ -303,6 +312,18 @@ class EncDownloadController extends ChangeNotifier {
       received: download.received,
     );
     _notify();
+    try {
+      final stored = await _storedPointCounts();
+      if (_disposed) return;
+      _stored = stored;
+      _notify();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Refreshing the stored routes failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Stops any download, tells the console to stop and disconnects.

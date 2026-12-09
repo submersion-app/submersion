@@ -33,8 +33,9 @@ class EncRoute {
   String get locName => '$number.LOC';
   String get settingsName => '$number.T';
 
-  /// False for a route with GPS fixes but no recording: nothing to import.
-  bool get hasRecording => datSize > 0;
+  /// False for a route with GPS fixes but no recording, or a recording too
+  /// short to import (fewer than two 36-byte records): nothing to import.
+  bool get hasRecording => datSize >= 2 * 36;
 
   bool get hasGps => (locSize ?? 0) > 0;
 
