@@ -74,7 +74,8 @@ class DiveResyncOrchestrator {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.diveComputerDownload);
     final lookup = await _finder.find(diveId);
-    final best = lookup.parsedDive;
+    // On the dive's clock, so a whole-hour clock repair stays (issue #5523).
+    final best = lookup.parsedDiveOnDiveClock;
     if (best == null) return DiveResyncOutcome.failure(lookup.failure);
 
     final result = await _writer.applyReimport(
@@ -82,6 +83,7 @@ class DiveResyncOrchestrator {
       diveData: best,
       now: DateTime.now(),
       replaceHandSet: replaceHandSet,
+      startSetByHand: lookup.startSetByHand,
     );
     if (!result.updated) {
       return DiveResyncOutcome.failure(result.skippedReason);
@@ -96,11 +98,17 @@ class DiveResyncOrchestrator {
   /// says why.
   Future<List<HandSetReviewChange>> previewHandSetChanges(String diveId) async {
     if (!await hasHandSetMarks(db, diveId) &&
-        !await hasCylinderHandSetMarks(db, diveId)) {
+        !await hasCylinderHandSetMarks(db, diveId) &&
+        !await _finder.startMayBeSetByHand(diveId)) {
       return const [];
     }
-    final best = (await _finder.find(diveId)).parsedDive;
+    final lookup = await _finder.find(diveId);
+    final best = lookup.parsedDiveOnDiveClock;
     if (best == null) return const [];
-    return _writer.previewHandSetChanges(diveId: diveId, diveData: best);
+    return _writer.previewHandSetChanges(
+      diveId: diveId,
+      diveData: best,
+      startSetByHand: lookup.startSetByHand,
+    );
   }
 }

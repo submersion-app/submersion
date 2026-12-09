@@ -110,4 +110,24 @@ void main() {
     expect(again.succeeded, isTrue);
     expect(await sourcesOf(diveId), hasLength(2));
   });
+
+  test('a start the diver moved does not move the added computer off the '
+      'first one (issue #5523)', () async {
+    final diveId = await importTheOldWay();
+    const moved = (3 * 60 + 20) * 60 * 1000;
+    await db.customStatement(
+      'UPDATE dives SET dive_date_time = dive_date_time + ?, '
+      'entry_time = entry_time + ? WHERE id = ?',
+      [moved, moved, diveId],
+    );
+
+    final outcome = await DiveResyncOrchestrator(db: db).resync(diveId);
+
+    expect(outcome.succeeded, isTrue);
+    final rows = await sourcesOf(diveId);
+    expect(rows, hasLength(2));
+    expect(rows[1].timeOffsetSeconds ?? 0, 0);
+    final profiles = await DiveRepository().getProfilesByDataSource(diveId);
+    expect(profiles[rows[1].id]!.points.first.timestamp, 0);
+  });
 }
