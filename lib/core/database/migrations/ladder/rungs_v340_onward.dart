@@ -617,5 +617,15 @@ extension RungsFromV340 on AppDatabase {
     // open work (#5419, #5366, #5506) claims 427 and 428.
     if (from < 429) await _rewriteLegacyGasChipSavedQueries();
     if (from < 429) await reportProgress();
+
+    // v433 (issue #5272): a photo, video or document can belong to many
+    // records. Every single owner column moves into media_owner_links or
+    // document_owner_links (ids derived from the link, tombstoned links
+    // skipped, new links unstamped for the HLC backfill) and is cleared.
+    // The same fold runs after every inbound sync apply for peers below
+    // v433. The floor rises to 433. Numbered 433: open work claims 430 to
+    // 432.
+    if (from < 433) await _moveOwnersIntoLinks();
+    if (from < 433) await reportProgress();
   }
 }

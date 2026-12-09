@@ -193,6 +193,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent).
     await _assertMediaEquipmentSchema();
 
+    // v433 backstop: the owner link tables (issue #5272; synced,
+    // idempotent). The fold itself never runs here.
+    await _assertOwnerLinkSchema();
+
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289
     // backstop, which creates the library tables.
