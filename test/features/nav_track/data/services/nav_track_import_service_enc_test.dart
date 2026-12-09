@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -237,10 +235,10 @@ void main() {
       );
     }
 
-    final consoleAnchor = ParsedNavTrack(
-      points: const [],
-      anchor: const GeoPoint(1, 2),
-      sourceMetadata: const {'MODE': 'D-P'},
+    const consoleAnchor = ParsedNavTrack(
+      points: [],
+      anchor: GeoPoint(1, 2),
+      sourceMetadata: {'MODE': 'D-P'},
     );
 
     Future<void> update(String id) async {

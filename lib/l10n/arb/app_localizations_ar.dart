@@ -73337,4 +73337,114 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => 'تصدير الملفات الأصلية';
+
+  @override
+  String get seacraftEnc_download_action => 'تنزيل من Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_title => 'تنزيل من Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'البلوتوث متوقف. شغّله للوصول إلى وحدة التحكم.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'لا يُسمح لـ Submersion باستخدام البلوتوث. اسمح بذلك في إعدادات النظام.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'البلوتوث غير متاح على هذا الجهاز.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'إعادة المحاولة';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'شغّل وحدة التحكم وأغلق تطبيق Seacraft: لا يمكن العثور على وحدة التحكم ما دام التطبيق متصلاً.';
+
+  @override
+  String get seacraftEnc_download_searching => 'جارٍ البحث عن وحدات التحكم...';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'جارٍ الاتصال بـ $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'تعذّرت قراءة وحدة التحكم. تأكد من أنها قيد التشغيل وقريبة، ثم ابحث مجدداً.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'البحث مجدداً';
+
+  @override
+  String get seacraftEnc_download_disconnected => 'انقطع الاتصال بوحدة التحكم.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'لا توجد مسارات على وحدة التحكم.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'المسار $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size، حوالي $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'مع GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'مواقع GPS فقط، بلا تسجيل';
+
+  @override
+  String get seacraftEnc_download_imported => 'مستورد مسبقاً';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنزيل $count مسارات',
+      one: 'تنزيل مسار واحد',
+      zero: 'تنزيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'في الانتظار';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'مراجعة';
+
+  @override
+  String get seacraftEnc_download_saved => 'محفوظ';
+
+  @override
+  String get seacraftEnc_download_failed => 'فشل';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'مغادرة التنزيل؟';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'ستُفقد المسارات التي ما زالت قيد التنزيل أو غير المحفوظة. يمكنك تنزيلها مجدداً لاحقاً.';
+
+  @override
+  String get seacraftEnc_download_leave => 'مغادرة';
+
+  @override
+  String get seacraftEnc_download_stay => 'البقاء';
 }

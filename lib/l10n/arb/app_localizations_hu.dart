@@ -71723,4 +71723,117 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Eredeti fájlok exportálása';
+
+  @override
+  String get seacraftEnc_download_action => 'Letöltés Seacraft ENC-ről';
+
+  @override
+  String get seacraftEnc_download_title => 'Letöltés Seacraft ENC-ről';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'A Bluetooth ki van kapcsolva. Kapcsold be a konzol eléréséhez.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'A Submersion nem használhatja a Bluetootht. Engedélyezd a rendszerbeállításokban.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'A Bluetooth nem érhető el ezen az eszközön.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Újra';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Kapcsold be a konzolt, és zárd be a Seacraft alkalmazást: amíg az kapcsolódik, a konzol nem található.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Konzolok keresése...';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Kapcsolódás: $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'A konzol nem olvasható. Ellenőrizd, hogy be van-e kapcsolva és a közelben van-e, majd keress újra.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Keresés újra';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'Megszakadt a kapcsolat a konzollal.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'A konzolon nincs útvonal.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return '$number. útvonal';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, kb. $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'GPS-szel';
+
+  @override
+  String get seacraftEnc_download_gpsOnly =>
+      'Csak GPS-pozíciók, felvétel nélkül';
+
+  @override
+  String get seacraftEnc_download_imported => 'Már importálva';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count útvonal letöltése',
+      one: '1 útvonal letöltése',
+      zero: 'Letöltés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Várakozik';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Ellenőrzés';
+
+  @override
+  String get seacraftEnc_download_saved => 'Mentve';
+
+  @override
+  String get seacraftEnc_download_failed => 'Sikertelen';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Kilépsz a letöltésből?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'A még töltődő vagy nem mentett útvonalak elvesznek. Később újra letöltheted őket.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Kilépés';
+
+  @override
+  String get seacraftEnc_download_stay => 'Maradok';
 }

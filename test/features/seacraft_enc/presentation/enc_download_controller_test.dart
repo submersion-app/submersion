@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,36 +8,6 @@ import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 import 'package:submersion/features/seacraft_enc/presentation/enc_download_controller.dart';
 
 import '../domain/fake_enc_console.dart';
-
-class FakeConnection extends FakeEncConsole implements EncConsoleConnection {
-  FakeConnection(super.files, {super.corruptBlock});
-
-  bool closed = false;
-
-  @override
-  Future<void> close() async => closed = true;
-}
-
-class FakeConnector implements EncConsoleConnector {
-  FakeConnector(this.connection, {this.state = EncBluetoothState.ready});
-
-  final FakeConnection connection;
-  final EncBluetoothState state;
-  final sightings = StreamController<EncConsoleSighting>();
-  bool failConnect = false;
-
-  @override
-  Future<EncBluetoothState> prepare() async => state;
-
-  @override
-  Stream<EncConsoleSighting> scan() => sightings.stream;
-
-  @override
-  Future<EncConsoleConnection> connect(String deviceId) async {
-    if (failConnect) throw StateError('no link');
-    return connection;
-  }
-}
 
 Uint8List _bytes(int length, [int seed = 0]) =>
     Uint8List.fromList(List.generate(length, (i) => (i * 5 + seed) & 0xFF));

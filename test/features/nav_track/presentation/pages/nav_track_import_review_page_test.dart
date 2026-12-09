@@ -349,6 +349,9 @@ Future<GoRouter> _pumpWithRouter(
 /// them without touching a real database.
 class _RecordingImportService implements NavTrackImportService {
   @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
     String? fileName,
@@ -414,6 +417,9 @@ class _RecordingImportService implements NavTrackImportService {
 /// own parse-error branch (as opposed to the preview's).
 class _ParseRejectingImportService implements NavTrackImportService {
   @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
     String? fileName,
@@ -456,6 +462,9 @@ class _ParseRejectingImportService implements NavTrackImportService {
 /// A `commit` that always fails, to prove a duplicate is not deleted ahead
 /// of a commit that never lands.
 class _ThrowingImportService implements NavTrackImportService {
+  @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
   @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
@@ -1447,6 +1456,9 @@ void main() {
 
 class _FailingImportService implements NavTrackImportService {
   @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
     String? fileName,
@@ -1490,6 +1502,9 @@ class _FailingImportService implements NavTrackImportService {
 /// [NavTrackParseException], to exercise the page's generic import-error
 /// branch (as opposed to the localized parse-reason text).
 class _GenericFailingImportService implements NavTrackImportService {
+  @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
   @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_protocol.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 
@@ -36,7 +37,7 @@ class FakeEncConsole implements EncTransport {
   final bool withChecksums;
 
   final commands = <String>[];
-  final _out = StreamController<List<int>>();
+  final _out = StreamController<List<int>>(onCancel: () async {});
   List<Uint8List> _pending = const [];
   var _sent = 0;
 
@@ -108,5 +109,39 @@ class FakeEncConsole implements EncTransport {
         if (!_out.isClosed) _out.add(chunk);
       });
     }
+  }
+}
+
+class FakeConnection extends FakeEncConsole implements EncConsoleConnection {
+  FakeConnection(super.files, {super.corruptBlock});
+
+  bool closed = false;
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
+class FakeConnector implements EncConsoleConnector {
+  FakeConnector(this.connection, {this.state = EncBluetoothState.ready});
+
+  final FakeConnection connection;
+  final EncBluetoothState state;
+  // An onCancel of its own: a cancel without one hands back a future of the
+  // root zone, which a widget test's fake clock never completes.
+  late final sightings = StreamController<EncConsoleSighting>(
+    onCancel: () async {},
+  );
+  bool failConnect = false;
+
+  @override
+  Future<EncBluetoothState> prepare() async => state;
+
+  @override
+  Stream<EncConsoleSighting> scan() => sightings.stream;
+
+  @override
+  Future<EncConsoleConnection> connect(String deviceId) async {
+    if (failConnect) throw StateError('no link');
+    return connection;
   }
 }

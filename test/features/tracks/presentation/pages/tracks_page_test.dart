@@ -50,6 +50,9 @@ import '../../../../helpers/test_database.dart';
 /// Hands back a fixed preview so the flow can be followed past the picker.
 class _PreparedNavImport implements NavTrackImportService {
   @override
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
     String? fileName,

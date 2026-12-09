@@ -3,11 +3,15 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
+import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/features/tracks/application/tracks_match_controller.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/domain/track_list_item.dart';
@@ -173,6 +177,23 @@ class _TracksPageState extends ConsumerState<TracksPage> {
     onPressed: () => importTrackFile(context, ref),
   );
 
+  /// Downloads routes straight from a Seacraft ENC console. Offered where a
+  /// dive computer download is, since both need Bluetooth (not on the web).
+  List<Widget> _encDownloadAction() => [
+    if (ref.watch(deviceCapabilitiesProvider).diveComputerDownload)
+      IconButton(
+        key: const ValueKey('tracks-enc-download'),
+        icon: const Icon(Icons.bluetooth_searching),
+        tooltip: context.l10n.seacraftEnc_download_action,
+        onPressed: () {
+          if (!demoSealGuard(context, DemoSealedFeature.diveComputerDownload)) {
+            return;
+          }
+          openEncDownloadPage(context);
+        },
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return ResponsiveBreakpoints.isMasterDetail(context)
@@ -186,7 +207,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
       sectionKey: kTracksSectionKey,
       title: context.l10n.nav_tracks,
       titleWidget: _title(),
-      actions: [_importAction()],
+      actions: [..._encDownloadAction(), _importAction()],
       listPane: TracksListPane(
         selectedKey: selection.selectedId,
         onTap: _select,
@@ -209,6 +230,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
             tooltip: l10n.gpsTrack_map_showMap,
             onPressed: () => context.push(kTracksMapLocation),
           ),
+          ..._encDownloadAction(),
           _importAction(),
         ],
       ),

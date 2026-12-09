@@ -112121,6 +112121,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Track detail overflow menu item for a route kept as the console files (a ZIP)
+  ///
+  /// In en, this message translates to:
+  /// **'Export original files'**
+  String get navTrack_detail_menuExportOriginalFiles;
+
+  /// Tooltip of the Tracks page button that opens the Seacraft ENC Bluetooth download
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Seacraft ENC'**
+  String get seacraftEnc_download_action;
+
+  /// Title of the Seacraft ENC download page
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Seacraft ENC'**
+  String get seacraftEnc_download_title;
+
+  /// No description provided for @seacraftEnc_download_bluetoothOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off. Switch it on to reach the console.'**
+  String get seacraftEnc_download_bluetoothOff;
+
+  /// No description provided for @seacraftEnc_download_bluetoothUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion may not use Bluetooth. Allow it in the system settings.'**
+  String get seacraftEnc_download_bluetoothUnauthorized;
+
+  /// No description provided for @seacraftEnc_download_bluetoothUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is not available on this device.'**
+  String get seacraftEnc_download_bluetoothUnsupported;
+
+  /// No description provided for @seacraftEnc_download_tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get seacraftEnc_download_tryAgain;
+
+  /// No description provided for @seacraftEnc_download_scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the console on and close the Seacraft app: while it is connected, the console cannot be found.'**
+  String get seacraftEnc_download_scanHint;
+
+  /// No description provided for @seacraftEnc_download_searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for consoles...'**
+  String get seacraftEnc_download_searching;
+
+  /// No description provided for @seacraftEnc_download_connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}...'**
+  String seacraftEnc_download_connecting(String name);
+
+  /// No description provided for @seacraftEnc_download_connectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the console. Check that it is switched on and close by, then search again.'**
+  String get seacraftEnc_download_connectFailed;
+
+  /// No description provided for @seacraftEnc_download_searchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get seacraftEnc_download_searchAgain;
+
+  /// No description provided for @seacraftEnc_download_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the console was lost.'**
+  String get seacraftEnc_download_disconnected;
+
+  /// No description provided for @seacraftEnc_download_noRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'The console holds no routes.'**
+  String get seacraftEnc_download_noRoutes;
+
+  /// A route on the console, by its three-digit number
+  ///
+  /// In en, this message translates to:
+  /// **'Route {number}'**
+  String seacraftEnc_download_routeTitle(String number);
+
+  /// Size of a route and how long its download takes
+  ///
+  /// In en, this message translates to:
+  /// **'{size}, about {duration}'**
+  String seacraftEnc_download_routeDetails(String size, String duration);
+
+  /// No description provided for @seacraftEnc_download_withGps.
+  ///
+  /// In en, this message translates to:
+  /// **'with GPS'**
+  String get seacraftEnc_download_withGps;
+
+  /// No description provided for @seacraftEnc_download_gpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS fixes only, no recording'**
+  String get seacraftEnc_download_gpsOnly;
+
+  /// No description provided for @seacraftEnc_download_imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Already imported'**
+  String get seacraftEnc_download_imported;
+
+  /// No description provided for @seacraftEnc_download_start.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Download} =1{Download 1 route} other{Download {count} routes}}'**
+  String seacraftEnc_download_start(int count);
+
+  /// No description provided for @seacraftEnc_download_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get seacraftEnc_download_waiting;
+
+  /// No description provided for @seacraftEnc_download_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String seacraftEnc_download_progress(int percent);
+
+  /// No description provided for @seacraftEnc_download_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get seacraftEnc_download_review;
+
+  /// No description provided for @seacraftEnc_download_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get seacraftEnc_download_saved;
+
+  /// No description provided for @seacraftEnc_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get seacraftEnc_download_failed;
+
+  /// No description provided for @seacraftEnc_download_leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the download?'**
+  String get seacraftEnc_download_leaveTitle;
+
+  /// No description provided for @seacraftEnc_download_leaveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes still downloading or not yet saved are lost. You can download them again later.'**
+  String get seacraftEnc_download_leaveMessage;
+
+  /// No description provided for @seacraftEnc_download_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get seacraftEnc_download_leave;
+
+  /// No description provided for @seacraftEnc_download_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get seacraftEnc_download_stay;
 }
 
 class _AppLocalizationsDelegate

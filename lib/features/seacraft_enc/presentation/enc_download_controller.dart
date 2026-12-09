@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -180,12 +179,19 @@ class EncDownloadController extends ChangeNotifier {
     }
   }
 
-  /// Selects or deselects route [number]. Routes without a recording and
-  /// routes already downloaded cannot be selected.
+  /// Whether route [number] can be selected: it has a recording and is not
+  /// downloaded or being downloaded (a failed one can be tried again).
+  bool isSelectable(EncRoute route) {
+    if (!route.hasRecording) return false;
+    final download = _downloads[route.number];
+    return download == null || download.status == EncRouteStatus.failed;
+  }
+
+  /// Selects or deselects route [number] when it [isSelectable].
   void toggle(String number) {
     final route = _routes.where((r) => r.number == number).firstOrNull;
-    if (route == null || !route.hasRecording) return;
-    if (_downloads.containsKey(number)) return;
+    if (route == null || !isSelectable(route)) return;
+    if (_downloading) return;
     if (!_selected.remove(number)) _selected.add(number);
     _notify();
   }

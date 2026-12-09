@@ -69178,4 +69178,113 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => '元のファイルをエクスポート';
+
+  @override
+  String get seacraftEnc_download_action => 'Seacraft ENCからダウンロード';
+
+  @override
+  String get seacraftEnc_download_title => 'Seacraft ENCからダウンロード';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetoothがオフです。コンソールに接続するにはオンにしてください。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'SubmersionはBluetoothを使用できません。システム設定で許可してください。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'このデバイスではBluetoothを利用できません。';
+
+  @override
+  String get seacraftEnc_download_tryAgain => '再試行';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'コンソールの電源を入れ、Seacraftアプリを閉じてください。アプリが接続している間はコンソールが見つかりません。';
+
+  @override
+  String get seacraftEnc_download_searching => 'コンソールを検索中...';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return '$nameに接続中...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'コンソールを読み取れませんでした。電源が入っていて近くにあることを確認し、もう一度検索してください。';
+
+  @override
+  String get seacraftEnc_download_searchAgain => '再検索';
+
+  @override
+  String get seacraftEnc_download_disconnected => 'コンソールとの接続が切れました。';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'コンソールにルートがありません。';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'ルート$number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size、約$duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'GPSあり';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'GPS位置のみ、記録なし';
+
+  @override
+  String get seacraftEnc_download_imported => 'インポート済み';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のルートをダウンロード',
+      zero: 'ダウンロード',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => '待機中';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => '確認';
+
+  @override
+  String get seacraftEnc_download_saved => '保存済み';
+
+  @override
+  String get seacraftEnc_download_failed => '失敗';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'ダウンロードを終了しますか？';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'ダウンロード中または未保存のルートは失われます。後でもう一度ダウンロードできます。';
+
+  @override
+  String get seacraftEnc_download_leave => '終了';
+
+  @override
+  String get seacraftEnc_download_stay => '続ける';
 }
