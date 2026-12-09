@@ -52,10 +52,12 @@ the same shape as socks and gloves.
   board shorts add 0. With nothing filled in, the type default is 0.2 kg lift
   and 0.3 kg dry mass. A thickness parsed from a legacy name ("1.5mm shorts")
   feeds the same neoprene rate.
-- **Figure:** front, back and side artwork on the hips. Placed on the
-  underlayer anchor like the vest, falling back to the suit zone, so it never
-  takes the suit slot from a wetsuit or drysuit in the same set. The trim view
-  maps it to a `shorts_side` piece.
+- **Figure:** front, back and side artwork on the hips, labelled from the
+  right thigh so the leader points at the shorts (chosen over the vest's
+  underlayer anchor, whose leader pointed at the shoulder). Thigh pockets
+  keep the thigh; the shorts then fall back to the underlayer, suit and waist
+  anchors, and never take the suit slot from a wetsuit or drysuit in the same
+  set. The trim view maps it to a `shorts_side` piece.
 - **Icon:** a drawn shorts glyph in the equipment icon font.
 - **Importers:** MacDive, divelogs.de and the name reader match "shorts",
   "boardshorts" and German "Shorts"/"kurze Neoprenhose" as whole words ahead

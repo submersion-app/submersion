@@ -106,28 +106,49 @@ void main() {
       final suit = model.placed.singleWhere((p) => p.item.id == 'w');
       final shorts = model.placed.singleWhere((p) => p.item.id == 's');
       expect(suit.zone, FigureZone.suit);
-      expect(shorts.zone, FigureZone.underlayer);
+      // Labelled from the thigh, so the leader points at the shorts.
+      expect(shorts.zone, FigureZone.thighRight);
       expect(shorts.pieceIds, ['shorts_front', 'shorts_back']);
       expect(model.tray, isEmpty);
     });
 
-    test('worn alone, they still sit on the underlayer anchor', () {
-      final model = composeFigure(const [
-        FigureItemInput(id: 's', type: EquipmentType.shorts, name: 'Boards'),
-      ]);
-      expect(model.placed.single.zone, FigureZone.underlayer);
-    });
+    test(
+      'worn over a drysuit and its under-layers, they still find a place',
+      () {
+        final model = composeFigure(const [
+          FigureItemInput(id: 'd', type: EquipmentType.drysuit, name: 'Dry'),
+          FigureItemInput(id: 'u', type: EquipmentType.undersuit, name: 'U'),
+          FigureItemInput(id: 'b', type: EquipmentType.baselayer, name: 'B'),
+          FigureItemInput(id: 's', type: EquipmentType.shorts, name: 'Tech'),
+        ]);
+        expect(model.tray, isEmpty);
+        final shorts = model.placed.singleWhere((p) => p.item.id == 's');
+        expect(shorts.zone, FigureZone.thighRight);
+      },
+    );
 
-    test('with the under-layers full they find the waist', () {
+    test('two thigh pockets keep the thighs; the shorts move up', () {
+      const thigh = {'pocket_mount': 'thigh'};
       final model = composeFigure(const [
-        FigureItemInput(id: 'd', type: EquipmentType.drysuit, name: 'Dry'),
-        FigureItemInput(id: 'u', type: EquipmentType.undersuit, name: 'U'),
-        FigureItemInput(id: 'b', type: EquipmentType.baselayer, name: 'B'),
+        FigureItemInput(
+          id: 'p1',
+          type: EquipmentType.gearPocket,
+          name: 'Left pocket',
+          attributes: thigh,
+        ),
+        FigureItemInput(
+          id: 'p2',
+          type: EquipmentType.gearPocket,
+          name: 'Right pocket',
+          attributes: thigh,
+        ),
         FigureItemInput(id: 's', type: EquipmentType.shorts, name: 'Tech'),
       ]);
+      final zones = {for (final p in model.placed) p.item.id: p.zone};
+      expect(zones['p1'], FigureZone.thighLeft);
+      expect(zones['p2'], FigureZone.thighRight);
+      expect(zones['s'], FigureZone.underlayer);
       expect(model.tray, isEmpty);
-      final shorts = model.placed.singleWhere((p) => p.item.id == 's');
-      expect(shorts.zone, FigureZone.waist);
     });
 
     test('the trim view draws them side-on from the same piece', () {
