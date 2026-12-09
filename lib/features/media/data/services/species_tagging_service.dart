@@ -6,6 +6,8 @@ import 'package:submersion/features/media/data/repositories/media_species_reposi
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/app_tag_guards.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 
 /// What [SpeciesTaggingService.tagPhotos] managed to do.
 class TagPhotosResult {
@@ -50,7 +52,7 @@ class SpeciesTaggingService {
       await confirmTag(mediaId: mediaId, speciesId: speciesId);
       return (await _tags.findTag(mediaId, speciesId)) ?? existing;
     }
-    final diveId = item.diveId;
+    final diveId = await _sightingDive(item);
     // A site-only photo has no dive to log the sighting on.
     if (diveId == null) {
       return _tags.addTag(mediaId: mediaId, speciesId: speciesId);
@@ -108,7 +110,7 @@ class SpeciesTaggingService {
     if (item == null) {
       throw StateError('Media $mediaId does not exist');
     }
-    final diveId = item.diveId;
+    final diveId = await _sightingDive(item);
     String? sightingId;
     var createdSighting = false;
     if (diveId != null) {
@@ -133,6 +135,13 @@ class SpeciesTaggingService {
     );
   }
 
+  /// The dive a sighting from [item] goes on (issue #5272): on several
+  /// dives, the one it was taken on; else its dive, or none.
+  Future<String?> _sightingDive(MediaItem item) async =>
+      item.owners.idsOf(MediaOwnerKind.dive).length > 1
+      ? await MediaOwnerLinkRepository().diveTakenOn(item.id)
+      : item.diveId;
+
   /// Makes a tag the app applied the diver's own. Like a hand tag, a
   /// confirmed tag on a dive photo has the dive's sighting, so one is found
   /// or created and linked when the tag has none. A hand tag is left alone.
@@ -144,7 +153,8 @@ class SpeciesTaggingService {
     if (tag == null || !tag.unconfirmed) return;
     String? sightingId;
     if (tag.sightingId == null) {
-      final diveId = (await _media.getMediaById(mediaId))?.diveId;
+      final item = await _media.getMediaById(mediaId);
+      final diveId = item == null ? null : await _sightingDive(item);
       if (diveId != null) sightingId = await sightingIdFor(diveId, speciesId);
     }
     await _tags.confirmTag(

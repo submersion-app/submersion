@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/owner_link_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// The records a photo or video belongs to (issue #5272). Reads and writes
@@ -305,6 +306,35 @@ class MediaOwnerLinkRepository {
             .get())
       r.read<String>('media_id'),
   };
+
+  /// The dive [mediaId] was taken on (issue #5272): of its dive links, the
+  /// first whose time, widened as the dive chart widens it, holds the
+  /// photo's capture time; else its first dive link; null with none.
+  ///
+  /// Both times are compared as stored, so the comparison never mixes a
+  /// wall clock with an instant. A dive with no exit time ends after its
+  /// runtime, or an hour.
+  Future<String?> diveTakenOn(String mediaId) async {
+    const start = 'COALESCE(d.entry_time, d.dive_date_time)';
+    const end =
+        'COALESCE(d.exit_time, $start + COALESCE(d.runtime, 3600) * 1000)';
+    final row = await _db
+        .customSelect(
+          'SELECT l.dive_id AS dive_id FROM media_owner_links l '
+          'JOIN media m ON m.id = l.media_id '
+          'LEFT JOIN dives d ON d.id = l.dive_id '
+          'WHERE l.media_id = ? AND l.dive_id IS NOT NULL '
+          'ORDER BY CASE WHEN m.taken_at BETWEEN $start - ? AND $end + ? '
+          'THEN 0 ELSE 1 END, l.created_at, l.id LIMIT 1',
+          variables: [
+            Variable.withString(mediaId),
+            Variable.withInt(MediaDiveWindow.before.inMilliseconds),
+            Variable.withInt(MediaDiveWindow.after.inMilliseconds),
+          ],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('dive_id');
+  }
 
   /// A signature or a gear check-in photo: it belongs to the one record it
   /// was made for.

@@ -146,4 +146,50 @@ void main() {
       contains(mediaOwnerLinkId('m1', 'site', 's1')),
     );
   });
+
+  // Issue #5272: a species tagged on a photo on several dives is a sighting
+  // on the dive it was taken on.
+  group('the dive a photo was taken on', () {
+    const hour = 3600000;
+
+    Future<void> dive(String id, int start, {int? exit, int? runtime}) =>
+        db.customStatement(
+          'UPDATE dives SET dive_date_time = ?, entry_time = ?, '
+          'exit_time = ?, runtime = ? WHERE id = ?',
+          [start, start, exit, runtime, id],
+        );
+
+    Future<void> takenAt(int millis) => db.customStatement(
+      'UPDATE media SET taken_at = ? WHERE id = ?',
+      [millis, 'm1'],
+    );
+
+    setUp(() async {
+      await dive('d1', 10 * hour, exit: 11 * hour);
+      await dive('d2', 14 * hour, runtime: 3000);
+      await repo.link('m1', dive1);
+      await repo.link('m1', dive2);
+    });
+
+    test('the linked dive whose window holds the photo', () async {
+      await takenAt(14 * hour + 600000);
+      expect(await repo.diveTakenOn('m1'), 'd2');
+    });
+
+    test('a shot just after surfacing still counts', () async {
+      await takenAt(11 * hour + 1800000);
+      expect(await repo.diveTakenOn('m1'), 'd1');
+    });
+
+    test('outside every dive: the first dive link', () async {
+      await takenAt(20 * hour);
+      expect(await repo.diveTakenOn('m1'), 'd1');
+    });
+
+    test('no dive link: none', () async {
+      await repo.unlink('m1', dive1);
+      await repo.unlink('m1', dive2);
+      expect(await repo.diveTakenOn('m1'), isNull);
+    });
+  });
 }
