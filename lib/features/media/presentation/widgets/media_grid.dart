@@ -5,8 +5,6 @@ import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_status_badge.dart';
-import 'package:submersion/features/media/data/immich/immich_media.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Shared building blocks for media grids (dive and site sections).
 ///
@@ -165,29 +163,6 @@ class MediaThumbnailTile extends StatelessWidget {
             // Media store transfer badge (queued/uploading/failed only;
             // top-left so it never collides with the selection checkmark).
             Positioned(top: 4, left: 4, child: MediaStatusBadge(item: item)),
-
-            // Shown from Immich, not stored here (bottom-left, clear of the
-            // status badge and the checkmark).
-            if (isImmichItem(item))
-              Positioned(
-                left: 4,
-                bottom: 4,
-                child: Tooltip(
-                  message: context.l10n.media_immich_tileTooltip,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(
-                      Icons.image_outlined,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
 
             // Video icon (top-right when no checkmark, hidden when checkmark)
             if (item.isVideo && !isSelected)

@@ -13,6 +13,7 @@ import 'package:submersion/features/media/presentation/widgets/media_info_sheet.
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
 
 /// One glyph per grid tile: what is wrong with this item, or failing that,
 /// where its bytes came from.
@@ -167,7 +168,9 @@ class _ProvenanceBadgeState extends ConsumerState<_ProvenanceBadge> {
     }
 
     return Tooltip(
-      message: mediaSourceLabel(context.l10n, _source),
+      message: isImmichItem(widget.item)
+          ? context.l10n.media_immich_tileTooltip
+          : mediaSourceLabel(context.l10n, _source),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showMediaInfoSheet(
