@@ -2,6 +2,9 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
+import 'package:submersion/features/dive_computer/data/services/dive_parser.dart';
+import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -112,5 +115,44 @@ void main() {
     );
 
     expect((await rows()).map((t) => t.id), ['t-back']);
+  });
+
+  test('a downloaded dive starts accounted for against its computer', () async {
+    await db
+        .into(db.diveComputers)
+        .insert(
+          const DiveComputersCompanion(
+            id: Value('computer-1'),
+            name: Value('Perdix 2'),
+            createdAt: Value(0),
+            updatedAt: Value(0),
+          ),
+        );
+    final points = const DiveParser().parseProfile(
+      DownloadedDive(
+        startTime: DateTime.utc(2026, 12, 8, 9),
+        durationSeconds: 60,
+        maxDepth: 4.0,
+        profile: const [
+          ProfileSample(timeSeconds: 0, depth: 3.0),
+          ProfileSample(timeSeconds: 60, depth: 4.0),
+        ],
+      ),
+    );
+
+    final diveId = await DiveComputerRepository().importProfile(
+      computerId: 'computer-1',
+      profileStartTime: DateTime(2026, 12, 8, 9),
+      points: points,
+      durationSeconds: 60,
+    );
+
+    final source = await (db.select(
+      db.diveDataSources,
+    )..where((t) => t.diveId.equals(diveId))).getSingle();
+    expect(
+      (await RemovedCylinders.read(db, diveId)).isReconciled(source.id),
+      isTrue,
+    );
   });
 }

@@ -10406,6 +10406,17 @@ class DiveRepository {
     }
   }
 
+  /// Records [diveId]'s cylinders as accounted for against [sourceId], the
+  /// source an import just wrote them all from (issue #5520).
+  Future<void> recordCylindersAccounted(String diveId, String sourceId) =>
+      recordSourceAccounted(
+        _db,
+        _syncRepository,
+        diveId: diveId,
+        sourceId: sourceId,
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+
   /// Insert a new computer reading snapshot.
   Future<void> saveComputerReading(DiveDataSourcesCompanion reading) async {
     try {

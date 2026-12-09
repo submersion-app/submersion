@@ -151,6 +151,9 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:fillNotesIfEmpty',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:insertProfileEvents',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveAdditionalComputerReading',
+    // Marks a fresh import's source as accounted for, so a resync adds a
+    // cylinder a parser fix finds (issue #5520); bookkeeping an import does.
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:recordCylindersAccounted',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveComputerReading',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveComputerReadings',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setDiveGps',

@@ -213,6 +213,24 @@ class RemovedCylinders {
   }
 }
 
+/// Records [diveId]'s cylinders as accounted for against [sourceId] (issue
+/// #5520): an import or download that has just written every cylinder its
+/// source reads, so no cylinder of that source can have been removed before
+/// the record existed, and a resync or re-parse adds one the source gains.
+Future<void> recordSourceAccounted(
+  AppDatabase db,
+  SyncRepository sync, {
+  required String diveId,
+  required String sourceId,
+  required int now,
+}) => db.transaction(() async {
+  final record = await RemovedCylinders.read(db, diveId);
+  if (record.isReconciled(sourceId)) return;
+  await record
+      .reconciledFor(sourceId)
+      .write(db, sync, diveId: diveId, now: now);
+});
+
 /// Records [rows], cylinders about to be removed from [diveId], as removed
 /// (issue #5520). A dive with no data source and no record yet records
 /// nothing: it has no file or computer to read them back from.
