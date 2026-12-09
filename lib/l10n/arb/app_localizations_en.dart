@@ -71080,7 +71080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerOverhead_entrance => 'Passage from the entrance';
 
   @override
-  String get plannerOverhead_heading => 'Heading';
+  String get plannerOverhead_heading => 'Compass heading';
 
   @override
   String get plannerOverhead_current => 'Current';

@@ -72175,7 +72175,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerOverhead_entrance => 'Passaggio dall\'ingresso';
 
   @override
-  String get plannerOverhead_heading => 'Rotta';
+  String get plannerOverhead_heading => 'Rotta bussola';
 
   @override
   String get plannerOverhead_current => 'Corrente';

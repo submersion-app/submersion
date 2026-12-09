@@ -72141,7 +72141,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerOverhead_entrance => 'Passagem desde a entrada';
 
   @override
-  String get plannerOverhead_heading => 'Rumo';
+  String get plannerOverhead_heading => 'Rumo da bússola';
 
   @override
   String get plannerOverhead_current => 'Corrente';

@@ -20736,7 +20736,7 @@
   "plannerOverhead_buddy_cylinderHint": "أسطوانتان مزدوجتان وسايدماونت: أدخل مجموع الأسطوانتين.",
   "plannerOverhead_buddy_reserve": "الاحتياطي",
   "plannerOverhead_entrance": "الممر من المدخل",
-  "plannerOverhead_heading": "الاتجاه",
+  "plannerOverhead_heading": "اتجاه البوصلة",
   "plannerOverhead_current": "التيار",
   "plannerOverhead_currentOut": "يتدفق إلى الخارج",
   "plannerOverhead_currentIn": "يتدفق إلى الداخل",

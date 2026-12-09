@@ -67641,7 +67641,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_entrance => '入口起的通道';
 
   @override
-  String get plannerOverhead_heading => '航向';
+  String get plannerOverhead_heading => '罗盘航向';
 
   @override
   String get plannerOverhead_current => '水流';

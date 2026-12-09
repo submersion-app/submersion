@@ -112142,7 +112142,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_heading.
   ///
   /// In en, this message translates to:
-  /// **'Heading'**
+  /// **'Compass heading'**
   String get plannerOverhead_heading;
 
   /// No description provided for @plannerOverhead_current.

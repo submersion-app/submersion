@@ -72209,7 +72209,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_entrance => 'Galería desde la entrada';
 
   @override
-  String get plannerOverhead_heading => 'Rumbo';
+  String get plannerOverhead_heading => 'Rumbo de brújula';
 
   @override
   String get plannerOverhead_current => 'Corriente';

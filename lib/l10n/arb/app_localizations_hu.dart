@@ -71728,7 +71728,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_entrance => 'Járat a bejárattól';
 
   @override
-  String get plannerOverhead_heading => 'Irány';
+  String get plannerOverhead_heading => 'Iránytű-irány';
 
   @override
   String get plannerOverhead_current => 'Áramlás';

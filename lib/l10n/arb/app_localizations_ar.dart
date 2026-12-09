@@ -73342,7 +73342,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_entrance => 'الممر من المدخل';
 
   @override
-  String get plannerOverhead_heading => 'الاتجاه';
+  String get plannerOverhead_heading => 'اتجاه البوصلة';
 
   @override
   String get plannerOverhead_current => 'التيار';

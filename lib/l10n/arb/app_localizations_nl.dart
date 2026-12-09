@@ -71741,7 +71741,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerOverhead_entrance => 'Gang vanaf de ingang';
 
   @override
-  String get plannerOverhead_heading => 'Koers';
+  String get plannerOverhead_heading => 'Kompaskoers';
 
   @override
   String get plannerOverhead_current => 'Stroming';

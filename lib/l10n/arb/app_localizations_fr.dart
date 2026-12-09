@@ -72308,7 +72308,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerOverhead_entrance => 'Galerie depuis l\'entrée';
 
   @override
-  String get plannerOverhead_heading => 'Cap';
+  String get plannerOverhead_heading => 'Cap compas';
 
   @override
   String get plannerOverhead_current => 'Courant';

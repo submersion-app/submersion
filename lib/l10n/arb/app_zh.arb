@@ -20736,7 +20736,7 @@
   "plannerOverhead_buddy_cylinderHint": "双瓶和侧挂：输入两个气瓶的总量。",
   "plannerOverhead_buddy_reserve": "储备",
   "plannerOverhead_entrance": "入口起的通道",
-  "plannerOverhead_heading": "航向",
+  "plannerOverhead_heading": "罗盘航向",
   "plannerOverhead_current": "水流",
   "plannerOverhead_currentOut": "向外流",
   "plannerOverhead_currentIn": "向内流",

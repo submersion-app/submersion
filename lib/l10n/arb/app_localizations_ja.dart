@@ -69186,7 +69186,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_entrance => '入口からの通路';
 
   @override
-  String get plannerOverhead_heading => '方位';
+  String get plannerOverhead_heading => 'コンパス方位';
 
   @override
   String get plannerOverhead_current => '流れ';

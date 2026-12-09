@@ -41593,7 +41593,7 @@
   "plannerOverhead_buddy_cylinderHint": "Doubles and sidemount: enter the total of both cylinders.",
   "plannerOverhead_buddy_reserve": "Reserve",
   "plannerOverhead_entrance": "Passage from the entrance",
-  "plannerOverhead_heading": "Heading",
+  "plannerOverhead_heading": "Compass heading",
   "plannerOverhead_current": "Current",
   "plannerOverhead_currentOut": "Flows out",
   "plannerOverhead_currentIn": "Flows in",

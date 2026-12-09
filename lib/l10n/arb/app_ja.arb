@@ -20735,7 +20735,7 @@
   "plannerOverhead_buddy_cylinderHint": "ダブルタンクとサイドマウント：両方のタンクの合計を入力してください。",
   "plannerOverhead_buddy_reserve": "リザーブ",
   "plannerOverhead_entrance": "入口からの通路",
-  "plannerOverhead_heading": "方位",
+  "plannerOverhead_heading": "コンパス方位",
   "plannerOverhead_current": "流れ",
   "plannerOverhead_currentOut": "外向きに流れる",
   "plannerOverhead_currentIn": "内向きに流れる",

@@ -72023,7 +72023,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerOverhead_entrance => 'Gang ab dem Eingang';
 
   @override
-  String get plannerOverhead_heading => 'Kurs';
+  String get plannerOverhead_heading => 'Kompasskurs';
 
   @override
   String get plannerOverhead_current => 'Strömung';

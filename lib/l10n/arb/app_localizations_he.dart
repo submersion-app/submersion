@@ -70696,7 +70696,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerOverhead_entrance => 'מעבר מהכניסה';
 
   @override
-  String get plannerOverhead_heading => 'כיוון';
+  String get plannerOverhead_heading => 'כיוון מצפן';
 
   @override
   String get plannerOverhead_current => 'זרם';
