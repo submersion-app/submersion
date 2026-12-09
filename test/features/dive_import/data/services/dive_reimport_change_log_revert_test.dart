@@ -216,6 +216,54 @@ void main() {
     expect(await hasReview(), isFalse);
   });
 
+  test('reverting a resync that kept the profile but rewrote the gradient '
+      'factors drops the safety review', () async {
+    await seedImportedDive();
+    // A second computer: the file's source no longer owns the profile, so
+    // the resync rewrites only the primary's dive row.
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion.insert(
+            id: 'src-other',
+            diveId: 'dive',
+            isPrimary: const Value(false),
+            importedAt: DateTime.utc(2026, 1, 15, 10),
+            createdAt: DateTime.utc(2026, 1, 15, 10),
+          ),
+        );
+    await (db.update(db.dives)..where((t) => t.id.equals('dive'))).write(
+      const DivesCompanion(
+        gradientFactorLow: Value(30),
+        gradientFactorHigh: Value(70),
+      ),
+    );
+    await forget();
+    final profileBefore = await series();
+
+    final result = await service.applyReimport(
+      diveId: 'dive',
+      diveData: {
+        ...fileData,
+        'gradientFactorLow': 40,
+        'gradientFactorHigh': 85,
+      },
+      now: DateTime.utc(2026, 9, 3),
+    );
+    expect(result.profilePreserved, isTrue);
+    expect(await series(), profileBefore);
+    // The dive page recomputed the review against the resynced factors.
+    await storeReview();
+
+    await revert((await resyncOperations()).single);
+
+    final dive = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('dive'))).getSingle();
+    expect((dive.gradientFactorLow, dive.gradientFactorHigh), (30, 70));
+    expect(await hasReview(), isFalse);
+  });
+
   test('reverting an edit that leaves the profile alone keeps the safety '
       'review', () async {
     await seedImportedDive();
