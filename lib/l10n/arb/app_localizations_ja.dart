@@ -69109,11 +69109,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_immich_subtitle =>
-      'Show photos from your Immich server on dive and trip pages';
+      'Show photos from your Immich server on dive pages';
 
   @override
   String get media_immich_description =>
-      'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
+      'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
 
   @override
   String get media_immich_serverUrl => 'Server address';
@@ -69138,25 +69138,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_immich_disconnect => 'Disconnect';
 
   @override
-  String get media_immich_stripTitle => 'From Immich';
+  String get media_immich_tileTooltip =>
+      'Shown from Immich, not stored in Submersion';
 
   @override
-  String get media_immich_none =>
-      'No photos on your Immich server from this time.';
+  String get media_immich_error_unreachable =>
+      'The server could not be reached';
 
   @override
-  String get media_immich_openInImmich => 'Open in Immich';
+  String get media_immich_error_keyRejected =>
+      'The server did not accept the API key';
 
   @override
-  String media_immich_stripTitleCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'From Immich: $count photos',
-      one: 'From Immich: $count photo',
-    );
-    return '$_temp0';
+  String get media_immich_error_tooOld =>
+      'The server needs Immich 3.2 or later';
+
+  @override
+  String get media_immich_error_badAnswer =>
+      'The address does not answer like an Immich server';
+
+  @override
+  String media_immich_error_status(int code) {
+    return 'The server answered with error $code';
   }
+
+  @override
+  String get media_immich_httpWarning =>
+      'Without https, the API key travels unencrypted';
+
+  @override
+  String get media_immich_minutesInvalid => 'Enter 0 to 720';
 
   @override
   String media_immich_failed(String error) {

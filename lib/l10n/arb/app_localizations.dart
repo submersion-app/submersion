@@ -112008,13 +112008,13 @@ abstract class AppLocalizations {
   /// Media Sources row subtitle for the Immich connection
   ///
   /// In en, this message translates to:
-  /// **'Show photos from your Immich server on dive and trip pages'**
+  /// **'Show photos from your Immich server on dive pages'**
   String get media_immich_subtitle;
 
   /// Explanation at the top of the Immich settings page
   ///
   /// In en, this message translates to:
-  /// **'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.'**
+  /// **'Dive pages show the photos on your Immich server that were taken during the dive. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.'**
   String get media_immich_description;
 
   /// Immich settings: label of the server URL field
@@ -112059,29 +112059,53 @@ abstract class AppLocalizations {
   /// **'Disconnect'**
   String get media_immich_disconnect;
 
-  /// Title of the card of Immich photos on a dive or trip page
+  /// Tooltip on an Immich photo in the Photos & videos card
   ///
   /// In en, this message translates to:
-  /// **'From Immich'**
-  String get media_immich_stripTitle;
+  /// **'Shown from Immich, not stored in Submersion'**
+  String get media_immich_tileTooltip;
 
-  /// Immich photo card: shown when the server has no photos in the dive's or trip's time window
+  /// Immich error: no connection to the server
   ///
   /// In en, this message translates to:
-  /// **'No photos on your Immich server from this time.'**
-  String get media_immich_none;
+  /// **'The server could not be reached'**
+  String get media_immich_error_unreachable;
 
-  /// Immich photo viewer: tooltip of the button that opens the photo in Immich's web app
+  /// Immich error: the server answered 401 or 403
   ///
   /// In en, this message translates to:
-  /// **'Open in Immich'**
-  String get media_immich_openInImmich;
+  /// **'The server did not accept the API key'**
+  String get media_immich_error_keyRejected;
 
-  /// Title of the card of Immich photos on a dive or trip page, with the number of photos
+  /// Immich error: the server does not know the search Submersion uses
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{From Immich: {count} photo} other{From Immich: {count} photos}}'**
-  String media_immich_stripTitleCount(int count);
+  /// **'The server needs Immich 3.2 or later'**
+  String get media_immich_error_tooOld;
+
+  /// Immich error: the answer was not the expected JSON, e.g. a login page in front of the server
+  ///
+  /// In en, this message translates to:
+  /// **'The address does not answer like an Immich server'**
+  String get media_immich_error_badAnswer;
+
+  /// Immich error: any other HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with error {code}'**
+  String media_immich_error_status(int code);
+
+  /// Warning under the Immich server address when it starts with http://
+  ///
+  /// In en, this message translates to:
+  /// **'Without https, the API key travels unencrypted'**
+  String get media_immich_httpWarning;
+
+  /// Error under the minutes before or after field when the value is not a whole number from 0 to 720
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 720'**
+  String get media_immich_minutesInvalid;
 
   /// Immich photo card: shown when the server cannot be reached or refuses the key
   ///
