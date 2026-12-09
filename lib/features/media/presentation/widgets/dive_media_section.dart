@@ -19,6 +19,8 @@ import 'package:submersion/shared/utils/file_reveal.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/features/media/presentation/widgets/lightroom_suggestions_row.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
@@ -476,6 +478,9 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     TextTheme textTheme,
   ) {
     final selectionMedia = mediaAsync.value ?? const <MediaItem>[];
+    final hasImmichPhotos =
+        ref.watch(immichDivePhotosProvider(widget.diveId)).value?.isNotEmpty ??
+        false;
     // Only the open card adds, holding what it adds in its sitting.
     final editing = widget.editing;
     final adding = _canAttach ? editing : null;
@@ -627,6 +632,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
             mediaAsync.when(
               data: (media) {
                 if (media.isEmpty) {
+                  if (hasImmichPhotos) return const SizedBox.shrink();
                   return MediaEmptyState(
                     icon: Icons.photo_camera_outlined,
                     message: context.l10n.media_diveMediaSection_emptyState,
@@ -664,6 +670,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
+            ImmichPhotos(photos: immichDivePhotosProvider(widget.diveId)),
             // Lightroom suggestions hidden pending Adobe review
             // (lightroomUiEnabled).
             if (lightroomUiEnabled)

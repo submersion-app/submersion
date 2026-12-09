@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_photo_strip.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
@@ -32,13 +30,7 @@ class TripPhotosTab extends ConsumerWidget {
     if (slots == null) {
       return SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TripPhotoSection(tripId: tripId),
-            ImmichPhotoStrip(photos: immichTripPhotosProvider(tripId)),
-          ],
-        ),
+        child: TripPhotoSection(tripId: tripId),
       );
     }
     void run(
@@ -72,7 +64,6 @@ class TripPhotosTab extends ConsumerWidget {
             ),
           ),
           if (session != null) TripHeldPhotos(session: session),
-          ImmichPhotoStrip(photos: immichTripPhotosProvider(tripId)),
         ],
       ),
     );

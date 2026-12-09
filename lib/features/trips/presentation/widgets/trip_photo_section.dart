@@ -12,6 +12,8 @@ import 'package:submersion/features/media/presentation/providers/media_thumbnail
 import 'package:submersion/features/media/presentation/widgets/justified_media_block.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_more_overlay.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_photos.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 
@@ -49,6 +51,8 @@ class TripPhotoSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mediaCountAsync = ref.watch(mediaCountForTripProvider(tripId));
     final previewAsync = ref.watch(tripMediaPreviewProvider(tripId));
+    final hasImmichPhotos =
+        ref.watch(immichTripPhotosProvider(tripId)).value?.isNotEmpty ?? false;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -130,6 +134,7 @@ class TripPhotoSection extends ConsumerWidget {
             previewAsync.when(
               data: (preview) {
                 if (preview.mediaCount == 0) {
+                  if (hasImmichPhotos) return const SizedBox.shrink();
                   return _EmptyState(
                     onScanPressed: onScanPressed,
                     onAddPressed: onAddPressed,
@@ -151,6 +156,7 @@ class TripPhotoSection extends ConsumerWidget {
                 style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
               ),
             ),
+            ImmichPhotos(photos: immichTripPhotosProvider(tripId)),
           ],
         ),
       ),

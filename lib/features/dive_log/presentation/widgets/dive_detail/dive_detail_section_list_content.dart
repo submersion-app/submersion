@@ -175,17 +175,11 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
       case DiveDetailSectionId.sightings:
         return DiveSightingsSection(dive: dive, topGap: topGap);
       case DiveDetailSectionId.media:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DiveMediaSection(
-              diveId: dive.id,
-              onOpenDocument: actions.openDocument,
-              // Hovering a thumbnail marks its moment on the profile (#4524).
-              onHoverMedia: mediaHoverCursorHandler(ref.container, dive),
-            ),
-            ImmichPhotoStrip(photos: immichDivePhotosProvider(dive.id)),
-          ],
+        return DiveMediaSection(
+          diveId: dive.id,
+          onOpenDocument: actions.openDocument,
+          // Hovering a thumbnail marks its moment on the profile (#4524).
+          onHoverMedia: mediaHoverCursorHandler(ref.container, dive),
         );
       case DiveDetailSectionId.tags:
         if (!_onPage(ref, id, presence, stored, edit)) return null;
