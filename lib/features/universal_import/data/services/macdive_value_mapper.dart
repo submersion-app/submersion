@@ -128,6 +128,17 @@ class MacDiveValueMapper {
   /// rather than this pattern, so a "Sock bag" stays a bag in both readers.
   static final _socks = RegExp(r'\bsocks?\b|socken?\b');
 
+  /// Shorts, for [equipmentType] (#5548): neoprene, tech or board shorts,
+  /// in English or German. "Shorts" ends the word, with no leading word
+  /// boundary, so the German compounds ("Badeshorts", "Neoprenshorts") and
+  /// "Boardshorts" match; a "shorty" or a "short john" is a wetsuit style and
+  /// does not. A bare "Neoprenhose" also names long neoprene trousers, so only
+  /// the short one counts. Shared with the suit classifier and the
+  /// divelogs.de geartype table so the readers agree.
+  static final shortsGarment = RegExp(
+    r'shorts\b|\bkurzen?[\s-]*neoprenhosen?\b',
+  );
+
   /// A neoprene vest worn with a wetsuit, for [equipmentType] (#3108): the
   /// hooded ice vest or a core warmer, in English or German. Only names of
   /// the garment itself: a bare "vest" or "Weste" can mean a BCD. Shared
@@ -168,6 +179,11 @@ class MacDiveValueMapper {
     // Socks (#2900) come before the suits and layers, because the garment
     // they go with ("Drysuit socks", "Undersuit socks") would claim them.
     if (_socks.hasMatch(s)) return EquipmentType.socks;
+
+    // Shorts (#5548), by the same rule: tech shorts are worn over a drysuit
+    // and named for it ("Drysuit shorts"), and neoprene shorts with a
+    // wetsuit.
+    if (shortsGarment.hasMatch(s)) return EquipmentType.shorts;
 
     // Ordered longest-idea-first: "drysuit" must beat "suit", and the
     // regulator family must not swallow "octopus", which is its own type in

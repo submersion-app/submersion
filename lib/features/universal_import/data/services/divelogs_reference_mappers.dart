@@ -72,6 +72,12 @@ abstract final class DivelogsReferenceMappers {
     if (MacDiveValueMapper.equipmentType(lower) == EquipmentType.socks) {
       return EquipmentType.socks;
     }
+    // Shorts (#5548), asked of the MacDive reader for the same reasons:
+    // ahead of the suit rows ("Drysuit shorts"), and a "Shorts bag" stays a
+    // bag.
+    if (MacDiveValueMapper.equipmentType(lower) == EquipmentType.shorts) {
+      return EquipmentType.shorts;
+    }
     for (final (keywords, type) in _leadingKeywords) {
       if (keywords.any(lower.contains)) return type;
     }

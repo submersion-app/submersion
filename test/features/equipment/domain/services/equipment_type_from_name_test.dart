@@ -94,6 +94,15 @@ void main() {
       expect(typeFromName('Wetsuit hooded vest')?.type, EquipmentType.vest);
     });
 
+    test('reads shorts, never the suit they go over (#5548)', () {
+      expect(typeFromName('Neosport 1.5mm Xspan Shorts'), (
+        type: EquipmentType.shorts,
+        thickness: '1.5mm',
+      ));
+      expect(typeFromName('Drysuit tech shorts')?.type, EquipmentType.shorts);
+      expect(typeFromName('Shorty 3mm')?.type, EquipmentType.wetsuit);
+    });
+
     test('proposes nothing when the name does not say what it is', () {
       expect(typeFromName('Hydros Pro'), isNull);
       expect(typeFromName('Spare parts'), isNull);
