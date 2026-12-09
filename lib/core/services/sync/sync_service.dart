@@ -5213,6 +5213,21 @@ class SyncService {
 
     switch (resolution) {
       case ConflictResolution.keepLocal:
+        // The local dive stands, but the cylinder removals the peer recorded
+        // join it, as an ordered merge does (issue #5520).
+        if (!isDeletion) {
+          final local = await _serializer.fetchRecord(entityType, recordId);
+          if (local != null) {
+            final kept = withRemovedCylindersUnion(
+              entityType,
+              local,
+              remoteData,
+            );
+            if (!identical(kept, local)) {
+              await _applyConflictRow(entityType, kept);
+            }
+          }
+        }
         await _syncRepository.clearConflict(
           entityType: entityType,
           recordId: recordId,
@@ -5261,13 +5276,16 @@ class SyncService {
           // `_mergeEntity`): an omitted key keeps its local value, an explicit
           // null still clears. Clockless entities upsert with nullToAbsent, so
           // an omitted key is already preserved -- apply their map directly.
-          final toApply = entityHasUpdatedAt[entityType] == true
-              ? overlayOntoLocal(
-                  entityType,
-                  remoteData,
-                  await _serializer.fetchRecord(entityType, recordId),
-                )
-              : remoteData;
+          // A dive keeps the cylinder removals recorded here as well as the
+          // peer's (issue #5520).
+          final local = await _serializer.fetchRecord(entityType, recordId);
+          final toApply = withRemovedCylindersUnion(
+            entityType,
+            entityHasUpdatedAt[entityType] == true
+                ? overlayOntoLocal(entityType, remoteData, local)
+                : remoteData,
+            local,
+          );
           await _applyConflictRow(entityType, toApply);
         }
         await _syncRepository.clearConflict(
