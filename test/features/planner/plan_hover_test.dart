@@ -211,6 +211,26 @@ void main() {
       expect(container.read(planHoverRangeProvider), isNull);
     });
 
+    testWidgets('a tap after a plan edit pins again', (tester) async {
+      // The edit rebuilds the pin provider; a row must not keep the
+      // controller it had before.
+      final container = await pump(tester);
+      await tester.tap(find.byKey(const Key('row60')));
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), isNotNull);
+
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .setOverheadEnabled(true);
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), isNull);
+
+      await tester.tap(find.byKey(const Key('row60')));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(container.read(planPinnedRangeProvider), [(start: 60, end: 120)]);
+    });
+
     testWidgets('a mouse click pins nothing', (tester) async {
       final container = await pump(tester);
       await tester.tap(

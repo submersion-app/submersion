@@ -160,7 +160,11 @@ class PlanHoverTarget extends ConsumerStatefulWidget {
 class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
   // Read while mounted: dispose may not use ref.
   late final StateController<List<PlanHoverRange>?> _hover;
-  late final StateController<List<PlanHoverRange>?> _pin;
+
+  /// Read fresh on each use: the pin provider is rebuilt on every plan
+  /// edit, which disposes the controller it had.
+  StateController<List<PlanHoverRange>?> get _pin =>
+      ref.read(planPinnedRangeProvider.notifier);
 
   /// Where a finger went down, to tell a tap from a scroll.
   Offset? _down;
@@ -173,7 +177,6 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
   void initState() {
     super.initState();
     _hover = ref.read(planHoverRangeProvider.notifier);
-    _pin = ref.read(planPinnedRangeProvider.notifier);
   }
 
   List<PlanHoverRange> get _spans {
