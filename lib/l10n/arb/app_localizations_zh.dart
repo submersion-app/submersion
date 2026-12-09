@@ -28901,6 +28901,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documents_detail_owner => '归档于';
 
   @override
+  String get documents_owners_add => '归档到其他记录';
+
+  @override
   String get documents_owner_pickerTitle => '归档到';
 
   @override
@@ -62310,6 +62313,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_info_editGear => '编辑装备';
+
+  @override
+  String get media_info_attachedTo => '附加到';
+
+  @override
+  String get media_info_attachedToAdd => '附加到其他记录';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return '从$name移除';
+  }
 
   @override
   String media_info_openGear(String name) {

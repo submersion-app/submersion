@@ -29938,6 +29938,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documents_detail_owner => 'מתויק תחת';
 
   @override
+  String get documents_owners_add => 'תיוק תחת רשומה נוספת';
+
+  @override
   String get documents_owner_pickerTitle => 'תיוק תחת';
 
   @override
@@ -65022,6 +65025,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'עריכת ציוד';
+
+  @override
+  String get media_info_attachedTo => 'מצורף אל';
+
+  @override
+  String get media_info_attachedToAdd => 'צירוף לרשומה נוספת';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'הסרה מ-$name';
+  }
 
   @override
   String media_info_openGear(String name) {

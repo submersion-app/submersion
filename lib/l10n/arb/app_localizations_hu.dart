@@ -30534,6 +30534,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documents_detail_owner => 'Ide sorolva';
 
   @override
+  String get documents_owners_add => 'Iktatás egy másik bejegyzés alá';
+
+  @override
   String get documents_owner_pickerTitle => 'Ide sorolás';
 
   @override
@@ -66011,6 +66014,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Felszerelés szerkesztése';
+
+  @override
+  String get media_info_attachedTo => 'Hozzárendelve';
+
+  @override
+  String get media_info_attachedToAdd => 'Hozzárendelés egy másik bejegyzéshez';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Eltávolítás innen: $name';
+  }
 
   @override
   String media_info_openGear(String name) {

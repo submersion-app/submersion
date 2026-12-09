@@ -30511,6 +30511,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documents_detail_owner => 'Opgeslagen bij';
 
   @override
+  String get documents_owners_add => 'Onder een ander item opbergen';
+
+  @override
   String get documents_owner_pickerTitle => 'Opslaan bij';
 
   @override
@@ -65998,6 +66001,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Uitrusting bewerken';
+
+  @override
+  String get media_info_attachedTo => 'Gekoppeld aan';
+
+  @override
+  String get media_info_attachedToAdd => 'Aan een ander item koppelen';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Verwijderen uit $name';
+  }
 
   @override
   String media_info_openGear(String name) {

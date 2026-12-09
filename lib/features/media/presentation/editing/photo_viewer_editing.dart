@@ -225,6 +225,10 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       photoGearField,
       session.valueOf(photoGearField).prunedTo(stored.gearIds),
     );
+    prune(
+      photoOwnersField,
+      session.valueOf(photoOwnersField).prunedTo(stored.item.owners),
+    );
   }
 
   /// Whether this page edits a document's details: the PDF viewer and the

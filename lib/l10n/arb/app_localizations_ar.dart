@@ -31085,6 +31085,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documents_detail_owner => 'مُصنّف ضمن';
 
   @override
+  String get documents_owners_add => 'حفظ ضمن سجل آخر';
+
+  @override
   String get documents_owner_pickerTitle => 'تصنيف ضمن';
 
   @override
@@ -67479,6 +67482,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'تعديل المعدات';
+
+  @override
+  String get media_info_attachedTo => 'مرفق بـ';
+
+  @override
+  String get media_info_attachedToAdd => 'إرفاق بسجل آخر';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'إزالة من $name';
+  }
 
   @override
   String media_info_openGear(String name) {

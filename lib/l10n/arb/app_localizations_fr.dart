@@ -30760,6 +30760,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documents_detail_owner => 'Classé dans';
 
   @override
+  String get documents_owners_add => 'Classer sous un autre élément';
+
+  @override
   String get documents_owner_pickerTitle => 'Classer dans';
 
   @override
@@ -66521,6 +66524,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Modifier l\'équipement';
+
+  @override
+  String get media_info_attachedTo => 'Rattaché à';
+
+  @override
+  String get media_info_attachedToAdd => 'Rattacher à un autre élément';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Retirer de $name';
+  }
 
   @override
   String media_info_openGear(String name) {

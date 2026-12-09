@@ -30680,6 +30680,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documents_detail_owner => 'Arquivado em';
 
   @override
+  String get documents_owners_add => 'Arquivar noutro registo';
+
+  @override
   String get documents_owner_pickerTitle => 'Arquivar em';
 
   @override
@@ -66369,6 +66372,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Editar equipamento';
+
+  @override
+  String get media_info_attachedTo => 'Anexado a';
+
+  @override
+  String get media_info_attachedToAdd => 'Anexar a outro registo';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Remover de $name';
+  }
 
   @override
   String media_info_openGear(String name) {

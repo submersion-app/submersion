@@ -29343,6 +29343,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documents_detail_owner => '保存先';
 
   @override
+  String get documents_owners_add => '別の記録にも分類';
+
+  @override
   String get documents_owner_pickerTitle => '保存先';
 
   @override
@@ -63654,6 +63657,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_info_editGear => '器材を編集';
+
+  @override
+  String get media_info_attachedTo => '添付先';
+
+  @override
+  String get media_info_attachedToAdd => '別の記録に添付';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return '$nameから外す';
+  }
 
   @override
   String media_info_openGear(String name) {

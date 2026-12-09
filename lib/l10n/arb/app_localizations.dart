@@ -48324,6 +48324,12 @@ abstract class AppLocalizations {
   /// **'Filed under'**
   String get documents_detail_owner;
 
+  /// Button under a document's Filed under list that files it under one more record (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'File under another record'**
+  String get documents_owners_add;
+
   /// No description provided for @documents_owner_pickerTitle.
   ///
   /// In en, this message translates to:
@@ -103508,6 +103514,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit gear'**
   String get media_info_editGear;
+
+  /// Title of the photo info card listing every dive, site, trip, gear item and dive center the photo is attached to (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'Attached to'**
+  String get media_info_attachedTo;
+
+  /// Button on the Attached to card that attaches the photo to one more record.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to another record'**
+  String get media_info_attachedToAdd;
+
+  /// Tooltip on a record chip of the Attached to card; takes the photo off that record.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {name}'**
+  String media_info_attachedToRemove(String name);
 
   /// Tooltip on a gear chip in the photo info panel; opens that gear item's page.
   ///
