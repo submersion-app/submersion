@@ -100,7 +100,7 @@ class SpeciesGalleryRepository {
       WHERE sc.diver_id = ?
         AND sc.identification_id IS NULL
         AND sc.media_id IS NOT NULL
-        AND ${_onNoDiveOrDivers}
+        AND $_onNoDiveOrDivers
         AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}
     ''',
           variables: [

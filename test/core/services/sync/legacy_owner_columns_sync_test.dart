@@ -170,7 +170,7 @@ void main() {
             'mediaId': 'm1',
             'diveId': 'd1',
             'createdAt': 5,
-            'hlc': Hlc(5, 0, 'peer-dev').toString(),
+            'hlc': const Hlc(5, 0, 'peer-dev').toString(),
           },
         ],
       ),

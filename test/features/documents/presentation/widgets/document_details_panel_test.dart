@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/documents/data/repositories/document_owner_options_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/documents/presentation/providers/document_owner_providers.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_details_panel.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_expiry_badge.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
@@ -32,14 +34,18 @@ void main() {
     updatedAt: DateTime(2026),
   );
 
-  Future<void> pump(WidgetTester t, Widget child) async {
+  Future<void> pump(
+    WidgetTester t,
+    Widget child, {
+    List<Override> extra = const [],
+  }) async {
     t.view.physicalSize = const Size(500, 1400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       testApp(
         locale: const Locale('en'),
-        overrides: await getBaseOverrides(),
+        overrides: [...await getBaseOverrides(), ...extra],
         child: SingleChildScrollView(child: child),
       ),
     );
@@ -144,5 +150,39 @@ void main() {
     expect(find.text('24-hour emergency line'), findsOneWidget);
     // The expiry row carries its own badge too.
     expect(find.byType(DocumentExpiryBadge), findsNWidgets(2));
+  });
+
+  // Issue #5272: filed under several records, the card names each the
+  // diver can see.
+  testWidgets('a document under several records shows a chip for each', (
+    t,
+  ) async {
+    final doc = insurance().copyWith(
+      owners: const [
+        DocumentOwner(DocumentOwnerKind.trip, 't1'),
+        DocumentOwner(DocumentOwnerKind.trip, 'someone-elses'),
+        DocumentOwner(DocumentOwnerKind.site, 's1'),
+      ],
+    );
+    await pump(
+      t,
+      DocumentDetailsCard(document: doc, ownerLabel: 'Bonaire'),
+      extra: [
+        documentOwnerOptionsProvider.overrideWith(
+          (ref, kind) async => switch (kind) {
+            DocumentOwnerKind.trip => const [
+              DocumentOwnerOption('t1', 'Bonaire'),
+            ],
+            DocumentOwnerKind.site => const [
+              DocumentOwnerOption('s1', 'Blue Hole'),
+            ],
+            _ => const <DocumentOwnerOption>[],
+          },
+        ),
+      ],
+    );
+    expect(find.widgetWithText(ActionChip, 'Bonaire'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Blue Hole'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNWidgets(2));
   });
 }

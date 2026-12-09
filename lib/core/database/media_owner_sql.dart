@@ -2,6 +2,7 @@
 /// the Drift expressions of `MediaOwnerLinkRepository` (issue #5272). The
 /// owners are `media_owner_links` rows; the `media` columns of the same
 /// names are always null from v433.
+library;
 
 /// The first record a media row [alias] links to through [column]
 /// (`dive_id`, `site_id`, `trip_id`, `equipment_id` or `dive_center_id`),

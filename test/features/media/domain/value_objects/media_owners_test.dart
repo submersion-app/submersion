@@ -15,7 +15,7 @@ void main() {
   });
 
   test('refs keep link order', () {
-    final owners = const MediaOwners([site, dive2, dive1]);
+    const owners = MediaOwners([site, dive2, dive1]);
 
     expect(owners.idsOf(MediaOwnerKind.dive), ['d2', 'd1']);
     expect(owners.firstOf(MediaOwnerKind.dive), 'd2');
