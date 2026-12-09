@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/reassign_tank_picker.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
@@ -51,7 +52,10 @@ class _ReassignSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final tanks = [...dive.tanks]..sort((a, b) => a.order.compareTo(b.order));
+    final namer = CylinderNamer.watch(context, ref, dive.tanks);
+    // In the dive's own order, as the Cylinders card lists them and the
+    // namer numbers them (#5500): two cylinders can share a sort order.
+    final tanks = dive.tanks;
     final withSeries = tanks
         .where((t) => (tankPressures[t.id] ?? const []).isNotEmpty)
         .toList();
@@ -69,8 +73,8 @@ class _ReassignSheet extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          for (final (index, tank) in tanks.indexed)
-            _row(context, ref, l10n, units, index, tank, twoOnly),
+          for (final tank in tanks)
+            _row(context, ref, l10n, units, namer, tank, twoOnly),
           if (twoOnly) ...[
             const SizedBox(height: 8),
             Align(
@@ -95,15 +99,14 @@ class _ReassignSheet extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
     UnitFormatter units,
-    int index,
+    CylinderNamer namer,
     DiveTank tank,
     bool twoOnly,
   ) {
     final points = tankPressures[tank.id] ?? const <TankPressurePoint>[];
     final serial = normalizeTransmitterSerial(tank.transmitterSerial);
-    final title = tank.name != null && tank.name!.isNotEmpty
-        ? tank.name!
-        : l10n.diveLog_tank_title(index + 1);
+    // No gas chip here, so the gas tells two of one size apart.
+    final title = namer.titleWithGas(tank);
     final subtitle = points.isEmpty
         ? l10n.diveLog_reassignSheet_noSeries
         : '${units.formatPressure(points.first.pressure)} → '

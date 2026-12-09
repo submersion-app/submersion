@@ -160,6 +160,11 @@ class DivePlans extends Table {
   /// be strings) -> seconds; null = no minimums set.
   TextColumn get stopMinimumsJson => text().nullable()();
 
+  /// Notes pinned to points of the profile (v428, issue #3533). JSON list of
+  /// `{id, t, d, tag, icon?, text?}`: runtime seconds, depth metres, a short
+  /// tag, an icon name and a description; null = none.
+  TextColumn get annotationsJson => text().nullable()();
+
   /// Gas options (Subsurface parity). See [DivePlan.sacFactor] and siblings
   /// for the semantics of each field. Null = use the diver's Settings
   /// default (issue #3552).
@@ -280,6 +285,12 @@ class DivePlanTanks extends Table {
   /// Whether this cylinder also doubles as travel gas, breathed on the
   /// descent before switching to its primary role's gas (v156).
   BoolColumn get isTravelGas => boolean().withDefault(const Constant(false))();
+
+  /// Whether this diluent cylinder is also the open-circuit bailout: a shared
+  /// diluent/bailout cylinder or an offboard diluent (v427, issue #5499).
+  /// Read only while the role is diluent.
+  BoolColumn get diluentAlsoBailout =>
+      boolean().withDefault(const Constant(false))();
 
   /// The tank this one carries over from (issue #3565, v341): a logged dive's
   /// tank or an earlier plan's tank in the series. Deliberately no foreign

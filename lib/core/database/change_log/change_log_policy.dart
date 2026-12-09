@@ -673,17 +673,19 @@ bool changeLogOptsInMachineRows({
 /// The operation labels that record updates to [changeLogOptInUpdateTables].
 /// Kept equal to `ChangeLogLabels.removeSource`,
 /// `ChangeLogLabels.removeDuplicateCylinders`,
-/// `ChangeLogLabels.updatePlannedDives` and `ChangeLogLabels.reparse`, which
-/// this file cannot import. The planner's Update planned dives rewrites a
-/// planned entry's profile in place, so its revert needs the old samples too
-/// (issue #4203). A re-parse the diver asked for replaces a source's profile
-/// and pressure series, so its revert needs the old ones back and the new
-/// ones gone (issue #4848).
+/// `ChangeLogLabels.updatePlannedDives`, `ChangeLogLabels.reparse` and
+/// `ChangeLogLabels.resync`, which this file cannot import. The planner's
+/// Update planned dives rewrites a planned entry's profile in place, so its
+/// revert needs the old samples too (issue #4203). A re-parse the diver asked
+/// for replaces a source's profile and pressure series, so its revert needs
+/// the old ones back and the new ones gone (issue #4848), and a resync from
+/// the original file does the same from the file (issue #5518).
 const Set<String> changeLogSeriesUpdateLabels = {
   'remove_source',
   'remove_duplicate_cylinders',
   'update_planned_dives',
   'reparse',
+  'resync',
 };
 
 /// The operation sources that record updates to [changeLogOptInUpdateTables]

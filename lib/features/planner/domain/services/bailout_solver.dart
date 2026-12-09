@@ -232,11 +232,17 @@ bool planMayHaveBailout(domain.DivePlan plan) {
   // (TankRoleResolver); every other open-circuit cylinder carried defaults to
   // bailout, so this is simply whatever the resolver left over, never a
   // separate derivation of its own.
+  // A diluent the diver marked as also the bailout (issue #5499) counts too.
   return const TankRoleResolver()
       .apply(plan)
       .tanks
-      .any((t) => t.role == TankRole.bailout);
+      .any((t) => _isBailoutCylinder(plan, t));
 }
+
+/// Whether the solver sizes [tank] as a bailout cylinder: a resolved bailout,
+/// or a diluent that is also the bailout (issue #5499).
+bool _isBailoutCylinder(domain.DivePlan plan, DiveTank tank) =>
+    tank.role == TankRole.bailout || isBailoutDiluentOn(plan, tank);
 
 /// Answers "what if the loop dies HERE": walks the CCR plan's bottom phase,
 /// and at bounded sample intervals computes the full open-circuit bailout
@@ -280,7 +286,7 @@ class BailoutSolver {
     if (!planMayHaveBailout(inputPlan)) return null;
     final plan = const TankRoleResolver().apply(inputPlan);
     final bailoutTanks = plan.tanks
-        .where((t) => t.role == TankRole.bailout)
+        .where((t) => _isBailoutCylinder(plan, t))
         .toList();
     final segments = withDiluentSwitchTime(
       expandRateSplitSegments(
@@ -383,6 +389,12 @@ class BailoutSolver {
     double totalSpentAt(int index) =>
         spentAtPoints[index].values.fold(0.0, (sum, liters) => sum + liters);
     final bailoutTankIds = {for (final tank in bailoutTanks) tank.id};
+    // Diluents that are also the bailout (issue #5499): the loop fill
+    // PlanEngine charges them on every descent is gone before the failure.
+    final bailoutDiluentIds = {
+      for (final tank in bailoutTanks)
+        if (isBailoutDiluentOn(plan, tank)) tank.id,
+    };
     final planTankIds = {for (final tank in plan.tanks) tank.id};
     // PlanEngine's fallback for a leg naming a cylinder no longer on the plan.
     String chargedTankId(ResolvedLeg leg) =>
@@ -393,6 +405,14 @@ class BailoutSolver {
       final segment = leg.segment;
       final tankId = chargedTankId(leg);
       final offLoop = isOffLoop(leg) && bailoutTankIds.contains(tankId);
+      // The same fill PlanEngine._computeCcrTankUsages charges a descending
+      // loop leg's diluent, taken chunk by chunk so a failure partway down
+      // has lost only the part above it.
+      final fillsBailoutDiluent =
+          !isOffLoop(leg) &&
+          modeFor(plan, segment) == domain.PlanMode.ccr &&
+          leg.endDepth > leg.startDepth &&
+          bailoutDiluentIds.contains(leg.tankId);
       var covered = 0;
       while (covered < segment.durationSeconds) {
         final chunk = (segment.durationSeconds - covered) < sampleInterval
@@ -447,6 +467,13 @@ class BailoutSolver {
                 minutes: chunk / 60.0,
                 ambientBar: environment.pressureAtDepth(stretch.avgDepth),
               );
+        }
+        if (fillsBailoutDiluent && chunkEndDepth > stretch.startDepth) {
+          spent[leg.tankId] =
+              (spent[leg.tankId] ?? 0) +
+              config.loopVolumeLiters *
+                  (environment.pressureAtDepth(chunkEndDepth) -
+                      environment.pressureAtDepth(stretch.startDepth));
         }
 
         if (chunkEndDepth > 0) {

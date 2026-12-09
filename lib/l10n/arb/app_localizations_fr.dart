@@ -529,6 +529,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get connections_tab_view => 'Vue';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Utilisable aussi comme bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Bouteille diluant/bailout partagée ou diluant externe. Saisissez une pression de remplissage plus basse si elle alimente aussi l\'étanche.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout depuis la bouteille de diluant';
+
+  @override
   String get equipment_filter_owner_all => 'Tous';
 
   @override
@@ -736,6 +748,95 @@ class AppLocalizationsFr extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Transféré de $from à $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Faites un clic droit ou un appui long sur le profil à l\'endroit voulu, ou ajoutez une note ici et indiquez son temps et sa profondeur. Touchez une note pour la modifier ou la supprimer.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Des notes épinglées à des points du profil : où déposer un relais, un embranchement, où faire demi-tour. Elles s\'affichent sur le graphique et s\'impriment sur l\'ardoise, sans jamais modifier les chiffres du plan.';
+
+  @override
+  String get planAnnotation_action_add => 'Ajouter une note';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Note à $time, $depth : $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Profondeur';
+
+  @override
+  String get planAnnotation_field_description => 'Description (facultative)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icône';
+
+  @override
+  String get planAnnotation_field_tag => 'Repère';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Court, comme sur une ardoise : déposer la stage, premier T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Saisissez un repère';
+
+  @override
+  String get planAnnotation_field_time => 'Temps écoulé (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Drapeau';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Changement de gaz';
+
+  @override
+  String get planAnnotation_icon_junction => 'Jonction';
+
+  @override
+  String get planAnnotation_icon_none => 'Aucune';
+
+  @override
+  String get planAnnotation_icon_note => 'Note';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Déposer la stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Reprendre la stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Demi-tour';
+
+  @override
+  String get planAnnotation_icon_warning => 'Attention';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Pas encore de notes. Ajoutez-en une ici, ou faites un clic droit ou un appui long sur le profil à l\'endroit voulu.';
+
+  @override
+  String get planAnnotation_section_title => 'Notes';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Nouvelle note';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Modifier la note';
+
+  @override
+  String get planAnnotation_slate_note => 'Note';
+
+  @override
+  String get planAnnotation_slate_title => 'Notes';
 
   @override
   String get plannerMission_buddyPicker_empty => 'Pas encore de binômes';
@@ -1227,6 +1328,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'Équipe DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Notes du profil';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluant aussi bailout';
 
   @override
   String get settings_shareAllEquipment_title =>
@@ -8429,7 +8537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Durée totale';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp eau min';
+  String get diveLog_detail_stat_minTemp => 'Temp. min';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11628,6 +11736,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'Bloc $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
   }
 
   @override
@@ -21029,6 +21147,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'Évolution de la liste';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Liste d\'espèces';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Derniers ajouts';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24355,6 +24479,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'Aucune';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Quarts';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Sixièmes';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Tiers';
@@ -28666,6 +28796,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_handSetFields =>
       'Valeurs saisies à la main';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Blocs retirés';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -43255,6 +43388,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annulation...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Une autre réanalyse était déjà en cours, la vôtre n\'a donc pas démarré. Relancez-la une fois celle-ci terminée.';
+
+  @override
   String get reparseBatch_resultTitle => 'Réanalyse terminée';
 
   @override
@@ -43330,6 +43467,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Les valeurs saisies à la main sont conservées.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Le mode de plongée, le diluant, le conservatisme, le temps au fond et les valeurs de bloc modifiés dans une ancienne version de l\'app peuvent être remplacés.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43579,6 +43720,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Impossible de resynchroniser : le fichier original contient une plongée correspondante pour plusieurs plongeurs, et cette plongée n\'indique pas de laquelle elle provient';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58784,6 +58929,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Déco, sans palier';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolé)';
   }
@@ -62661,7 +62809,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks blocs sur $dives plongées portant cet émetteur ont besoin de sa configuration. Les champs vides de taille, matériau, nom et équipement seront remplis, et un rôle encore réglé sur Gaz fond ou lu dans le nom de l\'émetteur sera remplacé.';
+    return '$tanks blocs sur $dives plongées portant cet émetteur ont besoin de sa configuration. Les champs vides de taille, matériau et équipement seront remplis, et un rôle encore réglé sur Gaz fond ou lu dans le nom de l\'émetteur sera remplacé.';
   }
 
   @override
@@ -67676,6 +67824,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Plongées réanalysées';
+
+  @override
+  String get changeLog_label_resync =>
+      'Plongée resynchronisée à partir de son fichier original';
 
   @override
   String get changeLog_label_splitDive => 'Plongée scindée';

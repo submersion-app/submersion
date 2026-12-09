@@ -504,6 +504,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_tab_view => '表示';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'ベイルアウトとしても使用可能';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'ディリュエントとベイルアウトの共用シリンダー、または外付けディリュエント。ドライスーツにも給気する場合は充填圧を低めに入力してください。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => 'ディリュエントシリンダーからベイルアウト';
+
+  @override
   String get equipment_filter_owner_all => 'すべて';
 
   @override
@@ -706,6 +716,94 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return '$fromから$toに譲渡';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'メモを付けたいプロファイル上の位置を右クリックまたは長押しするか、ここで追加してランタイムと深度を設定します。メモをタップすると編集・削除できます。';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'ステージを置く場所、分岐、折り返し地点など、プロファイル上の地点に付けるメモ。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。';
+
+  @override
+  String get planAnnotation_action_add => 'メモを追加';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depthのメモ：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '説明（任意）';
+
+  @override
+  String get planAnnotation_field_icon => 'アイコン';
+
+  @override
+  String get planAnnotation_field_tag => 'タグ';
+
+  @override
+  String get planAnnotation_field_tagHint => 'スレートのように短く：ステージを置く、最初のT';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'タグを入力してください';
+
+  @override
+  String get planAnnotation_field_time => '経過時間（分）';
+
+  @override
+  String get planAnnotation_icon_flag => 'フラグ';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'ガス切替';
+
+  @override
+  String get planAnnotation_icon_junction => '分岐';
+
+  @override
+  String get planAnnotation_icon_none => 'なし';
+
+  @override
+  String get planAnnotation_icon_note => 'メモ';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'ステージを置く';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'ステージを回収';
+
+  @override
+  String get planAnnotation_icon_turn => '折り返し';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'メモはまだありません。ここで追加するか、プロファイル上の該当箇所を右クリックまたは長押ししてください。';
+
+  @override
+  String get planAnnotation_section_title => 'メモ';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新しいメモ';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'メモを編集';
+
+  @override
+  String get planAnnotation_slate_note => 'メモ';
+
+  @override
+  String get planAnnotation_slate_title => 'メモ';
 
   @override
   String get plannerMission_buddyPicker_empty => 'バディはまだいません';
@@ -1180,6 +1278,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPVチーム';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'プロファイルのメモ';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';
 
   @override
   String get settings_shareAllEquipment_title => 'すべての器材を共有…';
@@ -8097,7 +8201,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'ランタイム';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11154,6 +11258,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'タンク$number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role$number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -20209,6 +20323,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => '種リストの推移';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => '種リスト';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => '最近追加された種';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23397,6 +23517,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'なし';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => '4分の1ルール';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '6分の1ルール';
 
   @override
   String get plannerCanvas_turnRule_thirds => '3分の1ルール';
@@ -27414,6 +27540,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => '手動で設定した値';
+
+  @override
+  String get settings_conflict_field_removedCylinders => '削除したタンク';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'メディアの時刻のずれ';
@@ -41267,6 +41396,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_cancelling => 'キャンセル中…';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '別の再解析がすでに実行中のため、今回の再解析は開始されませんでした。現在の再解析が終わってから、もう一度開始してください。';
+
+  @override
   String get reparseBatch_resultTitle => '再解析が完了しました';
 
   @override
@@ -41339,6 +41472,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '手動で設定した値はそのまま残ります。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '以前のバージョンのアプリで変更したダイブモード、ディリュエント、保守性、ボトムタイム、シリンダーの値は置き換えられる場合があります。';
 
   @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
@@ -41575,6 +41712,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '再同期できませんでした：元のファイルには複数のダイバーに一致するダイブがあり、このダイブがどのダイバーのものか記録されていません';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -56252,6 +56393,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60分';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => '減圧、停止不要';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value（補間）';
   }
@@ -59918,7 +60062,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、名前、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
+    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
   }
 
   @override
@@ -64755,6 +64899,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'ダイブを再解析';
+
+  @override
+  String get changeLog_label_resync => '元のファイルからダイブを再同期';
 
   @override
   String get changeLog_label_splitDive => 'ダイブを分割';

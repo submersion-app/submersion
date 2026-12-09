@@ -21,8 +21,9 @@ import 'dive_card_scope.dart';
 /// is carried (issue #2901).
 const _settings = AppSettings();
 
-DiveTank _tank(String id, TankRole role) => DiveTank(
+DiveTank _tank(String id, TankRole role, {String? name}) => DiveTank(
   id: id,
+  name: name,
   volume: 10,
   startPressure: 200,
   endPressure: 50,
@@ -80,17 +81,25 @@ void main() {
 
       expect(find.byIcon(SubmersionIcons.tankSidemountLeft), findsOneWidget);
       expect(find.byIcon(SubmersionIcons.tankSidemountRight), findsOneWidget);
+      // Unnamed, each goes by its side, said once in the title.
+      expect(find.text('Sidemount Left'), findsOneWidget);
+      expect(find.text('Sidemount Right'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-l')), findsNothing);
+    });
+
+    testWidgets('a named tank shows its role under the name', (tester) async {
+      await tester.pumpWidget(
+        _card([
+          _tank('l', TankRole.sidemountLeft, name: 'Lefty'),
+          _tank('r', TankRole.sidemountRight, name: 'Righty'),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
       expect(
         find.descendant(
           of: find.byKey(const Key('tank-role-l')),
           matching: find.text('Sidemount Left'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('tank-role-r')),
-          matching: find.text('Sidemount Right'),
         ),
         findsOneWidget,
       );
@@ -114,13 +123,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(SubmersionIcons.tankTwinSet), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('tank-role-t')),
-          matching: find.text('Twin Set'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Twin Set'), findsOneWidget);
     });
 
     testWidgets('back gas is labelled once a second tank joins it', (
@@ -141,7 +144,6 @@ void main() {
       await tester.pumpWidget(_card([_tank('s', TankRole.stage)]));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('tank-role-s')), findsOneWidget);
       expect(find.text('Stage'), findsOneWidget);
     });
 
@@ -155,13 +157,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sidemount Left'), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('tank-role-l')),
-          matching: find.text('Sidemount Links'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Sidemount Links'), findsOneWidget);
     });
 
     testWidgets('role and size wrap on a narrow card', (tester) async {
@@ -171,8 +167,8 @@ void main() {
 
       await tester.pumpWidget(
         _card([
-          _tank('l', TankRole.sidemountLeft),
-          _tank('r', TankRole.sidemountRight),
+          _tank('l', TankRole.sidemountLeft, name: 'Lefty'),
+          _tank('r', TankRole.sidemountRight, name: 'Righty'),
         ], locale: const Locale('de')),
       );
       await tester.pumpAndSettle();

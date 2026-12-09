@@ -7,6 +7,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_legend
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 class _StubSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _StubSettingsNotifier() : super(const AppSettings());
@@ -41,6 +43,7 @@ void main() {
               hasGasSwitches: true,
               hasCounterdiffusion: hasCounterdiffusion,
             ),
+            cylinderNamer: testCylinderNamer(),
             anchorOffset: const Offset(300, 0),
             anchorSize: const Size(40, 40),
           ),

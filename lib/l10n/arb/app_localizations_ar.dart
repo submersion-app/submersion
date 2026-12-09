@@ -545,6 +545,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_tab_view => 'العرض';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'قابل للاستخدام كغاز إنقاذ أيضًا';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'أسطوانة مشتركة للمخفِّف وغاز الإنقاذ أو مخفِّف خارجي. أدخل ضغط تعبئة أقل إذا كانت تغذي البدلة الجافة أيضًا.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'غاز الإنقاذ من أسطوانة المخفِّف';
+
+  @override
   String get equipment_filter_owner_all => 'الكل';
 
   @override
@@ -771,6 +783,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'نُقل من $from إلى $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'انقر بزر الفأرة الأيمن أو اضغط مطولاً على المقطع حيث تنتمي الملاحظة، أو أضفها هنا وحدد وقتها وعمقها. اضغط على ملاحظة لتعديلها أو حذفها.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'ملاحظات مثبتة على نقاط من المقطع: أين تُترك أسطوانة المرحلة، تفرّع، أين تعود. تظهر على المخطط وتُطبع على اللوح، ولا تغيّر أرقام الخطة أبداً.';
+
+  @override
+  String get planAnnotation_action_add => 'إضافة ملاحظة';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'ملاحظة عند $time، $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'العمق';
+
+  @override
+  String get planAnnotation_field_description => 'الوصف (اختياري)';
+
+  @override
+  String get planAnnotation_field_icon => 'أيقونة';
+
+  @override
+  String get planAnnotation_field_tag => 'وسم';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'قصير، كما على اللوح: ترك الأسطوانة الإضافية، أول تقاطع T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'أدخل وسمًا';
+
+  @override
+  String get planAnnotation_field_time => 'زمن الغوص (دقيقة)';
+
+  @override
+  String get planAnnotation_icon_flag => 'علم';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'تبديل الغاز';
+
+  @override
+  String get planAnnotation_icon_junction => 'تقاطع';
+
+  @override
+  String get planAnnotation_icon_none => 'بلا';
+
+  @override
+  String get planAnnotation_icon_note => 'ملاحظة';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'ترك الأسطوانة';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'استعادة الأسطوانة';
+
+  @override
+  String get planAnnotation_icon_turn => 'العودة';
+
+  @override
+  String get planAnnotation_icon_warning => 'تنبيه';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'لا توجد ملاحظات بعد. أضف واحدة هنا، أو انقر بزر الفأرة الأيمن أو اضغط مطولًا على المقطع في الموضع المناسب.';
+
+  @override
+  String get planAnnotation_section_title => 'ملاحظات';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'ملاحظة جديدة';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'تعديل الملاحظة';
+
+  @override
+  String get planAnnotation_slate_note => 'ملاحظة';
+
+  @override
+  String get planAnnotation_slate_title => 'ملاحظات';
 
   @override
   String get plannerMission_buddyPicker_empty => 'لا يوجد رفاق بعد';
@@ -1251,6 +1352,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'فريق DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'ملاحظات المقطع';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'المخفِّف غاز إنقاذ أيضًا';
 
   @override
   String get settings_shareAllEquipment_title => 'مشاركة كل معداتي...';
@@ -8576,7 +8684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+  String get diveLog_detail_stat_minTemp => 'أدنى درجة حرارة';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11774,6 +11882,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'أسطوانة $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
   }
 
   @override
@@ -21349,6 +21467,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'نمو قائمة الأنواع';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'قائمة الأنواع';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'أحدث الإضافات';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24773,6 +24897,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'بدون';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'أرباع';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'أسداس';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'أثلاث';
@@ -29055,6 +29185,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'قيم معدّلة يدويًا';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'أسطوانات تمت إزالتها';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -43783,6 +43916,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparseBatch_cancelling => 'جارٍ الإلغاء...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.';
+
+  @override
   String get reparseBatch_resultTitle => 'اكتملت إعادة التحليل';
 
   @override
@@ -43856,6 +43993,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -44106,6 +44247,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على غطسة مطابقة لأكثر من غوّاص، ولا تسجّل هذه الغطسة من أيّها جاءت';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -59581,6 +59726,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'تخفيف ضغط، بدون توقف';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (بالاستيفاء)';
   }
@@ -63507,7 +63655,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks أسطوانة في $dives غطسة تحمل جهاز الإرسال هذا تحتاج إلى إعداده. ستُملأ حقول الحجم والمادة والاسم والمعدات الفارغة، وسيُستبدل الدور الذي ما زال مضبوطًا على غاز الظهر أو المأخوذ من اسم جهاز الإرسال.';
+    return '$tanks أسطوانة في $dives غطسة تحمل جهاز الإرسال هذا تحتاج إلى إعداده. ستُملأ حقول الحجم والمادة والمعدات الفارغة، وسيُستبدل الدور الذي ما زال مضبوطًا على غاز الظهر أو المأخوذ من اسم جهاز الإرسال.';
   }
 
   @override
@@ -68653,6 +68801,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'تمت إعادة تحليل الغطسات';
+
+  @override
+  String get changeLog_label_resync => 'أعيدت مزامنة غطسة من ملفها الأصلي';
 
   @override
   String get changeLog_label_splitDive => 'تم تقسيم غطسة';

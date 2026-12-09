@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
@@ -46,6 +47,11 @@ class PlanSlateLabels {
   final String noVolume;
   final String base;
 
+  /// The heading of the plan's notes (#3533), and its table's column for
+  /// the note itself.
+  final String notes;
+  final String note;
+
   /// A duration in whole minutes, such as "12 min" (#2252).
   final String Function(String minutes) minutes;
 
@@ -74,6 +80,8 @@ class PlanSlateLabels {
     required this.noStartPressure,
     required this.noVolume,
     required this.base,
+    required this.notes,
+    required this.note,
     required this.minutes,
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
@@ -163,6 +171,19 @@ List<String> planSlateRuntimeCells(ScheduleLine line, UnitFormatter units) => [
   GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0).name,
 ];
 
+/// One row of the slate's notes table (#3533), in column order: runtime,
+/// depth, then the tag with the description after it.
+List<String> planSlateAnnotationCells(
+  PlanAnnotation annotation,
+  UnitFormatter units,
+) => [
+  formatPlanRuntime(annotation.runtimeSeconds),
+  units.formatDepth(annotation.depthMeters, decimals: 0),
+  annotation.description.isEmpty
+      ? annotation.tag
+      : '${annotation.tag}: ${annotation.description}',
+];
+
 /// Renders a plan as a high-contrast printable dive slate: runtime table,
 /// gas plan, contingency tables, bailout summary, and range table. Pure
 /// consumer of engine outputs — no deco math of its own.
@@ -200,6 +221,11 @@ class PlanSlatePdfService {
           pw.SizedBox(height: 10),
           _sectionTitle(labels.runtimeTable),
           _runtimeTable(outcome, units, labels),
+          if (plan.annotations.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            _sectionTitle(labels.notes),
+            _annotationTable(plan.annotations, units, labels),
+          ],
           pw.SizedBox(height: 10),
           _sectionTitle(labels.gasPlan),
           _gasTable(plan, outcome, units, labels),
@@ -353,6 +379,48 @@ class PlanSlatePdfService {
           pw.TableRow(
             children: [
               for (final text in planSlateRuntimeCells(line, units)) cell(text),
+            ],
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _annotationTable(
+    List<PlanAnnotation> annotations,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    pw.Widget cell(String text, {bool header = false}) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 9,
+          fontWeight: header ? pw.FontWeight.bold : null,
+        ),
+      ),
+    );
+
+    return pw.Table(
+      border: pw.TableBorder.all(width: 0.4),
+      columnWidths: const {
+        0: pw.FlexColumnWidth(1),
+        1: pw.FlexColumnWidth(1),
+        2: pw.FlexColumnWidth(4),
+      },
+      children: [
+        pw.TableRow(
+          children: [
+            cell(labels.runtime, header: true),
+            cell(labels.depth, header: true),
+            cell(labels.note, header: true),
+          ],
+        ),
+        for (final annotation in annotations)
+          pw.TableRow(
+            children: [
+              for (final text in planSlateAnnotationCells(annotation, units))
+                cell(text),
             ],
           ),
       ],

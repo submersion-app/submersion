@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/domain/entities/computer_tissue_sna
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
 import '../../../../helpers/test_database.dart';
 
 /// `TankPressureRepository`/`DiveRepository` are zero-arg (no db injection
@@ -147,6 +148,7 @@ void main() {
   test('inserts a brand-new tank order the old parse never had', () async {
     final diveId = await seedDive(notes: '', buddy: '');
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId);
 
     await service.applyReimport(
       diveId: diveId,
@@ -172,6 +174,7 @@ void main() {
     // only way to supply what MacDive recorded.
     final diveId = await seedDive(notes: '', buddy: '');
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId);
 
     await service.applyReimport(
       diveId: diveId,
@@ -224,6 +227,7 @@ void main() {
           ).copyWith(isPrimary: const Value(true)),
         );
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId, sourceId: 'src-file');
 
     await service.applyReimport(
       diveId: diveId,
@@ -1392,8 +1396,8 @@ void main() {
       expect(dive.decoConservatism, 1);
     });
 
-    test('a parse without a start CNS puts the column back to its default '
-        'of 0 (issue #2555)', () async {
+    test('a parse without a start CNS leaves the stored one (issue '
+        '#5528)', () async {
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1409,7 +1413,9 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.cnsStart, 0.0);
+      // From a download, a cloud sync or the first import: a file silent on
+      // it is no reason to drop it to 0.
+      expect(dive.cnsStart, 7.0);
     });
 
     test('writes the computer tissue snapshot the file parse carries, and '

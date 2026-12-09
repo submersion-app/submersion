@@ -46,11 +46,13 @@ class _StubThumbs extends VideoThumbnailService {
       );
   final Uint8List? _bytes;
 
+  /// Nothing made before: every request is a miss.
   @override
-  Future<Uint8List?> posterFor(
-    MediaItem item, {
-    int maxDimension = 512,
-  }) async => _bytes;
+  Future<File?> cached(MediaItem item, {int maxDimension = 512}) async => null;
+
+  @override
+  Future<Uint8List?> generate(MediaItem item, {int maxDimension = 512}) async =>
+      _bytes;
 }
 
 void main() {

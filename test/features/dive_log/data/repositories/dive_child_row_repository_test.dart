@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -237,6 +238,47 @@ void main() {
     test('a delete of a tank that has gone finds nothing', () async {
       expect(await repo.deleteTank('gone'), isFalse);
       expect(await tombstones('diveTanks'), isEmpty);
+    });
+
+    group('a removal the diver asked for (issue #5520)', () {
+      setUp(() async {
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion.insert(
+                id: 'src-1',
+                diveId: 'd1',
+                importedAt: DateTime.utc(2026),
+                createdAt: DateTime.utc(2026),
+              ).copyWith(isPrimary: const Value(true)),
+            );
+        await tank('t1', 0);
+        await tank('t2', 1, start: 150);
+      });
+
+      test('is recorded, so a resync does not add it back', () async {
+        await repo.deleteTank('t2', recordRemoval: true);
+
+        final record = await RemovedCylinders.read(db, 'd1');
+        expect(record.removed.single.tankOrder, 1);
+        expect(record.removed.single.startPressure, 150.0);
+      });
+
+      test('overlapping removals each keep their cylinder', () async {
+        await Future.wait([
+          repo.deleteTank('t1', recordRemoval: true),
+          repo.deleteTank('t2', recordRemoval: true),
+        ]);
+
+        final record = await RemovedCylinders.read(db, 'd1');
+        expect(record.removed.map((c) => c.tankOrder), unorderedEquals([0, 1]));
+      });
+
+      test('a delete that is not the diver\'s records nothing', () async {
+        await repo.deleteTank('t2');
+
+        expect((await RemovedCylinders.read(db, 'd1')).removed, isEmpty);
+      });
     });
   });
 

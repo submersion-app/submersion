@@ -58,10 +58,20 @@ factors and altitude jump straight to the matching settings.
 
 Under **Cylinders**, **Add Cylinder** opens a cylinder with a **Name**, **Volume (L)**,
 **Start (bar)**, **O₂ %** and **He %**. Switch on **Also used as travel gas** for
-a cylinder you breathe on the way down, and on a rebreather plan mark
-**Bailout gas**. You do not pick a role: the planner works out back gas, deco and
-stage cylinders from the gas and how it is used. **Saved cylinders** keeps cylinders you
-reuse from plan to plan.
+a cylinder you breathe on the way down, and on a rebreather plan tick
+**Diluent** for the loop's diluent; every other cylinder is bailout. You do not
+pick a role: the planner works out back gas, deco and stage cylinders from the
+gas and how it is used. **Saved cylinders** keeps cylinders you reuse from plan
+to plan.
+
+When the diluent of a CCR plan is also your bailout, as with a shared
+diluent/bailout cylinder on a sidemount rebreather or a bailout stage plugged
+in as offboard diluent, tick **Also usable as bailout** under **Diluent**. The
+option is not offered on semi-closed plans, where the diluent is the supply gas
+breathed down through the whole dive. The worst-case
+bailout then counts that cylinder, less the gas the loop took from it on the
+way down, and the list shows it as **Diluent / Bailout**. If the cylinder also
+feeds your drysuit, enter a correspondingly lower start pressure.
 
 A new plan starts with one 11.1 L cylinder at 200 bar on air.
 
@@ -102,6 +112,16 @@ and right-click (or long press) for a gas menu. With a point selected, the arrow
 keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
+To pin a note to the profile, such as where to drop a stage, a junction or
+where to turn, right-click (or long press) the chart away from a point. The
+note takes a short **Tag** (up to 24 characters, shown on the chart), an
+optional icon and **Description**, and its **Runtime (min)** and **Depth**,
+which start where you clicked. Tap a note to edit or delete it. A note stays
+at its time and depth when you change the plan, never changes the plan's
+numbers, and is saved and exported with the plan. The **Notes** group of the
+plan settings lists them all and adds one at the end of the profile. A
+locked plan shows its notes but does not edit them.
+
 When you edit a segment that holds time at its depth (a level stretch, or a
 descent or ascent with **Use configured rate**), the editor shows the longest
 duration it can take before a gas limit is reached, for example *Max. 37 min
@@ -140,8 +160,9 @@ dive:
 | **CCR** | Low and high setpoints (0.7 and 1.3 bar from your settings) and the depth to switch between them (10 m) |
 | **SCR** | **Injection rate** and **VO₂** (12 and 1.3 L/min from your settings; leave a box empty to follow them), with the loop oxygen they give at that VO₂, at rest and at hard work |
 | **pSCR** | The pSCR ratio and **VO₂** (0.72 L/min from your settings), with the loop's ppO₂ drop at the plan's bottom RMV |
-| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds or custom |
+| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds) |
 | **Gear & Weights** | The gear for the dive and a predicted lead weight; see [Weight Planner](weight-planner.md) |
+| **Notes** | The notes pinned to the profile, in runtime order; tap one to edit it, or **Add note** |
 
 > [!NOTE]
 > A lower gradient factor is more conservative. See the [Glossary](glossary.md)
@@ -240,8 +261,8 @@ each.
 
 From the menu you can also:
 
-- **Export slate (PDF):** a printable slate with the runtime table, gas plan,
-  contingencies, range table and bailout. It is available once the plan has
+- **Export slate (PDF):** a printable slate with the runtime table, the plan's
+  notes, gas plan, contingencies, range table and bailout. It is available once the plan has
   at least one segment, since an empty plan has no schedule to print.
 - **Export plan file:** a `.subplan` file another Submersion user can import.
   A series goes in one file, without the logged dive it follows, which is in

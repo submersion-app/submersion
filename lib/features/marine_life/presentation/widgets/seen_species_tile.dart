@@ -4,11 +4,14 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
-import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
-import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The side of a row's square thumbnail (issue #5531).
+const kSeenSpeciesThumbSize = 56.0;
 
 /// One row of the Species page: the newest tagged photo (or the category
 /// avatar when there is none), the localized name, the scientific name, and
@@ -24,12 +27,16 @@ class SeenSpeciesTile extends ConsumerWidget {
   /// picture (its cover or best crop) on the Species page (issue #5027).
   final Widget? leading;
 
+  /// Whether it is the species open beside the list (a wide window).
+  final bool selected;
+
   const SeenSpeciesTile({
     super.key,
     required this.entry,
     this.cover,
     this.onTap,
     this.leading,
+    this.selected = false,
   });
 
   @override
@@ -46,31 +53,23 @@ class SeenSpeciesTile extends ConsumerWidget {
 
     final cover = this.cover;
     return ListTile(
-      leading: leading != null
-          ? ClipOval(child: SizedBox(width: 40, height: 40, child: leading))
-          : cover == null
-          ? CircleAvatar(
-              backgroundColor: colorForSpeciesCategory(
-                species.category,
-                Theme.of(context).brightness,
-              ),
-              child: Icon(
-                iconForSpeciesCategory(species.category),
-                color: Colors.white,
-              ),
-            )
-          : ClipOval(
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: MediaItemView(
-                  item: cover,
-                  thumbnail: true,
-                  // The tile's size in points; the view asks in pixels.
-                  targetSize: const Size(40, 40),
-                ),
-              ),
-            ),
+      leading: SizedBox.square(
+        key: const ValueKey('seen_species_thumb'),
+        dimension: kSeenSpeciesThumbSize,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.r8),
+          child:
+              leading ??
+              (cover == null
+                  ? SpeciesCategoryTile(category: species.category)
+                  : MediaItemView(
+                      item: cover,
+                      thumbnail: true,
+                      // The tile's size in points; the view asks in pixels.
+                      targetSize: const Size.square(kSeenSpeciesThumbSize),
+                    )),
+        ),
+      ),
       title: Text(species.localizedCommonName(l10n)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,6 +83,7 @@ class SeenSpeciesTile extends ConsumerWidget {
         ],
       ),
       isThreeLine: hasScientific,
+      selected: selected,
       onTap: onTap,
     );
   }

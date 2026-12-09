@@ -854,6 +854,7 @@ List<T> _filled<T extends num>(
     o2CellMvCurves: o2CellMvCurves,
     ppO2FromSensorAverage: resolvedPpO2 != null ? ppO2FromSensorAverage : null,
     computerStopsWithCalculatedCeiling: useDecoStop && !useCeiling,
+    decoStopsFromComputer: useDecoStop,
     decoStopFallback: useDecoStop && !hasComputerCeiling
         ? analysis.decoStopCurve
         : null,

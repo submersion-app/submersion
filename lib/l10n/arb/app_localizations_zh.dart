@@ -503,6 +503,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_tab_view => '视图';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => '也可用作应急气源';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      '稀释气与应急气共用气瓶或外接稀释气。如果它还为干衣供气，请输入较低的充气压力。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => '从稀释气瓶应急';
+
+  @override
   String get equipment_filter_owner_all => '全部';
 
   @override
@@ -702,6 +712,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return '已从 $from 转给 $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      '在剖面上相应位置右键单击或长按，或在此添加备注并设置时间和深度。点按备注即可编辑或删除。';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      '固定在剖面某一点上的备注：在哪里放下 stage 气瓶、岔路口、在哪里折返。它们显示在图表上并打印在潜水板上，从不改变计划的数值。';
+
+  @override
+  String get planAnnotation_action_add => '添加备注';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depth处的备注：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '说明（可选）';
+
+  @override
+  String get planAnnotation_field_icon => '图标';
+
+  @override
+  String get planAnnotation_field_tag => '标签';
+
+  @override
+  String get planAnnotation_field_tagHint => '简短，如写字板上：放下备用气瓶、第一个T';
+
+  @override
+  String get planAnnotation_field_tagRequired => '请输入标签';
+
+  @override
+  String get planAnnotation_field_time => '运行时间（分钟）';
+
+  @override
+  String get planAnnotation_icon_flag => '旗标';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => '换气';
+
+  @override
+  String get planAnnotation_icon_junction => '岔口';
+
+  @override
+  String get planAnnotation_icon_none => '无';
+
+  @override
+  String get planAnnotation_icon_note => '备注';
+
+  @override
+  String get planAnnotation_icon_stageDrop => '放下备用气瓶';
+
+  @override
+  String get planAnnotation_icon_stagePickup => '取回备用气瓶';
+
+  @override
+  String get planAnnotation_icon_turn => '折返';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty => '还没有备注。在此添加，或在剖面上的相应位置右键单击或长按。';
+
+  @override
+  String get planAnnotation_section_title => '备注';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新备注';
+
+  @override
+  String get planAnnotation_sheet_editTitle => '编辑备注';
+
+  @override
+  String get planAnnotation_slate_note => '备注';
+
+  @override
+  String get planAnnotation_slate_title => '备注';
 
   @override
   String get plannerMission_buddyPicker_empty => '暂无潜伴';
@@ -1170,6 +1267,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV 队伍';
+
+  @override
+  String get settings_conflict_field_annotationsJson => '剖面备注';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
 
   @override
   String get settings_shareAllEquipment_title => '共享我的全部装备...';
@@ -7978,7 +8081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11002,6 +11105,16 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return '气瓶 $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -19934,6 +20047,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => '物种清单增长';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => '物种清单';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => '最新添加';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23066,6 +23185,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => '无';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => '四分之一';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '六分之一';
 
   @override
   String get plannerCanvas_turnRule_thirds => '三分之一';
@@ -26997,6 +27122,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => '手动设置的数值';
+
+  @override
+  String get settings_conflict_field_removedCylinders => '已移除的气瓶';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => '媒体时间平移';
@@ -40549,6 +40677,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_cancelling => '正在取消...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '另一项重新解析已在进行中，因此您的请求未启动。请在当前重新解析完成后再次启动。';
+
+  @override
   String get reparseBatch_resultTitle => '重新解析完成';
 
   @override
@@ -40621,6 +40753,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '你手动设置的数值会被保留。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '你在旧版应用中更改的潜水模式、稀释气体、保守程度、底部时间和气瓶数值可能会被替换。';
 
   @override
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
@@ -40849,6 +40985,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '无法重新同步：原始文件中有多位潜水员的匹配潜水记录，而此潜水记录未保存它来自哪一位';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '无法重新同步：原始文件中多次包含此潜水记录，而此潜水记录未保存它来自哪一份副本';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -55017,6 +55157,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => '减压，无需停留';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value（插值）';
   }
@@ -58630,7 +58773,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$dives 次潜水中带有此发射器的 $tanks 个气瓶需要其设置。空白的容量、材质、名称和装备字段将被填充，仍为背气或根据发射器名称识别的用途将被替换。';
+    return '$dives 次潜水中带有此发射器的 $tanks 个气瓶需要其设置。空白的容量、材质和装备字段将被填充，仍为背气或根据发射器名称识别的用途将被替换。';
   }
 
   @override
@@ -63393,6 +63536,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => '已重新解析潜水';
+
+  @override
+  String get changeLog_label_resync => '已根据原始文件重新同步潜水';
 
   @override
   String get changeLog_label_splitDive => '已拆分潜水';

@@ -136,6 +136,14 @@ class DiveTank extends Equatable {
   /// tanks.
   final bool isTravelGas;
 
+  /// Whether this diluent cylinder is also the open-circuit bailout (issue
+  /// #5499): a shared diluent/bailout cylinder on a sidemount rebreather, or
+  /// a bailout stage plugged in as offboard diluent. Read only while [role]
+  /// is [TankRole.diluent]; the role stays Diluent, and the bailout solver
+  /// counts the cylinder as a bailout cylinder too, net of the loop gas taken
+  /// from it before the failure. Planning only; unused for logged-dive tanks.
+  final bool diluentAlsoBailout;
+
   /// The values of this cylinder the diver set by hand (issue #5057), as
   /// `dive_tanks.hand_set_fields` stores them: a JSON list of
   /// `CylinderHandSetField` keys, or null for none. Read so a backup can
@@ -174,8 +182,13 @@ class DiveTank extends Equatable {
     this.hasPressureSeries = false,
     this.decoSwitchDepth,
     this.isTravelGas = false,
+    this.diluentAlsoBailout = false,
     this.handSetFields,
   });
+
+  /// Whether the bailout solver counts this cylinder as bailout gas while it
+  /// is the loop's diluent (issue #5499).
+  bool get isBailoutDiluent => role == TankRole.diluent && diluentAlsoBailout;
 
   /// Every regulator on this cylinder: the first, then the extras.
   List<String> get regulatorIds => [
@@ -252,6 +265,7 @@ class DiveTank extends Equatable {
     double? decoSwitchDepth,
     bool clearDecoSwitchDepth = false,
     bool? isTravelGas,
+    bool? diluentAlsoBailout,
     String? handSetFields,
   }) {
     return DiveTank(
@@ -301,6 +315,7 @@ class DiveTank extends Equatable {
           ? null
           : (decoSwitchDepth ?? this.decoSwitchDepth),
       isTravelGas: isTravelGas ?? this.isTravelGas,
+      diluentAlsoBailout: diluentAlsoBailout ?? this.diluentAlsoBailout,
       handSetFields: handSetFields ?? this.handSetFields,
     );
   }
@@ -335,6 +350,7 @@ class DiveTank extends Equatable {
     hasPressureSeries,
     decoSwitchDepth,
     isTravelGas,
+    diluentAlsoBailout,
   ];
 }
 

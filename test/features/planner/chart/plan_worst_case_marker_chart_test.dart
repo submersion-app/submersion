@@ -112,6 +112,22 @@ void main() {
     expect(find.byKey(_card), findsNothing);
   });
 
+  testWidgets('holding a finger on the pill opens no note (#3533)', (
+    tester,
+  ) async {
+    final container = await mount(tester);
+    final gesture = await tester.startGesture(
+      pill(tester),
+      kind: PointerDeviceKind.touch,
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('New note'), findsNothing);
+    expect(container.read(divePlanNotifierProvider).annotations, isEmpty);
+    expect(find.byKey(_card), findsOneWidget);
+  });
+
   testWidgets('a tap elsewhere on the chart lets go of the card', (
     tester,
   ) async {

@@ -3644,6 +3644,14 @@ class UddfEntityImporter {
             createdAt: Value(now),
           ),
         );
+        // The dive's cylinders are the file's, every one just written, so
+        // a resync adds one a parser fix finds (issue #5520). A restore of
+        // a backup's sources (below) is left unaccounted: the dive may have
+        // had cylinders removed before the record existed.
+        await repos.diveRepository.recordCylindersAccounted(
+          diveId,
+          dataSourceId,
+        );
         // With no <source> entries nothing in the file names a source, so
         // a backup's exact series are the row's above.
         if (perSourceSeries.isNotEmpty) {

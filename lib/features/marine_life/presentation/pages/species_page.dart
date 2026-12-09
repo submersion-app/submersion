@@ -2,22 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
-import 'package:submersion/features/marine_life/domain/seen_species_filter.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
-import 'package:submersion/features/marine_life/presentation/species_display.dart';
-import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
-import 'package:submersion/features/marine_life/domain/life_list_summary.dart';
-import 'package:submersion/features/marine_life/domain/species_grouping.dart';
-import 'package:submersion/features/marine_life/domain/species_rarity.dart';
-import 'package:submersion/features/marine_life/presentation/providers/species_browse_prefs_providers.dart';
-import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_browse_controls.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_grouped_view.dart';
-import 'package:submersion/features/media/domain/entities/media_item.dart';
-import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_master_pane.dart';
+import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_query_providers.dart';
@@ -32,7 +24,9 @@ import 'package:submersion/features/species_id/presentation/widgets/species_revi
 
 /// The species the diver has seen across every dive, searchable and sortable,
 /// as a photo-first life list (issue #5027): a header with the totals, cards
-/// with each species' best picture and rarity, and Group by.
+/// with each species' best picture and rarity, and Group by. On a wide
+/// window the list sits beside the species it opens, or beside the life
+/// list summary while none is open (issue #5531).
 ///
 /// Reached at `/species` from the nav and from the Insights > Species
 /// tab. Housekeeping
@@ -47,19 +41,49 @@ class SpeciesPage extends ConsumerStatefulWidget {
 }
 
 class _SpeciesPageState extends ConsumerState<SpeciesPage> {
-  SpeciesCategory? _category;
-  SeenSpeciesSort _sort = SeenSpeciesSort.mostDives;
-  bool _noPhotoOnly = false;
+  /// Category, sort and filters for this visit. Held here, above the list
+  /// and the split view, so opening a species keeps them.
+  SpeciesBrowseState _browse = const SpeciesBrowseState();
 
-  /// Whether a shelf's See all is showing its category as one flat grid.
-  /// For this visit only: the saved grouping is untouched, and comes back
-  /// when the category is cleared or another grouping is picked.
-  bool _seeAll = false;
+  /// The species whose sitting is open in the details pane, if any.
+  String? _sittingOpenFor;
 
-  @override
-  void dispose() {
-    super.dispose();
+  /// The species kept in view on its own after the window narrowed while
+  /// it was being edited (Copilot review on PR #5532).
+  String? _keptNarrow;
+
+  /// The open species' page, under one key wherever it is laid out, so
+  /// crossing the breakpoint moves its state (an unsaved edit included)
+  /// rather than building it afresh.
+  GlobalKey? _speciesKey;
+  String? _speciesKeyFor;
+
+  GlobalKey _keyFor(String id) {
+    if (_speciesKeyFor != id) {
+      _speciesKeyFor = id;
+      _speciesKey = GlobalKey(debugLabel: 'species-$id');
+    }
+    return _speciesKey!;
   }
+
+  /// The open species' page, in the pane or kept in view on its own.
+  Widget _speciesPage(String id, {VoidCallback? onClose}) => SpeciesDetailPage(
+    key: _keyFor(id),
+    speciesId: id,
+    embedded: true,
+    onClose: onClose,
+    onSittingOpenChanged: (open) {
+      if (open) {
+        _sittingOpenFor = id;
+      } else if (_sittingOpenFor == id) {
+        _sittingOpenFor = null;
+      }
+    },
+    onDeleted: () {
+      if (_keptNarrow == id) _keptNarrow = null;
+      context.goInPlace(GoRouterState.of(context).uri.path);
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -120,146 +144,127 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
                 ref.read(seenSpeciesQueryProvider.notifier).state = q,
             hintText: l10n.marineLife_speciesPage_searchHint,
           ),
-          Expanded(
-            child: QueryChipsFrame(
-              root: speciesQueryEntity,
-              query: ref.watch(seenSpeciesQueryProvider),
-              onChanged: (q) =>
-                  ref.read(seenSpeciesQueryProvider.notifier).state = q,
-              child: entriesAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => _ErrorState(
-                  message: l10n.marineLife_speciesPage_error(error.toString()),
-                  retryLabel: l10n.marineLife_speciesPage_retry,
-                  onRetry: () {
-                    // An id-set error shows here too: run the query again.
-                    ref.invalidate(entityQueryIdsProvider);
-                    ref.invalidate(seenSpeciesProvider);
-                  },
-                ),
-                data: _buildList,
-              ),
-            ),
-          ),
+          Expanded(child: _buildContent(entriesAsync)),
         ],
       ),
     );
   }
 
-  Widget _buildList(List<SeenSpecies> entries) {
-    // A query that hid every sighted species is not "nothing seen yet".
-    if (entries.isEmpty && ref.watch(seenSpeciesQueryProvider) != null) {
-      return QueryNoMatchState(
-        onClear: () => ref.read(seenSpeciesQueryProvider.notifier).state = null,
-      );
-    }
-    final l10n = context.l10n;
-    if (entries.isEmpty) {
-      return _EmptyState(
-        title: l10n.marineLife_speciesPage_emptyTitle,
-        hint: l10n.marineLife_speciesPage_emptyHint,
-      );
-    }
-    // Pictures, covers and practice load beside the cards, not ahead of
-    // them: until they arrive a card shows its category tile.
-    final picturesAsync = ref.watch(speciesPicturesProvider);
-    final pictures = picturesAsync.value ?? const <String, SpeciesPicture>{};
-    // Until the pictures arrive nothing is known to lack one: no count, and
-    // no filtering on it.
-    final picturesKnown =
-        picturesAsync.hasValue &&
-        (ref.watch(speciesPicturesCompleteProvider).value ?? false);
-    final covers =
-        ref.watch(speciesCoverMediaProvider).value ??
-        const <String, MediaItem>{};
-    final practice = ref.watch(speciesPracticeStatesProvider).value ?? const {};
-    final groupBy = _seeAll
-        ? SpeciesGroupBy.none
-        : ref.watch(speciesGroupByProvider);
-    final grid = ref.watch(speciesBrowseGridProvider);
-    final places =
-        groupBy == SpeciesGroupBy.trip || groupBy == SpeciesGroupBy.site
-        ? ref.watch(speciesPlacesProvider).value
-        : null;
-    // The header describes the whole life list, whatever the filters keep.
-    final all = ref.watch(seenSpeciesProvider).value ?? entries;
-    bool hasPicture(SeenSpecies e) {
-      final picture = pictures[e.species.id];
-      return picture != null && picture is! NoPicture;
-    }
+  /// The list's own states under its query's chips: loading, an error,
+  /// nothing seen, a query that keeps nothing, or [list] of the species it
+  /// keeps.
+  Widget _states(
+    AsyncValue<List<SeenSpecies>> entriesAsync,
+    Widget Function(List<SeenSpecies> entries) list,
+  ) => QueryChipsFrame(
+    root: speciesQueryEntity,
+    query: ref.watch(seenSpeciesQueryProvider),
+    onChanged: (q) => ref.read(seenSpeciesQueryProvider.notifier).state = q,
+    child: _stateOf(entriesAsync, list),
+  );
 
-    final now = DateTime.now();
-    final visible = [
-      for (final e in filterSeenSpecies(
-        entries,
-        category: _category,
-        sort: _sort,
-        nameOf: (species) => species.localizedCommonName(l10n),
-      ))
-        if (!_noPhotoOnly || !picturesKnown || !hasPicture(e)) e,
-    ];
-    final sightings = visible.fold<int>(0, (sum, e) => sum + e.totalSightings);
-    final header = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LifeListHeader(
-          summary: summarizeLifeList(all, now: now),
-          year: now.year,
-        ),
-        SpeciesBrowseControls(
-          summary:
-              '${l10n.marineLife_speciesPage_speciesCount(visible.length)} · '
-              '${l10n.marineLife_speciesPage_sightingsCount(sightings)}',
-          shortSummary: l10n.marineLife_speciesPage_speciesCount(
-            visible.length,
-          ),
-          groupBy: groupBy,
-          grid: grid,
-          sort: _sort,
-          withoutPhoto: picturesKnown
-              ? all.where((e) => !hasPicture(e)).length
-              : 0,
-          noPhotoFilterOn: _noPhotoOnly,
-          category: _category,
-          onGroupBy: (by) {
-            setState(() => _seeAll = false);
-            ref.read(speciesGroupByProvider.notifier).set(by);
-          },
-          onGrid: (on) => ref.read(speciesBrowseGridProvider.notifier).set(on),
-          onSort: (sort) => setState(() => _sort = sort),
-          onNoPhotoFilter: (on) => setState(() => _noPhotoOnly = on),
-          onClearCategory: () => setState(() {
-            _category = null;
-            _seeAll = false;
-          }),
-        ),
-      ],
+  Widget _stateOf(
+    AsyncValue<List<SeenSpecies>> entriesAsync,
+    Widget Function(List<SeenSpecies> entries) list,
+  ) {
+    final l10n = context.l10n;
+    // A write to sightings or species refreshes the list and keeps it on
+    // screen; a diver switch reloads it and shows the spinner, never the
+    // last diver's species.
+    return entriesAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => _ErrorState(
+        message: l10n.marineLife_speciesPage_error(error.toString()),
+        retryLabel: l10n.marineLife_speciesPage_retry,
+        onRetry: () {
+          // An id-set error shows here too: run the query again.
+          ref.invalidate(entityQueryIdsProvider);
+          ref.invalidate(seenSpeciesProvider);
+        },
+      ),
+      data: (entries) {
+        // A query that hid every sighted species is not "nothing seen yet".
+        if (entries.isEmpty && ref.watch(seenSpeciesQueryProvider) != null) {
+          return QueryNoMatchState(
+            onClear: () =>
+                ref.read(seenSpeciesQueryProvider.notifier).state = null,
+          );
+        }
+        if (entries.isEmpty) {
+          return _EmptyState(
+            title: l10n.marineLife_speciesPage_emptyTitle,
+            hint: l10n.marineLife_speciesPage_emptyHint,
+          );
+        }
+        return list(entries);
+      },
     );
-    if (visible.isEmpty) {
-      return ListView(
-        children: [
-          header,
-          Padding(
-            padding: const EdgeInsets.all(32),
-            child: Center(child: Text(l10n.marineLife_speciesPage_noMatch)),
-          ),
-        ],
+  }
+
+  Widget _buildContent(AsyncValue<List<SeenSpecies>> entriesAsync) {
+    Widget list(
+      List<SeenSpecies> entries, {
+      required bool split,
+      required ValueChanged<String> onOpen,
+      String? selectedId,
+    }) => SpeciesMasterPane(
+      entries: entries,
+      split: split,
+      selectedId: selectedId,
+      onOpen: onOpen,
+      state: _browse,
+      onState: (state) => setState(() => _browse = state),
+    );
+    if (!ResponsiveBreakpoints.isMasterDetail(context)) {
+      // A species being edited in the pane when the window narrowed stays in
+      // view on its own, with its unsaved edit, rather than giving way to
+      // the list; back returns to the list, asking about the edit first.
+      final selected = GoRouterState.of(
+        context,
+      ).uri.queryParameters['selected'];
+      if (selected != null &&
+          (selected == _sittingOpenFor || selected == _keptNarrow)) {
+        _keptNarrow = selected;
+        return _speciesPage(
+          selected,
+          onClose: () =>
+              context.goInPlaceGuarded(GoRouterState.of(context).uri.path),
+        );
+      }
+      _keptNarrow = null;
+      return _states(
+        entriesAsync,
+        (entries) => list(
+          entries,
+          split: false,
+          onOpen: (id) => context.push('/species/$id'),
+        ),
       );
     }
-    return SpeciesGroupedView(
-      groups: groupSeenSpecies(visible, by: groupBy, places: places),
-      by: groupBy,
-      grid: grid,
-      pictures: pictures,
-      covers: covers,
-      header: header,
-      rarityOf: (e) =>
-          rarityFor(e, now: now, practiceBox: practice[e.species.id]?.box),
-      onOpen: (e) => context.push('/species/${e.species.id}'),
-      onSeeAllCategory: (category) => setState(() {
-        _category = category;
-        _seeAll = true;
-      }),
+    // A wide window: the list beside the species it opens, as Dives and
+    // Sites are (issue #5531). The section opens on the life list summary;
+    // it does not reopen the species last looked at. The split stays up
+    // whatever the list is doing (loading a new search, finding nothing),
+    // and the query's chips sit over the list alone, so the species open
+    // beside it, and any unsaved edit there, stays.
+    // Its addresses change in place: a Species pushed over Insights or the
+    // dashboard keeps its way back (#3292).
+    String here(BuildContext context) => GoRouterState.of(context).uri.path;
+    return MasterDetailScaffold(
+      sectionId: 'species',
+      masterBuilder: (context, onItemSelected, selectedId) => _states(
+        entriesAsync,
+        (entries) => list(
+          entries,
+          split: true,
+          selectedId: selectedId,
+          onOpen: onItemSelected,
+        ),
+      ),
+      detailBuilder: (context, id) => _speciesPage(id),
+      summaryBuilder: (context) => LifeListSummaryPane(
+        onOpen: (id) => context.goInPlace('${here(context)}?selected=$id'),
+      ),
     );
   }
 }

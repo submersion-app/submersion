@@ -527,7 +527,7 @@ class DiveWrites extends WritableEntry {
       ).enrichMissingForDive(id);
     }
     if (update.values.containsKey('buddy_roles')) {
-      await setBuddyRoles(_r, id, update.values['buddy_roles']);
+      await setBuddyRoles(_r, id, update.values['buddy_roles'], ownerId);
     }
     if (await _tripsStretched(id, update) > 0) {
       await _r.trips.stretchToCoverDives([id]);

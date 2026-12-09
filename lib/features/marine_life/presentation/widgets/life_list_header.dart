@@ -5,15 +5,24 @@ import 'package:submersion/features/marine_life/domain/life_list_summary.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Height of the header tiles at the default text size.
-const _tileHeight = 76.0;
+const kLifeListTileHeight = 76.0;
 
 /// The Species page header (issue #5027): how many species the diver has
 /// seen, how many are new this year, and how the life list has grown.
 class LifeListHeader extends StatelessWidget {
-  const LifeListHeader({super.key, required this.summary, required this.year});
+  const LifeListHeader({
+    super.key,
+    required this.summary,
+    required this.year,
+    this.tileHeight = kLifeListTileHeight,
+  });
 
   final LifeListSummary summary;
   final int year;
+
+  /// The tiles' height at the default text size: taller in the life list
+  /// summary beside the list (issue #5531), where the chart has room.
+  final double tileHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +35,7 @@ class LifeListHeader extends StatelessWidget {
           SizedBox(
             // Fixed rather than intrinsic: the growth chart lays itself out
             // and cannot report an intrinsic height. Scales with the text.
-            height: MediaQuery.textScalerOf(context).scale(_tileHeight),
+            height: MediaQuery.textScalerOf(context).scale(tileHeight),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

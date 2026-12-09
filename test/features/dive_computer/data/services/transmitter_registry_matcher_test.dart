@@ -61,7 +61,7 @@ void main() {
   });
 
   test('the computer\'s Avelo Hydrotank keeps its role over the registry\'s, '
-      'and still takes the entry\'s name, gear and size (#4657)', () {
+      'and still takes the entry\'s gear and size (#4657)', () {
     final matcher = TransmitterMatcher.fromEntries([
       _entry(role: TankRole.backGas, label: 'Avelo', volumeL: 10.0),
     ]);
@@ -80,12 +80,13 @@ void main() {
     );
 
     expect(out.single.role, TankRole.hydrotank.name);
-    expect(out.single.tankName, 'Avelo');
+    expect(out.single.tankName, isNull);
     expect(out.single.equipmentId, 'g1');
     expect(out.single.volumeLiters, 10.0);
   });
 
-  test('a serial match applies role, gear, name and fills empty specs', () {
+  test('a serial match applies role and gear and fills empty specs, but '
+      'leaves the name: the label names the transmitter', () {
     final matcher = TransmitterMatcher.fromEntries([_entry()]);
     const tank = TankData(
       index: 0,
@@ -105,7 +106,7 @@ void main() {
 
     expect(out.single.role, 'oxygenSupply');
     expect(out.single.equipmentId, 'g1');
-    expect(out.single.tankName, 'O2');
+    expect(out.single.tankName, isNull);
     expect(out.single.volumeLiters, 2.0);
     expect(out.single.workingPressure, 232);
     expect(out.single.material, 'steel');

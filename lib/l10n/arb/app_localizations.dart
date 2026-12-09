@@ -958,6 +958,24 @@ abstract class AppLocalizations {
   /// **'View'**
   String get connections_tab_view;
 
+  /// No description provided for @divePlanner_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Also usable as bailout'**
+  String get divePlanner_field_diluentAlsoBailout;
+
+  /// No description provided for @divePlanner_field_diluentAlsoBailoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.'**
+  String get divePlanner_field_diluentAlsoBailoutHint;
+
+  /// No description provided for @divePlanner_label_bailoutFromDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout from the diluent cylinder'**
+  String get divePlanner_label_bailoutFromDiluent;
+
   /// No description provided for @equipment_filter_owner_all.
   ///
   /// In en, this message translates to:
@@ -1221,6 +1239,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transferred from {from} to {to}'**
   String equipment_history_transferred(String from, String to);
+
+  /// No description provided for @info_plannerSetup_notes_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.'**
+  String get info_plannerSetup_notes_howToUse;
+
+  /// No description provided for @info_plannerSetup_notes_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.'**
+  String get info_plannerSetup_notes_summary;
+
+  /// No description provided for @planAnnotation_action_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get planAnnotation_action_add;
+
+  /// No description provided for @planAnnotation_chart_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Note at {time}, {depth}: {tag}'**
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time);
+
+  /// No description provided for @planAnnotation_field_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get planAnnotation_field_depth;
+
+  /// No description provided for @planAnnotation_field_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get planAnnotation_field_description;
+
+  /// No description provided for @planAnnotation_field_icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get planAnnotation_field_icon;
+
+  /// No description provided for @planAnnotation_field_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get planAnnotation_field_tag;
+
+  /// No description provided for @planAnnotation_field_tagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short, as on a slate: drop stage, first T'**
+  String get planAnnotation_field_tagHint;
+
+  /// No description provided for @planAnnotation_field_tagRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a tag'**
+  String get planAnnotation_field_tagRequired;
+
+  /// No description provided for @planAnnotation_field_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (min)'**
+  String get planAnnotation_field_time;
+
+  /// No description provided for @planAnnotation_icon_flag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get planAnnotation_icon_flag;
+
+  /// No description provided for @planAnnotation_icon_gasSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas switch'**
+  String get planAnnotation_icon_gasSwitch;
+
+  /// No description provided for @planAnnotation_icon_junction.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction'**
+  String get planAnnotation_icon_junction;
+
+  /// No description provided for @planAnnotation_icon_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get planAnnotation_icon_none;
+
+  /// No description provided for @planAnnotation_icon_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get planAnnotation_icon_note;
+
+  /// No description provided for @planAnnotation_icon_stageDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop stage'**
+  String get planAnnotation_icon_stageDrop;
+
+  /// No description provided for @planAnnotation_icon_stagePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up stage'**
+  String get planAnnotation_icon_stagePickup;
+
+  /// No description provided for @planAnnotation_icon_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get planAnnotation_icon_turn;
+
+  /// No description provided for @planAnnotation_icon_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get planAnnotation_icon_warning;
+
+  /// No description provided for @planAnnotation_list_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {depth}'**
+  String planAnnotation_list_subtitle(Object depth, Object time);
+
+  /// No description provided for @planAnnotation_section_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Add one here, or right-click or long-press the profile where it belongs.'**
+  String get planAnnotation_section_empty;
+
+  /// No description provided for @planAnnotation_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get planAnnotation_section_title;
+
+  /// No description provided for @planAnnotation_sheet_addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get planAnnotation_sheet_addTitle;
+
+  /// No description provided for @planAnnotation_sheet_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get planAnnotation_sheet_editTitle;
+
+  /// No description provided for @planAnnotation_slate_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get planAnnotation_slate_note;
+
+  /// No description provided for @planAnnotation_slate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get planAnnotation_slate_title;
 
   /// No description provided for @plannerMission_buddyPicker_empty.
   ///
@@ -1965,6 +2145,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DPV team'**
   String get plannerMission_team_title;
+
+  /// No description provided for @settings_conflict_field_annotationsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile notes'**
+  String get settings_conflict_field_annotationsJson;
+
+  /// No description provided for @settings_conflict_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Diluent also bailout'**
+  String get settings_conflict_field_diluentAlsoBailout;
 
   /// No description provided for @settings_shareAllEquipment_title.
   ///
@@ -13030,11 +13222,11 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_minWaterTemp.
+  /// No description provided for @diveLog_detail_stat_minTemp.
   ///
   /// In en, this message translates to:
-  /// **'Min Water Temp'**
-  String get diveLog_detail_stat_minWaterTemp;
+  /// **'Min Temp'**
+  String get diveLog_detail_stat_minTemp;
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -18205,6 +18397,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cylinder {number}'**
   String diveLog_tank_title(Object number);
+
+  /// An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} {number}'**
+  String diveLog_tank_roleNumbered(String role, Object number);
+
+  /// An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} {role}'**
+  String diveLog_tank_roleWithGas(String gas, String role);
 
   /// No description provided for @diveLog_tank_tooltip_remove.
   ///
@@ -33008,6 +33212,18 @@ abstract class AppLocalizations {
   /// **'Life list growth'**
   String get marineLife_speciesPage_headerGrowth;
 
+  /// Title of the life list summary beside the species list on a wide window, and the row that returns to it
+  ///
+  /// In en, this message translates to:
+  /// **'Life list'**
+  String get marineLife_speciesPage_lifeListTitle;
+
+  /// Heading over the most recently first-seen species in the life list summary
+  ///
+  /// In en, this message translates to:
+  /// **'Newest additions'**
+  String get marineLife_speciesPage_newestAdditions;
+
   /// Chip filtering to seen species that have no picture
   ///
   /// In en, this message translates to:
@@ -37940,6 +38156,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get plannerCanvas_turnRule_none;
+
+  /// No description provided for @plannerCanvas_turnRule_quarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarters'**
+  String get plannerCanvas_turnRule_quarters;
+
+  /// No description provided for @plannerCanvas_turnRule_sixths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixths'**
+  String get plannerCanvas_turnRule_sixths;
 
   /// No description provided for @plannerCanvas_turnRule_thirds.
   ///
@@ -44681,6 +44909,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values set by hand'**
   String get settings_conflict_field_handSetFields;
+
+  /// Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)
+  ///
+  /// In en, this message translates to:
+  /// **'Removed cylinders'**
+  String get settings_conflict_field_removedCylinders;
 
   /// No description provided for @settings_conflict_field_mediaTimeOffsetSeconds.
   ///
@@ -67121,6 +67355,12 @@ abstract class AppLocalizations {
   /// **'Cancelling...'**
   String get reparseBatch_cancelling;
 
+  /// Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)
+  ///
+  /// In en, this message translates to:
+  /// **'Another re-parse was already running, so yours did not start. Start it again once this one finishes.'**
+  String get reparseBatch_alreadyRunning;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:
@@ -67228,6 +67468,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values you set by hand are kept.'**
   String get reparseBatch_confirmHandSetKept;
+
+  /// Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.'**
+  String get reparseBatch_confirmOlderEditsMayChange;
 
   /// Bulk re-parse (issue #224)
   ///
@@ -67579,6 +67825,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from'**
   String get diveLog_detail_resyncFailed_ambiguousDiver;
+
+  /// Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
+  String get diveLog_detail_resyncFailed_ambiguousCopy;
 
   /// Snackbar shown when reading or parsing the stored original file threw
   ///
@@ -91600,6 +91852,12 @@ abstract class AppLocalizations {
   /// **'>60 min'**
   String get diveLog_tooltip_ndlOverMax;
 
+  /// NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop
+  ///
+  /// In en, this message translates to:
+  /// **'Deco, no stop'**
+  String get diveLog_tooltip_ndlDecoNoStop;
+
   /// Profile readout value carried over from the first sample rather than measured at the surface lead-in.
   ///
   /// In en, this message translates to:
@@ -97411,7 +97669,7 @@ abstract class AppLocalizations {
   /// No description provided for @transmitters_apply_content.
   ///
   /// In en, this message translates to:
-  /// **'{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.'**
+  /// **'{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.'**
   String transmitters_apply_content(int tanks, int dives);
 
   /// No description provided for @transmitters_apply_done.
@@ -105108,6 +105366,12 @@ abstract class AppLocalizations {
   /// **'Reparsed dives'**
   String get changeLog_label_reparse;
 
+  /// Change log entry title for rewriting a dive from the file it was imported from (Resync from original file).
+  ///
+  /// In en, this message translates to:
+  /// **'Resynced a dive from its original file'**
+  String get changeLog_label_resync;
+
   /// No description provided for @changeLog_label_splitDive.
   ///
   /// In en, this message translates to:
@@ -107573,7 +107837,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_gasMixCounting_body.
   ///
   /// In en, this message translates to:
-  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.'**
+  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.'**
   String get info_term_gasMixCounting_body;
 
   /// No description provided for @info_term_cylinderRole_label.

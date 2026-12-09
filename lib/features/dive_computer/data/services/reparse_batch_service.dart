@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_computer/data/services/reparse_service.
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 
@@ -328,7 +329,8 @@ class ReparseBatchService {
     required RawDiveParseFn parseFn,
   }) async {
     if (!await hasHandSetMarks(_db, diveId) &&
-        !await hasCylinderHandSetMarks(_db, diveId)) {
+        !await hasCylinderHandSetMarks(_db, diveId) &&
+        !await hasUnmarkedCorrections(_db, diveId)) {
       return const [];
     }
     final parsed = await _parseSources(diveId, parseFn, null);

@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/data/services/plan_file_mission_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
@@ -138,6 +139,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         'he': tank.gasMix.he,
         'role': tank.role.name,
         'isTravelGas': tank.isTravelGas,
+        // Issue #5499. Written only when set, so a file from a plan without
+        // it reads the same in an app that predates it.
+        if (tank.diluentAlsoBailout) 'diluentAlsoBailout': true,
         'order': tank.order,
       },
   ],
@@ -156,6 +160,10 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
       },
   ],
   if (plan.mission != null) 'mission': missionToFileMap(plan.mission!),
+  // Profile notes (issue #3533). Optional: an app that predates them ignores
+  // the key, so the file version does not move.
+  if (plan.annotations.isNotEmpty)
+    'annotations': [for (final a in plan.annotations) a.toJson()],
 };
 
 /// A clock-digits-as-UTC time (see `wall_clock_utc.dart`) as its digits with
@@ -345,6 +353,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
           _ => null,
         }),
         isTravelGas: tank['isTravelGas'] as bool? ?? false,
+        // Anything but a JSON true (missing, null, a foreign type) is off.
+        diluentAlsoBailout: tank['diluentAlsoBailout'] == true,
         order: (tank['order'] as num?)?.toInt() ?? index,
       ),
     );
@@ -468,6 +478,15 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
     mission: plan['mission'] == null
         ? null
         : missionFromFileMap(plan['mission'] as Map<String, dynamic>, _uuid.v4),
+    // Fresh ids, as every imported record gets, so a hand-written entry needs
+    // none of its own; an entry this build cannot read is skipped rather
+    // than failing the import (issue #3533).
+    annotations: sortedAnnotations([
+      if (plan['annotations'] case final List<Object?> entries)
+        for (final entry in entries)
+          if (entry case final Map<Object?, Object?> fields)
+            ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
+    ]),
   );
 }
 

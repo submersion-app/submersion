@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
@@ -112,6 +113,10 @@ class DivePlan extends Equatable {
   /// so the engine's own stop-time computation honours it, rather than
   /// baking a fixed stop into the plan's segments.
   final Map<int, int> stopMinimums;
+
+  /// Notes pinned to points of the profile (issue #3533), in runtime
+  /// order. Never read by the engine.
+  final List<PlanAnnotation> annotations;
 
   // Gas planning
   /// Null = use the diver's Settings default (issue #3552).
@@ -319,6 +324,7 @@ class DivePlan extends Equatable {
     this.airBreaks,
     this.airBreaksExplicitlyOff = false,
     this.stopMinimums = const {},
+    this.annotations = const [],
     this.sacBottom,
     this.sacDeco,
     this.sacStressed,
@@ -457,6 +463,7 @@ class DivePlan extends Equatable {
     bool clearAirBreaks = false,
     bool? airBreaksExplicitlyOff,
     Map<int, int>? stopMinimums,
+    List<PlanAnnotation>? annotations,
     double? sacBottom,
     bool clearSacBottom = false,
     double? sacDeco,
@@ -575,6 +582,7 @@ class DivePlan extends Equatable {
       airBreaksExplicitlyOff:
           airBreaksExplicitlyOff ?? this.airBreaksExplicitlyOff,
       stopMinimums: stopMinimums ?? this.stopMinimums,
+      annotations: annotations ?? this.annotations,
       sacBottom: clearSacBottom ? null : (sacBottom ?? this.sacBottom),
       sacDeco: clearSacDeco ? null : (sacDeco ?? this.sacDeco),
       sacStressed: clearSacStressed ? null : (sacStressed ?? this.sacStressed),
@@ -699,6 +707,7 @@ class DivePlan extends Equatable {
     airBreaks?.breakSeconds,
     airBreaksExplicitlyOff,
     stopMinimums,
+    annotations,
     sacBottom,
     sacDeco,
     sacStressed,

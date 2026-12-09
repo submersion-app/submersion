@@ -320,6 +320,44 @@ void main() {
     );
   });
 
+  // Issue #5509: an imported EAN32 tank chosen as the diver's AL80, whose
+  // last fill was air. The cylinder adds its size, not its old fill.
+  testWidgets('a chosen cylinder keeps the nitrox a tank already has', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final t = DateTime(2026, 11, 1);
+      await CylinderFillRepository().create(
+        CylinderFill(
+          id: '',
+          passportId: '8f3a5c1e-1b2c-4d5e-8f90-1234567890ab',
+          equipmentId: rentalAl80.id,
+          filledAt: t,
+          o2Percent: 21,
+          createdAt: t,
+          updatedAt: t,
+        ),
+      );
+    });
+    DiveTank? changed;
+    await pump(
+      tester,
+      onChanged: (t) => changed = t,
+      onOwnCylinderUsed: (_) async {},
+      tank: const DiveTank(
+        id: 'tank-1',
+        gasMix: GasMix(o2: 32),
+        startPressure: 200,
+      ),
+    );
+    await choose(tester, rentalAl80.name);
+
+    expect(changed!.volume, 11.1);
+    expect(changed!.presetName, 'al80');
+    expect((changed!.gasMix.o2, changed!.gasMix.he), (32.0, 0.0));
+    expect(changed!.startPressure, 200);
+  });
+
   testWidgets('a cylinder matching no preset leaves "Select preset" shown', (
     tester,
   ) async {

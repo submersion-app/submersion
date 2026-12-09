@@ -1400,11 +1400,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   /// The diver's own cylinder, scanned or picked, fills the tank with its
-  /// spec, newest of [fills] and [passportId] (issue #2650), then goes to
-  /// the host to join the dive's gear: a copy, never a link
-  /// (`DiveTank.equipmentId` belongs to the transmitter registry). Throws
-  /// what the host's gear add throws. Like its callers, it stops when a
-  /// newer spec choice than [choice] comes in while it reads the pairing.
+  /// spec, the mix of the newest of [fills] while the tank is still on air
+  /// (issue #5509), and [passportId] (issue #2650), then goes to the host to
+  /// join the dive's gear: a copy, never a link (`DiveTank.equipmentId`
+  /// belongs to the transmitter registry). Throws what the host's gear add
+  /// throws. Like its callers, it stops when a newer spec choice than
+  /// [choice] comes in while it reads the pairing.
   Future<void> _useOwnCylinder(
     EquipmentItem item,
     List<CylinderFill> fills,
@@ -1534,11 +1535,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     );
   }
 
-  /// Fills the spec fields (and the mix, when given) the way choosing a
-  /// preset does, in the diver's units, and records [passportId], the
-  /// cylinder they came from (issue #2650), then reports the tank. Returns
-  /// false, changing only the passport id, when there is nothing to fill: a
-  /// tag that carries only its identity must not clear the tank's preset.
+  /// Fills the spec fields (and the mix, when given and the tank is still on
+  /// air) the way choosing a preset does, in the diver's units, and records
+  /// [passportId], the cylinder they came from (issue #2650), then reports
+  /// the tank. Returns false, changing only the passport id, when the source
+  /// carries nothing to fill: a tag that carries only its identity must not
+  /// clear the tank's preset.
   bool _applyScannedSpec({
     required String? passportId,
     String? twinPassportId,
@@ -1550,13 +1552,20 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final idChanged =
         passportId != _passportId || twinPassportId != _twinPassportId;
     setState(() => _nameCylinders(passportId, twin: twinPassportId));
-    // A computer logged what this tank breathed; the cylinder's last fill
-    // does not replace it (issue #3021).
-    final fillMix = isComputerRecordedTank(widget.tank) ? null : mix;
+    // The fill's mix only goes into a tank still on air, the new-tank
+    // default. A computer logged what this tank breathed (issue #3021), and
+    // a nitrox or trimix typed or imported is the diver's: the cylinder adds
+    // its size, not an older or later fill (issue #5509).
+    final fillMix =
+        isComputerRecordedTank(widget.tank) || !_currentGasMix().isAir
+        ? null
+        : mix;
+    // What the source carries, not what the tank takes: a fill kept out of
+    // a nitrox tank is still more than the tag's identity.
     if (volumeL == null &&
         workingPressureBar == null &&
         material == null &&
-        fillMix == null) {
+        mix == null) {
       // Nothing to fill, but the tag still says which cylinder this is.
       if (idChanged) _notifyChange();
       return false;

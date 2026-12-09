@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/dive_log/data/services/orphaned_source_relinker.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart' as db;
 import 'package:submersion/core/database/database.dart'
@@ -2061,6 +2062,17 @@ class DiveComputerRepository {
       // computerId. Null when no source row exists yet; consumers fall back
       // to the pre-v154 computerId convention.
       final ownerSourceId = await _dataSourceIdFor(diveId, computerId);
+      // A new dive holds every cylinder this computer read, so a re-parse
+      // adds one a parser fix finds (issue #5520).
+      if (isNewDive && ownerSourceId != null) {
+        await recordSourceAccounted(
+          _db,
+          _syncRepository,
+          diveId: diveId,
+          sourceId: ownerSourceId,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+      }
 
       if (points.isNotEmpty) {
         await _profileSeries.insertSeries(

@@ -504,13 +504,22 @@ class PlanEngineConfig extends Equatable {
   /// The one definition of what a loop plan can bail out on, shared by the
   /// bailout schedule and the plan's own issue about it (#3961), so the two
   /// never disagree about which gases reach which depth.
+  ///
+  /// A diluent that is also the bailout (issue #5499) keeps its role on the
+  /// plan, but is breathed here as a bailout, so its default MOD is a
+  /// bailout's: the deco limit for a mix richer than air, not the diluent's.
   OptimalOcAscentGas bailoutAscentGas(
     List<DiveTank> bailoutTanks,
     DiveEnvironment environment,
   ) => OptimalOcAscentGas(
     maxPpO2: ppO2Deco,
     gases: ascentGasesFor(
-      bailoutTanks,
+      [
+        for (final tank in bailoutTanks)
+          tank.role == TankRole.diluent
+              ? tank.copyWith(role: TankRole.bailout)
+              : tank,
+      ],
       bottomPpO2: ppO2Working,
       decoPpO2: decoLimits,
       environment: environment,
@@ -2517,11 +2526,14 @@ class PlanEngine {
       for (final leg in legs)
         if (_modeFor(plan, leg.segment) != domain.PlanMode.oc) leg.tankId,
     };
+    // A diluent the diver marked as also the bailout (issue #5499) is a way
+    // off the loop even though it feeds it.
     final carriesBailout = plan.tanks.any(
       (t) =>
-          !loopTankIds.contains(t.id) &&
-          t.role != TankRole.diluent &&
-          t.role != TankRole.oxygenSupply,
+          isBailoutDiluentOn(plan, t) ||
+          (!loopTankIds.contains(t.id) &&
+              t.role != TankRole.diluent &&
+              t.role != TankRole.oxygenSupply),
     );
     if (inDeco && isLoop && !carriesBailout) {
       issues.add(
@@ -2626,8 +2638,10 @@ class PlanEngine {
     DiveEnvironment environment,
   ) sync* {
     if (plan.mode == domain.PlanMode.oc) return;
+    // A diluent that is also the bailout (issue #5499) is checked like any
+    // bailout cylinder, the same set BailoutSolver sizes.
     final bailoutTanks = plan.tanks
-        .where((t) => t.role == TankRole.bailout)
+        .where((t) => t.role == TankRole.bailout || isBailoutDiluentOn(plan, t))
         .toList();
     if (bailoutTanks.isEmpty) return;
     final gases = config.bailoutAscentGas(bailoutTanks, environment);

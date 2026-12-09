@@ -528,6 +528,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_tab_view => 'Weergave';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Ook bruikbaar als bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Gedeelde diluent-/bailoutfles of offboard diluent. Vul een lagere vuldruk in als hij ook het droogpak voedt.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout uit de diluentfles';
+
+  @override
   String get equipment_filter_owner_all => 'Alle';
 
   @override
@@ -734,6 +746,95 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Overgedragen van $from aan $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Klik met rechts of druk lang op het profiel waar een notitie hoort, of voeg er hier een toe en stel looptijd en diepte in. Tik op een notitie om haar te bewerken of te verwijderen.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notities bij punten van het profiel: waar een stage blijft, een splitsing, waar je omkeert. Ze staan in de grafiek en op de slate, en veranderen nooit de getallen van het plan.';
+
+  @override
+  String get planAnnotation_action_add => 'Notitie toevoegen';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Notitie op $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Diepte';
+
+  @override
+  String get planAnnotation_field_description => 'Beschrijving (optioneel)';
+
+  @override
+  String get planAnnotation_field_icon => 'Pictogram';
+
+  @override
+  String get planAnnotation_field_tag => 'Label';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Kort, zoals op een slate: stage afzetten, eerste T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Voer een label in';
+
+  @override
+  String get planAnnotation_field_time => 'Looptijd (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Vlag';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gaswissel';
+
+  @override
+  String get planAnnotation_icon_junction => 'Splitsing';
+
+  @override
+  String get planAnnotation_icon_none => 'Geen';
+
+  @override
+  String get planAnnotation_icon_note => 'Notitie';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Stage afzetten';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Stage oppakken';
+
+  @override
+  String get planAnnotation_icon_turn => 'Keerpunt';
+
+  @override
+  String get planAnnotation_icon_warning => 'Let op';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Nog geen notities. Voeg er hier een toe, of klik met rechts of druk lang op het profiel op de juiste plek.';
+
+  @override
+  String get planAnnotation_section_title => 'Notities';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Nieuwe notitie';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Notitie bewerken';
+
+  @override
+  String get planAnnotation_slate_note => 'Notitie';
+
+  @override
+  String get planAnnotation_slate_title => 'Notities';
 
   @override
   String get plannerMission_buddyPicker_empty => 'Nog geen buddy’s';
@@ -1223,6 +1324,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-team';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profielnotities';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent ook bailout';
 
   @override
   String get settings_shareAllEquipment_title => 'Al mijn uitrusting delen...';
@@ -8364,7 +8472,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Looptijd';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
+  String get diveLog_detail_stat_minTemp => 'Min temp.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11524,6 +11632,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'Fles $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -20859,6 +20977,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'Groei van de soortenlijst';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Soortenlijst';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Nieuwste soorten';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24164,6 +24288,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'Geen';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Kwarten';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Zesden';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Derden';
@@ -28441,6 +28571,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_handSetFields =>
       'Handmatig ingestelde waarden';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Verwijderde flessen';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -42867,6 +43000,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annuleren...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Er liep al een andere heranalyse, dus die van jou is niet gestart. Start hem opnieuw zodra deze klaar is.';
+
+  @override
   String get reparseBatch_resultTitle => 'Opnieuw verwerken voltooid';
 
   @override
@@ -42943,6 +43080,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Handmatig ingestelde waarden blijven behouden.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Duikmodus, diluent, conservatisme, bodemtijd en flessenwaarden die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43189,6 +43330,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Kan niet opnieuw synchroniseren: het originele bestand bevat een overeenkomende duik voor meer dan één duiker, en bij deze duik is niet vastgelegd van welke hij afkomstig is';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Kan niet opnieuw synchroniseren: het originele bestand bevat deze duik meer dan eens, en bij deze duik is niet vastgelegd van welke kopie hij afkomstig is';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58309,6 +58454,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, geen stop';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (geïnterpoleerd)';
   }
@@ -62153,7 +62301,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks flessen in $dives duiken met deze zender hebben de instellingen ervan nodig. Lege velden voor inhoud, materiaal, naam en uitrusting worden ingevuld, en een rol die nog op Ruggas staat of uit de zendernaam is afgeleid wordt vervangen.';
+    return '$tanks flessen in $dives duiken met deze zender hebben de instellingen ervan nodig. Lege velden voor inhoud, materiaal en uitrusting worden ingevuld, en een rol die nog op Ruggas staat of uit de zendernaam is afgeleid wordt vervangen.';
   }
 
   @override
@@ -67137,6 +67285,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Duiken opnieuw verwerkt';
+
+  @override
+  String get changeLog_label_resync =>
+      'Duik opnieuw gesynchroniseerd vanuit het originele bestand';
 
   @override
   String get changeLog_label_splitDive => 'Duik gesplitst';

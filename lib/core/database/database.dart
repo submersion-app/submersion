@@ -2045,13 +2045,31 @@ class AppDatabase extends _$AppDatabase {
     // Additive columns defaulting to off, no backfill; the floor does not
     // move. Numbered 426: main holds 422 to 425.
     426,
+    // v427: dive_plan_tanks.diluent_also_bailout, a plan's diluent cylinder
+    // that is also the bailout (issue #5499). Additive, defaulting to off, no
+    // backfill; the floor does not move. Numbered 427: main holds 426.
+    427,
+    // v428: dive_plans.annotations_json, notes pinned to points of a plan's
+    // profile (issue #3533). Additive and nullable, no backfill; the floor
+    // does not move. Numbered 428: main holds 426.
+    428,
     // v429: saved searches the old Refine gas chips made become the dive's
     // gas class (issue #5510). Data only; the floor does not move. Numbered
     // 429: open work claims 427 and 428.
     429,
+    // v430: a cylinder name that is only its transmitter's label is cleared
+    // (issue #5353). Data only, repeated after each inbound sync apply; the
+    // floor does not move. Numbered 430: main holds 429, and open work
+    // (#5419, #5506) claims 427 and 428.
+    430,
+    // v432: dives.removed_cylinders, the cylinders the diver removed, so a
+    // resync or re-parse does not add them back (issue #5520). Nullable, no
+    // backfill; the floor does not move. Numbered 432: open work (#5419,
+    // #5536) claims 431.
+    432,
     // v433: media_owner_links and document_owner_links; every single owner
     // column on media and documents moves into them (issue #5272). The
-    // floor rises to 433. Numbered 433: open work claims 430 to 432.
+    // floor rises to 433. Numbered 433: main holds 432 and open work claims 431.
     433,
   ];
 

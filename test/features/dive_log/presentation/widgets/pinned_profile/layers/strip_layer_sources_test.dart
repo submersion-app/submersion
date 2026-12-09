@@ -311,6 +311,34 @@ void main() {
     expect(lines[0].valueAt(270), 130);
   });
 
+  test('a line of no cylinder the dive holds is counted among its kind '
+      'alone, so its name numbers on from the dive\'s own', () {
+    const points = [
+      TankPressurePoint(tankId: 'x', timestamp: 0, pressure: 200),
+      TankPressurePoint(tankId: 'x', timestamp: 540, pressure: 100),
+    ];
+    final data = _build(
+      diveTanks: const [
+        DiveTank(id: 't1', name: 'Back gas', order: 0),
+        DiveTank(id: 't2', name: 'Deco', order: 1),
+      ],
+      tanks: const EstimatedTankPressures({
+        't1': points,
+        'gone': points,
+        't2': points,
+        'lost': points,
+      }, {}),
+    );
+    final labels = [
+      for (final l in data.lines)
+        if (l.layer == StripLayer.tankPressure) l.label,
+    ];
+    // _style names an unknown line "Tank <index + 1>": the orphans, drawn
+    // after the dive's own, are the first and second of their kind, not the
+    // third and fourth line.
+    expect(labels, ['Back gas', 'Deco', 'Tank 1', 'Tank 2']);
+  });
+
   test('a tank reads as the Cylinders card and full chart read it', () {
     final data = _build(
       tanks: const EstimatedTankPressures({

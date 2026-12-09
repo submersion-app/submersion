@@ -528,6 +528,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_tab_view => 'Nézet';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Bailoutként is használható';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Közös hígító/bailout palack vagy külső hígító. Ha a szárazruhát is táplálja, adj meg alacsonyabb töltőnyomást.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout a hígítópalackból';
+
+  @override
   String get equipment_filter_owner_all => 'Összes';
 
   @override
@@ -734,6 +746,95 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Átadva $from részéről $to részére';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Kattints jobb gombbal vagy nyomd hosszan a profilt ott, ahová a jegyzet tartozik, vagy adj hozzá egyet itt, és állítsd be az időt és a mélységet. Koppints egy jegyzetre a szerkesztéshez vagy törléshez.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'A profil pontjaihoz rögzített jegyzetek: hol marad a stage, egy elágazás, hol kell visszafordulni. A diagramon látszanak és a táblára nyomtatódnak, a terv számait sosem változtatják meg.';
+
+  @override
+  String get planAnnotation_action_add => 'Jegyzet hozzáadása';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Jegyzet: $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Mélység';
+
+  @override
+  String get planAnnotation_field_description => 'Leírás (nem kötelező)';
+
+  @override
+  String get planAnnotation_field_icon => 'Ikon';
+
+  @override
+  String get planAnnotation_field_tag => 'Címke';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Röviden, mint a táblán: stage lerakása, első T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Adj meg egy címkét';
+
+  @override
+  String get planAnnotation_field_time => 'Futási idő (perc)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Zászló';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gázváltás';
+
+  @override
+  String get planAnnotation_icon_junction => 'Elágazás';
+
+  @override
+  String get planAnnotation_icon_none => 'Nincs';
+
+  @override
+  String get planAnnotation_icon_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Stage lerakása';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Stage felvétele';
+
+  @override
+  String get planAnnotation_icon_turn => 'Fordulás';
+
+  @override
+  String get planAnnotation_icon_warning => 'Figyelem';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Még nincs jegyzet. Adj hozzá egyet itt, vagy kattints jobb gombbal, illetve nyomj hosszan a profilra a megfelelő helyen.';
+
+  @override
+  String get planAnnotation_section_title => 'Jegyzetek';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Új jegyzet';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Jegyzet szerkesztése';
+
+  @override
+  String get planAnnotation_slate_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_slate_title => 'Jegyzetek';
 
   @override
   String get plannerMission_buddyPicker_empty => 'Még nincsenek búvártársak';
@@ -1227,6 +1328,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-csapat';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profiljegyzetek';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Hígító bailoutként is';
 
   @override
   String get settings_shareAllEquipment_title =>
@@ -8394,7 +8502,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Futásidő';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min víz hőm.';
+  String get diveLog_detail_stat_minTemp => 'Min hőm.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11568,6 +11676,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return '$number. palack';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$number. $role';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -20916,6 +21034,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'A fajlista növekedése';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Fajlista';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Legújabb fajok';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24203,6 +24327,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'Nincs';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Negyedek';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Hatodok';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Harmadok';
@@ -28481,6 +28611,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'Kézzel megadott értékek';
+
+  @override
+  String get settings_conflict_field_removedCylinders =>
+      'Eltávolított palackok';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -42911,6 +43045,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reparseBatch_cancelling => 'Megszakítás...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Már futott egy másik újraelemzés, ezért az Öné nem indult el. Indítsa újra, amint ez befejeződik.';
+
+  @override
   String get reparseBatch_resultTitle => 'Az újraelemzés befejeződött';
 
   @override
@@ -42986,6 +43124,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'A kézzel megadott értékek megmaradnak.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43231,6 +43373,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Nem sikerült újraszinkronizálni: az eredeti fájlban több búvárnak is van megfelelő merülése, és ennél a merülésnél nincs rögzítve, melyiktől származik';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58336,6 +58482,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Dekó, megálló nélkül';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolált)';
   }
@@ -62185,7 +62334,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks palacknak $dives merülésben, amely ezt a jeladót viseli, szüksége van a beállítására. Az üres méret-, anyag-, név- és felszerelésmezők kitöltődnek, és a még Hátgázra állított vagy a jeladó nevéből kiolvasott szerep lecserélődik.';
+    return '$tanks palacknak $dives merülésben, amely ezt a jeladót viseli, szüksége van a beállítására. Az üres méret-, anyag- és felszerelésmezők kitöltődnek, és a még Hátgázra állított vagy a jeladó nevéből kiolvasott szerep lecserélődik.';
   }
 
   @override
@@ -67155,6 +67304,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Merülések újraelemezve';
+
+  @override
+  String get changeLog_label_resync =>
+      'Merülés újraszinkronizálva az eredeti fájlból';
 
   @override
   String get changeLog_label_splitDive => 'Merülés szétválasztva';

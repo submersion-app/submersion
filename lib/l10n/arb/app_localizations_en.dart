@@ -524,6 +524,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_tab_view => 'View';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'Also usable as bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout from the diluent cylinder';
+
+  @override
   String get equipment_filter_owner_all => 'All';
 
   @override
@@ -729,6 +740,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Transferred from $from to $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.';
+
+  @override
+  String get planAnnotation_action_add => 'Add note';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Note at $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Depth';
+
+  @override
+  String get planAnnotation_field_description => 'Description (optional)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icon';
+
+  @override
+  String get planAnnotation_field_tag => 'Tag';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Short, as on a slate: drop stage, first T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Enter a tag';
+
+  @override
+  String get planAnnotation_field_time => 'Runtime (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Flag';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gas switch';
+
+  @override
+  String get planAnnotation_icon_junction => 'Junction';
+
+  @override
+  String get planAnnotation_icon_none => 'None';
+
+  @override
+  String get planAnnotation_icon_note => 'Note';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Drop stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Pick up stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Turn';
+
+  @override
+  String get planAnnotation_icon_warning => 'Caution';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'No notes yet. Add one here, or right-click or long-press the profile where it belongs.';
+
+  @override
+  String get planAnnotation_section_title => 'Notes';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'New note';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Edit note';
+
+  @override
+  String get planAnnotation_slate_note => 'Note';
+
+  @override
+  String get planAnnotation_slate_title => 'Notes';
 
   @override
   String get plannerMission_buddyPicker_empty => 'No buddies yet';
@@ -1215,6 +1315,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV team';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profile notes';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent also bailout';
 
   @override
   String get settings_shareAllEquipment_title => 'Share all my equipment...';
@@ -8289,7 +8396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Runtime';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min Water Temp';
+  String get diveLog_detail_stat_minTemp => 'Min Temp';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11416,6 +11523,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'Cylinder $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
   }
 
   @override
@@ -20680,6 +20797,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'Life list growth';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Life list';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Newest additions';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23953,6 +24076,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'None';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Quarters';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Sixths';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Thirds';
@@ -28167,6 +28296,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'Values set by hand';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Removed cylinders';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -42448,6 +42580,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelling...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Another re-parse was already running, so yours did not start. Start it again once this one finishes.';
+
+  @override
   String get reparseBatch_resultTitle => 'Re-parse finished';
 
   @override
@@ -42521,6 +42657,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Values you set by hand are kept.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42764,6 +42904,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -57784,6 +57928,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, no stop';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolated)';
   }
@@ -61576,7 +61723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks cylinders on $dives dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.';
+    return '$tanks cylinders on $dives dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.';
   }
 
   @override
@@ -66511,6 +66658,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_reparse => 'Reparsed dives';
 
   @override
+  String get changeLog_label_resync => 'Resynced a dive from its original file';
+
+  @override
   String get changeLog_label_splitDive => 'Split a dive';
 
   @override
@@ -68052,7 +68202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.';
+      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Cylinder role';

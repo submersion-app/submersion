@@ -520,6 +520,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_tab_view => 'תצוגה';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'שמיש גם כבייל-אאוט';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'מכל משותף לדילואנט ולבייל-אאוט או דילואנט חיצוני. הזן לחץ מילוי נמוך יותר אם הוא מזין גם את החליפה היבשה.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => 'בייל-אאוט ממכל הדילואנט';
+
+  @override
   String get equipment_filter_owner_all => 'הכל';
 
   @override
@@ -724,6 +734,95 @@ class AppLocalizationsHe extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'הועבר מ$from אל $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'לחצו לחיצה ימנית או לחיצה ארוכה על הפרופיל במקום שבו ההערה שייכת, או הוסיפו אותה כאן וקבעו זמן ועומק. הקישו על הערה כדי לערוך או למחוק אותה.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'הערות המוצמדות לנקודות בפרופיל: היכן להשאיר בלון סטייג\', צומת, היכן להסתובב. הן מוצגות בתרשים ומודפסות על הלוח, ולעולם אינן משנות את מספרי התוכנית.';
+
+  @override
+  String get planAnnotation_action_add => 'הוסף הערה';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'הערה ב-$time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'עומק';
+
+  @override
+  String get planAnnotation_field_description => 'תיאור (אופציונלי)';
+
+  @override
+  String get planAnnotation_field_icon => 'סמל';
+
+  @override
+  String get planAnnotation_field_tag => 'תגית';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'קצר, כמו על הלוח: הנחת סטייג\', T ראשון';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'הזן תגית';
+
+  @override
+  String get planAnnotation_field_time => 'זמן ריצה (דק\')';
+
+  @override
+  String get planAnnotation_icon_flag => 'דגל';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'החלפת גז';
+
+  @override
+  String get planAnnotation_icon_junction => 'צומת';
+
+  @override
+  String get planAnnotation_icon_none => 'ללא';
+
+  @override
+  String get planAnnotation_icon_note => 'הערה';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'הנחת סטייג\'';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'איסוף סטייג\'';
+
+  @override
+  String get planAnnotation_icon_turn => 'חזרה';
+
+  @override
+  String get planAnnotation_icon_warning => 'זהירות';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'אין עדיין הערות. הוסף כאן, או לחץ לחיצה ימנית או לחיצה ארוכה על הפרופיל במקום המתאים.';
+
+  @override
+  String get planAnnotation_section_title => 'הערות';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'הערה חדשה';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'עריכת הערה';
+
+  @override
+  String get planAnnotation_slate_note => 'הערה';
+
+  @override
+  String get planAnnotation_slate_title => 'הערות';
 
   @override
   String get plannerMission_buddyPicker_empty => 'עדיין אין בני זוג';
@@ -1207,6 +1306,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'צוות DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'הערות פרופיל';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'דילואנט גם בייל-אאוט';
 
   @override
   String get settings_shareAllEquipment_title => 'שיתוף כל הציוד שלי...';
@@ -8239,7 +8345,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+  String get diveLog_detail_stat_minTemp => 'טמפ\' מזערית';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11340,6 +11446,16 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_tank_title(Object number) {
     return 'בלון $number';
+  }
+
+  @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
   }
 
   @override
@@ -20535,6 +20651,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'צמיחת רשימת המינים';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'רשימת המינים';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'התוספות האחרונות';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23781,6 +23903,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'ללא';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'רבעים';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'שישיות';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'שלישים';
@@ -27940,6 +28068,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'ערכים שהוגדרו ידנית';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'בלונים שהוסרו';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'הסטת זמן המדיה';
@@ -42112,6 +42243,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_cancelling => 'מבטל...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.';
+
+  @override
   String get reparseBatch_resultTitle => 'הניתוח מחדש הסתיים';
 
   @override
@@ -42184,6 +42319,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => 'ערכים שהגדרת ידנית נשמרים.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42427,6 +42566,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'לא ניתן היה לסנכרן מחדש: בקובץ המקורי יש צלילה תואמת ליותר מצולל אחד, ובצלילה הזו לא נשמר מאיזו מהן היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -57452,6 +57595,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'דקו, ללא עצירה';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (אינטרפולציה)';
   }
@@ -61216,7 +61362,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks בלונים ב-$dives צלילות הנושאים משדר זה זקוקים להגדרות שלו. שדות ריקים של נפח, חומר, שם וציוד ימולאו, ותפקיד שעדיין מוגדר כגז גב או שנקרא משם המשדר יוחלף.';
+    return '$tanks בלונים ב-$dives צלילות הנושאים משדר זה זקוקים להגדרות שלו. שדות ריקים של נפח, חומר וציוד ימולאו, ותפקיד שעדיין מוגדר כגז גב או שנקרא משם המשדר יוחלף.';
   }
 
   @override
@@ -66144,6 +66290,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'צלילות נותחו מחדש';
+
+  @override
+  String get changeLog_label_resync => 'צלילה סונכרנה מחדש מהקובץ המקורי שלה';
 
   @override
   String get changeLog_label_splitDive => 'צלילה פוצלה';
