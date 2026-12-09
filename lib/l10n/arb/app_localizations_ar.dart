@@ -43893,6 +43893,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparseBatch_cancelling => 'جارٍ الإلغاء...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.';
+
+  @override
   String get reparseBatch_resultTitle => 'اكتملت إعادة التحليل';
 
   @override
@@ -43966,6 +43970,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -44216,6 +44224,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على غطسة مطابقة لأكثر من غوّاص، ولا تسجّل هذه الغطسة من أيّها جاءت';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

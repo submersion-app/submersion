@@ -43238,6 +43238,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelando...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Já havia outra reanálise em andamento, por isso a sua não foi iniciada. Inicie-a novamente quando esta terminar.';
+
+  @override
   String get reparseBatch_resultTitle => 'Reanálise concluída';
 
   @override
@@ -43313,6 +43317,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Os valores definidos manualmente são mantidos.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Modo de mergulho, diluente, conservadorismo, tempo de fundo e valores de cilindro que você alterou numa versão anterior do app podem ser substituídos.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43561,6 +43569,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Não foi possível ressincronizar: o arquivo original tem um mergulho correspondente para mais de um mergulhador, e este mergulho não registra de qual deles veio';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Não foi possível ressincronizar: o arquivo original contém este mergulho mais de uma vez, e este mergulho não registra de qual cópia veio';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

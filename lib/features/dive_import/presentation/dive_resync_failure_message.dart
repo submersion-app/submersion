@@ -22,6 +22,8 @@ String diveResyncFailureMessage(
     l10n.diveLog_detail_resyncFailed_noMatchingDive,
   DiveResyncFailure.ambiguousDiver =>
     l10n.diveLog_detail_resyncFailed_ambiguousDiver,
+  DiveResyncFailure.ambiguousCopy =>
+    l10n.diveLog_detail_resyncFailed_ambiguousCopy,
   DiveResyncFailure.unexpectedError =>
     l10n.diveLog_detail_resyncFailed_unexpectedError,
 };

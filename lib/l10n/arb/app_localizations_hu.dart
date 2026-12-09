@@ -43023,6 +43023,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reparseBatch_cancelling => 'Megszakítás...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Már futott egy másik újraelemzés, ezért az Öné nem indult el. Indítsa újra, amint ez befejeződik.';
+
+  @override
   String get reparseBatch_resultTitle => 'Az újraelemzés befejeződött';
 
   @override
@@ -43098,6 +43102,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'A kézzel megadott értékek megmaradnak.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43343,6 +43351,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Nem sikerült újraszinkronizálni: az eredeti fájlban több búvárnak is van megfelelő merülése, és ennél a merülésnél nincs rögzítve, melyiktől származik';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

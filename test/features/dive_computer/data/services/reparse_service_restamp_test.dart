@@ -278,8 +278,13 @@ void main() {
     await seedDive();
     await reparse();
     final watermark = await publishEverything();
-    // The stored summary no longer matches the parse, as after a parser fix.
+    // An older parser read 24 m into both the dive and its source, so the
+    // dive agrees with its source (not a value the diver corrected, issue
+    // #5528) and this parse's 25 m is a genuine change.
     await db.customStatement("UPDATE dives SET max_depth = 24 WHERE id = 'd1'");
+    await db.customStatement(
+      "UPDATE dive_data_sources SET max_depth = 24 WHERE id = 'src-1'",
+    );
 
     await reparse();
 

@@ -43274,6 +43274,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annullamento...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Era già in corso un\'altra rianalisi, quindi la tua non è stata avviata. Riavviala al termine di questa.';
+
+  @override
   String get reparseBatch_resultTitle => 'Rianalisi completata';
 
   @override
@@ -43349,6 +43353,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'I valori impostati a mano vengono mantenuti.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Modalità immersione, diluente, conservatorismo, tempo di fondo e valori delle bombole modificati in una versione precedente dell\'app possono essere sostituiti.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43597,6 +43605,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Impossibile risincronizzare: il file originale contiene un\'immersione corrispondente per più di un subacqueo e questa immersione non registra da quale provenga';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Impossibile risincronizzare: il file originale contiene questa immersione più di una volta e questa immersione non registra da quale copia provenga';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

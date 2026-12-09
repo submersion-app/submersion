@@ -113,7 +113,9 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
 /// read through its bookmark, and one that no longer opens reads as
 /// nothing.
 Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) async {
-  final access = ref.read(videoFileAccessProvider);
+  // A scan carrying on is not the diver's request: it never mounts a share
+  // a bookmark points at (issue #5546).
+  final access = ref.read(backgroundVideoFileAccessProvider);
   final found = await storedVideoReaderOf(
     item,
     pathOf: (item) => onDeviceVideoPathOf(ref, item),

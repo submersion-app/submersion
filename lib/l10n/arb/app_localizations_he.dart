@@ -42223,6 +42223,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_cancelling => 'מבטל...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.';
+
+  @override
   String get reparseBatch_resultTitle => 'הניתוח מחדש הסתיים';
 
   @override
@@ -42295,6 +42299,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => 'ערכים שהגדרת ידנית נשמרים.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42538,6 +42546,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'לא ניתן היה לסנכרן מחדש: בקובץ המקורי יש צלילה תואמת ליותר מצולל אחד, ובצלילה הזו לא נשמר מאיזו מהן היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

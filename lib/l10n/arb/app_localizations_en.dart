@@ -42560,6 +42560,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelling...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Another re-parse was already running, so yours did not start. Start it again once this one finishes.';
+
+  @override
   String get reparseBatch_resultTitle => 'Re-parse finished';
 
   @override
@@ -42633,6 +42637,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Values you set by hand are kept.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42876,6 +42884,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

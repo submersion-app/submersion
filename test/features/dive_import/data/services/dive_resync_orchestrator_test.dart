@@ -381,6 +381,47 @@ void main() {
       },
     );
 
+    // Corrected before marks existed: no mark, but the source snapshot
+    // still holds the file's 18.6 m (#5528).
+    Future<DiveResyncOrchestrator> correctedUnmarked() async {
+      final orchestrator = await markedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = NULL, cns_start = 12',
+      );
+      await db.customStatement('UPDATE dive_data_sources SET max_depth = 18.6');
+      return orchestrator;
+    }
+
+    test('a resync keeps a value corrected before marks existed', () async {
+      final orchestrator = await correctedUnmarked();
+
+      expect((await orchestrator.resync('dive-1')).succeeded, isTrue);
+
+      expect((await stored()).maxDepth, 19.0);
+    });
+
+    test('the preview lists a value corrected before marks existed', () async {
+      final orchestrator = await correctedUnmarked();
+
+      final changes = await orchestrator.previewHandSetChanges('dive-1');
+
+      expect(
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
+        [(HandSetField.maxDepth, 19.0, 18.2)],
+      );
+    });
+
+    test('a resync keeps the starting CNS when the file has none', () async {
+      final orchestrator = await correctedUnmarked();
+
+      await orchestrator.resync('dive-1');
+
+      expect((await stored()).cnsStart, 12);
+    });
+
     test('a resync takes the file\'s value where the diver chose it', () async {
       final orchestrator = await markedDive();
 
@@ -752,10 +793,12 @@ void main() {
       test('resyncs when every matching dive is the same diver\'s', () async {
         final dive = await resyncAgainst([
           diveBy('name:Ann Lee', maxDepth: 18.4),
+          // Still a probable match, but ranked below the first: within 5
+          // minutes the two would tie, and a tie is ambiguousCopy (#5517).
           diveBy(
             'name:Ann Lee',
             maxDepth: 18.2,
-            offset: const Duration(minutes: 5),
+            offset: const Duration(minutes: 8),
           ),
         ], expectOutcome: (o) => expect(o.succeeded, isTrue));
 
