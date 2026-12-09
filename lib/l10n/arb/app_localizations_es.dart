@@ -28732,6 +28732,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Valores fijados a mano';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Botellas eliminadas';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Desplazamiento horario del contenido multimedia';
 

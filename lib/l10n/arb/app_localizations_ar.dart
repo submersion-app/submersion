@@ -29173,6 +29173,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'قيم معدّلة يدويًا';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'أسطوانات تمت إزالتها';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'إزاحة وقت الوسائط';
 

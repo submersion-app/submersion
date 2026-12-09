@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
 import '../../../../helpers/test_database.dart';
 
 /// A file whose tanks carry no order (Shearwater Cloud, Subsurface) pairs
@@ -78,6 +79,8 @@ void main() {
     final pony = await row('pony');
     expect(pony.startPressure, 150.0);
     expect(pony.endPressure, 110.0);
+    // Nor is the removed cylinder added back (issue #5520).
+    expect(await rows(), hasLength(1));
   });
 
   test('a file tank that names no stored cylinder is left out while one '
@@ -385,6 +388,7 @@ void main() {
 
   test('a file tank with no stored cylinder left is added', () async {
     await seed('tank-a', 0, start: 200);
+    await markCylindersAccounted(db, diveId);
 
     await resync([
       {'startPressure': 200.0, 'endPressure': 50.0},

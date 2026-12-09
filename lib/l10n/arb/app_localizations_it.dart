@@ -28731,6 +28731,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Valori impostati a mano';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Bombole rimosse';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Spostamento orario dei media';
 

@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_source_links
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
     as codec;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -181,6 +182,7 @@ class DiveReimportService {
       if (ownsEverything) {
         final tanks = await _carryOverTanks(
           diveId: diveId,
+          sourceId: primary?.id,
           diveData: fileData,
           rawDiveData: diveData,
           now: now,
@@ -685,7 +687,14 @@ class DiveReimportService {
   /// that names no stored cylinder while one is left unplaced is skipped,
   /// writing nothing and adding nothing: the cylinder may be one the diver
   /// edited, and a copy of it would be a duplicate. One with no stored
-  /// cylinder left is added, as a tank the file gained.
+  /// cylinder left is added, as a tank the file gained, unless it is one the
+  /// diver removed (issue #5520, see [RemovedCylinders]): a removed
+  /// cylinder the file names, or one a removed cylinder left unnamed may
+  /// be, adds nothing. On a dive not yet checked against [sourceId], every
+  /// file tank nothing pairs with is taken for one the diver removed and
+  /// recorded, unless the dive has no cylinder at all; the dive counts as
+  /// checked only once no file tank is left that an unplaced cylinder may
+  /// be.
   ///
   /// An existing tank the fresh parse no longer reports is KEPT. `dive_tanks`
   /// carries no provenance, so a stage cylinder the diver added by hand is
@@ -698,18 +707,29 @@ class DiveReimportService {
   /// [replaceCylinders] (issue #5057).
   Future<_ParsedTanks> _carryOverTanks({
     required String diveId,
+    required String? sourceId,
     required Map<String, dynamic> diveData,
     required Map<String, dynamic> rawDiveData,
     required DateTime now,
     required Iterable<CylinderHandSetChange> replaceCylinders,
   }) async {
     final tanksData = _tanksDataOf(diveData);
+    final record = await RemovedCylinders.read(db, diveId);
+    final accounted = record.isReconciled(sourceId);
     final pairing = await pairResyncTanks(
       db,
       diveId: diveId,
       tanksData: tanksData,
       rawDiveData: rawDiveData,
+      removed: [
+        for (var k = 0; k < record.removed.length; k++)
+          record.removed[k].asRow(id: 'removed:$k', diveId: diveId),
+      ],
     );
+    final newlyRemoved = <RemovedCylinder>[];
+    // A file cylinder left unplaced because a stored or removed cylinder
+    // may be it: the dive cannot be accounted for until that is settled.
+    var undecided = false;
     final matched = pairing.matched;
     final serials = pairing.serials;
     final starts = pairing.starts;
@@ -791,6 +811,27 @@ class DiveReimportService {
         // No stored cylinder is known to be this tank, and one is left that
         // might be: write nothing to either, and add no copy.
         idsByIndex.add(null);
+        undecided = true;
+      } else if (pairing.removedIndexes.contains(i)) {
+        // The diver removed this cylinder.
+        idsByIndex.add(null);
+      } else if (pairing.removedLeftUnplaced) {
+        // A cylinder the diver removed is left that may be this one.
+        idsByIndex.add(null);
+        undecided = true;
+      } else if (!accounted && pairing.hasStored) {
+        // Nothing records what the diver removed before the record arrived,
+        // so the gap is the only sign: take it for a removal, and keep it.
+        idsByIndex.add(null);
+        newlyRemoved.add(
+          RemovedCylinder(
+            tankOrder: t['order'] as int? ?? i,
+            transmitterSerial: serial,
+            startPressure: startPressure,
+            o2Percent: o2Percent ?? 21.0,
+            hePercent: hePercent ?? 0.0,
+          ),
+        );
       } else {
         final newId = _uuid.v4();
         idsByIndex.add(newId);
@@ -819,6 +860,18 @@ class DiveReimportService {
           localUpdatedAt: now.millisecondsSinceEpoch,
         );
       }
+    }
+
+    if (!accounted && !undecided) {
+      await record
+          .reconciledFor(sourceId)
+          .withRemoved(newlyRemoved)
+          .write(
+            db,
+            _syncRepository,
+            diveId: diveId,
+            now: now.millisecondsSinceEpoch,
+          );
     }
 
     return _ParsedTanks.from(

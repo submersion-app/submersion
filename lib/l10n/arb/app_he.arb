@@ -8357,6 +8357,7 @@
   "settings_conflict_field_evidenceFingerprint": "טביעת אצבע של הראיה",
   "settings_conflict_field_gasSwitchesEdited": "החלפות גז נערכו ידנית",
   "settings_conflict_field_handSetFields": "ערכים שהוגדרו ידנית",
+  "settings_conflict_field_removedCylinders": "בלונים שהוסרו",
   "settings_conflict_field_mediaTimeOffsetSeconds": "הסטת זמן המדיה",
   "settings_conflict_field_excludedFromGasStats": "לא נכלל בסטטיסטיקת הגז",
   "settings_conflict_field_excludedFromStats": "לא נכלל בסטטיסטיקה",

@@ -8353,6 +8353,7 @@
   "settings_conflict_field_evidenceFingerprint": "Huella de las pruebas",
   "settings_conflict_field_gasSwitchesEdited": "Cambios de gas editados a mano",
   "settings_conflict_field_handSetFields": "Valores fijados a mano",
+  "settings_conflict_field_removedCylinders": "Botellas eliminadas",
   "settings_conflict_field_mediaTimeOffsetSeconds": "Desplazamiento horario del contenido multimedia",
   "settings_conflict_field_excludedFromGasStats": "Excluido de las estadísticas de gas",
   "settings_conflict_field_excludedFromStats": "Excluido de las estadísticas",

@@ -44904,6 +44904,12 @@ abstract class AppLocalizations {
   /// **'Values set by hand'**
   String get settings_conflict_field_handSetFields;
 
+  /// Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)
+  ///
+  /// In en, this message translates to:
+  /// **'Removed cylinders'**
+  String get settings_conflict_field_removedCylinders;
+
   /// No description provided for @settings_conflict_field_mediaTimeOffsetSeconds.
   ///
   /// In en, this message translates to:

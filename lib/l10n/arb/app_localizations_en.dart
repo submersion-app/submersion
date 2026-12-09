@@ -28287,6 +28287,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Values set by hand';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Removed cylinders';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Media time shift';
 

@@ -17,6 +17,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
+
 void main() {
   late AppDatabase db;
   late ReparseService service;
@@ -2641,6 +2643,9 @@ void main() {
               tankName: Value('My Primary AL80'),
             ),
           );
+      // Accounted for, so the parse's second cylinder is one it gained
+      // (issue #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         tanks: [
@@ -3328,6 +3333,9 @@ void main() {
               createdAt: Value(nowMs),
             ),
           );
+      // Accounted for, so the deco cylinder is one the parse gained (issue
+      // #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         gasMixes: [

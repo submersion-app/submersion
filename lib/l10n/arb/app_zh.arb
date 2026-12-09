@@ -8499,6 +8499,7 @@
   "settings_conflict_field_evidenceFingerprint": "依据指纹",
   "settings_conflict_field_gasSwitchesEdited": "气体切换已手动编辑",
   "settings_conflict_field_handSetFields": "手动设置的数值",
+  "settings_conflict_field_removedCylinders": "已移除的气瓶",
   "settings_conflict_field_mediaTimeOffsetSeconds": "媒体时间平移",
   "settings_conflict_field_excludedFromGasStats": "不计入气体统计",
   "settings_conflict_field_excludedFromStats": "不计入统计",

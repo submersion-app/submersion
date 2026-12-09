@@ -8072,6 +8072,7 @@
   "settings_conflict_field_evidenceFingerprint": "Impronta delle prove",
   "settings_conflict_field_gasSwitchesEdited": "Cambi gas modificati a mano",
   "settings_conflict_field_handSetFields": "Valori impostati a mano",
+  "settings_conflict_field_removedCylinders": "Bombole rimosse",
   "settings_conflict_field_mediaTimeOffsetSeconds": "Spostamento orario dei media",
   "settings_conflict_field_excludedFromGasStats": "Escluso dalle statistiche dei gas",
   "settings_conflict_field_excludedFromStats": "Escluso dalle statistiche",

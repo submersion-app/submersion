@@ -15,6 +15,7 @@ import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/profile/surfacing_pressure.dart';
@@ -449,12 +450,14 @@ class ReparseService {
         final carried = await _carryOverTanks(
           diveId: diveId,
           computerId: computerId,
+          sourceId: sourceRow.id,
           resolvedTanks: resolvedTanks,
           parsed: parsed,
           switches: switches,
           switchedTankIds: switchedTankIds,
           seriesStarts: seriesStarts,
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
+          now: now,
         );
         final tankIdsByIndex = carried.tankIdsByIndex;
         cylindersWritten.addAll(carried.written);
@@ -1415,6 +1418,13 @@ class ReparseService {
   /// would have changed and that stayed: every one not in [replaceCylinders]
   /// (issue #5057).
   ///
+  /// A parsed cylinder no stored row matches is added, as one this parse
+  /// gained, unless it is one the diver removed (issue #5520, see
+  /// [RemovedCylinders]). On a dive not yet checked against [sourceId],
+  /// every such cylinder is taken for one the diver removed and recorded
+  /// when every stored cylinder matched one of the parse's; until then the
+  /// dive does not count as checked.
+  ///
   /// [cylinderNumbers] numbers the dive's cylinders as they stood before
   /// this re-parse, as the review numbered them.
   ///
@@ -1432,12 +1442,14 @@ class ReparseService {
   _carryOverTanks({
     required String diveId,
     required String? computerId,
+    required String sourceId,
     required List<DownloadedTank> resolvedTanks,
     required pigeon.ParsedDive parsed,
     required List<GasSwitchEvent> switches,
     required Set<String> switchedTankIds,
     required Map<String, double?> seriesStarts,
     required Iterable<CylinderHandSetChange> replaceCylinders,
+    required DateTime now,
   }) async {
     final tankIdsByIndex = <int, String>{};
     final kept = <CylinderHandSetChange>[];
@@ -1644,6 +1656,14 @@ class ReparseService {
           )
         : (tanks: claim.tanks, dropped: const <int>{});
 
+    // The cylinders the diver removed stay removed (issue #5520).
+    final removedRecord = await RemovedCylinders.read(db, diveId);
+    final accounted = removedRecord.isReconciled(sourceId);
+    final newlyRemoved = <RemovedCylinder>[];
+    final allStoredMatched = existingTanks.every(
+      (row) => matchedIds.contains(row.id),
+    );
+
     // Claimed cylinders are gone from [claim.tanks]; a role overlaid above
     // is only on rows whose role this loop leaves alone.
     final newTankOrders = <int>{};
@@ -1692,6 +1712,28 @@ class ReparseService {
             hlc: Value(await _sync.issueRowClock()),
           ),
         );
+      } else if (removedRecord.removed.any(
+        (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+      )) {
+        // The diver removed this cylinder: it is not added back.
+        continue;
+      } else if (!accounted && existingTanks.isNotEmpty && allStoredMatched) {
+        // Nothing records what the diver removed before the record arrived,
+        // so the gap is the only sign: take it for a removal, and keep it.
+        // A stored cylinder the parse did not match may be this one read at
+        // a new index, so then it is added, as before.
+        newlyRemoved.add(
+          RemovedCylinder(
+            tankOrder: tank.index,
+            sourceTankIndex: tank.index,
+            computerId: computerId,
+            transmitterSerial: tank.transmitterSerial,
+            startPressure: tank.startPressure,
+            o2Percent: tank.o2Percent,
+            hePercent: tank.hePercent,
+          ),
+        );
+        continue;
       } else {
         // New tank: insert with defaults, registry applied.
         final newTankId = _uuid.v4();
@@ -1775,6 +1817,15 @@ class ReparseService {
     for (final entry in claim.remappedIndices.entries) {
       final claimerId = tankIdsByIndex[entry.value];
       if (claimerId != null) tankIdsByIndex[entry.key] = claimerId;
+    }
+
+    // A stored cylinder the parse did not match leaves the dive unsettled:
+    // it may be one the parse reads at a new index.
+    if (!accounted && allStoredMatched) {
+      await removedRecord
+          .reconciledFor(sourceId)
+          .withRemoved(newlyRemoved)
+          .write(db, _sync, diveId: diveId, now: now.millisecondsSinceEpoch);
     }
 
     return (
