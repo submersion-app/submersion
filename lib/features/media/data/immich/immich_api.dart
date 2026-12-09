@@ -104,25 +104,56 @@ class ImmichApi {
         !last.isBefore(window.start);
   }
 
+  /// Whether the server takes the search shape of Immich 3.2 (`filter`,
+  /// `orderBy`, `cursor`); older servers only take the flat fields.
+  late final Future<bool> _hasFilterSearch = () async {
+    final v =
+        await _send(http.Request('GET', _uri('/server/version')))
+            as Map<String, Object?>;
+    final major = v['major']! as int;
+    return major > 3 || (major == 3 && (v['minor']! as int) >= 2);
+  }();
+
   /// Pages through the metadata search. With [albumId] the search is not
   /// limited to the caller's own photos.
   Future<List<ImmichAsset>> _search(
     ImmichWindow window, {
     String? albumId,
   }) async {
+    final after = window.start.subtract(_maxZoneOffset).toIso8601String();
+    final before = window.end.add(_maxZoneOffset).toIso8601String();
+    final filterSearch = await _hasFilterSearch;
     final assets = <ImmichAsset>[];
-    String? page = '1';
-    while (page != null) {
+    Object? next = filterSearch ? null : 1;
+    do {
       final request = http.Request('POST', _uri('/search/metadata'))
         ..headers['Content-Type'] = 'application/json'
-        ..body = jsonEncode({
-          'takenAfter': window.start.subtract(_maxZoneOffset).toIso8601String(),
-          'takenBefore': window.end.add(_maxZoneOffset).toIso8601String(),
-          if (albumId != null) 'albumIds': [albumId],
-          'page': int.parse(page),
-          'size': _pageSize,
-          'order': 'asc',
-        });
+        ..body = jsonEncode(
+          filterSearch
+              ? {
+                  'filter': {
+                    'type': {
+                      'in': ['IMAGE', 'VIDEO'],
+                    },
+                    'takenAt': {'gte': after, 'lte': before},
+                    if (albumId != null)
+                      'albumIds': {
+                        'any': [albumId],
+                      },
+                  },
+                  'orderBy': {'field': 'fileCreatedAt', 'direction': 'asc'},
+                  'size': _pageSize,
+                  'cursor': ?next,
+                }
+              : {
+                  'takenAfter': after,
+                  'takenBefore': before,
+                  if (albumId != null) 'albumIds': [albumId],
+                  'page': next,
+                  'size': _pageSize,
+                  'order': 'asc',
+                },
+        );
       final json = await _send(request) as Map<String, Object?>;
       final result = json['assets']! as Map<String, Object?>;
       for (final item in result['items']! as List<Object?>) {
@@ -133,8 +164,13 @@ class ImmichApi {
           assets.add(asset);
         }
       }
-      page = result['nextPage'] as String?;
-    }
+      next = filterSearch
+          ? result['nextCursor']
+          : switch (result['nextPage']) {
+              final String page => int.parse(page),
+              _ => null,
+            };
+    } while (next != null);
     return assets;
   }
 

@@ -24,11 +24,14 @@ void main() {
   }) => {'id': id, 'type': type, 'localDateTime': local};
 
   http.Response json(Object body) => http.Response(jsonEncode(body), 200);
+  http.Response version(int major, int minor) =>
+      json({'major': major, 'minor': minor, 'patch': 0});
 
   test('pages through results and keeps only the wall-clock window', () async {
     final bodies = <Map<String, Object?>>[];
     final client = MockClient((request) async {
       expect(request.headers['x-api-key'], 'REPLACE_ME');
+      if (request.url.path == '/api/server/version') return version(2, 5);
       if (request.url.path == '/api/albums') return json([]);
       final body = jsonDecode(request.body) as Map<String, Object?>;
       bodies.add(body);
@@ -65,6 +68,7 @@ void main() {
   test('adds photos from albums shared with the caller that overlap', () async {
     final searchedAlbums = <Object?>[];
     final client = MockClient((request) async {
+      if (request.url.path == '/api/server/version') return version(3, 1);
       if (request.url.path == '/api/albums') {
         expect(request.url.queryParameters['isOwned'], 'false');
         return json([
@@ -106,6 +110,51 @@ void main() {
       null,
       ['shared'],
     ]);
+  });
+
+  test('Immich 3.2 and later get the filter shape and a cursor', () async {
+    final bodies = <Map<String, Object?>>[];
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/server/version') return version(3, 2);
+      if (request.url.path == '/api/albums') {
+        return json([
+          {
+            'id': 'shared',
+            'startDate': '2026-05-01T08:00:00.000Z',
+            'endDate': '2026-05-01T12:00:00.000Z',
+          },
+        ]);
+      }
+      final body = jsonDecode(request.body) as Map<String, Object?>;
+      bodies.add(body);
+      final first = body['cursor'] == null;
+      return json({
+        'assets': {
+          'items': [asset(first ? 'a' : 'b', '2026-05-01T10:00:00.000Z')],
+          'nextPage': null,
+          'nextCursor': first ? 'c2' : null,
+        },
+      });
+    });
+
+    final result = await ImmichApi(
+      client: client,
+      settings: settings,
+    ).assetsIn(window);
+
+    expect(result.map((a) => a.id).toSet(), {'a', 'b'});
+    expect(bodies, hasLength(4));
+    final filter = bodies.first['filter']! as Map<String, Object?>;
+    expect(filter['takenAt'], {
+      'gte': '2026-04-30T19:00:00.000Z',
+      'lte': '2026-05-02T01:00:00.000Z',
+    });
+    expect(filter.containsKey('albumIds'), isFalse);
+    expect(bodies.first.containsKey('takenAfter'), isFalse);
+    expect(bodies[1]['cursor'], 'c2');
+    expect((bodies[2]['filter']! as Map)['albumIds'], {
+      'any': ['shared'],
+    });
   });
 
   test('a refused key reads as an ImmichException', () async {
