@@ -82,9 +82,10 @@ const Set<EquipmentType> _layerTypes = {
 /// The gear type an imported suit field names, or null when it names none.
 ///
 /// A wetsuit or drysuit comes from [classifySuit], with its thickness; a
-/// layer that names itself (undersuit, base layer, rash guard, vest) takes
-/// that type from the free-text mapper (#1885). The CSV and Subsurface XML
-/// importers share this rule; what each does with a null differs (#633).
+/// layer that names itself (undersuit, base layer, rash guard, vest,
+/// shorts) takes that type from the free-text mapper (#1885). The CSV and
+/// Subsurface XML importers share this rule; what each does with a null
+/// differs (#633).
 SuitClassification? classifySuitGear(String? text) {
   final classified = classifySuit(text);
   if (classified != null) return classified;
