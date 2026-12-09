@@ -112014,7 +112014,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the Immich settings page
   ///
   /// In en, this message translates to:
-  /// **'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device.'**
+  /// **'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.'**
   String get media_immich_description;
 
   /// Immich settings: label of the server URL field
@@ -112032,7 +112032,7 @@ abstract class AppLocalizations {
   /// Immich settings: help under the API key field; the path names Immich's own menus
   ///
   /// In en, this message translates to:
-  /// **'Create a key in Immich under Account Settings > API Keys. Read access to assets is enough.'**
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.'**
   String get media_immich_apiKeyHelp;
 
   /// Immich settings: how many minutes before a dive's entry photos still count for the dive

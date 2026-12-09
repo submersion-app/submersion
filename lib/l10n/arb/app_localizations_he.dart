@@ -70623,7 +70623,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_immich_description =>
-      'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device.';
+      'Dive and trip pages show the photos on your Immich server that were taken during the dive or trip. Submersion only shows them: it stores and uploads nothing. The server address and API key stay on this device. Needs Immich 3.2 or later.';
 
   @override
   String get media_immich_serverUrl => 'Server address';
@@ -70633,7 +70633,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys. Read access to assets is enough.';
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get media_immich_minutesBefore => 'Minutes before the dive';

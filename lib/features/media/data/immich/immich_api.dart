@@ -135,6 +135,11 @@ class ImmichApi {
         });
       final json = await _send(request) as Map<String, Object?>;
       final result = json['assets']! as Map<String, Object?>;
+      // Older servers drop the unknown `filter` silently and answer with
+      // their newest photos, without a cursor field.
+      if (!result.containsKey('nextCursor')) {
+        throw const ImmichException('The server needs Immich 3.2 or later');
+      }
       for (final item in result['items']! as List<Object?>) {
         final asset = _parse(item! as Map<String, Object?>);
         if (asset != null &&
