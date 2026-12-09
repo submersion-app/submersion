@@ -328,10 +328,10 @@ void main() {
         );
       }
       // A shorty and a short john are wetsuit styles, not shorts.
-      for (final name in ['Shorty', 'Shorty 3mm', 'Short john']) {
+      for (final name in ['Shorty', 'Shorty 3mm', 'Short john', 'Shortie']) {
         expect(
           MacDiveValueMapper.equipmentType(name),
-          isNot(EquipmentType.shorts),
+          EquipmentType.wetsuit,
           reason: name,
         );
       }

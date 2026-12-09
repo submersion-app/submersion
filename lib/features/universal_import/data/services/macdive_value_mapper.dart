@@ -139,6 +139,10 @@ class MacDiveValueMapper {
     r'shorts\b|\bkurzen?[\s-]*neoprenhosen?\b',
   );
 
+  /// A wetsuit style named without the word wetsuit (#5548): a shorty
+  /// ("shortie") or a short john.
+  static final _wetsuitStyle = RegExp(r'\bshort(?:y|ie|[\s-]*johns?\b)');
+
   /// A neoprene vest worn with a wetsuit, for [equipmentType] (#3108): the
   /// hooded ice vest or a core warmer, in English or German. Only names of
   /// the garment itself: a bare "vest" or "Weste" can mean a BCD. Shared
@@ -249,7 +253,11 @@ class MacDiveValueMapper {
     if (s.contains('drysuit') || s.contains('dry suit')) {
       return EquipmentType.drysuit;
     }
-    if (s.contains('wetsuit') || s.contains('wet suit')) {
+    // A shorty and a short john (#5548) are wetsuit styles; "shorts" was
+    // claimed above.
+    if (s.contains('wetsuit') ||
+        s.contains('wet suit') ||
+        _wetsuitStyle.hasMatch(s)) {
       return EquipmentType.wetsuit;
     }
     if (s.contains('rebreather') ||

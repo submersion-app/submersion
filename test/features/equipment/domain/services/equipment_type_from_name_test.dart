@@ -101,6 +101,7 @@ void main() {
       ));
       expect(typeFromName('Drysuit tech shorts')?.type, EquipmentType.shorts);
       expect(typeFromName('Shorty 3mm')?.type, EquipmentType.wetsuit);
+      expect(typeFromName('Short john')?.type, EquipmentType.wetsuit);
     });
 
     test('proposes nothing when the name does not say what it is', () {

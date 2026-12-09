@@ -40,6 +40,15 @@ SuitClassification? classifySuit(String? text) {
 
   if (_notASuit.hasMatch(s)) return null;
 
+  // Shorts named alone are not a suit (#5548), even when named for the suit
+  // they go over ("Drysuit shorts", "Wetsuit shorts 1.5mm"): the layer
+  // reader then gives them their own type. Joined to a suit ("5mm wetsuit +
+  // shorts") the text lists two items, and the suit is what it records.
+  if (MacDiveValueMapper.shortsGarment.hasMatch(s) &&
+      !_joinsItems.hasMatch(s)) {
+    return null;
+  }
+
   // Every vest alias counts (#3108), not only the English word in
   // [_accessory]: "7mm core warmer" and "7mm Eisweste" name the vest. Shorts
   // (#5548) too: "1.5mm neoprene shorts" names the shorts, not a wetsuit.
@@ -143,7 +152,13 @@ final RegExp _wetWord = RegExp(r'\bwet(?:[\s-]?suits?)?\b');
 final RegExp _drysuitWord = RegExp(r'\bdry[\s-]?suits?\b');
 final RegExp _wetsuitWord = RegExp(r'\bwet[\s-]?suits?\b');
 final RegExp _drysuitStyle = RegExp(r'\b(?:membrane|trilam)');
-final RegExp _wetsuitStyle = RegExp(r'\bshort(?:y|ie)');
+// A shorty and a short john (#5548) are wetsuit styles, never shorts.
+final RegExp _wetsuitStyle = RegExp(r'\bshort(?:y|ie|[\s-]*johns?\b)');
+
+/// A word or sign that joins two items in one name ("wetsuit + shorts",
+/// "suit, hood", "suit with shorts"). A slash is left out: it joins the
+/// panels of a thickness designation ("5/4").
+final RegExp _joinsItems = RegExp(r'[+&,]|\b(?:and|with|und|mit)\b|\bw/');
 
 const String _panel = r'\d+(?:\.\d+)?';
 

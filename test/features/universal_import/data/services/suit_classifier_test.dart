@@ -316,6 +316,20 @@ void main() {
         type: EquipmentType.wetsuit,
         thickness: '3mm',
       ));
+      // Shorts named for the suit they go over are the shorts, not the suit.
+      expect(classifySuitGear('Drysuit shorts'), (
+        type: EquipmentType.shorts,
+        thickness: null,
+      ));
+      expect(classifySuitGear('Wetsuit shorts 1.5mm'), (
+        type: EquipmentType.shorts,
+        thickness: '1.5mm',
+      ));
+      // A short john is a wetsuit style, like the shorty.
+      expect(classifySuitGear('Short john 3mm'), (
+        type: EquipmentType.wetsuit,
+        thickness: '3mm',
+      ));
     });
 
     test('a name that says neither is unclear', () {
