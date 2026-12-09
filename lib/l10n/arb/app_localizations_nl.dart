@@ -15335,6 +15335,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentType_vest => 'Neopreen vest';
 
   @override
+  String get enum_equipmentType_shorts => 'Korte broek';
+
+  @override
   String get enum_equipmentType_wing => 'Wing';
 
   @override

@@ -15422,6 +15422,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentType_vest => 'Colete de neoprene';
 
   @override
+  String get enum_equipmentType_shorts => 'Bermuda';
+
+  @override
   String get enum_equipmentType_wing => 'Asa';
 
   @override

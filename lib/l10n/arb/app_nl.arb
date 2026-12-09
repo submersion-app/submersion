@@ -4832,6 +4832,7 @@
   "enum_equipmentType_tool": "Gereedschap",
   "enum_equipmentType_rashGuard": "Rashguard",
   "enum_equipmentType_vest": "Neopreen vest",
+  "enum_equipmentType_shorts": "Korte broek",
   "enum_equipmentType_wing": "Wing",
   "enum_eventSeverity_alert": "Alarm",
   "enum_eventSeverity_warning": "Waarschuwing",

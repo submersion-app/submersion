@@ -4891,6 +4891,7 @@
   "enum_equipmentType_tool": "Werkzeug",
   "enum_equipmentType_rashGuard": "Rashguard",
   "enum_equipmentType_vest": "Neoprenweste",
+  "enum_equipmentType_shorts": "Shorts",
   "enum_equipmentType_wing": "Wing",
   "enum_eventSeverity_alert": "Alarm",
   "enum_eventSeverity_warning": "Warnung",

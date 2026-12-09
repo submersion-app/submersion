@@ -4832,6 +4832,7 @@
   "enum_equipmentType_tool": "Herramienta",
   "enum_equipmentType_rashGuard": "Licra",
   "enum_equipmentType_vest": "Chaleco de neopreno",
+  "enum_equipmentType_shorts": "Pantalón corto",
   "enum_equipmentType_wing": "Ala",
   "enum_eventSeverity_alert": "Alerta",
   "enum_eventSeverity_warning": "Advertencia",

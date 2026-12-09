@@ -9501,6 +9501,7 @@
   "enum_equipmentType_tool": "Tool",
   "enum_equipmentType_rashGuard": "Rash Guard",
   "enum_equipmentType_vest": "Vest",
+  "enum_equipmentType_shorts": "Shorts",
   "enum_equipmentType_wing": "Wing",
   "enum_eventSeverity_alert": "Alert",
   "enum_eventSeverity_info": "Info",

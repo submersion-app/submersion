@@ -44,6 +44,8 @@
      "roles": ["itemColor", "itemColor"]},
     {"id": "vest_side", "segment": "torso", "layer": 22,
      "roles": ["itemColor", "itemShade"]},
+    {"id": "shorts_side", "segment": "torso", "layer": 21,
+     "roles": ["itemColor", "itemColor", "itemShade"]},
     {"id": "socks_side", "segment": "foot", "layer": 25,
      "roles": ["itemColor"]},
     {"id": "boots_side", "segment": "foot", "layer": 30,

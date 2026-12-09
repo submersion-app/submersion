@@ -15700,6 +15700,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentType_vest => 'سترة نيوبرين';
 
   @override
+  String get enum_equipmentType_shorts => 'شورت';
+
+  @override
   String get enum_equipmentType_wing => 'جناح';
 
   @override

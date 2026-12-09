@@ -4551,6 +4551,7 @@
   "enum_equipmentType_tool": "Szerszám",
   "enum_equipmentType_rashGuard": "Vízi trikó",
   "enum_equipmentType_vest": "Neoprén mellény",
+  "enum_equipmentType_shorts": "Rövidnadrág",
   "enum_equipmentType_wing": "Szárny",
   "enum_eventSeverity_alert": "Riasztás",
   "enum_eventSeverity_warning": "Figyelmeztetés",

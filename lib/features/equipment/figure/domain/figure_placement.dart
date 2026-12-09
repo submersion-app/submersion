@@ -304,6 +304,22 @@ abstract final class FigurePlacement {
           },
           defaultColor: FigureColors.black,
         );
+      // Shorts (#5548) are drawn on the hips over whatever suit is on, on the
+      // underlayer anchor like the vest, so they never take the suit zone
+      // from a wetsuit or drysuit in the same set. The waist is the last
+      // resort, for a drysuit diver whose under-layers fill that anchor; a
+      // weight belt ranks ahead in the canonical order and keeps it.
+      case EquipmentType.shorts:
+        const pieces = ['shorts_front', 'shorts_back'];
+        return const FigurePlacementSpec(
+          zones: [FigureZone.underlayer, FigureZone.suit, FigureZone.waist],
+          piecesByZone: {
+            FigureZone.underlayer: pieces,
+            FigureZone.suit: pieces,
+            FigureZone.waist: pieces,
+          },
+          defaultColor: FigureColors.black,
+        );
       case EquipmentType.hood:
         return const FigurePlacementSpec(
           zones: [FigureZone.head],

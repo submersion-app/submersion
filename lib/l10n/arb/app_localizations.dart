@@ -24298,6 +24298,12 @@ abstract class AppLocalizations {
   /// **'Vest'**
   String get enum_equipmentType_vest;
 
+  /// No description provided for @enum_equipmentType_shorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorts'**
+  String get enum_equipmentType_shorts;
+
   /// No description provided for @enum_equipmentType_wing.
   ///
   /// In en, this message translates to:

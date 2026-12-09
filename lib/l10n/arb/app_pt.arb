@@ -4832,6 +4832,7 @@
   "enum_equipmentType_tool": "Ferramenta",
   "enum_equipmentType_rashGuard": "Licra",
   "enum_equipmentType_vest": "Colete de neoprene",
+  "enum_equipmentType_shorts": "Bermuda",
   "enum_equipmentType_wing": "Asa",
   "enum_eventSeverity_alert": "Alerta",
   "enum_eventSeverity_warning": "Aviso",

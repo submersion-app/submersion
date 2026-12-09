@@ -14664,6 +14664,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentType_vest => '保暖背心';
 
   @override
+  String get enum_equipmentType_shorts => '短裤';
+
+  @override
   String get enum_equipmentType_wing => '背飞气囊';
 
   @override

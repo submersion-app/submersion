@@ -4543,6 +4543,7 @@
   "enum_equipmentType_tool": "工具",
   "enum_equipmentType_rashGuard": "ラッシュガード",
   "enum_equipmentType_vest": "ベスト",
+  "enum_equipmentType_shorts": "ショートパンツ",
   "enum_equipmentType_wing": "ウイング",
   "enum_eventSeverity_alert": "アラート",
   "enum_eventSeverity_info": "情報",

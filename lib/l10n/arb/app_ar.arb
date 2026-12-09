@@ -4832,6 +4832,7 @@
   "enum_equipmentType_tool": "أداة",
   "enum_equipmentType_rashGuard": "قميص واقٍ من الاحتكاك",
   "enum_equipmentType_vest": "سترة نيوبرين",
+  "enum_equipmentType_shorts": "شورت",
   "enum_equipmentType_wing": "جناح",
   "enum_eventSeverity_alert": "تنبيه",
   "enum_eventSeverity_warning": "تحذير",

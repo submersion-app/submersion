@@ -4946,6 +4946,7 @@
   "enum_equipmentType_tool": "工具",
   "enum_equipmentType_rashGuard": "防磨衣",
   "enum_equipmentType_vest": "保暖背心",
+  "enum_equipmentType_shorts": "短裤",
   "enum_equipmentType_wing": "背飞气囊",
   "enum_eventSeverity_alert": "警报",
   "enum_eventSeverity_warning": "警告",

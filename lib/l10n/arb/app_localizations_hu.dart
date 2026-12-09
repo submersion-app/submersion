@@ -15390,6 +15390,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentType_vest => 'Neoprén mellény';
 
   @override
+  String get enum_equipmentType_shorts => 'Rövidnadrág';
+
+  @override
   String get enum_equipmentType_wing => 'Szárny';
 
   @override

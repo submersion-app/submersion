@@ -4551,6 +4551,7 @@
   "enum_equipmentType_tool": "Attrezzo",
   "enum_equipmentType_rashGuard": "Rash guard",
   "enum_equipmentType_vest": "Corpetto",
+  "enum_equipmentType_shorts": "Pantaloncini",
   "enum_equipmentType_wing": "Sacco wing",
   "enum_eventSeverity_alert": "Allarme",
   "enum_eventSeverity_warning": "Attenzione",

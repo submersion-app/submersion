@@ -15105,6 +15105,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentType_vest => 'אפוד ניאופרן';
 
   @override
+  String get enum_equipmentType_shorts => 'מכנסיים קצרים';
+
+  @override
   String get enum_equipmentType_wing => 'כנף';
 
   @override

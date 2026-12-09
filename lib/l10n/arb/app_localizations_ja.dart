@@ -14860,6 +14860,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentType_vest => 'ベスト';
 
   @override
+  String get enum_equipmentType_shorts => 'ショートパンツ';
+
+  @override
   String get enum_equipmentType_wing => 'ウイング';
 
   @override

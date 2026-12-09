@@ -4551,6 +4551,7 @@
   "enum_equipmentType_tool": "Outil",
   "enum_equipmentType_rashGuard": "Lycra",
   "enum_equipmentType_vest": "Gilet néoprène",
+  "enum_equipmentType_shorts": "Short",
   "enum_equipmentType_wing": "Wing",
   "enum_eventSeverity_alert": "Alerte",
   "enum_eventSeverity_warning": "Avertissement",
