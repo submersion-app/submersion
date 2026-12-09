@@ -8081,7 +8081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {

@@ -6,9 +6,11 @@ import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart'
 import 'package:submersion/features/dive_import/domain/resyncable_import_formats.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
+import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
+import 'package:submersion/features/universal_import/data/services/format_detector.dart';
 
 /// What [StoredSourceDiveFinder.find] found: the dive as the original file
 /// parses it now, or why it could not be found.
@@ -16,10 +18,43 @@ class StoredSourceLookup {
   final Map<String, dynamic>? parsedDive;
   final DiveResyncFailure? failure;
 
-  const StoredSourceLookup.found(Map<String, dynamic> this.parsedDive)
-    : failure = null;
+  /// How far the dive's clock was moved from the file's by a whole-hour
+  /// clock repair (Data Quality's shift, Settings > Fix dive times), to add
+  /// to the file's times so a resync keeps the correction (issue #5523).
+  /// Zero for a dive still on the file's clock.
+  final Duration clockShift;
+
+  /// Whether the dive's start no longer matches the file and was found by
+  /// the start its source recorded instead: the diver moved it, so a resync
+  /// treats it as set by hand even when no mark says so, as for a start
+  /// corrected before marks were stored (issue #5523).
+  final bool startSetByHand;
+
+  const StoredSourceLookup.found(
+    Map<String, dynamic> this.parsedDive, {
+    this.clockShift = Duration.zero,
+    this.startSetByHand = false,
+  }) : failure = null;
   const StoredSourceLookup.failed(DiveResyncFailure this.failure)
-    : parsedDive = null;
+    : parsedDive = null,
+      clockShift = Duration.zero,
+      startSetByHand = false;
+
+  /// [parsedDive] with its times on the dive's clock: moved by
+  /// [clockShift], everything else as the file reads it.
+  Map<String, dynamic>? get parsedDiveOnDiveClock {
+    final parsed = parsedDive;
+    if (parsed == null || clockShift == Duration.zero) return parsed;
+    return {
+      ...parsed,
+      for (final key in _timeKeys)
+        if (parsed[key] case final DateTime time) key: time.add(clockShift),
+    };
+  }
+
+  /// The parse's wall-clock times; profile, events and switches are offsets
+  /// from the start and move with it.
+  static const _timeKeys = ['dateTime', 'entryTime', 'exitTime'];
 }
 
 /// Finds a file-imported dive inside the original file it came from (the
@@ -35,6 +70,16 @@ class StoredSourceLookup {
 /// diver and the copies score almost identically, so the source's stored
 /// `sourceDiverKey` restricts the candidates; a source imported before that
 /// key was stored is refused when more than one diver has a match (#1921).
+///
+/// The file is parsed with the [ImportOptions] the import built (#5521),
+/// because some parsers read them: Ratio XML takes the computer model, serial
+/// and dive number from the file name, FIT the dive name, and UDDF stamps the
+/// source app.
+///
+/// A dive whose start was corrected after import is still found (issue
+/// #5523): a start moved by hand leaves the primary source's recorded start
+/// on the file's clock, and a whole-hour clock repair, which moves that
+/// start too, leaves the file's dive a whole number of hours away.
 class StoredSourceDiveFinder {
   StoredSourceDiveFinder({
     required this.db,
@@ -47,23 +92,61 @@ class StoredSourceDiveFinder {
   final ImportedFileRepository importedFiles;
   final ImportParser Function(ImportFormat) parserFor;
   static const _matcher = DiveMatcher();
+
+  /// The largest clock error a whole-hour repair corrects: the whole span of
+  /// UTC offsets, UTC-12 to UTC+14, so a computer set to any zone is found.
+  static const _maxClockErrorHours = 26;
+
+  /// How far from a whole number of hours the file's dive may sit, the
+  /// tolerance the clock-offset finding is raised with.
+  static const _wholeHourTolerance = Duration(minutes: 5);
   static final _log = LoggerService.forClass(StoredSourceDiveFinder);
 
   /// [diveId] as its stored file parses it now.
   Future<StoredSourceLookup> find(String diveId) async {
-    final dive = await (db.select(
-      db.dives,
-    )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+    final (dive, source) = await _diveAndPrimary(diveId);
     if (dive == null) {
       return const StoredSourceLookup.failed(DiveResyncFailure.diveMissing);
     }
+    return _match(dive, source, null);
+  }
+
+  /// Whether [find] may say [diveId]'s start was set by hand, without
+  /// reading its file: the start its primary source recorded is neither the
+  /// dive's start nor its entry time, which an import records it from and
+  /// the editor moves with the start. A preview of a dive with no mark asks
+  /// this before parsing.
+  Future<bool> startMayBeSetByHand(String diveId) async {
+    final (dive, source) = await _diveAndPrimary(diveId);
+    final recordedStart = source?.entryTime;
+    if (dive == null || recordedStart == null) return false;
+    return _startMovedOff(dive, recordedStart);
+  }
+
+  /// Whether [dive]'s start has moved off the [recordedStart] its primary
+  /// source holds: it is neither the dive's start nor its entry time, the
+  /// value an import records it from and the editor moves with the start.
+  /// A parser fix moves the file, never the dive, so it never counts.
+  static bool _startMovedOff(Dive dive, DateTime recordedStart) {
+    // Seconds: the source's start is stored to the second.
+    final recorded = recordedStart.millisecondsSinceEpoch ~/ 1000;
+    return recorded != dive.diveDateTime ~/ 1000 &&
+        (dive.entryTime == null || recorded != dive.entryTime! ~/ 1000);
+  }
+
+  /// [diveId]'s row and its primary source, either null when missing.
+  Future<(Dive?, DiveDataSourcesData?)> _diveAndPrimary(String diveId) async {
+    final dive = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+    if (dive == null) return (null, null);
     final source =
         await (db.select(db.diveDataSources)
               ..where((t) => t.diveId.equals(diveId))
               ..where((t) => t.isPrimary.equals(true))
               ..limit(1))
             .getSingleOrNull();
-    return _match(dive, source, null);
+    return (dive, source);
   }
 
   /// Each of [diveIds] found in its stored file, keyed by dive id. The dives
@@ -100,7 +183,7 @@ class StoredSourceDiveFinder {
       sourceByDive.putIfAbsent(source.diveId, () => source);
     }
 
-    final parsedFiles = <String, Future<List<Map<String, dynamic>>?>>{};
+    final parsedFiles = <_ParseKey, Future<List<Map<String, dynamic>>?>>{};
     for (final dive in dives) {
       try {
         final lookup = await _match(dive, sourceByDive[dive.id], parsedFiles);
@@ -117,12 +200,13 @@ class StoredSourceDiveFinder {
   }
 
   /// [dive] found in the stored file its primary [source] names. With
-  /// [parsedFiles], each file is parsed once and a parse failure reads as a
-  /// missing file; without it a parse failure is thrown, as resync reports.
+  /// [parsedFiles], each file is parsed once per name it was imported under
+  /// and a parse failure reads as a missing file; without it a parse failure
+  /// is thrown, as resync reports.
   Future<StoredSourceLookup> _match(
     Dive dive,
     DiveDataSourcesData? source,
-    Map<String, Future<List<Map<String, dynamic>>?>>? parsedFiles,
+    Map<_ParseKey, Future<List<Map<String, dynamic>>?>>? parsedFiles,
   ) async {
     final storedFileId = source?.importedFileId;
     if (source == null || storedFileId == null) {
@@ -137,16 +221,25 @@ class StoredSourceDiveFinder {
     }
 
     Future<List<Map<String, dynamic>>?> parse() async {
-      final bytes = await importedFiles.read(storedFileId);
-      if (bytes == null) return null;
-      final payload = await parserFor(format).parse(bytes);
+      final file = await importedFiles.readFile(storedFileId);
+      if (file == null) return null;
+      final payload = await parserFor(format).parse(
+        file.bytes,
+        options: _importOptionsFor(
+          file,
+          format: format,
+          sourceFileName: source.sourceFileName,
+        ),
+      );
       return payload.entitiesOf(ImportEntityType.dives);
     }
 
     final parsed = await (parsedFiles == null
         ? parse()
         : parsedFiles.putIfAbsent(
-            '$storedFileId/${format.name}',
+            // The name is part of the key: a parser that reads it can parse
+            // the same bytes differently under another name.
+            (storedFileId, format, source.sourceFileName),
             // A file that fails to parse is logged once and then reads as
             // missing for every dive it holds, not once per dive.
             () => parse().catchError((Object e, StackTrace st) {
@@ -172,37 +265,52 @@ class StoredSourceDiveFinder {
           candidate,
     ];
 
-    // Scoring quirk worth knowing before touching thresholds: maxDepth
-    // carries 30% of the weight, so a parser fix to a depth bug (the classic
-    // ft/m conversion) can itself push the score under the 0.70 threshold and
-    // refuse the resync it exists to deliver. The duration weight is the only
-    // margin left for that, so both sides of it must measure the same
-    // quantity: the candidate's total time (`runtime`, else the `duration` the
-    // parsers that fill only that one emit) against the dive's own total time.
-    // `dives.bottomTime` is profile-derived and excludes the ascent and its
-    // shallow stops, so scoring a total time against it spends the margin on a
-    // difference that is not a disagreement. It is still the fallback, because
-    // a dive imported before `runtime` was filled has nothing else.
+    final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
+    final atDiveStart = _matchAt(candidates, dive, diveStart);
+    // A start the diver moved: the source's window still reads the file's
+    // clock, and the dive keeps the diver's start. Taken only when the start
+    // did move and it matches better than the dive's own, so a start nudged
+    // within the matcher's window is kept too.
+    final recordedStart = source.entryTime;
+    final atRecordedStart =
+        recordedStart == null || !_startMovedOff(dive, recordedStart)
+        ? null
+        : _matchAt(candidates, dive, recordedStart, byEntryTime: true);
+    if (atRecordedStart?.lookup.parsedDive case final parsed?
+        when atDiveStart == null ||
+            atRecordedStart!.score > atDiveStart.score) {
+      return StoredSourceLookup.found(parsed, startSetByHand: true);
+    }
+    if ((atDiveStart ?? atRecordedStart)?.lookup case final lookup?) {
+      return lookup;
+    }
+    return _matchWholeHoursAway(candidates, dive, diveStart);
+  }
+
+  /// The candidate that matches [dive] started at [start] with its score,
+  /// failed with ambiguousDiver when divers' copies both match, or null when
+  /// none does. [byEntryTime] compares each candidate's entry time, falling
+  /// back to its start: the value an import records as the source's start.
+  ({StoredSourceLookup lookup, double score})? _matchAt(
+    List<Map<String, dynamic>> candidates,
+    Dive dive,
+    DateTime start, {
+    bool byEntryTime = false,
+  }) {
     Map<String, dynamic>? best;
     var bestScore = 0.0;
     // Every diver key with a probable match, for the no-stored-key check.
     final matchingDivers = <String?>{};
     for (final candidate in candidates) {
-      final candidateTime = candidate['dateTime'] as DateTime?;
-      if (candidateTime == null) continue;
-      final candidateDepth = (candidate['maxDepth'] as num?)?.toDouble() ?? 0.0;
-      final candidateDuration =
-          ((candidate['runtime'] ?? candidate['duration']) as Duration?)
-              ?.inSeconds ??
-          0;
-      final score = _matcher.calculateMatchScore(
-        wearableStartTime: candidateTime,
-        wearableMaxDepth: candidateDepth,
-        wearableDurationSeconds: candidateDuration,
-        existingStartTime: wallClockUtcFromMillis(dive.diveDateTime),
-        existingMaxDepth: dive.maxDepth ?? 0.0,
-        existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
+      final score = _score(
+        candidate,
+        dive,
+        start,
+        candidateStart: byEntryTime
+            ? (candidate['entryTime'] ?? candidate['dateTime']) as DateTime?
+            : null,
       );
+      if (score == null) continue;
       if (_matcher.isProbableDuplicate(score)) {
         matchingDivers.add(candidate[SourceDiver.mapKey] as String?);
       }
@@ -212,14 +320,119 @@ class StoredSourceDiveFinder {
       }
     }
 
-    if (best == null || !_matcher.isProbableDuplicate(bestScore)) {
-      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
-    }
+    if (best == null || !_matcher.isProbableDuplicate(bestScore)) return null;
     // With a stored key every candidate is already the same diver's, so the
     // set can only exceed one entry for a source that predates the key.
     if (matchingDivers.length > 1) {
+      return (
+        lookup: const StoredSourceLookup.failed(
+          DiveResyncFailure.ambiguousDiver,
+        ),
+        score: bestScore,
+      );
+    }
+    return (lookup: StoredSourceLookup.found(best), score: bestScore);
+  }
+
+  /// The one candidate that matches [dive] once its clock is moved back by a
+  /// whole number of hours, the shift a clock repair makes to the dive and
+  /// its source together. Two such candidates are refused rather than
+  /// guessed between: a day of similar dives can put two of them each a
+  /// whole number of hours away.
+  StoredSourceLookup _matchWholeHoursAway(
+    List<Map<String, dynamic>> candidates,
+    Dive dive,
+    DateTime diveStart,
+  ) {
+    final matches = <({Map<String, dynamic> candidate, Duration shift})>[];
+    for (final candidate in candidates) {
+      final candidateTime = candidate['dateTime'] as DateTime?;
+      if (candidateTime == null) continue;
+      final offset = diveStart.difference(candidateTime);
+      final hours = (offset.inSeconds / Duration.secondsPerHour).round();
+      if (hours == 0 || hours.abs() > _maxClockErrorHours) continue;
+      final shift = Duration(hours: hours);
+      if ((offset - shift).abs() > _wholeHourTolerance) continue;
+      final score = _score(candidate, dive, diveStart.subtract(shift));
+      if (score == null || !_matcher.isProbableDuplicate(score)) continue;
+      matches.add((candidate: candidate, shift: shift));
+    }
+
+    if (matches.isEmpty) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
+    }
+    final divers = {
+      for (final m in matches) m.candidate[SourceDiver.mapKey] as String?,
+    };
+    if (divers.length > 1) {
       return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
     }
-    return StoredSourceLookup.found(best);
+    if (matches.length > 1) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
+    }
+    final match = matches.single;
+    return StoredSourceLookup.found(match.candidate, clockShift: match.shift);
   }
+
+  /// How well [candidate] matches [dive] started at [start], or null for a
+  /// candidate with no start to compare. [candidateStart] stands in for the
+  /// candidate's own `dateTime`.
+  ///
+  /// Scoring quirk worth knowing before touching thresholds: maxDepth
+  /// carries 30% of the weight, so a parser fix to a depth bug (the classic
+  /// ft/m conversion) can itself push the score under the 0.70 threshold and
+  /// refuse the resync it exists to deliver. The duration weight is the only
+  /// margin left for that, so both sides of it must measure the same
+  /// quantity: the candidate's total time (`runtime`, else the `duration` the
+  /// parsers that fill only that one emit) against the dive's own total time.
+  /// `dives.bottomTime` is profile-derived and excludes the ascent and its
+  /// shallow stops, so scoring a total time against it spends the margin on a
+  /// difference that is not a disagreement. It is still the fallback, because
+  /// a dive imported before `runtime` was filled has nothing else.
+  double? _score(
+    Map<String, dynamic> candidate,
+    Dive dive,
+    DateTime start, {
+    DateTime? candidateStart,
+  }) {
+    final candidateTime = candidateStart ?? candidate['dateTime'] as DateTime?;
+    if (candidateTime == null) return null;
+    final candidateDepth = (candidate['maxDepth'] as num?)?.toDouble() ?? 0.0;
+    final candidateDuration =
+        ((candidate['runtime'] ?? candidate['duration']) as Duration?)
+            ?.inSeconds ??
+        0;
+    return _matcher.calculateMatchScore(
+      wearableStartTime: candidateTime,
+      wearableMaxDepth: candidateDepth,
+      wearableDurationSeconds: candidateDuration,
+      existingStartTime: start,
+      existingMaxDepth: dive.maxDepth ?? 0.0,
+      existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
+    );
+  }
+
+  /// The [ImportOptions] the import parsed [file] with (issue #5521).
+  ///
+  /// The name is the one this dive's source was imported under, which is the
+  /// name the import handed the parser; the stored row's own name is only a
+  /// fallback, because the row is shared by every import of the same bytes
+  /// and keeps the first name. The source app is not stored, so it is
+  /// detected from the bytes as the import detected it, with the import's
+  /// fallback when nothing is recognised.
+  static ImportOptions _importOptionsFor(
+    StoredImportedFile file, {
+    required ImportFormat format,
+    required String? sourceFileName,
+  }) => ImportOptions(
+    sourceApp:
+        const FormatDetector().detect(file.bytes).sourceApp ??
+        SourceApp.generic,
+    format: format,
+    fileName: sourceFileName ?? file.fileName,
+  );
 }
+
+/// One parse of a stored file: the bytes, the parser, and the name the parser
+/// is told.
+typedef _ParseKey = (String storedFileId, ImportFormat format, String? name);

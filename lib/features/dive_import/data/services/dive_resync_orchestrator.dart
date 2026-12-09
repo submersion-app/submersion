@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
@@ -53,6 +55,11 @@ class DiveResyncOrchestrator {
        parserFor = parserFor ?? parserForFormat,
        _writer = writer ?? DiveReimportService(db: db);
 
+  /// The service [resync] writes through, so a test can check which one the
+  /// provider handed in.
+  @visibleForTesting
+  DiveReimportService get writer => _writer;
+
   StoredSourceDiveFinder get _finder => StoredSourceDiveFinder(
     db: db,
     importedFiles: importedFiles,
@@ -68,7 +75,8 @@ class DiveResyncOrchestrator {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.diveComputerDownload);
     final lookup = await _finder.find(diveId);
-    final best = lookup.parsedDive;
+    // On the dive's clock, so a whole-hour clock repair stays (issue #5523).
+    final best = lookup.parsedDiveOnDiveClock;
     if (best == null) return DiveResyncOutcome.failure(lookup.failure);
 
     final result = await _writer.applyReimport(
@@ -76,6 +84,7 @@ class DiveResyncOrchestrator {
       diveData: best,
       now: DateTime.now(),
       replaceHandSet: replaceHandSet,
+      startSetByHand: lookup.startSetByHand,
     );
     if (!result.updated) {
       return DiveResyncOutcome.failure(result.skippedReason);
@@ -91,11 +100,17 @@ class DiveResyncOrchestrator {
   Future<List<HandSetReviewChange>> previewHandSetChanges(String diveId) async {
     if (!await hasHandSetMarks(db, diveId) &&
         !await hasCylinderHandSetMarks(db, diveId) &&
-        !await hasUnmarkedCorrections(db, diveId)) {
+        !await hasUnmarkedCorrections(db, diveId) &&
+        !await _finder.startMayBeSetByHand(diveId)) {
       return const [];
     }
-    final best = (await _finder.find(diveId)).parsedDive;
+    final lookup = await _finder.find(diveId);
+    final best = lookup.parsedDiveOnDiveClock;
     if (best == null) return const [];
-    return _writer.previewHandSetChanges(diveId: diveId, diveData: best);
+    return _writer.previewHandSetChanges(
+      diveId: diveId,
+      diveData: best,
+      startSetByHand: lookup.startSetByHand,
+    );
   }
 }

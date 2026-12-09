@@ -8201,7 +8201,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'ランタイム';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {

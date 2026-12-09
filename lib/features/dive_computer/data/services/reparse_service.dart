@@ -337,15 +337,16 @@ class ReparseService {
 
       // ------------------------------------------------------------------
       // 5. Replace DiveProfileEvents, GasSwitches, TankPressureProfiles
-      //    GasSwitches has no computerId column, so it is always deleted by
-      //    diveId; events and tank pressure carry computerId and are stamped
-      //    with this source's computer below.
+      //    Events, switches and tank pressure carry computerId and are
+      //    stamped with this source's computer below. Only switches stamped
+      //    with this source's computer are replaced: one with no computer is
+      //    the diver's (DiverGasSwitchWriter) or one the v258 backfill could
+      //    not place, and stays (issue #5525).
       // ------------------------------------------------------------------
 
       // Only replace events/switches/pressure for single-source dives.
       // Multi-source dives skip this to avoid destroying data from other
-      // sources (gas_switches lacks a computerId column for per-source
-      // scoping). A combined dive can carry a single source row when only
+      // sources. A combined dive can carry a single source row when only
       // one original had one, so the ownership guard applies here too --
       // otherwise the merge's own surface-gap markers are deleted (#1164).
       final rewritesEvents = !isMultiSource && ownsStrand;
@@ -391,17 +392,18 @@ class ReparseService {
         if (rewritesSwitches) {
           await _deleteAndTombstone(
             'gasSwitches',
-            await _idsOf(db.gasSwitches, diveId),
+            await _computerSwitchIdsOf(diveId, computerId),
             diveId: diveId,
           );
         }
+        // The pressure series themselves go after the carry-over below,
+        // which decides the cylinders whose series this parse replaces.
         if (rewritesTanks) {
           seriesStarts = await _seriesStartsOf(
             diveId,
             sourceId: sourceRow.id,
             computerId: computerId,
           );
-          await _tankSeries.deleteForDive(diveId);
         }
         await _insertEvents(
           diveId: diveId,
@@ -418,19 +420,24 @@ class ReparseService {
       //    no cylinder at all (see [resolvedTanks] above).
       // ------------------------------------------------------------------
       var cylindersKept = const <CylinderHandSetChange>[];
+      var insertedSwitchIds = const <String>[];
       if (rewritesTanks) {
         // Resolved once: the bailout claim reads them, and so does the
         // switch rewrite below.
         final switches = resolveGasSwitches(parsed);
-        // The cylinders the dive's stored switches name. On a dive whose
-        // list the diver edited these are still here; otherwise the rows
-        // were just deleted above and the set is empty.
-        final switchedTankIds = {
-          for (final row in await (db.select(
-            db.gasSwitches,
-          )..where((t) => t.diveId.equals(diveId))).get())
-            row.tankId,
-        };
+        // The switches still on the dive: every one on a dive whose list the
+        // diver edited, otherwise every one not stamped with this source's
+        // computer, which the scoped delete above left (the diver's own, one
+        // the v258 backfill could not place, or all of a source whose
+        // computer was deleted).
+        final keptSwitches = await (db.select(
+          db.gasSwitches,
+        )..where((t) => t.diveId.equals(diveId))).get();
+        // The cylinders they name, which carry-over must not remove.
+        final switchedTankIds = {for (final row in keptSwitches) row.tankId};
+        // The dive's pressure series by cylinder, read before the carry-over
+        // removes any cylinder, whose series its delete cascades away.
+        final storedSeriesTanks = await _seriesTanksOf(diveId);
         final carried = await _carryOverTanks(
           diveId: diveId,
           computerId: computerId,
@@ -442,6 +449,22 @@ class ReparseService {
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
         final tankIdsByIndex = carried.tankIdsByIndex;
+        // A cylinder the carry-over kept without pairing it (a value the
+        // diver set by hand, a stored gas switch naming it, or no source
+        // index) keeps its pressure series: this parse writes none for it,
+        // so deleting it would lose that history for good (issue #5524), as
+        // resync already avoids (#276). Every other series goes and is
+        // tombstoned, so a peer's upsert does not keep it beside the series
+        // re-inserted below: the paired cylinders' (a parser fix can drop a
+        // false record), and those of the cylinders the carry-over removed.
+        final keptUnpaired = {
+          ...await _idsOf(db.diveTanks, diveId),
+        }.difference(tankIdsByIndex.values.toSet());
+        await _deleteAndTombstone(TankPressureSeriesRepository.entityType, [
+          for (final MapEntry(key: seriesId, value: tankId)
+              in storedSeriesTanks.entries)
+            if (!keptUnpaired.contains(tankId)) seriesId,
+        ], diveId: diveId);
         // A tank this parse gained is new, with no source yet (v251, issue
         // #2716); a single-source dive's one source is it.
         await attributeTankSources(
@@ -461,11 +484,18 @@ class ReparseService {
         );
         cylindersKept = [...carried.kept, ...backfillKept];
         if (rewritesSwitches) {
-          await _insertGasSwitches(
+          insertedSwitchIds = await _insertGasSwitches(
             diveId: diveId,
             computerId: computerId,
             switches: switches,
             tankIdsByIndex: tankIdsByIndex,
+            // A kept switch with no computer applies to every computer, so
+            // the parse's switch at its cylinder and moment is already
+            // there, as on a Replace Source download (#2582).
+            held: {
+              for (final row in keptSwitches)
+                if (row.computerId == null) (row.tankId, row.timestamp),
+            },
             now: now,
           );
         }
@@ -501,12 +531,12 @@ class ReparseService {
       if (rewritesTanks) {
         await stage('diveTanks', await _idsOf(db.diveTanks, diveId));
       }
-      if (rewritesSwitches) {
-        // gasSwitches is only touched (deleted + re-inserted) alongside
-        // tanks, and never on a dive whose list the diver edited; see the
-        // guards above.
-        await stage('gasSwitches', await _idsOf(db.gasSwitches, diveId));
-      }
+      // gasSwitches is only touched (deleted + re-inserted) alongside tanks,
+      // and never on a dive whose list the diver edited; see the guards
+      // above. Only the switches the parse wrote are staged: re-stamping the
+      // diver's kept ones would let this copy win over a newer edit to them
+      // on another device.
+      await stage('gasSwitches', insertedSwitchIds);
       if (sourceRow.isPrimary || filledSurfacePressure != null) {
         await stage('dives', [diveId]);
       }
@@ -640,6 +670,26 @@ class ReparseService {
         .get();
   }
 
+  /// The ids of [diveId]'s gas switches stamped with [computerId]: the ones a
+  /// re-parse of that computer's source replaces. None when [computerId] is
+  /// null (a source whose computer was deleted), since a switch with no
+  /// computer cannot be told apart from one the diver entered (#5525).
+  Future<List<String>> _computerSwitchIdsOf(
+    String diveId,
+    String? computerId,
+  ) async {
+    if (computerId == null) return const [];
+    final rows =
+        await (db.selectOnly(db.gasSwitches)
+              ..addColumns([db.gasSwitches.id])
+              ..where(
+                db.gasSwitches.diveId.equals(diveId) &
+                    db.gasSwitches.computerId.equals(computerId),
+              ))
+            .get();
+    return [for (final row in rows) row.read(db.gasSwitches.id)!];
+  }
+
   /// Deletes the [entityType] rows [ids], every one of them on [diveId], and
   /// tombstones them: events with one scope tombstone for the dive (#1926),
   /// anything else with one tombstone per row, written in one batch.
@@ -652,6 +702,7 @@ class ReparseService {
     final table = switch (entityType) {
       'diveProfileEvents' => 'dive_profile_events',
       'gasSwitches' => 'gas_switches',
+      TankPressureSeriesRepository.entityType => 'tank_pressure_series',
       _ => throw ArgumentError.value(entityType, 'entityType'),
     };
     // In chunks: a long dive's events can outnumber SQLite's ~999
@@ -960,7 +1011,11 @@ class ReparseService {
       // dive_data_sources row above still records the computer's own answer.
       waterTemp: waterTemp != null ? Value(waterTemp) : const Value.absent(),
       diveMode: Value(mapLibdcDiveModeCode(parsed.diveMode)),
-      cnsEnd: Value(_extractMaxCns(parsed.samples)),
+      // Only when the samples carry CNS, like the water temp above: a value
+      // from a file import, a source promotion or the combined-dive repair
+      // stays, while the dive_data_sources row records the computer's own
+      // answer, none included (issue #5527).
+      cnsEnd: Value.absentIfNull(_extractMaxCns(parsed.samples)),
       otu: const Value.absent(), // OTU is not directly in ParsedDive
       gradientFactorLow: Value(parsed.gfLow),
       gradientFactorHigh: Value(parsed.gfHigh),
@@ -1243,29 +1298,38 @@ class ReparseService {
   /// Re-inserts gas switches derived from per-sample gas-mix transitions.
   ///
   /// The gas-usage timeline is driven solely by the `gas_switches` table; the
-  /// switches were cleared by the single-source replace step above, so without
-  /// this the dive would show the starting gas for its whole duration even when
-  /// the diver switched mixes. Each switch maps its cylinder index (assigned by
-  /// the shared resolver) to the freshly carried-over tank id.
-  Future<void> _insertGasSwitches({
+  /// switches stamped with this source's computer were cleared by the
+  /// single-source replace step above, so without this the dive would show the
+  /// starting gas for its whole duration even when the diver switched mixes.
+  /// Each switch maps its cylinder index (assigned by the shared resolver) to
+  /// the freshly carried-over tank id. A switch whose (tank id, seconds) is in
+  /// [held] is already on the dive and is skipped: for a source with no
+  /// computer nothing was cleared, so [held] is what keeps a re-parse from
+  /// doubling its switches. Returns the ids inserted.
+  Future<List<String>> _insertGasSwitches({
     required String diveId,
     required String? computerId,
     required List<GasSwitchEvent> switches,
     required Map<int, String> tankIdsByIndex,
+    required Set<(String, int)> held,
     required DateTime now,
   }) async {
-    if (switches.isEmpty) return;
+    if (switches.isEmpty) return const [];
 
     final nowMs = now.millisecondsSinceEpoch;
+    final ids = <String>[];
 
     await db.batch((batch) {
       for (final sw in switches) {
         final tankId = tankIdsByIndex[sw.toTankIndex];
         if (tankId == null) continue;
+        if (held.contains((tankId, sw.timeSeconds))) continue;
+        final id = _uuid.v4();
+        ids.add(id);
         batch.insert(
           db.gasSwitches,
           GasSwitchesCompanion(
-            id: Value(_uuid.v4()),
+            id: Value(id),
             diveId: Value(diveId),
             timestamp: Value(sw.timeSeconds),
             tankId: Value(tankId),
@@ -1276,6 +1340,7 @@ class ReparseService {
         );
       }
     });
+    return ids;
   }
 
   /// The cylinders of [diveId] carrying a pressure series of this source
@@ -1692,8 +1757,8 @@ class ReparseService {
   /// each tank's start/end pressure from the profile when the parsed tank
   /// summary lacks explicit values (air-integrated transmitters store pressure
   /// in the sample stream, not the tank header). Mirrors the download path so
-  /// re-parsing does not drop tank pressure. tankPressureProfiles for this dive
-  /// were already cleared by the single-source replace step above.
+  /// re-parsing does not drop tank pressure. The series of every cylinder in
+  /// [tankIdsByIndex] were already cleared after the carry-over above.
   ///
   /// Returns each start or end pressure the diver set by hand that the
   /// backfill would have changed, and kept: every one not in

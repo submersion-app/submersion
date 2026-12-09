@@ -120,6 +120,16 @@ abstract final class HandSetMarks {
   };
 }
 
+/// [row] with [field] marked as set by hand, or [row] itself when it
+/// already is. Writes nothing.
+Dive withHandSetMark(Dive row, HandSetField field) {
+  final keys = HandSetMarks.decode(row.handSetFields);
+  if (keys.contains(field.name)) return row;
+  return row.copyWith(
+    handSetFields: Value(HandSetMarks.encode({...keys, field.name})),
+  );
+}
+
 /// Whether the diver has set any value of [diveId] by hand. A preview asks
 /// first, so a dive with none is never parsed twice.
 Future<bool> hasHandSetMarks(AppDatabase db, String diveId) async {

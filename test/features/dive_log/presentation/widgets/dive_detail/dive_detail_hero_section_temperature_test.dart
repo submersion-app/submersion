@@ -86,7 +86,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Min Water Temp'), findsOneWidget);
+      expect(find.text('Min Temp'), findsOneWidget);
       expect(find.text('10°C'), findsOneWidget);
       expect(find.textContaining('avg '), findsNothing);
       expect(find.textContaining('max '), findsNothing);
@@ -161,7 +161,7 @@ void main() {
       expect(find.textContaining('°C'), findsNothing);
       // The temperature column itself reads '--', not an empty value.
       final column = find.ancestor(
-        of: find.text('Min Water Temp'),
+        of: find.text('Min Temp'),
         matching: find.byType(Column),
       );
       expect(
