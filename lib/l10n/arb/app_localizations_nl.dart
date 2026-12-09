@@ -8472,7 +8472,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Looptijd';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
+  String get diveLog_detail_stat_minTemp => 'Min temp.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -28562,6 +28562,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Handmatig ingestelde waarden';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Verwijderde flessen';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Tijdverschuiving van media';
 
@@ -42980,6 +42983,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annuleren...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Er liep al een andere heranalyse, dus die van jou is niet gestart. Start hem opnieuw zodra deze klaar is.';
+
+  @override
   String get reparseBatch_resultTitle => 'Opnieuw verwerken voltooid';
 
   @override
@@ -43056,6 +43063,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Handmatig ingestelde waarden blijven behouden.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Duikmodus, diluent, conservatisme, bodemtijd en flessenwaarden die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43302,6 +43313,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Kan niet opnieuw synchroniseren: het originele bestand bevat een overeenkomende duik voor meer dan één duiker, en bij deze duik is niet vastgelegd van welke hij afkomstig is';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Kan niet opnieuw synchroniseren: het originele bestand bevat deze duik meer dan eens, en bij deze duik is niet vastgelegd van welke kopie hij afkomstig is';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58422,6 +58437,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, geen stop';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (geïnterpoleerd)';
   }
@@ -67239,6 +67257,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Duiken opnieuw verwerkt';
+
+  @override
+  String get changeLog_label_resync =>
+      'Duik opnieuw gesynchroniseerd vanuit het originele bestand';
 
   @override
   String get changeLog_label_splitDive => 'Duik gesplitst';

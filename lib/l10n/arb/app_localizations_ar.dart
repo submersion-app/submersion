@@ -8684,7 +8684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+  String get diveLog_detail_stat_minTemp => 'أدنى درجة حرارة';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -29173,6 +29173,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'قيم معدّلة يدويًا';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'أسطوانات تمت إزالتها';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'إزاحة وقت الوسائط';
 
@@ -43893,6 +43896,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparseBatch_cancelling => 'جارٍ الإلغاء...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.';
+
+  @override
   String get reparseBatch_resultTitle => 'اكتملت إعادة التحليل';
 
   @override
@@ -43966,6 +43973,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -44216,6 +44227,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على غطسة مطابقة لأكثر من غوّاص، ولا تسجّل هذه الغطسة من أيّها جاءت';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -59691,6 +59706,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'تخفيف ضغط، بدون توقف';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (بالاستيفاء)';
   }
@@ -68752,6 +68770,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'تمت إعادة تحليل الغطسات';
+
+  @override
+  String get changeLog_label_resync => 'أعيدت مزامنة غطسة من ملفها الأصلي';
 
   @override
   String get changeLog_label_splitDive => 'تم تقسيم غطسة';

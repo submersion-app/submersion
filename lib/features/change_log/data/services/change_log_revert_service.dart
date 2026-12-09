@@ -20,6 +20,7 @@ import 'package:submersion/features/change_log/data/services/change_log_dependen
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
+import 'package:submersion/features/change_log/data/services/change_log_reverted_reviews.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
@@ -458,6 +459,7 @@ class ChangeLogRevertService {
           ], dependencies);
           await _repairRestoredSources(applying);
           await clearRestoredTankLabels(_db, applying);
+          await clearRevertedReviews(_db, _sync, applying);
         });
         await _evictTrackGeometryOf(applying);
         await _documents.afterRevert(applying, removedDocuments);

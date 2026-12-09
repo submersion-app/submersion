@@ -13222,11 +13222,11 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_minWaterTemp.
+  /// No description provided for @diveLog_detail_stat_minTemp.
   ///
   /// In en, this message translates to:
-  /// **'Min Water Temp'**
-  String get diveLog_detail_stat_minWaterTemp;
+  /// **'Min Temp'**
+  String get diveLog_detail_stat_minTemp;
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -44904,6 +44904,12 @@ abstract class AppLocalizations {
   /// **'Values set by hand'**
   String get settings_conflict_field_handSetFields;
 
+  /// Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)
+  ///
+  /// In en, this message translates to:
+  /// **'Removed cylinders'**
+  String get settings_conflict_field_removedCylinders;
+
   /// No description provided for @settings_conflict_field_mediaTimeOffsetSeconds.
   ///
   /// In en, this message translates to:
@@ -67331,6 +67337,12 @@ abstract class AppLocalizations {
   /// **'Cancelling...'**
   String get reparseBatch_cancelling;
 
+  /// Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)
+  ///
+  /// In en, this message translates to:
+  /// **'Another re-parse was already running, so yours did not start. Start it again once this one finishes.'**
+  String get reparseBatch_alreadyRunning;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:
@@ -67438,6 +67450,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values you set by hand are kept.'**
   String get reparseBatch_confirmHandSetKept;
+
+  /// Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.'**
+  String get reparseBatch_confirmOlderEditsMayChange;
 
   /// Bulk re-parse (issue #224)
   ///
@@ -67789,6 +67807,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from'**
   String get diveLog_detail_resyncFailed_ambiguousDiver;
+
+  /// Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
+  String get diveLog_detail_resyncFailed_ambiguousCopy;
 
   /// Snackbar shown when reading or parsing the stored original file threw
   ///
@@ -91810,6 +91834,12 @@ abstract class AppLocalizations {
   /// **'>60 min'**
   String get diveLog_tooltip_ndlOverMax;
 
+  /// NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop
+  ///
+  /// In en, this message translates to:
+  /// **'Deco, no stop'**
+  String get diveLog_tooltip_ndlDecoNoStop;
+
   /// Profile readout value carried over from the first sample rather than measured at the surface lead-in.
   ///
   /// In en, this message translates to:
@@ -105299,6 +105329,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reparsed dives'**
   String get changeLog_label_reparse;
+
+  /// Change log entry title for rewriting a dive from the file it was imported from (Resync from original file).
+  ///
+  /// In en, this message translates to:
+  /// **'Resynced a dive from its original file'**
+  String get changeLog_label_resync;
 
   /// No description provided for @changeLog_label_splitDive.
   ///

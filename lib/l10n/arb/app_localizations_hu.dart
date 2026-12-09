@@ -8502,7 +8502,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Futásidő';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min víz hőm.';
+  String get diveLog_detail_stat_minTemp => 'Min hőm.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -28602,6 +28602,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Kézzel megadott értékek';
 
   @override
+  String get settings_conflict_field_removedCylinders =>
+      'Eltávolított palackok';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Média időeltolása';
 
@@ -43023,6 +43027,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reparseBatch_cancelling => 'Megszakítás...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Már futott egy másik újraelemzés, ezért az Öné nem indult el. Indítsa újra, amint ez befejeződik.';
+
+  @override
   String get reparseBatch_resultTitle => 'Az újraelemzés befejeződött';
 
   @override
@@ -43098,6 +43106,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'A kézzel megadott értékek megmaradnak.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'A merülési mód, a hígítógáz, a konzervativizmus, a fenékidő és a palackértékek, amelyeket az alkalmazás egy korábbi verziójában módosítottál, felülíródhatnak.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43343,6 +43355,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Nem sikerült újraszinkronizálni: az eredeti fájlban több búvárnak is van megfelelő merülése, és ennél a merülésnél nincs rögzítve, melyiktől származik';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58448,6 +58464,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Dekó, megálló nélkül';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolált)';
   }
@@ -67256,6 +67275,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Merülések újraelemezve';
+
+  @override
+  String get changeLog_label_resync =>
+      'Merülés újraszinkronizálva az eredeti fájlból';
 
   @override
   String get changeLog_label_splitDive => 'Merülés szétválasztva';

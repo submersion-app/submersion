@@ -190,6 +190,9 @@ const Map<String, String> consolidationUnfilledColumns = {
   'hand_set_fields':
       'set after the fill from the values that landed, so a filled value '
       'keeps the mark its own dive gave it (carryHandSetMarks)',
+  'removed_cylinders':
+      "the target's own: a consolidated dive holds more than one source, "
+      'and neither a resync nor a re-parse writes cylinders on one',
   'media_time_offset_seconds':
       'stands while the target owns media, which is placed by it; otherwise '
       'the first dive that owns media brings its own, since its media moves '

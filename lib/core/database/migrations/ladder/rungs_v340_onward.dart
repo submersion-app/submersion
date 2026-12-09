@@ -646,5 +646,12 @@ extension RungsFromV340 on AppDatabase {
       await clearTransmitterLabelTankNames(this, ownRowsOnly: true);
     }
     if (from < 430) await reportProgress();
+
+    // v432 (issue #5520): dives.removed_cylinders, the cylinders the diver
+    // removed, so a resync or re-parse does not add them back. Nullable, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 432: open work (#5419, #5536) claims 431.
+    if (from < 432) await _assertDiveRemovedCylindersColumn();
+    if (from < 432) await reportProgress();
   }
 }

@@ -8521,7 +8521,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tiempo total';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp. mín. del agua';
+  String get diveLog_detail_stat_minTemp => 'Temp. mínima';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -28732,6 +28732,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Valores fijados a mano';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Botellas eliminadas';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Desplazamiento horario del contenido multimedia';
 
@@ -43295,6 +43298,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelando...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Ya había otro reanálisis en curso, así que el tuyo no ha empezado. Vuelve a lanzarlo cuando este termine.';
+
+  @override
   String get reparseBatch_resultTitle => 'Reanálisis terminado';
 
   @override
@@ -43370,6 +43377,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Los valores que fijaste a mano se conservan.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'El modo de buceo, el diluyente, el conservadurismo, el tiempo de fondo y los valores de botella que cambiaste en una versión anterior de la app pueden reemplazarse.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43620,6 +43631,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'No se pudo resincronizar: el archivo original tiene una inmersión coincidente para más de un buceador y esta inmersión no registra de cuál procede';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'No se pudo resincronizar: el archivo original contiene esta inmersión más de una vez y esta inmersión no registra de qué copia procede';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -58831,6 +58846,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, sin parada';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolado)';
   }
@@ -67695,6 +67713,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Inmersiones reanalizadas';
+
+  @override
+  String get changeLog_label_resync =>
+      'Inmersión resincronizada desde su archivo original';
 
   @override
   String get changeLog_label_splitDive => 'Inmersión dividida';

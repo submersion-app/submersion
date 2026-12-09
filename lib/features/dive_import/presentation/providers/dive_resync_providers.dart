@@ -3,13 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
+import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 import 'package:submersion/features/dive_import/data/services/dive_resync_orchestrator.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Shared [ImportedFileRepository]; overridable so tests can point it at their
 /// own database.
 final importedFileRepositoryProvider = Provider<ImportedFileRepository>(
   (ref) => ImportedFileRepository(),
+);
+
+/// The [DiveReimportService] a resync writes through.
+///
+/// Watches the surfacing-pressure setting so a resync run after the diver
+/// flips it applies the current preference, as the import does (issue
+/// #5519).
+final diveReimportServiceProvider = Provider<DiveReimportService>(
+  (ref) => DiveReimportService(
+    db: DatabaseService.instance.database,
+    trimTankPressureAtSurfacing: ref.watch(
+      settingsProvider.select((s) => s.trimTankPressureAtSurfacing),
+    ),
+  ),
 );
 
 /// Provider for the [DiveResyncOrchestrator] singleton.
@@ -18,6 +34,7 @@ final diveResyncOrchestratorProvider = Provider<DiveResyncOrchestrator>((ref) {
   return DiveResyncOrchestrator(
     db: db,
     importedFiles: ref.watch(importedFileRepositoryProvider),
+    writer: ref.watch(diveReimportServiceProvider),
   );
 });
 

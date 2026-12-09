@@ -8345,7 +8345,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+  String get diveLog_detail_stat_minTemp => 'טמפ\' מזערית';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -28059,6 +28059,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'ערכים שהוגדרו ידנית';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'בלונים שהוסרו';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'הסטת זמן המדיה';
 
   @override
@@ -42223,6 +42226,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_cancelling => 'מבטל...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.';
+
+  @override
   String get reparseBatch_resultTitle => 'הניתוח מחדש הסתיים';
 
   @override
@@ -42295,6 +42302,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => 'ערכים שהגדרת ידנית נשמרים.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -42538,6 +42549,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'לא ניתן היה לסנכרן מחדש: בקובץ המקורי יש צלילה תואמת ליותר מצולל אחד, ובצלילה הזו לא נשמר מאיזו מהן היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -57563,6 +57578,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'דקו, ללא עצירה';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (אינטרפולציה)';
   }
@@ -66244,6 +66262,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'צלילות נותחו מחדש';
+
+  @override
+  String get changeLog_label_resync => 'צלילה סונכרנה מחדש מהקובץ המקורי שלה';
 
   @override
   String get changeLog_label_splitDive => 'צלילה פוצלה';
