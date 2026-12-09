@@ -14860,6 +14860,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentType_vest => 'ベスト';
 
   @override
+  String get enum_equipmentType_shorts => 'ショートパンツ';
+
+  @override
   String get enum_equipmentType_wing => 'ウイング';
 
   @override
@@ -43446,6 +43449,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrLabel_sock_type => '種類';
 
   @override
+  String get attrLabel_shorts_type => '種類';
+
+  @override
   String get attrLabel_buoyancy_kg => '浮力';
 
   @override
@@ -44059,6 +44065,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'ドライスーツ用（保温）';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'ネオプレン';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'テック（ポケット付き）';
+
+  @override
+  String get attrChoice_shorts_type_board => 'ボードショーツ（布）';
 
   @override
   String get attrChoice_dpv_style_tow_behind => '牽引型';

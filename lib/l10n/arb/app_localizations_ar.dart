@@ -15700,6 +15700,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentType_vest => 'سترة نيوبرين';
 
   @override
+  String get enum_equipmentType_shorts => 'شورت';
+
+  @override
   String get enum_equipmentType_wing => 'جناح';
 
   @override
@@ -46093,6 +46096,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_sock_type => 'النوع';
 
   @override
+  String get attrLabel_shorts_type => 'النوع';
+
+  @override
   String get attrLabel_buoyancy_kg => 'الطفو';
 
   @override
@@ -46706,6 +46712,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'بدلة جافة (حرارية)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'نيوبرين';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'تقنية (بجيوب)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'شورت سباحة (قماش)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'سحب خلفي';

@@ -61,6 +61,19 @@ void main() {
         expect(item['type'], 'regulator');
       });
 
+      test('shorts in a DiveMate suit category are shorts (#5548)', () {
+        final book = logbook({
+          1: const DivingLogRawEquipment(
+            id: 1,
+            name: 'Neo Shorts 1.5mm',
+            category: 'Anzug',
+          ),
+        });
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], 'shorts');
+        expect(item['thickness'], '1.5mm');
+      });
+
       test('a category outside the German list is read as a name', () {
         final book = logbook({
           1: const DivingLogRawEquipment(

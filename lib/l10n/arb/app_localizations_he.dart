@@ -15105,6 +15105,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentType_vest => 'אפוד ניאופרן';
 
   @override
+  String get enum_equipmentType_shorts => 'מכנסיים קצרים';
+
+  @override
   String get enum_equipmentType_wing => 'כנף';
 
   @override
@@ -44322,6 +44325,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrLabel_sock_type => 'סוג';
 
   @override
+  String get attrLabel_shorts_type => 'סוג';
+
+  @override
   String get attrLabel_buoyancy_kg => 'ציפה';
 
   @override
@@ -44935,6 +44941,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'חליפה יבשה (תרמיות)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'ניאופרן';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'טכני (עם כיסים)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'מכנסי גלישה (בד)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'נגרר';

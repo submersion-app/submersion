@@ -15421,6 +15421,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_equipmentType_vest => 'Chaleco de neopreno';
 
   @override
+  String get enum_equipmentType_shorts => 'Pantalón corto';
+
+  @override
   String get enum_equipmentType_wing => 'Ala';
 
   @override
@@ -45461,6 +45464,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get attrLabel_sock_type => 'Tipo';
 
   @override
+  String get attrLabel_shorts_type => 'Tipo';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Flotabilidad';
 
   @override
@@ -46082,6 +46088,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Traje seco (térmicos)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neopreno';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Técnico (con bolsillos)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Bañador (tela)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'De remolque';

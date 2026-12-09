@@ -76,6 +76,9 @@ IconData equipmentTypeIcon(EquipmentType type) {
     // base layer and the hood at 20px.
     case EquipmentType.vest:
       return SubmersionIcons.vest;
+    // Drawn (#5548): a waistband and two flared legs.
+    case EquipmentType.shorts:
+      return SubmersionIcons.shorts;
     case EquipmentType.mask:
       return MdiIcons.divingScubaMask;
     case EquipmentType.fins:
