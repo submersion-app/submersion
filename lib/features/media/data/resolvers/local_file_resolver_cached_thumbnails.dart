@@ -113,10 +113,12 @@ extension _CachedThumbnails on LocalFileResolver {
       // once-a-session check has already run and a file put back would not
       // clear the flag until the next one. The stand-in answers that with a
       // stat and an open; [resolve] would read the whole video through its
-      // bookmark. Anything short of the file being there is the tile's
-      // answer as it stands.
+      // bookmark. A file that is not there is the tile's answer as it
+      // stands. One the stand-in could not settle without a read (it would
+      // not open, or only its bookmark is left) keeps the poster, marked
+      // untouched so the tile leaves the flag to the verification sweep.
       final standIn = await _videoStandIn(item);
-      if (standIn is! FileData || standIn.originUntouched) return standIn;
+      if (standIn is! FileData) return standIn;
       // The comparison stats the video again, so it is bounded as the
       // deferred check's is (issue #5587): a share that stops answering here
       // leaves the tile still loading, not waiting for good.
@@ -129,7 +131,9 @@ extension _CachedThumbnails on LocalFileResolver {
       if (verdict == null) {
         return const UnavailableData(kind: UnavailableKind.stillFetching);
       }
-      if (!verdict) return _poster(hit, originUntouched: false);
+      if (!verdict) {
+        return _poster(hit, originUntouched: standIn.originUntouched);
+      }
       // Back, but not the video the poster was made from: make a new one.
       await posters.remove(item);
       await _onThumbnailDropped?.call(item);

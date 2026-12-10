@@ -351,6 +351,39 @@ void main() {
       expect(data, isA<FileData>());
     });
 
+    test(
+      'whose file is there but will not open proves nothing either way',
+      () async {
+        final path = writeVideo('locked.mp4').path;
+        await Process.run('chmod', ['000', path]);
+        addTearDown(() => Process.run('chmod', ['644', path]));
+        final noPosters = LocalFileResolver(
+          bookmarkStorage: _BlobBookmarkStorage(),
+          platform: platform,
+          usesSecurityScopedBookmarks: () => false,
+          readsContentUris: () => false,
+        );
+        addTearDown(noPosters.dispose);
+
+        final data = await noPosters.resolveThumbnail(
+          video('v', path: path, isOrphaned: true),
+          target: tile,
+        );
+
+        expect(platform.wholeFileReads, 0);
+        expect(
+          data,
+          isA<FileData>().having(
+            (d) => d.originUntouched,
+            'originUntouched',
+            isTrue,
+          ),
+        );
+      },
+      // Mode bits do not stop Windows, or root, from opening the file.
+      skip: Platform.isWindows || _runsAsRoot(),
+    );
+
     test('whose file is there still proves it is there', () async {
       final path = writeVideo('here.mp4').path;
       // Built without a poster service, as on a phone.
@@ -717,4 +750,10 @@ void main() {
     );
     expect(held.checking, isTrue);
   });
+}
+
+bool _runsAsRoot() {
+  if (Platform.isWindows) return false;
+  final id = Process.runSync('id', ['-u']);
+  return id.stdout.toString().trim() == '0';
 }

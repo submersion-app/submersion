@@ -434,6 +434,31 @@ void main() {
     });
   });
 
+  test('with no detached allowance a fetch that overruns keeps its slot, so '
+      'background work never exceeds its cap (issue #5587)', () async {
+    final gate = MediaFetchGate(
+      maxConcurrent: 1,
+      maxDetached: 0,
+      slotBudget: const Duration(milliseconds: 10),
+      totalBudget: const Duration(seconds: 5),
+    );
+    addTearDown(gate.dispose);
+    var secondStarted = false;
+
+    unawaited(gate.run('stuck', () => Completer<MediaSourceData?>().future));
+    unawaited(
+      gate.run('next', () async {
+        secondStarted = true;
+        return result('n');
+      }),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    expect(secondStarted, isFalse);
+    expect(gate.detachedCount, 0);
+    expect(gate.waitingCount, 1);
+  });
+
   // Issue #5587: tiles made from local files and network shares are served
   // newest first, so the ones on screen after a fling go before the ones
   // scrolled past.

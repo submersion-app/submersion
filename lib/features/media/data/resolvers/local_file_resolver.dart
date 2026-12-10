@@ -130,7 +130,13 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
            ),
        _originGate =
            originGate ??
-           MediaFetchGate(maxConcurrent: kLocalOriginCheckConcurrency),
+           MediaFetchGate(
+             maxConcurrent: kLocalOriginCheckConcurrency,
+             // None: a check that overruns its slot keeps it. These are
+             // background work, and letting overrunning ones carry on beside
+             // new ones would put several times the cap on a slow share.
+             maxDetached: 0,
+           ),
        _usesSecurityScopedBookmarks =
            usesSecurityScopedBookmarks ??
            (() => HostPlatform.isIOS || HostPlatform.isMacOS);
@@ -396,10 +402,19 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         // on macOS — when the direct read is denied.
         if (await f.exists()) {
           final blocker = await _readBlocker(f);
-          // Present either way, which is all a tile that is not going to open
-          // it needs to know.
-          if (blocker == null || !readBytes) {
+          if (blocker == null) {
             return FileData(file: f, servedFrom: ServedFrom.localDisk);
+          }
+          // There, but it would not open: enough for a tile that is not
+          // going to open it, and no finding about the file. Present but
+          // unopenable writes nothing to the missing flag anywhere else
+          // (orphanFlagForVerdict), so it is marked untouched here too.
+          if (!readBytes) {
+            return FileData(
+              file: f,
+              originUntouched: true,
+              servedFrom: ServedFrom.localDisk,
+            );
           }
           _log.debug(
             'localPath exists but cannot be opened (sandbox?), falling '
