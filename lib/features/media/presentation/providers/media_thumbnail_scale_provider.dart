@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' show Size;
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Stops on the library's thumbnail size slider, smallest to largest
 /// (issue #3297).
@@ -99,20 +102,55 @@ class MediaThumbnailScale {
 
 /// Thumbnail size for the library's grid, by-dive and timeline views.
 ///
-/// Kept for the session, not persisted: it resets to the middle step when
-/// the app restarts.
+/// The slider stop is remembered on this device across restarts (issue
+/// #5583), under a device-local settings key: a stop's size depends on the
+/// pane it is shown in, so a phone and a computer each keep their own. The
+/// held row height is kept for the session only.
 final mediaThumbnailScaleProvider =
     StateNotifierProvider<MediaThumbnailScaleNotifier, MediaThumbnailScale>(
-      (ref) => MediaThumbnailScaleNotifier(),
+      (ref) =>
+          MediaThumbnailScaleNotifier(ref.watch(appSettingsRepositoryProvider)),
     );
 
 class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
-  MediaThumbnailScaleNotifier() : super(const MediaThumbnailScale());
+  MediaThumbnailScaleNotifier(this._settings)
+    : super(const MediaThumbnailScale()) {
+    logFailure(_prime(), MediaThumbnailScaleNotifier, 'prime');
+  }
+
+  static const String settingKey = 'media_library_thumbnail_step';
+
+  final AppSettingsRepository _settings;
+
+  /// Whether a stop has been chosen since start-up. A stored stop that
+  /// arrives after that must not undo the choice.
+  bool _chosen = false;
+
+  /// Restores the stored stop. A value that is not a whole stop on the
+  /// slider is ignored rather than clamped, so a corrupt setting keeps the
+  /// middle stop instead of becoming a size nobody chose.
+  Future<void> _prime() async {
+    final raw = await _settings.getRawSetting(settingKey);
+    if (!mounted || _chosen || raw == null) return;
+    final stored = int.tryParse(raw);
+    if (stored == null || stored < 0 || stored >= kMediaThumbnailSteps) {
+      return;
+    }
+    // A fresh scale, so a height held for the default stop is dropped.
+    state = MediaThumbnailScale(step: stored);
+  }
 
   /// Moves the slider. The height held for the old step is dropped, so the
   /// new one is worked out at the pane's current width.
   void setStep(int step) {
-    state = MediaThumbnailScale(step: step.clamp(0, kMediaThumbnailSteps - 1));
+    _chosen = true;
+    final clamped = step.clamp(0, kMediaThumbnailSteps - 1);
+    state = MediaThumbnailScale(step: clamped);
+    logFailure(
+      _settings.setRawSetting(settingKey, '$clamped'),
+      MediaThumbnailScaleNotifier,
+      'save',
+    );
   }
 
   /// Moves [delta] stops along the slider, stopping at either end. At an
