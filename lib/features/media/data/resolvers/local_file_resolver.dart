@@ -39,6 +39,26 @@ const Duration kVolumeProbeTtl = Duration(seconds: 5);
 /// parks a `dart:io` pool thread until the mount's own timeout.
 const int kLocalResolveConcurrency = 8;
 
+/// How many photo thumbnails and video posters are made from originals at
+/// once, together (issue #5587).
+///
+/// Each one reads a whole original and decodes or renders it, so this is a
+/// memory bound as well as a bound on the requests put to a network share.
+/// Shared by photos and posters because on a share they compete for the
+/// same connection: a poster cap that photos could not see, or the reverse,
+/// would let either flood it. Tiles beyond it wait their turn, newest first.
+const int kLocalThumbnailConcurrency = 4;
+
+/// How many looks at originals behind cached thumbnails run at once.
+///
+/// Background work, one per row served from a cache, so a screenful of
+/// cached tiles on a slow share asks it dozens of times at once. Each look
+/// is a stat and an open that parks a `dart:io` thread until the share
+/// answers, and those are the threads that read the cached thumbnails off
+/// the local disk (issue #5587). Two keeps the work moving without letting
+/// it crowd out the tiles.
+const int kLocalOriginCheckConcurrency = 2;
+
 /// Resolves [MediaSourceType.localFile] items across all platforms.
 ///
 /// Per-platform behavior:
@@ -69,6 +89,8 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     Duration volumeProbeTtl = kVolumeProbeTtl,
     DateTime Function()? clock,
     MediaFetchGate? gate,
+    MediaFetchGate? thumbnailGate,
+    MediaFetchGate? originGate,
     bool Function()? usesSecurityScopedBookmarks,
     Future<String?> Function()? localDeviceId,
     Future<String?> Function(String deviceId)? deviceLabel,
@@ -97,6 +119,18 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
          clock: clock,
        ),
        _gate = gate ?? MediaFetchGate(maxConcurrent: kLocalResolveConcurrency),
+       _thumbnailGate =
+           thumbnailGate ??
+           MediaFetchGate(
+             maxConcurrent: kLocalThumbnailConcurrency,
+             // Few, since every one still running holds an original in
+             // memory: at most twice the cap is ever being made.
+             maxDetached: kLocalThumbnailConcurrency,
+             newestFirst: true,
+           ),
+       _originGate =
+           originGate ??
+           MediaFetchGate(maxConcurrent: kLocalOriginCheckConcurrency),
        _usesSecurityScopedBookmarks =
            usesSecurityScopedBookmarks ??
            (() => HostPlatform.isIOS || HostPlatform.isMacOS);
@@ -142,6 +176,21 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// store's: a dead mount must not consume the budget the gallery needs for
   /// store fetches.
   final MediaFetchGate _gate;
+
+  /// Bounds the making of photo thumbnails and video posters from originals
+  /// (issue #5587): [kLocalThumbnailConcurrency] at once, newest first, one
+  /// per item, none holding its place past the slot budget, and a tile
+  /// waiting past the total budget told it is still loading.
+  ///
+  /// Apart from [_gate]: that one bounds stats and opens, which are quick on
+  /// any share that answers at all, while making a thumbnail reads the whole
+  /// original. Sharing one budget would leave the quick work queued behind
+  /// the slow.
+  final MediaFetchGate _thumbnailGate;
+
+  /// Bounds the background look at originals behind cached thumbnails; see
+  /// [kLocalOriginCheckConcurrency].
+  final MediaFetchGate _originGate;
 
   /// Whether this host resolves local files through security-scoped
   /// bookmarks (iOS / macOS) rather than a plain path.
@@ -278,6 +327,14 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
       );
     }
     final data = await _gate.run(_gateKey(item), () => _resolveInner(item));
+    return _attributed(item, data);
+  }
+
+  /// [data], resolved for every row on [item]'s file, made [item]'s own.
+  Future<MediaSourceData> _attributed(
+    MediaItem item,
+    MediaSourceData? data,
+  ) async {
     // [MediaFetchGate]'s payload is nullable for the media store, where null
     // means "not in the store". _resolveInner is declared non-nullable and
     // always answers, so this fallback cannot be reached; it is written as a
@@ -301,7 +358,17 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     return resolved;
   }
 
-  Future<MediaSourceData> _resolveInner(MediaItem item) async {
+  /// [item]'s file, read when [readBytes] and the only way to it is a read.
+  ///
+  /// Without [readBytes], a bookmark or content URI that would have to be
+  /// read answers [_unreadStandIn] instead, and a file that exists but will
+  /// not open answers as present. For a video's tile (issue #5587): it draws
+  /// a movie icon, and reading a whole video to draw one is a large transfer
+  /// on a slow share for nothing.
+  Future<MediaSourceData> _resolveInner(
+    MediaItem item, {
+    bool readBytes = true,
+  }) async {
     // Desktop path: localPath set, no bookmark needed.
     final localPath = item.localPath ?? item.filePath;
     if (localPath != null && localPath.isNotEmpty) {
@@ -329,7 +396,9 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         // on macOS — when the direct read is denied.
         if (await f.exists()) {
           final blocker = await _readBlocker(f);
-          if (blocker == null) {
+          // Present either way, which is all a tile that is not going to open
+          // it needs to know.
+          if (blocker == null || !readBytes) {
             return FileData(file: f, servedFrom: ServedFrom.localDisk);
           }
           _log.debug(
@@ -379,6 +448,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     }
 
     if (_readsContentUris()) {
+      if (!readBytes) return _unreadStandIn(localPath);
       try {
         final bytes = await _platform.readUriBytes(ref);
         return BytesData(bytes: bytes, servedFrom: ServedFrom.localDisk);
@@ -407,6 +477,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         );
         return const UnavailableData(kind: UnavailableKind.notFound);
       }
+      if (!readBytes) return _unreadStandIn(localPath);
       try {
         // readBookmarkBytes is self-contained on the native side: it starts
         // security-scoped resource access, reads the file, and releases
@@ -533,25 +604,35 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     MediaItem item, {
     required Size target,
   }) async {
-    // Videos cannot be decoded as images; serve the poster frame made for
-    // one before, or ask the OS for one (see _resolveVideoPoster). Without a
-    // poster fall back to resolve: the raw-video FileData, which
-    // MediaItemView renders as the movie-icon placeholder, or the offline
-    // placeholder for a video on a share that is not mounted.
-    //
-    // Desktop-gated on purpose: native handlers exist only for macOS, Windows
-    // and Linux, so on mobile the channel call could only ever end in a
-    // MissingPluginException -> null. Locally-imported mobile media exits
-    // the poster path immediately anyway (iOS and Android both leave
-    // localPath null and key off a bookmark / content URI), but a row synced
-    // from a desktop device carries a localPath that means nothing here -
-    // without this gate that row would pay a stat, a cache lookup and a
-    // channel round-trip per render to reach the placeholder it was always
-    // going to show. The gate also puts the spec's desktop-only scope in the
-    // code rather than leaving it implied.
+    // Nothing on a page is read, and nothing is cached there either.
+    if (_isWeb()) return resolve(item);
+    if (item.isVideo) return _resolveVideoThumbnail(item, target);
+    final thumbnails = _thumbnails;
+    if (thumbnails != null && item.mediaType == MediaType.photo) {
+      return _resolvePhotoThumbnail(item, thumbnails);
+    }
+    return resolve(item);
+  }
+
+  /// A video's tile: the poster frame made for one before, or one asked of
+  /// the OS now (see [_resolveVideoPoster]), or else a stand-in for the
+  /// movie-icon placeholder that reads none of the video (issue #5587).
+  ///
+  /// Posters are desktop-gated on purpose: native handlers exist only for
+  /// macOS, Windows and Linux, so on mobile the channel call could only ever
+  /// end in a MissingPluginException -> null. Locally-imported mobile media
+  /// exits the poster path immediately anyway (iOS and Android both leave
+  /// localPath null and key off a bookmark / content URI), but a row synced
+  /// from a desktop device carries a localPath that means nothing here -
+  /// without this gate that row would pay a stat, a cache lookup and a
+  /// channel round-trip per render to reach the placeholder it was always
+  /// going to show.
+  Future<MediaSourceData> _resolveVideoThumbnail(
+    MediaItem item,
+    Size target,
+  ) async {
     final posters = _videoThumbnails;
-    if (item.isVideo &&
-        posters != null &&
+    if (posters != null &&
         (HostPlatform.isMacOS ||
             HostPlatform.isWindows ||
             HostPlatform.isLinux)) {
@@ -562,73 +643,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
       );
       if (poster != null) return poster;
     }
-    final thumbnails = _thumbnails;
-    if (thumbnails != null && item.mediaType == MediaType.photo) {
-      return _resolvePhotoThumbnail(item, thumbnails);
-    }
-    return resolve(item);
-  }
-
-  /// A photo's thumbnail: the cached one when there is one, otherwise made
-  /// from the original now and cached for next time (issue #3337).
-  ///
-  /// One size for every gallery, whatever [resolveThumbnail]'s target: the
-  /// largest tiles draw it scaled up. Only the full-screen viewer, which
-  /// calls [resolve], decodes the original.
-  ///
-  /// A hit never touches the original. On the bookmark and content URI paths
-  /// that saves reading the whole file across a platform channel per tile;
-  /// on a network share it saves the stat and the open.
-  Future<MediaSourceData> _resolvePhotoThumbnail(
-    MediaItem item,
-    LocalThumbnailCache thumbnails,
-  ) async {
-    final hit = await thumbnails.cached(item);
-    if (hit != null && !item.isOrphaned) {
-      _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
-      return FileData(
-        file: hit,
-        originUntouched: true,
-        servedFrom: ServedFrom.localDisk,
-        servedTier: ServedTier.thumbnail,
-      );
-    }
-    if (hit != null) {
-      // An orphaned row: its original decides. A cache hit alone would skip
-      // the tile's reconciliation, and the once-per-session check has
-      // already run, so a file put back would never clear the flag this
-      // session. The thumbnail it already has still serves once the original
-      // answers.
-      final original = await resolve(item);
-      return switch (original) {
-        FileData() || BytesData() => FileData(
-          file: hit,
-          servedFrom: ServedFrom.localDisk,
-          servedTier: ServedTier.thumbnail,
-        ),
-        NetworkData() || UnavailableData() => original,
-      };
-    }
-    // Resolved inside the generation's slot, not before it: on the bookmark
-    // and content URI paths the original is the whole file in memory.
-    MediaSourceData? original;
-    final made = await thumbnails.generateFrom(item, () async {
-      final resolved = original = await resolve(item);
-      return switch (resolved) {
-        FileData(file: final f) => (file: f, bytes: null),
-        BytesData(bytes: final b) => (file: null, bytes: b),
-        NetworkData() || UnavailableData() => null,
-      };
-    });
-    // No thumbnail (an undecodable file, a cache that cannot be written):
-    // the original, decoded small by the tile, exactly as before. Resolved
-    // here when this request joined another's generation.
-    if (made == null) return original ?? await resolve(item);
-    return FileData(
-      file: made,
-      servedFrom: ServedFrom.localDisk,
-      servedTier: ServedTier.thumbnail,
-    );
+    return _videoStandIn(item);
   }
 
   /// The same decision tree as [verify], stopped before any byte read.
@@ -727,5 +742,9 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// a tile still resolving leaves the gate's slot and caller budgets ticking
   /// against nobody. That is harmless in the app but fatal to a widget test,
   /// which fails teardown on any timer the tree left behind.
-  void dispose() => _gate.dispose();
+  void dispose() {
+    _gate.dispose();
+    _thumbnailGate.dispose();
+    _originGate.dispose();
+  }
 }
