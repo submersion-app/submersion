@@ -662,4 +662,59 @@ void main() {
     await waitUntil(() async => verdicts.isNotEmpty);
     await waitUntil(() async => originGate.runningCount == 0);
   });
+
+  test('a mount that stops answering leaves a poster tile still loading, '
+      'not waiting for good', () async {
+    final path = writeVideo('clip.mp4').path;
+    shareAnswers = () => Completer<bool>().future;
+    final resolver = build(
+      thumbnailGate: MediaFetchGate(
+        maxConcurrent: 1,
+        slotBudget: const Duration(milliseconds: 20),
+        totalBudget: const Duration(milliseconds: 60),
+        newestFirst: true,
+      ),
+    );
+
+    expect(
+      await resolver.resolveThumbnail(video('v', path: path), target: tile),
+      stillFetching(),
+    );
+  });
+
+  test('an orphaned video whose comparison with its poster stops answering '
+      'is still loading, not waiting for good', () async {
+    final path = writeVideo('clip.mp4').path;
+    expect(
+      await build().resolveThumbnail(video('v', path: path), target: tile),
+      isA<BytesData>(),
+    );
+    final held = _HeldChangeCheck(
+      platform: platform,
+      bookmarkStorage: _BlobBookmarkStorage(),
+      cacheDir: () async => posterCache,
+    );
+    final resolver = LocalFileResolver(
+      bookmarkStorage: _BlobBookmarkStorage(),
+      platform: platform,
+      videoThumbnails: held,
+      originGate: MediaFetchGate(
+        maxConcurrent: 1,
+        slotBudget: const Duration(milliseconds: 20),
+        totalBudget: const Duration(milliseconds: 60),
+      ),
+      usesSecurityScopedBookmarks: () => false,
+      readsContentUris: () => false,
+    );
+    addTearDown(resolver.dispose);
+
+    expect(
+      await resolver.resolveThumbnail(
+        video('v', path: path, isOrphaned: true),
+        target: tile,
+      ),
+      stillFetching(),
+    );
+    expect(held.checking, isTrue);
+  });
 }

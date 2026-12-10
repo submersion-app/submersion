@@ -117,16 +117,25 @@ extension _CachedThumbnails on LocalFileResolver {
       // answer as it stands.
       final standIn = await _videoStandIn(item);
       if (standIn is! FileData || standIn.originUntouched) return standIn;
-      if (!await posters.sourceChanged(item, hit)) {
-        return _poster(hit, originUntouched: false);
+      // The comparison stats the video again, so it is bounded as the
+      // deferred check's is (issue #5587): a share that stops answering here
+      // leaves the tile still loading, not waiting for good.
+      bool? changed;
+      await _originGate.run('changed\u0000${item.id}', () async {
+        changed = await posters.sourceChanged(item, hit);
+        return null;
+      });
+      final verdict = changed;
+      if (verdict == null) {
+        return const UnavailableData(kind: UnavailableKind.stillFetching);
       }
+      if (!verdict) return _poster(hit, originUntouched: false);
       // Back, but not the video the poster was made from: make a new one.
       await posters.remove(item);
       await _onThumbnailDropped?.call(item);
     }
     final path = item.localPath;
     if (path == null || path.isEmpty) return null;
-    if (!await _volumeOnlineOrAssumed(path)) return null;
     // Under the gate photo thumbnails use (issue #5587): every tile on
     // screen used to start its own request against the share at once, each
     // on a native thread of its own, two tiles of one video two requests.
@@ -136,6 +145,10 @@ extension _CachedThumbnails on LocalFileResolver {
     return _thumbnailGate.run(
       'poster\u0000${VideoThumbnailService.keyFor(item)}\u0000$maxDimension',
       () async {
+        // Inside the gate: the volume probe waits on a mount that has
+        // stopped answering, and before the gate that wait had no budget.
+        // Offline, there is no poster to make; the stand-in says why.
+        if (!await _volumeOnlineOrAssumed(path)) return null;
         final bytes = await posters.generate(item, maxDimension: maxDimension);
         if (bytes == null) return null;
         return BytesData(
