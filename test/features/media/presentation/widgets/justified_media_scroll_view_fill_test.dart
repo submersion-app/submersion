@@ -109,16 +109,18 @@ void main() {
     final position = tester
         .state<ScrollableState>(find.byType(Scrollable))
         .position;
-    // Filled past the view and the load-ahead margin, and no further: the
-    // whole library must not stream in with nobody scrolling.
+    // Filled past the view and the load-ahead margin, and by no more than
+    // a page (10 thumbnails, about two rows of 80): the whole library must
+    // not stream in with nobody scrolling.
     expect(
       position.maxScrollExtent,
       greaterThan(JustifiedMediaScrollView.loadMoreThreshold),
     );
-    expect(calls, lessThan(200));
-    final settledCalls = calls;
-    await tester.pumpAndSettle();
-    expect(calls, settledCalls);
+    expect(
+      position.maxScrollExtent,
+      lessThan(JustifiedMediaScrollView.loadMoreThreshold + 200),
+    );
+    expect(calls, lessThan(40));
   });
 
   testWidgets('a library smaller than the view loads all of it', (

@@ -195,13 +195,14 @@ class _JustifiedMediaScrollViewState extends State<JustifiedMediaScrollView> {
     // A scroll is not the only way the end comes into reach (issue #5584).
     // A taller window changes the metrics without a scroll, so the metrics
     // notice checks too; a new table checks after its layout, see
-    // [_checkFillAfterLayout].
+    // [_checkFillAfterLayout]. Only the gallery's own scroll view counts
+    // (depth 0), not a scrollable nested in a cell.
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (notification) =>
-          _loadMoreIfNearEnd(notification.metrics),
+          notification.depth == 0 && _loadMoreIfNearEnd(notification.metrics),
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) =>
-            _loadMoreIfNearEnd(notification.metrics),
+            notification.depth == 0 && _loadMoreIfNearEnd(notification.metrics),
         child: _buildGrid(),
       ),
     );
