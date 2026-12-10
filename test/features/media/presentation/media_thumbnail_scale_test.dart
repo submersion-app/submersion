@@ -101,7 +101,7 @@ void main() {
     test('choosing a step drops the held height, to be re-read at the '
         'current width', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
-      notifier.hold(180);
+      notifier.hold(180, step: 3);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 180);
 
       notifier.setStep(5);
@@ -113,15 +113,15 @@ void main() {
 
     test('a height already held is not replaced', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
-      notifier.hold(180);
-      notifier.hold(90);
+      notifier.hold(180, step: 3);
+      notifier.hold(90, step: 3);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 180);
     });
 
     test('a step past either end keeps the held height', () {
       final notifier = container.read(mediaThumbnailScaleProvider.notifier);
       notifier.setStep(6);
-      notifier.hold(400);
+      notifier.hold(400, step: 6);
       notifier.stepBy(1);
       expect(container.read(mediaThumbnailScaleProvider).rowHeight, 400);
     });
@@ -152,7 +152,7 @@ void main() {
 
       test('a restored stop drops a height held for the default', () async {
         settings.values[key] = '5';
-        container.read(mediaThumbnailScaleProvider.notifier).hold(180);
+        container.read(mediaThumbnailScaleProvider.notifier).hold(180, step: 3);
         await tick();
 
         final scale = container.read(mediaThumbnailScaleProvider);
@@ -223,6 +223,20 @@ void main() {
           await tick();
         }
         expect(settings.values[key], '5');
+      });
+
+      test('a height measured for the default stop is not held once the '
+          'stored stop is restored', () async {
+        settings.values[key] = '5';
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        await tick();
+
+        // A layout of the default stop whose deferred hold lands late.
+        notifier.hold(180, step: 3);
+
+        final scale = container.read(mediaThumbnailScaleProvider);
+        expect(scale.step, 5);
+        expect(scale.rowHeight, isNull);
       });
 
       test('a failed save keeps the new step', () async {

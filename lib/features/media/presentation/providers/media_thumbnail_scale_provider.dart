@@ -177,9 +177,11 @@ class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
   }
 
   /// Holds [rowHeight] for the current step. A height already held stays,
-  /// which is what keeps it through a resize.
-  void hold(double rowHeight) {
-    if (state.rowHeight != null) return;
+  /// which is what keeps it through a resize. [step] is the stop the height
+  /// was measured at; a height for any other stop is stale (a step chosen or
+  /// restored since) and is ignored.
+  void hold(double rowHeight, {required int step}) {
+    if (state.rowHeight != null || step != state.step) return;
     state = state.copyWith(rowHeight: rowHeight);
   }
 }
