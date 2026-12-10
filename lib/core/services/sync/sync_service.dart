@@ -12,6 +12,7 @@ import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
+import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
@@ -1620,6 +1621,14 @@ class SyncService {
               for (final series in remotePayload.data.diveProfileSeries)
                 ?series['diveId'] as String?,
             },
+            // The starting-switch removal also reads the dives whose
+            // switches or cylinders arrived alone (issue #5582).
+            switchDiveIds: {
+              for (final sw in remotePayload.data.gasSwitches)
+                ?sw['diveId'] as String?,
+              for (final tank in remotePayload.data.diveTanks)
+                ?tank['diveId'] as String?,
+            },
             tankNamesBefore: tankNamesBefore,
           );
           return result;
@@ -1702,9 +1711,13 @@ class SyncService {
   /// whose clock names this device or a peer past v430. A base file or an
   /// adopted library passes every named cylinder ([tankNamesCoverAll]), so
   /// a cylinder it added counts as renamed; with neither, the clear sweeps
-  /// every named cylinder.
+  /// every named cylinder. One below v436 imports a file's starting gas as
+  /// a switch at the first sample (issue #5582); that removal reads the
+  /// touched dives and [switchDiveIds], the dives whose switches or
+  /// cylinders the payload carried.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
+    Iterable<String>? switchDiveIds,
     Map<String, String?>? tankNamesBefore,
     bool tankNamesCoverAll = false,
   }) async {
@@ -1766,6 +1779,17 @@ class SyncService {
               ) >
               0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
+      }
+      // A switch or a cylinder can arrive without its dive, so the dives of
+      // [switchDiveIds] are read as well as the touched ones.
+      if (await removeRedundantStartingGasSwitches(
+            db,
+            diveIds: touchedDiveIds == null
+                ? null
+                : {...touchedDiveIds, ...?switchDiveIds},
+          ) >
+          0) {
+        db.notifyUpdates({TableUpdate.onTable(db.gasSwitches)});
       }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {
         db.notifyUpdates({
