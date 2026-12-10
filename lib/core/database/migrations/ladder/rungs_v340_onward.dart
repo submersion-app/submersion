@@ -678,5 +678,16 @@ extension RungsFromV340 on AppDatabase {
     // holds 434, and 431 stays with #5419, which claimed it too.
     if (from < 435) await _assertPlanOverheadColumn();
     if (from < 435) await reportProgress();
+    // v436 (issue #5582): a switch that only declares the gas a dive starts
+    // on, which a file import and a resync stored at the first sample (a
+    // Subsurface gaschange, another program's first-waypoint switchmix), is
+    // removed where every switch in the start window names the cylinder the
+    // dive starts on without them, on dives whose switches the diver has not
+    // edited. Every device removes the same rows, so nothing is tombstoned
+    // or stamped; the removal runs again after each inbound sync apply for
+    // peers below v436. Data only, so the floor does not move. Numbered
+    // 436: open work claims 431 (#5419) and 435 (#5536).
+    if (from < 436) await removeRedundantStartingGasSwitches(this);
+    if (from < 436) await reportProgress();
   }
 }

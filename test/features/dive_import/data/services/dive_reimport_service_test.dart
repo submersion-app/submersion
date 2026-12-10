@@ -290,7 +290,7 @@ void main() {
           {'order': 0, 'startPressure': 200.0},
         ],
         'gasSwitches': [
-          {'timestamp': 0, 'tankIndex': 0},
+          {'timestamp': 300, 'tankIndex': 0},
           {'timestamp': 600, 'tankIndex': 0},
         ],
       },
@@ -302,6 +302,48 @@ void main() {
     )..where((t) => t.diveId.equals(diveId))).get();
     expect(switches, hasLength(2));
     expect(switches.every((s) => s.tankId == 'tank-a'), isTrue);
+  });
+
+  test('stores no switch for the gas the file says the dive starts on '
+      '(#5582)', () async {
+    final diveId = await seedDive(notes: '', buddy: '');
+    await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await db
+        .into(db.gasSwitches)
+        .insert(
+          GasSwitchesCompanion.insert(
+            id: 'gs-old',
+            diveId: diveId,
+            tankId: 'tank-a',
+            timestamp: 10,
+            createdAt: 0,
+          ),
+        );
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {'order': 0, 'uddfTankId': '0:air', 'startPressure': 200.0},
+        ],
+        'gasSwitches': [
+          {'timestamp': 10, 'tankRef': '0:air'},
+        ],
+      },
+      now: DateTime(2026, 9, 3),
+    );
+
+    expect(
+      await (db.select(
+        db.gasSwitches,
+      )..where((t) => t.diveId.equals(diveId))).get(),
+      isEmpty,
+    );
+    // The dropped row was never published, so nothing is marked for it.
+    final marks = await (db.select(
+      db.syncRecords,
+    )..where((t) => t.entityType.equals('gasSwitches'))).get();
+    expect(marks.where((m) => m.recordId != 'gs-old'), isEmpty);
   });
 
   test('an edited switch list survives the resync (#32)', () async {
@@ -1026,7 +1068,7 @@ void main() {
             {'order': 1, 'uddfTankId': '1:deco', 'startPressure': 207.0},
           ],
           'gasSwitches': [
-            {'timestamp': 0, 'tankRef': '0:back gas'},
+            {'timestamp': 300, 'tankRef': '0:back gas'},
             {'timestamp': 1200, 'tankRef': '1:deco'},
           ],
         },
@@ -1057,7 +1099,7 @@ void main() {
             {'order': 1, 'uddfGasMixRef': 'mix-ean50', 'startPressure': 207.0},
           ],
           'gasSwitches': [
-            {'timestamp': 0, 'gasMixRef': 'mix-air'},
+            {'timestamp': 300, 'gasMixRef': 'mix-air'},
             {'timestamp': 1200, 'gasMixRef': 'mix-ean50'},
           ],
         },
