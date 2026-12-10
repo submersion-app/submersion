@@ -231,6 +231,45 @@ void main() {
       expect(again.duplicateOfRouteId, isNotNull);
       expect(again.duplicateIsSameRecording, isTrue);
     });
+
+    /// Stores the recording as the official CSV would have it, with its
+    /// clock [offsetMinutes] off the console's UTC, and returns its id.
+    Future<String> storeCsvRoute(int offsetMinutes) async {
+      final csv = await service.prepare(
+        bundle(offset: offsetMinutes),
+        fileName: '013.zip',
+      );
+      return service.commit(
+        parsed: csv.parsed,
+        sourceRef: 'Route_SEACRAFT 12345678 013.DAT.csv',
+        diverId: null,
+        sourceFile: csv.sourceFile,
+      );
+    }
+
+    test('is offered as an update of a CSV whose clock runs a time zone '
+        'off', () async {
+      // The CSV carries the phone's summer time (+2 h); the download takes
+      // the device zone (+1 h), so the two never overlap in time.
+      final csvId = await storeCsvRoute(180);
+
+      final download = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(download.parsed.points.first.timestamp, _t0 + 3600);
+      expect(download.duplicateOfRouteId, csvId);
+      expect(download.duplicateIsSameRecording, isTrue);
+    });
+
+    test('is no update of a recording shifted by other than a time '
+        'zone', () async {
+      // Two hours and seven minutes apart: no zone explains that.
+      final csvId = await storeCsvRoute(60 + 127);
+
+      final download = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(download.duplicateOfRouteId, csvId);
+      expect(download.duplicateIsSameRecording, isFalse);
+    });
   });
 
   group('updating from a file', () {

@@ -349,6 +349,17 @@ the page checks whether the link is closed and, if so, shows the "search
 again" banner. A scan that fails offers a new search instead of searching
 forever.
 
+D29. **The same recording on two clocks.** The official CSV carries the
+phone's time zone at the recording, while the console's files are put on the
+dives' wall clock (D3). Where the two differ, the CSV route and the download
+do not overlap in time, and the overlap check alone offered a second route
+instead of the update D9 promises (found with a real console: a summer
+recording two hours apart). Two Seacraft ENC routes of the same key therefore
+also count as the same recording when they start a whole number of quarter
+hours apart, at most 14 hours, give or take a minute. This applies to the
+import review and to "Update from file". *Alternative:* compare durations or
+sample counts; rejected because the CSV drops records (see above).
+
 ## Architecture
 
 ```text

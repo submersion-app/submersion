@@ -321,17 +321,37 @@ class NavTrackImportService {
   );
 
   /// True when [parsed] is [route]'s own recording read again: the two
-  /// recording windows overlap in time. A file of the same name recorded at
-  /// another time may be a different dive.
-  static bool isSameRecording(NavTrack route, ParsedNavTrack parsed) =>
-      _overlaps(
-        route,
-        parsed.points.first.timestamp * 1000,
-        parsed.points.last.timestamp * 1000,
-      );
+  /// recording windows overlap in time, or, for a Seacraft ENC route, start
+  /// one time zone apart ([_startsOneZoneApart]). A file of the same name
+  /// recorded at another time may be a different dive.
+  static bool isSameRecording(NavTrack route, ParsedNavTrack parsed) {
+    final startMs = parsed.points.first.timestamp * 1000;
+    final endMs = parsed.points.last.timestamp * 1000;
+    return _overlaps(route, startMs, endMs) ||
+        (route.source == NavTrackSource.seacraftEnc &&
+            _startsOneZoneApart(route.startTime, startMs));
+  }
 
   static bool _overlaps(NavTrack route, int startMs, int endMs) =>
       route.startTime <= endMs && route.endTime >= startMs;
+
+  /// True when two ENC recordings start a whole number of quarter hours
+  /// apart, at most 14 hours, give or take a minute: the same recording on
+  /// two clocks. The official CSV carries the phone's time zone at the
+  /// recording, while the console's files are put on the dives' wall clock,
+  /// so the two may not overlap at all (design spec
+  /// 2026-12-09-seacraft-enc-ble-import-design.md, D29). A console numbers
+  /// its routes in turn, so a route of the same number starting within
+  /// 14 hours is no other dive.
+  static bool _startsOneZoneApart(int aMs, int bMs) {
+    const quarterHourMs = 15 * 60 * 1000;
+    const toleranceMs = 60 * 1000;
+    const maxShiftMs = 14 * 60 * 60 * 1000;
+    final shift = (aMs - bMs).abs();
+    if (shift > maxShiftMs + toleranceMs) return false;
+    final rest = shift % quarterHourMs;
+    return rest <= toleranceMs || quarterHourMs - rest <= toleranceMs;
+  }
 
   /// How far apart two recordings from a file of the same name may start
   /// and still count as the same recording.
@@ -368,7 +388,9 @@ class NavTrackImportService {
       if (route.source != NavTrackSource.seacraftEnc) continue;
       final ref = route.sourceRef;
       if (ref == null || navTrackSourceKey(ref) != key) continue;
-      if (_overlaps(route, startMs, endMs)) {
+      if (_overlaps(route, startMs, endMs) ||
+          (key.startsWith('enc:') &&
+              _startsOneZoneApart(route.startTime, startMs))) {
         return (id: route.id, sameRecording: true);
       }
       // The rule is about when the recordings start, not how close their
