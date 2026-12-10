@@ -92,6 +92,11 @@ class ThumbnailGenerator {
           // iOS/macOS): resize and re-encode so full-size bytes and their
           // EXIF/GPS never masquerade as a thumb.
           return await _resizeToJpeg(b, item.originalFilename);
+        case FileData(isPoster: false) when item.isVideo:
+          // The video itself, not a frame of it (issue #5587): no decoder
+          // reads it, and trying would read all of it, off a network share
+          // perhaps. A poster comes back marked as one.
+          return null;
         case FileData(file: final f):
           // Pass the PATH, not the bytes: the isolate reads the file itself,
           // so a 40 MB original never crosses the message channel and is

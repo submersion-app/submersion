@@ -208,6 +208,35 @@ void main() {
     expect(decoded!.width, 512);
   });
 
+  // Issue #5587: a video with no poster resolves to the video itself, which
+  // is never an image. Trying to decode it read the whole video off its
+  // share for nothing.
+  test(
+    'a video with no poster yields null without reading the video',
+    () async {
+      // Image bytes under a video's name: decoding would succeed, so only a
+      // generator that never opens the file answers null.
+      final frame = img.Image(width: 700, height: 500);
+      final src = File('${root.path}/DIVE_001.mp4');
+      await src.writeAsBytes(img.encodePng(frame), flush: true);
+      resolver.data = FileData(file: src);
+
+      final file = await generator.generateFor(
+        MediaItem(
+          id: 'v1',
+          mediaType: MediaType.video,
+          sourceType: MediaSourceType.localFile,
+          originalFilename: 'DIVE_001.mp4',
+          takenAt: DateTime(2026),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+
+      expect(file, isNull);
+    },
+  );
+
   test('unavailable source and undecodable bytes yield null', () async {
     resolver.data = const UnavailableData(kind: UnavailableKind.notFound);
     expect(await generator.generateFor(item()), isNull);
