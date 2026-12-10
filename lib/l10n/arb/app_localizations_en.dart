@@ -47841,6 +47841,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two cylinders carry a near-identical pressure series';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'One pressure series is copied onto two cylinders with different gases';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Sources disagree on max depth: $primary vs $source';
   }
@@ -48068,6 +48072,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_reassignSeries =>
       'Move series to another cylinder';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Remove the copy from the $gas cylinder';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {

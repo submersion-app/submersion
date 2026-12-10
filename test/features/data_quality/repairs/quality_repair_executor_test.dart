@@ -655,6 +655,71 @@ void main() {
     expect(await record('t1'), (207.0, 63.0));
   });
 
+  test('removeCopiedPressureSeries deletes the copy, undo restores it '
+      '(#5608)', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil'),
+          domain.DiveTank(id: 'oxy'),
+        ],
+      ),
+    );
+    await tankRepo.insertTankPressures('d1', {
+      'dil': const [
+        (timestamp: 20, pressure: 200.0),
+        (timestamp: 30, pressure: 199.0),
+      ],
+      'oxy': const [
+        (timestamp: 0, pressure: 200.0),
+        (timestamp: 10, pressure: 199.0),
+      ],
+    });
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isTrue);
+    expect(await tankRepo.getPressuresForTank('d1', 'dil'), isEmpty);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), hasLength(2));
+    expect(await statusOf('d1'), QualityStatus.resolved);
+
+    await result.undo!();
+    expect(
+      [
+        for (final p in await tankRepo.getPressuresForTank('d1', 'dil'))
+          p.timestamp,
+      ],
+      [20, 30],
+    );
+  });
+
+  test('removeCopiedPressureSeries changes nothing on a cylinder without a '
+      'series', () async {
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [domain.DiveTank(id: 'dil')],
+      ),
+    );
+    final finding = await seedFindingForDive('d1');
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'dil',
+      findingId: finding.id,
+    );
+    expect(result.changed, isFalse);
+    expect(await statusOf('d1'), QualityStatus.open);
+  });
+
   test('swapPressureSeries exchanges the two series, undo restores', () async {
     final tankRepo = TankPressureRepository();
     await diveRepo.createDive(

@@ -243,6 +243,8 @@ QualityFindingMessage buildFindingMessage(
           ? l10n.dataQuality_msg_tankInactive(
               fmt.pressure(d('inactiveDropBar')),
             )
+          : p['copiedSeries'] == true
+          ? l10n.dataQuality_msg_copiedSeries
           : l10n.dataQuality_msg_twinTanks;
     case 'transmitter_role':
       final role = TankRole.values.asNameMap()[p['role']];

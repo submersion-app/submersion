@@ -19,12 +19,14 @@ domain.DiveTank tank({
   int order = 0,
   double? volume = 12,
   String? transmitterSerial,
+  TankRole role = TankRole.backGas,
 }) => domain.DiveTank(
   id: id,
   volume: volume,
   gasMix: domain.GasMix(o2: o2, he: he),
   order: order,
   transmitterSerial: transmitterSerial,
+  role: role,
 );
 
 GasSwitch sw({
@@ -70,7 +72,7 @@ void main() {
       );
       expect(det.detect(ctx), isEmpty);
       // v5 is the bump that retires the findings such a mix produced.
-      expect(det.version, 5);
+      expect(det.version, greaterThanOrEqualTo(5));
     });
 
     test('a fine back gas is still judged beside an impossible stage', () {
@@ -138,6 +140,51 @@ void main() {
         samples: flatProfile(depth: 35),
       );
       expect(det.detect(ctx), hasLength(1));
+    });
+
+    // Issue #5607: the starting gas is the back gas by role, not whichever
+    // cylinder sorts first. A deco bottle listed first (or tied on order)
+    // must not put the whole bottom on EAN50.
+    test('a deco cylinder sorted first is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, order: 1, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a deco cylinder tied on order is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'o2', o2: 100, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a switch at the first sample still sets the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+            tank(id: 'ean50', o2: 50, order: 1, role: TankRole.deco),
+          ],
+        ),
+        samples: flatProfile(depth: 35),
+        gasSwitches: [sw(id: 's0', t: 0, tankId: 'ean50')],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['o2Percent'], 50.0);
     });
 
     test('air at 30 m is clean (ppO2 0.84)', () {
@@ -447,6 +494,101 @@ void main() {
       final out = det.detect(ctx);
       expect(out, hasLength(1));
       expect(out.single.params['meanDiffBar'], 0.0);
+    });
+
+    // Issue #5608: an older import attached one transmitter's series to the
+    // diluent and the oxygen cylinder of a CCR dive. Both cylinders are real,
+    // so the finding names a copied series, not a duplicate cylinder.
+    group('copied series across different gases', () {
+      final series = [
+        for (var t = 0; t <= 1200; t += 10)
+          QualityPressureSample(t: t, bar: 200 - t * 0.03),
+      ];
+      final shifted = [
+        for (final s in series) QualityPressureSample(t: s.t + 20, bar: s.bar),
+      ];
+      domain.DiveTank loopTank(
+        String id,
+        double o2,
+        TankRole role, {
+        double? start,
+        double? end,
+      }) => domain.DiveTank(
+        id: id,
+        gasMix: domain.GasMix(o2: o2),
+        role: role,
+        startPressure: start,
+        endPressure: end,
+      );
+
+      test('is reported as copied, with the gases of both cylinders', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent),
+              loopTank('oxy', 100, TankRole.oxygenSupply),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        final f = det.detect(ctx).single;
+        expect(f.params['copiedSeries'], isTrue);
+        expect(f.params['o2PercentA'], 21.0);
+        expect(f.params['o2PercentB'], 100.0);
+        expect(f.params.containsKey('keepTankId'), isFalse);
+      });
+
+      test('names the cylinder whose record matches the series', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent, start: 190, end: 150),
+              loopTank('oxy', 100, TankRole.oxygenSupply, start: 200, end: 164),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        expect(det.detect(ctx).single.params['keepTankId'], 'oxy');
+      });
+
+      test('cylinders on the same gas stay a duplicate cylinder', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              tank(id: 'a'),
+              tank(id: 'b', order: 1),
+            ],
+          ),
+          pressures: {'a': series, 'b': series},
+        );
+        expect(
+          det.detect(ctx).single.params.containsKey('copiedSeries'),
+          isFalse,
+        );
+      });
+    });
+
+    test('the idle check starts on the back gas, not the first by order', () {
+      // Issue #5607: the deco bottle sorts first, the twinset is breathed
+      // from the start and switched off at 1200 s. Its drop before the
+      // switch is consumption, not a drop while idle.
+      final tanks = [
+        tank(id: 'deco', o2: 50, role: TankRole.deco),
+        tank(id: 'twin', order: 1, role: TankRole.twinSet),
+      ];
+      final ctx = makeContext(
+        dive: makeTestDive(tanks: tanks),
+        pressures: {
+          'twin': [
+            const QualityPressureSample(t: 0, bar: 200),
+            const QualityPressureSample(t: 600, bar: 160),
+            const QualityPressureSample(t: 1200, bar: 120),
+            const QualityPressureSample(t: 2400, bar: 120),
+          ],
+        },
+        gasSwitches: [sw(id: 'gs1', t: 1200, tankId: 'deco')],
+      );
+      expect(det.detect(ctx), isEmpty);
     });
 
     test('single-tank dives are skipped', () {

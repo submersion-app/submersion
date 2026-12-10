@@ -262,6 +262,21 @@ class ReassignPressureSeriesRepair extends QualityRepairAction {
   final String fromTankId;
 }
 
+/// Delete the pressure series of [tankId], a copy of another cylinder's
+/// (issue #5608). [o2Percent] and [hePercent] name the cylinder by its gas.
+class RemoveCopiedPressureSeriesRepair extends QualityRepairAction {
+  const RemoveCopiedPressureSeriesRepair({
+    required this.diveId,
+    required this.tankId,
+    required this.o2Percent,
+    required this.hePercent,
+  });
+  final String diveId;
+  final String tankId;
+  final double o2Percent;
+  final double hePercent;
+}
+
 class CompareSourcesRepair extends QualityRepairAction {
   const CompareSourcesRepair(this.diveId);
   final String diveId;
@@ -584,6 +599,25 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
     case 'tank_assignment':
       final a = p['tankIdA'] as String?;
       final b = p['tankIdB'] as String?;
+      if (a != null && b != null && p['copiedSeries'] == true) {
+        // Two cylinders on different gases share one series (#5608): both
+        // are real, so neither is removed and exchanging identical series
+        // changes nothing. The copy comes off the cylinder it does not
+        // belong to; when the records do not say which, the diver picks.
+        RemoveCopiedPressureSeriesRepair removeFrom(String tankId, String s) =>
+            RemoveCopiedPressureSeriesRepair(
+              diveId: diveId,
+              tankId: tankId,
+              o2Percent: (p['o2Percent$s'] as num?)?.toDouble() ?? 0,
+              hePercent: (p['hePercent$s'] as num?)?.toDouble() ?? 0,
+            );
+        final keep = p['keepTankId'] as String?;
+        return [
+          if (keep != b) removeFrom(b, 'B'),
+          if (keep != a) removeFrom(a, 'A'),
+          GoToDiveRepair(diveId),
+        ];
+      }
       if (a != null && b != null) {
         final sameTransmitter = p['sameTransmitter'] == true;
         final remove = RemoveDuplicateCylinderRepair(

@@ -635,6 +635,28 @@ class QualityRepairExecutor {
     });
   }
 
+  /// Delete the series copied onto [tankId] (issue #5608). Undo restores
+  /// the exact rows. No change when the cylinder has no series any more.
+  Future<RepairResult> removeCopiedPressureSeries({
+    required String diveId,
+    required String tankId,
+    required String findingId,
+  }) async {
+    final removed = await _db.transaction(
+      () => _tankRepo.removeTankSeries(diveId, tankId),
+    );
+    if (removed.isEmpty) return const RepairResult.noChange();
+    SyncEventBus.notifyLocalChange();
+    await _finish(findingId, [diveId]);
+    return RepairResult.applied(() async {
+      await _db.transaction(
+        () => _tankRepo.restoreTankSeriesRows(diveId, removed),
+      );
+      SyncEventBus.notifyLocalChange();
+      _rescan([diveId]);
+    });
+  }
+
   Future<RepairResult> reassignPressureSeries({
     required String diveId,
     required String fromTankId,

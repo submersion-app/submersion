@@ -75632,6 +75632,12 @@ abstract class AppLocalizations {
   /// **'Two cylinders carry a near-identical pressure series'**
   String get dataQuality_msg_twinTanks;
 
+  /// No description provided for @dataQuality_msg_copiedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders with different gases'**
+  String get dataQuality_msg_copiedSeries;
+
   /// No description provided for @dataQuality_msg_sourceDepth.
   ///
   /// In en, this message translates to:
@@ -75910,6 +75916,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move series to another cylinder'**
   String get dataQuality_repairLabel_reassignSeries;
+
+  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the copy from the {gas} cylinder'**
+  String dataQuality_repairLabel_removeCopiedSeries(String gas);
 
   /// Repair button that writes the suggested gas switches to the dive.
   ///

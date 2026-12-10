@@ -114,6 +114,9 @@ abstract final class QualityThresholds {
   // compared at their nearest samples within this gap rather than at
   // identical timestamps.
   static const int twinSeriesMaxTimeGapSeconds = 5;
+  // A copied series belongs to the cylinder whose recorded start and end
+  // lie closer to it by more than this; nearer than that, the diver chooses.
+  static const double copiedSeriesOwnerMarginBar = 10.0;
 
   // source_conflict
   static const double sourceDepthDiffFraction = 0.05;

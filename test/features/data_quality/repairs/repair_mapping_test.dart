@@ -649,6 +649,51 @@ void main() {
       expect(actions.whereType<RemoveDuplicateCylinderRepair>(), hasLength(1));
     });
 
+    // Issue #5608: a series copied onto two cylinders on different gases.
+    group('copied series', () {
+      Map<String, Object?> params({String? keep}) => {
+        'tankIdA': 'a',
+        'tankIdB': 'b',
+        'sameTransmitter': false,
+        'copiedSeries': true,
+        'o2PercentA': 21.0,
+        'hePercentA': 0.0,
+        'o2PercentB': 100.0,
+        'hePercentB': 0.0,
+        'keepTankId': ?keep,
+      };
+
+      test('never offers to remove a cylinder or to exchange series', () {
+        final actions = repairOptionsFor(
+          f(detectorId: 'tank_assignment', params: params()),
+        );
+        expect(actions.whereType<RemoveDuplicateCylinderRepair>(), isEmpty);
+        expect(actions.whereType<SwapPressureSeriesRepair>(), isEmpty);
+        expect(actions.whereType<ReassignPressureSeriesRepair>(), isEmpty);
+        expect(actions.last, isA<GoToDiveRepair>());
+      });
+
+      test('offers removing the copy from either cylinder when unknown', () {
+        final removes = repairOptionsFor(
+          f(detectorId: 'tank_assignment', params: params()),
+        ).whereType<RemoveCopiedPressureSeriesRepair>().toList();
+        expect(removes.map((r) => r.tankId), ['b', 'a']);
+        expect(removes.first.o2Percent, 100.0);
+        expect(removes.last.o2Percent, 21.0);
+      });
+
+      test('offers only the cylinder the series does not belong to', () {
+        final removes = repairOptionsFor(
+          f(
+            detectorId: 'tank_assignment',
+            params: params(keep: 'b'),
+          ),
+        ).whereType<RemoveCopiedPressureSeriesRepair>();
+        expect(removes.single.tankId, 'a');
+        expect(removes.single.diveId, 'd1');
+      });
+    });
+
     test('single-tank drop offers reassign then navigation', () {
       final actions = repairOptionsFor(
         f(detectorId: 'tank_assignment', params: {'tankId': 't1'}),

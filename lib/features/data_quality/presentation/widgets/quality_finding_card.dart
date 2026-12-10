@@ -141,6 +141,10 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
         l10n.dataQuality_repairLabel_uncrossSeries,
       ReassignPressureSeriesRepair() =>
         l10n.dataQuality_repairLabel_reassignSeries,
+      RemoveCopiedPressureSeriesRepair(:final o2Percent, :final hePercent) =>
+        l10n.dataQuality_repairLabel_removeCopiedSeries(
+          qualityGasLabel(l10n, o2Percent, hePercent),
+        ),
       AddGasSwitchesRepair(:final switches) =>
         l10n.dataQuality_repairLabel_addGasSwitches(switches.length),
       CompareSourcesRepair() => l10n.dataQuality_repairLabel_compare,

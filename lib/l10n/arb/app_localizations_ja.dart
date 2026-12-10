@@ -46535,6 +46535,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_twinTanks => '2本のタンクの圧力系列がほぼ同じです';
 
   @override
+  String get dataQuality_msg_copiedSeries => '1つの圧力系列が、ガスの異なる2本のタンクにコピーされています';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'ソース間で最大水深が一致しません：$primaryと$source';
   }
@@ -46757,6 +46760,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '系列を別のタンクに移動';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return '$gasタンクからコピーを削除';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {

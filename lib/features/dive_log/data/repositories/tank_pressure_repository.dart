@@ -400,6 +400,37 @@ class TankPressureRepository {
     await _touchDive(diveId, now);
   }
 
+  /// Delete every pressure series of [tankId] on [diveId] and return the
+  /// rows it held, for [restoreTankSeriesRows] to put back (issue #5608: a
+  /// series copied onto the wrong cylinder). The delete tombstones the rows
+  /// to every peer. No transaction or notify: the repair executor owns them.
+  Future<List<TankPressureSeriesRow>> removeTankSeries(
+    String diveId,
+    String tankId,
+  ) async {
+    final rows = [
+      for (final r in await _tankSeries.getRowsForDives([diveId]))
+        if (r.tankId == tankId) r,
+    ];
+    if (rows.isEmpty) return rows;
+    await _tankSeries.deleteForTank(diveId, tankId);
+    await _touchDive(diveId, DateTime.now().millisecondsSinceEpoch);
+    return rows;
+  }
+
+  /// Put back rows [removeTankSeries] returned, clearing their tombstones so
+  /// the restore wins on every peer.
+  Future<void> restoreTankSeriesRows(
+    String diveId,
+    List<TankPressureSeriesRow> rows,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final r in rows) {
+      await _tankSeries.restoreSeriesRow(r, now: now, notify: false);
+    }
+    await _touchDive(diveId, now);
+  }
+
   /// Whether [tankId] on [diveId] carries any pressure series, without
   /// decoding one.
   Future<bool> hasTankSeries(String diveId, String tankId) async {
