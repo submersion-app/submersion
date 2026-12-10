@@ -4,7 +4,6 @@ import 'dart:math' show Random;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
@@ -246,7 +245,9 @@ class VideoThumbnailService {
   /// The version prefix leaves the posters cached under the first key (path,
   /// mtime, size and size requested, flat in the folder) unread; the scratch
   /// sweep ages them out.
-  @visibleForTesting
+  ///
+  /// Also what `LocalFileResolver` coalesces poster requests by, so two
+  /// tiles of one video share one request (issue #5587).
   static String keyFor(MediaItem item) {
     final basis =
         'video-poster-v2\u0000${item.localPath ?? ''}'
