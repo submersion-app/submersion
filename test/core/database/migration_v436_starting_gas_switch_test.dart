@@ -1,8 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
