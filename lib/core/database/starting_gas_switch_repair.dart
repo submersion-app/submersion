@@ -138,20 +138,23 @@ Future<Set<String>> redundantStartingGasSwitchIds(
             ),
           );
     }
-    switches.removeWhere(
-      (diveId, list) => !list.any(
-        (s) => s.timestamp <= byId[diveId]!.start + startingSwitchGraceSeconds,
-      ),
-    );
-    if (switches.isEmpty) continue;
+    final opening = {
+      for (final MapEntry(key: diveId, value: list) in switches.entries)
+        if (list.any(
+          (s) =>
+              s.timestamp <= byId[diveId]!.start + startingSwitchGraceSeconds,
+        ))
+          diveId: list,
+    };
+    if (opening.isEmpty) continue;
 
     final tanks = <String, List<DiveTank>>{};
     final tankRows = await db
         .customSelect(
           'SELECT id, dive_id, tank_role, tank_order FROM dive_tanks '
-          'WHERE dive_id IN (${_marks(switches.length)}) '
+          'WHERE dive_id IN (${_marks(opening.length)}) '
           'ORDER BY tank_order, rowid',
-          variables: [for (final id in switches.keys) Variable<String>(id)],
+          variables: [for (final id in opening.keys) Variable<String>(id)],
         )
         .get();
     for (final row in tankRows) {
@@ -165,7 +168,7 @@ Future<Set<String>> redundantStartingGasSwitchIds(
             ),
           );
     }
-    for (final MapEntry(key: diveId, value: list) in switches.entries) {
+    for (final MapEntry(key: diveId, value: list) in opening.entries) {
       final dive = byId[diveId]!;
       redundant.addAll(
         redundantStartingSwitchIds(

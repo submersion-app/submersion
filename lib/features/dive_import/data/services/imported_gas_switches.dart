@@ -16,7 +16,9 @@ const _uuid = Uuid();
 /// The starting gas a file records as a switch at its first sample is left
 /// out when it names the cylinder the dive starts on anyway
 /// ([redundantStartingSwitchIds], issue #5582): [diveStart] is the dive's
-/// first sample time and [onLoop] whether it is a rebreather dive.
+/// first sample time and [onLoop] whether it is a rebreather dive. A dive
+/// whose switches the diver edited ([switchesEdited], restored from a
+/// backup) keeps every one, as a resync and the v436 rung keep them.
 List<GasSwitch> importedGasSwitches(
   Map<String, dynamic> diveData, {
   required String diveId,
@@ -25,6 +27,7 @@ List<GasSwitch> importedGasSwitches(
   required DateTime now,
   required int diveStart,
   required bool onLoop,
+  required bool switchesEdited,
 }) {
   final gasSwitchesData =
       diveData['gasSwitches'] as List<Map<String, dynamic>>?;
@@ -93,6 +96,7 @@ List<GasSwitch> importedGasSwitches(
       })
       .whereType<GasSwitch>()
       .toList();
+  if (switchesEdited) return switches;
   final declarations = redundantStartingSwitchIds(
     tanks: tanks,
     switches: switches,

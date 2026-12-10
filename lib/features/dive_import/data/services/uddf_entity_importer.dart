@@ -3772,6 +3772,7 @@ class UddfEntityImporter {
             ? 0
             : profile.map((p) => p.timestamp).reduce(math.min),
         onLoop: dive.isRebreather,
+        switchesEdited: gasSwitchesEdited,
       );
       if (switches.isNotEmpty) {
         await repos.diveRepository.insertGasSwitches(switches);

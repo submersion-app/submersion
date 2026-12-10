@@ -242,6 +242,28 @@ void main() {
       expect(await db.select(db.gasSwitches).get(), isEmpty);
     });
 
+    test('keeps every switch of a dive whose switches the diver edited, '
+        'restored from a backup', () async {
+      final diverId = await _createTestDiver();
+      final parsed = await exportService.importAllDataFromUddf(
+        _singleGasUddf.replaceFirst(
+          '<diveduration>2400.0</diveduration>',
+          '<diveduration>2400.0</diveduration>'
+              '<gasswitchesedited>true</gasswitchesedited>',
+        ),
+      );
+      expect(parsed.dives.single['gasSwitchesEdited'], isTrue);
+
+      await importer.import(
+        data: parsed,
+        selections: const UddfImportSelections(dives: {0}),
+        repositories: _buildRepositories(),
+        diverId: diverId,
+      );
+
+      expect(await db.select(db.gasSwitches).get(), hasLength(1));
+    });
+
     test('keeps a starting <switchmix> to a cylinder the dive would not '
         'start on without it', () async {
       final diverId = await _createTestDiver();

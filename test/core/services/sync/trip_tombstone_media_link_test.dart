@@ -7,10 +7,10 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import '../../../helpers/test_database.dart';
 
 /// A peer's trip tombstone takes the trip link off the photos on that trip
-/// itself (issue #1746), as ON DELETE SET NULL does on a fresh database. An
-/// upgraded database adds `media.trip_id` with no foreign key, so without
-/// this a photo the peer never saw keeps naming a deleted trip: hidden from
-/// every profile and never swept.
+/// itself (issue #1746). Since v433 the link is a media_owner_links row
+/// (issue #5272), and foreign keys are off here, as on an upgraded database,
+/// so without this a photo the peer never saw keeps naming a deleted trip:
+/// hidden from every profile and never swept.
 void main() {
   late AppDatabase db;
   late SyncDataSerializer serializer;
