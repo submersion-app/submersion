@@ -2,6 +2,7 @@ import 'package:submersion/features/data_quality/domain/detectors/missing_gas_sw
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 
 /// Gas switches the cylinder pressures show on an open-circuit dive that
 /// logged none (issue #165): a diver who changes regulators without telling
@@ -26,8 +27,11 @@ class MissingGasSwitchDetector extends QualityDetector {
   // (#4657).
   // v4: a dive breathing an impossible mix is left alone (#4714), which
   // retires the too-deep starts a mix stored 100 times too high raised.
+  // v5: a leaner cylinder breathed from the start starts the dive, no switch
+  // is placed at the surface, and switches between cylinders on one gas are
+  // info (#5611).
   @override
-  int get version => 4;
+  int get version => 5;
   @override
   QualityCategory get category => QualityCategory.tank;
 
@@ -39,10 +43,16 @@ class MissingGasSwitchDetector extends QualityDetector {
         missed.unplaced == null) {
       return const [];
     }
+    // Switches between cylinders on one gas are real, but change neither
+    // deco nor MOD: worth adding, not worth a warning (issue #5611).
+    final mixes = {
+      for (final t in breathingTanks(ctx.tanks)) (t.gasMix.o2, t.gasMix.he),
+    };
+    final oneGas = mixes.length == 1 && missed.deep.isEmpty;
     return [
       make(
         ctx,
-        severity: QualitySeverity.warning,
+        severity: oneGas ? QualitySeverity.info : QualitySeverity.warning,
         params: {
           'missingSwitches': [
             for (final m in missed.addable) missedSwitchParams(m),
