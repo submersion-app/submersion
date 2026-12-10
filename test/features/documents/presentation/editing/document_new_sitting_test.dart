@@ -124,10 +124,9 @@ void main() {
     final session = EditSession(await seed(), isNew: true);
     addTearDown(session.dispose);
 
-    session.set(
-      documentOwnerField,
-      const DocumentOwner(DocumentOwnerKind.dive, 'v1'),
-    );
+    session.set(documentOwnersField, const [
+      DocumentOwner(DocumentOwnerKind.dive, 'v1'),
+    ]);
 
     expect(session.changedCardIds, {'details'});
   });

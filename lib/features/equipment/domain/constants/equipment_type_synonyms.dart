@@ -29,6 +29,12 @@ const Map<EquipmentType, List<String>> kEquipmentTypeSynonyms = {
   EquipmentType.wetsuit: ['shorty', 'neoprene', 'semi-dry'],
   EquipmentType.drysuit: ['dry suit'],
   EquipmentType.vest: ['ice vest', 'hooded vest'],
+  EquipmentType.shorts: [
+    'board shorts',
+    'boardshorts',
+    'tech shorts',
+    'neoprene shorts',
+  ],
   EquipmentType.hood: ['balaclava'],
   EquipmentType.gloves: ['mitts', 'dry gloves'],
   EquipmentType.boots: ['booties'],

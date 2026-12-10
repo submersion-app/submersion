@@ -73,13 +73,15 @@ _LibraryQueryParts _libraryQueryParts(
     equipment: e,
     trips: t,
     diveCenters: c,
+    // Each to the row's first link of that kind (issue #5272), so a photo
+    // on several dives or sites is still one row, under its first.
     joins: [
-      leftOuterJoin(d, d.id.equalsExp(m.diveId)),
+      leftOuterJoin(d, _first(d, MediaOwnerKind.dive)),
       leftOuterJoin(s, s.id.equalsExp(d.siteId)),
-      leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
-      leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
-      leftOuterJoin(t, t.id.equalsExp(m.tripId)),
-      leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
+      leftOuterJoin(attached, _first(attached, MediaOwnerKind.site)),
+      leftOuterJoin(e, _first(e, MediaOwnerKind.equipment)),
+      leftOuterJoin(t, _first(t, MediaOwnerKind.trip)),
+      leftOuterJoin(c, _first(c, MediaOwnerKind.diveCenter)),
     ],
     groupKeys: groupKeys,
     where: repo._baseWhere(diverId, filter),
@@ -111,17 +113,17 @@ Future<List<MediaScrubberEntry>> _readScrubberIndex(
         nameKey,
         m.contentSizeBytes,
         m.isFavorite,
-        m.diveId,
+        d.id,
         d.diveNumber,
         d.diveDateTime,
         parts.sites.name,
-        m.tripId,
+        parts.trips.id,
         parts.trips.name,
-        m.siteId,
+        parts.attachedSites.id,
         parts.attachedSites.name,
-        m.equipmentId,
+        parts.equipment.id,
         parts.equipment.name,
-        m.diveCenterId,
+        parts.diveCenters.id,
         parts.diveCenters.name,
       ])
       ..where(parts.where)
@@ -138,18 +140,18 @@ Future<List<MediaScrubberEntry>> _readScrubberIndex(
           fileName: row.read(nameKey),
           fileSize: row.read(m.contentSizeBytes),
           isFavorite: row.read(m.isFavorite) ?? false,
-          diveId: row.read(m.diveId),
+          diveId: row.read(d.id),
           diveNumber: row.read(d.diveNumber),
           // Wall-clock-as-UTC, as getPage reads it.
           diveDateTime: utc(row.read(d.diveDateTime)),
           siteName: row.read(parts.sites.name),
-          tripId: row.read(m.tripId),
+          tripId: row.read(parts.trips.id),
           attachedTripName: row.read(parts.trips.name),
-          siteId: row.read(m.siteId),
+          siteId: row.read(parts.attachedSites.id),
           attachedSiteName: row.read(parts.attachedSites.name),
-          equipmentId: row.read(m.equipmentId),
+          equipmentId: row.read(parts.equipment.id),
           attachedEquipmentName: row.read(parts.equipment.name),
-          diveCenterId: row.read(m.diveCenterId),
+          diveCenterId: row.read(parts.diveCenters.id),
           attachedDiveCenterName: row.read(parts.diveCenters.name),
         ),
     ];
@@ -162,3 +164,6 @@ Future<List<MediaScrubberEntry>> _readScrubberIndex(
     rethrow;
   }
 }
+
+Expression<bool> _first(TableInfo owner, MediaOwnerKind kind) =>
+    MediaOwnerLinkRepository.joinsFirstOwner(owner, kind);

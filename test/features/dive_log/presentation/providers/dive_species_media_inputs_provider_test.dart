@@ -29,7 +29,7 @@ void main() {
         .insert(
           MediaCompanion.insert(
             id: 'p1',
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
             filePath: '/p1.jpg',
             createdAt: 0,
             updatedAt: 0,

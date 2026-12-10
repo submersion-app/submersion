@@ -17,7 +17,8 @@ void main() {
       AppDatabase.migrationStepCount(424),
       AppDatabase.migrationStepCount(425) + 1,
     );
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(425));
+    // v425 itself does not move the floor; later rungs (v433) may raise it.
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(425));
   });
 
   test('a fresh database has both swell range columns', () async {

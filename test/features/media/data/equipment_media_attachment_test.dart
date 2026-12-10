@@ -194,7 +194,7 @@ void main() {
         doc('manual.pdf', equipmentId: 'e1', diveId: 'd1'),
       );
 
-      await repo.unlinkMediaFromDeletedEquipment([survivor.id]);
+      await repo.unlinkMediaFromDeletedEquipment([survivor.id], ['e1']);
 
       final reloaded = await repo.getMediaById(survivor.id);
       expect(reloaded!.equipmentId, isNull);
@@ -254,7 +254,10 @@ void main() {
       );
       final diveOnly = await repo.createMedia(doc('shot.pdf', diveId: 'd1'));
 
-      final split = await repo.partitionForDiveUnlink([both.id, diveOnly.id]);
+      final split = await repo.partitionForDiveUnlink([
+        both.id,
+        diveOnly.id,
+      ], 'd1');
       expect(split.keptIds, [both.id]);
       expect(split.deletable, [diveOnly.id]);
     });
@@ -272,7 +275,7 @@ void main() {
       final split = await repo.partitionForEquipmentUnlink([
         both.id,
         gearOnly.id,
-      ]);
+      ], 'e1');
       expect(split.keptIds, [both.id]);
       expect(split.deletable, [gearOnly.id]);
     });

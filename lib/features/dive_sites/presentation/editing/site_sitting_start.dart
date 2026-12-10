@@ -72,7 +72,7 @@ void startSiteSitting(EditSession<DiveSite> session, ProviderRead read) {
   loadSiteSharing(session, read);
   holdSittingMedia(
     session,
-    SittingMediaWriters.forSite(read),
+    SittingMediaWriters.forSite(read, siteId: session.stored.id),
     cardId: SiteDetailSectionId.media.name,
   );
   holdDocumentLinks(

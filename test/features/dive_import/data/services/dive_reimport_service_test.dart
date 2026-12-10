@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/domain/entities/computer_tissue_sna
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
 import '../../../../helpers/test_database.dart';
 
 /// `TankPressureRepository`/`DiveRepository` are zero-arg (no db injection
@@ -147,6 +148,7 @@ void main() {
   test('inserts a brand-new tank order the old parse never had', () async {
     final diveId = await seedDive(notes: '', buddy: '');
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId);
 
     await service.applyReimport(
       diveId: diveId,
@@ -172,6 +174,7 @@ void main() {
     // only way to supply what MacDive recorded.
     final diveId = await seedDive(notes: '', buddy: '');
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId);
 
     await service.applyReimport(
       diveId: diveId,
@@ -224,6 +227,7 @@ void main() {
           ).copyWith(isPrimary: const Value(true)),
         );
     await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await markCylindersAccounted(db, diveId, sourceId: 'src-file');
 
     await service.applyReimport(
       diveId: diveId,
@@ -286,7 +290,7 @@ void main() {
           {'order': 0, 'startPressure': 200.0},
         ],
         'gasSwitches': [
-          {'timestamp': 0, 'tankIndex': 0},
+          {'timestamp': 300, 'tankIndex': 0},
           {'timestamp': 600, 'tankIndex': 0},
         ],
       },
@@ -298,6 +302,48 @@ void main() {
     )..where((t) => t.diveId.equals(diveId))).get();
     expect(switches, hasLength(2));
     expect(switches.every((s) => s.tankId == 'tank-a'), isTrue);
+  });
+
+  test('stores no switch for the gas the file says the dive starts on '
+      '(#5582)', () async {
+    final diveId = await seedDive(notes: '', buddy: '');
+    await seedTank(diveId, id: 'tank-a', tankOrder: 0);
+    await db
+        .into(db.gasSwitches)
+        .insert(
+          GasSwitchesCompanion.insert(
+            id: 'gs-old',
+            diveId: diveId,
+            tankId: 'tank-a',
+            timestamp: 10,
+            createdAt: 0,
+          ),
+        );
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {'order': 0, 'uddfTankId': '0:air', 'startPressure': 200.0},
+        ],
+        'gasSwitches': [
+          {'timestamp': 10, 'tankRef': '0:air'},
+        ],
+      },
+      now: DateTime(2026, 9, 3),
+    );
+
+    expect(
+      await (db.select(
+        db.gasSwitches,
+      )..where((t) => t.diveId.equals(diveId))).get(),
+      isEmpty,
+    );
+    // The dropped row was never published, so nothing is marked for it.
+    final marks = await (db.select(
+      db.syncRecords,
+    )..where((t) => t.entityType.equals('gasSwitches'))).get();
+    expect(marks.where((m) => m.recordId != 'gs-old'), isEmpty);
   });
 
   test('an edited switch list survives the resync (#32)', () async {
@@ -1022,7 +1068,7 @@ void main() {
             {'order': 1, 'uddfTankId': '1:deco', 'startPressure': 207.0},
           ],
           'gasSwitches': [
-            {'timestamp': 0, 'tankRef': '0:back gas'},
+            {'timestamp': 300, 'tankRef': '0:back gas'},
             {'timestamp': 1200, 'tankRef': '1:deco'},
           ],
         },
@@ -1053,7 +1099,7 @@ void main() {
             {'order': 1, 'uddfGasMixRef': 'mix-ean50', 'startPressure': 207.0},
           ],
           'gasSwitches': [
-            {'timestamp': 0, 'gasMixRef': 'mix-air'},
+            {'timestamp': 300, 'gasMixRef': 'mix-air'},
             {'timestamp': 1200, 'gasMixRef': 'mix-ean50'},
           ],
         },
@@ -1392,8 +1438,8 @@ void main() {
       expect(dive.decoConservatism, 1);
     });
 
-    test('a parse without a start CNS puts the column back to its default '
-        'of 0 (issue #2555)', () async {
+    test('a parse without a start CNS leaves the stored one (issue '
+        '#5528)', () async {
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1409,7 +1455,9 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.cnsStart, 0.0);
+      // From a download, a cloud sync or the first import: a file silent on
+      // it is no reason to drop it to 0.
+      expect(dive.cnsStart, 7.0);
     });
 
     test('writes the computer tissue snapshot the file parse carries, and '

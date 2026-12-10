@@ -21,7 +21,7 @@ void main() {
       .insert(
         MediaCompanion.insert(
           id: id,
-          diveId: Value(diveId),
+          legacyDiveId: Value(diveId),
           filePath: '/$id.jpg',
           fileType: Value(type),
           isFavorite: Value(favorite),

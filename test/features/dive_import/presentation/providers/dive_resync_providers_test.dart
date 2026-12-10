@@ -8,7 +8,9 @@ import 'package:submersion/core/database/database.dart' as db;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_resync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
 void main() {
@@ -129,6 +131,48 @@ void main() {
     expect(
       await container.read(diveHasImportedFileProvider('d1').future),
       isFalse,
+    );
+  });
+
+  test('diveReimportServiceProvider applies the diver\'s surfacing-pressure '
+      'preference, and follows a change to it (issue #5519)', () async {
+    final settings = MockSettingsNotifier(
+      const AppSettings(trimTankPressureAtSurfacing: false),
+    );
+    final container = ProviderContainer(
+      overrides: [settingsProvider.overrideWith((ref) => settings)],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(diveReimportServiceProvider).trimTankPressureAtSurfacing,
+      isFalse,
+    );
+
+    await settings.setTrimTankPressureAtSurfacing(true);
+
+    expect(
+      container.read(diveReimportServiceProvider).trimTankPressureAtSurfacing,
+      isTrue,
+    );
+  });
+
+  test('diveResyncOrchestratorProvider writes through '
+      'diveReimportServiceProvider, so a resync follows the setting', () {
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(
+            const AppSettings(trimTankPressureAtSurfacing: false),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(diveResyncOrchestratorProvider).writer,
+      same(container.read(diveReimportServiceProvider)),
     );
   });
 }

@@ -103,6 +103,23 @@ void main() {
     expect(harness.mutations.rearmed, [created.record.id]);
   });
 
+  // Issue #5272: a document the diver already has is filed, not saved
+  // twice; the page leaves with that one and says so.
+  testWidgets('a document already in the library leaves with that one', (
+    tester,
+  ) async {
+    final harness = await pumpNewDocumentPage(tester);
+    harness.save.existingId = 'already';
+    await typeTitle(tester, 'Nitrox');
+
+    await tester.tap(find.text(l.forms_save));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(harness.popped, 'already');
+    expect(find.text(l.documents_linkedExisting), findsOneWidget);
+  });
+
   testWidgets('in the pane, Save hands the id to the pane', (tester) async {
     final harness = await pumpNewDocumentPage(tester, embedded: true);
     await typeTitle(tester, 'Nitrox');

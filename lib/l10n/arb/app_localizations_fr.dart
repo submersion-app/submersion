@@ -8537,7 +8537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Durée totale';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp eau min';
+  String get diveLog_detail_stat_minTemp => 'Temp. min';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -15457,6 +15457,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_equipmentType_vest => 'Gilet néoprène';
 
   @override
+  String get enum_equipmentType_shorts => 'Short';
+
+  @override
   String get enum_equipmentType_wing => 'Wing';
 
   @override
@@ -21875,6 +21878,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count déjà dans votre bibliothèque : liés',
+      one: 'Déjà dans votre bibliothèque : lié',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27982,6 +27996,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plans enregistrés: tri';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Suggérer le détendeur de la dernière plongée';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Voyages: tri';
 
   @override
@@ -28785,6 +28803,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_handSetFields =>
       'Valeurs saisies à la main';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Blocs retirés';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -30888,6 +30909,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Classé dans';
+
+  @override
+  String get documents_owners_add => 'Classer sous un autre élément';
+
+  @override
+  String get documents_linkedExisting => 'Déjà dans votre bibliothèque : lié';
 
   @override
   String get documents_owner_pickerTitle => 'Classer dans';
@@ -42639,6 +42666,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher dans les sélecteurs de bloc';
 
   @override
+  String get tankPresets_suggestRegulator =>
+      'Suggérer le détendeur de la dernière plongée';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Choisir une taille de bloc renseigne le détendeur utilisé avec lui lors de votre dernière plongée';
+
+  @override
   String get tankPresets_title => 'Presets de blocs';
 
   @override
@@ -43368,6 +43403,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annulation...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Une autre réanalyse était déjà en cours, la vôtre n\'a donc pas démarré. Relancez-la une fois celle-ci terminée.';
+
+  @override
   String get reparseBatch_resultTitle => 'Réanalyse terminée';
 
   @override
@@ -43443,6 +43482,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Les valeurs saisies à la main sont conservées.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Le mode de plongée, le diluant, le conservatisme, le temps au fond et les valeurs de bloc modifiés dans une ancienne version de l\'app peuvent être remplacés.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43692,6 +43735,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Impossible de resynchroniser : le fichier original contient une plongée correspondante pour plusieurs plongeurs, et cette plongée n\'indique pas de laquelle elle provient';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45512,6 +45559,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get attrLabel_sock_type => 'Type';
 
   @override
+  String get attrLabel_shorts_type => 'Type';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Flottabilité';
 
   @override
@@ -46128,6 +46178,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Combinaison étanche (thermiques)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Néoprène';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tech (à poches)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Short de bain (tissu)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'Tracté';
@@ -58897,6 +58956,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Déco, sans palier';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolé)';
   }
@@ -66653,6 +66715,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_info_editGear => 'Modifier l\'équipement';
 
   @override
+  String get media_info_attachedTo => 'Rattaché à';
+
+  @override
+  String get media_info_attachedToAdd => 'Rattacher à un autre élément';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Retirer de $name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return 'Ouvrir $name';
   }
@@ -67778,6 +67851,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Plongées réanalysées';
+
+  @override
+  String get changeLog_label_resync =>
+      'Plongée resynchronisée à partir de son fichier original';
 
   @override
   String get changeLog_label_splitDive => 'Plongée scindée';

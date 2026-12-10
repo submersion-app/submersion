@@ -36,7 +36,10 @@ class SiteDiveMediaRepository {
   /// than [MediaRepository.watchMediaChanges] on purpose: opening a photo
   /// backfills its enrichment, which changes no count.
   Stream<void> watchCountChanges() => _db
-      .tableUpdates(TableUpdateQuery.onTable(_db.media))
+      // The dive links too (issue #5272): a sync writes those alone.
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([_db.media, _db.mediaOwnerLinks]),
+      )
       .debounce(MediaRepository.changeTickDebounce);
 
   /// How many media items the dives at [siteId] hold. What Site Details
@@ -60,7 +63,7 @@ class SiteDiveMediaRepository {
             '''
         SELECT COUNT(*) AS media_count
         FROM media
-        WHERE dive_id IN (SELECT id FROM dives WHERE ${scope.diveColumn} = ?)
+        WHERE ${_onScopeDivesOf('media', scope)}
           AND file_type NOT IN ($_nonBrowsablePlaceholders)
       ''',
             variables: [
@@ -99,8 +102,8 @@ class SiteDiveMediaRepository {
             '''
         SELECT m.*, ${enrichmentSelectColumns(_db)}
         FROM media m
-        LEFT JOIN media_enrichment e ON e.media_id = m.id
-        WHERE m.dive_id IN (SELECT id FROM dives WHERE ${scope.diveColumn} = ?)
+        LEFT JOIN media_enrichment e ON ${enrichmentJoinSql(m: 'm')}
+        WHERE ${_onScopeDivesOf('m', scope)}
           AND m.file_type NOT IN ($_nonBrowsablePlaceholders)
         ORDER BY m.taken_at IS NULL, m.taken_at, m.id
       ''',
@@ -111,7 +114,9 @@ class SiteDiveMediaRepository {
           )
           .get();
 
-      return [for (final row in rows) mediaItemFromJoinedRow(_db, row)];
+      return await withOwners(_db, [
+        for (final row in rows) mediaItemFromJoinedRow(_db, row),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media from dives at ${scope.diveColumn} ${scope.id}',
@@ -146,8 +151,8 @@ class SiteDiveMediaRepository {
             '''
         SELECT m.*, ${enrichmentSelectColumns(_db)}
         FROM media m
-        LEFT JOIN media_enrichment e ON e.media_id = m.id
-        WHERE m.dive_id IN (SELECT id FROM dives WHERE ${scope.diveColumn} = ?)
+        LEFT JOIN media_enrichment e ON ${enrichmentJoinSql(m: 'm')}
+        WHERE ${_onScopeDivesOf('m', scope)}
           AND m.file_type NOT IN ($_nonBrowsablePlaceholders)
         ORDER BY m.taken_at IS NULL, m.taken_at DESC, m.id DESC
         LIMIT ?
@@ -160,7 +165,9 @@ class SiteDiveMediaRepository {
           )
           .get();
 
-      return [for (final row in rows) mediaItemFromJoinedRow(_db, row)];
+      return await withOwners(_db, [
+        for (final row in rows) mediaItemFromJoinedRow(_db, row),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get recent media from dives at ${scope.diveColumn} '
@@ -172,3 +179,11 @@ class SiteDiveMediaRepository {
     }
   }
 }
+
+/// The media row [alias] is on one of [scope]'s dives (bound to the next
+/// `?`), by its owner links: a photo on two of them counts once (issue
+/// #5272).
+String _onScopeDivesOf(String alias, DiveMediaScope scope) =>
+    'EXISTS (SELECT 1 FROM media_owner_links sl WHERE sl.media_id = '
+    '$alias.id AND sl.dive_id IN '
+    '(SELECT id FROM dives WHERE ${scope.diveColumn} = ?))';

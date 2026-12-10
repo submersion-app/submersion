@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/editing/document_edit_fields.dart';
 import 'package:submersion/features/documents/presentation/editing/document_record.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_form_fields.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_owner_field.dart';
-import 'package:submersion/features/documents/presentation/widgets/document_owner_picker_sheet.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/tags/presentation/widgets/scoped_tags_field.dart';
@@ -94,11 +92,6 @@ class _DocumentDetailsCardEditorState
     super.dispose();
   }
 
-  Future<void> _pickOwner(DocumentOwner current) async {
-    final picked = await showDocumentOwnerPicker(context, current: current);
-    if (picked != null) _session.set(documentOwnerField, picked);
-  }
-
   Future<void> _pickDate(EditField<DocumentRecord, DateTime?> field) async {
     final now = DateTime.now();
     final picked = await showAppDatePicker(
@@ -142,10 +135,11 @@ class _DocumentDetailsCardEditorState
             // Not offered for a document another record's open Documents
             // card is creating: that record holds the link itself.
             if (!documentOwnerFixed(_session)) ...[
-              DocumentOwnerField(
-                owner: doc.owner,
+              DocumentOwnersField(
+                owners: doc.owners,
                 locked: documentOwnerLocked(doc),
-                onTap: () => _pickOwner(doc.owner),
+                onChanged: (owners) =>
+                    _session.set(documentOwnersField, owners),
               ),
               const SizedBox(height: 12),
             ],

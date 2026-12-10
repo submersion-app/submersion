@@ -40,10 +40,19 @@ SuitClassification? classifySuit(String? text) {
 
   if (_notASuit.hasMatch(s)) return null;
 
+  // Shorts named alone are not a suit (#5548), even when named for the suit
+  // they go over ("Drysuit shorts", "Wetsuit shorts 1.5mm"): the layer
+  // reader then gives them their own type. Joined to a suit ("5mm wetsuit +
+  // shorts") the text lists two items, and the suit is what it records.
+  if (MacDiveValueMapper.shortsGarment.hasMatch(s) &&
+      !_joinsItems.hasMatch(s)) {
+    return null;
+  }
+
   // Every vest alias counts (#3108), not only the English word in
-  // [_accessory]: "7mm core warmer" and "7mm Eisweste" name the vest.
-  final hasAccessory =
-      _accessory.hasMatch(s) || MacDiveValueMapper.vestGarment.hasMatch(s);
+  // [_accessory]: "7mm core warmer" and "7mm Eisweste" name the vest. Shorts
+  // (#5548) too: "1.5mm neoprene shorts" names the shorts, not a wetsuit.
+  final hasAccessory = _namesAccessory(s);
   final thickness = hasAccessory ? null : _singleThickness(s);
 
   if (_semiDry.hasMatch(s)) {
@@ -75,35 +84,57 @@ const Set<EquipmentType> _layerTypes = {
   EquipmentType.rashGuard,
   // A vest (#3108) worn with the suit, when the field names only the vest.
   EquipmentType.vest,
+  // Shorts (#5548), likewise.
+  EquipmentType.shorts,
 };
 
 /// The gear type an imported suit field names, or null when it names none.
 ///
 /// A wetsuit or drysuit comes from [classifySuit], with its thickness; a
-/// layer that names itself (undersuit, base layer, rash guard, vest) takes
-/// that type from the free-text mapper (#1885). The CSV and Subsurface XML
-/// importers share this rule; what each does with a null differs (#633).
+/// layer that names itself (undersuit, base layer, rash guard, vest,
+/// shorts) takes that type from the free-text mapper (#1885). The CSV and
+/// Subsurface XML importers share this rule; what each does with a null
+/// differs (#633).
 SuitClassification? classifySuitGear(String? text) {
   final classified = classifySuit(text);
   if (classified != null) return classified;
   final mapped = MacDiveValueMapper.equipmentType(text?.trim());
   if (mapped == null || !_layerTypes.contains(mapped)) return null;
-  return (
-    type: mapped,
-    thickness: mapped == EquipmentType.vest ? vestThickness(text) : null,
-  );
+  return (type: mapped, thickness: layerThickness(mapped, text));
 }
+
+/// The thickness a layer's name states, for the layers sold by thickness:
+/// the vest (#3108) and shorts (#5548). Null for any other type.
+String? layerThickness(EquipmentType type, String? text) => switch (type) {
+  EquipmentType.vest => vestThickness(text),
+  EquipmentType.shorts => shortsThickness(text),
+  _ => null,
+};
 
 /// The thickness a vest's name states (#3108), read the way a wetsuit's is:
 /// exactly one token, and none when the text also names another accessory
 /// ("Ice vest, 5mm gloves"), whose thickness it could be.
-String? vestThickness(String? text) {
+String? vestThickness(String? text) =>
+    _garmentThickness(text, MacDiveValueMapper.vestGarment);
+
+/// The thickness the name of a pair of shorts states (#5548), by the vest's
+/// rule: "1.5mm neoprene shorts" is 1.5 mm, "Tech shorts, 5mm hood" is none.
+String? shortsThickness(String? text) =>
+    _garmentThickness(text, MacDiveValueMapper.shortsGarment);
+
+String? _garmentThickness(String? text, RegExp garment) {
   final s = text?.trim().toLowerCase();
   if (s == null || s.isEmpty) return null;
-  final rest = s.replaceAll(MacDiveValueMapper.vestGarment, ' ');
-  if (_accessory.hasMatch(rest)) return null;
+  if (_namesAccessory(s.replaceAll(garment, ' '))) return null;
   return _singleThickness(s);
 }
+
+/// Whether [s] names an accessory or a layer worn with the suit, by any of
+/// its names.
+bool _namesAccessory(String s) =>
+    _accessory.hasMatch(s) ||
+    MacDiveValueMapper.vestGarment.hasMatch(s) ||
+    MacDiveValueMapper.shortsGarment.hasMatch(s);
 
 final RegExp _notASuit = RegExp(
   r'under\s?suit|under\s?garment|base[\s-]?layer|rash[\s-]?guard|skin\s?suit',
@@ -121,7 +152,13 @@ final RegExp _wetWord = RegExp(r'\bwet(?:[\s-]?suits?)?\b');
 final RegExp _drysuitWord = RegExp(r'\bdry[\s-]?suits?\b');
 final RegExp _wetsuitWord = RegExp(r'\bwet[\s-]?suits?\b');
 final RegExp _drysuitStyle = RegExp(r'\b(?:membrane|trilam)');
-final RegExp _wetsuitStyle = RegExp(r'\bshort(?:y|ie)');
+// A shorty and a short john (#5548) are wetsuit styles, never shorts.
+final RegExp _wetsuitStyle = RegExp(r'\bshort(?:y|ie|[\s-]*johns?\b)');
+
+/// A word or sign that joins two items in one name ("wetsuit + shorts",
+/// "suit, hood", "suit with shorts"). A slash is left out: it joins the
+/// panels of a thickness designation ("5/4").
+final RegExp _joinsItems = RegExp(r'[+&,]|\b(?:and|with|und|mit)\b|\bw/');
 
 const String _panel = r'\d+(?:\.\d+)?';
 

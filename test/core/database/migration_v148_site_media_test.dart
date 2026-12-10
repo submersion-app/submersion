@@ -7,8 +7,12 @@ import 'package:submersion/core/database/database.dart';
 /// site_id) pairs keeping the oldest row, and adds the partial unique index
 /// that prevents the same gallery asset being linked to one site twice --
 /// the site-side mirror of the dive-side v38 pair.
+///
+/// v433 (issue #5272) drops that unique index again: a photo can belong to
+/// many records, so an asset on one site twice is no longer refused. The
+/// fixture runs the whole ladder from 147, so these tests see both rungs.
 void main() {
-  // Stamped at 147 so ONLY the v148 step runs, isolating what is asserted.
+  // Stamped at 147 so the ladder starts at the v148 step.
   NativeDatabase setupDb(
     void Function(dynamic rawDb) seed, {
     bool withSiteId = true,
@@ -58,14 +62,17 @@ void main() {
     return rows.map((r) => r.read<String>('id')).toList();
   }
 
-  test('creates the site query index and the site dedupe index', () async {
-    final db = AppDatabase(setupDb((_) {}));
-    addTearDown(db.close);
+  test(
+    'creates the site query index; v433 drops the site dedupe index',
+    () async {
+      final db = AppDatabase(setupDb((_) {}));
+      addTearDown(db.close);
 
-    final names = await indexNames(db);
-    expect(names, contains('idx_media_site_id'));
-    expect(names, contains('idx_media_asset_site_unique'));
-  });
+      final names = await indexNames(db);
+      expect(names, contains('idx_media_site_id'));
+      expect(names, isNot(contains('idx_media_asset_site_unique')));
+    },
+  );
 
   test(
     'collapses duplicate asset/site pairs, keeping the oldest row',
@@ -122,8 +129,9 @@ void main() {
     final survivors = await mediaIds(db);
     expect(survivors, hasLength(1));
     expect(survivors.single, anyOf('tie-a', 'tie-b'));
-    // The unique index must exist, i.e. its creation was not aborted.
-    expect(await indexNames(db), contains('idx_media_asset_site_unique'));
+    // The migration ran to the end: the database opened at the current
+    // version rather than aborting at the v148 index.
+    expect(await indexNames(db), contains('idx_media_site_id'));
   });
 
   test('leaves rows alone when either half of the pair is null', () async {
@@ -152,38 +160,25 @@ void main() {
     ]);
   });
 
-  test(
-    'the unique index rejects a duplicate link created afterwards',
-    () async {
-      final db = AppDatabase(
-        setupDb((rawDb) {
-          insertMedia(
-            rawDb,
-            'first',
-            assetId: 'a1',
-            siteId: 's1',
-            createdAt: 10,
-          );
-        }),
-      );
-      addTearDown(db.close);
+  test('since v433 the same asset may be added to a site again', () async {
+    final db = AppDatabase(
+      setupDb((rawDb) {
+        insertMedia(rawDb, 'first', assetId: 'a1', siteId: 's1', createdAt: 10);
+      }),
+    );
+    addTearDown(db.close);
 
-      await expectLater(
-        db.customStatement(
-          'INSERT INTO media (id, platform_asset_id, site_id, created_at) '
-          "VALUES ('dup', 'a1', 's1', 40)",
-        ),
-        throwsA(isA<Exception>()),
-      );
-
-      // The same asset on a different site is still allowed.
-      await db.customStatement(
-        'INSERT INTO media (id, platform_asset_id, site_id, created_at) '
-        "VALUES ('other-site', 'a1', 's2', 40)",
-      );
-      expect(await mediaIds(db), ['first', 'other-site']);
-    },
-  );
+    // One photo, many owners (issue #5272): no index refuses it.
+    await db.customStatement(
+      'INSERT INTO media (id, platform_asset_id, site_id, created_at) '
+      "VALUES ('dup', 'a1', 's1', 40)",
+    );
+    await db.customStatement(
+      'INSERT INTO media (id, platform_asset_id, site_id, created_at) '
+      "VALUES ('other-site', 'a1', 's2', 40)",
+    );
+    expect(await mediaIds(db), ['dup', 'first', 'other-site']);
+  });
 
   test('no-ops on a media table that predates the site_id column', () async {
     // Migration-test fixtures build only the columns their own step needs,

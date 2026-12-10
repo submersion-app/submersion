@@ -101,7 +101,7 @@ void main() {
     final m = await repo.createMedia(item('m1', diveId: 'd1'));
     final built = buildService();
 
-    final outcome = await built.service.unlinkFromDive([m.id]);
+    final outcome = await built.service.unlinkFromDive([m.id], diveId: 'd1');
 
     expect(built.deleted, [m.id]);
     expect(await repo.getMediaById(m.id), isNull);
@@ -117,7 +117,7 @@ void main() {
       final m = await repo.createMedia(item('m1', diveId: 'd1', siteId: 's1'));
       final built = buildService();
 
-      final outcome = await built.service.unlinkFromDive([m.id]);
+      final outcome = await built.service.unlinkFromDive([m.id], diveId: 'd1');
 
       expect(built.deleted, isEmpty, reason: 'a site still needs this photo');
       final kept = await repo.getMediaById(m.id);
@@ -138,7 +138,10 @@ void main() {
     );
     final built = buildService();
 
-    final outcome = await built.service.unlinkFromDive([plain.id, onSite.id]);
+    final outcome = await built.service.unlinkFromDive([
+      plain.id,
+      onSite.id,
+    ], diveId: 'd1');
 
     expect(built.deleted, [plain.id]);
     expect(await repo.getMediaById(plain.id), isNull);
@@ -169,7 +172,7 @@ void main() {
       );
       final built = buildService();
 
-      await built.service.unlinkFromDive([m.id]);
+      await built.service.unlinkFromDive([m.id], diveId: 'd1');
 
       expect((await repo.getMediaById(m.id))!.enrichment, isNull);
 
@@ -228,7 +231,7 @@ void main() {
 
   test('an empty selection is a no-op', () async {
     final built = buildService();
-    final outcome = await built.service.unlinkFromDive(const []);
+    final outcome = await built.service.unlinkFromDive(const [], diveId: 'd1');
     expect(built.deleted, isEmpty);
     expect(outcome.deleted, 0);
     expect(outcome.keptLinked, 0);
@@ -312,7 +315,10 @@ void main() {
       );
       final built = buildService();
 
-      expect(await built.service.idsWithUserMetadataAtRisk([kept.id]), isEmpty);
+      expect(
+        await built.service.idsWithUserMetadataAtRisk([kept.id], diveId: 'd1'),
+        isEmpty,
+      );
     });
 
     test('reports metadata on media the unlink would delete', () async {
@@ -322,9 +328,12 @@ void main() {
       );
       final built = buildService();
 
-      expect(await built.service.idsWithUserMetadataAtRisk([doomed.id]), {
-        doomed.id,
-      });
+      expect(
+        await built.service.idsWithUserMetadataAtRisk([
+          doomed.id,
+        ], diveId: 'd1'),
+        {doomed.id},
+      );
     });
   });
 
@@ -334,7 +343,7 @@ void main() {
       final m = await repo.createMedia(item('m1', siteId: 's1'));
       final built = buildService();
 
-      final outcome = await built.service.unlinkFromSite([m.id]);
+      final outcome = await built.service.unlinkFromSite([m.id], siteId: 's1');
 
       expect(built.deleted, [m.id]);
       expect(await repo.getMediaById(m.id), isNull);
@@ -352,7 +361,9 @@ void main() {
         );
         final built = buildService();
 
-        final outcome = await built.service.unlinkFromSite([m.id]);
+        final outcome = await built.service.unlinkFromSite([
+          m.id,
+        ], siteId: 's1');
 
         expect(built.deleted, isEmpty, reason: 'a dive still needs this photo');
         final kept = await repo.getMediaById(m.id);
@@ -380,7 +391,7 @@ void main() {
         final atRisk = await built.service.idsWithUserMetadataAtRiskForSite([
           kept.id,
           gone.id,
-        ]);
+        ], siteId: 's1');
 
         expect(atRisk, {gone.id});
       },
@@ -388,7 +399,10 @@ void main() {
 
     test('an empty list is a no-op', () async {
       final built = buildService();
-      final outcome = await built.service.unlinkFromSite(const []);
+      final outcome = await built.service.unlinkFromSite(
+        const [],
+        siteId: 's1',
+      );
       expect(outcome.deleted, 0);
       expect(outcome.keptLinked, 0);
       expect(built.deleted, isEmpty);

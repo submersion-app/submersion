@@ -75,21 +75,29 @@ void main() {
     expect(await diveOf('m3'), 'd2');
   });
 
-  test('a move is filed under the dive the items moved to', () async {
+  test('a move is filed under the dive the items moved to, and the links '
+      'it removed under the dive they left', () async {
     await repo.reassignMediaToDive(['m1', 'm2'], 'd2');
     await changeLog.settleAll();
 
+    // A dive link is about its dive, even once removed (issue #5272).
     final roots = await db
         .customSelect(
-          'SELECT DISTINCT root_table, root_id FROM change_log_events',
+          'SELECT DISTINCT action, root_table, root_id '
+          "FROM change_log_events WHERE table_name = 'media_owner_links'",
         )
         .get();
-    final pairs = {
+    final byAction = {
       for (final row in roots)
-        (row.read<String?>('root_table'), row.read<String?>('root_id')),
+        (
+          row.read<String>('action'),
+          row.read<String?>('root_table'),
+          row.read<String?>('root_id'),
+        ),
     };
-    expect(pairs, contains(('dives', 'd2')));
-    expect(pairs, isNot(contains(('dives', 'd1'))));
+    expect(byAction, contains(('I', 'dives', 'd2')));
+    expect(byAction, contains(('D', 'dives', 'd1')));
+    expect(byAction, isNot(contains(('I', 'dives', 'd1'))));
   });
 
   test('a move inside another operation is part of it', () async {

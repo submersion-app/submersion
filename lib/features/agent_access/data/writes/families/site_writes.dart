@@ -98,6 +98,30 @@ class SiteWrites extends WritableEntry {
   @override
   String get note => shareNote;
 
+  /// A country written as it stands still re-reads a code the row lacks: an
+  /// import may have stored the text alone, and the plan must not drop the
+  /// write as unchanged.
+  @override
+  Set<String> get effectFields => const {'country'};
+
+  @override
+  Future<SideEffects> sideEffects(
+    String id,
+    String? ownerId,
+    RecordUpdate update,
+    Map<String, Object?> document,
+  ) async {
+    if (!update.values.containsKey('country')) return const SideEffects();
+    final stored = document['country_code'] as String?;
+    final code = countryCodeOnSave(
+      country: update.values['country'] as String?,
+      known: (country: document['country'] as String?, code: stored),
+    );
+    return code == stored
+        ? const SideEffects()
+        : SideEffects(fields: {'country_code': code});
+  }
+
   /// The link table and column of each relation.
   static const _links = {
     'tags': ('site_tags', 'tag_id'),
@@ -133,7 +157,10 @@ class SiteWrites extends WritableEntry {
         ? 0
         : await countRows(
             'media',
-            '"site_id" = ?1 AND "dive_id" IN (${marksFrom2(dives.length)})',
+            'EXISTS (SELECT 1 FROM media_owner_links l WHERE l.media_id = '
+                'media.id AND l.site_id = ?1) AND EXISTS (SELECT 1 FROM '
+                'media_owner_links l WHERE l.media_id = media.id AND '
+                'l.dive_id IN (${marksFrom2(dives.length)}))',
             id,
             dives,
           );
@@ -212,7 +239,13 @@ class SiteWrites extends WritableEntry {
     // here.
     if (check.kind == ChangeKind.update &&
         check.relations.values.every((delta) => delta.isEmpty) &&
-        check.values.keys.every(_privateKeys.contains)) {
+        check.values.keys.every(
+          (key) =>
+              _privateKeys.contains(key) ||
+              // A country restated as it stands is no edit of the library's.
+              (key == 'country' &&
+                  check.values[key] == check.document?['country']),
+        )) {
       return null;
     }
     return const PlanBlock(

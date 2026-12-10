@@ -21,6 +21,7 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../records/record_harness.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 class _FakeConfirmer implements WriteConfirmer {
   _FakeConfirmer({this.answer = true, this.onAsk});
@@ -497,7 +498,7 @@ void main() {
           DocumentsCompanion.insert(
             id: 'doc-1',
             diverId: const Value(kDiverA),
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
             type: 'other',
             createdAt: t,
             updatedAt: t,
@@ -547,7 +548,7 @@ void main() {
           DocumentsCompanion.insert(
             id: 'doc-cert',
             diverId: const Value(kDiverA),
-            certificationId: const Value('c1'),
+            legacyCertificationId: const Value('c1'),
             type: 'other',
             createdAt: t,
             updatedAt: t,
@@ -598,7 +599,7 @@ void main() {
             takenAt: const Value(t),
             createdAt: t,
             updatedAt: t,
-            siteId: const Value('s1'),
+            legacySiteId: const Value('s1'),
           ),
         );
     final catalog = _RefusingCatalog(repositories);
@@ -617,10 +618,7 @@ void main() {
       _refusedWith(AgentToolErrorCode.writeRefused),
     );
 
-    final kept = await (db.select(
-      db.media,
-    )..where((m) => m.id.equals('photo'))).getSingleOrNull();
-    expect(kept?.siteId, 's1');
+    expect(await mediaOwner(db, 'photo', 'site_id'), 's1');
   });
 
   test('a link made to a deleted record after the preview is stale', () async {
