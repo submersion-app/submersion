@@ -60,7 +60,16 @@ Future<void> rezeroDiveTimeline({
   }
   final pinned =
       await (db.select(db.media)..where(
-            (t) => t.diveId.equals(diveId) & t.manualElapsedSeconds.isNotNull(),
+            (t) =>
+                existsQuery(
+                  db.selectOnly(db.mediaOwnerLinks)
+                    ..addColumns([db.mediaOwnerLinks.id])
+                    ..where(
+                      db.mediaOwnerLinks.mediaId.equalsExp(t.id) &
+                          db.mediaOwnerLinks.diveId.equals(diveId),
+                    ),
+                ) &
+                t.manualElapsedSeconds.isNotNull(),
           ))
           .get();
   for (final row in pinned) {

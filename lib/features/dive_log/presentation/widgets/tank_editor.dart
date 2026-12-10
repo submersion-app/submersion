@@ -1192,9 +1192,11 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   /// the active diver's dives: another diver's regulator was not theirs.
   /// Dropped once a newer spec choice than this preset came in while it
   /// loaded: a lookup for a preset the diver has since left must not land
-  /// on the tank they picked after it.
+  /// on the tank they picked after it. Skipped when the diver has turned
+  /// the suggestion off (issue #5569): they fill the field in themselves.
   void _prefillRegulatorFor(String presetName) {
     if (_regulatorIds.isNotEmpty) return;
+    if (!ref.read(settingsProvider).suggestRegulatorFromLastDive) return;
     final choice = _specChoice;
     // A convenience, not a requirement: a host without a database (widget
     // tests, previews) must not break preset selection.

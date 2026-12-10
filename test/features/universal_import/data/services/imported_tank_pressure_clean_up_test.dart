@@ -1,0 +1,64 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
+
+/// The cylinder-pressure clean-up a file import applies, shared with resync
+/// so the two cannot drift apart (issue #5519).
+void main() {
+  /// A 10 m dive that surfaces at 100 bar, then a surface tail that bleeds
+  /// down to 70 bar.
+  Map<String, dynamic> dive({required double start, required double end}) => {
+    'tanks': [
+      {'startPressure': start, 'endPressure': end},
+    ],
+    'profile': [
+      for (final (t, depth, bar) in [
+        (0, 10.0, 200.0),
+        (600, 10.0, 150.0),
+        (1200, 10.0, 100.0),
+        (1260, 0.0, 85.0),
+        (1320, 0.0, 70.0),
+      ])
+        {
+          'timestamp': t,
+          'depth': depth,
+          'allTankPressures': [
+            {'tankIndex': 0, 'pressure': bar},
+          ],
+        },
+    ],
+  };
+
+  double? endOf(Map<String, dynamic> d) =>
+      ((d['tanks'] as List).single as Map)['endPressure'] as double?;
+  double? startOf(Map<String, dynamic> d) =>
+      ((d['tanks'] as List).single as Map)['startPressure'] as double?;
+
+  test('with the trim on, the end pressure is the surfacing reading', () {
+    final cleaned = importedDiveTankPressures(
+      dive(start: 200, end: 70),
+      trimAtSurfacing: true,
+    );
+
+    expect(endOf(cleaned), 100.0);
+  });
+
+  test('with the trim off, the file\'s end pressure stands', () {
+    final cleaned = importedDiveTankPressures(
+      dive(start: 200, end: 70),
+      trimAtSurfacing: false,
+    );
+
+    expect(endOf(cleaned), 70.0);
+  });
+
+  test('a dropout start is replaced whatever the trim says', () {
+    for (final trim in [true, false]) {
+      final cleaned = importedDiveTankPressures(
+        dive(start: 0, end: 70),
+        trimAtSurfacing: trim,
+      );
+
+      expect(startOf(cleaned), 200.0, reason: 'trimAtSurfacing: $trim');
+    }
+  });
+}

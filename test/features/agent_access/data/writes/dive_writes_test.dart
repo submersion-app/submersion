@@ -193,7 +193,7 @@ void main() {
             takenAt: const Value(seededClock + 660000),
             createdAt: t,
             updatedAt: t,
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
           ),
         );
 

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -72,6 +73,49 @@ void main() {
     ]);
     expect(refused.items.single.block!.reason, BlockReason.unknownReference);
   });
+
+  test(
+    "a buddy takes a custom role of the dive's profile, not another's",
+    () async {
+      Future<void> role(String id, String diverId) => db
+          .into(db.diveRoles)
+          .insert(
+            DiveRolesCompanion.insert(
+              id: id,
+              name: id,
+              createdAt: kSeedTime,
+              updatedAt: kSeedTime,
+              diverId: Value(diverId),
+            ),
+          );
+      await role('ours', kDiverA);
+      await role('theirs', kDiverB);
+      final rui = await make('buddies', {'name': 'Rui'});
+
+      await h.run([
+        updateOp('dives', 'd1', {
+          'buddy_roles': {
+            rui: ['ours', 'instructor'],
+          },
+        }),
+      ]);
+      final on = {
+        for (final b in await BuddyRepository().getBuddiesForDive('d1'))
+          b.buddy.id: [for (final r in b.roles) r.id],
+      };
+      expect(on[rui], unorderedEquals(['ours', 'instructor']));
+
+      final refused = await h.preview([
+        updateOp('dives', 'd1', {
+          'buddy_roles': {
+            rui: ['theirs'],
+          },
+        }),
+      ]);
+      expect(refused.items.single.block!.reason, BlockReason.unknownReference);
+      expect(refused.items.single.block!.detail, contains('theirs'));
+    },
+  );
 
   test('moving a dive to a trip stretches the trip, listed', () async {
     final trip = await make('trips', {

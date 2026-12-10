@@ -746,7 +746,10 @@ class EquipmentRepository {
       );
     }
     if (split.unlinkIds.isNotEmpty) {
-      await _mediaRepository.unlinkMediaFromDeletedEquipment(split.unlinkIds);
+      await _mediaRepository.unlinkMediaFromDeletedEquipment(
+        split.unlinkIds,
+        ids,
+      );
     }
   }
 

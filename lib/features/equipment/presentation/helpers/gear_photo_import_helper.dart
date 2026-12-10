@@ -167,22 +167,33 @@ class GearPhotoImportHelper {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            // Re-picked photos already on the item are skipped; say so
-            // rather than reporting a bare "0 imported".
+            // Re-picked photos already on the item are skipped, and ones
+            // already in the library linked (#5272); say so rather than
+            // reporting a bare "0 imported".
             content: Text(
-              result.skippedDuplicates > 0
-                  ? context.l10n.media_import_importedAndSkipped(
-                      result.imported.length,
-                      result.skippedDuplicates,
-                    )
-                  : context.l10n.media_import_importedPhotos(
-                      result.imported.length,
-                    ),
+              [
+                // Every pick already in the library: only that is said.
+                if (result.imported.isNotEmpty ||
+                    result.skippedDuplicates > 0 ||
+                    result.linkedExisting == 0)
+                  result.skippedDuplicates > 0
+                      ? context.l10n.media_import_importedAndSkipped(
+                          result.imported.length,
+                          result.skippedDuplicates,
+                        )
+                      : context.l10n.media_import_importedPhotos(
+                          result.imported.length,
+                        ),
+                if (result.linkedExisting > 0)
+                  context.l10n.media_import_linkedExisting(
+                    result.linkedExisting,
+                  ),
+              ].join('\n'),
             ),
           ),
         );
       }
-      return result.imported.isNotEmpty;
+      return result.imported.isNotEmpty || result.linkedExisting > 0;
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -39,13 +39,25 @@ class HeldMediaReleaser {
     final present = {for (final row in rows) row.id};
     await _held.release(ids.difference(present));
 
+    // A held row may go once it gained a dive, site or gear link (issue
+    // #5272).
+    final l = _db.mediaOwnerLinks;
+    final placed = {
+      for (final r
+          in await (_db.selectOnly(l)
+                ..addColumns([l.mediaId])
+                ..where(
+                  l.mediaId.isIn(present) &
+                      (l.diveId.isNotNull() |
+                          l.siteId.isNotNull() |
+                          l.equipmentId.isNotNull()),
+                ))
+              .get())
+        r.read(l.mediaId)!,
+    };
     final ready = [
       for (final row in rows)
-        if (!holding ||
-            row.diveId != null ||
-            row.siteId != null ||
-            row.equipmentId != null)
-          row.id,
+        if (!holding || placed.contains(row.id)) row.id,
     ];
     final at = _now().millisecondsSinceEpoch;
     for (final id in ready) {
@@ -96,6 +108,8 @@ class HeldMediaReleaser {
         'mediaIdentificationCrops',
         await ids('media_identification_crops', 'id'),
       ),
+      // What the photo is on (issue #5272).
+      ('mediaOwnerLinks', await ids('media_owner_links', 'id')),
     ];
   }
 }

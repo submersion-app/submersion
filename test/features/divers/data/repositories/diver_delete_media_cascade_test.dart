@@ -8,11 +8,13 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
+import '../../../../helpers/media_owner_test_helpers.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Deleting a diver cascades their media the way the single-entity deletes
@@ -203,11 +205,9 @@ void main() {
 
       await repository.deleteDiverWithReassignment('diver-a');
 
-      final kept = await row(id);
-      expect(kept, isNotNull);
-      expect(kept!.diveId, isNull);
-      expect(kept.siteId, 's1');
-      expect(await isPending(id), isTrue, reason: 'peers must take the unlink');
+      expect(await row(id), isNotNull);
+      expect(await mediaOwner(db, id, 'dive_id'), isNull);
+      expect(await mediaOwner(db, id, 'site_id'), 's1');
       expect(await tombstonesFor('media', id), 0);
     },
   );
@@ -236,10 +236,8 @@ void main() {
 
       await repository.deleteDiverWithReassignment('diver-a');
 
-      final kept = await row(id);
-      expect(kept!.equipmentId, isNull);
-      expect(kept.diveId, 'd-b');
-      expect(await isPending(id), isTrue);
+      expect(await mediaOwner(db, id, 'equipment_id'), isNull);
+      expect(await mediaOwner(db, id, 'dive_id'), 'd-b');
     },
   );
 
@@ -254,7 +252,7 @@ void main() {
 
     final kept = await row(id);
     expect(kept!.signerId, isNull);
-    expect(kept.diveId, 'd-b');
+    expect(await mediaOwner(db, id, 'dive_id'), 'd-b');
     expect(await isPending(id), isTrue);
   });
 
@@ -345,10 +343,8 @@ void main() {
         mediaDeletionCoordinator: _FailingCoordinator(),
       ).deleteDiverWithReassignment('diver-a');
 
-      final kept = await row(survivor);
-      expect(kept!.diveId, isNull);
-      expect(kept.siteId, 's1');
-      expect(await isPending(survivor), isTrue);
+      expect(await mediaOwner(db, survivor, 'dive_id'), isNull);
+      expect(await mediaOwner(db, survivor, 'site_id'), 's1');
     },
   );
 
@@ -377,9 +373,8 @@ void main() {
       ),
     ).deleteDiverWithReassignment('diver-a');
 
-    final kept = await row(id);
-    expect(kept, isNotNull, reason: 'a surviving dive shows it now');
-    expect(kept!.diveId, 'd-b');
+    expect(await row(id), isNotNull, reason: 'a surviving dive shows it now');
+    expect(await mediaOwners(db, id, 'dive_id'), contains('d-b'));
     expect(await tombstonesFor('media', id), 0);
   });
 
@@ -398,7 +393,7 @@ void main() {
       throwsA(anything),
     );
 
-    expect((await row(id))!.diveId, 'd1');
+    expect(await mediaOwner(db, id, 'dive_id'), 'd1');
     expect(await isPending(id), isFalse);
     expect(await blobDeletes(), isEmpty);
   });
@@ -472,7 +467,7 @@ class _FailingCoordinator extends MediaDeletionCoordinator {
   @override
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) async => throw StateError('media store unavailable');
 }

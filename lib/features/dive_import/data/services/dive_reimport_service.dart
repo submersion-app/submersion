@@ -3,8 +3,11 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/starting_gas_switch_repair.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -13,10 +16,13 @@ import 'package:submersion/features/dive_import/data/services/missing_computer_a
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
     as codec;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -25,11 +31,12 @@ import 'package:submersion/features/dive_log/domain/entities/computer_tissue_sna
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_role_upgrade.dart';
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/source_ownership.dart';
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
-import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 
 /// Outcome of one [DiveReimportService.applyReimport] call.
@@ -90,6 +97,7 @@ class DiveReimportService {
 
   DiveReimportService({
     required this.db,
+    this.trimTankPressureAtSurfacing = true,
     SyncRepository? syncRepository,
     ProfileSeriesRepository? profileSeries,
     TankPressureRepository? tankPressureRepository,
@@ -100,6 +108,12 @@ class DiveReimportService {
            tankPressureRepository ?? TankPressureRepository(database: db),
        _missingComputers = missingComputers ?? MissingComputerAttacher(db: db);
 
+  /// The diver's preference for reading cylinder end pressure at the moment
+  /// of surfacing rather than at the end of the recording (issue #1092). The
+  /// import applies it, so a resync applies it too (issue #5519), as a
+  /// dive-computer re-parse does.
+  final bool trimTankPressureAtSurfacing;
+
   final SyncRepository _syncRepository;
   final ProfileSeriesRepository _profileSeries;
   final TankPressureRepository _tankPressureRepository;
@@ -108,11 +122,16 @@ class DiveReimportService {
   /// Values the diver set by hand stay, the dive's (issue #4909) and its
   /// cylinders' (issue #5057), unless named in [replaceHandSet], the values
   /// the diver chose the file's value for after [previewHandSetChanges].
+  ///
+  /// With [startSetByHand] the dive's start counts as set by hand though no
+  /// mark says so: the diver moved it before marks were stored, and this
+  /// write stores the mark (issue #5523).
   Future<DiveReimportResult> applyReimport({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
     Iterable<HandSetReviewChange> replaceHandSet = const [],
+    bool startSetByHand = false,
   }) async {
     final diveRow = await (db.select(
       db.dives,
@@ -120,14 +139,11 @@ class DiveReimportService {
     if (diveRow == null) {
       return const DiveReimportResult.skipped(DiveResyncFailure.diveMissing);
     }
-    // The file's cylinder pressures as an import writes them, with each
-    // signal dropout or lead-in reading the import replaced (issue #2441)
-    // replaced again, so a resync never puts one back (issue #4665).
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
 
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
-    await db.transaction(() async {
+    Future<void> rewrite() async {
       final sourceRows = await (db.select(
         db.diveDataSources,
       )..where((t) => t.diveId.equals(diveId))).get();
@@ -159,19 +175,22 @@ class DiveReimportService {
           diveData: fileData,
           now: now,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
+          source: primary,
+          startSetByHand: startSetByHand,
         );
       }
 
       if (ownsEverything) {
         final tanks = await _carryOverTanks(
           diveId: diveId,
+          sourceId: primary?.id,
           diveData: fileData,
           rawDiveData: diveData,
           now: now,
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
 
-        await _replaceGasSwitches(
+        final insertedSwitchIds = await _replaceGasSwitches(
           diveId: diveId,
           diveData: fileData,
           tanks: tanks,
@@ -192,6 +211,13 @@ class DiveReimportService {
           now: now,
         );
 
+        // After the profile, whose first sample opens the start window.
+        await _settleGasSwitches(
+          diveId: diveId,
+          insertedIds: insertedSwitchIds,
+          now: now,
+        );
+
         await _replaceProfileEvents(
           diveId: diveId,
           diveData: fileData,
@@ -199,12 +225,15 @@ class DiveReimportService {
         );
 
         // A tank the file gained is new, with no source yet (v251, issue
-        // #2716); the dive's sources are already in place.
+        // #2716); the dive's sources are already in place. Only a cylinder
+        // this resync wrote: one the diver added and the file left alone
+        // keeps its clock (issue #5529).
         await attributeTankSources(
           db,
           _syncRepository,
           diveId,
           now: now.millisecondsSinceEpoch,
+          only: tanks.written,
         );
       }
 
@@ -213,23 +242,91 @@ class DiveReimportService {
         diveData: fileData,
         now: now,
       );
-    });
 
-    SyncEventBus.notifyLocalChange();
-    // A serial the resync just gave a cylinder gets its Transmitter item, as
-    // an import's does (#3676), and may be one the diver has set up (issue
-    // #4388). Best-effort, after the commit, like the computers.
-    await settleTransmittersForDives([diveId]);
-    final computersAdded = await _addMissingComputers(
-      diveId: diveId,
-      diveData: fileData,
-      primary: primarySource,
-      now: now,
+      // Drop the stored safety review when this resync rewrote what it
+      // graded, the dive row or the profile and what hangs off it, so it
+      // recomputes on next view, as a re-parse's does (#1641). A dive left
+      // wholly alone keeps a review that is still valid.
+      if (primary != null || sourceRows.isEmpty || ownsEverything) {
+        await SafetyFindingsRepository.clearReviewForDive(
+          db,
+          _syncRepository,
+          diveId,
+        );
+      }
+    }
+
+    // Filed under a resync entry of its own, so the History entry keeps the
+    // profile and pressure series this replaces and notes the ones it
+    // writes, and a revert swaps them back (issue #5518), as a re-parse's
+    // does (issue #4848). The change log's context is database-wide, so it
+    // is installed and restored inside the write transaction: no other
+    // writer can join the entry.
+    final operationId = await db.transaction(
+      () => ChangeLogScope.bulk(
+        db,
+        label: ChangeLogLabels.resync,
+        body: () async {
+          await rewrite();
+          return ChangeLogScope.currentOperationId;
+        },
+      ),
     );
+
+    final computersAdded = await _inResyncEntry(
+      diveId: diveId,
+      operationId: operationId,
+      body: () async {
+        // A serial the resync just gave a cylinder gets its Transmitter
+        // item, as an import's does (#3676), and may be one the diver has
+        // set up (issue #4388). Best-effort, after the commit, like the
+        // computers.
+        await settleTransmittersForDives([diveId]);
+        return _addMissingComputers(
+          diveId: diveId,
+          diveData: fileData,
+          primary: primarySource,
+          now: now,
+        );
+      },
+    );
+    // Once, after every write the resync files, so sync picks the dive up
+    // whole.
+    SyncEventBus.notifyLocalChange();
     return DiveReimportResult.updated(
       profilePreserved: profilePreserved,
       computersAdded: computersAdded,
     );
+  }
+
+  /// Runs [body], the best-effort work after a resync's commit, under the
+  /// resync's entry [operationId], so a revert from History takes back the
+  /// computers and transmitters it added with the rest (issue #5518). Its
+  /// own transaction keeps another writer out of that entry. The resync has
+  /// committed, so a failure here is logged and costs only what [body]
+  /// would have added.
+  Future<int> _inResyncEntry({
+    required String diveId,
+    required String? operationId,
+    required Future<int> Function() body,
+  }) async {
+    try {
+      return await db.transaction(
+        () => ChangeLogScope.bulk(
+          db,
+          label: ChangeLogLabels.resync,
+          reopenId: operationId,
+          body: body,
+        ),
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Resync of dive $diveId could not finish its follow-up writes',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return 0;
+    }
   }
 
   /// Adds the computers the fresh parse carries and the dive lacks, after
@@ -248,7 +345,11 @@ class DiveReimportService {
     try {
       return await _missingComputers.attach(
         diveId: diveId,
-        diveData: diveData,
+        // Without the file's start: the attacher re-bases a computer by how
+        // far another file's clock puts the dive, but this file is the
+        // dive's own recording, so a start the diver kept is a correction,
+        // not a later reading (issue #5523).
+        diveData: {...diveData}..remove('dateTime'),
         sourceFileName: primary.sourceFileName,
         sourceFileFormat: primary.sourceFileFormat ?? 'uddf',
         now: now,
@@ -340,22 +441,59 @@ class DiveReimportService {
   /// and a candidate without a clock never reaches here from the orchestrator.
   ///
   /// A value the diver set by hand stays unless its field is in
-  /// [replaceHandSet] (issue #4909).
+  /// [replaceHandSet] (issue #4909), and so does a start [startSetByHand]
+  /// names, whose mark is stored from here on (issue #5523), and one
+  /// [source], the primary as read before this resync rewrites its snapshot,
+  /// shows was corrected before marks existed (issue #5528).
+  ///
+  /// A file that changes no value writes nothing and stages nothing, so the
+  /// row keeps its clock (issue #5529).
   Future<void> _updateDiveRow({
     required Dive diveRow,
     required Map<String, dynamic> diveData,
     required DateTime now,
     required Iterable<HandSetChange> replaceHandSet,
+    required DiveDataSourcesData? source,
+    required bool startSetByHand,
   }) async {
     final diveId = diveRow.id;
+    final marked = startSetByHand
+        ? withHandSetMark(diveRow, HandSetField.entryTime)
+        : diveRow;
+    final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
     final guarded = keepHandSetFields(
-      await _diveRowCompanion(diveId: diveId, diveData: diveData, now: now),
-      diveRow,
+      await _diveRowCompanion(
+        diveId: diveId,
+        diveData: diveData,
+        now: now,
+        editDepths: editDepths,
+      ),
+      marked,
       replace: replaceHandSet,
+      source: source,
+      depthsFromEdit: editDepths != null,
     );
+    // A replaced field already wrote the marks left; otherwise the start's
+    // mark is new and nothing else would write it.
+    final companion =
+        identical(marked, diveRow) || guarded.companion.handSetFields.present
+        ? guarded.companion
+        : guarded.companion.copyWith(
+            handSetFields: Value(marked.handSetFields),
+          );
+    // A file that changes nothing leaves the row and its clock alone: a
+    // fresh stamp would let this device's copy beat a newer edit made on
+    // another device (issue #5529). A start mark added above is a change.
+    if (changedColumns(
+      companion,
+      diveRow,
+      ignore: const {'updated_at'},
+    ).isEmpty) {
+      return;
+    }
     await (db.update(
       db.dives,
-    )..where((t) => t.id.equals(diveId))).write(guarded.companion);
+    )..where((t) => t.id.equals(diveId))).write(companion);
     await _syncRepository.markRecordPending(
       entityType: 'dives',
       recordId: diveId,
@@ -370,33 +508,62 @@ class DiveReimportService {
   ///
   /// Reads as [applyReimport] writes: the dive's values are written only
   /// for a dive with a primary source or none at all, its cylinders' only
-  /// for a dive this source owns whole.
+  /// for a dive this source owns whole. [startSetByHand] as for
+  /// [applyReimport].
   Future<List<HandSetReviewChange>> previewHandSetChanges({
     required String diveId,
     required Map<String, dynamic> diveData,
+    bool startSetByHand = false,
   }) async {
-    final diveRow = await (db.select(
+    final storedRow = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
-    if (diveRow == null) return const [];
+    if (storedRow == null) return const [];
+    final diveRow = startSetByHand
+        ? withHandSetMark(storedRow, HandSetField.entryTime)
+        : storedRow;
     final sourceRows = await (db.select(
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
     final writesDive = sourceRows.isEmpty || sourceRows.any((r) => r.isPrimary);
+    final primary = sourceRows.where((r) => r.isPrimary).firstOrNull;
+    final editDepths = writesDive
+        ? await _profileSeries.liveEditDepthSummary(diveId)
+        : null;
+    final depthsFromEdit = editDepths != null;
     return [
-      if (writesDive && HandSetMarks.decode(diveRow.handSetFields).isNotEmpty)
+      if (writesDive &&
+          (HandSetMarks.decode(diveRow.handSetFields).isNotEmpty ||
+              correctedBeforeMarks(
+                diveRow,
+                primary,
+                depthsFromEdit: depthsFromEdit,
+              ).isNotEmpty))
         ...keepHandSetFields(
           await _diveRowCompanion(
             diveId: diveId,
             diveData: diveData,
             now: DateTime.now(),
+            editDepths: editDepths,
           ),
           diveRow,
+          source: primary,
+          depthsFromEdit: depthsFromEdit,
         ).kept,
       if (_ownsEverything(sourceRows))
         ...await _previewCylinderChanges(diveId: diveId, diveData: diveData),
     ];
   }
+
+  /// [diveData] with its cylinder pressures as an import writes them, so a
+  /// resync never puts back a reading the import replaced (issues #4665 and
+  /// #5519).
+  Map<String, dynamic> _withImportPressureCleanUp(
+    Map<String, dynamic> diveData,
+  ) => importedDiveTankPressures(
+    diveData,
+    trimAtSurfacing: trimTankPressureAtSurfacing,
+  );
 
   /// The cylinder values the diver set by hand that [_carryOverTanks] would
   /// replace with [diveData]'s, pairing the cylinders as it does.
@@ -405,7 +572,7 @@ class DiveReimportService {
     required Map<String, dynamic> diveData,
   }) async {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
     final pairing = await pairResyncTanks(
       db,
@@ -440,10 +607,12 @@ class DiveReimportService {
   }
 
   /// The dive row values [diveData] gives [diveId] (see [_updateDiveRow]).
+  /// [editDepths] are a live profile edit's, which the dive keeps showing.
   Future<DivesCompanion> _diveRowCompanion({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
+    required ProfileDepthSummary? editDepths,
   }) async {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
@@ -460,7 +629,6 @@ class DiveReimportService {
     final exitLongitude = _asDouble(diveData['exitLongitude']);
 
     final maxDepth = _asDouble(diveData['maxDepth']);
-    final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
     final diveMode = _parsedDiveModeOrNull(diveData['diveMode']);
     final decoAlgorithm = _asString(diveData['decoAlgorithm']);
     final decoConservatism = _asInt(diveData['decoConservatism']);
@@ -487,8 +655,10 @@ class DiveReimportService {
       bottomTime: Value(bottomTime),
       waterTemp: waterTemp != null ? Value(waterTemp) : const Value.absent(),
       diveMode: diveMode != null ? Value(diveMode.code) : const Value.absent(),
-      // NOT NULL: a parse without a start CNS puts back the default.
-      cnsStart: Value(_asDouble(diveData['cnsStart']) ?? 0),
+      // Only a file that reports a start CNS writes one: the stored value
+      // came from a download, a cloud sync or the first import, and a file
+      // silent on it is no reason to drop it to 0 (issue #5528).
+      cnsStart: Value.absentIfNull(_asDouble(diveData['cnsStart'])),
       cnsEnd: Value(_asDouble(diveData['cnsEnd'])),
       otu: Value(_asDouble(diveData['otu'])),
       decoAlgorithm: Value(decoAlgorithm),
@@ -525,7 +695,14 @@ class DiveReimportService {
   /// that names no stored cylinder while one is left unplaced is skipped,
   /// writing nothing and adding nothing: the cylinder may be one the diver
   /// edited, and a copy of it would be a duplicate. One with no stored
-  /// cylinder left is added, as a tank the file gained.
+  /// cylinder left is added, as a tank the file gained, unless it is one the
+  /// diver removed (issue #5520, see [RemovedCylinders]): a removed
+  /// cylinder the file names, or one a removed cylinder left unnamed may
+  /// be, adds nothing. On a dive not yet checked against [sourceId], every
+  /// file tank nothing pairs with is taken for one the diver removed and
+  /// recorded, unless the dive has no cylinder at all; the dive counts as
+  /// checked only once no file tank is left that an unplaced cylinder may
+  /// be.
   ///
   /// An existing tank the fresh parse no longer reports is KEPT. `dive_tanks`
   /// carries no provenance, so a stage cylinder the diver added by hand is
@@ -538,23 +715,35 @@ class DiveReimportService {
   /// [replaceCylinders] (issue #5057).
   Future<_ParsedTanks> _carryOverTanks({
     required String diveId,
+    required String? sourceId,
     required Map<String, dynamic> diveData,
     required Map<String, dynamic> rawDiveData,
     required DateTime now,
     required Iterable<CylinderHandSetChange> replaceCylinders,
   }) async {
     final tanksData = _tanksDataOf(diveData);
+    final record = await RemovedCylinders.read(db, diveId);
+    final accounted = record.isReconciled(sourceId);
     final pairing = await pairResyncTanks(
       db,
       diveId: diveId,
       tanksData: tanksData,
       rawDiveData: rawDiveData,
+      removed: [
+        for (var k = 0; k < record.removed.length; k++)
+          record.removed[k].asRow(id: 'removed:$k', diveId: diveId),
+      ],
     );
+    final newlyRemoved = <RemovedCylinder>[];
+    // A file cylinder left unplaced because a stored or removed cylinder
+    // may be it: the dive cannot be accounted for until that is settled.
+    var undecided = false;
     final matched = pairing.matched;
     final serials = pairing.serials;
     final starts = pairing.starts;
 
     final idsByIndex = <String?>[];
+    final written = <String>{};
     for (var i = 0; i < tanksData.length; i++) {
       final t = tanksData[i];
       final startPressure = _asDouble(t['startPressure']);
@@ -585,38 +774,40 @@ class DiveReimportService {
           cylinderNumber: pairing.cylinderNumberOf(row),
           replace: replaceCylinders,
         );
+        final write = guarded.companion.copyWith(
+          usageDuration: usageSeconds != null
+              ? Value(usageSeconds)
+              : const Value.absent(),
+          transmitterSerial: switch (serialToFill(
+            row,
+            readingSerial: serial,
+            readingStartPressure: startPressure,
+          )) {
+            final fill? => Value(fill),
+            null => const Value.absent(),
+          },
+          // The role stays the diver's, save an Avelo Hydrotank stored as
+          // back gas before the Hydrotank role, the case a Shearwater Cloud
+          // import has no re-parse for (issue #4665). Written before the
+          // transmitter setup below, which fills only a back gas. Pairing
+          // in order is no evidence the row is the Hydrotank, so the role
+          // waits for a serial or start pressure that says so.
+          tankRole:
+              identifiesStoredCylinder(row, serials[i], starts[i]) &&
+                  upgradesToHydrotank(
+                    storedRole: row.tankRole,
+                    storedRoleSource: row.roleSource,
+                    parsedRole: fileRole,
+                  )
+              ? Value(TankRole.hydrotank.name)
+              : const Value.absent(),
+        );
+        // A cylinder the file leaves as it is keeps its clock (issue #5529).
+        if (changedColumns(write, row).isEmpty) continue;
+        written.add(row.id);
         await (db.update(
           db.diveTanks,
-        )..where((tank) => tank.id.equals(row.id))).write(
-          guarded.companion.copyWith(
-            usageDuration: usageSeconds != null
-                ? Value(usageSeconds)
-                : const Value.absent(),
-            transmitterSerial: switch (serialToFill(
-              row,
-              readingSerial: serial,
-              readingStartPressure: startPressure,
-            )) {
-              final fill? => Value(fill),
-              null => const Value.absent(),
-            },
-            // The role stays the diver's, save an Avelo Hydrotank stored as
-            // back gas before the Hydrotank role, the case a Shearwater Cloud
-            // import has no re-parse for (issue #4665). Written before the
-            // transmitter setup below, which fills only a back gas. Pairing
-            // in order is no evidence the row is the Hydrotank, so the role
-            // waits for a serial or start pressure that says so.
-            tankRole:
-                identifiesStoredCylinder(row, serials[i], starts[i]) &&
-                    upgradesToHydrotank(
-                      storedRole: row.tankRole,
-                      storedRoleSource: row.roleSource,
-                      parsedRole: fileRole,
-                    )
-                ? Value(TankRole.hydrotank.name)
-                : const Value.absent(),
-          ),
-        );
+        )..where((tank) => tank.id.equals(row.id))).write(write);
         // Stamps the row's clock too, so a peer's older copy cannot put
         // back a mark this write took away.
         await _syncRepository.markRecordPending(
@@ -628,9 +819,31 @@ class DiveReimportService {
         // No stored cylinder is known to be this tank, and one is left that
         // might be: write nothing to either, and add no copy.
         idsByIndex.add(null);
+        undecided = true;
+      } else if (pairing.removedIndexes.contains(i)) {
+        // The diver removed this cylinder.
+        idsByIndex.add(null);
+      } else if (pairing.removedLeftUnplaced) {
+        // A cylinder the diver removed is left that may be this one.
+        idsByIndex.add(null);
+        undecided = true;
+      } else if (!accounted && pairing.hasStored) {
+        // Nothing records what the diver removed before the record arrived,
+        // so the gap is the only sign: take it for a removal, and keep it.
+        idsByIndex.add(null);
+        newlyRemoved.add(
+          RemovedCylinder(
+            tankOrder: t['order'] as int? ?? i,
+            transmitterSerial: serial,
+            startPressure: startPressure,
+            o2Percent: o2Percent ?? 21.0,
+            hePercent: hePercent ?? 0.0,
+          ),
+        );
       } else {
         final newId = _uuid.v4();
         idsByIndex.add(newId);
+        written.add(newId);
         await db
             .into(db.diveTanks)
             .insert(
@@ -657,7 +870,23 @@ class DiveReimportService {
       }
     }
 
-    return _ParsedTanks.from(tanksData: tanksData, idsByIndex: idsByIndex);
+    if (!accounted && !undecided) {
+      await record
+          .reconciledFor(sourceId)
+          .withRemoved(newlyRemoved)
+          .write(
+            db,
+            _syncRepository,
+            diveId: diveId,
+            now: now.millisecondsSinceEpoch,
+          );
+    }
+
+    return _ParsedTanks.from(
+      tanksData: tanksData,
+      idsByIndex: idsByIndex,
+      written: written,
+    );
   }
 
   /// The file's cylinders in [diveData], as a parser writes them.
@@ -684,20 +913,23 @@ class DiveReimportService {
   /// Full replace when `gasSwitches` is present (no stable key to match
   /// individual switches against); absent means untouched, same rule as
   /// [_replaceTankPressures]/[_replaceProfile].
-  Future<void> _replaceGasSwitches({
+  ///
+  /// Returns the ids of the rows it inserted, which [_settleGasSwitches]
+  /// marks for sync once the profile is in place.
+  Future<List<String>> _replaceGasSwitches({
     required String diveId,
     required Map<String, dynamic> diveData,
     required _ParsedTanks tanks,
     required DateTime now,
   }) async {
     final switchesRaw = diveData['gasSwitches'];
-    if (switchesRaw is! List) return;
+    if (switchesRaw is! List) return const [];
     // A switch list the diver edited is theirs (issue #32): the resync
     // leaves every switch row alone, as re-parse does.
     final dive = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
-    if (dive?.gasSwitchesEdited ?? false) return;
+    if (dive?.gasSwitchesEdited ?? false) return const [];
     final switchesData = switchesRaw.cast<Map<String, dynamic>>();
 
     // Only the cylinders this resync placed take the file's switches: a
@@ -716,6 +948,7 @@ class DiveReimportService {
       );
     }
 
+    final inserted = <String>[];
     for (final gs in switchesData) {
       final timestamp = gs['timestamp'] as int?;
       if (timestamp == null) continue;
@@ -734,6 +967,33 @@ class DiveReimportService {
               createdAt: now.millisecondsSinceEpoch,
             ),
           );
+      inserted.add(id);
+    }
+    return inserted;
+  }
+
+  /// Drops the switches of [insertedIds] that only declare the gas the dive
+  /// starts on, as the first import does (issue #5582), and marks the rest
+  /// for sync. Never published, so a dropped row needs no tombstone.
+  Future<void> _settleGasSwitches({
+    required String diveId,
+    required List<String> insertedIds,
+    required DateTime now,
+  }) async {
+    if (insertedIds.isEmpty) return;
+    final declarations = await redundantStartingGasSwitchIds(
+      db,
+      diveIds: [diveId],
+    );
+    final dropped = [
+      for (final id in insertedIds)
+        if (declarations.contains(id)) id,
+    ];
+    if (dropped.isNotEmpty) {
+      await (db.delete(db.gasSwitches)..where((t) => t.id.isIn(dropped))).go();
+    }
+    for (final id in insertedIds) {
+      if (declarations.contains(id)) continue;
       await _syncRepository.markRecordPending(
         entityType: 'gasSwitches',
         recordId: id,
@@ -976,18 +1236,37 @@ class DiveReimportService {
   /// snapshot so the Sources panel doesn't show pre-resync numbers. No-op
   /// if there is no primary source row.
   ///
-  /// Written unconditionally, as `ReparseService._updateSourceRow` writes it:
-  /// these columns record what this parse reported, so a value it stops
-  /// reporting has to go. The window and the duration are derived the way the
-  /// first import derived them for the row it synthesised -- `duration` holds
-  /// the bottom time, and UDDF never sets the `duration` key at all.
+  /// Every column is written, as `ReparseService._updateSourceRow` writes
+  /// them: these columns record what this parse reported, so a value it
+  /// stops reporting has to go. A parse that changes none of them leaves the
+  /// row and its clock alone (issue #5529). The window and the duration are
+  /// derived the way the first import derived them for the row it
+  /// synthesised: `duration` holds the runtime the parse reports, never the
+  /// bottom time (issue #2421).
   Future<void> _updateDataSourceSnapshot({
     required DiveDataSourcesData? primary,
     required Map<String, dynamic> diveData,
     required DateTime now,
   }) async {
     if (primary == null) return;
+    final values = _snapshotValues(diveData);
+    // Unchanged, the row keeps its clock (issue #5529).
+    if (changedColumns(values, primary).isEmpty) return;
 
+    await (db.update(
+      db.diveDataSources,
+    )..where((t) => t.id.equals(primary.id))).write(values);
+    await _syncRepository.markRecordPending(
+      entityType: 'diveDataSources',
+      recordId: primary.id,
+      localUpdatedAt: now.millisecondsSinceEpoch,
+    );
+  }
+
+  /// The source snapshot columns [diveData] gives the primary row.
+  static DiveDataSourcesCompanion _snapshotValues(
+    Map<String, dynamic> diveData,
+  ) {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
     final avgDepth = _asDouble(diveData['avgDepth']);
@@ -996,29 +1275,20 @@ class DiveReimportService {
         ? dateTime.add(runtime)
         : _asDateTime(diveData['exitTime']);
 
-    await (db.update(
-      db.diveDataSources,
-    )..where((t) => t.id.equals(primary.id))).write(
-      DiveDataSourcesCompanion(
-        maxDepth: Value(_asDouble(diveData['maxDepth'])),
-        avgDepth: Value(avgDepth == 0.0 ? null : avgDepth),
-        // The runtime the parse reports, never the bottom time derived from
-        // it (issue #2421).
-        duration: Value(runtime?.inSeconds),
-        waterTemp: Value(_asDouble(diveData['waterTemp'])),
-        entryTime: Value(entryTime),
-        exitTime: Value(exitTime),
-        decoAlgorithm: Value(_asString(diveData['decoAlgorithm'])),
-        gradientFactorLow: Value(_asInt(diveData['gradientFactorLow'])),
-        gradientFactorHigh: Value(_asInt(diveData['gradientFactorHigh'])),
-        cns: Value(_asDouble(diveData['cnsEnd'])),
-        otu: Value(_asDouble(diveData['otu'])),
-      ),
-    );
-    await _syncRepository.markRecordPending(
-      entityType: 'diveDataSources',
-      recordId: primary.id,
-      localUpdatedAt: now.millisecondsSinceEpoch,
+    return DiveDataSourcesCompanion(
+      maxDepth: Value(_asDouble(diveData['maxDepth'])),
+      avgDepth: Value(avgDepth == 0.0 ? null : avgDepth),
+      // The runtime the parse reports, never the bottom time derived from
+      // it (issue #2421).
+      duration: Value(runtime?.inSeconds),
+      waterTemp: Value(_asDouble(diveData['waterTemp'])),
+      entryTime: Value(entryTime),
+      exitTime: Value(exitTime),
+      decoAlgorithm: Value(_asString(diveData['decoAlgorithm'])),
+      gradientFactorLow: Value(_asInt(diveData['gradientFactorLow'])),
+      gradientFactorHigh: Value(_asInt(diveData['gradientFactorHigh'])),
+      cns: Value(_asDouble(diveData['cnsEnd'])),
+      otu: Value(_asDouble(diveData['otu'])),
     );
   }
 }
@@ -1034,18 +1304,22 @@ class _ParsedTanks {
     required this.idsByIndex,
     required this.idByTankRef,
     required this.idByGasMixRef,
+    required this.written,
   });
 
   factory _ParsedTanks.from({
     required List<Map<String, dynamic>> tanksData,
     required List<String?> idsByIndex,
+    Set<String> written = const {},
   }) {
-    final idByTankRef = <String, String>{};
-    final idByGasMixRef = <String, String>{};
+    // A file tank resync could place on no stored cylinder has no id, but it
+    // stays in both maps as null: a switch that names it, or whose mix it
+    // carries first, belongs to it and must not move to a placed sibling
+    // (issue #5522).
+    final idByTankRef = <String, String?>{};
+    final idByGasMixRef = <String, String?>{};
     for (var i = 0; i < idsByIndex.length && i < tanksData.length; i++) {
-      // A file tank resync could place on no stored cylinder has no id.
       final id = idsByIndex[i];
-      if (id == null) continue;
       final ref = (tanksData[i]['uddfTankId'] as String?)?.trim();
       if (ref != null && ref.isNotEmpty) idByTankRef[ref] = id;
       // First tank on a given gas wins, matching the import path: several
@@ -1061,12 +1335,21 @@ class _ParsedTanks {
       idsByIndex: idsByIndex,
       idByTankRef: idByTankRef,
       idByGasMixRef: idByGasMixRef,
+      written: Set.unmodifiable(written),
     );
   }
 
   final List<String?> idsByIndex;
-  final Map<String, String> idByTankRef;
-  final Map<String, String> idByGasMixRef;
+
+  /// The cylinders this resync added or changed a value on: the only ones
+  /// it attributes to a source (issue #5529).
+  final Set<String> written;
+
+  /// A null value is a file tank this resync left unplaced.
+  final Map<String, String?> idByTankRef;
+
+  /// A null value is a mix whose first file tank this resync left unplaced.
+  final Map<String, String?> idByGasMixRef;
 
   /// `tankIndex` is a position in `diveData['tanks']`, never a `tank_order`.
   String? idAt(int? index) =>
@@ -1074,16 +1357,22 @@ class _ParsedTanks {
       ? idsByIndex[index]
       : null;
 
+  /// Resolves a switch the way the import did: `tankRef`, then the first tank
+  /// on `gasMixRef`, then `tankIndex`. A key that names a file tank decides
+  /// the switch even when that tank was left unplaced: the switch is then
+  /// skipped rather than written onto another cylinder (issue #5522).
   String? idForSwitch(Map<String, dynamic> gasSwitch) {
     final tankRef = (gasSwitch['tankRef'] as String?)?.trim();
-    if (tankRef != null && tankRef.isNotEmpty) {
-      final id = idByTankRef[tankRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (tankRef != null &&
+        tankRef.isNotEmpty &&
+        idByTankRef.containsKey(tankRef)) {
+      return idByTankRef[tankRef];
     }
     final gasMixRef = (gasSwitch['gasMixRef'] as String?)?.trim();
-    if (gasMixRef != null && gasMixRef.isNotEmpty) {
-      final id = idByGasMixRef[gasMixRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (gasMixRef != null &&
+        gasMixRef.isNotEmpty &&
+        idByGasMixRef.containsKey(gasMixRef)) {
+      return idByGasMixRef[gasMixRef];
     }
     return idAt(gasSwitch['tankIndex'] as int?);
   }

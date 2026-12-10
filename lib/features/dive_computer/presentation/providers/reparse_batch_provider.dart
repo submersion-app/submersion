@@ -88,11 +88,25 @@ class ReparseBatchNotifier extends StateNotifier<ReparseBatchState> {
   final Ref _ref;
   bool _cancelRequested = false;
 
+  /// What the last run started was asked to re-parse.
+  Set<String> _runIds = const {};
+  String? _runComputerId;
+
+  /// Whether a run is going for these [diveIds] and [computerId], so a
+  /// repeat of the same request is the run already going (issue #5530).
+  bool isRunning(List<String> diveIds, {String? computerId}) =>
+      state is ReparseBatchRunning &&
+      computerId == _runComputerId &&
+      _runIds.length == diveIds.toSet().length &&
+      _runIds.containsAll(diveIds);
+
   /// Re-parses [diveIds], only [computerId]'s sources when given. Does
   /// nothing while a run is already going.
   Future<void> start(List<String> diveIds, {String? computerId}) async {
     if (state is ReparseBatchRunning) return;
     _cancelRequested = false;
+    _runIds = diveIds.toSet();
+    _runComputerId = computerId;
     state = ReparseBatchRunning(done: 0, total: diveIds.length);
     final ReparseBatchResult result;
     try {

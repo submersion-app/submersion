@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -76,12 +78,19 @@ class DocumentOwnerOptionsRepository {
     DocumentOwnerKind.diveCenter: 'dive_centers',
   };
 
+  ///
+  /// With [ids], only those records, for labelling the few a photo or
+  /// document is on (issue #5272) without reading every one; then a record
+  /// with no diver (a shared or older site) counts as the diver's too.
   Future<List<DocumentOwnerOption>> optionsFor(
     DocumentOwnerKind kind, {
     required String diverId,
+    Iterable<String>? ids,
   }) async {
     if (kind == DocumentOwnerKind.personal) return const [];
-    if (kind == DocumentOwnerKind.dive) return _dives(diverId);
+    if (ids != null && ids.isEmpty) return const [];
+    final only = ids == null ? null : jsonEncode(ids.toSet().toList());
+    if (kind == DocumentOwnerKind.dive) return _dives(diverId, only: only);
     final table = _tables[kind]!;
     final libraryFilter = kind == DocumentOwnerKind.site
         ? 'AND shared_library_id IS NULL '
@@ -104,9 +113,13 @@ class DocumentOwnerOptionsRepository {
         : 'name COLLATE NOCASE';
     final rows = await _db
         .customSelect(
-          'SELECT id, name$extra FROM $table WHERE diver_id = ? '
-          '${libraryFilter}ORDER BY $order',
-          variables: [Variable.withString(diverId)],
+          'SELECT id, name$extra FROM $table WHERE '
+          '${only == null ? 'diver_id = ? ' : '(diver_id IS NULL OR diver_id = ?) AND id IN (SELECT value FROM json_each(?)) '}'
+          '${only == null ? libraryFilter : ''}ORDER BY $order',
+          variables: [
+            Variable.withString(diverId),
+            if (only != null) Variable.withString(only),
+          ],
         )
         .get();
     String? make(QueryRow r) {
@@ -163,12 +176,19 @@ class DocumentOwnerOptionsRepository {
     return row == null ? null : _certificationFields(row);
   }
 
-  Future<List<DocumentOwnerOption>> _dives(String diverId) async {
+  Future<List<DocumentOwnerOption>> _dives(
+    String diverId, {
+    String? only,
+  }) async {
     final rows = await _db
         .customSelect(
           'SELECT $_diveColumns '
-          'WHERE d.diver_id = ? ORDER BY d.dive_date_time DESC',
-          variables: [Variable.withString(diverId)],
+          'WHERE ${only == null ? 'd.diver_id = ?' : '(d.diver_id IS NULL OR d.diver_id = ?) AND d.id IN (SELECT value FROM json_each(?))'} '
+          'ORDER BY d.dive_date_time DESC',
+          variables: [
+            Variable.withString(diverId),
+            if (only != null) Variable.withString(only),
+          ],
         )
         .get();
     return [for (final r in rows) _diveOption(r)];

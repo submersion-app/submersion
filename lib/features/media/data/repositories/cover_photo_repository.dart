@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
@@ -56,12 +57,17 @@ class CoverPhotoRepository {
     final ownDives = viewer == null ? '' : ' AND d.diver_id = $viewer';
     return "m.file_type = 'photo' AND ${switch (owner) {
       // Every diver's dives at a site, as Site Details shows them.
-      CoverOwner.site => '((m.site_id = $ownerId$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
-      CoverOwner.dive => 'm.dive_id = $ownerId',
-      CoverOwner.trip => '((m.trip_id IN (SELECT $ownerId UNION ALL '
-          '${sideTripIdsSql(ownerId)})$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE '
+      // Through the owner links (issue #5272).
+      CoverOwner.site => '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id '
+          'AND d.site_id = $ownerId))',
+      CoverOwner.dive => mediaOwnedBySql('m', 'dive_id', ownerId),
+      CoverOwner.trip => '((EXISTS (SELECT 1 FROM media_owner_links cl WHERE cl.media_id = '
+          'm.id AND cl.trip_id IN (SELECT $ownerId UNION ALL '
+          '${sideTripIdsSql(ownerId)}))$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id AND '
           '${tripDivesScopeSql('d', ownerId)}$ownDives))',
     }}";
   }
@@ -73,6 +79,8 @@ class CoverPhotoRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.dives,
           _db.diveSites,
           _db.trips,
@@ -100,7 +108,7 @@ class CoverPhotoRepository {
             Variable(ownerId),
             if (viewerId != null) Variable(viewerId),
           ],
-          readsFrom: {_db.media, _db.dives, _db.trips},
+          readsFrom: {_db.media, _db.mediaOwnerLinks, _db.dives, _db.trips},
         )
         .get();
     if (rows.isEmpty) return null;
@@ -131,7 +139,12 @@ class CoverPhotoRepository {
                   Variable(ownerId),
                   if (viewerId != null) Variable(viewerId),
                 ],
-                readsFrom: {_db.media, _db.dives, _db.trips},
+                readsFrom: {
+                  _db.media,
+                  _db.mediaOwnerLinks,
+                  _db.dives,
+                  _db.trips,
+                },
               )
               .get())
         row.read<String>('id'),
@@ -165,7 +178,13 @@ class CoverPhotoRepository {
           'FROM ${owner.table} o JOIN media m ON m.id = o.cover_media_id '
           'WHERE $rule',
           variables: [if (viewerId != null) Variable(viewerId)],
-          readsFrom: {_db.media, _db.dives, _db.diveSites, _db.trips},
+          readsFrom: {
+            _db.media,
+            _db.mediaOwnerLinks,
+            _db.dives,
+            _db.diveSites,
+            _db.trips,
+          },
         )
         .get();
     return {

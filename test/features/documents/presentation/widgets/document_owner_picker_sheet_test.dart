@@ -16,6 +16,8 @@ void main() {
   Future<void> openPicker(
     WidgetTester t, {
     DocumentOwner current = const DocumentOwner.personal(),
+    Set<DocumentOwnerKind>? kinds,
+    Set<DocumentOwner> exclude = const {},
   }) async {
     result = null;
     closed = false;
@@ -70,7 +72,12 @@ void main() {
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              result = await showDocumentOwnerPicker(context, current: current);
+              result = await showDocumentOwnerPicker(
+                context,
+                current: current,
+                kinds: kinds,
+                exclude: exclude,
+              );
               closed = true;
             },
             child: const Text('open'),
@@ -81,6 +88,29 @@ void main() {
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
   }
+
+  // Issue #5272: adding another record to a photo or document.
+  testWidgets('only the kinds asked for are offered', (t) async {
+    await openPicker(
+      t,
+      kinds: {DocumentOwnerKind.dive, DocumentOwnerKind.site},
+    );
+    expect(find.byKey(const ValueKey('owner-kind-dive')), findsOneWidget);
+    expect(find.byKey(const ValueKey('owner-kind-site')), findsOneWidget);
+    expect(find.byKey(const ValueKey('owner-kind-trip')), findsNothing);
+    expect(find.byKey(const ValueKey('owner-kind-personal')), findsNothing);
+  });
+
+  testWidgets('a record already attached is not offered again', (t) async {
+    await openPicker(
+      t,
+      exclude: {const DocumentOwner(DocumentOwnerKind.trip, 't1')},
+    );
+    await t.tap(find.byKey(const ValueKey('owner-kind-trip')));
+    await t.pumpAndSettle();
+    expect(find.text('Bonaire'), findsNothing);
+    expect(find.text('Red Sea'), findsOneWidget);
+  });
 
   testWidgets('choosing a kind then a record returns that owner', (t) async {
     await openPicker(t);

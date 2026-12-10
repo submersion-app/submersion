@@ -247,7 +247,7 @@ void main() {
         overrides: [
           transcodeEngineProvider.overrideWithValue(engine),
           diveProfileProvider.overrideWith((ref, id) async => profile),
-          videoFileAccessProvider.overrideWithValue(
+          backgroundVideoFileAccessProvider.overrideWithValue(
             fakeAccess('/scoped/dive.mp4'),
           ),
         ],

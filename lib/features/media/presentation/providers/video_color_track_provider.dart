@@ -95,7 +95,21 @@ class VideoFileLease {
 typedef VideoFileLeaser =
     Future<VideoFileLease?> Function({String? path, String? bookmarkRef});
 
-final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
+final videoFileLeaseProvider = Provider<VideoFileLeaser>(
+  (ref) => _leaser(ref, mayMount: true),
+);
+
+/// [videoFileLeaseProvider] for reads the diver did not ask for: a grid
+/// tile's colour track, a species scan carrying on (issue #5546). Its
+/// bookmarks never mount the volume they point at, so starting the app with
+/// a network share unmounted no longer mounts it. A bookmark to a file on an
+/// unmounted share does not resolve, and the plain path, which does not
+/// open either, is leased instead.
+final backgroundVideoFileLeaseProvider = Provider<VideoFileLeaser>(
+  (ref) => _leaser(ref, mayMount: false),
+);
+
+VideoFileLeaser _leaser(Ref ref, {required bool mayMount}) {
   final storage = ref.watch(localBookmarkStorageProvider);
   final platform = ref.watch(localMediaPlatformProvider);
   final bookmarksApply = ref.watch(videoBookmarksApplyProvider);
@@ -104,7 +118,10 @@ final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
       try {
         final blob = await storage.read(bookmarkRef);
         if (blob != null) {
-          final resolved = await platform.resolveBookmark(blob);
+          final resolved = await platform.resolveBookmark(
+            blob,
+            mayMount: mayMount,
+          );
           // A stale bookmark comes back with a fresh one to keep (#5502).
           await storeRefreshedBookmark(
             storage,
@@ -127,7 +144,7 @@ final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
     }
     return path == null ? null : VideoFileLease(path);
   };
-});
+}
 
 /// [leasing] if it answers within [timeout], else a [TimeoutException]:
 /// resolving a bookmark touches the volume it points at, and a share that
@@ -176,9 +193,23 @@ final videoFileLeaseTimeoutProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 30),
 );
 
-final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
-  final lease = ref.watch(videoFileLeaseProvider);
-  final timeout = ref.watch(videoFileLeaseTimeoutProvider);
+final videoFileAccessProvider = Provider<VideoFileAccess>(
+  (ref) => _accessThrough(
+    ref.watch(videoFileLeaseProvider),
+    ref.watch(videoFileLeaseTimeoutProvider),
+  ),
+);
+
+/// [videoFileAccessProvider] through [backgroundVideoFileLeaseProvider]:
+/// never mounts a share (issue #5546). For reads the diver did not ask for.
+final backgroundVideoFileAccessProvider = Provider<VideoFileAccess>(
+  (ref) => _accessThrough(
+    ref.watch(backgroundVideoFileLeaseProvider),
+    ref.watch(videoFileLeaseTimeoutProvider),
+  ),
+);
+
+VideoFileAccess _accessThrough(VideoFileLeaser lease, Duration timeout) {
   return <T>({path, bookmarkRef, required read}) async {
     VideoFileLease? held;
     try {
@@ -197,7 +228,7 @@ final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
       await held.release();
     }
   };
-});
+}
 
 /// How long one clip's frame extraction may take before it is given up.
 final videoFrameTimeoutProvider = Provider<Duration>(
@@ -359,7 +390,8 @@ final videoFrameStatsProvider = FutureProvider.autoDispose
           engine,
           path: key.path,
           bookmarkRef: key.bookmarkRef,
-          access: ref.watch(videoFileAccessProvider),
+          // A tile's colour is not worth mounting a share for (#5546).
+          access: ref.watch(backgroundVideoFileAccessProvider),
           times: [
             for (final t in times) Duration(milliseconds: (t * 1000).round()),
           ],

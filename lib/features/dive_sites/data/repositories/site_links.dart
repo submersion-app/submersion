@@ -47,7 +47,7 @@ class SiteLinks {
 
   /// Media id -> the site it was linked to, for every media row at the
   /// sites: the ones the delete removed and the ones it only unlinked.
-  final Map<String, String> mediaSiteIds;
+  final Map<String, Set<String>> mediaSiteIds;
 
   /// The sites' documents and pages, captured by an undoable delete
   /// (issue #2613).
@@ -74,7 +74,7 @@ class SiteLinks {
     List<ItemShare>? shares,
     SiteChildren? children,
     MediaRowsSnapshot? media,
-    Map<String, String>? mediaSiteIds,
+    Map<String, Set<String>>? mediaSiteIds,
   }) => SiteLinks(
     documents: documents ?? this.documents,
     diveSiteIds: diveSiteIds ?? this.diveSiteIds,

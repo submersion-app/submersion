@@ -101,6 +101,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setDiveTypeFavourite('recreational', true),
     n.setDiveTypeOrder(const ['wreck', 'boat']),
     n.setApplyDefaultTankToImports(!d.applyDefaultTankToImports),
+    n.setSuggestRegulatorFromLastDive(!d.suggestRegulatorFromLastDive),
     n.setGfHigh(80),
     n.setGfLow(40),
     n.setGradientFactors(35, 75),
