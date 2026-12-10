@@ -113,6 +113,10 @@ flutter run -d windows
 flutter run -d linux
 ```
 
+A debug or profile desktop build keeps its data apart from an installed
+release (a `-dev` folder, or the folder in `SUBMERSION_DATA_DIR`). See
+[Running a dev build next to the release app](isolated-dev-data.md).
+
 On macOS, `flutter run` builds the Debug configuration, which is pinned to the
 maintainer's signing team. Without access to it, see
 [macOS Signing Issues](#macos-signing-issues).

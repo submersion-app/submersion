@@ -7,6 +7,7 @@ import 'package:submersion/app.dart';
 import 'package:submersion/core/bootstrap/app_bootstrap.dart';
 import 'package:submersion/core/bootstrap/bootstrap_shared.dart';
 import 'package:submersion/core/bootstrap/pop_out_bootstrap.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/root_overrides.dart';
 import 'package:submersion/core/services/global_error_handler.dart';
@@ -23,6 +24,10 @@ void main() {
   // initialization is logged instead of vanishing silently (issue #318
   // hardening: the app previously installed no global error capture at all).
   runZonedGuarded(() async {
+    // First, before anything reads a folder, a setting or a credential: a
+    // dev build (or any run with SUBMERSION_DATA_DIR) keeps all of them
+    // apart from the release app's. Every engine runs this, pop-outs too.
+    await installDataIsolation();
     // A desktop pop-out window (issue #5078) is another engine running this
     // same entry point; it starts its own viewer instead of the app.
     final popOut = await readPopOutLaunch();
