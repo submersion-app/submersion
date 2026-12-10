@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -208,6 +209,22 @@ void main() {
         expect(container.read(mediaThumbnailScaleProvider).step, 5);
       });
 
+      test('the last step chosen is the one saved, whatever order saves '
+          'finish in', () async {
+        settings.holdWrites = true;
+        final notifier = container.read(mediaThumbnailScaleProvider.notifier);
+        notifier.setStep(4);
+        notifier.setStep(5);
+        await tick();
+        // Finish the newest pending save first, as a store that does not
+        // keep order would.
+        while (settings.pending.isNotEmpty) {
+          settings.pending.removeLast().complete();
+          await tick();
+        }
+        expect(settings.values[key], '5');
+      });
+
       test('a failed save keeps the new step', () async {
         settings.failWrites = true;
         container.read(mediaThumbnailScaleProvider.notifier).setStep(4);
@@ -294,9 +311,18 @@ class _FakeSettingsRepo extends AppSettingsRepository {
   @override
   Future<String?> getRawSetting(String key) async => values[key];
 
+  /// Makes every save wait in [pending] until the test completes it.
+  bool holdWrites = false;
+  final List<Completer<void>> pending = [];
+
   @override
   Future<void> setRawSetting(String key, String value) async {
     if (failWrites) throw StateError('write failed');
+    if (holdWrites) {
+      final gate = Completer<void>();
+      pending.add(gate);
+      await gate.future;
+    }
     values[key] = value;
   }
 }

@@ -148,11 +148,25 @@ class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
     _chosen = true;
     final clamped = step.clamp(0, kMediaThumbnailSteps - 1);
     state = MediaThumbnailScale(step: clamped);
-    logFailure(
-      _settings.setRawSetting(settingKey, '$clamped'),
-      MediaThumbnailScaleNotifier,
-      'save',
-    );
+    _save(clamped);
+  }
+
+  /// The save last started; the next one waits for it.
+  Future<void> _lastSave = Future<void>.value();
+
+  /// Saves [step] once every earlier save has finished, so the stop chosen
+  /// last is the one left in the store, however the store orders writes.
+  /// An earlier save's failure is already logged by its own [logFailure],
+  /// so it does not stop this one.
+  void _save(int step) {
+    final previous = _lastSave;
+    _lastSave = () async {
+      try {
+        await previous;
+      } catch (_) {}
+      await _settings.setRawSetting(settingKey, '$step');
+    }();
+    logFailure(_lastSave, MediaThumbnailScaleNotifier, 'save');
   }
 
   /// Moves [delta] stops along the slider, stopping at either end. At an
