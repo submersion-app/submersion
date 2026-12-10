@@ -281,17 +281,17 @@ class TankAssignmentDetector extends QualityDetector {
     final ordered = _inTimeOrder(series);
     final first = ordered.first.bar;
     final last = ordered.last.bar;
-    double? distance(DiveTank t) {
-      final start = t.startPressure;
-      final end = t.endPressure;
-      if (start == null && end == null) return null;
-      return (start == null ? 0 : (start - first).abs()) +
-          (end == null ? 0 : (end - last).abs());
-    }
+    // Only the endpoints both cylinders record are compared: a cylinder
+    // with fewer recorded values must not look closer for that alone.
+    final useStart = a.startPressure != null && b.startPressure != null;
+    final useEnd = a.endPressure != null && b.endPressure != null;
+    if (!useStart && !useEnd) return null;
+    double distance(DiveTank t) =>
+        (useStart ? (t.startPressure! - first).abs() : 0) +
+        (useEnd ? (t.endPressure! - last).abs() : 0);
 
     final da = distance(a);
     final db = distance(b);
-    if (da == null || db == null) return null;
     const margin = QualityThresholds.copiedSeriesOwnerMarginBar;
     if (da + margin < db) return a.id;
     if (db + margin < da) return b.id;

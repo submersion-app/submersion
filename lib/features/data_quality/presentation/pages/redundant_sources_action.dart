@@ -125,6 +125,9 @@ Future<void> runRemoveRedundantSources(
       } catch (e) {
         _failed(messenger, l10n, e);
       }
+      // The revert brings the rows back; a rescan settles which findings
+      // they raise, and rebuilds the summaries and metrics they feed.
+      rescanDives(result.diveIds);
       refresh();
       if (!whole) {
         messenger.showSnackBar(

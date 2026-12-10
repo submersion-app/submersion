@@ -38,9 +38,17 @@ class SourceConflictDetector extends QualityDetector {
       // A recording inside a longer one's window (a logbook runtime that
       // counts a pre-dip and the pause, a second computer worn for one dip
       // of a long session) is part of it: its length says nothing, and its
-      // depth is compared with the primary's within its own window.
-      final window = _windowWithin(primary, s);
-      final pd = window == null
+      // depth is compared with the primary's within its own window. Only a
+      // recording (a download, or a source with samples of its own) shows
+      // it was partial; a file source without either (an old UDDF export's
+      // bottom time as its dive time, #4574) is still judged on its length.
+      final recorded =
+          s.sourceFormat == 'dive_computer' ||
+          (ctx.sourceSamples[s.id]?.isNotEmpty ?? false);
+      final window = recorded ? _windowWithin(primary, s) : null;
+      // The samples are the primary series': a reference that is only the
+      // longest source may run on another clock.
+      final pd = window == null || !primary.isPrimary
           ? primary.maxDepth
           : _maxDepthBetween(ctx.primarySamples, window.from, window.to) ??
                 primary.maxDepth;
@@ -131,7 +139,9 @@ class SourceConflictDetector extends QualityDetector {
     final entry = s.entryTime;
     final exit = s.exitTime;
     if (entry == null || exit == null) return null;
-    return exit.difference(entry).inSeconds;
+    final span = exit.difference(entry).inSeconds;
+    // An exit before the entry is a clock or time zone mix-up, not a length.
+    return span < 0 ? null : span;
   }
 
   /// [s]'s window as seconds from [primary]'s entry, when it lies inside

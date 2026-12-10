@@ -551,6 +551,26 @@ void main() {
         expect(det.detect(ctx).single.params['keepTankId'], 'oxy');
       });
 
+      test('a cylinder recording fewer values does not look closer for '
+          'it', () {
+        // The series runs 200 to 164. The diluent records only a start of
+        // 200; the oxygen records 206 and 170. Compared on the start alone,
+        // they are 6 bar apart: no owner is named.
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent, start: 200),
+              loopTank('oxy', 100, TankRole.oxygenSupply, start: 206, end: 170),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        expect(
+          det.detect(ctx).single.params.containsKey('keepTankId'),
+          isFalse,
+        );
+      });
+
       test('cylinders on the same gas stay a duplicate cylinder', () {
         final ctx = makeContext(
           dive: makeTestDive(
@@ -737,6 +757,9 @@ void main() {
 
     // Issue #5610: recordings that cover only part of the primary's window.
     group('partial recordings', () {
+      // A recording of its own, which shows the source was partial.
+      const ownTrace = [QualitySample(t: 0, depth: 5)];
+
       DiveDataSource timed({
         required String id,
         required int startOffset,
@@ -745,10 +768,12 @@ void main() {
         bool primary = false,
         double? maxDepth,
         double? waterTemp,
+        String? sourceFormat,
       }) => DiveDataSource(
         id: id,
         diveId: 'd1',
         isPrimary: primary,
+        sourceFormat: sourceFormat,
         maxDepth: maxDepth,
         duration: duration,
         waterTemp: waterTemp,
@@ -799,6 +824,55 @@ void main() {
             ),
             timed(id: 'dc', startOffset: 1620, duration: 1501, maxDepth: 28.8),
           ],
+          sourceSamples: {'dc': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a downloaded dip inside a long logbook runtime is no conflict '
+          'even without linked samples', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'log', primary: true, startOffset: 0, duration: 10830),
+            timed(
+              id: 'dc',
+              startOffset: 1598,
+              duration: 118,
+              sourceFormat: 'dive_computer',
+            ),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      // Issue #4574: an old UDDF export wrote the bottom time as the dive
+      // time. Such a source starts with the primary but has no recording of
+      // its own to show it was partial, so its length is still judged.
+      test('a source without its own samples is still compared on '
+          'duration', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'p', primary: true, startOffset: 0, duration: 2880),
+            timed(id: 'file', startOffset: 0, duration: 480),
+          ],
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceSeconds'], 480);
+      });
+
+      test('the window depth is read only from the primary\'s own trace', () {
+        // No source is marked primary: the reference is the longest source,
+        // whose times need not match the samples the context holds.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: flatProfile(depth: 10, durationSeconds: 3000),
+          sources: [
+            timed(id: 'a', startOffset: 0, duration: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 29),
+          ],
+          sourceSamples: {'b': ownTrace},
         );
         expect(det.detect(ctx), isEmpty);
       });
@@ -824,6 +898,7 @@ void main() {
             ),
             timed(id: 's', startOffset: 2030, duration: 100, maxDepth: 3.4),
           ],
+          sourceSamples: {'s': ownTrace},
         );
         expect(det.detect(ctx), isEmpty);
       });
@@ -843,6 +918,7 @@ void main() {
             ),
             timed(id: 's', startOffset: 600, duration: 1200, maxDepth: 25),
           ],
+          sourceSamples: {'s': ownTrace},
         );
         final out = det.detect(ctx);
         expect(out.single.params['sourceMaxDepth'], 25);

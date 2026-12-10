@@ -329,7 +329,8 @@ void main() {
       dive: makeTestDive(
         tanks: [
           tank(id: 'left', order: 0, role: TankRole.sidemountLeft),
-          tank(id: 'right', order: 1, role: TankRole.sidemountRight),
+          // Within half a point of the left one's mix: the same gas.
+          tank(id: 'right', order: 1, role: TankRole.sidemountRight, o2: 21.3),
         ],
       ),
       samples: profile(2400, (_) => 18),
@@ -380,6 +381,41 @@ void main() {
     final toSecond = switches.singleWhere((s) => s['tankId'] == 'second');
     expect(toSecond['t'] as int, greaterThanOrEqualTo(1600));
     expect(toSecond['depth'] as double, greaterThan(0.75));
+  });
+
+  test('of two regulators tried at the surface, the later one is taken '
+      'down', () {
+    // The diver tries the EAN32 regulator at 11:40, then the EAN28 one at
+    // 23:20, and descends on that one at 26:40.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'first', order: 0),
+          tank(id: 'tried', order: 1, o2: 32),
+          tank(id: 'taken', order: 2, o2: 28),
+        ],
+      ),
+      samples: profile(3600, (t) {
+        if (t == 0 || (t > 600 && t < 1600)) return 0;
+        return t <= 600 ? 5 : 25;
+      }),
+      pressures: {
+        'first': pressure(end: 3600, startBar: 200, falling: (t) => t <= 600),
+        'tried': pressure(
+          end: 3600,
+          startBar: 200,
+          falling: (t) => t > 700 && t <= 1400,
+        ),
+        'taken': pressure(end: 3600, startBar: 200, falling: (t) => t > 1400),
+      },
+    );
+
+    final finding = missingSwitchFinding(det.detect(ctx));
+    final switches = [
+      for (final s in finding!.params['missingSwitches'] as List) s as Map,
+    ];
+    final atDescent = switches.where((s) => (s['t'] as int) >= 1600).toList();
+    expect(atDescent.first['tankId'], 'taken');
   });
 
   test('a bottle falling from its first reading never starts the dive', () {

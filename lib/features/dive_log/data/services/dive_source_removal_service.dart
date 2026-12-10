@@ -158,6 +158,49 @@ class DiveSourceRemovalService {
     );
   }
 
+  /// Whether removing [sourceId] would take any profile series, pressure
+  /// series, tank, event or gas switch of [diveId] with it, by the very
+  /// rules the removal deletes by ([SourceOwnership]). The redundant-source
+  /// cleanup removes only a source for which this is false (issue #4574).
+  Future<bool> takesRows({
+    required String diveId,
+    required String sourceId,
+  }) async {
+    final source = await (_db.select(
+      _db.diveDataSources,
+    )..where((t) => t.id.equals(sourceId))).getSingleOrNull();
+    if (source == null) return false;
+    final ownership = SourceOwnership(source);
+    final profiles = await _profileSeries.getSeriesForDive(diveId);
+    if (profiles.any(
+      (s) =>
+          ownership.ownsProfile(s) ||
+          (source.computerId == null &&
+              s.computerId == null &&
+              s.sourceId == source.id),
+    )) {
+      return true;
+    }
+    final pressures = await _tankSeries.getSeriesForDive(diveId);
+    if (pressures.any(ownership.ownsPressure)) return true;
+    final tanks = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    if (tanks.any((t) => ownership.ownsTank(t) || ownership.sharesTank(t))) {
+      return true;
+    }
+    final events = await (_db.select(
+      _db.diveProfileEvents,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    if (events.any((r) => ownership.ownedByComputer(r.computerId))) {
+      return true;
+    }
+    final switches = await (_db.select(
+      _db.gasSwitches,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    return switches.any((r) => ownership.ownedByComputer(r.computerId));
+  }
+
   Future<void> _remove({
     required String diveId,
     required String sourceId,

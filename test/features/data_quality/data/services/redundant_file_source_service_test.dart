@@ -41,6 +41,7 @@ void main() {
     bool raw = false,
     String? model = 'Perdix',
     String? serial,
+    String? computerId,
     int createdDay = 1,
   }) => db
       .into(db.diveDataSources)
@@ -51,6 +52,7 @@ void main() {
           isPrimary: Value(isPrimary),
           computerModel: Value(model),
           computerSerial: Value(serial),
+          computerId: Value(computerId),
           rawData: Value(raw ? Uint8List.fromList([1, 2, 3]) : null),
           importedAt: Value(DateTime.utc(2026, 1, createdDay)),
           createdAt: Value(DateTime.utc(2026, 1, createdDay)),
@@ -182,6 +184,77 @@ void main() {
     expect(await preview([await seedFinding('file')]), isEmpty);
   });
 
+  // The removal decides ownership by computer as well: a legacy tank of the
+  // file source's computer that names no source would go with it.
+  test('a file source whose computer owns a legacy tank stays', () async {
+    await db
+        .into(db.diveComputers)
+        .insert(
+          const DiveComputersCompanion(
+            id: Value('pc'),
+            name: Value('Perdix'),
+            createdAt: Value(0),
+            updatedAt: Value(0),
+          ),
+        );
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('file', computerId: 'pc');
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-1'),
+            diveId: Value('dive-1'),
+            computerId: Value('pc'),
+          ),
+        );
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
+  test(
+    'a download of another unit of the model is not this recording',
+    () async {
+      await insertSource('dl', isPrimary: true, raw: true, serial: '11111111');
+      await insertProfile('dl');
+      await insertSource('file', serial: '22222222');
+      expect(await preview([await seedFinding('file')]), isEmpty);
+    },
+  );
+
+  test('the download of the file\'s own serial is the one kept', () async {
+    await insertSource('dl-a', isPrimary: true, raw: true);
+    await insertProfile('dl-a');
+    await insertSource('dl-b', raw: true, serial: '22222222', createdDay: 2);
+    await insertProfile('dl-b');
+    await insertSource('file', serial: '22222222', createdDay: 3);
+    final found = (await preview([await seedFinding('file')])).single;
+    expect(found.keptSourceId, 'dl-b');
+    expect(found.serialToCarry, isNull);
+  });
+
+  test('a source that gained rows since the preview is not removed', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('file');
+    final found = await preview([await seedFinding('file')]);
+    expect(found, hasLength(1));
+
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-1'),
+            diveId: Value('dive-1'),
+            sourceId: Value('file'),
+          ),
+        );
+    final result = await service.removeAll(found);
+    expect(result.removed, 0);
+    expect(result.failed, 1);
+    expect(await sourceIds(), {'dl', 'file'});
+  });
+
   // A file names the model without its vendor where the download names both.
   test('a model named without its vendor still matches the download', () async {
     await insertSource(
@@ -235,7 +308,7 @@ void main() {
   test('a serial already on the download is not overwritten', () async {
     await insertSource('dl', isPrimary: true, raw: true, serial: '11111111');
     await insertProfile('dl');
-    await insertSource('file', serial: '22222222');
+    await insertSource('file', serial: ' 11111111 ');
     final found = await preview([await seedFinding('file')]);
     expect(found.single.serialToCarry, isNull);
   });

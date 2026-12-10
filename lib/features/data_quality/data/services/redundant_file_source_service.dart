@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -118,11 +119,14 @@ class RedundantFileSourceService {
           in bySource.entries) {
         if (d != diveId) continue;
         final found = dive.redundant(sourceId, findingIds);
-        if (found != null) out.add(found);
+        if (found != null && !await _takesRows(found)) out.add(found);
       }
     }
     return out;
   }
+
+  Future<bool> _takesRows(RedundantFileSource r) =>
+      _removal.takesRows(diveId: r.diveId, sourceId: r.sourceId);
 
   /// Removes every source of [preview] in one change log operation.
   Future<RedundantFileSourceResult> removeAll(
@@ -135,6 +139,14 @@ class RedundantFileSourceService {
       onProgress: onProgress,
       beforeEach: (diveId, sourceId) async {
         final r = byKey[(diveId, sourceId)]!;
+        // Rows synced or edited since the preview may have given the source
+        // something of its own: judged again inside the removal's
+        // transaction, it is skipped (counted as failed) if so.
+        final current = await _DiveRows.load(_db, diveId);
+        if (current.redundant(sourceId, r.findingIds) == null ||
+            await _takesRows(r)) {
+          throw StateError('source $sourceId is no longer redundant');
+        }
         final serial = r.serialToCarry;
         if (serial == null) return;
         final now = DateTime.now().millisecondsSinceEpoch;
@@ -255,15 +267,29 @@ class _DiveRows {
         pressureSourceIds.contains(file.id)) {
       return null;
     }
-    final kept = sources
+    // A download of another unit of the same model (a backup computer)
+    // is not this recording: a pair whose serials are both known must
+    // agree, and the download of the file's own serial is preferred.
+    final serial = _blank(file.computerSerial)
+        ? null
+        : file.computerSerial!.trim();
+    final downloads = sources
         .where(
           (s) =>
               s.id != file.id &&
               s.rawData != null &&
               _sameModel(_model(s.computerModel), model) &&
-              profileSourceIds.contains(s.id),
+              profileSourceIds.contains(s.id) &&
+              (serial == null ||
+                  _blank(s.computerSerial) ||
+                  s.computerSerial!.trim() == serial),
         )
-        .firstOrNull;
+        .toList();
+    final kept =
+        downloads.firstWhereOrNull(
+          (s) => serial != null && s.computerSerial?.trim() == serial,
+        ) ??
+        downloads.firstOrNull;
     if (kept == null) return null;
     final computerId = file.computerId;
     if (computerId != null &&
@@ -277,9 +303,7 @@ class _DiveRows {
       sourceId: file.id,
       keptSourceId: kept.id,
       findingIds: findingIds,
-      serialToCarry: !_blank(file.computerSerial) && _blank(kept.computerSerial)
-          ? file.computerSerial!.trim()
-          : null,
+      serialToCarry: _blank(kept.computerSerial) ? serial : null,
     );
   }
 }

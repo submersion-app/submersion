@@ -45,10 +45,15 @@ class MissingGasSwitchDetector extends QualityDetector {
     }
     // Switches between cylinders on one gas are real, but change neither
     // deco nor MOD: worth adding, not worth a warning (issue #5611).
-    final mixes = {
-      for (final t in breathingTanks(ctx.tanks)) (t.gasMix.o2, t.gasMix.he),
-    };
-    final oneGas = mixes.length == 1 && missed.deep.isEmpty;
+    // Mixes within half a point are one gas, as a copied series' are.
+    final mixes = [for (final t in breathingTanks(ctx.tanks)) t.gasMix];
+    final oneGas =
+        missed.deep.isEmpty &&
+        mixes.every(
+          (m) =>
+              (m.o2 - mixes.first.o2).abs() <= 0.5 &&
+              (m.he - mixes.first.he).abs() <= 0.5,
+        );
     return [
       make(
         ctx,

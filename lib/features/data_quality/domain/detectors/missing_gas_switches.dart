@@ -248,6 +248,9 @@ MissedSwitches inferredGasSwitches({
       );
       if (next == null) return;
       t = next.t;
+      // Of several regulators tried at the surface, the diver descends on
+      // the last one: it replaces an earlier try moved to the same sample.
+      if (addable.isNotEmpty && addable.last.t == t) addable.removeLast();
     }
     if (addable.isNotEmpty && addable.last.t == t) return;
     final missed = startOf(tank, t);
