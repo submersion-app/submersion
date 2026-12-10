@@ -10,8 +10,8 @@ thumbnails sets it once.
 ## Goals
 
 - The slider stop survives an app restart.
-- Every way of changing the size (slider, wheel or pinch zoom, keyboard
-  steps) is remembered.
+- Every way of changing the size (the toolbar slider, wide or narrow, and
+  the modifier-plus-wheel zoom) is remembered.
 
 ## Non-goals
 
