@@ -76,6 +76,18 @@ void main() {
       expect(temps[4], closeTo(26.0, 1e-9));
     });
 
+    test('holds the last valid reading across a rejected one', () async {
+      // 333.15 K is 60 C, outside the -2 to 40 C range the importer accepts.
+      final temps = await _temperatures(
+        _uddf([(0, 298.15), (10, 333.15), (20, null), (30, 297.15)]),
+      );
+
+      expect(temps[0], closeTo(25.0, 1e-9));
+      expect(temps[1], closeTo(25.0, 1e-9));
+      expect(temps[2], closeTo(25.0, 1e-9));
+      expect(temps[3], closeTo(24.0, 1e-9));
+    });
+
     test('fills every sample from a single reading', () async {
       final temps = await _temperatures(
         _uddf([(0, null), (10, 295.15), (20, null)]),
