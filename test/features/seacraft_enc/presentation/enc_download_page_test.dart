@@ -149,4 +149,93 @@ void main() {
     expect(connector.connection.closed, isTrue);
     expect(connector.connection.commands.last, '@BRK#');
   });
+
+  testWidgets('says when Bluetooth may not be used or is missing', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      FakeConnector(FakeConnection({}), state: EncBluetoothState.unauthorized),
+    );
+    expect(find.textContaining('may not use Bluetooth'), findsOneWidget);
+    await leavePage(tester);
+
+    await pumpPage(
+      tester,
+      FakeConnector(FakeConnection({}), state: EncBluetoothState.unsupported),
+    );
+    expect(find.textContaining('Bluetooth is not available'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('offers a new search when the console cannot be read', (
+    tester,
+  ) async {
+    final connector = FakeConnector(FakeConnection(files()))
+      ..failConnect = true;
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+
+    expect(find.textContaining('Could not read the console'), findsOneWidget);
+    await tester.tap(find.text('Search again'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Searching for consoles...'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('says when the console holds no routes', (tester) async {
+    final connector = FakeConnector(FakeConnection({}));
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+
+    expect(find.text('The console holds no routes.'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('tapping a route selects it, and a long one estimates hours', (
+    tester,
+  ) async {
+    final connector = FakeConnector(
+      FakeConnection(files(), listedSizes: const {'001.DAT': 72 * 15000}),
+    );
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+    expect(find.textContaining('1h 3min'), findsOneWidget);
+    expect(find.text('Download 1 route'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('enc-route-002')));
+    await tester.pump();
+
+    expect(find.text('Download 2 routes'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('a dropped link marks the route failed and offers a new '
+      'search', (tester) async {
+    final connection = FakeConnection(files())..dropOnNextRead = true;
+    final connector = FakeConnector(connection);
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(find.byKey(const ValueKey('enc-disconnected')), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('enc-disconnected')),
+        matching: find.text('Search again'),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Searching for consoles...'), findsOneWidget);
+    await leavePage(tester);
+  });
 }
