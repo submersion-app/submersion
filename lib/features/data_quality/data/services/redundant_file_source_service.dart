@@ -1,0 +1,266 @@
+import 'package:drift/drift.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/services/dive_source_removal_service.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+
+/// A file source the cleanup can remove without losing anything (issue
+/// #4574): the dive keeps a downloaded recording of the same computer with
+/// its own profile, and the file source owns nothing that recording lacks.
+class RedundantFileSource {
+  const RedundantFileSource({
+    required this.diveId,
+    required this.sourceId,
+    required this.keptSourceId,
+    required this.findingIds,
+    this.serialToCarry,
+  });
+
+  final String diveId;
+  final String sourceId;
+
+  /// The downloaded source that stays.
+  final String keptSourceId;
+
+  /// The open conflict findings about [sourceId], resolved by its removal.
+  final List<String> findingIds;
+
+  /// The computer's serial, known only to the file source: written to the
+  /// kept source before the file source goes.
+  final String? serialToCarry;
+}
+
+/// What a cleanup run did.
+class RedundantFileSourceResult {
+  const RedundantFileSourceResult({
+    required this.removed,
+    required this.failed,
+    required this.operationId,
+    required this.diveIds,
+    required this.findingIds,
+  });
+
+  final int removed;
+  final int failed;
+
+  /// The run's one change log entry, which a revert undoes whole.
+  final String? operationId;
+  final List<String> diveIds;
+
+  /// The findings the run resolved, for Undo to reopen.
+  final List<String> findingIds;
+}
+
+/// Finds and removes file sources that only repeat a downloaded recording
+/// of the same computer (issue #4574). Older UDDF exports wrote the bottom
+/// time as the dive's runtime (#4181), so such a source raises a "Conflicting
+/// sources" finding although the recording itself agrees. A source is only
+/// removed when all of these hold:
+///
+/// - it is not the primary source and carries no raw data;
+/// - the dive has a downloaded source (with raw data) of the same computer
+///   model that has a profile of its own;
+/// - it owns no profile, tank, pressure series, event or gas switch, and
+///   does not share a computer with another source (the removal could not
+///   tell their rows apart).
+///
+/// A serial number only the file source knows is carried over first. Every
+/// removal runs under one change log operation, so one revert restores all.
+class RedundantFileSourceService {
+  RedundantFileSourceService({
+    QualityFindingsRepository? findings,
+    DiveSourceRemovalService? removal,
+  }) : _findings = findings ?? QualityFindingsRepository(),
+       _removal = removal ?? DiveSourceRemovalService();
+
+  final QualityFindingsRepository _findings;
+  final DiveSourceRemovalService _removal;
+  final _sync = SyncRepository();
+  static const _log = LoggerService('RedundantFileSourceService');
+
+  AppDatabase get _db => DatabaseService.instance.database;
+
+  /// The open conflict findings that name a non-primary source.
+  static List<QualityFinding> candidatesIn(Iterable<QualityFinding> shown) => [
+    for (final f in shown)
+      if (f.detectorId == 'source_conflict' &&
+          f.status == QualityStatus.open &&
+          f.params['sourceId'] is String)
+        f,
+  ];
+
+  /// The sources among [candidates] the cleanup may remove.
+  Future<List<RedundantFileSource>> previewAll(
+    Iterable<QualityFinding> candidates,
+  ) async {
+    final bySource = <(String, String), List<String>>{};
+    for (final f in candidates) {
+      final sourceId = f.params['sourceId'];
+      if (sourceId is! String) continue;
+      (bySource[(f.diveId, sourceId)] ??= []).add(f.id);
+    }
+    final out = <RedundantFileSource>[];
+    final diveIds = {for (final key in bySource.keys) key.$1};
+    for (final diveId in diveIds) {
+      final dive = await _DiveRows.load(_db, diveId);
+      for (final MapEntry(key: (d, sourceId), value: findingIds)
+          in bySource.entries) {
+        if (d != diveId) continue;
+        final found = dive.redundant(sourceId, findingIds);
+        if (found != null) out.add(found);
+      }
+    }
+    return out;
+  }
+
+  /// Removes every source of [preview] in one change log operation.
+  Future<RedundantFileSourceResult> removeAll(
+    List<RedundantFileSource> preview, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final byKey = {for (final r in preview) (r.diveId, r.sourceId): r};
+    final result = await _removal.removeAll(
+      [for (final r in preview) (diveId: r.diveId, sourceId: r.sourceId)],
+      onProgress: onProgress,
+      beforeEach: (diveId, sourceId) async {
+        final r = byKey[(diveId, sourceId)]!;
+        final serial = r.serialToCarry;
+        if (serial == null) return;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await (_db.update(_db.diveDataSources)
+              ..where((t) => t.id.equals(r.keptSourceId)))
+            .write(DiveDataSourcesCompanion(computerSerial: Value(serial)));
+        await _sync.markRecordPending(
+          entityType: 'diveDataSources',
+          recordId: r.keptSourceId,
+          localUpdatedAt: now,
+        );
+      },
+    );
+    final removed = [
+      for (final r in result.removed) byKey[(r.diveId, r.sourceId)]!,
+    ];
+    final findingIds = [for (final r in removed) ...r.findingIds];
+    final diveIds = {for (final r in removed) r.diveId}.toList();
+    if (removed.isNotEmpty) {
+      // The removals have landed; a failure to mark their findings must not
+      // read as a failed run. The rescan settles them either way.
+      try {
+        await _findings.resolveAll(findingIds);
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Could not resolve the removed sources\' findings',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      scheduleQualityScan(diveIds);
+      scheduleSensorSummaryRefresh(diveIds, force: true);
+      scheduleDerivedMetricsRefresh(diveIds, force: true);
+    }
+    return RedundantFileSourceResult(
+      removed: removed.length,
+      failed: result.failed,
+      operationId: result.operationId,
+      diveIds: diveIds,
+      findingIds: findingIds,
+    );
+  }
+}
+
+/// The rows of one dive the redundancy rules read.
+class _DiveRows {
+  _DiveRows({
+    required this.sources,
+    required this.profileSourceIds,
+    required this.tankSourceIds,
+    required this.pressureSourceIds,
+    required this.eventComputerIds,
+    required this.switchComputerIds,
+  });
+
+  final List<DiveDataSourcesData> sources;
+  final Set<String?> profileSourceIds;
+  final Set<String?> tankSourceIds;
+  final Set<String?> pressureSourceIds;
+  final Set<String?> eventComputerIds;
+  final Set<String?> switchComputerIds;
+
+  static Future<_DiveRows> load(AppDatabase db, String diveId) async {
+    final sources = await (db.select(
+      db.diveDataSources,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final profiles = await (db.select(
+      db.diveProfileSeries,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final tanks = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final pressures = await (db.select(
+      db.tankPressureSeries,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final events = await (db.select(
+      db.diveProfileEvents,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final switches = await (db.select(
+      db.gasSwitches,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    return _DiveRows(
+      sources: sources,
+      profileSourceIds: {for (final r in profiles) r.sourceId},
+      tankSourceIds: {for (final r in tanks) r.sourceId},
+      pressureSourceIds: {for (final r in pressures) r.sourceId},
+      eventComputerIds: {for (final r in events) r.computerId},
+      switchComputerIds: {for (final r in switches) r.computerId},
+    );
+  }
+
+  static String _model(String? model) => (model ?? '').trim().toLowerCase();
+
+  static bool _blank(String? s) => s == null || s.trim().isEmpty;
+
+  RedundantFileSource? redundant(String sourceId, List<String> findingIds) {
+    final file = sources.where((s) => s.id == sourceId).firstOrNull;
+    if (file == null || file.isPrimary || file.rawData != null) return null;
+    final model = _model(file.computerModel);
+    if (model.isEmpty) return null;
+    if (profileSourceIds.contains(file.id) ||
+        tankSourceIds.contains(file.id) ||
+        pressureSourceIds.contains(file.id)) {
+      return null;
+    }
+    final kept = sources
+        .where(
+          (s) =>
+              s.id != file.id &&
+              s.rawData != null &&
+              _model(s.computerModel) == model &&
+              profileSourceIds.contains(s.id),
+        )
+        .firstOrNull;
+    if (kept == null) return null;
+    final computerId = file.computerId;
+    if (computerId != null &&
+        (sources.any((s) => s.id != file.id && s.computerId == computerId) ||
+            eventComputerIds.contains(computerId) ||
+            switchComputerIds.contains(computerId))) {
+      return null;
+    }
+    return RedundantFileSource(
+      diveId: file.diveId,
+      sourceId: file.id,
+      keptSourceId: kept.id,
+      findingIds: findingIds,
+      serialToCarry: !_blank(file.computerSerial) && _blank(kept.computerSerial)
+          ? file.computerSerial!.trim()
+          : null,
+    );
+  }
+}

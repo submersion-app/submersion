@@ -1,0 +1,244 @@
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
+import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/data/services/redundant_file_source_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
+import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/test_database.dart';
+
+/// Issue #4574: file sources that only repeat a downloaded recording.
+void main() {
+  late AppDatabase db;
+  late QualityFindingsRepository findings;
+  late RedundantFileSourceService service;
+
+  final baseTime = DateTime.utc(2026, 5, 7, 14, 6).millisecondsSinceEpoch;
+
+  Future<void> insertDive(String id) => db
+      .into(db.dives)
+      .insert(
+        DivesCompanion(
+          id: Value(id),
+          diveDateTime: Value(baseTime),
+          createdAt: Value(baseTime),
+          updatedAt: Value(baseTime),
+        ),
+      );
+
+  Future<void> insertSource(
+    String id, {
+    String diveId = 'dive-1',
+    bool isPrimary = false,
+    bool raw = false,
+    String? model = 'Perdix',
+    String? serial,
+    int createdDay = 1,
+  }) => db
+      .into(db.diveDataSources)
+      .insert(
+        DiveDataSourcesCompanion(
+          id: Value(id),
+          diveId: Value(diveId),
+          isPrimary: Value(isPrimary),
+          computerModel: Value(model),
+          computerSerial: Value(serial),
+          rawData: Value(raw ? Uint8List.fromList([1, 2, 3]) : null),
+          importedAt: Value(DateTime.utc(2026, 1, createdDay)),
+          createdAt: Value(DateTime.utc(2026, 1, createdDay)),
+        ),
+      );
+
+  Future<void> insertProfile(String sourceId, {String diveId = 'dive-1'}) =>
+      ProfileSeriesRepository().insertSeries(
+        diveId: diveId,
+        sourceId: sourceId,
+        isPrimary: true,
+        samples: const [ProfileSample(timestamp: 0, depth: 10.0)],
+        now: 1000,
+      );
+
+  Future<QualityFinding> seedFinding(
+    String sourceId, {
+    String diveId = 'dive-1',
+  }) async {
+    final f = QualityFinding(
+      id: qualityFindingId(
+        diveId: diveId,
+        detectorId: 'source_conflict',
+        discriminator: 'duration:$sourceId',
+      ),
+      diveId: diveId,
+      detectorId: 'source_conflict',
+      detectorVersion: 3,
+      category: QualityCategory.source,
+      severity: QualitySeverity.info,
+      status: QualityStatus.open,
+      params: {
+        'sourceId': sourceId,
+        'primarySeconds': 2880,
+        'sourceSeconds': 480,
+      },
+      createdAt: DateTime.utc(2026, 7, 17),
+      updatedAt: DateTime.utc(2026, 7, 17),
+    );
+    await findings.applyScanResults(
+      scopeDiveIds: {diveId},
+      ranDetectorIds: {'source_conflict'},
+      produced: [f],
+    );
+    return f;
+  }
+
+  Future<Set<String>> sourceIds() async => {
+    for (final r in await db.select(db.diveDataSources).get()) r.id,
+  };
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    QualityScanScheduler.enabled = false;
+    findings = QualityFindingsRepository();
+    service = RedundantFileSourceService(findings: findings);
+    await insertDive('dive-1');
+  });
+
+  tearDown(() {
+    applyGlobalTestDefaults();
+    return tearDownTestDatabase();
+  });
+
+  Future<List<RedundantFileSource>> preview(List<QualityFinding> fs) =>
+      service.previewAll(RedundantFileSourceService.candidatesIn(fs));
+
+  test('a file source beside a download of the same computer is removed, '
+      'its serial carried over, and Undo restores it', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('file', serial: '12345678', model: 'perdix ');
+    final f = await seedFinding('file');
+
+    final found = await preview([f]);
+    expect(found.single.sourceId, 'file');
+    expect(found.single.keptSourceId, 'dl');
+    expect(found.single.serialToCarry, '12345678');
+
+    final result = await service.removeAll(found);
+    expect(result.removed, 1);
+    expect(await sourceIds(), {'dl'});
+    final kept = await (db.select(
+      db.diveDataSources,
+    )..where((t) => t.id.equals('dl'))).getSingle();
+    expect(kept.computerSerial, '12345678');
+    expect(
+      (await findings.getFindings(diveId: 'dive-1')).single.status,
+      QualityStatus.resolved,
+    );
+
+    expect(await undoChangeLogOperation(result.operationId!), isTrue);
+    expect(await sourceIds(), {'dl', 'file'});
+  });
+
+  test('a file source with a profile of its own stays', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('file');
+    await insertProfile('file');
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
+  test('a file source owning a cylinder or pressure series stays', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('file');
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-1'),
+            diveId: Value('dive-1'),
+            sourceId: Value('file'),
+          ),
+        );
+    expect(await preview([await seedFinding('file')]), isEmpty);
+
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tank-1'))).write(
+      const DiveTanksCompanion(sourceId: Value(null)),
+    );
+    await TankPressureSeriesRepository().insertSeries(
+      diveId: 'dive-1',
+      tankId: 'tank-1',
+      sourceId: 'file',
+      samples: const [TankPressureSample(timestamp: 0, pressure: 200.0)],
+      now: 1000,
+    );
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
+  test('without a download of the same model the file source stays', () async {
+    await insertSource('dl', isPrimary: true, raw: true, model: 'Teric');
+    await insertProfile('dl');
+    await insertSource('file');
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
+  test(
+    'a download without a profile of its own keeps the file source',
+    () async {
+      await insertSource('dl', isPrimary: true, raw: true);
+      await insertSource('file');
+      expect(await preview([await seedFinding('file')]), isEmpty);
+    },
+  );
+
+  test(
+    'the primary source and a source with raw data are never removed',
+    () async {
+      await insertSource('file', isPrimary: true);
+      await insertSource('dl', raw: true);
+      await insertProfile('dl');
+      expect(await preview([await seedFinding('file')]), isEmpty);
+      expect(await preview([await seedFinding('dl')]), isEmpty);
+    },
+  );
+
+  test('a serial already on the download is not overwritten', () async {
+    await insertSource('dl', isPrimary: true, raw: true, serial: '11111111');
+    await insertProfile('dl');
+    await insertSource('file', serial: '22222222');
+    final found = await preview([await seedFinding('file')]);
+    expect(found.single.serialToCarry, isNull);
+  });
+
+  test('only open source conflict findings are candidates', () {
+    QualityFinding f(String detector, QualityStatus status) => QualityFinding(
+      id: '$detector-$status',
+      diveId: 'dive-1',
+      detectorId: detector,
+      detectorVersion: 1,
+      category: QualityCategory.source,
+      severity: QualitySeverity.info,
+      status: status,
+      params: const {'sourceId': 's'},
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    expect(
+      RedundantFileSourceService.candidatesIn([
+        f('source_conflict', QualityStatus.open),
+        f('source_conflict', QualityStatus.dismissed),
+        f('clock_offset', QualityStatus.open),
+      ]).map((x) => x.id),
+      ['source_conflict-QualityStatus.open'],
+    );
+  });
+}

@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -26,6 +27,25 @@ class SourceRemoval {
   final String? operationId;
 }
 
+/// What a batch of source removals did (issue #4574).
+class SourceRemovals {
+  const SourceRemovals({
+    required this.operationId,
+    required this.removed,
+    required this.failed,
+  });
+
+  /// The batch's one change log entry, null when nothing was removed or
+  /// there is no database to log to.
+  final String? operationId;
+
+  /// The sources that were removed, with their dives.
+  final List<({String diveId, String sourceId})> removed;
+
+  /// How many removals threw and were skipped.
+  final int failed;
+}
+
 /// Removes one data source from a dive with everything it owns: its profile
 /// series, pressure series, events, gas switches and the tanks only it uses
 /// (issue #4393). The same rows Split moves to a new dive (see
@@ -37,6 +57,7 @@ class SourceRemoval {
 /// records the series edits a promotion makes, so one revert restores the
 /// dive whole. It always opens its own operation, even inside another scope.
 class DiveSourceRemovalService {
+  static const _log = LoggerService('DiveSourceRemovalService');
   final _sync = SyncRepository();
   final _profileSeries = ProfileSeriesRepository();
   final _tankSeries = TankPressureSeriesRepository();
@@ -88,6 +109,53 @@ class DiveSourceRemovalService {
       },
     );
     return SourceRemoval(operationId: operationId);
+  }
+
+  /// Removes every source of [removals] under one change log operation, so
+  /// one revert restores them all (issue #4574). [beforeEach] runs inside
+  /// that operation ahead of each removal (the redundant-source cleanup
+  /// carries a serial over there). A removal that throws is skipped and
+  /// counted in [SourceRemovals.failed]; the others stay.
+  Future<SourceRemovals> removeAll(
+    List<({String diveId, String sourceId})> removals, {
+    Future<void> Function(String diveId, String sourceId)? beforeEach,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    String? operationId;
+    final removed = <({String diveId, String sourceId})>[];
+    var failed = 0;
+    await ChangeLogScope.run(
+      DatabaseService.instance.databaseOrNull,
+      source: ChangeLogSource.manual,
+      label: ChangeLogLabels.removeSource,
+      body: () async {
+        operationId = ChangeLogScope.currentOperationId;
+        for (var i = 0; i < removals.length; i++) {
+          onProgress?.call(i, removals.length);
+          final r = removals[i];
+          try {
+            await _db.transaction(() async {
+              await beforeEach?.call(r.diveId, r.sourceId);
+              await _remove(diveId: r.diveId, sourceId: r.sourceId);
+            });
+            removed.add(r);
+          } catch (error, stackTrace) {
+            failed++;
+            _log.warning(
+              'Could not remove source ${r.sourceId} of dive ${r.diveId}',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }
+        }
+        onProgress?.call(removals.length, removals.length);
+      },
+    );
+    return SourceRemovals(
+      operationId: removed.isEmpty ? null : operationId,
+      removed: removed,
+      failed: failed,
+    );
   }
 
   Future<void> _remove({
