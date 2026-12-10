@@ -49088,6 +49088,43 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Supprimer les sources de fichier redondantes';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count sources de fichier redondantes ?',
+      one: 'Supprimer 1 source de fichier redondante ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Chacune ne fait que répéter un enregistrement téléchargé du même ordinateur pour la même plongée et ne possède ni profil, ni bloc, ni événement propre. Un numéro de série qu\'elle seule connaît passe à la source téléchargée. Annuler rétablit tout.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Supprimer';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Aucune source de fichier ici ne peut être supprimée sans risque';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sources de fichier supprimées',
+      one: '1 source de fichier supprimée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Ignorer tout ce qui est affiché ($count)';
   }

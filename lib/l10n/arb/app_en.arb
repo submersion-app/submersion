@@ -30292,6 +30292,40 @@
       }
     }
   },
+  "dataQuality_redundantSources_button": "Remove redundant file sources",
+  "@dataQuality_redundantSources_button": {
+    "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
+  },
+  "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
+  "@dataQuality_redundantSources_title": {
+    "description": "Title of the dialog confirming the removal of redundant file sources.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_redundantSources_body": "Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.",
+  "@dataQuality_redundantSources_body": {
+    "description": "Body of the dialog confirming the removal of redundant file sources."
+  },
+  "dataQuality_redundantSources_confirm": "Remove",
+  "@dataQuality_redundantSources_confirm": {
+    "description": "Confirm button of the dialog that removes redundant file sources."
+  },
+  "dataQuality_redundantSources_none": "No file source here can be removed safely",
+  "@dataQuality_redundantSources_none": {
+    "description": "Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely."
+  },
+  "dataQuality_redundantSources_done": "{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}",
+  "@dataQuality_redundantSources_done": {
+    "description": "Snackbar after redundant file sources were removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_action_dismissAllShown": "Dismiss all shown ({count})",
   "@dataQuality_action_dismissAllShown": {
     "description": "Inbox menu item that dismisses every finding the current filter shows.",

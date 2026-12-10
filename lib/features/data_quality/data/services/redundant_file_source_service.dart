@@ -45,10 +45,14 @@ class RedundantFileSourceResult {
     required this.operationId,
     required this.diveIds,
     required this.findingIds,
+    this.sources = const [],
   });
 
   final int removed;
   final int failed;
+
+  /// The sources the run removed, for the pages that show them to re-read.
+  final List<RedundantFileSource> sources;
 
   /// The run's one change log entry, which a revert undoes whole.
   final String? operationId;
@@ -171,6 +175,7 @@ class RedundantFileSourceService {
       operationId: result.operationId,
       diveIds: diveIds,
       findingIds: findingIds,
+      sources: removed,
     );
   }
 }

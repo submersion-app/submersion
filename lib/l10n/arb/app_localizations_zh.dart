@@ -46069,6 +46069,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '移除冗余的文件来源';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '移除 $count 个冗余的文件来源？',
+      one: '移除 1 个冗余的文件来源？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      '每个来源只是重复同一次潜水中同一台电脑已下载的记录，没有自己的曲线、气瓶或事件。仅它知道的序列号会转移到已下载的来源。撤销可恢复全部内容。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '移除';
+
+  @override
+  String get dataQuality_redundantSources_none => '这里没有可以安全移除的文件来源';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 个文件来源',
+      one: '已移除 1 个文件来源',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '忽略全部显示项（$count）';
   }

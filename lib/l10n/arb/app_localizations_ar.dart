@@ -49730,6 +49730,51 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'إزالة مصادر الملفات الزائدة';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إزالة $count مصدر ملف زائد؟',
+      many: 'إزالة $count مصدر ملف زائد؟',
+      few: 'إزالة $count مصادر ملفات زائدة؟',
+      two: 'إزالة مصدري ملف زائدين؟',
+      one: 'إزالة مصدر ملف زائد واحد؟',
+      zero: 'إزالة $count مصدر ملف زائد؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'كل مصدر منها يكرر فقط تسجيلاً منزّلاً من الحاسوب نفسه في الغطسة نفسها ولا يملك ملفاً تعريفياً أو أسطوانة أو أحداثاً خاصة به. ينتقل الرقم التسلسلي الذي لا يعرفه سواه إلى المصدر المنزّل. التراجع يعيد كل شيء.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'إزالة';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'لا يوجد هنا مصدر ملف يمكن إزالته بأمان';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إزالة $count مصدر ملف',
+      many: 'تمت إزالة $count مصدر ملف',
+      few: 'تمت إزالة $count مصادر ملفات',
+      two: 'تمت إزالة مصدري ملف',
+      one: 'تمت إزالة مصدر ملف واحد',
+      zero: 'تمت إزالة $count مصدر ملف',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'تجاهل كل المعروض ($count)';
   }

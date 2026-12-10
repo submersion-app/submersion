@@ -46875,6 +46875,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '重複したファイルソースを$count件削除しますか？',
+      one: '重複したファイルソースを1件削除しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'いずれも同じダイブで同じコンピューターからダウンロードした記録を繰り返しているだけで、独自のプロファイル、タンク、イベントを持ちません。そのソースだけが持つシリアル番号はダウンロードしたソースに移されます。元に戻すとすべて復元されます。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '削除';
+
+  @override
+  String get dataQuality_redundantSources_none => '安全に削除できるファイルソースはありません';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ファイルソースを$count件削除しました',
+      one: 'ファイルソースを1件削除しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '表示中をすべて非表示（$count）';
   }

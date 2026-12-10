@@ -48697,6 +48697,43 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Felesleges fájlforrások eltávolítása';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eltávolít $count felesleges fájlforrást?',
+      one: 'Eltávolít 1 felesleges fájlforrást?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Mindegyik csak ugyanannak a komputernek egy letöltött felvételét ismétli ugyanannál a merülésnél, és nincs saját profilja, palackja vagy eseménye. A csak általa ismert sorozatszám átkerül a letöltött forrásra. A Visszavonás mindent visszaállít.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Eltávolítás';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Itt egyetlen fájlforrás sem távolítható el biztonságosan';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájlforrás eltávolítva',
+      one: '1 fájlforrás eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Az összes látható elvetése ($count)';
   }

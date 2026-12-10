@@ -48878,6 +48878,43 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Überflüssige Dateiquellen entfernen';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count überflüssige Dateiquellen entfernen?',
+      one: '1 überflüssige Dateiquelle entfernen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Jede wiederholt nur eine heruntergeladene Aufzeichnung desselben Computers beim selben Tauchgang und besitzt weder eigenes Profil noch Flaschen oder Ereignisse. Eine Seriennummer, die nur sie kennt, geht auf die heruntergeladene Quelle über. Rückgängig stellt alles wieder her.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Entfernen';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Keine dieser Dateiquellen lässt sich gefahrlos entfernen';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateiquellen entfernt',
+      one: '1 Dateiquelle entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Alle angezeigten ausblenden ($count)';
   }

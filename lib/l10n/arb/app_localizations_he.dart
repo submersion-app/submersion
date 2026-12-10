@@ -47808,6 +47808,42 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => 'הסרת מקורות קובץ מיותרים';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'להסיר $count מקורות קובץ מיותרים?',
+      one: 'להסיר מקור קובץ מיותר אחד?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'כל אחד מהם רק חוזר על הקלטה שהורדה מאותו מחשב באותה צלילה, ואין לו פרופיל, בלון או אירועים משלו. מספר סידורי שרק הוא מכיר עובר למקור שהורד. ביטול משחזר הכול.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'הסרה';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'אין כאן מקור קובץ שניתן להסיר בבטחה';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מקורות קובץ הוסרו',
+      one: 'מקור קובץ אחד הוסר',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'התעלמות מכל המוצג ($count)';
   }

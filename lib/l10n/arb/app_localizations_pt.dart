@@ -48942,6 +48942,43 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Remover fontes de arquivo redundantes';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover $count fontes de arquivo redundantes?',
+      one: 'Remover 1 fonte de arquivo redundante?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Cada uma apenas repete uma gravação descarregada do mesmo computador no mesmo mergulho e não tem perfil, cilindro nem eventos próprios. Um número de série que só ela conhece passa para a fonte descarregada. Desfazer restaura tudo.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Remover';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Nenhuma fonte de arquivo aqui pode ser removida com segurança';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fontes de arquivo removidas',
+      one: '1 fonte de arquivo removida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Dispensar tudo o que aparece ($count)';
   }

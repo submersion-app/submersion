@@ -17,6 +17,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/services/finding_ownership.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
+import 'package:submersion/features/data_quality/presentation/pages/redundant_sources_action.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/delete_duplicate_dialog.dart';
@@ -633,6 +634,8 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
               shown: shown,
               identityOf: (id) => _identityOf?.call(id),
             ),
+          if (_chip == QualityChip.sources)
+            ?removeRedundantSourcesButton(context, ref, shown: shown),
           if (_scanProgress == null)
             IconButton(
               icon: const Icon(Icons.radar),

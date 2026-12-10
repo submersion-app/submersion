@@ -76043,6 +76043,42 @@ abstract class AppLocalizations {
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
 
+  /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove redundant file sources'**
+  String get dataQuality_redundantSources_button;
+
+  /// Title of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}'**
+  String dataQuality_redundantSources_title(int count);
+
+  /// Body of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.'**
+  String get dataQuality_redundantSources_body;
+
+  /// Confirm button of the dialog that removes redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dataQuality_redundantSources_confirm;
+
+  /// Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely.
+  ///
+  /// In en, this message translates to:
+  /// **'No file source here can be removed safely'**
+  String get dataQuality_redundantSources_none;
+
+  /// Snackbar after redundant file sources were removed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}'**
+  String dataQuality_redundantSources_done(int count);
+
   /// Inbox menu item that dismisses every finding the current filter shows.
   ///
   /// In en, this message translates to:

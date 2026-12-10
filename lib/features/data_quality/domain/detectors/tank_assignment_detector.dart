@@ -91,7 +91,7 @@ class TankAssignmentDetector extends QualityDetector {
                 'o2PercentB': tankB.gasMix.o2,
                 'hePercentB': tankB.gasMix.he,
               },
-              if (keepTankId != null) 'keepTankId': keepTankId,
+              'keepTankId': ?keepTankId,
             },
           ),
         );
