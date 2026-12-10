@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
@@ -3767,6 +3768,10 @@ class UddfEntityImporter {
         tanks: tanks,
         computerIdByOrdinal: computerIdByOrdinal,
         now: now,
+        diveStart: profile.isEmpty
+            ? 0
+            : profile.map((p) => p.timestamp).reduce(math.min),
+        onLoop: dive.isRebreather,
       );
       if (switches.isNotEmpty) {
         await repos.diveRepository.insertGasSwitches(switches);

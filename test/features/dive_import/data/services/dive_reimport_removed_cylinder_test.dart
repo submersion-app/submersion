@@ -171,13 +171,13 @@ void main() {
     await resync(
       twoTanks,
       gasSwitches: [
-        {'timestamp': 60, 'tankIndex': 0},
+        {'timestamp': 300, 'tankIndex': 0},
         {'timestamp': 600, 'tankIndex': 1},
       ],
     );
 
     final switches = await db.select(db.gasSwitches).get();
-    expect(switches.map((s) => (s.timestamp, s.tankId)), [(60, 'tank-a')]);
+    expect(switches.map((s) => (s.timestamp, s.tankId)), [(300, 'tank-a')]);
   });
 
   test('a cylinder the diver adds back takes the file\'s tank before the '

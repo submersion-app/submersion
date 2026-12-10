@@ -73,6 +73,40 @@ const _macDiveMultiTankUddf = '''<?xml version="1.0" encoding="UTF-8" ?>
   </profiledata>
 </uddf>''';
 
+/// A single-gas dive as Subsurface exports it to UDDF: one cylinder of air,
+/// with the starting gas named by a `<switchmix>` on the first waypoint.
+const _singleGasUddf = '''<?xml version="1.0" encoding="UTF-8" ?>
+<uddf xmlns="http://www.streit.cc/uddf/3.2/" version="3.2.1">
+  <generator><name>Subsurface Divelog</name></generator>
+  <gasdefinitions>
+    <mix id="mix-air"><o2>0.21</o2><he>0.0</he></mix>
+  </gasdefinitions>
+  <profiledata>
+    <repetitiongroup id="rg-1">
+      <dive id="d-single-1">
+        <informationbeforedive>
+          <datetime>2024-06-01T09:00:00</datetime>
+        </informationbeforedive>
+        <informationafterdive>
+          <greatestdepth>18.0</greatestdepth>
+          <diveduration>2400.0</diveduration>
+        </informationafterdive>
+        <tankdata>
+          <link ref="mix-air" />
+          <tankvolume>0.012</tankvolume>
+          <tankpressurebegin>20000000</tankpressurebegin>
+          <tankpressureend>8000000</tankpressureend>
+        </tankdata>
+        <samples>
+          <waypoint><divetime>10</divetime><depth>1.0</depth><switchmix ref="mix-air"/></waypoint>
+          <waypoint><divetime>120</divetime><depth>18.0</depth></waypoint>
+          <waypoint><divetime>2400</divetime><depth>0.5</depth></waypoint>
+        </samples>
+      </dive>
+    </repetitiongroup>
+  </profiledata>
+</uddf>''';
+
 ImportRepositories _buildRepositories() {
   return ImportRepositories(
     tripRepository: TripRepository(),
@@ -119,7 +153,7 @@ void main() {
 
   group('UddfEntityImporter persists waypoint <switchmix ref> gas switches', () {
     test(
-      'writes one gas_switches row per <switchmix ref>, tank_id resolved via gas mix UUID',
+      'writes a gas_switches row per mid-dive <switchmix ref>, tank_id resolved via gas mix UUID',
       () async {
         final diverId = await _createTestDiver();
 
@@ -128,7 +162,8 @@ void main() {
         );
         expect(parsed.dives, hasLength(1));
 
-        // Sanity: parser emitted two gas-switch entries with gasMixRef.
+        // Sanity: parser emitted two gas-switch entries with gasMixRef; the
+        // importer leaves out the starting one (#5582).
         final parsedSwitches =
             (parsed.dives[0]['gasSwitches'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
@@ -162,8 +197,10 @@ void main() {
         final switches = await db.select(db.gasSwitches).get();
         expect(
           switches,
-          hasLength(2),
-          reason: 'expected one gas_switches row per <switchmix ref>',
+          hasLength(1),
+          reason:
+              'the 0s <switchmix> names the starting cylinder, which is not '
+              'a gas switch (#5582); the deco switch is stored',
         );
 
         // Identify tanks by o2Percent rather than relying on row insertion
@@ -175,13 +212,8 @@ void main() {
         final decoTankId = diveTanks.firstWhere((t) => t.o2Percent == 80).id;
 
         final byTimestamp = {for (final gs in switches) gs.timestamp: gs};
-        expect(byTimestamp.keys, containsAll(<int>[0, 2400]));
-        expect(
-          byTimestamp[0]!.tankId,
-          bottomTankId,
-          reason:
-              'waypoint 0s switch to mix-bottom should land on the 32% tank',
-        );
+        expect(byTimestamp.keys, [2400]);
+        expect(bottomTankId, isNot(decoTankId));
         expect(
           byTimestamp[2400]!.tankId,
           decoTankId,
@@ -191,5 +223,44 @@ void main() {
         expect(byTimestamp[2400]!.depth, 6.0);
       },
     );
+
+    test('stores no switch for the starting gas of a single-gas dive '
+        'another program wrote (#5582)', () async {
+      final diverId = await _createTestDiver();
+      final parsed = await exportService.importAllDataFromUddf(_singleGasUddf);
+      // The parser still reads the marker; the importer leaves it out.
+      expect(parsed.dives.single['gasSwitches'], hasLength(1));
+
+      await importer.import(
+        data: parsed,
+        selections: const UddfImportSelections(dives: {0}),
+        repositories: _buildRepositories(),
+        diverId: diverId,
+      );
+
+      expect(await db.select(db.diveTanks).get(), hasLength(1));
+      expect(await db.select(db.gasSwitches).get(), isEmpty);
+    });
+
+    test('keeps a starting <switchmix> to a cylinder the dive would not '
+        'start on without it', () async {
+      final diverId = await _createTestDiver();
+      final parsed = await exportService.importAllDataFromUddf(
+        _macDiveMultiTankUddf.replaceFirst(
+          '<depth>0.0</depth><switchmix ref="mix-bottom"/>',
+          '<depth>0.0</depth><switchmix ref="mix-deco"/>',
+        ),
+      );
+
+      await importer.import(
+        data: parsed,
+        selections: const UddfImportSelections(dives: {0}),
+        repositories: _buildRepositories(),
+        diverId: diverId,
+      );
+
+      final switches = await db.select(db.gasSwitches).get();
+      expect(switches.map((s) => s.timestamp), containsAll(<int>[0, 2400]));
+    });
   });
 }
