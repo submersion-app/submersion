@@ -126,18 +126,20 @@ class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
   /// arrives after that must not undo the choice.
   bool _chosen = false;
 
-  /// Restores the stored stop. A value that is not a whole stop on the
-  /// slider is ignored rather than clamped, so a corrupt setting keeps the
-  /// middle stop instead of becoming a size nobody chose.
+  /// Restores the stored stop. Only the exact text [setStep] writes for a
+  /// stop is accepted, as the view mode is matched by name; anything else
+  /// is ignored rather than clamped, so a corrupt setting keeps the middle
+  /// stop instead of becoming a size nobody chose.
   Future<void> _prime() async {
     final raw = await _settings.getRawSetting(settingKey);
     if (!mounted || _chosen || raw == null) return;
-    final stored = int.tryParse(raw);
-    if (stored == null || stored < 0 || stored >= kMediaThumbnailSteps) {
-      return;
+    for (var step = 0; step < kMediaThumbnailSteps; step++) {
+      if (raw == '$step') {
+        // A fresh scale, so a height held for the default stop is dropped.
+        state = MediaThumbnailScale(step: step);
+        return;
+      }
     }
-    // A fresh scale, so a height held for the default stop is dropped.
-    state = MediaThumbnailScale(step: stored);
   }
 
   /// Moves the slider. The height held for the old step is dropped, so the
