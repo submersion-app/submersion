@@ -62,6 +62,9 @@ const Set<String> deviceLocalSettingsKeys = {
   'nav_always_hide_labels',
   'nav_always_hide_labels_phone',
   'nav_always_hide_labels_desktop',
+  // A thumbnail size stop's size depends on the pane it is shown in, so a
+  // phone and a computer each keep their own (issue #5583).
+  'media_library_thumbnail_step',
   // The links and rows a sync apply set aside until their parent arrives
   // (issue #4954): they describe this device's copy of the library.
   heldLinksSettingsKey,
