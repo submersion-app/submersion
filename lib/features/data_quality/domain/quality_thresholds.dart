@@ -133,6 +133,9 @@ abstract final class QualityThresholds {
   // A recording shorter than this is a fragment (a computer waking at the
   // surface before the real descent): never the reference and never judged.
   static const int sourceFragmentMaxSeconds = 60;
+  // A recording lies inside another's window when it starts and ends within
+  // this of it: logbook times are rounded to the minute (#5610).
+  static const int sourceWindowSlackSeconds = 120;
   static const double salinityRatioLow = 1.02;
   static const double salinityRatioHigh = 1.035;
 

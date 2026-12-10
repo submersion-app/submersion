@@ -13,14 +13,20 @@ class SourceConflictDetector extends QualityDetector {
 
   @override
   String get id => 'source_conflict';
+
+  /// v3: a recording that covers only part of the primary's window is
+  /// judged within that window, a fragment is known by its times as well,
+  /// and identical copies raise one finding (issue #5610).
   @override
-  int get version => 2;
+  int get version => 3;
   @override
   QualityCategory get category => QualityCategory.source;
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
-    final sources = ctx.sources.where((s) => !_isFragment(s)).toList();
+    final sources = _withoutCopies(
+      ctx.sources.where((s) => !_isFragment(s)).toList(),
+    );
     if (sources.length < 2) return const [];
     final primary =
         sources.firstWhereOrNull((s) => s.isPrimary) ?? _longest(sources);
@@ -29,7 +35,15 @@ class SourceConflictDetector extends QualityDetector {
     for (final s in sources) {
       if (s.id == primary.id) continue;
 
-      final pd = primary.maxDepth;
+      // A recording inside a longer one's window (a logbook runtime that
+      // counts a pre-dip and the pause, a second computer worn for one dip
+      // of a long session) is part of it: its length says nothing, and its
+      // depth is compared with the primary's within its own window.
+      final window = _windowWithin(primary, s);
+      final pd = window == null
+          ? primary.maxDepth
+          : _maxDepthBetween(ctx.primarySamples, window.from, window.to) ??
+                primary.maxDepth;
       final sd = s.maxDepth;
       if (pd != null && sd != null && pd > 0) {
         final diff = (pd - sd).abs();
@@ -61,7 +75,8 @@ class SourceConflictDetector extends QualityDetector {
 
       final pdur = primary.duration;
       final sdur = s.duration;
-      if (pdur != null &&
+      if (window == null &&
+          pdur != null &&
           sdur != null &&
           pdur > 0 &&
           (pdur - sdur).abs() >
@@ -101,11 +116,94 @@ class SourceConflictDetector extends QualityDetector {
   }
 
   /// A recording of known length shorter than a minute, such as a computer
-  /// logging a surface dip before the real descent. A recording of unknown
-  /// length is still compared.
+  /// logging a surface dip before the real descent. Its length is its
+  /// duration, else the span from entry to exit (#5610). A recording of
+  /// unknown length is still compared.
   static bool _isFragment(DiveDataSource s) {
-    final d = s.duration;
+    final d = _lengthOf(s);
     return d != null && d < QualityThresholds.sourceFragmentMaxSeconds;
+  }
+
+  /// [s]'s length in seconds: its duration, else entry to exit.
+  static int? _lengthOf(DiveDataSource s) {
+    final d = s.duration;
+    if (d != null) return d;
+    final entry = s.entryTime;
+    final exit = s.exitTime;
+    if (entry == null || exit == null) return null;
+    return exit.difference(entry).inSeconds;
+  }
+
+  /// [s]'s window as seconds from [primary]'s entry, when it lies inside
+  /// [primary]'s own (with [QualityThresholds.sourceWindowSlackSeconds] of
+  /// slack either side) and is shorter by more than the duration tolerance;
+  /// null when either has no known times or [s] is not partial.
+  static ({int from, int to})? _windowWithin(
+    DiveDataSource primary,
+    DiveDataSource s,
+  ) {
+    final pEntry = primary.entryTime;
+    final sEntry = s.entryTime;
+    final pLength = _lengthOf(primary);
+    final sLength = _lengthOf(s);
+    if (pEntry == null ||
+        sEntry == null ||
+        pLength == null ||
+        sLength == null ||
+        pLength <= 0) {
+      return null;
+    }
+    if (pLength - sLength <=
+        pLength * QualityThresholds.sourceDurationDiffFraction) {
+      return null;
+    }
+    final from = sEntry.difference(pEntry).inSeconds;
+    final to = from + sLength;
+    const slack = QualityThresholds.sourceWindowSlackSeconds;
+    if (from < -slack || to > pLength + slack) return null;
+    return (from: from, to: to);
+  }
+
+  /// The deepest of [samples] from [from] to [to], or null when none lies
+  /// in that window.
+  static double? _maxDepthBetween(
+    List<QualitySample> samples,
+    int from,
+    int to,
+  ) {
+    double? deepest;
+    for (final p in samples) {
+      if (p.t < from || p.t > to) continue;
+      if (deepest == null || p.depth > deepest) deepest = p.depth;
+    }
+    return deepest;
+  }
+
+  /// [sources] with every copy of one recording but the first left out: the
+  /// same entry, length and depth imported more than once (a logbook and two
+  /// downloads under different model names) is one recording (#5610). The
+  /// primary, when it is among a group, is the one kept.
+  static List<DiveDataSource> _withoutCopies(List<DiveDataSource> sources) {
+    final seen = <(int?, int?, int?)>{};
+    final ordered = [
+      ...sources.where((s) => s.isPrimary),
+      ...sources.where((s) => !s.isPrimary),
+    ];
+    final kept = <DiveDataSource>[];
+    for (final s in ordered) {
+      final entry = s.entryTime;
+      final key = (
+        entry == null ? null : entry.millisecondsSinceEpoch ~/ 1000,
+        _lengthOf(s),
+        s.maxDepth == null ? null : (s.maxDepth! * 10).round(),
+      );
+      // Only a recording known by all three can be told to be a copy.
+      if (key.$1 != null && key.$2 != null && key.$3 != null) {
+        if (!seen.add(key)) continue;
+      }
+      kept.add(s);
+    }
+    return kept;
   }
 
   /// With no source marked primary, the longest recording is the reference,

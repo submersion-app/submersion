@@ -735,6 +735,150 @@ void main() {
       expect(det.detect(ctx), hasLength(1));
     });
 
+    // Issue #5610: recordings that cover only part of the primary's window.
+    group('partial recordings', () {
+      DiveDataSource timed({
+        required String id,
+        required int startOffset,
+        int? duration,
+        int? exitOffset,
+        bool primary = false,
+        double? maxDepth,
+        double? waterTemp,
+      }) => DiveDataSource(
+        id: id,
+        diveId: 'd1',
+        isPrimary: primary,
+        maxDepth: maxDepth,
+        duration: duration,
+        waterTemp: waterTemp,
+        entryTime: entry.add(Duration(seconds: startOffset)),
+        exitTime: exitOffset == null
+            ? null
+            : entry.add(Duration(seconds: exitOffset)),
+        importedAt: entry,
+        createdAt: entry,
+      );
+
+      test('a recording of unknown length but known times is a fragment', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 34,
+              waterTemp: 7,
+            ),
+            timed(
+              id: 's',
+              startOffset: 600,
+              exitOffset: 626,
+              maxDepth: 1.8,
+              waterTemp: 14,
+            ),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a computer log inside a longer logbook runtime is no conflict', () {
+        // The logbook counts a pre-dip, the pause and the main dive; the
+        // computer recorded only the main dive.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'log',
+              primary: true,
+              startOffset: 0,
+              duration: 3134,
+              maxDepth: 28.8,
+            ),
+            timed(id: 'dc', startOffset: 1620, duration: 1501, maxDepth: 28.8),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a short dip is compared with the primary depth in its window', () {
+        final samples = [
+          for (var t = 0; t <= 3000; t += 10)
+            QualitySample(
+              t: t,
+              depth: t < 1800 ? 30 : (t >= 2030 && t <= 2130 ? 3.3 : 1),
+            ),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: samples,
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 30,
+            ),
+            timed(id: 's', startOffset: 2030, duration: 100, maxDepth: 3.4),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a partial recording deeper than the primary in its window is '
+          'still a conflict', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: flatProfile(depth: 10, durationSeconds: 3000),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 10,
+            ),
+            timed(id: 's', startOffset: 600, duration: 1200, maxDepth: 25),
+          ],
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceMaxDepth'], 25);
+        expect(out.single.params['primaryMaxDepth'], 10);
+      });
+
+      test('a longer recording is still compared on duration', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'p', primary: true, startOffset: 0, duration: 2400),
+            timed(id: 's', startOffset: 0, duration: 3000),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+
+      test('identical copies of one recording raise one finding', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+            ),
+            timed(id: 'copy1', startOffset: 0, duration: 2400, maxDepth: 24),
+            timed(id: 'copy2', startOffset: 0, duration: 2400, maxDepth: 24),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+    });
+
     test('nothing is compared when every recording is a fragment', () {
       final ctx = makeContext(
         dive: makeTestDive(),
