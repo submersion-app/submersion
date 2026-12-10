@@ -39,7 +39,7 @@
 
 - [ ] **Step 1: Write the failing tests.** In the `mediaThumbnailScaleProvider` group, build the container with `appSettingsRepositoryProvider.overrideWithValue(settings)`, where `settings` is a local `_FakeSettingsRepo extends AppSettingsRepository` holding a `Map<String, String> values` (same shape as in `media_library_sort_provider_test.dart`), plus a `failWrites` flag that makes `setRawSetting` throw. `tick()` is `Future<void>.delayed(Duration.zero)`. Tests:
   - `restores the stored stop at start-up`: `values['media_library_thumbnail_step'] = '5'`; read the provider, `await tick()`; `step == 5`.
-  - `a restored stop drops a height held for the default`: stored `'5'`; read, `notifier.hold(180)` before the tick; after `tick()`, `step == 5` and `rowHeight == null`.
+  - `a restored stop drops a height held for the default`: stored `'5'`; read, `notifier.hold(180, step: 3)` (the default stop) before the tick; after `tick()`, `step == 5` and `rowHeight == null`.
   - `keeps the middle stop for a stored value it cannot use`: for each of `'abc'`, `''`, `'3.5'`, `'7'`, `'-1'`, a fresh container gives `step == 3` after `tick()`.
   - `saves each step change`: `setStep(5)` gives `values[key] == '5'`; `stepBy(-2)` gives `'3'`; `setStep(99)` gives `'6'`.
   - `a step past either end writes nothing`: `setStep(6)`, clear `values`, `stepBy(1)`; `values` is empty.
