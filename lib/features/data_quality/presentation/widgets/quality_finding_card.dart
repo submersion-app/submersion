@@ -166,6 +166,7 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
       context.l10n,
       widget.finding,
       widget.formatters,
+      sourceName: widget.computerName,
     );
     // The card always renders its own "Go to dive" footer button, so drop any
     // GoToDiveRepair actions from the repair list to avoid a duplicate link.

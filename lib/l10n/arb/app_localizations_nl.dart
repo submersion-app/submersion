@@ -48334,6 +48334,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (primair)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
+  }
+
+  @override
   String dataQuality_repairLabel_shiftTime(String offset) {
     return 'Tijd verschuiven met $offset';
   }
@@ -48751,6 +48761,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Als primair instellen';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'De duiktijd wordt $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'De maximale diepte wordt $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'De watertemperatuur wordt $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profielen vergelijken';

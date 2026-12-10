@@ -1,4 +1,5 @@
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 
@@ -648,6 +649,22 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
     case 'source_conflict':
       final sourceId = p['sourceId'] as String?;
       if (sourceId != null) {
+        final primarySeconds = p['primarySeconds'];
+        final sourceSeconds = p['sourceSeconds'];
+        // A source far shorter than the primary is the implausible side
+        // (issue #4574): lead with removing it, keep promoting it last.
+        if (primarySeconds is num &&
+            sourceSeconds is num &&
+            sourceSeconds <
+                primarySeconds *
+                    QualityThresholds.sourceImplausibleDurationFraction) {
+          return [
+            RemoveSourceRepair(diveId: diveId, sourceId: sourceId),
+            CompareSourcesRepair(diveId),
+            SplitSourceRepair(diveId: diveId, sourceId: sourceId),
+            SetPrimarySourceRepair(diveId: diveId, sourceId: sourceId),
+          ];
+        }
         return [
           SetPrimarySourceRepair(diveId: diveId, sourceId: sourceId),
           SplitSourceRepair(diveId: diveId, sourceId: sourceId),

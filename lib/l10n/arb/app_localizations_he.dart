@@ -47488,6 +47488,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (ראשי)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
+  }
+
+  @override
   String dataQuality_repairLabel_shiftTime(String offset) {
     return 'הסטת הזמן ב-$offset';
   }
@@ -47893,6 +47903,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'הגדרה כראשי';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'זמן הצלילה יהיה $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'העומק המרבי יהיה $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'טמפרטורת המים תהיה $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'השוואת פרופילים';

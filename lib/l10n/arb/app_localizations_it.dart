@@ -48651,6 +48651,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (principale)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
+  }
+
+  @override
   String dataQuality_repairLabel_shiftTime(String offset) {
     return 'Sposta l\'orario di $offset';
   }
@@ -49068,6 +49078,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Rendi principale';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'La durata dell\'immersione diventa $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'La profondità massima diventa $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'La temperatura dell\'acqua diventa $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Confronta i profili';

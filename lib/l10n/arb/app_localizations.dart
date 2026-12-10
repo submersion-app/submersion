@@ -75662,6 +75662,18 @@ abstract class AppLocalizations {
   /// **'Sources disagree on water temperature: {primary} vs. {source}'**
   String dataQuality_msg_sourceTemp(String primary, String source);
 
+  /// A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary)'**
+  String dataQuality_msg_sourceValuePrimary(String value);
+
+  /// A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({source})'**
+  String dataQuality_msg_sourceValueNamed(String value, String source);
+
   /// No description provided for @dataQuality_repairLabel_shiftTime.
   ///
   /// In en, this message translates to:
@@ -76132,6 +76144,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get dataQuality_setPrimary_confirm;
+
+  /// Line in the Make primary dialog saying what the dive time becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive time becomes {duration}.'**
+  String dataQuality_setPrimary_effectDuration(String duration);
+
+  /// Line in the Make primary dialog saying what the max depth becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The max depth becomes {depth}.'**
+  String dataQuality_setPrimary_effectDepth(String depth);
+
+  /// Line in the Make primary dialog saying what the water temperature becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The water temperature becomes {temperature}.'**
+  String dataQuality_setPrimary_effectTemp(String temperature);
 
   /// No description provided for @dataQuality_repairLabel_compare.
   ///

@@ -343,7 +343,16 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
         await showCombineDivesDialog(context: context, diveIds: diveIds);
         scheduleQualityScan(diveIds);
       case SetPrimarySourceRepair(:final diveId, :final sourceId):
-        if (!await confirmSetPrimarySource(context, source: sourceName)) {
+        final effect = setPrimarySourceEffect(
+          l10n,
+          f,
+          buildQualityUnitFormatters(ref),
+        );
+        if (!await confirmSetPrimarySource(
+          context,
+          source: sourceName,
+          effect: effect,
+        )) {
           return;
         }
         await withUndo(

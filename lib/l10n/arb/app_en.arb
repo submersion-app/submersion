@@ -29954,6 +29954,27 @@
       }
     }
   },
+  "dataQuality_msg_sourceValuePrimary": "{value} (primary)",
+  "@dataQuality_msg_sourceValuePrimary": {
+    "description": "A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValueNamed": "{value} ({source})",
+  "@dataQuality_msg_sourceValueNamed": {
+    "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_shiftTime": "Shift time by {offset}",
   "@dataQuality_repairLabel_shiftTime": {
     "placeholders": {
@@ -30379,6 +30400,33 @@
   },
   "dataQuality_setPrimary_bodyUnnamed": "The dive's depth, duration and profile will come from this source. You can change this again under the dive's data sources.",
   "dataQuality_setPrimary_confirm": "Make primary",
+  "dataQuality_setPrimary_effectDuration": "The dive time becomes {duration}.",
+  "@dataQuality_setPrimary_effectDuration": {
+    "description": "Line in the Make primary dialog saying what the dive time becomes.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectDepth": "The max depth becomes {depth}.",
+  "@dataQuality_setPrimary_effectDepth": {
+    "description": "Line in the Make primary dialog saying what the max depth becomes.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectTemp": "The water temperature becomes {temperature}.",
+  "@dataQuality_setPrimary_effectTemp": {
+    "description": "Line in the Make primary dialog saying what the water temperature becomes.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_compare": "Compare profiles",
   "dataQuality_settings_title": "Data quality",
   "dataQuality_settings_subtitle": "Choose which checks run when scanning",

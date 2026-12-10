@@ -48366,6 +48366,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (elsődleges)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
+  }
+
+  @override
   String dataQuality_repairLabel_shiftTime(String offset) {
     return 'Idő eltolása ennyivel: $offset';
   }
@@ -48783,6 +48793,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Beállítás elsődlegesként';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'A merülési idő $duration lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'A maximális mélység $depth lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'A víz hőmérséklete $temperature lesz.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profilok összehasonlítása';

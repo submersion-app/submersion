@@ -46556,6 +46556,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value（プライマリ）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value（$source）';
+  }
+
+  @override
   String dataQuality_repairLabel_shiftTime(String offset) {
     return '時刻を$offsetずらす';
   }
@@ -46958,6 +46968,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'プライマリーにする';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return '潜水時間は$durationになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return '最大深度は$depthになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return '水温は$temperatureになります。';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'プロファイルを比較';

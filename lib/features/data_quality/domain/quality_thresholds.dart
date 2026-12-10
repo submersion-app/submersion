@@ -136,6 +136,10 @@ abstract final class QualityThresholds {
   // A recording lies inside another's window when it starts and ends within
   // this of it: logbook times are rounded to the minute (#5610).
   static const int sourceWindowSlackSeconds = 120;
+  // A source whose duration is below this fraction of the primary's is the
+  // implausible one, such as an old UDDF export's bottom time (#4574): the
+  // card does not lead with making it primary.
+  static const double sourceImplausibleDurationFraction = 0.5;
   static const double salinityRatioLow = 1.02;
   static const double salinityRatioHigh = 1.035;
 

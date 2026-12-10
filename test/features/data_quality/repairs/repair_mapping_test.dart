@@ -783,6 +783,38 @@ void main() {
   });
 
   group('source_conflict branches', () {
+    // Issue #4574: a source far shorter than the primary is the implausible
+    // one, so making it primary must not be the card's main button.
+    test('an implausibly short source leads with Remove, not Set primary', () {
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'source_conflict',
+          params: {
+            'sourceId': 's1',
+            'primarySeconds': 2880,
+            'sourceSeconds': 480,
+          },
+        ),
+      );
+      expect(actions.first, isA<RemoveSourceRepair>());
+      expect(actions.last, isA<SetPrimarySourceRepair>());
+    });
+
+    test('a source within half the primary duration keeps Set primary '
+        'first', () {
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'source_conflict',
+          params: {
+            'sourceId': 's1',
+            'primarySeconds': 2880,
+            'sourceSeconds': 1800,
+          },
+        ),
+      );
+      expect(actions.first, isA<SetPrimarySourceRepair>());
+    });
+
     test('with a source id offers set-primary, split, and compare', () {
       final actions = repairOptionsFor(
         f(detectorId: 'source_conflict', params: {'sourceId': 's1'}),

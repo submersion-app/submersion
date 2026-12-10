@@ -34,6 +34,9 @@ class _FakeRemoval implements DiveSourceRemovalService {
     removed.add(sourceId);
     return const SourceRemoval(operationId: 'op-1');
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Issue #4972: a dive imported from two places (divelogs.de and Garmin)

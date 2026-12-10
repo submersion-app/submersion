@@ -89,11 +89,14 @@ String detectorTitle(AppLocalizations l10n, String detectorId) =>
 /// Renders a finding's numeric params into localized copy. Facts in, prose
 /// out -- the row itself never stores prose, so a finding synced from a
 /// metric German desktop renders correctly on an imperial English phone.
+/// [sourceName] names the source a source finding is about, as the card's
+/// "Recorded by" line does.
 QualityFindingMessage buildFindingMessage(
   AppLocalizations l10n,
   QualityFinding f,
-  QualityUnitFormatters fmt,
-) {
+  QualityUnitFormatters fmt, {
+  String? sourceName,
+}) {
   final p = f.params;
   double d(String key) => (p[key] as num?)?.toDouble() ?? 0;
   int i(String key) => (p[key] as num?)?.toInt() ?? 0;
@@ -254,23 +257,31 @@ QualityFindingMessage buildFindingMessage(
         fmt.pressure(d('ocDropBar')),
       );
     case 'source_conflict':
+      // With the source's name known, each value says whose it is, so the
+      // diver can tell the plausible side at a glance (issue #4574).
+      String primary(String value) => sourceName == null
+          ? value
+          : l10n.dataQuality_msg_sourceValuePrimary(value);
+      String other(String value) => sourceName == null
+          ? value
+          : l10n.dataQuality_msg_sourceValueNamed(value, sourceName);
       if (p.containsKey('primaryMaxDepth')) {
         detail = l10n.dataQuality_msg_sourceDepth(
-          fmt.depth(d('primaryMaxDepth')),
-          fmt.depth(d('sourceMaxDepth')),
+          primary(fmt.depth(d('primaryMaxDepth'))),
+          other(fmt.depth(d('sourceMaxDepth'))),
         );
         if (p['salinitySettingSuspected'] == true) {
           detail = '$detail ${l10n.dataQuality_msg_salinityHint}';
         }
       } else if (p.containsKey('primarySeconds')) {
         detail = l10n.dataQuality_msg_sourceDuration(
-          qualityDurationLabel(l10n, i('primarySeconds')),
-          qualityDurationLabel(l10n, i('sourceSeconds')),
+          primary(qualityDurationLabel(l10n, i('primarySeconds'))),
+          other(qualityDurationLabel(l10n, i('sourceSeconds'))),
         );
       } else {
         detail = l10n.dataQuality_msg_sourceTemp(
-          fmt.temperature(d('primaryTempC')),
-          fmt.temperature(d('sourceTempC')),
+          primary(fmt.temperature(d('primaryTempC'))),
+          other(fmt.temperature(d('sourceTempC'))),
         );
       }
     case 'shared_gear_overlap':
@@ -279,6 +290,30 @@ QualityFindingMessage buildFindingMessage(
       detail = '';
   }
   return QualityFindingMessage(title: title, detail: detail);
+}
+
+/// What making a Conflicting sources finding's source primary changes: the
+/// value the finding compares becomes that source's (issue #4574). Null for
+/// any other finding.
+String? setPrimarySourceEffect(
+  AppLocalizations l10n,
+  QualityFinding f,
+  QualityUnitFormatters fmt,
+) {
+  if (f.detectorId != 'source_conflict') return null;
+  final p = f.params;
+  return switch (p) {
+    {'sourceMaxDepth': final num depth} =>
+      l10n.dataQuality_setPrimary_effectDepth(fmt.depth(depth.toDouble())),
+    {'sourceSeconds': final num seconds} =>
+      l10n.dataQuality_setPrimary_effectDuration(
+        qualityDurationLabel(l10n, seconds.toInt()),
+      ),
+    {'sourceTempC': final num temp} => l10n.dataQuality_setPrimary_effectTemp(
+      fmt.temperature(temp.toDouble()),
+    ),
+    _ => null,
+  };
 }
 
 /// A duration in a finding message: seconds while that is the natural unit,
