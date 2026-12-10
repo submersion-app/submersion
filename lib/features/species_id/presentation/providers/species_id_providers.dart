@@ -14,6 +14,9 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/data/immich/immich_media.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
@@ -412,14 +415,22 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
             marineLifeIdEnabled && ref.read(identifyFishOnOpenProvider),
         // A Find species run is the diver's own request (issue #4727).
         runEnabled: () => marineLifeIdEnabled,
-        onItemSettled: (item, generation) => ref
-            .read(autoApplierProvider)
-            .applyInScope(
-              item.id,
-              isVideo: item.mediaType == MediaType.video,
-              generation: generation,
-            )
-            .then((_) {}),
+        onItemSettled: (item, generation) async {
+          // An Immich photo is stored only when the diver accepts a species
+          // on it, never by the auto-applier.
+          if (isImmichItem(item) &&
+              await ref.read(mediaRepositoryProvider).getMediaById(item.id) ==
+                  null) {
+            return;
+          }
+          await ref
+              .read(autoApplierProvider)
+              .applyInScope(
+                item.id,
+                isVideo: item.mediaType == MediaType.video,
+                generation: generation,
+              );
+        },
         // Waits for the installed pack, unlike [levelInForceProvider]: a
         // reconcile before it has been read would otherwise decide by the
         // stored flags, not the level the diver chose.
@@ -489,6 +500,7 @@ Future<IdentificationImage?> identificationImageOf(
       // Fall through to the resolved bytes.
     }
   }
+  if (isImmichItem(item)) return immichIdentificationImage(ref, item);
   final resolved = await ref.read(mediaBytesProvider(item).future);
   if (resolved.isAvailable) return IdentificationImage.bytes(resolved.bytes!);
   // A photo on the network (URL, manifest, Synology share) is fetched here
@@ -504,6 +516,26 @@ Future<IdentificationImage?> identificationImageOf(
         ),
   );
   return fetched == null ? null : IdentificationImage.bytes(fetched);
+}
+
+/// An Immich photo fetched from the server, kept in memory only; null when
+/// Immich is not set up here or the photo cannot be fetched.
+Future<IdentificationImage?> immichIdentificationImage(
+  Ref ref,
+  MediaItem item,
+) async {
+  final api = ref.read(immichApiProvider);
+  final assetId = item.remoteAssetId;
+  if (api == null || assetId == null) return null;
+  try {
+    return IdentificationImage.bytes(
+      await api
+          .identificationImage(assetId)
+          .timeout(kIdentificationFetchTimeout),
+    );
+  } on Object {
+    return null;
+  }
 }
 
 /// What to offer for a photo, empty when the feature is off. Stored

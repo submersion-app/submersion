@@ -28,13 +28,17 @@ MediaItem immichMediaItem(ImmichAsset asset, ImmichApi api, {String? diveId}) =>
     );
 
 /// [stored] with [immich] placed by capture time; the stored items keep
-/// their order. An Immich photo that is also stored (same second, same
-/// size, e.g. imported from a phone that backs up to Immich) is left out.
+/// their order. An Immich photo that is also stored is left out: stored
+/// when a species was accepted on it (same id), or imported from a phone
+/// that backs up to Immich (same second, same size).
 List<MediaItem> withImmich(List<MediaItem> stored, List<MediaItem> immich) {
+  final storedIds = {for (final m in stored) m.id};
   final storedKeys = {for (final m in stored) _sameShot(m)};
   final extra = [
     for (final m in immich)
-      if (_sameShot(m) == null || !storedKeys.contains(_sameShot(m))) m,
+      if (!storedIds.contains(m.id) &&
+          (_sameShot(m) == null || !storedKeys.contains(_sameShot(m))))
+        m,
   ];
   if (extra.isEmpty) return stored;
   final merged = <MediaItem>[];

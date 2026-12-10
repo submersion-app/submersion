@@ -68,4 +68,10 @@ void main() {
     final merged = withImmich([copy], [immich('dup', 10), immich('new', 20)]);
     expect(merged.map((m) => m.id), ['s', 'immich:new']);
   });
+
+  test('leaves out an Immich photo stored when a species was accepted', () {
+    final linked = immich('x', 5);
+    final merged = withImmich([stored('a', 1), linked], [immich('x', 5)]);
+    expect(merged.map((m) => m.id), ['a', 'immich:x']);
+  });
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -182,9 +183,39 @@ class ImmichApi {
     return null;
   }
 
+  /// The photo for species identification: the original when it is a
+  /// format the model reads, else the ~1440 px JPEG preview (a HEIC or RAW
+  /// original, say).
+  Future<Uint8List> identificationImage(String assetId) async {
+    final original = await _fetch(
+      http.Request('GET', _uri('/assets/$assetId/original'))
+        ..headers['Accept'] = '*/*',
+    );
+    final type = original.headers['content-type']?.split(';').first.trim();
+    if (_modelReads.contains(type)) return original.bodyBytes;
+    final preview = await _fetch(
+      http.Request('GET', thumbnailUrl(assetId, preview: true))
+        ..headers['Accept'] = '*/*',
+    );
+    return preview.bodyBytes;
+  }
+
+  static const _modelReads = {'image/jpeg', 'image/png', 'image/webp'};
+
   /// The decoded answer, which must be a [T].
   Future<T> _send<T>(http.Request request) async {
-    request.headers.addAll(headers);
+    final response = await _fetch(request);
+    try {
+      if (jsonDecode(response.body) case final T json) return json;
+    } on FormatException {
+      // A login page or another site in front of the server.
+    }
+    throw const ImmichException(ImmichError.badAnswer);
+  }
+
+  /// The answer to [request] when it is 200; headers it sets itself win.
+  Future<http.Response> _fetch(http.Request request) async {
+    request.headers.addAll({...headers, ...request.headers});
     final http.Response response;
     try {
       response = await http.Response.fromStream(await _client.send(request));
@@ -204,11 +235,6 @@ class ImmichApi {
           statusCode: response.statusCode,
         );
     }
-    try {
-      if (jsonDecode(response.body) case final T json) return json;
-    } on FormatException {
-      // A login page or another site in front of the server.
-    }
-    throw const ImmichException(ImmichError.badAnswer);
+    return response;
   }
 }

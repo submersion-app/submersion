@@ -23,7 +23,8 @@ extension _ViewerChrome on _MediaViewerPageState {
     final reuploadable = mediaReuploadAvailable(ref) && !_rowless(currentItem);
     // A file not kept (issue #5122) has nothing of the logbook's to edit,
     // move, upload or write to: only its species.
-    // An Immich item is shown, never stored: it offers nothing to edit.
+    // An Immich item is not stored: it offers only its species, and is
+    // stored when a species is saved on it.
     final immich = isImmichItem(currentItem);
     final scratch = widget.scratch != null || immich;
     return Consumer(
@@ -95,7 +96,9 @@ extension _ViewerChrome on _MediaViewerPageState {
                 )
               : null,
           onUnlock:
-              !scratch && !photoUnlocked && canUnlock(currentItem, storedPhoto)
+              (!scratch || immich) &&
+                  !photoUnlocked &&
+                  canUnlock(currentItem, storedPhoto)
               ? () => unlockPhoto(storedPhoto!)
               : null,
           // A file not kept has no link of the logbook's to undo.
@@ -150,7 +153,7 @@ extension _ViewerChrome on _MediaViewerPageState {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
-          onMarineLifeLabels: immich ? null : labels.onPressed,
+          onMarineLifeLabels: labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,
           marineLifeTone: labels.tone,

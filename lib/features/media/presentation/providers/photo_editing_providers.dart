@@ -6,6 +6,7 @@ import 'package:submersion/features/media/data/services/photo_edit_save_service.
 import 'package:submersion/features/media/data/services/photo_record_reader.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_gear_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -21,6 +22,7 @@ final photoRecordReaderProvider = Provider<PhotoRecordReader>(
     people: ref.watch(mediaPeopleRepositoryProvider),
     tags: ref.watch(tagLinkRepositoryProvider(TagScope.media)),
     gear: ref.watch(mediaGearRepositoryProvider),
+    unstored: (id) => ref.read(immichShownProvider)[id],
   ),
 );
 

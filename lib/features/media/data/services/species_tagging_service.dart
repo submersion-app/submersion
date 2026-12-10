@@ -28,13 +28,19 @@ class SpeciesTaggingService {
   final MediaRepository _media;
   final SpeciesRepository _species;
 
+  /// Stores a photo shown but not stored yet (an Immich photo), so it can
+  /// be tagged; null when there is none by that id.
+  final Future<MediaItem?> Function(String mediaId)? _link;
+
   SpeciesTaggingService({
     required MediaSpeciesRepository tags,
     required MediaRepository media,
     required SpeciesRepository species,
+    Future<MediaItem?> Function(String mediaId)? link,
   }) : _tags = tags,
        _media = media,
-       _species = species;
+       _species = species,
+       _link = link;
 
   /// Tags [mediaId] by hand. A tag the app applied there for the species
   /// becomes the diver's (issue #4727), with its sighting, whichever came
@@ -43,7 +49,8 @@ class SpeciesTaggingService {
     required String mediaId,
     required String speciesId,
   }) async {
-    final item = await _media.getMediaById(mediaId);
+    final item =
+        await _media.getMediaById(mediaId) ?? await _link?.call(mediaId);
     if (item == null) {
       throw StateError('Media $mediaId does not exist');
     }

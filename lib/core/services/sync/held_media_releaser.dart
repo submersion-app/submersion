@@ -67,18 +67,25 @@ class HeldMediaReleaser {
         localUpdatedAt: at,
         alsoStamp: SyncFactGroups.of('media'),
       );
-      for (final (entityType, childIds) in await _childrenOf(id)) {
-        for (final childId in childIds) {
-          await _sync.markRecordPending(
-            entityType: entityType,
-            recordId: childId,
-            localUpdatedAt: at,
-          );
-        }
-      }
+      await stampChildren(id, at: at);
       await _held.release([id]);
     }
     return ready.length;
+  }
+
+  /// Stamps every child row of media [mediaId] again, so the next export
+  /// carries the rows an earlier one left out.
+  Future<void> stampChildren(String mediaId, {int? at}) async {
+    final stamp = at ?? _now().millisecondsSinceEpoch;
+    for (final (entityType, childIds) in await _childrenOf(mediaId)) {
+      for (final childId in childIds) {
+        await _sync.markRecordPending(
+          entityType: entityType,
+          recordId: childId,
+          localUpdatedAt: stamp,
+        );
+      }
+    }
   }
 
   /// Each child entity of media [mediaId] with the record ids it holds, by

@@ -9,6 +9,7 @@ import 'package:submersion/features/media/domain/entities/media_library_filter.d
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 
 final mediaSpeciesRepositoryProvider = Provider<MediaSpeciesRepository>((ref) {
@@ -20,6 +21,7 @@ final speciesTaggingServiceProvider = Provider<SpeciesTaggingService>((ref) {
     tags: ref.watch(mediaSpeciesRepositoryProvider),
     media: ref.watch(mediaRepositoryProvider),
     species: ref.watch(speciesRepositoryProvider),
+    link: ref.watch(immichLinkerProvider).link,
   );
 });
 

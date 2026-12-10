@@ -1,11 +1,16 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/held_media_releaser.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/media/data/immich/immich_api.dart';
+import 'package:submersion/features/media/data/immich/immich_links.dart';
 import 'package:submersion/features/media/data/immich/immich_media.dart';
 import 'package:submersion/features/media/data/immich/immich_settings.dart';
 import 'package:submersion/features/media/data/immich/immich_window.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
 final immichSettingsStoreProvider = Provider<ImmichSettingsStore>(
   (ref) => ImmichSettingsStore(),
@@ -58,8 +63,25 @@ final immichDiveMediaProvider = FutureProvider.autoDispose
         ),
       );
       if (window == null) return null;
-      return [
+      final items = [
         for (final asset in await api.assetsIn(window))
           immichMediaItem(asset, api, diveId: diveId),
       ];
+      ref.read(immichShownProvider).remember(items);
+      return items;
     });
+
+/// The Immich items shown on dive pages, for [immichLinkerProvider].
+final immichShownProvider = Provider<ImmichShown>((ref) => ImmichShown());
+
+/// Stores a shown Immich item when a species is accepted on it.
+final immichLinkerProvider = Provider<ImmichLinker>(
+  (ref) => ImmichLinker(
+    shown: ref.watch(immichShownProvider),
+    media: ref.watch(mediaRepositoryProvider),
+    releaser: HeldMediaReleaser(
+      db: DatabaseService.instance.database,
+      sync: ref.watch(syncRepositoryProvider),
+    ),
+  ),
+);

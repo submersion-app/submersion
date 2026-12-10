@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -140,5 +141,37 @@ void main() {
       ImmichSettings.normalizeUrl('http://192.168.1.5:2283/'),
       'http://192.168.1.5:2283',
     );
+  });
+
+  group('identificationImage', () {
+    final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
+    final preview = Uint8List.fromList([1, 2, 3]);
+
+    MockClient server(String originalType) => MockClient((request) async {
+      expect(request.headers['x-api-key'], 'REPLACE_ME');
+      if (request.url.path.endsWith('/original')) {
+        return http.Response.bytes(
+          jpeg,
+          200,
+          headers: {'content-type': originalType},
+        );
+      }
+      expect(request.url.queryParameters['size'], 'preview');
+      return http.Response.bytes(
+        preview,
+        200,
+        headers: {'content-type': 'image/jpeg'},
+      );
+    });
+
+    test('is the original when the model reads its format', () async {
+      final api = ImmichApi(client: server('image/jpeg'), settings: settings);
+      expect(await api.identificationImage('a1'), jpeg);
+    });
+
+    test('is the preview for a HEIC or RAW original', () async {
+      final api = ImmichApi(client: server('image/heic'), settings: settings);
+      expect(await api.identificationImage('a1'), preview);
+    });
   });
 }

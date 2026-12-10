@@ -102,16 +102,18 @@ bool olderPeersPresent(
   (m) => !fencedPeerIds.contains(m.deviceId) && isOlderThanHeldMedia(m),
 );
 
-/// The media rows an export must leave out: none unless [holding]. When
-/// holding, every row kept with no dive, site or gear, every row linked
-/// only to a dive center and every row on a trip that is on no dive, each
-/// recorded in [HeldMediaStore] so the release finds it.
+/// The media rows an export must leave out. Always the species results of
+/// Immich photos not stored (see [unstoredImmichResultIds]). When
+/// [holding], also every row kept with no dive, site or gear, every row
+/// linked only to a dive center and every row on a trip that is on no
+/// dive, each recorded in [HeldMediaStore] so the release finds it.
 Future<Set<String>> heldMediaIdsForExport(
   AppDatabase db, {
   required bool holding,
   DateTime Function() now = DateTime.now,
 }) async {
-  if (!holding) return const {};
+  final unstored = await unstoredImmichResultIds(db);
+  if (!holding) return unstored;
   final m = db.media;
   final l = db.mediaOwnerLinks;
   // By the owner links (issue #5272).
@@ -133,7 +135,25 @@ Future<Set<String>> heldMediaIdsForExport(
           .get();
   final ids = {for (final row in rows) row.read(m.id)!};
   await HeldMediaStore(database: db).hold(ids, at: now());
-  return ids;
+  return {...ids, ...unstored};
+}
+
+/// The ids of Immich photos with species results but no media row. They
+/// stay on this device: the launch sweep removes them, and storing the
+/// photo (on accepting a species) stamps them again for the next export.
+Future<Set<String>> unstoredImmichResultIds(AppDatabase db) async {
+  final rows = await db
+      .customSelect(
+        "SELECT media_id FROM media_identification_runs "
+        "WHERE media_id LIKE 'immich:%' "
+        'AND media_id NOT IN (SELECT id FROM media) '
+        'UNION '
+        "SELECT media_id FROM media_identifications "
+        "WHERE media_id LIKE 'immich:%' "
+        'AND media_id NOT IN (SELECT id FROM media)',
+      )
+      .get();
+  return {for (final row in rows) row.read<String>('media_id')};
 }
 
 /// Whether a media [row], as an export reads it, is kept with no dive, site
