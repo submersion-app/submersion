@@ -189,6 +189,63 @@ void main() {
     expect(calls, 0);
   });
 
+  testWidgets('scrolling a full view to its end asks for the next page', (
+    tester,
+  ) async {
+    await setSize(tester, const Size(800, 600));
+    var calls = 0;
+    await pumpGallery(
+      tester,
+      JustifiedMediaScrollView(
+        sectionsFor: (_) => [
+          JustifiedSection(
+            headerExtents: const [],
+            ratios: List<double>.filled(200, 1),
+          ),
+        ],
+        rowHeight: 80,
+        cellBuilder: (context, cell) => const SizedBox.shrink(),
+        hasMore: true,
+        onLoadMore: () => calls++,
+      ),
+    );
+    expect(calls, 0);
+
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    expect(calls, greaterThan(0));
+  });
+
+  testWidgets('a scrollable nested in a cell asks for nothing', (tester) async {
+    await setSize(tester, const Size(800, 600));
+    var calls = 0;
+    await pumpGallery(
+      tester,
+      JustifiedMediaScrollView(
+        sectionsFor: (_) => [
+          JustifiedSection(
+            headerExtents: const [],
+            ratios: List<double>.filled(200, 1),
+          ),
+        ],
+        rowHeight: 80,
+        // A short horizontal list: its own end is always in reach.
+        cellBuilder: (context, cell) => ListView(
+          scrollDirection: Axis.horizontal,
+          children: const [SizedBox(width: 4)],
+        ),
+        hasMore: true,
+        onLoadMore: () => calls++,
+      ),
+    );
+
+    expect(calls, 0);
+  });
+
   testWidgets('nothing more to load asks for nothing', (tester) async {
     await setSize(tester, const Size(800, 1200));
     var calls = 0;
