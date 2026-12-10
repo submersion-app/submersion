@@ -52,8 +52,25 @@ void main() {
 
     expect(data, dat);
     expect(progress, [72, 144, 216, 288, 324]);
-    expect(console.commands.first, '@RD 013#');
+    // The console is reset before the read as well as after it.
+    expect(console.commands.take(2), ['@BRK#', '@RD 013#']);
     expect(console.commands.last, '@BRK#');
+    await session.dispose();
+  });
+
+  test('resets the console between a listing and the next read', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+
+    await session.list();
+    await session.readRoute('013', expectedSize: dat.length);
+
+    expect(console.commands.take(4), [
+      '@BRK#',
+      '@LST DATA #',
+      '@BRK#',
+      '@RD 013#',
+    ]);
     await session.dispose();
   });
 
@@ -62,7 +79,7 @@ void main() {
     final session = sessionFor(console);
 
     expect(await session.readFile('013.LOC', expectedSize: loc.length), loc);
-    expect(console.commands.first, '@RBF DATA/013.LOC#');
+    expect(console.commands.take(2), ['@BRK#', '@RBF DATA/013.LOC#']);
     await session.dispose();
   });
 

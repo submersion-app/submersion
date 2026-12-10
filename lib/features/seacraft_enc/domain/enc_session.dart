@@ -182,7 +182,9 @@ class EncSession {
   ) => _run(() async {
     final data = BytesBuilder(copy: false);
     try {
-      _clear();
+      // Every operation starts from a reset console, as the official app
+      // does: after a listing the console would otherwise still be in it.
+      await reset();
       await _send(command);
       final first = await _nextLine();
       if (first != '!FB') {

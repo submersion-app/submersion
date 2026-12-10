@@ -131,6 +131,9 @@ SeacraftEncBundle readSeacraftEncBundle(Uint8List bytes) {
   final manifest = manifestEntry == null
       ? null
       : _readManifest(_inflate(manifestEntry, _maxOtherBytes));
+  // Trusted only within the real zones, UTC-12 to UTC+14, as the import's
+  // own offset resolution is: anything else is a corrupt or edited manifest,
+  // and the offset is resolved again.
   final offset = manifest?['utcOffsetMinutes'];
 
   return SeacraftEncBundle(
@@ -142,7 +145,9 @@ SeacraftEncBundle readSeacraftEncBundle(Uint8List bytes) {
     settings: members['T'] == null
         ? null
         : _inflate(members['T']!, _maxOtherBytes),
-    utcOffsetMinutes: offset is int && offset.abs() <= 24 * 60 ? offset : null,
+    utcOffsetMinutes: offset is int && offset >= -720 && offset <= 840
+        ? offset
+        : null,
   );
 }
 

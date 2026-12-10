@@ -88,14 +88,25 @@ void main() {
     );
   });
 
+  int? offsetOf(String value) => readSeacraftEncBundle(
+    _zip({
+      '005.DAT': dat,
+      kSeacraftEncManifestName: utf8.encode('{"utcOffsetMinutes": $value}'),
+    }),
+  ).utcOffsetMinutes;
+
   test('ignores a manifest offset that cannot be a time zone', () {
-    final read = readSeacraftEncBundle(
-      _zip({
-        '005.DAT': dat,
-        kSeacraftEncManifestName: utf8.encode('{"utcOffsetMinutes": 99999}'),
-      }),
-    );
-    expect(read.utcOffsetMinutes, isNull);
+    expect(offsetOf('99999'), isNull);
+    // Real zones run from UTC-12 to UTC+14: a day off is no zone.
+    expect(offsetOf('1440'), isNull);
+    expect(offsetOf('-1440'), isNull);
+    expect(offsetOf('855'), isNull);
+    expect(offsetOf('-735'), isNull);
+  });
+
+  test('keeps a manifest offset at the edges of the real zones', () {
+    expect(offsetOf('840'), 840);
+    expect(offsetOf('-720'), -720);
   });
 
   test('a CSV is not a bundle', () {

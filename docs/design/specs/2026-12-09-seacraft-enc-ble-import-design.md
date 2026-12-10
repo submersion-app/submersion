@@ -249,7 +249,9 @@ choices the review exists for).
 
 D11. **Protocol robustness.** 10 s timeout per line; a CRC mismatch, an
 unexpected line or a size other than the listed one fails that file with an
-error and the session sends `@BRK#`. No retry inside a file (no resend command
+error and the session sends `@BRK#`. Every listing and every file read also
+starts with `@BRK#` and the settle pause, as the official app does, so a read
+never runs into a listing the console is still in. No retry inside a file (no resend command
 is known); the diver retries the route. A block without `\n@<crc>` is accepted
 unchecked: every block seen so far carries one, but other ENC models or
 firmware may not, and `@` and `\n` never occur in Base64, so the split is
