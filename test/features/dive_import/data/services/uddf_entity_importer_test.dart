@@ -3298,7 +3298,7 @@ void main() {
               {'uddfTankId': '1:AL80', 'name': 'AL80', 'volume': 11.094},
             ],
             'gasSwitches': [
-              {'timestamp': 10, 'tankRef': '0:D80'},
+              {'timestamp': 300, 'tankRef': '0:D80'},
               {'timestamp': 700, 'tankRef': '1:AL80'},
             ],
           },
@@ -3379,7 +3379,7 @@ void main() {
               {'gasMix': const GasMix(o2: 32, he: 0)},
             ],
             'gasSwitches': [
-              {'timestamp': 0, 'tankIndex': 0},
+              {'timestamp': 300, 'tankIndex': 0},
               {'timestamp': 2474, 'tankIndex': 1, 'depth': 21.0},
             ],
           },

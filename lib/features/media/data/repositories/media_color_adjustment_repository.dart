@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -153,7 +155,7 @@ class MediaColorAdjustmentRepository {
   ) => _db.select(_db.media)
     ..where(
       (t) =>
-          t.diveId.equals(diveId) &
+          MediaOwnerLinkRepository.ownedBy(_db, MediaOwnerKind.dive, diveId) &
           t.id.equals(excludeMediaId).not() &
           t.fileType.isIn([
             mediaTypeToDbString(domain.MediaType.photo),

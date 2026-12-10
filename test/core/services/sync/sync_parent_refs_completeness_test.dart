@@ -23,6 +23,9 @@ void main() {
   // guard at pack time).
   const syncedTables = <String, String>{
     'divers': 'divers',
+    // The records a photo or document belongs to (v433, issue #5272).
+    'media_owner_links': 'mediaOwnerLinks',
+    'document_owner_links': 'documentOwnerLinks',
     'dives': 'dives',
     'diver_settings': 'diverSettings',
     'buddies': 'buddies',
@@ -270,7 +273,11 @@ void main() {
         if (parentEntity == null) continue; // parent not user-deletable
 
         final field = camel(fk.read<String>('from'));
-        final nullable = !(notNull[fk.read<String>('from')] ?? false);
+        // An owner link names one record and nothing else (issue #5272):
+        // its parent gone, it is dropped, though the column can be null.
+        final nullable =
+            !(notNull[fk.read<String>('from')] ?? false) &&
+            !_droppedWithParent.contains(childEntity);
 
         final refs = SyncService.parentRefs[childEntity] ?? const [];
         final match = refs
@@ -339,3 +346,7 @@ void main() {
     }
   });
 }
+
+/// Child entities whose nullable owner columns still drop the row when the
+/// parent goes: each row is one link to one record (issue #5272).
+const _droppedWithParent = {'mediaOwnerLinks', 'documentOwnerLinks'};

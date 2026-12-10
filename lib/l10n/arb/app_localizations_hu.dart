@@ -21739,6 +21739,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count már a könyvtáradban van: összekapcsolva',
+      one: 'Már a könyvtáradban van: összekapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -30673,6 +30684,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Ide sorolva';
+
+  @override
+  String get documents_owners_add => 'Iktatás egy másik bejegyzés alá';
+
+  @override
+  String get documents_linkedExisting =>
+      'Már a könyvtáradban van: összekapcsolva';
 
   @override
   String get documents_owner_pickerTitle => 'Ide sorolás';
@@ -66187,6 +66205,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Felszerelés szerkesztése';
+
+  @override
+  String get media_info_attachedTo => 'Hozzárendelve';
+
+  @override
+  String get media_info_attachedToAdd => 'Hozzárendelés egy másik bejegyzéshez';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Eltávolítás innen: $name';
+  }
 
   @override
   String media_info_openGear(String name) {

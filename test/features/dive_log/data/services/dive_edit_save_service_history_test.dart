@@ -17,6 +17,8 @@ import 'package:submersion/features/nav_track/data/repositories/nav_track_reposi
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+import 'package:submersion/features/documents/data/repositories/document_repository.dart';
+import 'package:submersion/features/documents/domain/entities/document.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
@@ -107,8 +109,10 @@ void main() {
     'a sitting that only files a document is in the dive\'s History',
     () async {
       await onlyWrite(
-        () => db.customStatement(
-          "UPDATE documents SET dive_id = 'dive' WHERE id = 'doc'",
+        // Filed as the dive page files it: a link (issue #5272).
+        () => DocumentRepository().linkOwner(
+          const DocumentOwner(DocumentOwnerKind.dive, 'dive'),
+          ['doc'],
         ),
       );
 
@@ -136,8 +140,9 @@ void main() {
 
   test('the document\'s own History lists the same entry', () async {
     await onlyWrite(
-      () => db.customStatement(
-        "UPDATE documents SET dive_id = 'dive' WHERE id = 'doc'",
+      () => DocumentRepository().linkOwner(
+        const DocumentOwner(DocumentOwnerKind.dive, 'dive'),
+        ['doc'],
       ),
     );
 
@@ -215,8 +220,9 @@ void main() {
           dismissed: true,
           now: DateTime.fromMillisecondsSinceEpoch(7000),
         );
-        await db.customStatement(
-          "UPDATE documents SET dive_id = 'dive' WHERE id = 'doc'",
+        await DocumentRepository().linkOwner(
+          const DocumentOwner(DocumentOwnerKind.dive, 'dive'),
+          ['doc'],
         );
         await DivePlanRepository().linkPlanToDive('plan', 'dive');
         final routes = NavTrackRepository();
@@ -251,7 +257,8 @@ void main() {
           'dives',
           'tank_pressure_series',
           'dive_safety_findings',
-          'documents',
+          // Filed under the dive by a link (issue #5272).
+          'document_owner_links',
           'dive_plans',
           'nav_tracks',
         ]),
@@ -278,7 +285,10 @@ void main() {
         isNull,
       );
       expect(
-        await cell("SELECT dive_id FROM documents WHERE id = 'doc'"),
+        await cell(
+          "SELECT MAX(dive_id) FROM document_owner_links "
+          "WHERE document_id = 'doc'",
+        ),
         isNull,
       );
       expect(

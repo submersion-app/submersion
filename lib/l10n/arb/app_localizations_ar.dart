@@ -22252,6 +22252,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موجودة في مكتبتك: تم الربط',
+      many: '$count موجودة في مكتبتك: تم الربط',
+      few: '$count موجودة في مكتبتك: تم الربط',
+      two: '$count موجودان في مكتبتك: تم الربط',
+      one: 'موجود في مكتبتك: تم الربط',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -31223,6 +31237,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'مُصنّف ضمن';
+
+  @override
+  String get documents_owners_add => 'حفظ ضمن سجل آخر';
+
+  @override
+  String get documents_linkedExisting => 'موجود في مكتبتك: تم الربط';
 
   @override
   String get documents_owner_pickerTitle => 'تصنيف ضمن';
@@ -67653,6 +67673,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'تعديل المعدات';
+
+  @override
+  String get media_info_attachedTo => 'مرفق بـ';
+
+  @override
+  String get media_info_attachedToAdd => 'إرفاق بسجل آخر';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'إزالة من $name';
+  }
 
   @override
   String media_info_openGear(String name) {

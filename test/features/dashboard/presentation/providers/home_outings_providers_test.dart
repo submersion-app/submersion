@@ -31,7 +31,7 @@ void main() {
       .insert(
         MediaCompanion.insert(
           id: id,
-          diveId: Value(diveId),
+          legacyDiveId: Value(diveId),
           filePath: '/$id.jpg',
           isFavorite: Value(favorite),
           takenAt: const Value(1000),

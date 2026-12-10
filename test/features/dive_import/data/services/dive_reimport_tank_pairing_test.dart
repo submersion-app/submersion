@@ -158,7 +158,7 @@ void main() {
           {'startPressure': 210.0, 'endPressure': 150.0},
         ],
         'gasSwitches': [
-          {'timestamp': 0, 'tankIndex': 0},
+          {'timestamp': 300, 'tankIndex': 0},
           {'timestamp': 600, 'tankIndex': 1},
         ],
       },
@@ -170,7 +170,7 @@ void main() {
     )..where((t) => t.diveId.equals(diveId))).get();
     expect(
       {for (final s in switches) (s.tankId, s.timestamp)},
-      {('back', 0), ('deco', 600)},
+      {('back', 300), ('deco', 600)},
     );
     expect((await row('deco')).startPressure, 180.0);
   });
@@ -223,7 +223,7 @@ void main() {
           },
         ],
         'gasSwitches': [
-          {'timestamp': 0, 'tankRef': 'tank-left', 'gasMixRef': 'mix-air'},
+          {'timestamp': 300, 'tankRef': 'tank-left', 'gasMixRef': 'mix-air'},
           {'timestamp': 600, 'tankRef': 'tank-right', 'gasMixRef': 'mix-air'},
         ],
       },
@@ -234,7 +234,7 @@ void main() {
     expect((await row('left')).endPressure, 60.0);
     expect((await row('right')).startPressure, 180.0);
     expect((await row('right')).endPressure, isNull);
-    expect(await switches(), {('left', 0), ('right', 600)});
+    expect(await switches(), {('left', 300), ('right', 600)});
     final kept = (await switchRows()).where((s) => s.tankId == 'right');
     expect(kept.single.id, 'gs-right');
   });

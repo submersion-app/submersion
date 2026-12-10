@@ -21703,6 +21703,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count al in je bibliotheek: gekoppeld',
+      one: 'Al in je bibliotheek: gekoppeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -30649,6 +30660,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Opgeslagen bij';
+
+  @override
+  String get documents_owners_add => 'Onder een ander item opbergen';
+
+  @override
+  String get documents_linkedExisting => 'Al in je bibliotheek: gekoppeld';
 
   @override
   String get documents_owner_pickerTitle => 'Opslaan bij';
@@ -66173,6 +66190,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Uitrusting bewerken';
+
+  @override
+  String get media_info_attachedTo => 'Gekoppeld aan';
+
+  @override
+  String get media_info_attachedToAdd => 'Aan een ander item koppelen';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Verwijderen uit $name';
+  }
 
   @override
   String media_info_openGear(String name) {

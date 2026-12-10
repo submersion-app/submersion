@@ -21878,6 +21878,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count déjà dans votre bibliothèque : liés',
+      one: 'Déjà dans votre bibliothèque : lié',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -30898,6 +30909,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Classé dans';
+
+  @override
+  String get documents_owners_add => 'Classer sous un autre élément';
+
+  @override
+  String get documents_linkedExisting => 'Déjà dans votre bibliothèque : lié';
 
   @override
   String get documents_owner_pickerTitle => 'Classer dans';
@@ -66696,6 +66713,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_info_editGear => 'Modifier l\'équipement';
+
+  @override
+  String get media_info_attachedTo => 'Rattaché à';
+
+  @override
+  String get media_info_attachedToAdd => 'Rattacher à un autre élément';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Retirer de $name';
+  }
 
   @override
   String media_info_openGear(String name) {

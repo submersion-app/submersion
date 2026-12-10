@@ -15,6 +15,7 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 /// Gear attachments from the older card (#1517) move into the library
 /// (issue #3333), once, and only when this device can hold them.
@@ -292,13 +293,8 @@ void main() {
         await DocumentRepository().getById(documentEquipmentFileId('m1')),
         isNotNull,
       );
-      final row = await db
-          .customSelect(
-            "SELECT dive_id, equipment_id FROM media WHERE id = 'm1'",
-          )
-          .getSingle();
-      expect(row.read<String?>('dive_id'), 'v1');
-      expect(row.read<String?>('equipment_id'), isNull);
+      expect(await mediaOwner(db, 'm1', 'dive_id'), 'v1');
+      expect(await mediaOwner(db, 'm1', 'equipment_id'), isNull);
     },
   );
 

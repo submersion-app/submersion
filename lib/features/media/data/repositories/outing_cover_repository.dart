@@ -27,7 +27,7 @@ class OutingCoverRepository {
             '''
         SELECT
           m.id AS id,
-          m.dive_id AS dive_id,
+          ol.dive_id AS dive_id,
           m.file_type AS file_type,
           m.is_favorite AS is_favorite,
           m.taken_at AS taken_at,
@@ -36,7 +36,8 @@ class OutingCoverRepository {
             WHERE ms.media_id = m.id AND COALESCE(ms.unconfirmed, 0) = 0
           ) AS tagged
         FROM media m
-        WHERE m.dive_id IN ($placeholders)
+        JOIN media_owner_links ol ON ol.media_id = m.id
+        WHERE ol.dive_id IN ($placeholders)
           AND m.file_type IN ('photo', 'video')
           AND m.is_orphaned = 0
         ''',

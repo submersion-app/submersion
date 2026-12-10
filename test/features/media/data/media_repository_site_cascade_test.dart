@@ -135,7 +135,7 @@ void main() {
       await insertSite('s1');
       final m = await mediaRepository.createMedia(item('a.jpg', siteId: 's1'));
 
-      await mediaRepository.unlinkMediaFromDeletedSites([m.id]);
+      await mediaRepository.unlinkMediaFromDeletedSites([m.id], ['s1']);
 
       final got = await mediaRepository.getMediaById(m.id);
       expect(got, isNotNull);
@@ -261,7 +261,10 @@ void main() {
 /// Fails the post-commit unlink, standing in for any media cleanup failure.
 class _FailingUnlinkMediaRepository extends MediaRepository {
   @override
-  Future<void> unlinkMediaFromDeletedSites(List<String> mediaIds) async {
+  Future<void> unlinkMediaFromDeletedSites(
+    List<String> mediaIds,
+    List<String> siteIds,
+  ) async {
     throw StateError('unlink failed');
   }
 }

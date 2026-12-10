@@ -1,5 +1,6 @@
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 
@@ -16,11 +17,18 @@ List<TripGalleryGroup> buildTripGalleryGroups({
 }) {
   final byDive = <String, List<MediaItem>>{};
   final tripRows = <MediaItem>[];
+  final tripDiveIds = {for (final dive in dives) dive.id};
   for (final item in items) {
-    final diveId = item.diveId;
-    if (diveId == null) {
+    // Under the first of its dives that is the trip's: a photo can be on a
+    // dive off the trip as well (issue #5272).
+    final diveIds = item.owners.idsOf(MediaOwnerKind.dive);
+    if (diveIds.isEmpty) {
       tripRows.add(item);
     } else {
+      final diveId = diveIds.firstWhere(
+        tripDiveIds.contains,
+        orElse: () => diveIds.first,
+      );
       (byDive[diveId] ??= []).add(item);
     }
   }

@@ -21020,6 +21020,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件はライブラリにあります: リンクしました',
+      one: 'ライブラリにあります: リンクしました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -29477,6 +29488,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get documents_detail_owner => '保存先';
+
+  @override
+  String get documents_owners_add => '別の記録にも分類';
+
+  @override
+  String get documents_linkedExisting => 'ライブラリにあります: リンクしました';
 
   @override
   String get documents_owner_pickerTitle => '保存先';
@@ -63824,6 +63841,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_info_editGear => '器材を編集';
+
+  @override
+  String get media_info_attachedTo => '添付先';
+
+  @override
+  String get media_info_attachedToAdd => '別の記録に添付';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return '$nameから外す';
+  }
 
   @override
   String media_info_openGear(String name) {

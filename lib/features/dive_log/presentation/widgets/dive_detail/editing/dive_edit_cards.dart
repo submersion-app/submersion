@@ -87,7 +87,7 @@ void startDiveSitting(EditSession<Dive> session, ProviderRead read) {
   );
   holdSittingMedia(
     session,
-    SittingMediaWriters.forDive(read),
+    SittingMediaWriters.forDive(read, diveId: session.stored.id),
     cardId: DiveDetailSectionId.media.name,
   );
 }

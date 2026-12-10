@@ -75,7 +75,21 @@ class Document extends Equatable {
   /// The shared site library this document is shared with, or null for a
   /// personal document.
   final String? sharedLibraryId;
-  final DocumentOwner owner;
+
+  /// The single owner given to the constructor; [owners] is built from it
+  /// when no owner list was given.
+  final DocumentOwner _owner;
+  final List<DocumentOwner>? _owners;
+
+  /// Every record the document is filed under, oldest link first (issue
+  /// #5272); empty for a personal document.
+  List<DocumentOwner> get owners =>
+      _owners ?? (_owner.isPersonal ? const [] : [_owner]);
+
+  /// The first record the document is filed under, or Personal. A screen
+  /// that knows its own record uses that one instead.
+  DocumentOwner get owner =>
+      owners.isEmpty ? const DocumentOwner.personal() : owners.first;
   final DocumentType type;
 
   /// Empty renders as the type's localized name.
@@ -103,7 +117,8 @@ class Document extends Equatable {
     required this.id,
     required this.diverId,
     this.sharedLibraryId,
-    required this.owner,
+    DocumentOwner owner = const DocumentOwner.personal(),
+    List<DocumentOwner>? owners,
     required this.type,
     this.title = '',
     this.issuer,
@@ -117,7 +132,8 @@ class Document extends Equatable {
     this.notes = '',
     required this.createdAt,
     required this.updatedAt,
-  });
+  }) : _owner = owner,
+       _owners = owners;
 
   /// Whether the document belongs to a shared site library.
   bool get isShared => sharedLibraryId != null;
@@ -135,6 +151,7 @@ class Document extends Equatable {
     Object? diverId = _unset,
     Object? sharedLibraryId = _unset,
     DocumentOwner? owner,
+    List<DocumentOwner>? owners,
     DocumentType? type,
     String? title,
     Object? issuer = _unset,
@@ -155,7 +172,10 @@ class Document extends Equatable {
       id: id ?? this.id,
       diverId: pick<String>(diverId, this.diverId),
       sharedLibraryId: pick<String>(sharedLibraryId, this.sharedLibraryId),
-      owner: owner ?? this.owner,
+      // A single [owner] files it under that record alone.
+      owners:
+          owners ??
+          (owner == null ? this.owners : (owner.isPersonal ? [] : [owner])),
       type: type ?? this.type,
       title: title ?? this.title,
       issuer: pick<String>(issuer, this.issuer),
@@ -177,7 +197,7 @@ class Document extends Equatable {
     id,
     diverId,
     sharedLibraryId,
-    owner,
+    owners,
     type,
     title,
     issuer,
