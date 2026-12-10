@@ -42,10 +42,11 @@ thumbnails sets it once.
 
 ## Behaviour
 
-- Start-up: a stored stop that parses as an integer in range replaces the
-  default and drops any held row height, so the rows are measured again at
-  the restored stop. A missing, non-numeric or out-of-range value keeps the
-  middle stop.
+- Start-up: a stored value that is exactly the text written for a stop
+  (`"0"` to `"6"`) replaces the default and drops any held row height, so
+  the rows are measured again at the restored stop. Anything else (missing,
+  non-numeric, out of range, or padded such as `"03"`) keeps the middle
+  stop.
 - If the diver changes the size before the start-up read finishes, the read
   does not overwrite that choice.
 - A step at either end of the slider that changes nothing writes nothing.
