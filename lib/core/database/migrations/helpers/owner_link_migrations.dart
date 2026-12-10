@@ -4,14 +4,22 @@ part of '../app_database_migrations.dart';
 extension OwnerLinkMigrations on AppDatabase {
   /// v433: the media_owner_links and document_owner_links tables and an
   /// index per owner column. The unique (item, owner) pairs are part of the
-  /// tables. Idempotent; a partial fixture without an item table is left
-  /// alone.
+  /// tables. Idempotent; a partial fixture without an item table, or
+  /// without any owner table a link's foreign keys name, is left alone: a
+  /// link table there would fail every delete that reaches it, since SQLite
+  /// checks its foreign keys against tables that do not exist.
   Future<void> _assertOwnerLinkSchema() async {
-    if (await _tableExists('media') &&
+    if (await _tablesExist([
+          'media',
+          for (final c in legacyMediaOwnerColumns) c.table,
+        ]) &&
         !await _tableExists('media_owner_links')) {
       await Migrator(this).createTable(mediaOwnerLinks);
     }
-    if (await _tableExists('documents') &&
+    if (await _tablesExist([
+          'documents',
+          for (final c in legacyDocumentOwnerColumns) c.table,
+        ]) &&
         !await _tableExists('document_owner_links')) {
       await Migrator(this).createTable(documentOwnerLinks);
     }
@@ -48,6 +56,13 @@ extension OwnerLinkMigrations on AppDatabase {
     }
     // What writes an old owner column becomes a link (a peer below v433).
     await assertLegacyOwnerTriggers(this);
+  }
+
+  Future<bool> _tablesExist(Iterable<String> tables) async {
+    for (final table in tables) {
+      if (!await _tableExists(table)) return false;
+    }
+    return true;
   }
 
   /// v433: ownership moves into the link tables. The per-owner asset
