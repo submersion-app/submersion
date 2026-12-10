@@ -120,7 +120,16 @@ void main() {
     );
     await tester.enterText(field('API key'), ' REPLACE_ME ');
     await tester.enterText(field('Minutes after the dive'), '90');
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: field('Minutes after the dive'),
+        matching: find.text('90'),
+      ),
+      findsOneWidget,
+    );
 
+    await tester.ensureVisible(save());
     await tester.tap(save());
     await tester.pumpAndSettle();
 

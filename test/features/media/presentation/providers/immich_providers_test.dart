@@ -69,6 +69,8 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
+    // The settings load from the keychain; until then the API is unknown.
+    await c.read(immichSettingsProvider.future);
     return c;
   }
 
