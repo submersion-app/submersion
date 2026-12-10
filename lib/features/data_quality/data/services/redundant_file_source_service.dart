@@ -227,7 +227,21 @@ class _DiveRows {
     );
   }
 
-  static String _model(String? model) => (model ?? '').trim().toLowerCase();
+  static String _model(String? model) =>
+      (model ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Whether [a] and [b] name one model: alike, or one adds a one-word
+  /// vendor to the other, as a download's "Shearwater Perdix 2" beside a
+  /// file's "Perdix 2". The bare name must hold a letter, so a lone "2"
+  /// matches nothing.
+  static bool _sameModel(String a, String b) {
+    if (a == b) return true;
+    final (bare, full) = a.length < b.length ? (a, b) : (b, a);
+    if (!RegExp('[a-z]').hasMatch(bare) || !full.endsWith(' $bare')) {
+      return false;
+    }
+    return !full.substring(0, full.length - bare.length - 1).contains(' ');
+  }
 
   static bool _blank(String? s) => s == null || s.trim().isEmpty;
 
@@ -246,7 +260,7 @@ class _DiveRows {
           (s) =>
               s.id != file.id &&
               s.rawData != null &&
-              _model(s.computerModel) == model &&
+              _sameModel(_model(s.computerModel), model) &&
               profileSourceIds.contains(s.id),
         )
         .firstOrNull;

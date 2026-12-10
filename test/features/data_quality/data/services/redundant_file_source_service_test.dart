@@ -182,6 +182,29 @@ void main() {
     expect(await preview([await seedFinding('file')]), isEmpty);
   });
 
+  // A file names the model without its vendor where the download names both.
+  test('a model named without its vendor still matches the download', () async {
+    await insertSource(
+      'dl',
+      isPrimary: true,
+      raw: true,
+      model: 'Shearwater Perdix 2',
+    );
+    await insertProfile('dl');
+    await insertSource('file', model: 'Perdix 2');
+    expect(
+      (await preview([await seedFinding('file')])).single.sourceId,
+      'file',
+    );
+  });
+
+  test('a model that only shares a word with the download stays', () async {
+    await insertSource('dl', isPrimary: true, raw: true, model: 'Perdix 2');
+    await insertProfile('dl');
+    await insertSource('file', model: '2');
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
   test('without a download of the same model the file source stays', () async {
     await insertSource('dl', isPrimary: true, raw: true, model: 'Teric');
     await insertProfile('dl');
