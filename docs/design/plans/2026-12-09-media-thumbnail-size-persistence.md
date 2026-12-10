@@ -35,7 +35,7 @@
 - Test: `test/features/media/presentation/media_thumbnail_scale_test.dart`
 
 **Interfaces:**
-- Produces: `MediaThumbnailScaleNotifier(AppSettingsRepository settings)`; `static const String MediaThumbnailScaleNotifier.settingKey = 'media_library_thumbnail_step'`. `setStep(int)`, `stepBy(int)`, `hold(double)` keep their `void` signatures.
+- Produces: `MediaThumbnailScaleNotifier(AppSettingsRepository settings)`; `static const String MediaThumbnailScaleNotifier.settingKey = 'media_library_thumbnail_step'`. `setStep(int)` and `stepBy(int)` keep their `void` signatures. `hold` became `void hold(double rowHeight, {required int step})` during review: `step` is the stop the height was measured at, and a height for any other stop is ignored, so `MediaThumbnailRowHeightBuilder` passes `step: scale.step`.
 
 - [ ] **Step 1: Write the failing tests.** In the `mediaThumbnailScaleProvider` group, build the container with `appSettingsRepositoryProvider.overrideWithValue(settings)`, where `settings` is a local `_FakeSettingsRepo extends AppSettingsRepository` holding a `Map<String, String> values` (same shape as in `media_library_sort_provider_test.dart`), plus a `failWrites` flag that makes `setRawSetting` throw. `tick()` is `Future<void>.delayed(Duration.zero)`. Tests:
   - `restores the stored stop at start-up`: `values['media_library_thumbnail_step'] = '5'`; read the provider, `await tick()`; `step == 5`.
