@@ -60,6 +60,13 @@ abstract final class QualityThresholds {
   // this much underwater, and a sparsely sampled series (one reading every
   // few minutes) would otherwise hide a real jump behind a low rate.
   static const double pressureRiseAlwaysFlagBar = 20.0;
+  // A rise from below this is a valve opened after it was shut, or a
+  // cylinder read again after it was bled: no cylinder in use is breathed
+  // down this far and then refilled (#5609).
+  static const double pressureClosedValveBar = 15.0;
+  // A rise from a series' first reading that settles within this is the
+  // transmitter's stale first value, not a refill (#5609).
+  static const int pressureStaleFirstReadingSeconds = 60;
   static const double pressureEndpointMismatchBar = 10.0;
   static const double pressureSwapMinDiffBar = 1.0;
   // How close a recorded pressure must sit to a glitch reading of the series

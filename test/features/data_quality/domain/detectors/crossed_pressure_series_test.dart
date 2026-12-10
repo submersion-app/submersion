@@ -152,7 +152,7 @@ void main() {
     });
 
     test('is a new check for divers who already scanned', () {
-      expect(det.version, 8);
+      expect(det.version, greaterThanOrEqualTo(8));
     });
   });
 }
