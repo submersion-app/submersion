@@ -88,6 +88,25 @@ class _ThrowingBookmarkStorage extends LocalBookmarkStorage {
       throw StateError('keychain locked');
 }
 
+/// Posters whose check for a changed video waits on [hold].
+class _HeldChangeCheck extends VideoThumbnailService {
+  _HeldChangeCheck({
+    required super.platform,
+    required super.bookmarkStorage,
+    required super.cacheDir,
+  });
+
+  final hold = Completer<void>();
+  var checking = false;
+
+  @override
+  Future<bool> sourceChanged(MediaItem item, File poster) async {
+    checking = true;
+    await hold.future;
+    return false;
+  }
+}
+
 /// Every path lives on one mount root whose presence the test controls.
 class _OneMount extends VolumeStatus {
   _OneMount({required super.directoryExists});
@@ -604,5 +623,43 @@ void main() {
     // Only a served cached poster looks at its video; making one does not.
     await waitUntil(() async => verdicts.length == items.length);
     expect(verdicts.map((v) => v.$2), everyElement(VerifyResult.available));
+  });
+
+  test('the check for a changed video counts against the same cap as the '
+      'look at it, since it stats the video on the share too', () async {
+    final item = video('v', path: writeVideo('clip.mp4').path);
+    expect(
+      await build().resolveThumbnail(item, target: tile),
+      isA<BytesData>(),
+    );
+
+    final held = _HeldChangeCheck(
+      platform: platform,
+      bookmarkStorage: _BlobBookmarkStorage(),
+      cacheDir: () async => posterCache,
+    );
+    final originGate = MediaFetchGate(maxConcurrent: 1);
+    final resolver = LocalFileResolver(
+      bookmarkStorage: _BlobBookmarkStorage(),
+      platform: platform,
+      videoThumbnails: held,
+      originGate: originGate,
+      usesSecurityScopedBookmarks: () => false,
+      readsContentUris: () => false,
+      onOriginChecked: (item, verdict) async =>
+          verdicts.add((item.id, verdict)),
+    );
+    addTearDown(resolver.dispose);
+
+    expect(
+      await resolver.resolveThumbnail(item, target: tile),
+      isA<FileData>().having((d) => d.isPoster, 'isPoster', isTrue),
+    );
+    await waitUntil(() async => held.checking);
+    expect(originGate.runningCount, 1);
+
+    held.hold.complete();
+    await waitUntil(() async => verdicts.isNotEmpty);
+    await waitUntil(() async => originGate.runningCount == 0);
   });
 }

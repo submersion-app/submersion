@@ -221,11 +221,21 @@ extension _CachedThumbnails on LocalFileResolver {
       //
       // Under [_originGate]: one of these per row served from a cache, all
       // at once, would take the file threads the cache reads with whenever
-      // the share is slow (issue #5587).
+      // the share is slow (issue #5587). The whole look at the original runs
+      // inside it, the modification-time stat as well as the probe; what
+      // follows writes only to the database and the local cache.
       VerifyResult? found;
+      var isChanged = false;
       var looked = false;
       await _originGate.run(item.id, () async {
-        found = await probe(item);
+        final verdict = found = await probe(item);
+        // A transient error is a file that is there but would not open: the
+        // sandboxed macOS build can stat a linked file by its path, but not
+        // open it without its bookmark. Its modification time still answers.
+        final present =
+            verdict == VerifyResult.available ||
+            verdict == VerifyResult.transientError;
+        isChanged = present && await changed();
         looked = true;
         return null;
       });
@@ -244,13 +254,7 @@ extension _CachedThumbnails on LocalFileResolver {
         return;
       }
       await _onOriginChecked?.call(item, verdict);
-      // A transient error is a file that is there but would not open: the
-      // sandboxed macOS build can stat a linked file by its path, but not
-      // open it without its bookmark. Its modification time still answers.
-      final present =
-          verdict == VerifyResult.available ||
-          verdict == VerifyResult.transientError;
-      if (present && await changed()) {
+      if (isChanged) {
         // Edited or replaced in place. The next request makes a new one.
         await drop();
         await _onThumbnailDropped?.call(item);
