@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' show Size;
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Stops on the library's thumbnail size slider, smallest to largest
 /// (issue #3297).
@@ -99,20 +102,71 @@ class MediaThumbnailScale {
 
 /// Thumbnail size for the library's grid, by-dive and timeline views.
 ///
-/// Kept for the session, not persisted: it resets to the middle step when
-/// the app restarts.
+/// The slider stop is remembered on this device across restarts (issue
+/// #5583), under a device-local settings key: a stop's size depends on the
+/// pane it is shown in, so a phone and a computer each keep their own. The
+/// held row height is kept for the session only.
 final mediaThumbnailScaleProvider =
     StateNotifierProvider<MediaThumbnailScaleNotifier, MediaThumbnailScale>(
-      (ref) => MediaThumbnailScaleNotifier(),
+      (ref) =>
+          MediaThumbnailScaleNotifier(ref.watch(appSettingsRepositoryProvider)),
     );
 
 class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
-  MediaThumbnailScaleNotifier() : super(const MediaThumbnailScale());
+  MediaThumbnailScaleNotifier(this._settings)
+    : super(const MediaThumbnailScale()) {
+    logFailure(_prime(), MediaThumbnailScaleNotifier, 'prime');
+  }
+
+  static const String settingKey = 'media_library_thumbnail_step';
+
+  final AppSettingsRepository _settings;
+
+  /// Whether a stop has been chosen since start-up. A stored stop that
+  /// arrives after that must not undo the choice.
+  bool _chosen = false;
+
+  /// Restores the stored stop. Only the exact text [setStep] writes for a
+  /// stop is accepted, as the view mode is matched by name; anything else
+  /// is ignored rather than clamped, so a corrupt setting keeps the middle
+  /// stop instead of becoming a size nobody chose.
+  Future<void> _prime() async {
+    final raw = await _settings.getRawSetting(settingKey);
+    if (!mounted || _chosen || raw == null) return;
+    for (var step = 0; step < kMediaThumbnailSteps; step++) {
+      if (raw == '$step') {
+        // A fresh scale, so a height held for the default stop is dropped.
+        state = MediaThumbnailScale(step: step);
+        return;
+      }
+    }
+  }
 
   /// Moves the slider. The height held for the old step is dropped, so the
   /// new one is worked out at the pane's current width.
   void setStep(int step) {
-    state = MediaThumbnailScale(step: step.clamp(0, kMediaThumbnailSteps - 1));
+    _chosen = true;
+    final clamped = step.clamp(0, kMediaThumbnailSteps - 1);
+    state = MediaThumbnailScale(step: clamped);
+    _save(clamped);
+  }
+
+  /// The save last started; the next one waits for it.
+  Future<void> _lastSave = Future<void>.value();
+
+  /// Saves [step] once every earlier save has finished, so the stop chosen
+  /// last is the one left in the store, however the store orders writes.
+  /// An earlier save's failure is already logged by its own [logFailure],
+  /// so it does not stop this one.
+  void _save(int step) {
+    final previous = _lastSave;
+    _lastSave = () async {
+      try {
+        await previous;
+      } catch (_) {}
+      await _settings.setRawSetting(settingKey, '$step');
+    }();
+    logFailure(_lastSave, MediaThumbnailScaleNotifier, 'save');
   }
 
   /// Moves [delta] stops along the slider, stopping at either end. At an
@@ -123,9 +177,11 @@ class MediaThumbnailScaleNotifier extends StateNotifier<MediaThumbnailScale> {
   }
 
   /// Holds [rowHeight] for the current step. A height already held stays,
-  /// which is what keeps it through a resize.
-  void hold(double rowHeight) {
-    if (state.rowHeight != null) return;
+  /// which is what keeps it through a resize. [step] is the stop the height
+  /// was measured at; a height for any other stop is stale (a step chosen or
+  /// restored since) and is ignored.
+  void hold(double rowHeight, {required int step}) {
+    if (state.rowHeight != null || step != state.step) return;
     state = state.copyWith(rowHeight: rowHeight);
   }
 }

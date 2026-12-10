@@ -54,8 +54,11 @@ void main() {
     test('writes what the feed changed and nothing the user did', () async {
       final read = await entryRow(diveId: 'd1');
       // The user moves, captions and stars the photo after the poll read it.
+      // A move goes through the owner links (issue #5272), the rest through
+      // the row.
+      await repo.reassignMediaToDive([read.id], 'd2');
       await repo.updateMedia(
-        read.copyWith(diveId: 'd2', caption: 'Frogfish', isFavorite: true),
+        read.copyWith(caption: 'Frogfish', isFavorite: true),
       );
 
       await repo.updateManifestFields(
