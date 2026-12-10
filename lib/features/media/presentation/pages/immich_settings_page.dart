@@ -82,7 +82,8 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.media_immich_connectedAs(name))),
       );
-    } on ImmichException catch (e) {
+    } on Object catch (e) {
+      // Also an address Uri.parse refuses, which never reaches the server.
       if (mounted) setState(() => _error = immichErrorText(context.l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
