@@ -11,17 +11,19 @@ import 'package:submersion/features/media/presentation/providers/network_video_p
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/immich_load_state.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 /// The longest reach before or after a dive, in minutes.
 const _maxMinutes = 720;
 
 /// [text] as a whole number of minutes from 0 to [_maxMinutes], else null.
-int? _minutes(String text) {
-  final value = int.tryParse(text.trim());
-  return value != null && value >= 0 && value <= _maxMinutes ? value : null;
-}
+int? _minutes(String text) =>
+    switch (readNumber(text, integer: true, allowNegative: false)) {
+      NumberValue(:final value) when value <= _maxMinutes => value.round(),
+      _ => null,
+    };
 
-/// Sets up the Immich server whose photos show on dive and trip pages.
+/// Sets up the Immich server whose photos show on dive pages.
 class ImmichSettingsPage extends ConsumerStatefulWidget {
   const ImmichSettingsPage({super.key});
 

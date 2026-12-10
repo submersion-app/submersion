@@ -30,6 +30,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const homographs = <String, Map<String, _Homograph>>{
     'es': {
+      'album': _Homograph(
+        'album.read, an Immich permission name, and the noun álbum',
+        keys: {'media_immich_apiKeyHelp'},
+      ),
       // Function words and abbreviations: too common to pin to keys.
       'el': _Homograph('the article el, and the pronoun él'),
       'que': _Homograph('the relative que, and the interrogative qué'),
@@ -136,6 +140,10 @@ void main() {
       ),
     },
     'pt': {
+      'album': _Homograph(
+        'album.read, an Immich permission name, and the noun álbum',
+        keys: {'media_immich_apiKeyHelp'},
+      ),
       'a': _Homograph('the article a, and the contraction à'),
       'as': _Homograph('the article as, and the contraction às'),
       'da': _Homograph('the contraction da, and the verb dá'),

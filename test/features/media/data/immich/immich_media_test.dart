@@ -46,8 +46,8 @@ void main() {
       'immich:x',
       'b',
       'a',
-      'c',
       'immich:y',
+      'c',
       'immich:z',
     ]);
   });
