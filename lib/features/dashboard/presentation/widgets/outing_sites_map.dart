@@ -24,9 +24,10 @@ class OutingSitesMap extends ConsumerWidget {
   /// text strip at the bottom.
   static const EdgeInsets sitesPadding = EdgeInsets.fromLTRB(36, 30, 36, 52);
 
-  /// The camera that shows every one of [points] in a map of [size]: the
-  /// single-site view for one site, otherwise all of them framed with
-  /// [sitesPadding], no closer than a single site shows.
+  /// The camera that shows every one of [points] (at least one) in a map
+  /// of [size]: the single-site view for one site, or for a size with
+  /// nothing to frame in, otherwise all of them framed with [sitesPadding],
+  /// no closer than a single site shows.
   ///
   /// Worked out before the map is built, so the map starts on it and never
   /// moves. `MapOptions.initialCameraFit` would move the camera after the
@@ -41,6 +42,7 @@ class OutingSitesMap extends ConsumerWidget {
     List<LatLng> points,
     Size size,
   ) {
+    assert(points.isNotEmpty, 'An outing map shows at least one site');
     final single = (center: points.first, zoom: singleSiteZoom);
     if (points.length < 2 || size.isEmpty || !size.isFinite) return single;
     final start = MapCamera.initialCamera(

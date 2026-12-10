@@ -95,6 +95,38 @@ void main() {
     expect(camera.zoom, OutingSitesMap.singleSiteZoom);
   });
 
+  testWidgets('no map while there is no size; once there is one, the map '
+      'starts framed', (tester) async {
+    final overrides = await getBaseOverrides();
+    Widget app(Size size) => ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox.fromSize(
+              size: size,
+              child: const OutingSitesMap(sites: lakeSites),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(app(Size.zero));
+    expect(find.byType(FlutterMap), findsNothing);
+
+    await tester.pumpWidget(app(_mapSize));
+    final first = _camera(tester);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(first.zoom, lessThan(OutingSitesMap.singleSiteZoom));
+    expect(_camera(tester).center, first.center);
+    expect(_camera(tester).zoom, first.zoom);
+  });
+
   testWidgets('tiles show at once, without a fade', (tester) async {
     await _pumpMap(tester, lakeSites);
 

@@ -50,10 +50,17 @@ so its camera really never moves and instantaneous display stays safe.
   nothing to frame; the cover shows nothing until the layout gives it a
   size, which happens in the same frame for a card.
 - **A later size change keeps the camera.** flutter_map keeps the camera
-  when options change, as it did with the one-time `initialCameraFit`.
-  Remounting the map on every size change (a key with the size) was
-  rejected: resizing a desktop window would rebuild the map every frame.
-  A postcard's size is fixed by the carousel.
+  when options change, as it did with the one-time `initialCameraFit`, so
+  this is unchanged behaviour. On a phone the carousel fixes a postcard's
+  size; on desktop the cards of the row follow the window width, and a
+  narrowed window keeps the framing of the first layout. Two ways to
+  refit were rejected:
+  - Moving the camera through a `MapController` on a size change brings
+    the race back: the tiles of the new view may come straight from the
+    image cache and be pruned against the old camera.
+  - Remounting the map on every size change (a key with the size) would
+    rebuild every postcard map and request tiles on every frame of a
+    window resize.
 - **Same fit as before.** `CameraFit.bounds` with the existing padding and
   `maxZoom`, not `WorldCameraFit`: this change fixes the tiles and leaves
   the framing as it was.
