@@ -80,6 +80,14 @@ class _BlobBookmarkStorage extends LocalBookmarkStorage {
       Uint8List.fromList(ref.codeUnits);
 }
 
+class _ThrowingBookmarkStorage extends LocalBookmarkStorage {
+  _ThrowingBookmarkStorage() : super(storage: null as dynamic);
+
+  @override
+  Future<Uint8List?> read(String ref) async =>
+      throw StateError('keychain locked');
+}
+
 /// Every path lives on one mount root whose presence the test controls.
 class _OneMount extends VolumeStatus {
   _OneMount({required super.directoryExists});
@@ -350,6 +358,39 @@ void main() {
     });
   });
 
+  test('an orphaned video whose bookmark cannot be read still gets a '
+      'tile, not an error', () async {
+    final path = writeVideo('clip.mp4').path;
+    // Its poster, made while the video was there.
+    expect(
+      await build().resolveThumbnail(video('v', path: path), target: tile),
+      isA<BytesData>(),
+    );
+    File(path).deleteSync();
+    final resolver = LocalFileResolver(
+      bookmarkStorage: _ThrowingBookmarkStorage(),
+      platform: platform,
+      videoThumbnails: posters,
+      usesSecurityScopedBookmarks: () => true,
+      readsContentUris: () => false,
+    );
+    addTearDown(resolver.dispose);
+
+    final data = await resolver.resolveThumbnail(
+      video('v', path: path, bookmarkRef: 'ref', isOrphaned: true),
+      target: tile,
+    );
+
+    expect(
+      data,
+      isA<FileData>().having(
+        (d) => d.originUntouched,
+        'originUntouched',
+        isTrue,
+      ),
+    );
+  });
+
   group('photo thumbnails', () {
     late LocalCacheDatabase db;
     late Directory root;
@@ -460,6 +501,41 @@ void main() {
       // Its turn came: the original was read, once.
       expect(await thumb, isA<BytesData>());
       expect(platform.wholeFileReads, 1);
+    });
+
+    test('rows on one cleared Android picker copy each search the library '
+        'for themselves (issue #5400)', () async {
+      final relinked = <String>[];
+      final resolver = LocalFileResolver(
+        bookmarkStorage: _BlobBookmarkStorage(),
+        platform: platform,
+        thumbnails: LocalThumbnailCache(store: () async => store),
+        readsContentUris: () => true,
+        localDeviceId: () async => 'me',
+        relinkPickerCopy: (item) async {
+          relinked.add(item.id);
+          return null;
+        },
+      );
+      addTearDown(resolver.dispose);
+      final copy = p.join(videos.path, 'cache', 'file_picker', 'IMG_1.jpg');
+      MediaItem row(String id) => MediaItem(
+        id: id,
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        localPath: copy,
+        originDeviceId: 'me',
+        takenAt: DateTime(2026),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+
+      await Future.wait([
+        resolver.resolveThumbnail(row('a'), target: tile),
+        resolver.resolveThumbnail(row('b'), target: tile),
+      ]);
+
+      expect(relinked, unorderedEquals(['a', 'b']));
     });
 
     test('wait behind posters for the same slots', () async {

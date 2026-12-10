@@ -47,9 +47,11 @@ extension _CachedThumbnails on LocalFileResolver {
     // (issue #5587), and the original resolved inside its slot rather than
     // before it: on the bookmark and content URI paths the original is the
     // whole file in memory. Shared by the rows on one file, so each row
-    // gets its own origin afterwards, as [resolve] gives it.
+    // gets its own origin afterwards, as [resolve] gives it. Keyed as
+    // [resolve] is rather than by the thumbnail's key: an Android picker
+    // copy's rows each search the library their own way (issue #5400).
     final made = await _thumbnailGate.run(
-      'photo\u0000${LocalThumbnailCache.keyFor(item)}',
+      'photo\u0000${LocalFileResolver._gateKey(item)}',
       () async {
         MediaSourceData? original;
         final file = await thumbnails.generateFrom(item, () async {
@@ -155,12 +157,21 @@ extension _CachedThumbnails on LocalFileResolver {
   /// the same answer, and a tile joining a full read would still wait on it.
   /// No key of [LocalFileResolver._gateKey]'s starts with two NULs (an empty
   /// path and an empty ref give the row id), so this prefix cannot meet one.
+  ///
+  /// Never throws: the bookmark lookup reads secure storage, which can fail,
+  /// and a failure here costs the tile its verdict, not the tile. It then
+  /// gets the unread stand-in, which claims nothing about the file.
   Future<MediaSourceData> _videoStandIn(MediaItem item) async {
-    final data = await _gate.run(
-      '\u0000\u0000${LocalFileResolver._gateKey(item)}',
-      () => _resolveInner(item, readBytes: false),
-    );
-    return _attributed(item, data);
+    try {
+      final data = await _gate.run(
+        '\u0000\u0000${LocalFileResolver._gateKey(item)}',
+        () => _resolveInner(item, readBytes: false),
+      );
+      return await _attributed(item, data);
+    } on Object catch (e) {
+      _log.debug('Video stand-in failed for item ${item.id}', error: e);
+      return _unreadStandIn(item.localPath);
+    }
   }
 
   /// The movie icon's source for a video only a read could find: a row
@@ -169,12 +180,10 @@ extension _CachedThumbnails on LocalFileResolver {
   /// missing flag on its strength. The verification sweep, which does read,
   /// decides that, as it does for these rows behind a cached thumbnail.
   ///
-  /// The file is never opened: a video's tile draws an icon for it.
-  FileData _unreadStandIn(String? localPath) => FileData(
-    file: File(localPath ?? ''),
-    originUntouched: true,
-    servedFrom: ServedFrom.localDisk,
-  );
+  /// The file is never opened: a video's tile draws an icon for it. Nor
+  /// does it say where it was served from, since nothing was.
+  FileData _unreadStandIn(String? localPath) =>
+      FileData(file: File(localPath ?? ''), originUntouched: true);
 
   FileData _poster(File file, {required bool originUntouched}) => FileData(
     file: file,

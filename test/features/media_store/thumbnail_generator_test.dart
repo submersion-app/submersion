@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,49 @@ void main() {
     createdAt: DateTime(2026),
     updatedAt: DateTime(2026),
   );
+
+  // Issue #5587: a thumbnail made off a slow share can outlast a tile's
+  // budget. The upload is not a tile, so it asks again rather than going up
+  // without a thumbnail.
+  group('a resolver that is still fetching', () {
+    test('is asked again until the thumbnail arrives', () async {
+      final large = img.Image(width: 700, height: 500);
+      img.fill(large, color: img.ColorRgb8(30, 90, 150));
+      final src = File('${root.path}/slow.png');
+      await src.writeAsBytes(img.encodePng(large), flush: true);
+      final slow = _SlowResolver(stillFetching: 2, then: FileData(file: src));
+      generator = ThumbnailGenerator(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: slow,
+        }),
+        cache: cache,
+      );
+
+      final file = await generator.generateFor(
+        item(originalFilename: 'slow.png'),
+      );
+
+      expect(slow.asked, 3);
+      expect(file, isNotNull);
+    });
+
+    test('is given up on after a bounded number of tries', () async {
+      final slow = _SlowResolver(
+        stillFetching: 1000,
+        then: const UnavailableData(kind: UnavailableKind.notFound),
+      );
+      generator = ThumbnailGenerator(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: slow,
+        }),
+        cache: cache,
+        stillFetchingAttempts: 3,
+      );
+
+      expect(await generator.generateFor(item()), isNull);
+      expect(slow.asked, 3);
+    });
+  });
 
   test(
     'an extension-less filename falls back to the generic decoder',
@@ -271,4 +315,29 @@ void main() {
       expect(await generator.generateFor(doc('notes.txt')), isNull);
     });
   });
+}
+
+/// Answers [UnavailableKind.stillFetching] for its first [stillFetching]
+/// thumbnail requests, then [then].
+class _SlowResolver extends FakeLocalFileResolver {
+  _SlowResolver({required int stillFetching, required MediaSourceData then})
+    : _left = stillFetching,
+      _then = then;
+
+  int _left;
+  final MediaSourceData _then;
+  int asked = 0;
+
+  @override
+  Future<MediaSourceData> resolveThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) async {
+    asked++;
+    if (_left > 0) {
+      _left--;
+      return const UnavailableData(kind: UnavailableKind.stillFetching);
+    }
+    return _then;
+  }
 }
