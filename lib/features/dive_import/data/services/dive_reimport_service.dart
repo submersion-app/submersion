@@ -6,6 +6,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
@@ -189,7 +190,7 @@ class DiveReimportService {
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
 
-        await _replaceGasSwitches(
+        final insertedSwitchIds = await _replaceGasSwitches(
           diveId: diveId,
           diveData: fileData,
           tanks: tanks,
@@ -207,6 +208,13 @@ class DiveReimportService {
           diveId: diveId,
           diveData: fileData,
           source: primary,
+          now: now,
+        );
+
+        // After the profile, whose first sample opens the start window.
+        await _settleGasSwitches(
+          diveId: diveId,
+          insertedIds: insertedSwitchIds,
           now: now,
         );
 
@@ -905,20 +913,23 @@ class DiveReimportService {
   /// Full replace when `gasSwitches` is present (no stable key to match
   /// individual switches against); absent means untouched, same rule as
   /// [_replaceTankPressures]/[_replaceProfile].
-  Future<void> _replaceGasSwitches({
+  ///
+  /// Returns the ids of the rows it inserted, which [_settleGasSwitches]
+  /// marks for sync once the profile is in place.
+  Future<List<String>> _replaceGasSwitches({
     required String diveId,
     required Map<String, dynamic> diveData,
     required _ParsedTanks tanks,
     required DateTime now,
   }) async {
     final switchesRaw = diveData['gasSwitches'];
-    if (switchesRaw is! List) return;
+    if (switchesRaw is! List) return const [];
     // A switch list the diver edited is theirs (issue #32): the resync
     // leaves every switch row alone, as re-parse does.
     final dive = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
-    if (dive?.gasSwitchesEdited ?? false) return;
+    if (dive?.gasSwitchesEdited ?? false) return const [];
     final switchesData = switchesRaw.cast<Map<String, dynamic>>();
 
     // Only the cylinders this resync placed take the file's switches: a
@@ -937,6 +948,7 @@ class DiveReimportService {
       );
     }
 
+    final inserted = <String>[];
     for (final gs in switchesData) {
       final timestamp = gs['timestamp'] as int?;
       if (timestamp == null) continue;
@@ -955,6 +967,33 @@ class DiveReimportService {
               createdAt: now.millisecondsSinceEpoch,
             ),
           );
+      inserted.add(id);
+    }
+    return inserted;
+  }
+
+  /// Drops the switches of [insertedIds] that only declare the gas the dive
+  /// starts on, as the first import does (issue #5582), and marks the rest
+  /// for sync. Never published, so a dropped row needs no tombstone.
+  Future<void> _settleGasSwitches({
+    required String diveId,
+    required List<String> insertedIds,
+    required DateTime now,
+  }) async {
+    if (insertedIds.isEmpty) return;
+    final declarations = await redundantStartingGasSwitchIds(
+      db,
+      diveIds: [diveId],
+    );
+    final dropped = [
+      for (final id in insertedIds)
+        if (declarations.contains(id)) id,
+    ];
+    if (dropped.isNotEmpty) {
+      await (db.delete(db.gasSwitches)..where((t) => t.id.isIn(dropped))).go();
+    }
+    for (final id in insertedIds) {
+      if (declarations.contains(id)) continue;
       await _syncRepository.markRecordPending(
         entityType: 'gasSwitches',
         recordId: id,

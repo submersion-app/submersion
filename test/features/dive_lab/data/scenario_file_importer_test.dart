@@ -16,7 +16,12 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 
 import '../../../helpers/test_database.dart';
 
-SublabFile _file({String diveId = 'shared-dive'}) => SublabFile(
+SublabFile _file({
+  String diveId = 'shared-dive',
+  List<ScenarioGasSwitch> gasSwitches = const [
+    ScenarioGasSwitch(timestamp: 1600, tankId: 'deco50'),
+  ],
+}) => SublabFile(
   scenario: DiveScenario(
     id: 'remote-sc',
     diveId: diveId,
@@ -48,7 +53,7 @@ SublabFile _file({String diveId = 'shared-dive'}) => SublabFile(
         role: TankRole.deco,
       ),
     ],
-    gasSwitches: const [ScenarioGasSwitch(timestamp: 1600, tankId: 'deco50')],
+    gasSwitches: gasSwitches,
     profile: [
       for (var t = 0; t <= 1800; t += 10)
         DiveProfilePoint(timestamp: t, depth: t < 1500 ? 40 : 5),
@@ -93,6 +98,28 @@ void main() {
     expect(scenarios.single.name, 'Lost 50%');
     expect(scenarios.single.id, isNot('remote-sc'));
   });
+
+  test(
+    'a snapshot\'s starting gas is not stored as a switch (#5582)',
+    () async {
+      // A snapshot from a build before v436 can carry the starting gas a file
+      // import stored as a switch at the first sample.
+      final result = await ScenarioFileImporter().import(
+        _file(
+          gasSwitches: const [
+            ScenarioGasSwitch(timestamp: 0, tankId: 'back'),
+            ScenarioGasSwitch(timestamp: 1600, tankId: 'deco50'),
+          ],
+        ),
+        diveNotes: 'Shared via a Dive Lab scenario file',
+      );
+
+      final switches = await DiveRepository().getGasSwitchesForDive(
+        result.diveId,
+      );
+      expect(switches.map((s) => s.timestamp), [1600]);
+    },
+  );
 
   test(
     'attaches to an existing dive and dedupes identical re-imports',

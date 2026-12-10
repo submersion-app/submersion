@@ -58,6 +58,7 @@ class MediaFetchGate {
     this.maxConcurrent = 4,
     this.slotBudget = kMediaFetchSlotBudget,
     this.totalBudget = kMediaFetchTotalBudget,
+    this.newestFirst = false,
     int? maxDetached,
   }) : assert(maxConcurrent > 0),
        assert(slotBudget <= totalBudget),
@@ -83,6 +84,17 @@ class MediaFetchGate {
   /// [UnavailableKind.stillFetching].
   final Duration totalBudget;
 
+  /// Whether a freed slot goes to the waiter asked for last rather than
+  /// first, and a caller joining a waiting key moves it to the front.
+  ///
+  /// For tiles made from local files (issue #5587): nothing cancels a wait,
+  /// so after a fling the queue is mostly tiles already scrolled past, and
+  /// the ones on screen now are the ones asked for last. A tile scrolled
+  /// back into view asks again, and joining its old request would otherwise
+  /// leave it at the place it had before. See [_release] for why the store
+  /// gate keeps the default.
+  final bool newestFirst;
+
   /// Raw fetches in flight, keyed for coalescing.
   ///
   /// Deliberately the fetch itself rather than a caller's bounded view of it.
@@ -93,8 +105,13 @@ class MediaFetchGate {
   final Map<String, Future<MediaSourceData?>> _inFlight =
       <String, Future<MediaSourceData?>>{};
 
-  /// Callers parked waiting for a slot.
-  final Queue<Completer<void>> _waiting = Queue<Completer<void>>();
+  /// Fetches parked waiting for a slot, oldest first, each by its key.
+  ///
+  /// One entry per key at most: a key is parked only while it is in
+  /// [_inFlight], and [run] joins a key in flight rather than parking it
+  /// again.
+  final Queue<({String key, Completer<void> admit})> _waiting =
+      Queue<({String key, Completer<void> admit})>();
 
   /// Slot timers currently armed, so [dispose] can reach them.
   final Set<Timer> _slotTimers = <Timer>{};
@@ -135,11 +152,14 @@ class MediaFetchGate {
     // unbounded wait this class exists to prevent.
     if (_disposed) return Future<MediaSourceData?>.value(_givenUp);
     final pending = _inFlight[key];
-    if (pending != null) return _bounded(pending);
+    if (pending != null) {
+      if (newestFirst) _promote(key);
+      return _bounded(pending);
+    }
 
     // _withSlot suspends at its first await before returning, so the
     // assignment below always lands before the callback that clears it.
-    final future = _withSlot(fetch);
+    final future = _withSlot(key, fetch);
     _inFlight[key] = future;
     // Cleared when the fetch really settles, not when a caller stops waiting.
     // The identity check keeps a late-settling fetch from evicting the entry a
@@ -230,7 +250,7 @@ class MediaFetchGate {
     // caller who holds one. They resume into the _disposed guard in _withSlot,
     // which returns without starting a fetch or arming a timer, so releasing
     // them here does not put work back on a gate being torn down.
-    final parked = List<Completer<void>>.of(_waiting);
+    final parked = List<Completer<void>>.of(_waiting.map((w) => w.admit));
     _waiting.clear();
     for (final waiter in parked) {
       if (!waiter.isCompleted) waiter.complete();
@@ -241,9 +261,10 @@ class MediaFetchGate {
   }
 
   Future<MediaSourceData?> _withSlot(
+    String key,
     Future<MediaSourceData?> Function() fetch,
   ) async {
-    await _acquire();
+    await _acquire(key);
     // Torn down while this call was parked, or between the slot and here.
     // Answer the way the total budget would have rather than starting a fetch
     // the gate can no longer bound.
@@ -285,24 +306,37 @@ class MediaFetchGate {
     }
   }
 
-  Future<void> _acquire() {
+  Future<void> _acquire(String key) {
     if (_running < maxConcurrent) {
       _running++;
       return Future<void>.value();
     }
     final waiter = Completer<void>();
-    _waiting.add(waiter);
+    _waiting.add((key: key, admit: waiter));
     return waiter.future;
   }
 
-  /// FIFO, unlike `GalleryThumbnailCache`'s LIFO.
+  /// Moves [key] to the newest end of the queue, if it is parked there.
+  void _promote(String key) {
+    final entry = _waiting.where((w) => w.key == key).firstOrNull;
+    if (entry == null) return;
+    _waiting
+      ..remove(entry)
+      ..addLast(entry);
+  }
+
+  /// FIFO by default, unlike `GalleryThumbnailCache`'s LIFO.
   ///
   /// That class serves newest-first on the argument that older waiters belong
-  /// to tiles already scrolled away. It does not hold here: [run] hands a
-  /// parked future to any later caller asking for the same key, so a waiter
-  /// can have live tiles behind it, and newest-first would leave them shimmering
-  /// for the whole of a long fling. Fairness is worth more than recency when a
-  /// slot is 30-60 tiles deep.
+  /// to tiles already scrolled away. It does not hold for the store: [run]
+  /// hands a parked future to any later caller asking for the same key, so a
+  /// waiter can have live tiles behind it, and newest-first would leave them
+  /// shimmering for the whole of a long fling. Fairness is worth more than
+  /// recency when a slot is 30-60 tiles deep.
+  ///
+  /// [newestFirst] answers that objection for the gates that want recency:
+  /// a joining caller promotes the key it joins, so a waiter with live tiles
+  /// behind it is the newest again.
   void _release() {
     if (_waiting.isEmpty) {
       _running--;
@@ -310,6 +344,7 @@ class MediaFetchGate {
     }
     // The slot passes straight to the next waiter: _running stays put because
     // one fetch ends exactly as another begins.
-    _waiting.removeFirst().complete();
+    final next = newestFirst ? _waiting.removeLast() : _waiting.removeFirst();
+    next.admit.complete();
   }
 }
