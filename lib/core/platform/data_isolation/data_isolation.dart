@@ -1,6 +1,4 @@
-/// Keeps a dev build's data apart from the release app's: one root folder
-/// for every app-owned location, chosen by `SUBMERSION_DATA_DIR` or, for a
-/// debug or profile desktop build, a `-dev` sibling of the release folder.
+/// Keeps a dev build's data apart from the release app's.
 /// See docs/developer/isolated-dev-data.md.
 library;
 

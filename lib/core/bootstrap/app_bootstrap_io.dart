@@ -58,8 +58,7 @@ Future<void> bootstrapApp() async {
   // would strand the user's real settings under the old company name. Never
   // throws; the reports are logged once file logging is up.
   // (Windows-only and inside main(), so not reachable from the test host.)
-  // A data-isolated run never migrates: the folders it would move belong to
-  // the release app, and this run does not read them at all.
+  // An isolated run skips it: those folders belong to the release app.
   final dataIsolation = activeDataIsolation;
   final appDataMigrations = dataIsolation == null
       ? await migrateWindowsAppDataDirectories()
@@ -97,10 +96,9 @@ Future<void> bootstrapApp() async {
   );
 
   if (dataIsolation != null) {
-    const LoggerService('DataIsolation').info(
-      'Using isolated data at ${dataIsolation.root} '
-      '(${dataIsolation.source.name}); the release app data is not touched',
-    );
+    const LoggerService(
+      'DataIsolation',
+    ).info('Using isolated data at ${dataIsolation.root}');
   }
 
   // Now that file logging is wired, report what the app-data migration did.

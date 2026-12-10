@@ -7,10 +7,7 @@ import 'package:submersion/features/agent_access/domain/agent_access_settings.da
 ///
 /// A stored port outside the bindable range reads back as the default so a
 /// corrupt or hand-edited value can never make the server try a port it
-/// cannot bind.
-///
-/// A data-isolated run defaults to [kAgentAccessIsolatedDefaultPort], so a
-/// dev build and the release app can both serve MCP on one machine.
+/// cannot bind. An isolated run defaults to [kAgentAccessIsolatedDefaultPort].
 class AgentAccessPreferences {
   AgentAccessPreferences(this._prefs, {int? defaultPort})
     : _defaultPort =

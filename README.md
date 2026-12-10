@@ -355,11 +355,8 @@ flutter run -d macos    # or: windows, linux, ios, android
 > [running a debug build without an Apple Developer account](#running-a-debug-build-without-an-apple-developer-account)
 > below. Linux, Windows, Android and the iOS Simulator need no signing setup.
 
-> **Already use Submersion on this computer?** A debug or profile desktop build
-> keeps its own data (a `-dev` folder next to the release app's), so it never
-> reads or migrates your real logbook, settings or sync credentials. Set
-> `SUBMERSION_DATA_DIR` to choose the folder. See
-> [Running a dev build next to the release app](docs/developer/isolated-dev-data.md).
+> **Release app on the same computer?** Desktop dev builds keep their own data.
+> See [isolated dev data](docs/developer/isolated-dev-data.md).
 
 ## Beta channel
 

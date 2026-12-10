@@ -10,37 +10,21 @@ import 'package:submersion/core/platform/data_isolation/file_shared_preferences_
 import 'package:submersion/core/platform/data_isolation/isolated_path_provider.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 
-/// Decides whether this process keeps its data apart from the release app
-/// and, if so, routes every app-owned location to its root.
-///
-/// Must be the first thing every entry point does (the app, a pop-out
-/// window's engine, a background task), before anything reads a directory,
-/// shared preferences or secure storage: whatever ran earlier would have
-/// used the release app's live data. Returns the isolation it installed, or
-/// null when the run uses the normal locations.
-///
-/// Startup wiring that never runs under test; the parts it wires are tested
-/// on their own.
+/// Routes folders and preferences to the isolated folder, if this run has
+/// one. Every entry point calls it before it touches any storage.
 // coverage:ignore-start
 Future<DataIsolation?> installDataIsolation() async {
-  final existing = activeDataIsolation;
-  if (existing != null) return existing;
+  if (activeDataIsolation case final active?) return active;
 
-  // The release folder below comes over a platform channel on some
-  // platforms. Registering the platform's path_provider and
-  // shared_preferences classes first means the ones installed below replace
-  // them rather than the other way round.
+  // Register the platform plugins first, so ours replace them.
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
-  final delegate = PathProviderPlatform.instance;
-  String? devDefaultRoot;
-  if (!kReleaseMode && HostPlatform.isDesktop) {
-    final releaseSupport = await delegate.getApplicationSupportPath();
-    if (releaseSupport != null) {
-      devDefaultRoot = devDefaultDataRoot(releaseSupport);
-    }
-  }
+  final platform = PathProviderPlatform.instance;
+  final devBuild = !kReleaseMode && HostPlatform.isDesktop;
+  final releaseSupport = devBuild
+      ? await platform.getApplicationSupportPath()
+      : null;
 
   final isolation = resolveDataIsolation(
     environment: HostPlatform.environment,
@@ -48,13 +32,15 @@ Future<DataIsolation?> installDataIsolation() async {
     liveDataDefine: liveDataDefine,
     releaseMode: kReleaseMode,
     desktop: HostPlatform.isDesktop,
-    devDefaultRoot: devDefaultRoot,
+    devDefaultRoot: releaseSupport == null
+        ? null
+        : devDefaultDataRoot(releaseSupport),
   );
   if (isolation == null) return null;
 
   PathProviderPlatform.instance = IsolatedPathProvider(
     isolation: isolation,
-    delegate: delegate,
+    delegate: platform,
   );
   SharedPreferencesStorePlatform.instance =
       await FileSharedPreferencesStore.open(isolation.sharedPreferencesPath);

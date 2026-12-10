@@ -13,7 +13,7 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [Agent access](agent-access.md): The in-app MCP server, its tools, security rules and lifecycle
 - [Local Test Performance](local-test-performance.md): Making local test runs fast
 - [Building](building.md): Build and run instructions
-- [Isolated dev data](isolated-dev-data.md): Run a dev build next to the release app without sharing any data
+- [Isolated dev data](isolated-dev-data.md): Dev builds keep their own data
 - [The Web Build](web.md): The browser build: facades, workers, guards, tests and the smoke
 - [Submersion's Own Web Site](web-site-setup.md): web.submersion.app: how releases deploy there, its one-time setup, and rolling back
 - [Release Process](release-process.md): Beta and production releases

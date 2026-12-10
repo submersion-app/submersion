@@ -1,9 +1,8 @@
 /// The loopback port the MCP server binds when the diver has not chosen one.
 const kAgentAccessDefaultPort = 47831;
 
-/// The default port of a data-isolated run (a dev build, or any run with
-/// `SUBMERSION_DATA_DIR`), so it can serve MCP next to the release app
-/// without the two fighting over [kAgentAccessDefaultPort].
+/// The default port of an isolated run, so it does not collide with the
+/// release app.
 const kAgentAccessIsolatedDefaultPort = 47832;
 
 /// Lowest port a non-privileged process may bind.

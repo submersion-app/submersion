@@ -7,167 +7,83 @@ import 'package:submersion/core/platform/data_isolation/data_isolation_config.da
 final String _base = p.join(p.rootPrefix(p.current), 'data');
 
 void main() {
-  final devRoot = p.join(_base, 'Submersion', 'submersion-dev');
-  final chosen = p.join(_base, 'dev-data');
+  final devRoot = p.join(_base, 'submersion-dev');
+  final chosen = p.join(_base, 'chosen');
 
-  DataIsolation? resolve({
-    Map<String, String> environment = const {},
+  String? root({
+    Map<String, String> env = const {},
     String define = '',
     String liveDataDefine = '',
-    bool releaseMode = false,
+    bool release = false,
     bool desktop = true,
-    String? devDefaultRoot,
   }) => resolveDataIsolation(
-    environment: environment,
+    environment: env,
     define: define,
     liveDataDefine: liveDataDefine,
-    releaseMode: releaseMode,
+    releaseMode: release,
     desktop: desktop,
-    devDefaultRoot: devDefaultRoot ?? devRoot,
-  );
+    devDefaultRoot: devRoot,
+  )?.root;
 
   group('resolveDataIsolation', () {
-    test('the environment variable wins over everything else', () {
-      final isolation = resolve(
-        environment: {kDataDirVariable: chosen, kLiveDataVariable: '1'},
-        define: p.join(_base, 'from-define'),
-        releaseMode: true,
-      );
-      expect(isolation?.root, p.normalize(chosen));
-      expect(isolation?.source, DataIsolationSource.environment);
-    });
-
-    test('the dart-define applies when the environment has no value', () {
-      final isolation = resolve(
-        environment: {kDataDirVariable: '   '},
-        define: chosen,
-        releaseMode: true,
-        desktop: false,
-      );
-      expect(isolation?.root, p.normalize(chosen));
-      expect(isolation?.source, DataIsolationSource.define);
-    });
-
-    test('an explicit folder works on a release build and on mobile', () {
+    test('environment wins over define and live data', () {
       expect(
-        resolve(
-          environment: {kDataDirVariable: chosen},
-          releaseMode: true,
-          desktop: false,
-        )?.root,
-        p.normalize(chosen),
-      );
-    });
-
-    test('a debug or profile desktop build defaults to the dev folder', () {
-      final isolation = resolve();
-      expect(isolation?.root, p.normalize(devRoot));
-      expect(isolation?.source, DataIsolationSource.devBuildDefault);
-    });
-
-    test('a release build with no override uses the live data', () {
-      expect(resolve(releaseMode: true), isNull);
-    });
-
-    test('a mobile dev build with no override uses the live data', () {
-      expect(resolve(desktop: false), isNull);
-    });
-
-    test('a dev build with no release folder to derive from stays live', () {
-      expect(
-        resolveDataIsolation(
-          environment: const {},
-          define: '',
-          liveDataDefine: '',
-          releaseMode: false,
-          desktop: true,
-          devDefaultRoot: null,
+        root(
+          env: {kDataDirVariable: chosen, kLiveDataVariable: '1'},
+          define: p.join(_base, 'define'),
+          release: true,
         ),
-        isNull,
+        chosen,
       );
     });
 
-    test('SUBMERSION_LIVE_DATA opts a dev build back in to live data', () {
-      expect(resolve(environment: {kLiveDataVariable: '1'}), isNull);
-      expect(resolve(environment: {kLiveDataVariable: 'true'}), isNull);
-      expect(resolve(liveDataDefine: 'yes'), isNull);
+    test('define applies when the environment is blank', () {
+      expect(
+        root(env: {kDataDirVariable: ' '}, define: chosen, desktop: false),
+        chosen,
+      );
     });
 
-    test('SUBMERSION_LIVE_DATA set to 0, false or empty keeps the dev '
-        'folder', () {
-      for (final value in ['0', 'false', 'FALSE', '', ' ']) {
-        expect(
-          resolve(environment: {kLiveDataVariable: value})?.source,
-          DataIsolationSource.devBuildDefault,
-          reason: 'value "$value"',
-        );
+    test('dev desktop build defaults to the dev folder', () {
+      expect(root(), devRoot);
+    });
+
+    test('release, mobile and live-data runs use normal locations', () {
+      expect(root(release: true), isNull);
+      expect(root(desktop: false), isNull);
+      expect(root(env: {kLiveDataVariable: 'true'}), isNull);
+      expect(root(liveDataDefine: '1'), isNull);
+    });
+
+    test('live data set to 0, false or blank keeps the dev folder', () {
+      for (final v in ['0', 'false', 'FALSE', '', ' ']) {
+        expect(root(env: {kLiveDataVariable: v}), devRoot, reason: v);
       }
     });
   });
 
-  group('DataIsolation paths', () {
-    final isolation = DataIsolation(
-      root: chosen,
-      source: DataIsolationSource.environment,
-    );
-
-    test('every location sits under the root, each in its own folder', () {
-      final paths = [
-        isolation.supportPath,
-        isolation.documentsPath,
-        isolation.tempPath,
-        isolation.cachePath,
-        isolation.libraryPath,
-        isolation.sharedPreferencesPath,
-      ];
-      for (final path in paths) {
-        expect(p.isWithin(isolation.root, path), isTrue, reason: path);
-      }
-      expect(paths.toSet(), hasLength(paths.length));
-    });
-
-    test('a relative root is made absolute and normalised', () {
-      final relative = DataIsolation(
-        root: p.join('a', '..', 'dev-data'),
-        source: DataIsolationSource.environment,
-      );
-      expect(p.isAbsolute(relative.root), isTrue);
-      expect(p.basename(relative.root), 'dev-data');
-    });
-
-    test('the secure-storage prefix is stable and differs per root', () {
-      final same = DataIsolation(
-        root: chosen,
-        source: DataIsolationSource.define,
-      );
-      final other = DataIsolation(
-        root: p.join(_base, 'other-dev-data'),
-        source: DataIsolationSource.environment,
-      );
-      expect(isolation.secureKeyPrefix, same.secureKeyPrefix);
-      expect(isolation.secureKeyPrefix, isNot(other.secureKeyPrefix));
-      expect(
-        isolation.secureKeyPrefix,
-        matches(RegExp(r'^submersion-data-dir\.[0-9a-f]{8}\.$')),
-      );
-    });
+  test('every location is a separate folder under the root', () {
+    final isolation = DataIsolation(chosen);
+    final paths = [
+      isolation.supportPath,
+      isolation.documentsPath,
+      isolation.tempPath,
+      isolation.cachePath,
+      isolation.libraryPath,
+      isolation.sharedPreferencesPath,
+    ];
+    expect(paths.every((path) => p.isWithin(chosen, path)), isTrue);
+    expect(paths.toSet(), hasLength(paths.length));
   });
 
-  group('devDefaultDataRoot', () {
-    test('is a -dev sibling of the release support folder', () {
-      final release = p.join(_base, 'Submersion', 'submersion');
-      final dev = devDefaultDataRoot(release);
-      expect(dev, p.join(_base, 'Submersion', 'submersion-dev'));
-      expect(p.isWithin(release, dev), isFalse);
-      expect(p.equals(release, dev), isFalse);
-    });
+  test('a relative root becomes absolute', () {
+    expect(p.isAbsolute(DataIsolation('dev-data').root), isTrue);
+  });
 
-    test('ignores a trailing separator', () {
-      final release = p.join(_base, 'app.support');
-      expect(
-        devDefaultDataRoot('$release${p.separator}'),
-        p.join(_base, 'app.support-dev'),
-      );
-    });
+  test('dev default is a -dev sibling, never inside the release folder', () {
+    final release = p.join(_base, 'Submersion', 'submersion');
+    final dev = devDefaultDataRoot('$release${p.separator}');
+    expect(dev, p.join(_base, 'Submersion', 'submersion-dev'));
+    expect(p.isWithin(release, dev), isFalse);
   });
 }

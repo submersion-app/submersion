@@ -166,8 +166,6 @@ void callbackDispatcher() {
     final log = backgroundTaskLogger(task);
 
     try {
-      // Before prefs: a run with SUBMERSION_DATA_DIR compiled in keeps its
-      // background work on its own data too.
       await installDataIsolation();
       final prefs = await SharedPreferences.getInstance();
       // First, so everything below reaches the debug log (issue #4572).

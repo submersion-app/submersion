@@ -46,10 +46,7 @@ void main() {
   setUp(() async {
     sandbox = await Directory.systemTemp.createTemp('data_isolation_paths_');
     releaseRoot = p.join(sandbox.path, 'release');
-    isolation = DataIsolation(
-      root: p.join(sandbox.path, 'dev'),
-      source: DataIsolationSource.environment,
-    );
+    isolation = DataIsolation(p.join(sandbox.path, 'dev'));
     provider = IsolatedPathProvider(
       isolation: isolation,
       delegate: _ReleaseFolders(releaseRoot),

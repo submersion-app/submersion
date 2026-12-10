@@ -24,9 +24,7 @@ void main() {
   // initialization is logged instead of vanishing silently (issue #318
   // hardening: the app previously installed no global error capture at all).
   runZonedGuarded(() async {
-    // First, before anything reads a folder, a setting or a credential: a
-    // dev build (or any run with SUBMERSION_DATA_DIR) keeps all of them
-    // apart from the release app's. Every engine runs this, pop-outs too.
+    // First: an isolated run must not touch the release app's data.
     await installDataIsolation();
     // A desktop pop-out window (issue #5078) is another engine running this
     // same entry point; it starts its own viewer instead of the app.

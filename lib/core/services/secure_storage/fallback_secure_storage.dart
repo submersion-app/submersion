@@ -13,14 +13,14 @@ import 'package:submersion/core/services/secure_storage/legacy_keychain_options.
 /// once the user asks to be remembered. [SecureStorageBackend] holds each
 /// build's behaviour and the reasoning behind the keychain probe.
 ///
-/// A data-isolated run (a dev build, or `SUBMERSION_DATA_DIR`) puts
-/// [DataIsolation.secureKeyPrefix] before every key. The keychain and the
-/// Secret Service are one store per user, so without it a dev build would
-/// read, and could overwrite, the release app's sync and account credentials.
+/// An isolated run (see [activeDataIsolation]) prefixes every key, so it
+/// never sees the release app's credentials.
 class FallbackSecureStorage {
   FallbackSecureStorage(FlutterSecureStorage storage, {String? keyPrefix})
     : _backend = SecureStorageBackend(storage),
-      _keyPrefix = keyPrefix ?? activeDataIsolation?.secureKeyPrefix ?? '';
+      _keyPrefix =
+          keyPrefix ??
+          (activeDataIsolation == null ? '' : kIsolatedSecureKeyPrefix);
 
   final SecureStorageBackend _backend;
   final String _keyPrefix;
