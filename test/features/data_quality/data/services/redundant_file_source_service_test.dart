@@ -233,6 +233,35 @@ void main() {
     expect(found.serialToCarry, isNull);
   });
 
+  // A Shearwater's serial is hex in a file and decimal in a download.
+  test('a hex serial matches the same Shearwater serial in decimal', () async {
+    await insertSource('dl', isPrimary: true, raw: true, serial: '2712847316');
+    await insertProfile('dl');
+    await insertSource('file', serial: 'a1b2c3d4');
+    final found = (await preview([await seedFinding('file')])).single;
+    expect(found.keptSourceId, 'dl');
+    expect(found.serialToCarry, isNull);
+  });
+
+  test('the serial goes to the download that stays at removal', () async {
+    await insertSource('dl-a', isPrimary: true, raw: true);
+    await insertProfile('dl-a');
+    await insertSource('file', serial: '22222222', createdDay: 3);
+    final found = await preview([await seedFinding('file')]);
+    expect(found.single.keptSourceId, 'dl-a');
+
+    // A download of the file's own serial arrives before the removal.
+    await insertSource('dl-b', raw: true, serial: '22222222', createdDay: 2);
+    await insertProfile('dl-b');
+    final result = await service.removeAll(found);
+    expect(result.removed, 1);
+    final rows = {
+      for (final r in await db.select(db.diveDataSources).get())
+        r.id: r.computerSerial,
+    };
+    expect(rows, {'dl-a': null, 'dl-b': '22222222'});
+  });
+
   test('a source that gained rows since the preview is not removed', () async {
     await insertSource('dl', isPrimary: true, raw: true);
     await insertProfile('dl');

@@ -46,12 +46,20 @@ class SourceConflictDetector extends QualityDetector {
           s.sourceFormat == 'dive_computer' ||
           (ctx.sourceSamples[s.id]?.isNotEmpty ?? false);
       final window = recorded ? _windowWithin(primary, s) : null;
-      // The samples are the primary series': a reference that is only the
-      // longest source may run on another clock.
-      final pd = window == null || !primary.isPrimary
-          ? primary.maxDepth
-          : _maxDepthBetween(ctx.primarySamples, window.from, window.to) ??
-                primary.maxDepth;
+      // The samples are the primary series'. A reference that is only the
+      // longest source may run on another clock, so its depth within the
+      // window is unknown and the depth goes unjudged; its maximum would
+      // report every shallow part of a long session.
+      final double? pd;
+      if (window == null) {
+        pd = primary.maxDepth;
+      } else if (!primary.isPrimary) {
+        pd = null;
+      } else {
+        pd =
+            _maxDepthBetween(ctx.primarySamples, window.from, window.to) ??
+            primary.maxDepth;
+      }
       final sd = s.maxDepth;
       if (pd != null && sd != null && pd > 0) {
         final diff = (pd - sd).abs();

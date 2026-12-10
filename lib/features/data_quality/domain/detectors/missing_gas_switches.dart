@@ -218,6 +218,8 @@ MissedSwitches inferredGasSwitches({
     _ => null,
   };
   var inUse = pressureStart ?? timelineStart;
+  // The cylinder in use before each switch of [addable], in its order.
+  final inUseBefore = <String>[];
 
   // [missed] as a start deeper than its gas's MOD, or null when it is not.
   DeepStart? tooDeep(MissedSwitch missed, DiveTank tank) {
@@ -249,8 +251,14 @@ MissedSwitches inferredGasSwitches({
       if (next == null) return;
       t = next.t;
       // Of several regulators tried at the surface, the diver descends on
-      // the last one: it replaces an earlier try moved to the same sample.
-      if (addable.isNotEmpty && addable.last.t == t) addable.removeLast();
+      // the last one: it replaces an earlier try moved to the same sample,
+      // and the cylinder in use goes back to the one before that try. Back
+      // on that one, no switch is needed.
+      if (addable.isNotEmpty && addable.last.t == t) {
+        addable.removeLast();
+        inUse = inUseBefore.removeLast();
+        if (tank.id == inUse) return;
+      }
     }
     if (addable.isNotEmpty && addable.last.t == t) return;
     final missed = startOf(tank, t);
@@ -259,6 +267,7 @@ MissedSwitches inferredGasSwitches({
       return;
     }
     addable.add(missed);
+    inUseBefore.add(inUse);
     inUse = tank.id;
   }
 

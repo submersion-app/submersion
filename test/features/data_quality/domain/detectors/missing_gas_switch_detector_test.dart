@@ -418,6 +418,44 @@ void main() {
     expect(atDescent.first['tankId'], 'taken');
   });
 
+  test('a regulator tried at the surface and put back asks for no switch', () {
+    // The diver tries the EAN32 regulator at 11:40, goes back to the first
+    // cylinder at 23:20 and descends on it at 26:40.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'first', order: 0),
+          tank(id: 'tried', order: 1, o2: 32),
+        ],
+      ),
+      samples: profile(3600, (t) {
+        if (t == 0 || (t > 600 && t < 1600)) return 0;
+        return t <= 600 ? 5 : 25;
+      }),
+      pressures: {
+        'first': pressure(
+          end: 3600,
+          startBar: 200,
+          falling: (t) => t <= 600 || t > 1400,
+        ),
+        'tried': pressure(
+          end: 3600,
+          startBar: 200,
+          falling: (t) => t > 700 && t <= 1400,
+        ),
+      },
+    );
+
+    final switches = [
+      for (final s
+          in missingSwitchFinding(det.detect(ctx))?.params['missingSwitches']
+                  as List? ??
+              const [])
+        s as Map,
+    ];
+    expect(switches.where((s) => (s['t'] as int) >= 1600), isEmpty);
+  });
+
   test('a bottle falling from its first reading never starts the dive', () {
     // Back gas carries no transmitter; the EAN50's reading falls from the
     // start as it cools. It must not put the diver on EAN50 at the surface.

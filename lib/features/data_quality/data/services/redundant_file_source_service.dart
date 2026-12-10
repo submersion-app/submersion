@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -138,13 +139,17 @@ class RedundantFileSourceService {
       [for (final r in preview) (diveId: r.diveId, sourceId: r.sourceId)],
       onProgress: onProgress,
       beforeEach: (diveId, sourceId) async {
-        final r = byKey[(diveId, sourceId)]!;
         // Rows synced or edited since the preview may have given the source
-        // something of its own: judged again inside the removal's
-        // transaction, it is skipped (counted as failed) if so.
+        // something of its own, or changed which download stays: judged
+        // again inside the removal's transaction, it is skipped (counted as
+        // failed) if no longer redundant, and the serial goes to the
+        // download that stays now.
         final current = await _DiveRows.load(_db, diveId);
-        if (current.redundant(sourceId, r.findingIds) == null ||
-            await _takesRows(r)) {
+        final r = current.redundant(
+          sourceId,
+          byKey[(diveId, sourceId)]!.findingIds,
+        );
+        if (r == null || await _takesRows(r)) {
           throw StateError('source $sourceId is no longer redundant');
         }
         final serial = r.serialToCarry;
@@ -273,6 +278,15 @@ class _DiveRows {
     final serial = _blank(file.computerSerial)
         ? null
         : file.computerSerial!.trim();
+    // A Shearwater's serial is hex in a file and decimal in a download.
+    bool sameSerial(DiveDataSourcesData s) => computerSerialsMatch(
+      serial,
+      s.computerSerial,
+      shearwater: shearwaterPair(
+        modelA: file.computerModel,
+        modelB: s.computerModel,
+      ),
+    );
     final downloads = sources
         .where(
           (s) =>
@@ -280,15 +294,11 @@ class _DiveRows {
               s.rawData != null &&
               _sameModel(_model(s.computerModel), model) &&
               profileSourceIds.contains(s.id) &&
-              (serial == null ||
-                  _blank(s.computerSerial) ||
-                  s.computerSerial!.trim() == serial),
+              (serial == null || _blank(s.computerSerial) || sameSerial(s)),
         )
         .toList();
     final kept =
-        downloads.firstWhereOrNull(
-          (s) => serial != null && s.computerSerial?.trim() == serial,
-        ) ??
+        downloads.firstWhereOrNull((s) => serial != null && sameSerial(s)) ??
         downloads.firstOrNull;
     if (kept == null) return null;
     final computerId = file.computerId;

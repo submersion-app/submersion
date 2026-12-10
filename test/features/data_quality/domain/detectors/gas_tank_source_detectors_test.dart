@@ -877,6 +877,22 @@ void main() {
         expect(det.detect(ctx), isEmpty);
       });
 
+      test('a shallow part of a session without a primary is no depth '
+          'conflict', () {
+        // The longest source reaches 30 m; a second computer recorded only
+        // a shallow part of the session. With no primary, nothing tells the
+        // reference's depth within that part.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'a', startOffset: 0, duration: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 8),
+          ],
+          sourceSamples: {'b': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
       test('a short dip is compared with the primary depth in its window', () {
         final samples = [
           for (var t = 0; t <= 3000; t += 10)
