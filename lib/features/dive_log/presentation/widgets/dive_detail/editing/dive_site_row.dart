@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
+import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
@@ -30,9 +31,9 @@ const _log = LoggerService('DiveSiteRow');
 /// it, and a clear button. Picking or clearing applies the site's rules to
 /// the other cards ([assignDiveSite]).
 ///
-/// The picker opens on the dive's own GPS, else on the point its site
-/// suggestion found (its photos' location, say), as the suggestion card's
-/// Choose nearby site does (issue #5627).
+/// The picker opens on the dive's own GPS, else on the location its site
+/// suggestion found in its photos, as the suggestion card's Choose nearby
+/// site does (issue #5627).
 class DiveSiteRow extends ConsumerWidget {
   const DiveSiteRow({super.key, required this.session});
 
@@ -42,11 +43,9 @@ class DiveSiteRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final site = session.valueOf(diveSiteField);
-    // Shared with the suggestion card on the same page, which watches it too.
-    final suggested = ref
-        .watch(siteSuggestionForDiveProvider(session.working.id))
-        .value
-        ?.point;
+    // Watched to keep it alive for a tap (and shared with the suggestion
+    // card on the same page, which watches it too).
+    ref.watch(siteSuggestionForDiveProvider(session.working.id));
     final where = site?.locationString ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,17 +55,18 @@ class DiveSiteRow extends ConsumerWidget {
           label: l10n.diveLog_edit_row_site,
           value: site?.name,
           placeholder: l10n.diveLog_edit_row_addSite,
-          onTap: () {
+          onTap: () async {
             final dive = session.working;
             // The suggestion reads the saved dive: GPS given in this sitting
             // comes first.
             final ownGps = dive.entryLocation ?? dive.exitLocation;
-            pickSiteForSitting(
-              context,
-              ref,
-              session,
-              near: ownGps == null ? suggested : null,
-            );
+            final near = ownGps == null
+                ? await _photoPointOf(ref, dive.id)
+                : null;
+            if (!context.mounted || session.isDisposed || session.isFrozen) {
+              return;
+            }
+            await pickSiteForSitting(context, ref, session, near: near);
           },
           onClear: site == null
               ? null
@@ -76,6 +76,29 @@ class DiveSiteRow extends ConsumerWidget {
         if (where.isNotEmpty) FormCaption(where),
       ],
     );
+  }
+}
+
+/// Where the photos of the dive [diveId] place it, from its site suggestion,
+/// waiting for the suggestion's first answer. Null when there is none, or
+/// when the suggestion's point is the saved dive's own GPS (a dive
+/// computer's), which the sitting's dive decides; never fails the picker.
+Future<GeoPoint?> _photoPointOf(WidgetRef ref, String diveId) async {
+  try {
+    final suggestion = await ref.read(
+      siteSuggestionForDiveProvider(diveId).future,
+    );
+    if (suggestion == null || suggestion.pointSource != PointSource.photo) {
+      return null;
+    }
+    return suggestion.point;
+  } catch (error, stackTrace) {
+    _log.warning(
+      'Could not read the dive\'s site suggestion for the site picker',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return null;
   }
 }
 

@@ -572,18 +572,24 @@ void main() {
 
     /// What the site picker needs, with the dive's suggestion found at
     /// [photo] in its photos and a device GPS that counts its asks.
-    List<Override> pickerOverrides(Dive dive, _CountingLocationService gps) => [
-      siteSuggestionForDiveProvider(dive.id).overrideWith(
-        (ref) async => SiteSuggestion(
+    List<Override> pickerOverrides(
+      Dive dive,
+      _CountingLocationService gps, {
+      Future<void>? found,
+      PointSource source = PointSource.photo,
+    }) => [
+      siteSuggestionForDiveProvider(dive.id).overrideWith((ref) async {
+        await found;
+        return SiteSuggestion(
           proposal: MatchProposal(
             dive: dive,
             status: ProposalStatus.none,
             point: photo,
-            pointSource: PointSource.photo,
+            pointSource: source,
           ),
           service: FakeMatchingService(),
-        ),
-      ),
+        );
+      }),
       locationServiceProvider.overrideWithValue(gps),
       sitesProvider.overrideWith((ref) async => const []),
       siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
@@ -603,6 +609,53 @@ void main() {
       );
       expect(sheet.diveLocation, photo);
       expect(gps.asked, 0);
+    });
+
+    // Review: a tap before the suggestion's first answer still waits for it.
+    testWidgets('a tap while the suggestion loads waits for its point', (
+      tester,
+    ) async {
+      final found = Completer<void>();
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(dive, gps, found: found.future),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pump();
+      expect(find.byType(SitePickerSheet), findsNothing);
+      found.complete();
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    // Review: a dive computer's point is the saved dive's own GPS; once the
+    // sitting has removed it, the picker does not bring it back.
+    testWidgets('GPS removed in the sitting is not brought back by the '
+        'suggestion', (tester) async {
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(dive, gps, source: PointSource.diveComputer),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, isNull);
     });
 
     testWidgets('the dive\'s own GPS comes before its photos\' location', (
