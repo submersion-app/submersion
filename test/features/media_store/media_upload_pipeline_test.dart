@@ -650,6 +650,8 @@ void main() {
         registry: registry,
         cache: cache,
         thumbnails: ThumbnailGenerator(registry: registry, cache: cache),
+        // The connector rows here are the Lightroom account's.
+        lightroomAccountIds: () async => {'acct1'},
         now: () => DateTime(2026, 7, 10, 12),
       );
     });
@@ -742,7 +744,8 @@ void main() {
           MediaSourceType.serviceConnector: connectorResolver,
         }),
         cache: cache,
-        immichAccountIds: () async => {'acct1'},
+        // acct1 is no Lightroom account: an Immich one.
+        lightroomAccountIds: () async => {'lr1'},
         now: () => DateTime(2026, 7, 10, 12),
       );
       final id = await enqueueConnectorItem(

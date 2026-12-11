@@ -2172,18 +2172,8 @@ class MediaRepository {
   Future<List<domain.PendingPhotoSuggestion>> getPendingSuggestionsForDive(
     String diveId,
   ) async {
-    // A connector asset already linked (a suggestion accepted in a sitting,
-    // written at its Save) is not suggested again.
-    final linked = _db.selectOnly(_db.media)
-      ..addColumns([_db.media.remoteAssetId])
-      ..where(_db.media.remoteAssetId.isNotNull());
     final query = _db.select(_db.pendingPhotoSuggestions)
-      ..where(
-        (t) =>
-            t.diveId.equals(diveId) &
-            t.dismissed.equals(false) &
-            (t.remoteAssetId.isNull() | t.remoteAssetId.isNotInQuery(linked)),
-      )
+      ..where((t) => t.diveId.equals(diveId) & t.dismissed.equals(false))
       ..orderBy([(t) => OrderingTerm.asc(t.takenAt)]);
     final rows = await query.get();
     return rows.map(_mapRowToSuggestion).toList();
@@ -3349,8 +3339,9 @@ class MediaRepository {
   /// video branch a local video could never be uploaded after the fact and
   /// would show a permanent not-backed-up badge.
   ///
-  /// Connector videos and every Immich row are thumb-only (no original in
-  /// the store by design), so the thumb stamp completes them. They never
+  /// Connector videos and every connector row of an account that is not
+  /// Lightroom's (Immich, even one since removed) are thumb-only (no
+  /// original in the store by design), so the thumb stamp completes them. They never
   /// get remoteUploadedAt: judging them by it would re-enqueue them on
   /// every backfill forever. The twin of isThumbOnlyMedia.
   ///
@@ -3359,16 +3350,16 @@ class MediaRepository {
   Expression<bool> _uploadDone(String? storeId) {
     final m = _db.media;
     final accounts = _db.connectedAccounts;
-    final immichAccounts = _db.selectOnly(accounts)
+    final lightroomAccounts = _db.selectOnly(accounts)
       ..addColumns([accounts.id])
-      ..where(accounts.kind.equals(AccountKind.immich.name));
-    // isNotNull first: IN on a NULL id is NULL, not false, and a NULL here
-    // would drop legacy rows (no account id) from both branches below.
+      ..where(accounts.kind.equals(AccountKind.adobeLightroom.name));
+    // isNotNull first: NOT IN on a NULL id is NULL, not false, and a NULL
+    // here would drop legacy rows (no account id) from both branches below.
     final thumbOnly =
         m.sourceType.equals('serviceConnector') &
         (m.fileType.equals('video') |
             (m.connectorAccountId.isNotNull() &
-                m.connectorAccountId.isInQuery(immichAccounts)));
+                m.connectorAccountId.isNotInQuery(lightroomAccounts)));
     final stamped =
         (thumbOnly.not() &
             (m.fileType.equals('photo') |

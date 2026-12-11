@@ -16,6 +16,7 @@ import 'package:submersion/core/services/cloud_storage/icloud_native_service.dar
 import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/pending_setup_items_provider.dart';
@@ -190,6 +191,7 @@ void refreshAccountState(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(accountGroupsProvider);
   invalidate(accountGroupsOfKindsProvider);
   invalidate(pendingSetupItemsProvider);
+  refreshImmichState(invalidate);
 }
 
 /// No automatic retry for the account providers: Riverpod retries a thrown

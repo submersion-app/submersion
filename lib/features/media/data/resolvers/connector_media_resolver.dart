@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' show Size;
 
-import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -16,11 +15,12 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 /// Fetches one rendition of an asset; null when this device cannot sign in.
 typedef _RenditionFetch = Future<Uint8List?> Function(String remoteAssetId);
 
-/// Resolver for `serviceConnector` media rows. Dispatches by the kind of
-/// the row's connector account ([MediaItem.connectorAccountId]): Immich
-/// rows read their Immich account, every other row (a Lightroom account, an
-/// account this device does not know, or no account at all on rows from
-/// before accounts) reads Lightroom.
+/// Resolver for `serviceConnector` media rows. Dispatches by the row's
+/// connector account ([MediaItem.connectorAccountId]): Immich rows read
+/// their Immich account; rows of the Lightroom account, or of no account at
+/// all (rows from before accounts), read Lightroom. A row of any other
+/// account (one removed, or one this device has not loaded yet) cannot be
+/// read here.
 ///
 /// This is the single source of connector bytes for BOTH display (via
 /// MediaItemView) and store upload (MediaUploadPipeline materializes
@@ -34,32 +34,35 @@ typedef _RenditionFetch = Future<Uint8List?> Function(String remoteAssetId);
 /// this row's store content, so the hash of freshly-downloaded bytes can
 /// be verified against it before entering the content-addressed cache.
 /// For Immich that rendition is the preview (about 1440 px), for photos
-/// and videos alike: a video's preview is its poster frame.
+/// and videos alike: a video's preview is its poster frame. The small
+/// Immich grid thumbnail is not the store's thumb, so it never enters the
+/// cache under the row's hash.
 class ConnectorMediaResolver
     implements MediaSourceResolver, TileThumbnailResolver {
   ConnectorMediaResolver({
-    required bool hasLightroomAccount,
+    required String? lightroomAccountId,
     required Future<LightroomApiClient?> Function() apiClient,
     required Future<String?> Function() catalogId,
     required Future<MediaCacheStore?> Function() cache,
-    Map<String, AccountKind> accountKinds = const {},
+    Set<String> immichAccountIds = const {},
     Set<String> immichSignedInIds = const {},
     Future<ImmichApiClient?> Function(String accountId)? immichClient,
-  }) : _hasLightroomAccount = hasLightroomAccount,
+  }) : _lightroomAccountId = lightroomAccountId,
        _apiClient = apiClient,
        _catalogId = catalogId,
        _cache = cache,
-       _accountKinds = accountKinds,
+       _immichAccountIds = immichAccountIds,
        _immichSignedInIds = immichSignedInIds,
        _immichClient = immichClient;
 
-  final bool _hasLightroomAccount;
+  /// The Lightroom account; null on a device without one.
+  final String? _lightroomAccountId;
   final Future<LightroomApiClient?> Function() _apiClient;
   final Future<String?> Function() _catalogId;
   final Future<MediaCacheStore?> Function() _cache;
 
-  /// The kinds of the connector accounts in the library, by account id.
-  final Map<String, AccountKind> _accountKinds;
+  /// The Immich accounts in the library.
+  final Set<String> _immichAccountIds;
 
   /// The Immich accounts with an API key on this device.
   final Set<String> _immichSignedInIds;
@@ -70,12 +73,17 @@ class ConnectorMediaResolver
   MediaSourceType get sourceType => MediaSourceType.serviceConnector;
 
   bool _isImmich(MediaItem item) =>
-      _accountKinds[item.connectorAccountId] == AccountKind.immich;
+      _immichAccountIds.contains(item.connectorAccountId);
 
-  /// Whether this device can read [item]'s connector account.
-  bool _signedIn(MediaItem item) => _isImmich(item)
-      ? _immichSignedInIds.contains(item.connectorAccountId)
-      : _hasLightroomAccount;
+  /// Whether this device can read [item]'s connector account. A row naming
+  /// an account that is neither Immich nor the Lightroom account here is
+  /// never sent to Lightroom.
+  bool _signedIn(MediaItem item) {
+    final accountId = item.connectorAccountId;
+    if (_isImmich(item)) return _immichSignedInIds.contains(accountId);
+    return _lightroomAccountId != null &&
+        (accountId == null || accountId == _lightroomAccountId);
+  }
 
   @override
   bool canResolveOnThisDevice(MediaItem item) =>
@@ -113,13 +121,20 @@ class ConnectorMediaResolver
     MediaItem item, {
     required Size target,
   }) => _isImmich(item)
-      ? _resolveRendition(
-          item,
-          label: 'Immich thumbnail',
-          kind: MediaCacheKind.thumb,
-          fetch: (id) => _immich(item, id, preview: false),
-        )
+      ? _immichTileThumbnail(item)
       : resolveThumbnail(item, target: target);
+
+  /// The small Immich thumbnail. A cached store thumb serves first; a
+  /// fetched one is returned as bytes and never cached: the thumb pool keys
+  /// the store's thumb by the row's hash, and this one is not it.
+  Future<MediaSourceData> _immichTileThumbnail(MediaItem item) =>
+      _resolveRendition(
+        item,
+        label: 'Immich thumbnail',
+        kind: MediaCacheKind.thumb,
+        cacheFetched: false,
+        fetch: (id) => _immich(item, id, preview: false),
+      );
 
   @override
   Future<VerifyResult> verify(MediaItem item) async {
@@ -164,6 +179,7 @@ class ConnectorMediaResolver
     required String label,
     required MediaCacheKind kind,
     required _RenditionFetch fetch,
+    bool cacheFetched = true,
   }) async {
     final remoteAssetId = item.remoteAssetId;
     if (remoteAssetId == null) {
@@ -210,7 +226,7 @@ class ConnectorMediaResolver
       // the row's content: full renditions verify against contentHash;
       // thumbs are derived and keyed by the original's hash unverified,
       // mirroring the store pipeline's thumb semantics.
-      if (cache != null && contentHash != null) {
+      if (cacheFetched && cache != null && contentHash != null) {
         final staging = await cache.stagingFile();
         try {
           await staging.writeAsBytes(bytes, flush: true);
@@ -235,9 +251,10 @@ class ConnectorMediaResolver
           }
         }
       }
-      // Reached only when the bytes could not enter the content-addressed
-      // cache (no hash on the row, or a rendition that failed verification),
-      // so they were still pulled from the API on this call.
+      // Reached only when the bytes did not enter the content-addressed
+      // cache (no hash on the row, a rendition that failed verification, or
+      // a grid thumbnail), so they were still pulled from the API on this
+      // call.
       return BytesData(
         bytes: bytes,
         isPoster: isPoster,

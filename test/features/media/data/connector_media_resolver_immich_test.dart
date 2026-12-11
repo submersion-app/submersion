@@ -9,7 +9,6 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
-import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/lightroom/adobe_ims_auth_manager.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
@@ -82,11 +81,11 @@ void main() {
     Set<String> signedIn = const {'immich1'},
     MediaCacheStore? withCache,
   }) => ConnectorMediaResolver(
-    hasLightroomAccount: true,
+    lightroomAccountId: 'lr1',
     apiClient: () async => lightroom,
     catalogId: () async => 'cat1',
     cache: () async => withCache,
-    accountKinds: const {'immich1': AccountKind.immich},
+    immichAccountIds: const {'immich1'},
     immichSignedInIds: signedIn,
     immichClient: (id) async => id == 'immich1' ? immichClient() : null,
   );
@@ -116,9 +115,26 @@ void main() {
     expect(requests, isEmpty);
   });
 
-  test('a row of an unknown account reads Lightroom', () async {
-    await resolver().resolve(row(accountId: 'lr-account'));
+  test('a row of the Lightroom account reads Lightroom', () async {
+    await resolver().resolve(row(accountId: 'lr1'));
     expect(lightroom.sizes, ['2048']);
+    expect(requests, isEmpty);
+  });
+
+  test('a row of an unknown account (an Immich account removed, or not '
+      'loaded yet) is not read, and never from Lightroom', () async {
+    final r = resolver();
+    final unknown = row(accountId: 'gone1');
+    expect(r.canResolveOnThisDevice(unknown), isFalse);
+    final data = await r.resolve(unknown);
+    expect((data as UnavailableData).kind, UnavailableKind.signInRequired);
+    final tile = await r.resolveTileThumbnail(
+      unknown,
+      target: const Size(200, 200),
+    );
+    expect((tile as UnavailableData).kind, UnavailableKind.signInRequired);
+    expect(await r.verify(unknown), VerifyResult.unauthenticated);
+    expect(lightroom.sizes, isEmpty);
     expect(requests, isEmpty);
   });
 
@@ -157,6 +173,25 @@ void main() {
       '/api/assets/asset1/thumbnail?thumbnail',
     ]);
   });
+
+  test(
+    'the grid thumbnail never enters the cache under the row\'s hash',
+    () async {
+      // The hash is the preview's: the store thumb is derived from it.
+      final staged = File(p.join(root.path, 'probe'))
+        ..writeAsBytesSync(preview);
+      final hash = (await sha256OfFile(staged)).hash;
+      final r = resolver(withCache: cache);
+
+      final tile = await r.resolveTileThumbnail(
+        row(contentHash: hash),
+        target: const Size(200, 200),
+      );
+      expect((tile as BytesData).bytes, small);
+      expect(await cache.peekThumb(hash), isNull);
+      expect(await cache.get(hash, MediaCacheKind.thumb), isNull);
+    },
+  );
 
   test('a video preview is its poster', () async {
     final data = await resolver().resolve(row(mediaType: MediaType.video));

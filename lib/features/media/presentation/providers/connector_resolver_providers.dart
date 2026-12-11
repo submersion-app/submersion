@@ -1,5 +1,4 @@
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
@@ -17,16 +16,14 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
   final lightroom = ref.watch(lightroomAccountProvider).value;
   final immichAccounts = ref.watch(immichAccountsProvider).value ?? const [];
   return ConnectorMediaResolver(
-    hasLightroomAccount: lightroom != null,
+    lightroomAccountId: lightroom?.id,
     apiClient: () async =>
         lightroom == null ? null : ref.read(lightroomApiClientProvider),
     catalogId: () async => lightroom?.accountIdentifier,
     cache: () => ref
         .read(mediaStoreRuntimeProvider.future)
         .then((runtime) => runtime?.cache),
-    accountKinds: {
-      for (final account in immichAccounts) account.id: AccountKind.immich,
-    },
+    immichAccountIds: ref.watch(immichAccountIdsProvider),
     immichSignedInIds: ref.watch(immichSignedInIdsProvider).value ?? const {},
     immichClient: (accountId) async {
       for (final account in immichAccounts) {

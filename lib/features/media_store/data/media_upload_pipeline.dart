@@ -52,10 +52,10 @@ class MediaUploadPipeline {
     VideoTranscoder? videoTranscoder,
     String? storeId,
     Future<bool> Function()? takesOver,
-    Future<Set<String>> Function()? immichAccountIds,
+    Future<Set<String>> Function()? lightroomAccountIds,
     DateTime Function()? now,
   }) : _mediaRepository = mediaRepository,
-       _immichAccountIds = immichAccountIds,
+       _lightroomAccountIds = lightroomAccountIds,
        _storeId = storeId,
        _takesOver = takesOver,
        _queue = queue,
@@ -103,19 +103,19 @@ class MediaUploadPipeline {
     category: LogCategory.media,
   );
 
-  /// The library's Immich accounts, asked per item: their rows are
-  /// thumb-only. Null knows none.
-  final Future<Set<String>> Function()? _immichAccountIds;
+  /// The library's Lightroom accounts, asked per item: the rows of every
+  /// other connector account are thumb-only. Null knows none.
+  final Future<Set<String>> Function()? _lightroomAccountIds;
 
   /// Connector videos never download their original in v1 (Lightroom spec:
-  /// match + thumbnail only), and Immich rows keep theirs on the Immich
-  /// server. The store carries just the thumb, derived from the rendition
+  /// match + thumbnail only), and Immich rows (every connector row of an
+  /// account that is not Lightroom's) keep theirs on the Immich server. The store carries just the thumb, derived from the rendition
   /// the resolver materializes (for Immich, the preview, whose hash is the
   /// row's contentHash), and remoteUploadedAt stays null so a future
   /// playback phase can tell a poster frame from a playable original.
   Future<bool> _isThumbOnly(MediaItem item) async => isThumbOnlyMedia(
     item,
-    immichAccountIds: await _immichAccountIds?.call() ?? const {},
+    lightroomAccountIds: await _lightroomAccountIds?.call() ?? const {},
   );
 
   /// Abandons the provider-side sessions of resumable uploads whose queue

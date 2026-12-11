@@ -118,16 +118,17 @@ void main() {
     expect(ids, containsAll([mine.id, legacy.id]));
   });
 
-  test('an Immich photo is done once its thumb is uploaded; other '
-      'connector photos still need their original', () async {
+  test('a connector photo of an account that is not Lightroom\'s (Immich, '
+      'or one removed) is done once its thumb is uploaded; Lightroom and '
+      'legacy photos still need their original', () async {
     await insertDive('dive-i1');
     await db
         .into(db.connectedAccounts)
         .insert(
           ConnectedAccountsCompanion(
-            id: const Value('immich1'),
-            kind: const Value('immich'),
-            label: const Value('photos.example.com'),
+            id: const Value('lr1'),
+            kind: const Value('adobeLightroom'),
+            label: const Value('Lightroom'),
             createdAt: Value(epoch),
             updatedAt: Value(epoch),
           ),
@@ -142,14 +143,15 @@ void main() {
           ),
         );
     final immich = await connectorPhoto('immich.jpg', 'immich1');
+    final removed = await connectorPhoto('removed.jpg', 'gone1');
     final lightroom = await connectorPhoto('lightroom.jpg', 'lr1');
     final legacy = await connectorPhoto('legacy.jpg', null);
     expect(
       await repo.getBackfillCandidateIds(),
-      containsAll([immich.id, lightroom.id, legacy.id]),
+      containsAll([immich.id, removed.id, lightroom.id, legacy.id]),
     );
 
-    for (final row in [immich, lightroom, legacy]) {
+    for (final row in [immich, removed, lightroom, legacy]) {
       await repo.stampRemoteThumbUploaded(
         row.id,
         uploadedAt: DateTime(2026, 6),
@@ -157,9 +159,10 @@ void main() {
     }
     final ids = await repo.getBackfillCandidateIds();
     expect(ids, isNot(contains(immich.id)));
+    expect(ids, isNot(contains(removed.id)));
     expect(ids, containsAll([lightroom.id, legacy.id]));
     final progress = await repo.countUploadProgress();
-    expect(progress, (copied: 1, total: 3));
+    expect(progress, (copied: 2, total: 4));
   });
 
   group('videos are backfill candidates', () {

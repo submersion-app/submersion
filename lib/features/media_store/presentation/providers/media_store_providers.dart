@@ -657,9 +657,9 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         videoTranscoder: PlatformVideoTranscoder(),
         storeId: attachedId,
         takesOver: takesOver,
-        immichAccountIds: () async => {
+        lightroomAccountIds: () async => {
           for (final account in await connectedAccounts.getAll())
-            if (account.kind == AccountKind.immich) account.id,
+            if (account.kind == AccountKind.adobeLightroom) account.id,
         },
       );
       final deleteProcessor = MediaDeleteProcessor(
