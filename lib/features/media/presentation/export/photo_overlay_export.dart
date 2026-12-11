@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/data/services/corrected_photo_encoder.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -30,24 +32,32 @@ Future<XFile?> exportPhotoWithOverlays(
   required Locale locale,
   required ThemeData theme,
 }) async {
-  final resolved = await ref.read(resolvedFullResolutionProvider(item).future);
-  final bytes = resolved.bytes;
-  if (resolved.isUnavailable || bytes == null) return null;
-  final matrix = await shareColorMatrixFor(ref, item, bytes);
   final filename = overlayExportName(item, '.jpg');
-  final encoded = await encodeCorrectedPhoto(
-    bytes: bytes,
-    matrix: matrix,
-    filename: filename,
-    mime: item.shareMimeType,
-    overlay: (width, height) => _overlayFor(
-      sources,
-      choices,
-      Size(width.toDouble(), height.toDouble()),
-      locale: locale,
-      theme: theme,
-    ),
-  );
+  Future<CorrectedPhoto?> encode(ResolvedAssetResult resolved) async {
+    final bytes = resolved.bytes;
+    if (resolved.isUnavailable || bytes == null) return null;
+    return encodeCorrectedPhoto(
+      bytes: bytes,
+      matrix: await shareColorMatrixFor(ref, item, bytes),
+      filename: filename,
+      mime: item.shareMimeType,
+      overlay: (width, height) => _overlayFor(
+        sources,
+        choices,
+        Size(width.toDouble(), height.toDouble()),
+        locale: locale,
+        theme: theme,
+      ),
+    );
+  }
+
+  // A connector's original may be a format the encoder cannot read (a
+  // RAW): its rendition is the fallback.
+  final encoded =
+      await encode(await ref.read(exportBytesProvider(item).future)) ??
+      (item.sourceType == MediaSourceType.serviceConnector
+          ? await encode(await ref.read(mediaBytesProvider(item).future))
+          : null);
   if (encoded == null) return null;
   final file = await writeShareTempFile(
     item,

@@ -34,7 +34,13 @@ Future<void> runImmichScan(
     SnackBar(content: Text(l10n.settings_immich_scan_running)),
   );
   try {
-    final summary = await service.scanDives(account: account, dives: dives);
+    final summary = await service.scanDives(
+      account: account,
+      dives: dives,
+      albumIds: await ref
+          .read(immichConnectorStateProvider(account.id))
+          .albumIds(),
+    );
     _replaceSnackBar(
       messenger,
       l10n.settings_immich_scan_summary(
@@ -61,6 +67,16 @@ Future<void> runImmichScanInSitting(
   BuildContext context,
   WidgetRef ref,
   EditSession<Dive> session,
+) => runImmichScanForDivesInSitting(context, ref, session, [session.working]);
+
+/// Scans every signed-in Immich account for each of [dives] and holds the
+/// confident matches in [session] (a dive's or a trip's) until Save.
+/// Makes no suggestions.
+Future<void> runImmichScanForDivesInSitting<T>(
+  BuildContext context,
+  WidgetRef ref,
+  EditSession<T> session,
+  List<Dive> dives,
 ) async {
   final accounts = await ref.read(immichAccountsProvider.future);
   final signedIn = await ref.read(immichSignedInIdsProvider.future);
@@ -76,10 +92,14 @@ Future<void> runImmichScanInSitting(
     final rows = [
       for (final account in accounts)
         if (signedIn.contains(account.id))
-          ...await service.prepareForDive(
-            account: account,
-            dive: session.working,
-          ),
+          for (final dive in dives)
+            ...await service.prepareForDive(
+              account: account,
+              dive: dive,
+              albumIds: await ref
+                  .read(immichConnectorStateProvider(account.id))
+                  .albumIds(),
+            ),
     ];
     if (rows.isEmpty) {
       _replaceSnackBar(messenger, l10n.media_diveScan_noPhotosFound);

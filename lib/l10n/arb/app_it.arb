@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Indirizzo del server",
   "settings_immich_serverUrlInvalid": "Inserisci un indirizzo che inizi con https:// o http://",
   "settings_immich_apiKey": "Chiave API",
-  "settings_immich_apiKeyHelp": "Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.",
   "settings_immich_httpWarning": "Senza https, la chiave API viaggia in chiaro",
   "settings_immich_save": "Verifica e salva",
   "settings_immich_connectedAs": "Connesso a Immich come {name}",
@@ -20756,5 +20756,14 @@
   "settings_immich_scan_summary": "{attached} collegate, {suggested} suggerite, {skipped} già collegate",
   "settings_immich_scan_failed": "L'ultima scansione non è riuscita",
   "media_immich_scanTooltip": "Cerca foto in Immich",
-  "media_immich_openInImmich": "Apri in Immich"
+  "media_immich_openInImmich": "Apri in Immich",
+  "media_immich_suggestions_title": "Suggerite da Immich",
+  "changeLog_label_connectorPoll": "Nuove foto collegate da Immich",
+  "settings_immich_albums_title": "Album da analizzare",
+  "settings_immich_albums_all": "La tua cronologia e tutti gli album condivisi",
+  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} album}}",
+  "settings_immich_albums_none": "Questo account Immich non ha album.",
+  "settings_immich_autoPoll_title": "Cerca automaticamente nuove foto",
+  "settings_immich_autoPoll_subtitle": "All'avvio dell'app collega le foto scattate durante le immersioni degli ultimi 90 giorni",
+  "settings_immich_autoPoll_failed": "L'ultima ricerca automatica non è riuscita"
 }

@@ -67763,6 +67763,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fotos ligadas a cópias na nuvem';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Novas fotos vinculadas do Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Ficheiros não usados removidos';
 
   @override
@@ -72156,7 +72160,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crie uma chave no Immich em Configurações da conta > Chaves de API com estas permissões: asset.read, asset.view, album.read, user.read.';
+      'Crie uma chave no Immich em Configurações da conta > Chaves de API com estas permissões: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72219,6 +72223,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Pesquisar fotos no Immich';
+
+  @override
+  String get media_immich_suggestions_title => 'Sugeridas do Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Álbuns a pesquisar';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Sua linha do tempo e todos os álbuns compartilhados';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbuns',
+      one: '1 álbum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Esta conta do Immich não tem álbuns.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Procurar novas fotos automaticamente';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Ao abrir o app, vincula fotos tiradas em mergulhos dos últimos 90 dias';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'A última busca automática falhou';
 
   @override
   String get media_immich_openInImmich => 'Abrir no Immich';

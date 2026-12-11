@@ -5,7 +5,7 @@ import 'package:submersion/core/services/lightroom/adobe_ims_auth_manager.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'

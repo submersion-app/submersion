@@ -67798,6 +67798,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Foto collegate alle copie cloud';
 
   @override
+  String get changeLog_label_connectorPoll => 'Nuove foto collegate da Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'File inutilizzati rimossi';
 
   @override
@@ -72190,7 +72193,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, album.read, user.read.';
+      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72254,6 +72257,43 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Cerca foto in Immich';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggerite da Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Album da analizzare';
+
+  @override
+  String get settings_immich_albums_all =>
+      'La tua cronologia e tutti gli album condivisi';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Questo account Immich non ha album.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Cerca automaticamente nuove foto';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'All\'avvio dell\'app collega le foto scattate durante le immersioni degli ultimi 90 giorni';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'L\'ultima ricerca automatica non è riuscita';
 
   @override
   String get media_immich_openInImmich => 'Apri in Immich';

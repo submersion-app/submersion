@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/services/accounts/connected_account.dart'
+    as domain;
+import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The album dialog's width, as Lightroom's.
+const double _albumDialogWidth = 360;
+
+/// The album list's tallest: a server with hundreds of albums scrolls
+/// inside the dialog instead of overflowing it.
+const double _albumListMaxHeight = 420;
+
+/// An Immich account's scan choices on its settings page: the albums a
+/// scan reads (none chosen: the timeline and every shared album) and the
+/// startup poll, with its last failure. Both sync with the library.
+class ImmichScanSettings extends ConsumerStatefulWidget {
+  const ImmichScanSettings({required this.account, super.key});
+
+  final domain.ConnectedAccount account;
+
+  @override
+  ConsumerState<ImmichScanSettings> createState() => _ImmichScanSettingsState();
+}
+
+class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(immichConnectorStateProvider(widget.account.id));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.photo_album_outlined),
+          title: Text(l10n.settings_immich_albums_title),
+          subtitle: FutureBuilder<List<String>>(
+            future: state.albumIds(),
+            builder: (_, snapshot) {
+              final count = snapshot.data?.length ?? 0;
+              return Text(
+                count == 0
+                    ? l10n.settings_immich_albums_all
+                    : l10n.settings_immich_albums_count(count),
+              );
+            },
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _editAlbums,
+        ),
+        FutureBuilder<(bool, String?)>(
+          future: _pollState(state),
+          builder: (_, snapshot) {
+            final (enabled, error) = snapshot.data ?? (true, null);
+            return SwitchListTile(
+              secondary: const Icon(Icons.autorenew),
+              title: Text(l10n.settings_immich_autoPoll_title),
+              subtitle: Text(
+                error == null
+                    ? l10n.settings_immich_autoPoll_subtitle
+                    : l10n.settings_immich_autoPoll_failed,
+              ),
+              value: enabled,
+              onChanged: (value) async {
+                await state.setAutoPollEnabled(value);
+                if (mounted) setState(() {});
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  static Future<(bool, String?)> _pollState(ConnectorScanState state) async =>
+      (await state.autoPollEnabled(), await state.lastError());
+
+  Future<void> _editAlbums() async {
+    final l10n = context.l10n;
+    final account = widget.account;
+    final state = ref.read(immichConnectorStateProvider(account.id));
+    final selected = (await state.albumIds()).toSet();
+    final client = await ref
+        .read(immichAccountAdapterProvider)
+        .clientFor(account);
+    if (!mounted || client == null) return;
+    final albums = client.allAlbums();
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settings_immich_albums_title),
+        content: SizedBox(
+          width: _albumDialogWidth,
+          child: FutureBuilder<List<ImmichAlbum>>(
+            future: albums,
+            builder: (ctx, snapshot) {
+              if (snapshot.hasError) {
+                return Text(immichErrorText(l10n, snapshot.error!));
+              }
+              final list = snapshot.data;
+              if (list == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (list.isEmpty) return Text(l10n.settings_immich_albums_none);
+              final sorted = [...list]
+                ..sort(
+                  (a, b) =>
+                      a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                );
+              return ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxHeight: _albumListMaxHeight,
+                ),
+                child: StatefulBuilder(
+                  builder: (ctx, setDialogState) => ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final album in sorted)
+                        CheckboxListTile(
+                          title: Text(
+                            album.name.isEmpty ? album.id : album.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          value: selected.contains(album.id),
+                          onChanged: (checked) => setDialogState(() {
+                            if (checked == true) {
+                              selected.add(album.id);
+                            } else {
+                              selected.remove(album.id);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(selected),
+            child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+    if (result == null) return;
+    await state.setAlbumIds(result.toList());
+    if (mounted) setState(() {});
+  }
+}

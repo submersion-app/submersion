@@ -63625,6 +63625,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_galleryBackfill => '已将照片关联到云端副本';
 
   @override
+  String get changeLog_label_connectorPoll => '已从 Immich 关联新照片';
+
+  @override
   String get changeLog_label_mediaCleanup => '已清理未使用的文件';
 
   @override
@@ -67658,7 +67661,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, album.read, user.read。';
+      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read。';
 
   @override
   String get settings_immich_httpWarning => '未使用 https 时，API 密钥将以明文传输';
@@ -67716,6 +67719,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => '在 Immich 中扫描照片';
+
+  @override
+  String get media_immich_suggestions_title => '来自 Immich 的建议';
+
+  @override
+  String get settings_immich_albums_title => '要扫描的相册';
+
+  @override
+  String get settings_immich_albums_all => '你的时间线和所有共享相册';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个相册',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none => '此 Immich 账户没有相册。';
+
+  @override
+  String get settings_immich_autoPoll_title => '自动检查新照片';
+
+  @override
+  String get settings_immich_autoPoll_subtitle => '应用启动时，关联过去 90 天潜水中拍摄的照片';
+
+  @override
+  String get settings_immich_autoPoll_failed => '上次自动检查失败';
 
   @override
   String get media_immich_openInImmich => '在 Immich 中打开';

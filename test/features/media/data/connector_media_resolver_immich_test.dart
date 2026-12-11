@@ -45,6 +45,7 @@ void main() {
 
   final preview = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
   final small = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 4]);
+  final original = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 7, 7, 7, 7]);
 
   /// Immich requests, as `path?size`; [status] answers each.
   late List<String> requests;
@@ -73,6 +74,9 @@ void main() {
       final size = request.url.queryParameters['size'];
       requests.add('${request.url.path}?$size');
       if (status != 200) return http.Response('', status);
+      if (request.url.path.endsWith('/original')) {
+        return http.Response.bytes(original, 200);
+      }
       return http.Response.bytes(size == 'preview' ? preview : small, 200);
     }),
   );
@@ -219,5 +223,51 @@ void main() {
     status = 500;
     final failed = await resolver().resolve(row());
     expect((failed as UnavailableData).kind, UnavailableKind.networkError);
+  });
+
+  group('resolveOriginal', () {
+    test(
+      'an Immich photo fetches its original, past a cached preview',
+      () async {
+        final staged = File(p.join(root.path, 'probe'))
+          ..writeAsBytesSync(preview);
+        final hash = (await sha256OfFile(staged)).hash;
+        final r = resolver(withCache: cache);
+        // The preview is in the cache under the row's hash.
+        expect(await r.resolve(row(contentHash: hash)), isA<FileData>());
+
+        final data = await r.resolveOriginal(row(contentHash: hash));
+
+        expect((data as BytesData).bytes, original);
+        expect(data.isPoster, isFalse);
+        expect(requests.last, '/api/assets/asset1/original?null');
+        // The original never enters the cache, which keys the preview.
+        final again = await r.resolve(row(contentHash: hash));
+        expect((again as FileData).servedFrom, ServedFrom.connectorCache);
+      },
+    );
+
+    test('an Immich video keeps its poster', () async {
+      final data = await resolver().resolveOriginal(
+        row(mediaType: MediaType.video),
+      );
+
+      expect((data as BytesData).isPoster, isTrue);
+      expect(requests.single, '/api/assets/asset1/thumbnail?preview');
+    });
+
+    test('a Lightroom row gets its rendition', () async {
+      final data = await resolver().resolveOriginal(row(accountId: 'lr1'));
+
+      expect(data, isA<BytesData>());
+      expect(lightroom.sizes, ['2048']);
+      expect(requests, isEmpty);
+    });
+
+    test('without the key here it asks for sign-in', () async {
+      final data = await resolver(signedIn: const {}).resolveOriginal(row());
+
+      expect((data as UnavailableData).kind, UnavailableKind.signInRequired);
+    });
   });
 }

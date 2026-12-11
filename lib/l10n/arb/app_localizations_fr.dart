@@ -67922,6 +67922,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos liées aux copies dans le cloud';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Nouvelles photos liées depuis Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Fichiers inutilisés nettoyés';
 
   @override
@@ -72324,7 +72328,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Créez une clé dans Immich sous Paramètres du compte > Clés API avec ces autorisations : asset.read, asset.view, album.read, user.read.';
+      'Créez une clé dans Immich sous Paramètres du compte > Clés API avec ces autorisations : asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72387,6 +72391,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggérées depuis Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums à parcourir';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Votre chronologie et tous les albums partagés';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Ce compte Immich n\'a aucun album.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Rechercher automatiquement les nouvelles photos';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Au démarrage de l\'app, lie les photos prises pendant les plongées des 90 derniers jours';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'La dernière recherche automatique a échoué';
 
   @override
   String get media_immich_openInImmich => 'Ouvrir dans Immich';

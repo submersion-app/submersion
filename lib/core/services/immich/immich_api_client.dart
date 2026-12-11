@@ -87,10 +87,18 @@ class ImmichApiClient {
     'takenBefore': before.toUtc().toIso8601String(),
   });
 
-  /// Every asset of album [id], whoever added it. Albums no longer list
-  /// their assets themselves, so this asks the search.
-  Future<List<ImmichAsset>> albumAssets(String id) => _search({
+  /// The assets of album [id] whose capture instant lies in [after,
+  /// before], whoever added them. Albums no longer list their assets
+  /// themselves, so this asks the search, bounded like
+  /// [searchByTakenRange] so a large album is not read whole.
+  Future<List<ImmichAsset>> albumAssets(
+    String id, {
+    required DateTime after,
+    required DateTime before,
+  }) => _search({
     'albumIds': [id],
+    'takenAfter': after.toUtc().toIso8601String(),
+    'takenBefore': before.toUtc().toIso8601String(),
   });
 
   Future<List<ImmichAsset>> _search(Map<String, Object?> filter) async {
@@ -118,6 +126,26 @@ class ImmichApiClient {
     return assets;
   }
 
+  /// One asset with its EXIF, or null when the server no longer has it.
+  Future<ImmichAsset?> asset(String id) async {
+    try {
+      return ImmichAsset.fromJson(await _json(_get(_uri('/assets/$id'))));
+    } on ImmichApiException catch (e) {
+      if (e.kind == ImmichErrorKind.tooOld) return null;
+      rethrow;
+    }
+  }
+
+  /// Every album the user sees: their own, shared or not, and those shared
+  /// with them. For choosing which albums a scan reads.
+  Future<List<ImmichAlbum>> allAlbums() async {
+    final list = await _json(_get(_uri('/albums')));
+    if (list is! List) {
+      throw const ImmichApiException(ImmichErrorKind.badAnswer);
+    }
+    return list.map(ImmichAlbum.fromJson).nonNulls.toList();
+  }
+
   /// The shared albums the user sees: those shared with the user, and
   /// those the user shares (which the caller tells apart by owner).
   Future<List<ImmichAlbum>> albums() async {
@@ -137,6 +165,11 @@ class ImmichApiClient {
           }),
         ),
       )).bodyBytes;
+
+  /// The original file as uploaded (a HEIC, a RAW, a video), for sharing
+  /// and export. Needs `asset.download`.
+  Future<Uint8List> original(String id) async =>
+      (await _send(_get(_uri('/assets/$id/original')))).bodyBytes;
 
   /// The video to play, for streaming with [headers]: Immich's encoded
   /// copy when it made one, else the original. Needs only `asset.view`.

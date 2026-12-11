@@ -7,7 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
@@ -96,6 +96,7 @@ class LightroomScanService {
       bounds: [ConnectorScanCore.boundsFor(dive)],
       state: state,
       summary: summary,
+      skipSuggested: false,
     );
     final rows = await _core.prepareForDive(
       matched,
@@ -115,6 +116,7 @@ class LightroomScanService {
     required List<DiveBounds> bounds,
     required LightroomConnectorState state,
     required LightroomScanSummary summary,
+    bool skipSuggested = true,
   }) async {
     final catalogId = account.accountIdentifier;
     if (catalogId == null || bounds.isEmpty) return const [];
@@ -128,6 +130,7 @@ class LightroomScanService {
       assets.map(_toConnectorAsset),
       bounds: bounds,
       summary: summary,
+      skipSuggested: skipSuggested,
     );
   }
 
@@ -162,6 +165,12 @@ class LightroomScanService {
     await state.setLastPollAt(until);
     return summary;
   }
+
+  /// See [ConnectorScanCore.prepareSuggestion].
+  Future<PreparedMedia?> prepareSuggestion({
+    required ConnectedAccount account,
+    required domain.PendingPhotoSuggestion suggestion,
+  }) => _core.prepareSuggestion(suggestion, account: account);
 
   /// See [ConnectorScanCore.confirmSuggestion].
   Future<void> confirmSuggestion({

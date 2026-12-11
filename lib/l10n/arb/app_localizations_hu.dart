@@ -67401,6 +67401,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fotók összekapcsolva a felhőbeli másolatokkal';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Új fotók összekapcsolva az Immichből';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Nem használt fájlok törölve';
 
   @override
@@ -71747,7 +71751,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, album.read, user.read.';
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71810,6 +71814,42 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
+
+  @override
+  String get media_immich_suggestions_title => 'Javaslatok az Immichből';
+
+  @override
+  String get settings_immich_albums_title => 'Átnézendő albumok';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Az idővonalad és minden megosztott album';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Ennek az Immich-fióknak nincsenek albumai.';
+
+  @override
+  String get settings_immich_autoPoll_title => 'Új fotók automatikus keresése';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Az alkalmazás indításakor összekapcsolja az elmúlt 90 nap merüléseinek fotóit';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'Az utolsó automatikus keresés sikertelen volt';
 
   @override
   String get media_immich_openInImmich => 'Megnyitás az Immichben';

@@ -33,7 +33,10 @@ typedef _RenditionFetch = Future<Uint8List?> Function(String remoteAssetId);
 /// For Immich the rendition is the preview (a video's is its poster frame).
 /// The small Immich grid thumbnail never enters the cache.
 class ConnectorMediaResolver
-    implements MediaSourceResolver, TileThumbnailResolver {
+    implements
+        MediaSourceResolver,
+        TileThumbnailResolver,
+        OriginalBytesResolver {
   ConnectorMediaResolver({
     required String? lightroomAccountId,
     required Future<LightroomApiClient?> Function() apiClient,
@@ -126,6 +129,29 @@ class ConnectorMediaResolver
         fetch: (id) => _immich(item, id, preview: false),
       );
 
+  /// An Immich photo's original. A video's stays its poster (share and
+  /// export stream or skip videos), and Lightroom has none to give, so its
+  /// rendition.
+  @override
+  Future<MediaSourceData> resolveOriginal(MediaItem item) =>
+      _isImmich(item) && !item.isVideo
+      ? _resolveRendition(
+          item,
+          label: 'Immich original',
+          kind: MediaCacheKind.original,
+          readCache: false,
+          cacheFetched: false,
+          fetch: (id) => _immichOriginal(item, id),
+        )
+      : resolve(item);
+
+  Future<Uint8List?> _immichOriginal(MediaItem item, String assetId) async {
+    final accountId = item.connectorAccountId;
+    if (accountId == null) return null;
+    final client = await _immichClient?.call(accountId);
+    return client?.original(assetId);
+  }
+
   @override
   Future<VerifyResult> verify(MediaItem item) async {
     if (!_signedIn(item)) return VerifyResult.unauthenticated;
@@ -168,6 +194,7 @@ class ConnectorMediaResolver
     required MediaCacheKind kind,
     required _RenditionFetch fetch,
     bool cacheFetched = true,
+    bool readCache = true,
   }) async {
     final remoteAssetId = item.remoteAssetId;
     if (remoteAssetId == null) {
@@ -186,7 +213,7 @@ class ConnectorMediaResolver
       final cache = await _cache();
       final contentHash = item.contentHash;
 
-      if (cache != null && contentHash != null) {
+      if (readCache && cache != null && contentHash != null) {
         // A thumbnail takes the cheap hit first, as on the store path.
         final cached =
             (kind == MediaCacheKind.thumb

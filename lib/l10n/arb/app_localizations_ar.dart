@@ -68894,6 +68894,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_label_galleryBackfill => 'تم ربط الصور بنسخ السحابة';
 
   @override
+  String get changeLog_label_connectorPoll => 'تم ربط صور جديدة من Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'تم تنظيف الملفات غير المستخدمة';
 
   @override
@@ -73361,7 +73364,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, album.read, user.read.';
+      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -73422,6 +73425,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';
+
+  @override
+  String get media_immich_suggestions_title => 'مقترحة من Immich';
+
+  @override
+  String get settings_immich_albums_title => 'الألبومات المراد فحصها';
+
+  @override
+  String get settings_immich_albums_all =>
+      'مخططك الزمني وكل الألبومات المشتركة';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ألبومات',
+      one: 'ألبوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'لا يحتوي حساب Immich هذا على أي ألبومات.';
+
+  @override
+  String get settings_immich_autoPoll_title => 'البحث عن صور جديدة تلقائيًا';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'عند بدء التطبيق، يربط الصور الملتقطة خلال غطسات آخر 90 يومًا';
+
+  @override
+  String get settings_immich_autoPoll_failed => 'فشل آخر بحث تلقائي';
 
   @override
   String get media_immich_openInImmich => 'فتح في Immich';

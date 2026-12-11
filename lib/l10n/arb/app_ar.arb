@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "عنوان الخادم",
   "settings_immich_serverUrlInvalid": "أدخل عنوانًا يبدأ بـ https:// أو http://",
   "settings_immich_apiKey": "مفتاح API",
-  "settings_immich_apiKeyHelp": "أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.",
   "settings_immich_httpWarning": "بدون https ينتقل مفتاح API دون تشفير",
   "settings_immich_save": "اختبار وحفظ",
   "settings_immich_connectedAs": "متصل بـ Immich باسم {name}",
@@ -20756,5 +20756,14 @@
   "settings_immich_scan_summary": "{attached} مرتبطة، {suggested} مقترحة، {skipped} مرتبطة بالفعل",
   "settings_immich_scan_failed": "فشل الفحص الأخير",
   "media_immich_scanTooltip": "فحص Immich بحثا عن الصور",
-  "media_immich_openInImmich": "فتح في Immich"
+  "media_immich_openInImmich": "فتح في Immich",
+  "media_immich_suggestions_title": "مقترحة من Immich",
+  "changeLog_label_connectorPoll": "تم ربط صور جديدة من Immich",
+  "settings_immich_albums_title": "الألبومات المراد فحصها",
+  "settings_immich_albums_all": "مخططك الزمني وكل الألبومات المشتركة",
+  "settings_immich_albums_count": "{count, plural, =1{ألبوم واحد} other{{count} ألبومات}}",
+  "settings_immich_albums_none": "لا يحتوي حساب Immich هذا على أي ألبومات.",
+  "settings_immich_autoPoll_title": "البحث عن صور جديدة تلقائيًا",
+  "settings_immich_autoPoll_subtitle": "عند بدء التطبيق، يربط الصور الملتقطة خلال غطسات آخر 90 يومًا",
+  "settings_immich_autoPoll_failed": "فشل آخر بحث تلقائي"
 }

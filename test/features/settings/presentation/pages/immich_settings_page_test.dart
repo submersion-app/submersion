@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
@@ -20,10 +21,12 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -35,10 +38,19 @@ const _key = 'REPLACE_ME';
 /// An Immich server: answers `/api/users/me` with [respond].
 typedef _Respond = Future<http.Response> Function(http.Request request);
 
-Future<http.Response> _ada(http.Request request) async => http.Response(
-  jsonEncode({'id': 'u1', 'name': 'Ada', 'email': 'ada@example.test'}),
-  200,
-);
+Future<http.Response> _ada(http.Request request) async =>
+    request.url.path == '/api/albums'
+    ? http.Response(
+        jsonEncode([
+          {'id': 'al2', 'albumName': 'Wrecks', 'ownerId': 'u1'},
+          {'id': 'al1', 'albumName': 'Bonaire trip', 'ownerId': 'u2'},
+        ]),
+        200,
+      )
+    : http.Response(
+        jsonEncode({'id': 'u1', 'name': 'Ada', 'email': 'ada@example.test'}),
+        200,
+      );
 
 class _FakeScanService extends ImmichScanService {
   _FakeScanService()
@@ -55,6 +67,7 @@ class _FakeScanService extends ImmichScanService {
   Future<ConnectorScanSummary> scanDives({
     required domain.ConnectedAccount account,
     required List<Dive> dives,
+    List<String> albumIds = const [],
   }) async {
     scans++;
     return ConnectorScanSummary()
@@ -86,9 +99,12 @@ void main() {
   late InMemoryKeychain keychain;
   late List<http.Request> requests;
   late _FakeScanService scanService;
+  late SharedPreferences prefs;
 
   setUp(() async {
     await setUpTestDatabase();
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
     keychain = InMemoryKeychain();
     requests = [];
     scanService = _FakeScanService();
@@ -122,6 +138,7 @@ void main() {
             ]),
           ),
           httpClientProvider.overrideWithValue(client),
+          sharedPreferencesProvider.overrideWithValue(prefs),
           immichScanServiceProvider.overrideWithValue(scanService),
           deviceCapabilitiesProvider.overrideWithValue(
             DeviceCapabilities.web.copyWith(mediaAttach: mediaAttach),
@@ -446,6 +463,67 @@ void main() {
 
       expect(find.text('Signed in as Ada'), findsOneWidget);
       expect(find.text('Scan all dives'), findsNothing);
+    });
+
+    testWidgets('chooses the albums a scan reads', (tester) async {
+      final account = await seedAccount(tester);
+      await pumpPage(tester);
+      await settle(tester);
+      expect(find.text('Your timeline and every shared album'), findsOneWidget);
+
+      await tester.tap(find.text('Albums to scan'));
+      await settle(tester);
+      // Sorted by name, whoever owns them.
+      expect(
+        tester
+            .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+            .map((t) => (t.title! as Text).data),
+        ['Bonaire trip', 'Wrecks'],
+      );
+      await tester.tap(find.text('Bonaire trip'));
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+
+      expect(find.text('1 album'), findsOneWidget);
+      final chosen = await tester.runAsync(
+        () => ImmichConnectorState(
+          prefs: prefs,
+          accountId: account.id,
+        ).albumIds(),
+      );
+      expect(chosen, ['al1']);
+    });
+
+    testWidgets('turns the automatic check off', (tester) async {
+      final account = await seedAccount(tester);
+      await pumpPage(tester);
+      await settle(tester);
+
+      await tester.tap(find.text('Check for new photos automatically'));
+      await settle(tester);
+
+      final enabled = await tester.runAsync(
+        () => ImmichConnectorState(
+          prefs: prefs,
+          accountId: account.id,
+        ).autoPollEnabled(),
+      );
+      expect(enabled, isFalse);
+    });
+
+    testWidgets('says when the last automatic check failed', (tester) async {
+      final account = await seedAccount(tester);
+      await tester.runAsync(
+        () => ImmichConnectorState(
+          prefs: prefs,
+          accountId: account.id,
+        ).setLastError('unreachable'),
+      );
+      await pumpPage(tester);
+      await settle(tester);
+
+      expect(find.text('The last automatic check failed'), findsOneWidget);
     });
 
     testWidgets("opens the account's page", (tester) async {

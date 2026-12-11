@@ -22,9 +22,12 @@ class ImmichUser {
 
 /// An album shared with the user, or shared by the user.
 class ImmichAlbum {
-  const ImmichAlbum({required this.id, this.ownerId});
+  const ImmichAlbum({required this.id, this.ownerId, this.name = ''});
 
   final String id;
+
+  /// Empty when the server omits it.
+  final String name;
 
   /// Null when the server omits it.
   final String? ownerId;
@@ -33,6 +36,7 @@ class ImmichAlbum {
     {'id': final String id} => ImmichAlbum(
       id: id,
       ownerId: json['ownerId'] as String?,
+      name: json['albumName'] as String? ?? '',
     ),
     _ => null,
   };

@@ -17,6 +17,7 @@ import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
+import 'package:submersion/features/settings/presentation/widgets/immich_scan_settings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -257,6 +258,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
             enabled: !_scanning,
             onTap: () => _scanAll(account),
           ),
+          ImmichScanSettings(account: account),
         ],
         const Divider(),
         // Sign out and remove live on the account's page, which warns first.

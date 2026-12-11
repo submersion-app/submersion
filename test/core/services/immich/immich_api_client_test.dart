@@ -117,21 +117,79 @@ void main() {
   });
 
   test('albumAssets searches by album, since albums list none', () async {
-    final assets = await client((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/search/metadata');
-      final body = jsonDecode(request.body) as Map<String, Object?>;
-      expect(body['albumIds'], ['x1']);
-      expect(body.containsKey('takenAfter'), isFalse);
-      return json({
-        'assets': {
-          'items': [asset('a'), asset('v', type: 'VIDEO')],
-          'nextPage': null,
-        },
-      });
-    }).albumAssets('x1');
+    final assets =
+        await client((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.path, '/api/search/metadata');
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          expect(body['albumIds'], ['x1']);
+          expect(body['takenAfter'], '2026-07-01T00:00:00.000Z');
+          expect(body['takenBefore'], '2026-07-02T00:00:00.000Z');
+          return json({
+            'assets': {
+              'items': [asset('a'), asset('v', type: 'VIDEO')],
+              'nextPage': null,
+            },
+          });
+        }).albumAssets(
+          'x1',
+          after: DateTime.utc(2026, 7, 1),
+          before: DateTime.utc(2026, 7, 2),
+        );
 
     expect(assets.map((a) => (a.id, a.isVideo)), [('a', false), ('v', true)]);
+  });
+
+  test('allAlbums lists every album, without the shared filter', () async {
+    final queries = <String>[];
+    final albums = await client((request) async {
+      expect(request.url.path, '/api/albums');
+      queries.add(request.url.query);
+      return json([
+        {'id': 'a', 'albumName': 'Mine', 'ownerId': 'u1'},
+        {'id': 'b', 'ownerId': 'u2'},
+      ]);
+    }).allAlbums();
+
+    expect(queries, ['']);
+    expect(albums.map((a) => (a.id, a.name)), [('a', 'Mine'), ('b', '')]);
+  });
+
+  test('asset reads one asset, null when the server has none', () async {
+    final api = client((request) async {
+      expect(request.method, 'GET');
+      return request.url.path == '/api/assets/v1'
+          ? json(asset('v1', type: 'VIDEO'))
+          : http.Response('', 400);
+    });
+
+    expect((await api.asset('v1'))!.isVideo, isTrue);
+    expect(await api.asset('gone'), isNull);
+  });
+
+  test('asset lets a rejected key through', () async {
+    final api = client((_) async => http.Response('', 401));
+
+    await expectLater(
+      api.asset('v1'),
+      throwsA(
+        isA<ImmichApiException>().having(
+          (e) => e.kind,
+          'kind',
+          ImmichErrorKind.keyRejected,
+        ),
+      ),
+    );
+  });
+
+  test('original reads the file as uploaded', () async {
+    final bytes = await client((request) async {
+      expect(request.url.path, '/api/assets/x1/original');
+      expect(request.headers['x-api-key'], isNotEmpty);
+      return http.Response.bytes([1, 2, 3], 200);
+    }).original('x1');
+
+    expect(bytes, [1, 2, 3]);
   });
 
   test('thumbnails return bytes from their endpoint', () async {

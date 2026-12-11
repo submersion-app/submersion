@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "服务器地址",
   "settings_immich_serverUrlInvalid": "请输入以 https:// 或 http:// 开头的地址",
   "settings_immich_apiKey": "API 密钥",
-  "settings_immich_apiKeyHelp": "在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, album.read, user.read。",
+  "settings_immich_apiKeyHelp": "在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read。",
   "settings_immich_httpWarning": "未使用 https 时，API 密钥将以明文传输",
   "settings_immich_save": "测试并保存",
   "settings_immich_connectedAs": "已以 {name} 身份连接到 Immich",
@@ -20756,5 +20756,14 @@
   "settings_immich_scan_summary": "已关联 {attached} 张，建议 {suggested} 张，{skipped} 张已关联",
   "settings_immich_scan_failed": "上次扫描失败",
   "media_immich_scanTooltip": "在 Immich 中扫描照片",
-  "media_immich_openInImmich": "在 Immich 中打开"
+  "media_immich_openInImmich": "在 Immich 中打开",
+  "media_immich_suggestions_title": "来自 Immich 的建议",
+  "changeLog_label_connectorPoll": "已从 Immich 关联新照片",
+  "settings_immich_albums_title": "要扫描的相册",
+  "settings_immich_albums_all": "你的时间线和所有共享相册",
+  "settings_immich_albums_count": "{count, plural, other{{count} 个相册}}",
+  "settings_immich_albums_none": "此 Immich 账户没有相册。",
+  "settings_immich_autoPoll_title": "自动检查新照片",
+  "settings_immich_autoPoll_subtitle": "应用启动时，关联过去 90 天潜水中拍摄的照片",
+  "settings_immich_autoPoll_failed": "上次自动检查失败"
 }

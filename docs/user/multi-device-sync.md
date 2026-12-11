@@ -128,6 +128,10 @@ species and sightings, presets, dive computers and the ways each one has been
 downloaded or imported, transmitters and cylinder fills,
 GPS tracks, saved searches, near-miss reports, and your photo and video links.
 
+A photo service's scan choices sync with its account: which Immich albums a
+scan reads, and whether the app checks for new photos when it starts. The
+Immich API key does not; each device signs in with its own.
+
 How you leave each list also syncs, for each diver: its sort, its grouping and
 its view mode (dives, saved plans, trips, courses, buddies, dive centers, dive
 sites, certifications and equipment, including how gear is arranged). Sort the

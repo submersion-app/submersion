@@ -67649,6 +67649,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fotos mit Cloud-Kopien verknüpft';
 
   @override
+  String get changeLog_label_connectorPoll => 'Neue Fotos aus Immich verknüpft';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Unbenutzte Dateien bereinigt';
 
   @override
@@ -72040,7 +72043,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, album.read, user.read.';
+      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72104,6 +72107,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Immich nach Fotos durchsuchen';
+
+  @override
+  String get media_immich_suggestions_title => 'Vorgeschlagen aus Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Zu durchsuchende Alben';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Deine Zeitleiste und alle geteilten Alben';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alben',
+      one: '1 Album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Dieses Immich-Konto hat keine Alben.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Automatisch nach neuen Fotos suchen';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Verknüpft beim Start der App Fotos von Tauchgängen der letzten 90 Tage';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'Die letzte automatische Suche ist fehlgeschlagen';
 
   @override
   String get media_immich_openInImmich => 'In Immich öffnen';

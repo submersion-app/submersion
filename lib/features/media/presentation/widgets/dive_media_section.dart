@@ -22,7 +22,7 @@ import 'package:submersion/shared/utils/file_reveal.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/lightroom_suggestions_row.dart';
+import 'package:submersion/features/media/presentation/widgets/connector_suggestions_row.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_hover_region.dart';
@@ -682,10 +682,13 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            // Lightroom suggestions hidden pending Adobe review
-            // (lightroomUiEnabled).
-            if (lightroomUiEnabled)
-              LightroomSuggestionsRow(diveId: widget.diveId),
+            // Held in the sitting, so shown only while the dive is
+            // unlocked (issue #4527).
+            if (_canWrite)
+              ConnectorSuggestionsRow(
+                diveId: widget.diveId,
+                session: widget.editing!,
+              ),
           ],
         ),
       ),

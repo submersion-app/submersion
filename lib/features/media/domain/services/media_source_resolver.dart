@@ -49,6 +49,16 @@ abstract class MediaSourceResolver {
   Future<VerifyResult> verify(MediaItem item);
 }
 
+/// A resolver whose [MediaSourceResolver.resolve] serves a rendition (the
+/// viewer's size) and that can also fetch the original, for sharing and
+/// export. The original is fetched on each call and never cached: the
+/// cache pools hold the rendition under the row's hash.
+abstract interface class OriginalBytesResolver {
+  /// The original of [item], or the rendition where there is no other.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveOriginal(MediaItem item);
+}
+
 /// A resolver with its own way to serve a grid tile's thumbnail, which
 /// differs from [MediaSourceResolver.resolveThumbnail] (issue #5332).
 ///

@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -33,6 +34,7 @@ class _FakeScanService extends ImmichScanService {
 
   final scanned = <({String account, List<String> dives})>[];
   final prepared = <({String account, String dive})>[];
+  final albumsAsked = <List<String>>[];
   Object? throwOnScan;
 
   /// Held open until completed, so a test can close the page mid-scan.
@@ -45,8 +47,10 @@ class _FakeScanService extends ImmichScanService {
   Future<ConnectorScanSummary> scanDives({
     required domain.ConnectedAccount account,
     required List<Dive> dives,
+    List<String> albumIds = const [],
   }) async {
     scanned.add((account: account.id, dives: [for (final d in dives) d.id]));
+    albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return ConnectorScanSummary()
@@ -59,12 +63,24 @@ class _FakeScanService extends ImmichScanService {
   Future<List<PreparedMedia>> prepareForDive({
     required domain.ConnectedAccount account,
     required Dive dive,
+    List<String> albumIds = const [],
   }) async {
     prepared.add((account: account.id, dive: dive.id));
+    albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return found[account.id] ?? const [];
   }
+}
+
+/// An account's chosen albums, with no database behind them.
+class _FakeState extends Fake implements ImmichConnectorState {
+  _FakeState(this.albums);
+
+  final List<String> albums;
+
+  @override
+  Future<List<String>> albumIds() async => albums;
 }
 
 domain.ConnectedAccount _account(String id) => domain.ConnectedAccount(
@@ -99,6 +115,7 @@ void main() {
     EditSession<Dive>? sitting,
     List<domain.ConnectedAccount> accounts = const [],
     Set<String> signedIn = const {},
+    Map<String, List<String>> albums = const {},
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
@@ -107,6 +124,9 @@ void main() {
           immichScanServiceProvider.overrideWithValue(service),
           immichAccountsProvider.overrideWith((ref) async => accounts),
           immichSignedInIdsProvider.overrideWith((ref) async => signedIn),
+          immichConnectorStateProvider.overrideWith(
+            (ref, id) => _FakeState(albums[id] ?? const []),
+          ),
         ],
         child: MaterialApp(
           // Pinned: the assertions match English strings.
@@ -130,6 +150,22 @@ void main() {
   }
 
   group('runImmichScan', () {
+    testWidgets('scans the albums chosen for the account', (tester) async {
+      final service = await pump(
+        tester,
+        albums: {
+          'acc-1': ['a1', 'a2'],
+        },
+      );
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.albumsAsked, [
+        ['a1', 'a2'],
+      ]);
+    });
+
     testWidgets('says it is running, then shows the summary', (tester) async {
       final service = await pump(tester);
       service.gate = Completer<void>();
@@ -245,6 +281,26 @@ void main() {
         'im1',
       ]);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('reads only the albums chosen for the account', (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+        albums: {
+          'acc-1': ['trip-album'],
+        },
+      );
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.albumsAsked, [
+        ['trip-album'],
+      ]);
     });
 
     testWidgets('finding nothing says so and holds nothing', (tester) async {

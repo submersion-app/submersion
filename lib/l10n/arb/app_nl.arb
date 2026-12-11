@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Serveradres",
   "settings_immich_serverUrlInvalid": "Voer een adres in dat begint met https:// of http://",
   "settings_immich_apiKey": "API-sleutel",
-  "settings_immich_apiKeyHelp": "Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.",
   "settings_immich_httpWarning": "Zonder https gaat de API-sleutel onversleuteld over het netwerk",
   "settings_immich_save": "Testen en opslaan",
   "settings_immich_connectedAs": "Verbonden met Immich als {name}",
@@ -20756,5 +20756,14 @@
   "settings_immich_scan_summary": "{attached} gekoppeld, {suggested} voorgesteld, {skipped} al gekoppeld",
   "settings_immich_scan_failed": "De laatste scan is mislukt",
   "media_immich_scanTooltip": "Immich doorzoeken naar foto's",
-  "media_immich_openInImmich": "Openen in Immich"
+  "media_immich_openInImmich": "Openen in Immich",
+  "media_immich_suggestions_title": "Voorgesteld uit Immich",
+  "changeLog_label_connectorPoll": "Nieuwe foto's gekoppeld uit Immich",
+  "settings_immich_albums_title": "Te doorzoeken albums",
+  "settings_immich_albums_all": "Je tijdlijn en alle gedeelde albums",
+  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} albums}}",
+  "settings_immich_albums_none": "Dit Immich-account heeft geen albums.",
+  "settings_immich_autoPoll_title": "Automatisch naar nieuwe foto's zoeken",
+  "settings_immich_autoPoll_subtitle": "Koppelt bij het starten van de app foto's van duiken uit de afgelopen 90 dagen",
+  "settings_immich_autoPoll_failed": "De laatste automatische zoekactie is mislukt"
 }

@@ -1,0 +1,322 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart'
+    as accounts;
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart'
+    as domain;
+import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/media/presentation/editing/suggestion_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+/// Where a suggestion came from; each source gets a strip of its own.
+enum _Source { immich, lightroom }
+
+/// Ambiguous connector matches for a dive (a scan of every dive found a
+/// photo that fits more than one): a strip of cards per source, each with
+/// Accept and Dismiss. Both are held in the dive's sitting until Save
+/// (issue #4527), so the row shows only while the dive is unlocked.
+///
+/// Immich suggestions show where the account has its key; Lightroom ones
+/// only while [lightroomUiEnabled]. A suggestion whose asset is already
+/// linked (accepted on another dive, or found by a scan) is not shown.
+class ConnectorSuggestionsRow extends ConsumerWidget {
+  const ConnectorSuggestionsRow({
+    required this.diveId,
+    required this.session,
+    super.key,
+  });
+
+  final String diveId;
+  final EditSession<Dive> session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // .value keeps showing the previous list during reloads instead of
+    // flashing empty (AsyncValue reload-flicker trap).
+    final suggestions =
+        ref.watch(pendingSuggestionsForDiveProvider(diveId)).value ??
+        const <domain.PendingPhotoSuggestion>[];
+    final linked =
+        ref.watch(connectorLinkedAssetIdsProvider).value ?? const <String>{};
+    final immichIds = ref.watch(immichAccountIdsProvider);
+    final immichSignedIn =
+        ref.watch(immichSignedInIdsProvider).value ?? const <String>{};
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        final dismissed = dismissedSuggestionsInSitting(session);
+        final held = {
+          for (final a in sittingMedia(session).added)
+            ?mediaSameFileKey(a.preview),
+        };
+        final bySource = <_Source, List<domain.PendingPhotoSuggestion>>{};
+        for (final s in suggestions) {
+          final assetId = s.remoteAssetId;
+          if (assetId == null ||
+              linked.contains(assetId) ||
+              dismissed.contains(s.id) ||
+              held.contains('remote:${s.connectorAccountId}:$assetId')) {
+            continue;
+          }
+          final source = immichIds.contains(s.connectorAccountId)
+              ? _Source.immich
+              : _Source.lightroom;
+          final shown = switch (source) {
+            _Source.immich => immichSignedIn.contains(s.connectorAccountId),
+            _Source.lightroom => lightroomUiEnabled,
+          };
+          if (shown) (bySource[source] ??= []).add(s);
+        }
+        if (bySource.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final MapEntry(key: source, value: list) in bySource.entries)
+              _SuggestionStrip(
+                title: switch (source) {
+                  _Source.immich => context.l10n.media_immich_suggestions_title,
+                  _Source.lightroom =>
+                    context.l10n.media_lightroom_suggestions_title,
+                },
+                suggestions: list,
+                thumbnail: (s) => _thumbnail(ref, source, s),
+                onAccept: (s) => _accept(context, ref, source, s),
+                onDismiss: (s) => _dismiss(ref, s),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<Uint8List?> _thumbnail(
+    WidgetRef ref,
+    _Source source,
+    domain.PendingPhotoSuggestion suggestion,
+  ) async {
+    final assetId = suggestion.remoteAssetId;
+    if (assetId == null) return null;
+    try {
+      switch (source) {
+        case _Source.immich:
+          final account = await _immichAccount(ref, suggestion);
+          if (account == null) return null;
+          final client = await ref
+              .read(immichAccountAdapterProvider)
+              .clientFor(account);
+          return await client?.thumbnail(assetId);
+        case _Source.lightroom:
+          final account = await ref.read(lightroomAccountProvider.future);
+          final catalogId = account?.accountIdentifier;
+          if (catalogId == null) return null;
+          return await ref
+              .read(lightroomApiClientProvider)
+              .getRendition(
+                catalogId: catalogId,
+                assetId: assetId,
+                size: 'thumbnail2x',
+              );
+      }
+    } on Exception {
+      return null;
+    }
+  }
+
+  Future<accounts.ConnectedAccount?> _immichAccount(
+    WidgetRef ref,
+    domain.PendingPhotoSuggestion suggestion,
+  ) async {
+    for (final account in await ref.read(immichAccountsProvider.future)) {
+      if (account.id == suggestion.connectorAccountId) return account;
+    }
+    return null;
+  }
+
+  /// Builds the row the suggestion becomes and holds it in the sitting.
+  /// One whose asset the server no longer has is dismissed instead.
+  Future<void> _accept(
+    BuildContext context,
+    WidgetRef ref,
+    _Source source,
+    domain.PendingPhotoSuggestion suggestion,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final PreparedMedia? prepared;
+    try {
+      switch (source) {
+        case _Source.immich:
+          final account = await _immichAccount(ref, suggestion);
+          prepared = account == null
+              ? null
+              : await ref
+                    .read(immichScanServiceProvider)
+                    .prepareSuggestion(
+                      account: account,
+                      suggestion: suggestion,
+                    );
+        case _Source.lightroom:
+          final account = await ref.read(lightroomAccountProvider.future);
+          prepared = account == null
+              ? null
+              : await ref
+                    .read(lightroomScanServiceProvider)
+                    .prepareSuggestion(
+                      account: account,
+                      suggestion: suggestion,
+                    );
+      }
+    } on Exception catch (e) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(immichErrorText(l10n, e))),
+        );
+      }
+      return;
+    }
+    if (prepared == null) {
+      _dismiss(ref, suggestion);
+      return;
+    }
+    addMediaToSitting(session, [HeldMediaRow(prepared)]);
+  }
+
+  void _dismiss(WidgetRef ref, domain.PendingPhotoSuggestion suggestion) {
+    final repository = ref.read(mediaRepositoryProvider);
+    dismissSuggestionInSitting(
+      session,
+      suggestion.id,
+      dismiss: repository.dismissPendingSuggestion,
+    );
+  }
+}
+
+class _SuggestionStrip extends StatelessWidget {
+  const _SuggestionStrip({
+    required this.title,
+    required this.suggestions,
+    required this.thumbnail,
+    required this.onAccept,
+    required this.onDismiss,
+  });
+
+  final String title;
+  final List<domain.PendingPhotoSuggestion> suggestions;
+  final Future<Uint8List?> Function(domain.PendingPhotoSuggestion) thumbnail;
+  final void Function(domain.PendingPhotoSuggestion) onAccept;
+  final void Function(domain.PendingPhotoSuggestion) onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Spacing.s16),
+        Text(title, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: Spacing.s8),
+        SizedBox(
+          height: 132,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: suggestions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: Spacing.s8),
+            itemBuilder: (context, index) {
+              final suggestion = suggestions[index];
+              return _SuggestionCard(
+                key: ValueKey(suggestion.id),
+                thumbnail: () => thumbnail(suggestion),
+                onAccept: () => onAccept(suggestion),
+                onDismiss: () => onDismiss(suggestion),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SuggestionCard extends StatefulWidget {
+  const _SuggestionCard({
+    required this.thumbnail,
+    required this.onAccept,
+    required this.onDismiss,
+    super.key,
+  });
+
+  final Future<Uint8List?> Function() thumbnail;
+  final VoidCallback onAccept;
+  final VoidCallback onDismiss;
+
+  @override
+  State<_SuggestionCard> createState() => _SuggestionCardState();
+}
+
+class _SuggestionCardState extends State<_SuggestionCard> {
+  /// Fetched once: the sitting rebuilds the row on every change.
+  late final Future<Uint8List?> _bytes = widget.thumbnail();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 120,
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.r8),
+              child: FutureBuilder<Uint8List?>(
+                future: _bytes,
+                builder: (context, snapshot) {
+                  final bytes = snapshot.data;
+                  if (bytes == null) {
+                    return ColoredBox(
+                      color: colorScheme.surfaceContainerHighest,
+                      child: const Center(child: Icon(Icons.photo_outlined)),
+                    );
+                  }
+                  return Image.memory(
+                    bytes,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                  );
+                },
+              ),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                icon: Icon(Icons.check, color: colorScheme.primary),
+                visualDensity: VisualDensity.compact,
+                tooltip: context.l10n.media_lightroom_suggestion_accept,
+                onPressed: widget.onAccept,
+              ),
+              IconButton(
+                icon: Icon(Icons.close, color: colorScheme.outline),
+                visualDensity: VisualDensity.compact,
+                tooltip: context.l10n.media_lightroom_suggestion_dismiss,
+                onPressed: widget.onDismiss,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

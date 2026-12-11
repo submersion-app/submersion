@@ -66381,6 +66381,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_galleryBackfill => 'תמונות קושרו לעותקים בענן';
 
   @override
+  String get changeLog_label_connectorPoll => 'קושרו תמונות חדשות מ-Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'קבצים שלא בשימוש נוקו';
 
   @override
@@ -70712,7 +70715,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, album.read, user.read.';
+      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -70772,6 +70775,39 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'סרוק את Immich לחיפוש תמונות';
+
+  @override
+  String get media_immich_suggestions_title => 'מוצעות מ-Immich';
+
+  @override
+  String get settings_immich_albums_title => 'אלבומים לסריקה';
+
+  @override
+  String get settings_immich_albums_all => 'ציר הזמן שלך וכל האלבומים המשותפים';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אלבומים',
+      one: 'אלבום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none => 'לחשבון Immich הזה אין אלבומים.';
+
+  @override
+  String get settings_immich_autoPoll_title => 'חיפוש אוטומטי של תמונות חדשות';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'בהפעלת האפליקציה, מקשר תמונות שצולמו בצלילות של 90 הימים האחרונים';
+
+  @override
+  String get settings_immich_autoPoll_failed => 'החיפוש האוטומטי האחרון נכשל';
 
   @override
   String get media_immich_openInImmich => 'פתח ב-Immich';

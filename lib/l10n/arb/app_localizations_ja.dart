@@ -64989,6 +64989,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_galleryBackfill => '写真をクラウドのコピーにリンク';
 
   @override
+  String get changeLog_label_connectorPoll => 'Immich から新しい写真をリンクしました';
+
+  @override
   String get changeLog_label_mediaCleanup => '未使用のファイルを整理';
 
   @override
@@ -69201,7 +69204,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, album.read, user.read。';
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。';
 
   @override
   String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';
@@ -69260,6 +69263,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';
+
+  @override
+  String get media_immich_suggestions_title => 'Immich からの候補';
+
+  @override
+  String get settings_immich_albums_title => 'スキャンするアルバム';
+
+  @override
+  String get settings_immich_albums_all => 'タイムラインと共有アルバムすべて';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のアルバム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none => 'この Immich アカウントにはアルバムがありません。';
+
+  @override
+  String get settings_immich_autoPoll_title => '新しい写真を自動で確認';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'アプリの起動時に、過去 90 日間のダイブで撮影された写真をリンクします';
+
+  @override
+  String get settings_immich_autoPoll_failed => '前回の自動確認に失敗しました';
 
   @override
   String get media_immich_openInImmich => 'Immichで開く';

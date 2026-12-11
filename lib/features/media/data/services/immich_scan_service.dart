@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -8,8 +10,11 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart'
+    as domain;
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
 /// No key on this device, or no usable server URL.
@@ -30,6 +35,8 @@ class ImmichScanService {
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
     DateTime Function()? now,
   }) : _clientFor = clientFor,
+       _diveRepository = diveRepository,
+       _now = now ?? DateTime.now,
        _core = ConnectorScanCore(
          mediaRepository: mediaRepository,
          diveRepository: diveRepository,
@@ -45,6 +52,8 @@ class ImmichScanService {
   static const Duration utcOffsetMargin = Duration(hours: 14);
 
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
+  final DiveRepository _diveRepository;
+  final DateTime Function() _now;
   final ConnectorScanCore _core;
   final _log = LoggerService.forClass(ImmichScanService);
 
@@ -52,11 +61,16 @@ class ImmichScanService {
   /// two would both attach the same asset.
   final _running = <String, Future<void>>{};
 
+  /// How far back a poll looks for dives.
+  static const Duration pollLookback = Duration(days: 90);
+
   /// Attaches or suggests assets taken during [dives]. Waits for a running
-  /// scan of the same account.
+  /// scan of the same account. [albumIds], when not empty, are the only
+  /// albums read (no timeline).
   Future<ConnectorScanSummary> scanDives({
     required ConnectedAccount account,
     required List<Dive> dives,
+    List<String> albumIds = const [],
   }) async {
     final previous = _running[account.id];
     final done = Completer<void>();
@@ -64,7 +78,7 @@ class ImmichScanService {
     _running[account.id] = current;
     try {
       if (previous != null) await previous;
-      return await _scan(account, dives);
+      return await _scan(account, dives, albumIds);
     } finally {
       done.complete();
       if (identical(_running[account.id], current)) {
@@ -76,11 +90,15 @@ class ImmichScanService {
   Future<ConnectorScanSummary> _scan(
     ConnectedAccount account,
     List<Dive> dives,
+    List<String> albumIds,
   ) async {
     final summary = ConnectorScanSummary();
-    final matched = await _matched(account, [
-      for (final dive in dives) ConnectorScanCore.boundsFor(dive),
-    ], summary);
+    final matched = await _matched(
+      account,
+      [for (final dive in dives) ConnectorScanCore.boundsFor(dive)],
+      summary,
+      albumIds: albumIds,
+    );
     await _core.apply(matched, account: account, summary: summary);
     _log.info(
       'Immich scan: ${summary.examined} examined, '
@@ -90,27 +108,77 @@ class ImmichScanService {
     return summary;
   }
 
-  /// See [ConnectorScanCore.prepareForDive].
+  /// Scans the dives of the last [pollLookback] with [state]'s albums and
+  /// stamps the poll time. The same pipeline as a manual scan, so a run
+  /// that fails part way leaves nothing a later run would not reconcile.
+  Future<ConnectorScanSummary> poll({
+    required ConnectedAccount account,
+    required ConnectorScanState state,
+  }) async {
+    final until = _now();
+    final dives = await _diveRepository.getDivesInRange(
+      until.subtract(pollLookback),
+      until,
+    );
+    final albumIds = await state.albumIds();
+    // A background job: its links are the app's, not the diver's.
+    final summary = await ChangeLogScope.automatic(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.connectorPoll,
+      body: () => scanDives(account: account, dives: dives, albumIds: albumIds),
+    );
+    await state.setLastPollAt(until);
+    return summary;
+  }
+
+  /// See [ConnectorScanCore.prepareForDive]. [albumIds] as for [scanDives].
   Future<List<PreparedMedia>> prepareForDive({
     required ConnectedAccount account,
     required Dive dive,
+    List<String> albumIds = const [],
   }) async {
-    final matched = await _matched(account, [
-      ConnectorScanCore.boundsFor(dive),
-    ], ConnectorScanSummary());
+    final matched = await _matched(
+      account,
+      [ConnectorScanCore.boundsFor(dive)],
+      ConnectorScanSummary(),
+      skipSuggested: false,
+      albumIds: albumIds,
+    );
     return _core.prepareForDive(matched, dive: dive, account: account);
+  }
+
+  /// The row accepting [suggestion] would write, with the details Immich
+  /// has for the asset (a suggestion keeps none, not even whether it is a
+  /// video). Null when the server no longer has it.
+  Future<PreparedMedia?> prepareSuggestion({
+    required ConnectedAccount account,
+    required domain.PendingPhotoSuggestion suggestion,
+  }) async {
+    final remoteAssetId = suggestion.remoteAssetId;
+    if (remoteAssetId == null) return null;
+    final api = await _clientFor(account);
+    if (api == null) throw const ImmichNotSignedInException();
+    final asset = await api.asset(remoteAssetId);
+    if (asset == null) return null;
+    return _core.prepareSuggestion(
+      suggestion,
+      account: account,
+      asset: _toConnectorAsset(asset),
+    );
   }
 
   Future<List<(ConnectorAsset, TimestampMatch)>> _matched(
     ConnectedAccount account,
     List<DiveBounds> bounds,
-    ConnectorScanSummary summary,
-  ) async {
+    ConnectorScanSummary summary, {
+    bool skipSuggested = true,
+    List<String> albumIds = const [],
+  }) async {
     if (bounds.isEmpty) return const [];
     final api = await _clientFor(account);
     if (api == null) throw const ImmichNotSignedInException();
     final spans = ConnectorScanCore.mergeWindows(bounds);
-    final assets = await _fetch(api, spans);
+    final assets = await _fetch(api, spans, albumIds);
     bool inSpan(ImmichAsset a) => spans.any(
       (s) => !a.takenAt.isBefore(s.start) && !a.takenAt.isAfter(s.end),
     );
@@ -121,13 +189,18 @@ class ImmichScanService {
       ],
       bounds: bounds,
       summary: summary,
+      skipSuggested: skipSuggested,
     );
   }
 
-  /// Own assets near [spans] plus all assets of albums others share.
+  /// Own assets near [spans] plus the assets of every shared album in the
+  /// scanned range: albums others share, and the user's own shared albums,
+  /// where buddies' additions are on no timeline the search reads. With
+  /// [albumIds], only those albums in the scanned range.
   Future<Iterable<ImmichAsset>> _fetch(
     ImmichApiClient api,
     List<ConnectorScanSpan> spans,
+    List<String> albumIds,
   ) async {
     final byId = <String, ImmichAsset>{};
     void addAll(List<ImmichAsset> assets) {
@@ -136,7 +209,7 @@ class ImmichScanService {
       }
     }
 
-    for (final span in spans) {
+    for (final span in albumIds.isEmpty ? spans : const <ConnectorScanSpan>[]) {
       addAll(
         await api.searchByTakenRange(
           span.start.subtract(utcOffsetMargin),
@@ -144,13 +217,17 @@ class ImmichScanService {
         ),
       );
     }
-    // The search covers only the user's own assets; read others' albums.
-    final me = await api.me();
-    for (final album in await api.albums()) {
-      if (album.ownerId == me.id) continue;
+    // One read per album over the whole scanned range: tight for one dive,
+    // and no more than the album itself for a scan of every dive.
+    final after = spans.first.start.subtract(utcOffsetMargin);
+    final before = spans.last.end.add(utcOffsetMargin);
+    final albums = albumIds.isEmpty
+        ? [for (final album in await api.albums()) album.id]
+        : albumIds;
+    for (final albumId in albums) {
       // An album deleted or unshared meanwhile skips only that album.
       try {
-        addAll(await api.albumAssets(album.id));
+        addAll(await api.albumAssets(albumId, after: after, before: before));
       } on ImmichApiException catch (e) {
         _log.warning('Immich album skipped: ${e.kind.name}');
       }

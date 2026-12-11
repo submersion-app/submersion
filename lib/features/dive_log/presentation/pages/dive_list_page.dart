@@ -48,6 +48,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_w
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/table_column_picker.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
@@ -100,11 +101,14 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
   @override
   void initState() {
     super.initState();
-    // Home-tab startup hook for the Lightroom auto-poll: the provider
+    // Home-tab startup hook for the connector auto-polls: each provider
     // itself gates on account, toggle, and a 6-hour interval, and catches
     // every failure, so this read is fire-and-forget.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(lightroomAutoPollProvider);
+      if (mounted) {
+        ref.read(lightroomAutoPollProvider);
+        ref.read(immichAutoPollProvider);
+      }
     });
   }
 

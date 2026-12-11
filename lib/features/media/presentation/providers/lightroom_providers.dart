@@ -11,7 +11,7 @@ import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/lightroom/lightroom_redirect_capture.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
@@ -122,6 +122,14 @@ final pendingSuggestionsForDiveProvider =
       ref.invalidateSelfWhen(repository.watchMediaChanges());
       return repository.getPendingSuggestionsForDive(diveId);
     });
+
+/// Remote asset ids already linked to some record, by any connector: a
+/// suggestion for one of them is stale.
+final connectorLinkedAssetIdsProvider = FutureProvider<Set<String>>((ref) {
+  final repository = ref.watch(mediaRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchMediaChanges());
+  return repository.getConnectorRemoteAssetIds();
+});
 
 /// Fire-and-forget startup poll. Runs at most once per 6 hours per
 /// device, only when an account exists and auto-poll is enabled. Errors

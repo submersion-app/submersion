@@ -67382,6 +67382,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Foto\'s gekoppeld aan cloudkopieën';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Nieuwe foto\'s gekoppeld uit Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Ongebruikte bestanden opgeruimd';
 
   @override
@@ -71759,7 +71763,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, album.read, user.read.';
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71822,6 +71826,43 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
+
+  @override
+  String get media_immich_suggestions_title => 'Voorgesteld uit Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Te doorzoeken albums';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Je tijdlijn en alle gedeelde albums';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Dit Immich-account heeft geen albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Automatisch naar nieuwe foto\'s zoeken';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Koppelt bij het starten van de app foto\'s van duiken uit de afgelopen 90 dagen';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'De laatste automatische zoekactie is mislukt';
 
   @override
   String get media_immich_openInImmich => 'Openen in Immich';

@@ -66749,6 +66749,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_galleryBackfill => 'Linked photos to cloud copies';
 
   @override
+  String get changeLog_label_connectorPoll => 'Linked new photos from Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Cleaned up unused files';
 
   @override
@@ -71096,7 +71099,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71159,6 +71162,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Scan Immich for photos';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggested from Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums to scan';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Your timeline and every shared album';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '1 album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'This Immich account has no albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Check for new photos automatically';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'When the app starts, links photos taken on dives of the last 90 days';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'The last automatic check failed';
 
   @override
   String get media_immich_openInImmich => 'Open in Immich';

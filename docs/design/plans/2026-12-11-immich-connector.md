@@ -17,16 +17,29 @@ on the account model of `2026-07-12-media-linking-storage-program-design.md`.
 
 ## Scan and matching
 
-- A scan reads the user's own timeline plus every album shared with the
-  user. An album that fails to load is skipped.
+- A scan reads the user's own timeline plus every shared album, the user's
+  own shared albums included (buddies' additions are on no timeline the
+  search reads). Album reads are bounded by the scanned range, widened like
+  the timeline search. An album that fails to load is skipped.
+- With albums chosen on the settings page, a scan reads only those, in the
+  same range. The choice syncs (`immich_<account>_album_ids`).
 - Matches become `serviceConnector` media rows (`remoteAssetId`,
   `connectorAccountId`). Confident matches attach, ambiguous ones become
   `PendingPhotoSuggestions`, and known asset ids are skipped.
 - Capture time is Immich `localDateTime` (wall clock, stored as UTC). The
   Immich search filters on the UTC instant, so the query widens by 14 h each
   side and the app filters on `localDateTime`.
-- Scans of one account run in sequence. A scan from the dive Media card holds
-  its rows in the sitting until Save.
+- Scans of one account run in sequence. A scan from the dive Media card or the
+  trip Photos card holds its rows in the sitting until Save. A one-dive scan
+  also finds assets that already have a suggestion.
+- Suggestions show on the dive page while it is unlocked
+  (`connector_suggestions_row.dart`). Accept reads the asset from Immich (a
+  suggestion keeps no media type) and holds the row in the Media card;
+  Dismiss is a held change. Both are written at Save.
+- A startup poll scans the dives of the last 90 days at most every 6 hours
+  per device, for each account with its key here and auto-poll on (synced
+  `immich_<account>_auto_poll`, default on). Its writes are filed under the
+  automatic change-log label `connector_poll`.
 
 ## Media store and display
 
@@ -48,8 +61,16 @@ Builds since schema 280 skip unknown account kinds, so older devices do not
 see the Immich account. An older device with Lightroom may try Lightroom for
 an Immich row, gets a 404 and falls back to the stored thumbnail.
 
+## Sharing and export
+
+- Share and photo overlay export read the original
+  (`/assets/{id}/original`, which needs `asset.download`) through
+  `OriginalBytesResolver`, never cached. Overlay export falls back to the
+  preview when the original cannot be decoded (a RAW). The viewer and the
+  export preview stay on the preview.
+
 ## Later work
 
-- A suggestions row for Immich.
-- "View original" in the viewer.
-- A periodic auto scan.
+- "View original" in the viewer (zoom past the preview).
+- Sharing an Immich video (needs the original as a file).
+- Immich partner sharing.

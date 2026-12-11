@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Szervercím",
   "settings_immich_serverUrlInvalid": "Adj meg egy https:// vagy http:// kezdetű címet",
   "settings_immich_apiKey": "API-kulcs",
-  "settings_immich_apiKeyHelp": "Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read.",
   "settings_immich_httpWarning": "https nélkül az API-kulcs titkosítatlanul utazik",
   "settings_immich_save": "Teszt és mentés",
   "settings_immich_connectedAs": "Csatlakozva az Immichhez mint {name}",
@@ -20756,5 +20756,14 @@
   "settings_immich_scan_summary": "{attached} összekapcsolva, {suggested} javasolva, {skipped} már összekapcsolva",
   "settings_immich_scan_failed": "Az utolsó vizsgálat sikertelen volt",
   "media_immich_scanTooltip": "Fotók keresése az Immichben",
-  "media_immich_openInImmich": "Megnyitás az Immichben"
+  "media_immich_openInImmich": "Megnyitás az Immichben",
+  "media_immich_suggestions_title": "Javaslatok az Immichből",
+  "changeLog_label_connectorPoll": "Új fotók összekapcsolva az Immichből",
+  "settings_immich_albums_title": "Átnézendő albumok",
+  "settings_immich_albums_all": "Az idővonalad és minden megosztott album",
+  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} album}}",
+  "settings_immich_albums_none": "Ennek az Immich-fióknak nincsenek albumai.",
+  "settings_immich_autoPoll_title": "Új fotók automatikus keresése",
+  "settings_immich_autoPoll_subtitle": "Az alkalmazás indításakor összekapcsolja az elmúlt 90 nap merüléseinek fotóit",
+  "settings_immich_autoPoll_failed": "Az utolsó automatikus keresés sikertelen volt"
 }

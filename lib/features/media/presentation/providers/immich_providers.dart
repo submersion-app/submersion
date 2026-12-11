@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -10,7 +11,9 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
@@ -20,6 +23,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The Immich adapter, checked like `lightroomAccountAdapterProvider`.
 final immichAccountAdapterProvider = Provider<ImmichAccountAdapter>((ref) {
@@ -163,6 +167,48 @@ Future<StreamPlayback?> immichStreamPlayback(
     ),
   ]);
 }
+
+/// Per-account scan state (album choice, auto-poll, last poll, last
+/// error), as for Lightroom.
+final immichConnectorStateProvider =
+    Provider.family<ImmichConnectorState, String>(
+      (ref, accountId) => ImmichConnectorState(
+        prefs: ref.watch(sharedPreferencesProvider),
+        accountId: accountId,
+      ),
+    );
+
+/// How long a poll stays fresh: a start within it polls nothing.
+const Duration immichPollInterval = Duration(hours: 6);
+
+/// Fire-and-forget startup poll of every Immich account with its key on
+/// this device and auto-poll on, at most once per [immichPollInterval].
+/// A failure is kept as the account's last error and logged; it never
+/// stops the other accounts. Not where media is read-only (a browser).
+final immichAutoPollProvider = FutureProvider<void>((ref) async {
+  if (!ref.read(deviceCapabilitiesProvider).mediaAttach) return;
+  final accounts = await ref.watch(immichAccountsProvider.future);
+  final signedIn = await ref.watch(immichSignedInIdsProvider.future);
+  final service = ref.read(immichScanServiceProvider);
+  for (final account in accounts) {
+    if (!signedIn.contains(account.id)) continue;
+    final state = ref.read(immichConnectorStateProvider(account.id));
+    if (!await state.autoPollEnabled()) continue;
+    final last = await state.lastPollAt();
+    if (last != null && DateTime.now().difference(last) < immichPollInterval) {
+      continue;
+    }
+    try {
+      await service.poll(account: account, state: state);
+      await state.setLastError(null);
+    } on Exception catch (e, st) {
+      await state.setLastError(e.toString());
+      LoggerService.forClass(
+        ImmichScanService,
+      ).warning('Immich auto-poll failed: $e', stackTrace: st);
+    }
+  }
+});
 
 final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
   final adapter = ref.watch(immichAccountAdapterProvider);

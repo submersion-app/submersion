@@ -131,15 +131,20 @@ class ConnectorScanCore {
   }
 
   /// Matches each asset once against [bounds]. Skips assets without a
-  /// capture time and those already linked or suggested on any device.
+  /// capture time and those already linked on any device, and, with
+  /// [skipSuggested], those already suggested: a scan of many dives would
+  /// suggest them again, but a scan of one dive must still find them, or a
+  /// photo once suggested could never be added by scanning its dive.
   Future<List<(ConnectorAsset, TimestampMatch)>> match(
     Iterable<ConnectorAsset> assets, {
     required List<DiveBounds> bounds,
     required ConnectorScanSummary summary,
+    bool skipSuggested = true,
   }) async {
     final existing = await _mediaRepository.getConnectorRemoteAssetIds();
-    final suggested = await _mediaRepository
-        .getPendingSuggestionRemoteAssetIds();
+    final suggested = skipSuggested
+        ? await _mediaRepository.getPendingSuggestionRemoteAssetIds()
+        : const <String>{};
     final seenThisScan = <String>{};
     final matched = <(ConnectorAsset, TimestampMatch)>[];
     for (final asset in assets) {
@@ -231,6 +236,31 @@ class ConnectorScanCore {
             ),
           ),
         );
+
+  /// The row accepting [suggestion] would write, placed on its dive but
+  /// not written: the dive's sitting holds it until Save (issue #4527).
+  /// A suggestion keeps no filename, GPS, duration or media type, so a
+  /// connector that can read the asset passes it as [asset]; without it
+  /// the row is a photo with only a capture time.
+  Future<PreparedMedia?> prepareSuggestion(
+    domain.PendingPhotoSuggestion suggestion, {
+    required ConnectedAccount account,
+    ConnectorAsset? asset,
+  }) async {
+    final remoteAssetId = suggestion.remoteAssetId;
+    if (remoteAssetId == null) return null;
+    return prepare(
+      asset ??
+          ConnectorAsset(
+            id: remoteAssetId,
+            isVideo: false,
+            takenAt: suggestion.takenAt,
+          ),
+      diveId: suggestion.diveId,
+      account: account,
+      at: await placementFor(suggestion.diveId),
+    );
+  }
 
   /// Attaches the asset to the suggestion's dive and removes every
   /// candidate row for it. Suggestions store no filename, GPS or duration.

@@ -67838,6 +67838,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fotos enlazadas con copias en la nube';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Fotos nuevas vinculadas desde Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Archivos sin usar eliminados';
 
   @override
@@ -72225,7 +72229,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, album.read, user.read.';
+      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, asset.download, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72288,6 +72292,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_immich_scanTooltip => 'Buscar fotos en Immich';
+
+  @override
+  String get media_immich_suggestions_title => 'Sugeridas desde Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Álbumes que se buscan';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Tu cronología y todos los álbumes compartidos';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbumes',
+      one: '1 álbum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Esta cuenta de Immich no tiene álbumes.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Buscar fotos nuevas automáticamente';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Al abrir la app, vincula fotos tomadas en inmersiones de los últimos 90 días';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'La última búsqueda automática falló';
 
   @override
   String get media_immich_openInImmich => 'Abrir en Immich';
