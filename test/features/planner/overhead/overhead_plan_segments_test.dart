@@ -130,7 +130,7 @@ void main() {
   });
 
   group('plan files', () {
-    test('generated segments are marked and skipped on import', () {
+    test('generated segments are marked, skipped and rebuilt on import', () {
       final json = planToSubplanJson(withOverheadSegments(_plan()));
       final file = jsonDecode(json) as Map<String, dynamic>;
       final plans = (file['plan'] ?? file) as Map<String, dynamic>;
@@ -140,9 +140,18 @@ void main() {
         isNotEmpty,
       );
 
+      // The file's generated rows are not taken as the diver's own; the
+      // exit is rebuilt from the imported segments instead.
       final imported = subplanFromJson(json);
-      expect(imported.segments.any(isOverheadGeneratedSegment), isFalse);
-      expect(imported.segments, hasLength(4));
+      final own = withoutOverheadSegments(imported.segments);
+      expect(own, hasLength(4));
+      expect(
+        imported.segments.map((s) => s.id),
+        withOverheadSegments(
+          imported.copyWith(segments: own),
+        ).segments.map((s) => s.id),
+      );
+      expect(imported.segments.any(isOverheadGeneratedSegment), isTrue);
     });
 
     test('markers follow the imported segments by position', () {
