@@ -361,6 +361,8 @@ void main() {
       await siteWithDives('f', dives: 5);
       await siteWithDives('g', bodyOfWater: 'Lac Léman', dives: 1);
       await siteWithDives('h', bodyOfWater: 'LAC LÉMAN', dives: 1);
+      // Tied with Lac Léman: a tie ranks by name, so the order is stable.
+      await siteWithDives('i', bodyOfWater: 'Lake Wohlen', dives: 2);
 
       final rows = await repository.getBodiesOfWater();
 
@@ -370,6 +372,7 @@ void main() {
           ('Red Sea', null, 6),
           ('Lake Zurich', null, 3),
           ('LAC LÉMAN', null, 2),
+          ('Lake Wohlen', null, 2),
         ],
       );
       for (final row in rows) {

@@ -2107,7 +2107,7 @@ class InsightsRepository with InsightsChartDives {
         JOIN dives d ON d.site_id = ds.id
         WHERE TRIM(ds.body_of_water, $dartWhitespaceSqlChars) != '' $diverFilter ${df.clause}
         GROUP BY unicode_lower(TRIM(ds.body_of_water, $dartWhitespaceSqlChars))
-        ORDER BY dive_count DESC
+        ORDER BY dive_count DESC, unicode_lower(body_of_water)
         ${limit == null ? '' : 'LIMIT ?'}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 

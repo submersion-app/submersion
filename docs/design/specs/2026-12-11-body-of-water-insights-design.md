@@ -93,6 +93,13 @@ rejected alternative and why.
    "Countries & regions", which hides the new card from a diver looking for
    bodies of water. Its subtitle now reads "Countries, regions & waters" in
    every language. Rejected: a separate Insights category for one card.
-8. **Extremes.** Zero bodies of water shows the empty message; hundreds of
+8. **Ties.** Rows with the same dive count rank by name, so the order and
+   the "Top:" summary do not change between loads. The sibling country and
+   region rankings have no tie-breaker; left as they are, out of scope.
+9. **Plural in the summary.** The screen-reader summary keeps the plain
+   `{count}` placeholder of the country, region and trip summaries ("1 bodies
+   of water"). A plural form only here would be inconsistent; worth a
+   separate pass over all four.
+10. **Extremes.** Zero bodies of water shows the empty message; hundreds of
    rows are handled by `ExpandableRankingList` (ten, then Show all); long
    names ellipsise in the existing row widget.
