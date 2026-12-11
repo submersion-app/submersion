@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_picker.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -38,17 +37,16 @@ const _pickerPadding = EdgeInsets.fromLTRB(14, 10, 14, 10);
 /// value another card edits is left to that card: the dive mode (the
 /// Cylinders card, which the Dive card links to) and the average depth (the
 /// Dive card). A copy here looked editable and did nothing (issue #5577).
-class DiveDetailsCardEditor extends ConsumerStatefulWidget {
+class DiveDetailsCardEditor extends StatefulWidget {
   const DiveDetailsCardEditor({super.key, required this.session});
 
   final EditSession<Dive> session;
 
   @override
-  ConsumerState<DiveDetailsCardEditor> createState() =>
-      _DiveDetailsCardEditorState();
+  State<DiveDetailsCardEditor> createState() => _DiveDetailsCardEditorState();
 }
 
-class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
+class _DiveDetailsCardEditorState extends State<DiveDetailsCardEditor> {
   // The text bindings, each made when its row first needs it. Never made on
   // the way out: an editor that goes before it has built must not start
   // listening to a sitting that may already have ended.

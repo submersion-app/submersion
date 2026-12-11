@@ -77,4 +77,23 @@ void main() {
     expect(controller.openCardIds, contains('tanks'));
     expect(controller.revealRequest?.cardId, 'tanks');
   });
+
+  // Brought in from the Add strip and still open: a tap must still scroll
+  // there (issue #5577 review).
+  testWidgets('with the Cylinders card already added, it asks again', (
+    tester,
+  ) async {
+    final controller = RecordEditController<Dive>(onSave: (_) async {})
+      ..unlock(dive)
+      ..addCard('tanks');
+    addTearDown(controller.dispose);
+    final first = controller.revealRequest!.serial;
+    await pump(tester, controller: controller);
+
+    await tester.tap(find.byType(DiveVolumeHint));
+    await tester.pump();
+
+    expect(controller.revealRequest?.cardId, 'tanks');
+    expect(controller.revealRequest!.serial, greaterThan(first));
+  });
 }
