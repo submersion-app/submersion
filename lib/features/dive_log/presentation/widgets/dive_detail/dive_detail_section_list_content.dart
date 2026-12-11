@@ -70,8 +70,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           topGap: topGap,
         );
       case DiveDetailSectionId.incidents:
-        // Turned on by the diver, so it shows on every dive, empty or not,
-        // with its "Log near-miss" action.
+        // Always shown once enabled, empty or not.
         return DiveIncidentsSection(diveId: dive.id);
       case DiveDetailSectionId.sacSegments:
         if (dive.profile.isEmpty) return null;

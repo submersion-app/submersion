@@ -20,7 +20,6 @@ enum DiveDetailSectionId {
   decoStatus,
   tissueLoading,
   safetyReview,
-
   tanks,
   sacSegments,
   details,
@@ -44,11 +43,7 @@ enum DiveDetailSectionId {
   tags,
   notes,
 
-  /// Near-miss reports linked to the dive. Off until the diver turns it on
-  /// (see [visibleByDefault]): most dives have none, and the safety review
-  /// already carries a chip when one is linked. After [notes], the diver's
-  /// own account of the dive, and clear of the Safety Review and Cylinders
-  /// cards, which the default order keeps together.
+  /// Near-miss reports linked to the dive. Off by default ([visibleByDefault]).
   incidents,
 
   /// Documents filed under the dive (issue #2613). After [notes], so an
@@ -259,9 +254,6 @@ enum DiveDetailSectionId {
 
   /// Whether the section is on a new diver's page, and on a saved order
   /// written before the section existed.
-  ///
-  /// Only [incidents] starts off: it is an opt-in view of the near-miss log,
-  /// which the diver turns on from the section settings.
   bool get visibleByDefault => this != DiveDetailSectionId.incidents;
 }
 

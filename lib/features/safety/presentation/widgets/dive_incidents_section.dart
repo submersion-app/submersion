@@ -12,12 +12,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
-/// The Near-misses card on the dive page: the near-miss reports linked to
-/// the dive, in the layout the diver picked from the card's header, and a
-/// "Log near-miss" action that links a new report to the dive.
-///
-/// The section is off until the diver turns it on, and then shows on every
-/// dive, empty ones included, so the action is always at hand.
+/// The Near-misses card on the dive page: the reports linked to the dive, in
+/// the layout picked from the card's header.
 class DiveIncidentsSection extends ConsumerWidget {
   const DiveIncidentsSection({super.key, required this.diveId});
 
@@ -37,7 +33,18 @@ class DiveIncidentsSection extends ConsumerWidget {
       // Nothing while the first read is in flight, so no empty state flashes.
       body = const SizedBox.shrink();
     } else if (incidents.isEmpty) {
-      body = _Message(text: l10n.diveIncidents_empty);
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Message(text: l10n.diveIncidents_empty),
+          TextButton.icon(
+            key: const ValueKey('diveIncidents_add'),
+            onPressed: () => context.push('/incidents/new?diveId=$diveId'),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.incidents_add),
+          ),
+        ],
+      );
     } else {
       body = _IncidentsBody(incidents: incidents, layout: layout);
     }
@@ -54,13 +61,6 @@ class DiveIncidentsSection extends ConsumerWidget {
             ),
             const Divider(),
             body,
-            const SizedBox(height: Spacing.s4),
-            TextButton.icon(
-              key: const ValueKey('diveIncidents_add'),
-              onPressed: () => context.push('/incidents/new?diveId=$diveId'),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.incidents_add),
-            ),
           ],
         ),
       ),
@@ -175,7 +175,7 @@ class _LayoutMenu extends ConsumerWidget {
     return PopupMenuButton<DiveIncidentsLayout>(
       key: const ValueKey('diveIncidents_layoutMenu'),
       tooltip: l10n.diveIncidents_layout,
-      icon: Icon(diveIncidentsLayoutIcon(layout)),
+      icon: Icon(_layoutIcon(layout)),
       initialValue: layout,
       onSelected: (selected) =>
           ref.read(diveIncidentsLayoutProvider.notifier).setLayout(selected),
@@ -184,27 +184,22 @@ class _LayoutMenu extends ConsumerWidget {
           CheckedPopupMenuItem<DiveIncidentsLayout>(
             value: option,
             checked: option == layout,
-            child: Text(diveIncidentsLayoutLabel(l10n, option)),
+            child: Text(_layoutLabel(l10n, option)),
           ),
       ],
     );
   }
 }
 
-/// The localized name of [layout].
-String diveIncidentsLayoutLabel(
-  AppLocalizations l10n,
-  DiveIncidentsLayout layout,
-) => switch (layout) {
-  DiveIncidentsLayout.cards => l10n.diveIncidents_layout_cards,
-  DiveIncidentsLayout.compact => l10n.diveIncidents_layout_compact,
-  DiveIncidentsLayout.bySeverity => l10n.diveIncidents_layout_bySeverity,
-};
-
-/// The icon standing for [layout] on the header's picker.
-IconData diveIncidentsLayoutIcon(DiveIncidentsLayout layout) =>
+String _layoutLabel(AppLocalizations l10n, DiveIncidentsLayout layout) =>
     switch (layout) {
-      DiveIncidentsLayout.cards => Icons.view_agenda_outlined,
-      DiveIncidentsLayout.compact => Icons.view_list_outlined,
-      DiveIncidentsLayout.bySeverity => Icons.segment,
+      DiveIncidentsLayout.cards => l10n.diveIncidents_layout_cards,
+      DiveIncidentsLayout.compact => l10n.diveIncidents_layout_compact,
+      DiveIncidentsLayout.bySeverity => l10n.diveIncidents_layout_bySeverity,
     };
+
+IconData _layoutIcon(DiveIncidentsLayout layout) => switch (layout) {
+  DiveIncidentsLayout.cards => Icons.view_agenda_outlined,
+  DiveIncidentsLayout.compact => Icons.view_list_outlined,
+  DiveIncidentsLayout.bySeverity => Icons.segment,
+};

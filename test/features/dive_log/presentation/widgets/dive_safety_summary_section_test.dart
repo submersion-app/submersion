@@ -208,13 +208,6 @@ void main() {
   ) async {
     await pump(tester, review: null, incidents: [incident()]);
 
-    expect(
-      const AppSettings().diveDetailSections.shows(
-        DiveDetailSectionId.incidents,
-        gauge: false,
-      ),
-      isFalse,
-    );
     expect(find.byType(LinkedIncidentsRow), findsOneWidget);
   });
 }

@@ -94,7 +94,6 @@ void main() {
     expect(find.text('Near-misses'), findsOneWidget);
     expect(find.text('No near-misses linked to this dive.'), findsOneWidget);
     expect(find.byKey(const ValueKey('diveIncidents_add')), findsOneWidget);
-    expect(find.text('Log near-miss'), findsOneWidget);
   });
 
   testWidgets('cards are the default layout and show every written field', (
@@ -120,6 +119,7 @@ void main() {
     expect(find.text('Cold water, old regulator.'), findsOneWidget);
     expect(find.text('What would help next time'), findsOneWidget);
     expect(find.text('Service the first stage.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('diveIncidents_add')), findsNothing);
   });
 
   testWidgets('a card leaves out the follow-up fields the diver left empty', (

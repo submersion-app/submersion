@@ -7,10 +7,6 @@ import 'package:submersion/features/safety/presentation/formatters/incident_labe
 import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Opens [incident]'s own page, where it is read in full and edited.
-void openIncident(BuildContext context, Incident incident) =>
-    context.push('/incidents/${incident.id}');
-
 /// One near-miss in the cards layout: its category and severity, what
 /// happened, and, when the diver wrote them, what contributed and what would
 /// help next time. Tapping it opens the report.
@@ -18,9 +14,6 @@ class IncidentCard extends StatelessWidget {
   const IncidentCard({super.key, required this.incident});
 
   final Incident incident;
-
-  /// The category glyph beside the card's title.
-  static const double _iconSize = 20;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +32,7 @@ class IncidentCard extends StatelessWidget {
       shape: shape,
       child: InkWell(
         customBorder: shape,
-        onTap: () => openIncident(context, incident),
+        onTap: () => context.push('/incidents/${incident.id}'),
         child: Padding(
           padding: const EdgeInsets.all(Spacing.s12),
           child: Column(
@@ -49,7 +42,7 @@ class IncidentCard extends StatelessWidget {
                 children: [
                   Icon(
                     incidentCategoryIcon(incident.category),
-                    size: _iconSize,
+                    size: 20,
                     color: scheme.primary,
                   ),
                   const SizedBox(width: Spacing.s8),
@@ -154,7 +147,7 @@ class IncidentCompactTile extends StatelessWidget {
       trailing: showSeverity
           ? IncidentSeverityBadge(severity: incident.severity)
           : null,
-      onTap: () => openIncident(context, incident),
+      onTap: () => context.push('/incidents/${incident.id}'),
     );
   }
 }

@@ -11,9 +11,6 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 
 /// The safety review card and the linked-incidents chip, as one section.
 ///
-/// The chip stands aside while the diver has the Near-misses section
-/// ([DiveDetailSectionId.incidents]) turned on, which lists the same reports.
-///
 /// Both halves collapse to nothing independently -- the review when
 /// disabled, absent, or without findings; the chip when nothing links this
 /// dive -- so the section as a whole must decide, before either half builds,
@@ -49,10 +46,7 @@ class DiveSafetySummarySection extends ConsumerWidget {
         hasProfile &&
         hasVisibleSafetyFindings(review, enabled: enabled, disabled: disabled);
 
-    // The chip only points at the near-miss log. With the Near-misses
-    // section turned on, the reports are on the page already, so the chip
-    // would say the same thing twice. The section is never hidden for a
-    // gauge dive, so either answer of `gauge` is the same.
+    // Hidden while the Near-misses section is on; it lists the same reports.
     final incidentsSectionShown = ref.watch(
       settingsProvider.select(
         (s) => s.diveDetailSections.shows(

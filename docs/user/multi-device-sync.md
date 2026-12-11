@@ -130,7 +130,8 @@ GPS tracks, saved searches, near-miss reports, and your photo and video links.
 
 How you leave each list also syncs, for each diver: its sort, its grouping and
 its view mode (dives, saved plans, trips, courses, buddies, dive centers, dive
-sites, certifications and equipment, including how gear is arranged). Sort the
+sites, certifications and equipment, including how gear is arranged), and
+the layout of the dive page's Near-misses section. Sort the
 dive list on your phone and it is sorted that way on your computer too. These
 travel separately from your other settings, so sorting a list on a device that
 has not synced for a while never puts back an older setting, such as gradient

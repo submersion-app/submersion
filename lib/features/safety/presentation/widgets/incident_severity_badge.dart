@@ -6,24 +6,16 @@ import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// A near-miss's severity as a small pill: an icon and the severity's word on
-/// a fill that grows warmer with the severity.
-///
-/// Serious and moderate take the theme's alert and warning swatches. Minor
-/// takes a neutral container: a near-miss is never "OK", so the green swatch
-/// would say the wrong thing.
+/// A near-miss's severity as an icon-and-word pill.
 class IncidentSeverityBadge extends StatelessWidget {
   const IncidentSeverityBadge({super.key, required this.severity});
 
   final IncidentSeverity severity;
 
-  /// The badge's glyph, a step under the label beside it.
-  static const double _iconSize = 14;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final (fill, onFill) = incidentSeverityColors(context, severity);
+    final (fill, onFill) = _severityColors(context, severity);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: Spacing.s8,
@@ -36,7 +28,7 @@ class IncidentSeverityBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(incidentSeverityIcon(severity), size: _iconSize, color: onFill),
+          Icon(incidentSeverityIcon(severity), size: 14, color: onFill),
           const SizedBox(width: Spacing.s4),
           Text(
             incidentSeverityLabel(context.l10n, severity),
@@ -51,8 +43,7 @@ class IncidentSeverityBadge extends StatelessWidget {
   }
 }
 
-/// The fill and the colour drawn on it for [severity], from the theme.
-(Color, Color) incidentSeverityColors(
+(Color, Color) _severityColors(
   BuildContext context,
   IncidentSeverity severity,
 ) {
@@ -67,6 +58,7 @@ class IncidentSeverityBadge extends StatelessWidget {
       status.warn.container,
       status.warn.onContainer,
     ),
+    // Neutral, not the "OK" swatch: a near-miss is never OK.
     IncidentSeverity.minor => (
       scheme.surfaceContainerHighest,
       scheme.onSurfaceVariant,

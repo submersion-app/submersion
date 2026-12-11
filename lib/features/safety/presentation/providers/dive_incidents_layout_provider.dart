@@ -3,9 +3,8 @@ import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// How the Near-misses card on the dive page lays out its reports. Persisted
-/// by name in the app settings key-value store; an unknown stored name falls
-/// back to [cards], so adding a value here needs no migration.
+/// How the Near-misses card on the dive page lays out its reports. Stored by
+/// name; an unknown name falls back to [cards].
 enum DiveIncidentsLayout {
   /// One card per report: category, severity, what happened, and what
   /// contributed and would help next time.
@@ -37,18 +36,17 @@ class DiveIncidentsLayoutNotifier extends StateNotifier<DiveIncidentsLayout> {
   static const String settingKey = 'dive_incidents_layout';
   final AppSettingsRepository _settings;
 
+  bool _chosen = false;
+
   Future<void> _prime() async {
     final raw = await _settings.getRawSetting(settingKey);
-    if (!mounted || raw == null) return;
-    for (final layout in DiveIncidentsLayout.values) {
-      if (layout.name == raw) {
-        state = layout;
-        return;
-      }
-    }
+    final stored = DiveIncidentsLayout.values.asNameMap()[raw];
+    if (!mounted || _chosen || stored == null) return;
+    state = stored;
   }
 
   Future<void> setLayout(DiveIncidentsLayout layout) async {
+    _chosen = true;
     state = layout;
     await _settings.setRawSetting(settingKey, layout.name);
   }

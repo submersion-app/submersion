@@ -20,7 +20,6 @@ void main() {
       // Raised for the Apple Health section (issue #637).
       // Lowered for the retired buoyancy section, whose model joined the
       // Weights card (issue #5005).
-      // Raised for the Near-misses section, which starts hidden.
       expect(DiveDetailSectionId.values.length, 26);
     });
 
@@ -182,24 +181,10 @@ void main() {
     });
 
     test('every section but Near-misses is visible by default', () {
+      expect(DiveDetailSectionId.incidents.visibleByDefault, isFalse);
       for (final s in DiveDetailSectionConfig.defaultSections) {
-        expect(
-          s.visible,
-          s.id != DiveDetailSectionId.incidents,
-          reason: s.id.name,
-        );
         expect(s.visible, s.id.visibleByDefault, reason: s.id.name);
       }
-    });
-
-    test('the Near-misses section starts hidden', () {
-      expect(DiveDetailSectionId.incidents.visibleByDefault, isFalse);
-      expect(
-        DiveDetailSectionConfig.defaultSections
-            .firstWhere((s) => s.id == DiveDetailSectionId.incidents)
-            .visible,
-        isFalse,
-      );
     });
 
     test('an order saved before Near-misses existed gains it hidden, '
