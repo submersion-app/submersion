@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -28,6 +29,10 @@ const _log = LoggerService('DiveSiteRow');
 /// The site row of the header editor: the site's name, where it is under
 /// it, and a clear button. Picking or clearing applies the site's rules to
 /// the other cards ([assignDiveSite]).
+///
+/// The picker opens on the dive's own GPS, else on the point its site
+/// suggestion found (its photos' location, say), as the suggestion card's
+/// Choose nearby site does (issue #5627).
 class DiveSiteRow extends ConsumerWidget {
   const DiveSiteRow({super.key, required this.session});
 
@@ -37,6 +42,11 @@ class DiveSiteRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final site = session.valueOf(diveSiteField);
+    // Shared with the suggestion card on the same page, which watches it too.
+    final suggested = ref
+        .watch(siteSuggestionForDiveProvider(session.working.id))
+        .value
+        ?.point;
     final where = site?.locationString ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,7 +56,18 @@ class DiveSiteRow extends ConsumerWidget {
           label: l10n.diveLog_edit_row_site,
           value: site?.name,
           placeholder: l10n.diveLog_edit_row_addSite,
-          onTap: () => pickSiteForSitting(context, ref, session),
+          onTap: () {
+            final dive = session.working;
+            // The suggestion reads the saved dive: GPS given in this sitting
+            // comes first.
+            final ownGps = dive.entryLocation ?? dive.exitLocation;
+            pickSiteForSitting(
+              context,
+              ref,
+              session,
+              near: ownGps == null ? suggested : null,
+            );
+          },
           onClear: site == null
               ? null
               : () => readDiveSiteAssigner(context)(session, null),

@@ -4,7 +4,9 @@ import 'package:flutter/material.dart' hide Visibility;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -15,16 +17,21 @@ import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
+import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../../../../helpers/fake_site_catalogue.dart';
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import '../../../support/fake_matching_service.dart';
 
 /// The header block's editor: its rows, the number rows' rule that the
 /// number on show stands for the stored value, the linked times, the
@@ -62,6 +69,7 @@ void main() {
     AppSettings settings = const AppSettings(),
     Future<List<DiveDataSource>> Function()? sources,
     SiteAreaAnchorRepository? anchors,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
@@ -80,6 +88,7 @@ void main() {
             diveDataSourcesProvider(dive.id).overrideWith((ref) => sources()),
           if (anchors != null)
             siteAreaAnchorRepositoryProvider.overrideWithValue(anchors),
+          ...extra,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -558,6 +567,63 @@ void main() {
     expect(find.byType(SitePickerSheet), findsNothing);
   });
 
+  group('the picker opens where the dive was (issue #5627)', () {
+    const photo = GeoPoint(20.5, -87.25);
+
+    /// What the site picker needs, with the dive's suggestion found at
+    /// [photo] in its photos and a device GPS that counts its asks.
+    List<Override> pickerOverrides(Dive dive, _CountingLocationService gps) => [
+      siteSuggestionForDiveProvider(dive.id).overrideWith(
+        (ref) async => SiteSuggestion(
+          proposal: MatchProposal(
+            dive: dive,
+            status: ProposalStatus.none,
+            point: photo,
+            pointSource: PointSource.photo,
+          ),
+          service: FakeMatchingService(),
+        ),
+      ),
+      locationServiceProvider.overrideWithValue(gps),
+      sitesProvider.overrideWith((ref) async => const []),
+      siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
+    ];
+
+    testWidgets('a dive with no GPS of its own opens at its photos\' '
+        'location, not the device\'s', (tester) async {
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(tester, dive, extra: pickerOverrides(dive, gps));
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    testWidgets('the dive\'s own GPS comes before its photos\' location', (
+      tester,
+    ) async {
+      const own = GeoPoint(-8.27, 115.59);
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true, entryLocation: own);
+      await pumpEditor(tester, dive, extra: pickerOverrides(dive, gps));
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, own);
+      expect(gps.asked, 0);
+    });
+  });
+
   testWidgets('the exit row shows the estimate for a dive with no exit', (
     tester,
   ) async {
@@ -612,4 +678,22 @@ class _HeldAnchors extends SiteAreaAnchorRepository {
     String? diverId,
     List<String> excludeDiveIds = const [],
   }) => answer.future;
+}
+
+/// Device GPS that counts how often it is asked and never has a fix.
+class _CountingLocationService implements LocationService {
+  int asked = 0;
+
+  @override
+  Future<LocationResult?> getCurrentLocation({
+    bool includeGeocoding = true,
+    Duration timeout = const Duration(seconds: 15),
+    String languageCode = LocationService.defaultLanguageCode,
+  }) async {
+    asked++;
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
