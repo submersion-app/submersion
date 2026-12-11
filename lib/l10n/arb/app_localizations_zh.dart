@@ -67635,4 +67635,64 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle => '将 Immich 服务器上的照片和视频关联到潜水';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion 会关联 Immich 服务器上在潜水期间拍摄的照片和视频。服务器地址会同步到您的其他设备。API 密钥仅保存在此设备上。';
+
+  @override
+  String get settings_immich_serverUrl => '服务器地址';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      '请输入以 https:// 或 http:// 开头的地址';
+
+  @override
+  String get settings_immich_apiKey => 'API 密钥';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read。';
+
+  @override
+  String get settings_immich_httpWarning => '未使用 https 时，API 密钥将以明文传输';
+
+  @override
+  String get settings_immich_save => '测试并保存';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return '已以 $name 身份连接到 Immich';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return '已登录为 $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => '无法连接到服务器';
+
+  @override
+  String get settings_immich_error_keyRejected => '服务器未接受该 API 密钥';
+
+  @override
+  String get settings_immich_error_tooOld => '此 Immich 版本对 Submersion 来说过旧';
+
+  @override
+  String get settings_immich_error_badAnswer => '该地址的响应不像 Immich 服务器';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return '服务器返回错误 $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

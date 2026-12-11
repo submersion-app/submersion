@@ -72132,4 +72132,70 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Associar fotos e vídeos do seu servidor Immich aos mergulhos';
+
+  @override
+  String get settings_immich_description =>
+      'O Submersion associa as fotos e vídeos do seu servidor Immich tirados durante os seus mergulhos. O endereço do servidor é sincronizado com os seus outros dispositivos. A chave de API fica neste dispositivo.';
+
+  @override
+  String get settings_immich_serverUrl => 'Endereço do servidor';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Introduza um endereço que comece por https:// ou http://';
+
+  @override
+  String get settings_immich_apiKey => 'Chave de API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Crie uma chave no Immich em Configurações da conta > Chaves de API com estas permissões: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Sem https, a chave de API circula sem encriptação';
+
+  @override
+  String get settings_immich_save => 'Testar e guardar';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Conectado ao Immich como $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Sessão iniciada como $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'Não foi possível contactar o servidor';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'O servidor não aceitou a chave de API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Esta versão do Immich é demasiado antiga para o Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'O endereço não responde como um servidor Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'O servidor respondeu com o erro $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

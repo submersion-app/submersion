@@ -266,9 +266,10 @@ void main() {
           item(SetupItemKind.mediaStoreReconnect),
           signIn({AccountUsageKind.mediaStorage}),
           signIn({AccountUsageKind.lightroom}),
+          signIn({AccountUsageKind.immich}),
           signIn({AccountUsageKind.databaseSync}),
         ]),
-        (store: 3, lightroom: 1),
+        (store: 3, lightroom: 2),
       );
     });
 

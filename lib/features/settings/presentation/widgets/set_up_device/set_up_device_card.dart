@@ -136,7 +136,7 @@ class SetUpDeviceCard extends ConsumerWidget {
   ) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final kind = item.accountKind;
-    final group = kind == null || kind == AccountKind.adobeLightroom
+    final group = kind == null || kind.isMediaConnector
         ? null
         : await _groupOf(container, item, kind);
     if (!context.mounted) return;

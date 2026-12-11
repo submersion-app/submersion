@@ -20858,5 +20858,22 @@
   "transmitters_onConfiguration": "Über Flaschenkonfigurationen eingerichtet",
   "transmitters_field_onConfiguration": "Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Flaschenkonfiguration wählen",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.",
+  "settings_immich_title": "Immich",
+  "settings_immich_subtitle": "Fotos und Videos von deinem Immich-Server mit Tauchgängen verknüpfen",
+  "settings_immich_description": "Submersion verknüpft die Fotos und Videos auf deinem Immich-Server, die während deiner Tauchgänge entstanden sind. Die Serveradresse wird mit deinen anderen Geräten synchronisiert. Der API-Schlüssel bleibt auf diesem Gerät.",
+  "settings_immich_serverUrl": "Serveradresse",
+  "settings_immich_serverUrlInvalid": "Gib eine Adresse ein, die mit https:// oder http:// beginnt",
+  "settings_immich_apiKey": "API-Schlüssel",
+  "settings_immich_apiKeyHelp": "Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_httpWarning": "Ohne https wird der API-Schlüssel unverschlüsselt übertragen",
+  "settings_immich_save": "Testen und speichern",
+  "settings_immich_connectedAs": "Mit Immich verbunden als {name}",
+  "settings_immich_signedInAs": "Angemeldet als {name}",
+  "settings_immich_error_unreachable": "Der Server ist nicht erreichbar",
+  "settings_immich_error_keyRejected": "Der Server hat den API-Schlüssel nicht akzeptiert",
+  "settings_immich_error_tooOld": "Diese Immich-Version ist zu alt für Submersion",
+  "settings_immich_error_badAnswer": "Die Adresse antwortet nicht wie ein Immich-Server",
+  "settings_immich_error_status": "Der Server hat mit Fehler {code} geantwortet",
+  "settings_connectedAccounts_usage_immich": "Immich"
 }

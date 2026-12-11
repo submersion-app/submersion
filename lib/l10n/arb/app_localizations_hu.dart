@@ -71723,4 +71723,69 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Fotók és videók összekapcsolása az Immich-szerveredről a merülésekkel';
+
+  @override
+  String get settings_immich_description =>
+      'A Submersion összekapcsolja az Immich-szervereden lévő, merüléseid közben készült fotókat és videókat. A szervercím szinkronizálódik a többi eszközöddel. Az API-kulcs ezen az eszközön marad.';
+
+  @override
+  String get settings_immich_serverUrl => 'Szervercím';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Adj meg egy https:// vagy http:// kezdetű címet';
+
+  @override
+  String get settings_immich_apiKey => 'API-kulcs';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'https nélkül az API-kulcs titkosítatlanul utazik';
+
+  @override
+  String get settings_immich_save => 'Teszt és mentés';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Csatlakozva az Immichhez mint $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Bejelentkezve mint $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'A szerver nem érhető el';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'A szerver nem fogadta el az API-kulcsot';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Ez az Immich-verzió túl régi a Submersionhoz';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'A cím nem úgy válaszol, mint egy Immich-szerver';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'A szerver $code hibával válaszolt';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

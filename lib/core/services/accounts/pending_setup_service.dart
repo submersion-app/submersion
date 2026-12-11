@@ -248,6 +248,9 @@ class PendingSetupService {
     if (kinds.contains(AccountUsageKind.lightroom)) {
       return '/settings/lightroom';
     }
+    if (kinds.contains(AccountUsageKind.immich)) {
+      return '/settings/immich';
+    }
     if (kinds.contains(AccountUsageKind.databaseSync)) {
       return '/settings/cloud-sync';
     }

@@ -147,8 +147,9 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
 /// they belong to: attaching or reconnecting the store and sign-ins for an
 /// account the store uses (even one that sync uses too: its sign-in routes to
 /// the Sync page, yet the uploads stop as well) count as the store; a sign-in
-/// for an account only Lightroom uses counts as Lightroom. A dismissed prompt
-/// does not count: the diver chose not to be told.
+/// for an account only a connector (Lightroom, Immich) uses counts as
+/// Lightroom. A dismissed prompt does not count: the diver chose not to be
+/// told.
 ({int store, int lightroom}) countMediaSetupItems(
   List<PendingSetupItem> items,
 ) {
@@ -163,7 +164,8 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
           when i.usages.contains(AccountUsageKind.mediaStorage):
         store++;
       case SetupItemKind.accountSignIn
-          when i.usages.contains(AccountUsageKind.lightroom):
+          when i.usages.contains(AccountUsageKind.lightroom) ||
+              i.usages.contains(AccountUsageKind.immich):
         lightroom++;
       case SetupItemKind.accountSignIn:
         break;

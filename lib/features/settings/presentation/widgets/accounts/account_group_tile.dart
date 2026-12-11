@@ -15,6 +15,7 @@ IconData accountKindIcon(AccountKind kind) => switch (kind) {
   AccountKind.googledrive => Icons.add_to_drive_outlined,
   AccountKind.icloud => Icons.cloud_circle_outlined,
   AccountKind.adobeLightroom => Icons.photo_library_outlined,
+  AccountKind.immich => Icons.photo_album_outlined,
 };
 
 /// The name a feature that uses an account is shown under, in the words of
@@ -29,6 +30,7 @@ String accountUsageName(AppLocalizations l10n, AccountUsage usage) =>
         ),
       AccountUsageKind.lightroom =>
         l10n.settings_connectedAccounts_usage_lightroom,
+      AccountUsageKind.immich => l10n.settings_connectedAccounts_usage_immich,
       AccountUsageKind.backupCopy => l10n.settings_accounts_usage_backups,
     };
 

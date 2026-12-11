@@ -70688,4 +70688,67 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'קישור תמונות וסרטונים משרת ה-Immich שלך לצלילות';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion מקשר את התמונות והסרטונים בשרת ה-Immich שלך שצולמו במהלך הצלילות שלך. כתובת השרת מסונכרנת למכשירים האחרים שלך. מפתח ה-API נשאר במכשיר הזה.';
+
+  @override
+  String get settings_immich_serverUrl => 'כתובת השרת';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'הזן כתובת שמתחילה ב-https:// או ב-http://';
+
+  @override
+  String get settings_immich_apiKey => 'מפתח API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'בלי https, מפתח ה-API עובר ללא הצפנה';
+
+  @override
+  String get settings_immich_save => 'בדיקה ושמירה';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'מחובר ל-Immich בתור $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'מחובר כ-$name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'לא ניתן להגיע לשרת';
+
+  @override
+  String get settings_immich_error_keyRejected => 'השרת לא קיבל את מפתח ה-API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'גרסת Immich הזו ישנה מדי עבור Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer => 'הכתובת לא עונה כמו שרת Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'השרת ענה עם השגיאה $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

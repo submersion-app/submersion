@@ -71735,4 +71735,70 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Koppel foto\'s en video\'s van je Immich-server aan duiken';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion koppelt de foto\'s en video\'s op je Immich-server die tijdens je duiken zijn gemaakt. Het serveradres wordt gesynchroniseerd met je andere apparaten. De API-sleutel blijft op dit apparaat.';
+
+  @override
+  String get settings_immich_serverUrl => 'Serveradres';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Voer een adres in dat begint met https:// of http://';
+
+  @override
+  String get settings_immich_apiKey => 'API-sleutel';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Zonder https gaat de API-sleutel onversleuteld over het netwerk';
+
+  @override
+  String get settings_immich_save => 'Testen en opslaan';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Verbonden met Immich als $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Aangemeld als $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'De server is niet bereikbaar';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'De server heeft de API-sleutel niet geaccepteerd';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Deze Immich-versie is te oud voor Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'Het adres antwoordt niet als een Immich-server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'De server antwoordde met fout $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

@@ -69178,4 +69178,65 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle => 'Immich サーバーの写真と動画をダイビングにリンクします';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion は、ダイビング中に撮影された Immich サーバー上の写真と動画をリンクします。サーバーアドレスは他のデバイスと同期されます。API キーはこのデバイスにのみ保存されます。';
+
+  @override
+  String get settings_immich_serverUrl => 'サーバーアドレス';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'https:// または http:// で始まるアドレスを入力してください';
+
+  @override
+  String get settings_immich_apiKey => 'API キー';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。';
+
+  @override
+  String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';
+
+  @override
+  String get settings_immich_save => 'テストして保存';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return '$name として Immich に接続しました';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return '$nameでサインイン中';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'サーバーに接続できません';
+
+  @override
+  String get settings_immich_error_keyRejected => 'サーバーが API キーを受け付けませんでした';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'この Immich のバージョンは Submersion には古すぎます';
+
+  @override
+  String get settings_immich_error_badAnswer => 'このアドレスは Immich サーバーとして応答しません';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'サーバーがエラー $code を返しました';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

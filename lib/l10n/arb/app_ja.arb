@@ -20732,5 +20732,22 @@
   "transmitters_onConfiguration": "タンク構成で設定",
   "transmitters_field_onConfiguration": "このトランスミッターは構成のタンクに割り当てられています。ダウンロードでは、下の設定ではなく、ダイビングに合う構成から設定されます。",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "タンク構成を選んでください",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。"
+  "universalImport_summary_noticeNoConfigurationFitsBody": "一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。",
+  "settings_immich_title": "Immich",
+  "settings_immich_subtitle": "Immich サーバーの写真と動画をダイビングにリンクします",
+  "settings_immich_description": "Submersion は、ダイビング中に撮影された Immich サーバー上の写真と動画をリンクします。サーバーアドレスは他のデバイスと同期されます。API キーはこのデバイスにのみ保存されます。",
+  "settings_immich_serverUrl": "サーバーアドレス",
+  "settings_immich_serverUrlInvalid": "https:// または http:// で始まるアドレスを入力してください",
+  "settings_immich_apiKey": "API キー",
+  "settings_immich_apiKeyHelp": "Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。",
+  "settings_immich_httpWarning": "https を使わないと、API キーは暗号化されずに送信されます",
+  "settings_immich_save": "テストして保存",
+  "settings_immich_connectedAs": "{name} として Immich に接続しました",
+  "settings_immich_signedInAs": "{name}でサインイン中",
+  "settings_immich_error_unreachable": "サーバーに接続できません",
+  "settings_immich_error_keyRejected": "サーバーが API キーを受け付けませんでした",
+  "settings_immich_error_tooOld": "この Immich のバージョンは Submersion には古すぎます",
+  "settings_immich_error_badAnswer": "このアドレスは Immich サーバーとして応答しません",
+  "settings_immich_error_status": "サーバーがエラー {code} を返しました",
+  "settings_connectedAccounts_usage_immich": "Immich"
 }

@@ -73337,4 +73337,68 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'ربط الصور ومقاطع الفيديو من خادم Immich الخاص بك بالغطسات';
+
+  @override
+  String get settings_immich_description =>
+      'يربط Submersion الصور ومقاطع الفيديو الموجودة على خادم Immich الخاص بك والتي التُقطت أثناء غطساتك. تتم مزامنة عنوان الخادم مع أجهزتك الأخرى. يبقى مفتاح API على هذا الجهاز.';
+
+  @override
+  String get settings_immich_serverUrl => 'عنوان الخادم';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'أدخل عنوانًا يبدأ بـ https:// أو http://';
+
+  @override
+  String get settings_immich_apiKey => 'مفتاح API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'بدون https ينتقل مفتاح API دون تشفير';
+
+  @override
+  String get settings_immich_save => 'اختبار وحفظ';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'متصل بـ Immich باسم $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'تم تسجيل الدخول باسم $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'تعذر الوصول إلى الخادم';
+
+  @override
+  String get settings_immich_error_keyRejected => 'لم يقبل الخادم مفتاح API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'إصدار Immich هذا قديم جدًا بالنسبة لـ Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'العنوان لا يستجيب كخادم Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'أجاب الخادم بالخطأ $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
 }

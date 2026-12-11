@@ -20733,5 +20733,22 @@
   "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
   "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "اختر إعداد الأسطوانات",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.",
+  "settings_immich_title": "Immich",
+  "settings_immich_subtitle": "ربط الصور ومقاطع الفيديو من خادم Immich الخاص بك بالغطسات",
+  "settings_immich_description": "يربط Submersion الصور ومقاطع الفيديو الموجودة على خادم Immich الخاص بك والتي التُقطت أثناء غطساتك. تتم مزامنة عنوان الخادم مع أجهزتك الأخرى. يبقى مفتاح API على هذا الجهاز.",
+  "settings_immich_serverUrl": "عنوان الخادم",
+  "settings_immich_serverUrlInvalid": "أدخل عنوانًا يبدأ بـ https:// أو http://",
+  "settings_immich_apiKey": "مفتاح API",
+  "settings_immich_apiKeyHelp": "أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_httpWarning": "بدون https ينتقل مفتاح API دون تشفير",
+  "settings_immich_save": "اختبار وحفظ",
+  "settings_immich_connectedAs": "متصل بـ Immich باسم {name}",
+  "settings_immich_signedInAs": "تم تسجيل الدخول باسم {name}",
+  "settings_immich_error_unreachable": "تعذر الوصول إلى الخادم",
+  "settings_immich_error_keyRejected": "لم يقبل الخادم مفتاح API",
+  "settings_immich_error_tooOld": "إصدار Immich هذا قديم جدًا بالنسبة لـ Submersion",
+  "settings_immich_error_badAnswer": "العنوان لا يستجيب كخادم Immich",
+  "settings_immich_error_status": "أجاب الخادم بالخطأ {code}",
+  "settings_connectedAccounts_usage_immich": "Immich"
 }

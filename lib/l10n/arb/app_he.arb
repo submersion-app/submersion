@@ -20733,5 +20733,22 @@
   "transmitters_onConfiguration": "מוגדר דרך תצורות בלונים",
   "transmitters_field_onConfiguration": "משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "בחר תצורת בלונים",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.",
+  "settings_immich_title": "Immich",
+  "settings_immich_subtitle": "קישור תמונות וסרטונים משרת ה-Immich שלך לצלילות",
+  "settings_immich_description": "Submersion מקשר את התמונות והסרטונים בשרת ה-Immich שלך שצולמו במהלך הצלילות שלך. כתובת השרת מסונכרנת למכשירים האחרים שלך. מפתח ה-API נשאר במכשיר הזה.",
+  "settings_immich_serverUrl": "כתובת השרת",
+  "settings_immich_serverUrlInvalid": "הזן כתובת שמתחילה ב-https:// או ב-http://",
+  "settings_immich_apiKey": "מפתח API",
+  "settings_immich_apiKeyHelp": "צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_httpWarning": "בלי https, מפתח ה-API עובר ללא הצפנה",
+  "settings_immich_save": "בדיקה ושמירה",
+  "settings_immich_connectedAs": "מחובר ל-Immich בתור {name}",
+  "settings_immich_signedInAs": "מחובר כ-{name}",
+  "settings_immich_error_unreachable": "לא ניתן להגיע לשרת",
+  "settings_immich_error_keyRejected": "השרת לא קיבל את מפתח ה-API",
+  "settings_immich_error_tooOld": "גרסת Immich הזו ישנה מדי עבור Submersion",
+  "settings_immich_error_badAnswer": "הכתובת לא עונה כמו שרת Immich",
+  "settings_immich_error_status": "השרת ענה עם השגיאה {code}",
+  "settings_connectedAccounts_usage_immich": "Immich"
 }

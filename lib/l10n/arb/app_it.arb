@@ -20733,5 +20733,22 @@
   "transmitters_onConfiguration": "Impostato dalle configurazioni bombole",
   "transmitters_field_onConfiguration": "Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all'immersione, non dalle impostazioni qui sotto.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Scegli una configurazione delle bombole",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un'immersione e usa Applica configurazione."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un'immersione e usa Applica configurazione.",
+  "settings_immich_title": "Immich",
+  "settings_immich_subtitle": "Collega foto e video del tuo server Immich alle immersioni",
+  "settings_immich_description": "Submersion collega le foto e i video del tuo server Immich scattati durante le tue immersioni. L'indirizzo del server viene sincronizzato con gli altri dispositivi. La chiave API resta su questo dispositivo.",
+  "settings_immich_serverUrl": "Indirizzo del server",
+  "settings_immich_serverUrlInvalid": "Inserisci un indirizzo che inizi con https:// o http://",
+  "settings_immich_apiKey": "Chiave API",
+  "settings_immich_apiKeyHelp": "Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_httpWarning": "Senza https, la chiave API viaggia in chiaro",
+  "settings_immich_save": "Verifica e salva",
+  "settings_immich_connectedAs": "Connesso a Immich come {name}",
+  "settings_immich_signedInAs": "Connesso come {name}",
+  "settings_immich_error_unreachable": "Impossibile raggiungere il server",
+  "settings_immich_error_keyRejected": "Il server non ha accettato la chiave API",
+  "settings_immich_error_tooOld": "Questa versione di Immich è troppo vecchia per Submersion",
+  "settings_immich_error_badAnswer": "L'indirizzo non risponde come un server Immich",
+  "settings_immich_error_status": "Il server ha risposto con l'errore {code}",
+  "settings_connectedAccounts_usage_immich": "Immich"
 }

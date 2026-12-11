@@ -112121,6 +112121,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Settings page and Media Sources row title for the Immich photo server connection; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_immich_title;
+
+  /// Media Sources row subtitle for the Immich connection
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos and videos from your Immich server to dives'**
+  String get settings_immich_subtitle;
+
+  /// Explanation at the top of the Immich settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.'**
+  String get settings_immich_description;
+
+  /// Immich settings: label of the server URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get settings_immich_serverUrl;
+
+  /// Immich settings: error under the server URL field when it is not an http or https address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with https:// or http://'**
+  String get settings_immich_serverUrlInvalid;
+
+  /// Immich settings: label of the API key field
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settings_immich_apiKey;
+
+  /// Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.'**
+  String get settings_immich_apiKeyHelp;
+
+  /// Warning under the Immich server address when it starts with http://
+  ///
+  /// In en, this message translates to:
+  /// **'Without https, the API key travels unencrypted'**
+  String get settings_immich_httpWarning;
+
+  /// Immich settings: button that tests the connection and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Test and save'**
+  String get settings_immich_save;
+
+  /// Immich settings: snackbar after a successful connection test
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Immich as {name}'**
+  String settings_immich_connectedAs(String name);
+
+  /// Immich settings: subtitle under the server address once connected; name is the Immich user name or email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String settings_immich_signedInAs(String name);
+
+  /// Immich error: no connection to the server
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached'**
+  String get settings_immich_error_unreachable;
+
+  /// Immich error: the server answered 401 or 403
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept the API key'**
+  String get settings_immich_error_keyRejected;
+
+  /// Immich error: the server does not know an endpoint Submersion uses
+  ///
+  /// In en, this message translates to:
+  /// **'This Immich version is too old for Submersion'**
+  String get settings_immich_error_tooOld;
+
+  /// Immich error: the answer was not the expected JSON, e.g. a login page in front of the server
+  ///
+  /// In en, this message translates to:
+  /// **'The address does not answer like an Immich server'**
+  String get settings_immich_error_badAnswer;
+
+  /// Immich error: any other HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with error {code}'**
+  String settings_immich_error_status(int code);
+
+  /// What an Immich account is used for on the Connected accounts page; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_connectedAccounts_usage_immich;
 }
 
 class _AppLocalizationsDelegate

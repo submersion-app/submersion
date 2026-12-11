@@ -229,6 +229,17 @@ void main() {
     expect(usages, [const AccountUsage(AccountUsageKind.lightroom)]);
   });
 
+  test('an Immich account is the Immich connector', () async {
+    final account = await accounts.create(
+      kind: AccountKind.immich,
+      label: 'photos.example.com',
+    );
+
+    final usages = (await service().load()).usagesOf(account);
+
+    expect(usages, [const AccountUsage(AccountUsageKind.immich)]);
+  });
+
   test('every usage of one account, in a fixed order', () async {
     final account = await accounts.create(
       kind: AccountKind.dropbox,
