@@ -20865,7 +20865,7 @@
   "settings_immich_serverUrl": "Serveradresse",
   "settings_immich_serverUrlInvalid": "Gib eine Adresse ein, die mit https:// oder http:// beginnt",
   "settings_immich_apiKey": "API-Schlüssel",
-  "settings_immich_apiKeyHelp": "Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, album.read, user.read.",
   "settings_immich_httpWarning": "Ohne https wird der API-Schlüssel unverschlüsselt übertragen",
   "settings_immich_save": "Testen und speichern",
   "settings_immich_connectedAs": "Mit Immich verbunden als {name}",

@@ -18,11 +18,10 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
-import 'package:submersion/features/media/data/services/network_video_cache.dart';
+import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 
 import '../../../../support/fake_keychain_storage.dart';
@@ -79,24 +78,9 @@ class _WrongAdapter extends AccountProviderAdapter {
   Future<void> disconnect(domain.ConnectedAccount account) async {}
 }
 
-class _FakeVideoCache extends Fake implements NetworkVideoCache {
-  final requested = <Uri>[];
-
-  @override
-  Future<String?> fileFor(Uri url) async {
-    requested.add(url);
-    return 'video.mp4';
-  }
-}
-
-/// Gives [immichHeadersFor] a [Ref] to read with.
-final _headersProbe = FutureProvider.family<Map<String, String>?, Uri>(
-  (ref, uri) => immichHeadersFor(ref, uri),
-);
-
-/// Gives [immichVideoFile] a [Ref] to read with.
-final _videoProbe = FutureProvider.family<String?, MediaItem>(
-  (ref, item) => immichVideoFile(ref, item),
+/// Gives [immichStreamPlayback] a [Ref] to read with.
+final _videoProbe = FutureProvider.family<StreamPlayback?, MediaItem>(
+  (ref, item) => immichStreamPlayback(ref, item),
 );
 
 MediaItem _item({
@@ -144,7 +128,6 @@ void main() {
   ProviderContainer container(
     List<domain.ConnectedAccount> rows, {
     AccountProviderAdapter? registered,
-    NetworkVideoCache? videoCache,
   }) {
     final accounts = _FakeAccounts(rows);
     final c = ProviderContainer(
@@ -156,8 +139,6 @@ void main() {
           AccountProviderRegistry([registered ?? adapter]),
         ),
         mediaStoreEnqueueProvider.overrideWithValue((_) {}),
-        if (videoCache != null)
-          networkVideoCacheProvider.overrideWithValue(videoCache),
       ],
     );
     addTearDown(() async {
@@ -317,45 +298,6 @@ void main() {
     });
   });
 
-  group('immichHeadersFor', () {
-    test(
-      'gives the key headers for an API address of a signed-in server',
-      () async {
-        await adapter.saveApiKey('acc-1', _key);
-        final c = container([_account('acc-1')]);
-
-        final headers = await c.read(
-          _headersProbe(Uri.parse('$_server/api/assets/a1/original')).future,
-        );
-
-        expect(headers, {'x-api-key': _key});
-      },
-    );
-
-    test('is null for another server', () async {
-      await adapter.saveApiKey('acc-1', _key);
-      final c = container([_account('acc-1')]);
-
-      final headers = await c.read(
-        _headersProbe(
-          Uri.parse('https://other.example.test/api/assets/a1/original'),
-        ).future,
-      );
-
-      expect(headers, isNull);
-    });
-
-    test('is null without a key on this device', () async {
-      final c = container([_account('acc-1')]);
-
-      final headers = await c.read(
-        _headersProbe(Uri.parse('$_server/api/assets/a1/original')).future,
-      );
-
-      expect(headers, isNull);
-    });
-  });
-
   group('immichAccountOf and immichWebUrlOf', () {
     final accounts = [_account('acc-1')];
 
@@ -390,44 +332,40 @@ void main() {
     });
   });
 
-  group('immichVideoFile', () {
+  group('immichStreamPlayback', () {
     final video = _item(type: MediaType.video);
 
     test('is null for a photo', () async {
-      final cache = _FakeVideoCache();
       await adapter.saveApiKey('acc-1', _key);
-      final c = container([_account('acc-1')], videoCache: cache);
+      final c = container([_account('acc-1')]);
 
       expect(await c.read(_videoProbe(_item()).future), isNull);
-      expect(cache.requested, isEmpty);
     });
 
     test('is null for an unknown account', () async {
-      final cache = _FakeVideoCache();
-      final c = container(const [], videoCache: cache);
+      final c = container(const []);
 
       expect(await c.read(_videoProbe(video).future), isNull);
-      expect(cache.requested, isEmpty);
     });
 
     test('is null without a key on this device', () async {
-      final cache = _FakeVideoCache();
-      final c = container([_account('acc-1')], videoCache: cache);
+      final c = container([_account('acc-1')]);
 
       expect(await c.read(_videoProbe(video).future), isNull);
-      expect(cache.requested, isEmpty);
     });
 
-    test("downloads the original through the video cache", () async {
-      final cache = _FakeVideoCache();
+    test('streams the playback address with the key header', () async {
       await adapter.saveApiKey('acc-1', _key);
-      final c = container([_account('acc-1')], videoCache: cache);
+      final c = container([_account('acc-1')]);
 
-      expect(await c.read(_videoProbe(video).future), 'video.mp4');
+      final playback = await c.read(_videoProbe(video).future);
+      final candidate = playback!.candidates.single;
+
       expect(
-        cache.requested.single.toString(),
-        '$_server/api/assets/asset-1/original',
+        (await candidate.open()).toString(),
+        '$_server/api/assets/asset-1/video/playback',
       );
+      expect(candidate.headers, {'x-api-key': _key});
     });
   });
 

@@ -71759,7 +71759,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

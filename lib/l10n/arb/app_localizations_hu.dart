@@ -71747,7 +71747,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

@@ -73361,7 +73361,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.';
+      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

@@ -72190,7 +72190,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

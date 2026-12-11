@@ -70712,7 +70712,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.';
+      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

@@ -30,7 +30,8 @@ class VideoPlaybackOpener {
   VideoPlaybackOpener(
     this.playback, {
     required void Function(VideoPlayerController controller) release,
-    VideoPlayerController Function(Uri url)? network,
+    VideoPlayerController Function(Uri url, Map<String, String> headers)?
+    network,
     VideoPlayerController Function(String path)? file,
     double Function()? volume,
     VideoFileLeaser? lease,
@@ -40,8 +41,9 @@ class VideoPlaybackOpener {
        _lease = lease,
        _network =
            network ??
-           ((url) => VideoPlayerController.networkUrl(
+           ((url, headers) => VideoPlayerController.networkUrl(
              url,
+             httpHeaders: headers,
              videoPlayerOptions: _options,
            )),
        _file =
@@ -58,7 +60,8 @@ class VideoPlaybackOpener {
 
   final VideoPlayback playback;
   final void Function(VideoPlayerController controller) _release;
-  final VideoPlayerController Function(Uri url) _network;
+  final VideoPlayerController Function(Uri url, Map<String, String> headers)
+  _network;
   final VideoPlayerController Function(String path) _file;
 
   /// The volume a player opens at, read at each open; null leaves the
@@ -283,7 +286,7 @@ class VideoPlaybackOpener {
       throw StateError('the opener was disposed');
     }
     _open.add((candidate, url));
-    final controller = _network(url);
+    final controller = _network(url, candidate.headers);
     try {
       await _initialize(controller);
     } on Object {

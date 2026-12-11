@@ -20739,7 +20739,7 @@
   "settings_immich_serverUrl": "サーバーアドレス",
   "settings_immich_serverUrlInvalid": "https:// または http:// で始まるアドレスを入力してください",
   "settings_immich_apiKey": "API キー",
-  "settings_immich_apiKeyHelp": "Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。",
+  "settings_immich_apiKeyHelp": "Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, album.read, user.read。",
   "settings_immich_httpWarning": "https を使わないと、API キーは暗号化されずに送信されます",
   "settings_immich_save": "テストして保存",
   "settings_immich_connectedAs": "{name} として Immich に接続しました",

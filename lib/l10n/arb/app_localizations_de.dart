@@ -72040,7 +72040,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

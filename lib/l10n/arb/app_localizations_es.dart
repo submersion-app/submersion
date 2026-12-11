@@ -72225,7 +72225,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

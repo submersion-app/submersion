@@ -67658,7 +67658,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read。';
+      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, album.read, user.read。';
 
   @override
   String get settings_immich_httpWarning => '未使用 https 时，API 密钥将以明文传输';

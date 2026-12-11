@@ -69201,7 +69201,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。';
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, album.read, user.read。';
 
   @override
   String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';

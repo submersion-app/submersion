@@ -112161,7 +112161,7 @@ abstract class AppLocalizations {
   /// Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them
   ///
   /// In en, this message translates to:
-  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.'**
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.'**
   String get settings_immich_apiKeyHelp;
 
   /// Warning under the Immich server address when it starts with http://

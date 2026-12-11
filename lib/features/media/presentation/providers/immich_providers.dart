@@ -12,11 +12,12 @@ import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
+import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as media;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
-import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 
@@ -132,23 +133,12 @@ String? immichWebUrlOf(
   return ImmichApiClient.assetWebUrl(server, assetId);
 }
 
-/// Key headers for an Immich API [uri] this device has a key for. The
-/// network video cache uses them, as a player sends no headers.
-Future<Map<String, String>?> immichHeadersFor(Ref ref, Uri uri) async {
-  final url = uri.toString();
-  final adapter = ref.read(immichAccountAdapterProvider);
-  for (final account in await ref.read(immichAccountsProvider.future)) {
-    final client = await adapter.clientFor(account);
-    if (client != null && url.startsWith('${client.baseUrl}/api/')) {
-      return client.headers;
-    }
-  }
-  return null;
-}
-
-/// The original of an Immich video, downloaded on first use; null without
-/// the key here or when the server is out of reach.
-Future<String?> immichVideoFile(Ref ref, media.MediaItem item) async {
+/// An Immich video streamed from the server with the account's key; null
+/// for anything else, or without the key here.
+Future<StreamPlayback?> immichStreamPlayback(
+  Ref ref,
+  media.MediaItem item,
+) async {
   final assetId = item.remoteAssetId;
   if (!item.isVideo ||
       item.sourceType != MediaSourceType.serviceConnector ||
@@ -164,9 +154,14 @@ Future<String?> immichVideoFile(Ref ref, media.MediaItem item) async {
       .read(immichAccountAdapterProvider)
       .clientFor(account);
   if (client == null) return null;
-  return ref
-      .read(networkVideoCacheProvider)
-      .fileFor(client.originalUri(assetId));
+  return StreamPlayback([
+    StreamCandidate(
+      tier: ServedTier.original,
+      open: () async => client.playbackUri(assetId),
+      close: (_) {},
+      headers: client.headers,
+    ),
+  ]);
 }
 
 final immichScanServiceProvider = Provider<ImmichScanService>((ref) {

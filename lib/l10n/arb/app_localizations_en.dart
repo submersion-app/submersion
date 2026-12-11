@@ -71096,7 +71096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

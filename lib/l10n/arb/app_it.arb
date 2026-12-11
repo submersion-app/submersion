@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Indirizzo del server",
   "settings_immich_serverUrlInvalid": "Inserisci un indirizzo che inizi con https:// o http://",
   "settings_immich_apiKey": "Chiave API",
-  "settings_immich_apiKeyHelp": "Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, album.read, user.read.",
   "settings_immich_httpWarning": "Senza https, la chiave API viaggia in chiaro",
   "settings_immich_save": "Verifica e salva",
   "settings_immich_connectedAs": "Connesso a Immich come {name}",

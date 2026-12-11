@@ -41618,7 +41618,7 @@
   "@settings_immich_serverUrlInvalid": {"description": "Immich settings: error under the server URL field when it is not an http or https address"},
   "settings_immich_apiKey": "API key",
   "@settings_immich_apiKey": {"description": "Immich settings: label of the API key field"},
-  "settings_immich_apiKeyHelp": "Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, album.read, user.read.",
   "@settings_immich_apiKeyHelp": {"description": "Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them"},
   "settings_immich_httpWarning": "Without https, the API key travels unencrypted",
   "@settings_immich_httpWarning": {"description": "Warning under the Immich server address when it starts with http://"},

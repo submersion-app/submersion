@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Dirección del servidor",
   "settings_immich_serverUrlInvalid": "Introduce una dirección que empiece por https:// o http://",
   "settings_immich_apiKey": "Clave API",
-  "settings_immich_apiKeyHelp": "Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, album.read, user.read.",
   "settings_immich_httpWarning": "Sin https, la clave API viaja sin cifrar",
   "settings_immich_save": "Probar y guardar",
   "settings_immich_connectedAs": "Conectado a Immich como {name}",

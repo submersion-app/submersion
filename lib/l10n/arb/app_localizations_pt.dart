@@ -72156,7 +72156,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crie uma chave no Immich em Configurações da conta > Chaves de API com estas permissões: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Crie uma chave no Immich em Configurações da conta > Chaves de API com estas permissões: asset.read, asset.view, album.read, user.read.';
 
   @override
   String get settings_immich_httpWarning =>

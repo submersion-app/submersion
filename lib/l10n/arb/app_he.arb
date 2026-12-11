@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "כתובת השרת",
   "settings_immich_serverUrlInvalid": "הזן כתובת שמתחילה ב-https:// או ב-http://",
   "settings_immich_apiKey": "מפתח API",
-  "settings_immich_apiKeyHelp": "צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, album.read, user.read.",
   "settings_immich_httpWarning": "בלי https, מפתח ה-API עובר ללא הצפנה",
   "settings_immich_save": "בדיקה ושמירה",
   "settings_immich_connectedAs": "מחובר ל-Immich בתור {name}",
