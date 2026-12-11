@@ -82,15 +82,25 @@ class ImmichApiClient {
   Future<List<ImmichAsset>> searchByTakenRange(
     DateTime after,
     DateTime before,
-  ) async {
+  ) => _search({
+    'takenAfter': after.toUtc().toIso8601String(),
+    'takenBefore': before.toUtc().toIso8601String(),
+  });
+
+  /// Every asset of album [id], whoever added it. Albums no longer list
+  /// their assets themselves, so this asks the search.
+  Future<List<ImmichAsset>> albumAssets(String id) => _search({
+    'albumIds': [id],
+  });
+
+  Future<List<ImmichAsset>> _search(Map<String, Object?> filter) async {
     final assets = <ImmichAsset>[];
     int? page = 1;
     for (var i = 0; i < _maxPages && page != null; i++) {
       final request = http.Request('POST', _uri('/search/metadata'))
         ..headers['Content-Type'] = 'application/json'
         ..body = jsonEncode({
-          'takenAfter': after.toUtc().toIso8601String(),
-          'takenBefore': before.toUtc().toIso8601String(),
+          ...filter,
           'withExif': true,
           'size': _pageSize,
           'page': page,
@@ -118,15 +128,6 @@ class ImmichApiClient {
     return list.map(ImmichAlbum.fromJson).nonNulls.toList();
   }
 
-  Future<List<ImmichAsset>> albumAssets(String id) async {
-    final json = await _json(_get(_uri('/albums/$id')));
-    final assets = json is Map ? json['assets'] : null;
-    if (assets is! List) {
-      throw const ImmichApiException(ImmichErrorKind.badAnswer);
-    }
-    return assets.map(ImmichAsset.fromJson).nonNulls.toList();
-  }
-
   /// The small thumbnail (about 250 px), or the preview (about 1440 px).
   Future<Uint8List> thumbnail(String id, {bool preview = false}) async =>
       (await _send(
@@ -137,8 +138,9 @@ class ImmichApiClient {
         ),
       )).bodyBytes;
 
-  /// The original file's address, for streaming with [headers].
-  Uri originalUri(String id) => _uri('/assets/$id/original');
+  /// The video to play, for streaming with [headers]: Immich's encoded
+  /// copy when it made one, else the original. Needs only `asset.view`.
+  Uri playbackUri(String id) => _uri('/assets/$id/video/playback');
 
   /// The asset's page in Immich's web app. Needs no key: the browser signs
   /// in itself.

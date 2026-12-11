@@ -116,12 +116,18 @@ void main() {
     expect(albums.map((a) => (a.id, a.ownerId)), [('b', 'u1'), ('c', 'u2')]);
   });
 
-  test('albumAssets reads the album assets', () async {
+  test('albumAssets searches by album, since albums list none', () async {
     final assets = await client((request) async {
-      expect(request.url.path, '/api/albums/x1');
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/search/metadata');
+      final body = jsonDecode(request.body) as Map<String, Object?>;
+      expect(body['albumIds'], ['x1']);
+      expect(body.containsKey('takenAfter'), isFalse);
       return json({
-        'id': 'x1',
-        'assets': [asset('a'), asset('v', type: 'VIDEO')],
+        'assets': {
+          'items': [asset('a'), asset('v', type: 'VIDEO')],
+          'nextPage': null,
+        },
       });
     }).albumAssets('x1');
 
@@ -142,7 +148,10 @@ void main() {
       '$baseUrl/api/assets/a/thumbnail?size=thumbnail',
       '$baseUrl/api/assets/a/thumbnail?size=preview',
     ]);
-    expect(api.originalUri('a').toString(), '$baseUrl/api/assets/a/original');
+    expect(
+      api.playbackUri('a').toString(),
+      '$baseUrl/api/assets/a/video/playback',
+    );
     expect(api.headers, {'x-api-key': apiKey});
   });
 
