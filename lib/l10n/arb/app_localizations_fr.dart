@@ -72390,4 +72390,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_connector_suggestions_title => 'Photos suggérées';
+
+  @override
+  String get media_immich_openInImmich => 'Ouvrir dans Immich';
+
+  @override
+  String get media_immich_viewOriginal => 'Voir l\'original';
+
+  @override
+  String get media_immich_originalFailed =>
+      'Impossible de charger l\'original depuis Immich.';
 }

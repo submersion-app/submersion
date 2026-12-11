@@ -145,7 +145,8 @@ extension _ViewerActions on _MediaViewerPageState {
     // button and the video-poster overlay, which are gated on this URL.
     if (!lightroomUiEnabled) return null;
     if (item.sourceType != MediaSourceType.serviceConnector ||
-        item.remoteAssetId == null) {
+        item.remoteAssetId == null ||
+        ref.watch(immichAccountIdsProvider).contains(item.connectorAccountId)) {
       return null;
     }
     final catalogId = ref
@@ -154,6 +155,43 @@ extension _ViewerActions on _MediaViewerPageState {
         ?.accountIdentifier;
     if (catalogId == null) return null;
     return LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!);
+  }
+
+  /// The item's page in Immich's web app, or null when it is not an
+  /// Immich row. Offered on every device: the browser signs in itself.
+  String? _immichWebUrl(MediaItem item) =>
+      immichWebUrlOf(ref.watch(immichAccountsProvider).value, item);
+
+  /// Shows [item]'s original, loaded from Immich, when it is an Immich
+  /// photo whose account has its key on this device; null otherwise.
+  VoidCallback? _viewImmichOriginal(MediaItem item) {
+    final account = immichAccountOf(
+      ref.watch(immichAccountsProvider).value,
+      item,
+    );
+    final assetId = item.remoteAssetId;
+    final signedIn =
+        ref.watch(immichSignedInIdsProvider).value?.contains(account?.id) ??
+        false;
+    if (account == null || assetId == null || item.isVideo || !signedIn) {
+      return null;
+    }
+    return () => unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ImmichOriginalPage(
+            title: item.originalFilename,
+            load: () async {
+              final client = await ref
+                  .read(immichAccountAdapterProvider)
+                  .clientFor(account);
+              if (client == null) return null;
+              return client.original(assetId);
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _shareCurrentPhoto(MediaItem item, Rect? anchor) async {

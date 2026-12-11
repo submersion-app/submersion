@@ -20756,5 +20756,8 @@
   "settings_immich_scan_summary": "{attached} مرتبطة، {suggested} مقترحة، {skipped} مرتبطة بالفعل",
   "settings_immich_scan_failed": "فشل الفحص الأخير",
   "media_immich_scanTooltip": "فحص Immich بحثا عن الصور",
-  "media_connector_suggestions_title": "صور مقترحة"
+  "media_connector_suggestions_title": "صور مقترحة",
+  "media_immich_openInImmich": "فتح في Immich",
+  "media_immich_viewOriginal": "عرض الأصل",
+  "media_immich_originalFailed": "تعذر تحميل الأصل من Immich."
 }

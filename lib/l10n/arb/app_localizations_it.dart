@@ -72257,4 +72257,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_connector_suggestions_title => 'Foto suggerite';
+
+  @override
+  String get media_immich_openInImmich => 'Apri in Immich';
+
+  @override
+  String get media_immich_viewOriginal => 'Visualizza originale';
+
+  @override
+  String get media_immich_originalFailed =>
+      'Impossibile caricare l\'originale da Immich.';
 }

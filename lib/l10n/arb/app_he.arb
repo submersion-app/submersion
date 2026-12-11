@@ -20756,5 +20756,8 @@
   "settings_immich_scan_summary": "{attached} קושרו, {suggested} הוצעו, {skipped} כבר מקושרות",
   "settings_immich_scan_failed": "הסריקה האחרונה נכשלה",
   "media_immich_scanTooltip": "סרוק את Immich לחיפוש תמונות",
-  "media_connector_suggestions_title": "תמונות מוצעות"
+  "media_connector_suggestions_title": "תמונות מוצעות",
+  "media_immich_openInImmich": "פתח ב-Immich",
+  "media_immich_viewOriginal": "הצג מקור",
+  "media_immich_originalFailed": "לא ניתן לטעון את המקור מ-Immich."
 }

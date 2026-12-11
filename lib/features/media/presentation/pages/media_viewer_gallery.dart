@@ -121,6 +121,8 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
   Widget build(BuildContext context) {
     final mediaList = widget.mediaList;
     final people = widget.people;
+    final immichAccounts = ref.watch(immichAccountsProvider).value;
+    final immichSignedIn = ref.watch(immichSignedInIdsProvider).value;
     final gallery = PhotoViewGallery.builder(
       // Tag mode holds the page still, so dragging a box never swipes.
       scrollPhysics: people.active || widget.pagingLocked
@@ -144,8 +146,14 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // Lightroom-linked videos are poster-only (the original is never
           // downloaded), so show the poster with an Open-in-Lightroom play
           // affordance instead of the local player, which would otherwise
-          // fail with "video file not found".
-          if (item.sourceType == MediaSourceType.serviceConnector) {
+          // fail with "video file not found". An Immich video plays its
+          // original, streamed with the account's key, on a device that has
+          // the key; elsewhere it shows its poster and opens in Immich.
+          final immichPlays =
+              immichAccountOf(immichAccounts, item) != null &&
+              (immichSignedIn?.contains(item.connectorAccountId) ?? false);
+          if (item.sourceType == MediaSourceType.serviceConnector &&
+              !immichPlays) {
             return PhotoViewGalleryPageOptions.customChild(
               minScale: PhotoViewComputedScale.contained,
               maxScale: PhotoViewComputedScale.contained,
@@ -381,9 +389,11 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
   }
 }
 
-/// A Lightroom-linked video: the original is never downloaded (only a poster
-/// rendition is stored), so this shows the poster with a play badge that
-/// opens the video in Lightroom rather than attempting local playback.
+/// A connector video this device cannot play: a Lightroom-linked one (the
+/// original is never downloaded, only a poster rendition is stored), or an
+/// Immich one without the account's key here. Shows the poster with a play
+/// badge that opens the video in Lightroom or Immich rather than attempting
+/// local playback.
 class _ConnectorVideoItem extends ConsumerWidget {
   final MediaItem item;
 
@@ -409,13 +419,20 @@ class _ConnectorVideoItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final immichAccounts = ref.watch(immichAccountsProvider).value;
+    final isImmich = immichAccountOf(immichAccounts, item) != null;
     final catalogId = ref
         .watch(lightroomAccountProvider)
         .value
         ?.accountIdentifier;
-    final url = (catalogId != null && item.remoteAssetId != null)
+    final url = isImmich
+        ? immichWebUrlOf(immichAccounts, item)
+        : (catalogId != null && item.remoteAssetId != null)
         ? LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!)
         : null;
+    final openLabel = isImmich
+        ? context.l10n.media_immich_openInImmich
+        : context.l10n.media_lightroom_openInLightroom;
     // Shared open action: drives both the pointer tap (GestureDetector) and the
     // semantic activation on the labeled play button so screen readers can
     // actually trigger it, not just announce it.
@@ -429,7 +446,7 @@ class _ConnectorVideoItem extends ConsumerWidget {
       children: [
         Semantics(
           button: url != null,
-          label: context.l10n.media_lightroom_openInLightroom,
+          label: openLabel,
           onTap: onOpen,
           child: Container(
             width: 72,
@@ -446,7 +463,7 @@ class _ConnectorVideoItem extends ConsumerWidget {
           // Label already voiced by the Semantics button above.
           ExcludeSemantics(
             child: Text(
-              context.l10n.media_lightroom_openInLightroom,
+              openLabel,
               style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
             ),
           ),

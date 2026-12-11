@@ -70775,4 +70775,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_connector_suggestions_title => 'תמונות מוצעות';
+
+  @override
+  String get media_immich_openInImmich => 'פתח ב-Immich';
+
+  @override
+  String get media_immich_viewOriginal => 'הצג מקור';
+
+  @override
+  String get media_immich_originalFailed => 'לא ניתן לטעון את המקור מ-Immich.';
 }

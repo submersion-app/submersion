@@ -16,6 +16,7 @@ import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
@@ -220,6 +221,10 @@ Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
       if (path != null) return path;
     }
   }
+
+  // An Immich video: its original, downloaded with the account's key.
+  final immich = await immichVideoFile(ref, item);
+  if (immich != null) return immich;
 
   // This device's offline copy (issue #5443), which needs no store.
   final kept = await ref

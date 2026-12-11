@@ -156,6 +156,11 @@ class ImmichApiClient {
   /// The original file's address, for streaming with [headers].
   Uri originalUri(String id) => _uri('/assets/$id/original');
 
+  /// The asset's page in Immich's web app on the server at [baseUrl]
+  /// (normalized). Needs no key: the browser signs in itself.
+  static String assetWebUrl(String baseUrl, String assetId) =>
+      '$baseUrl/photos/$assetId';
+
   http.Request _get(Uri uri) => http.Request('GET', uri);
 
   Future<Object?> _json(http.Request request) async {

@@ -380,7 +380,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
 
     if (_error != null) {
-      return Center(
+      final message = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -392,6 +392,18 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             ),
           ],
         ),
+      );
+      // A connector video that did not stream (an Immich server out of
+      // reach) still has its poster: the stored one, under the message.
+      if (widget.item.sourceType != MediaSourceType.serviceConnector) {
+        return message;
+      }
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          MediaItemView(item: widget.item, fit: BoxFit.contain),
+          message,
+        ],
       );
     }
 

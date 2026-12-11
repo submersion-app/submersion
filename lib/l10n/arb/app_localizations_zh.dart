@@ -67719,4 +67719,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_connector_suggestions_title => '建议的照片';
+
+  @override
+  String get media_immich_openInImmich => '在 Immich 中打开';
+
+  @override
+  String get media_immich_viewOriginal => '查看原图';
+
+  @override
+  String get media_immich_originalFailed => '无法从 Immich 加载原图。';
 }

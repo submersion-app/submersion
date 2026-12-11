@@ -20756,5 +20756,8 @@
   "settings_immich_scan_summary": "已关联 {attached} 张，建议 {suggested} 张，{skipped} 张已关联",
   "settings_immich_scan_failed": "上次扫描失败",
   "media_immich_scanTooltip": "在 Immich 中扫描照片",
-  "media_connector_suggestions_title": "建议的照片"
+  "media_connector_suggestions_title": "建议的照片",
+  "media_immich_openInImmich": "在 Immich 中打开",
+  "media_immich_viewOriginal": "查看原图",
+  "media_immich_originalFailed": "无法从 Immich 加载原图。"
 }

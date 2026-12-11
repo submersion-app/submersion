@@ -146,6 +146,15 @@ extension _ViewerChrome on _MediaViewerPageState {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
+          onOpenInImmich: scratch || _immichWebUrl(currentItem) == null
+              ? null
+              : () => unawaited(
+                  launchUrl(
+                    Uri.parse(_immichWebUrl(currentItem)!),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+          onViewOriginal: scratch ? null : _viewImmichOriginal(currentItem),
           onMarineLifeLabels: labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,
