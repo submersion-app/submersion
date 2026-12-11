@@ -83,6 +83,17 @@ final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
   ];
 });
 
+/// The ids of every Immich account in the library, empty while loading.
+/// Their `serviceConnector` rows are thumb-only in the media store.
+final immichAccountIdsProvider = Provider<Set<String>>(
+  (ref) => {
+    for (final account
+        in ref.watch(immichAccountsProvider).value ??
+            const <domain.ConnectedAccount>[])
+      account.id,
+  },
+);
+
 /// The ids of the Immich accounts with an API key on this device.
 final immichSignedInIdsProvider = FutureProvider<Set<String>>((ref) async {
   final accounts = await ref.watch(immichAccountsProvider.future);

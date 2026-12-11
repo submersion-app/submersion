@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media_store/data/kept_copies_lookup.dart';
@@ -26,6 +27,17 @@ bool storeConfirmed(MediaItem item, {required bool thumbnail}) =>
     (item.remoteUploadedAt != null ||
         item.remoteCompressedUploadedAt != null ||
         (thumbnail && item.remoteThumbUploadedAt != null));
+
+/// Whether the store asks for [item]'s thumbnail: on a thumbnail request,
+/// and on a full-size one for a row whose store copy is only a thumbnail
+/// (a connector video, an Immich row: thumb stamped, no original and no
+/// rendition), which then falls back to that thumbnail.
+bool storeAsksThumbnail(MediaItem item, {required bool thumbnail}) =>
+    thumbnail ||
+    (item.sourceType == MediaSourceType.serviceConnector &&
+        item.remoteThumbUploadedAt != null &&
+        item.remoteUploadedAt == null &&
+        item.remoteCompressedUploadedAt == null);
 
 /// The full verdict for one tile: what to draw and how it was reached.
 class TileResolution {
@@ -110,7 +122,10 @@ class MediaTileResolver {
       return TileResolution(data: native);
     }
     final nativeFailure = native.kind;
-    final kept = await _kept?.call(item, thumbnail: thumbnail);
+    // The tier the store serves: a full-size request for a thumb-only row
+    // takes its thumbnail. [thumbnail] keeps saying what was asked.
+    final storeThumb = storeAsksThumbnail(item, thumbnail: thumbnail);
+    final kept = await _kept?.call(item, thumbnail: storeThumb);
     if (kept != null) {
       return TileResolution(
         data: kept,
@@ -119,14 +134,14 @@ class MediaTileResolver {
         nativeFailure: nativeFailure,
       );
     }
-    if (!storeConfirmed(item, thumbnail: thumbnail)) {
+    if (!storeConfirmed(item, thumbnail: storeThumb)) {
       // A foreign row whose stamps have not reached this device (late, or
       // lost in a merge) may still be in the store this device is attached
       // to (media sync program spec 7.2). Only fromOtherDevice: notFound is
       // the linking device's own verdict that the bytes are gone.
       if (nativeFailure == UnavailableKind.fromOtherDevice &&
           item.contentHash != null) {
-        return _probe(item, native, thumbnail: thumbnail);
+        return _probe(item, native, thumbnail: storeThumb);
       }
       return TileResolution(data: native, nativeFailure: nativeFailure);
     }
@@ -141,7 +156,7 @@ class MediaTileResolver {
           nativeFailure: nativeFailure,
         );
       }
-      final served = await remote.tryResolveRemote(item, thumbnail: thumbnail);
+      final served = await remote.tryResolveRemote(item, thumbnail: storeThumb);
       if (served != null) {
         return TileResolution(
           data: served,

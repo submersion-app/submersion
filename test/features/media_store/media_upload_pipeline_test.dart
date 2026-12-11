@@ -732,6 +732,42 @@ void main() {
       },
     );
 
+    test('an Immich photo is thumb-only: the preview hashed, only its '
+        'thumb uploaded', () async {
+      final immichPipeline = MediaUploadPipeline(
+        mediaRepository: mediaRepository,
+        queue: queue,
+        store: fakeStore,
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.serviceConnector: connectorResolver,
+        }),
+        cache: cache,
+        immichAccountIds: () async => {'acct1'},
+        now: () => DateTime(2026, 7, 10, 12),
+      );
+      final id = await enqueueConnectorItem(
+        mediaType: domain.MediaType.photo,
+        name: 'reef.heic',
+      );
+      final entry = (await queue.nextPending(DateTime.now()))!;
+      expect(await immichPipeline.process(entry), UploadOutcome.uploaded);
+
+      final item = (await mediaRepository.getMediaById(id))!;
+      // The hash is the preview's, the bytes the resolver served.
+      final preview = File(p.join(root.path, 'preview'))
+        ..writeAsBytesSync(jpegRendition());
+      expect(item.contentHash, (await sha256OfFile(preview)).hash);
+      expect(item.remoteThumbUploadedAt, isNotNull);
+      expect(item.remoteUploadedAt, isNull);
+      expect(item.remoteCompressedUploadedAt, isNull);
+      expect(fakeStore.objects.keys, everyElement(startsWith('smv1/thumbs/')));
+      expect((await queue.allForTesting()).single.state, 'done');
+
+      await queue.enqueueUpload(mediaId: id);
+      final again = (await queue.nextPending(DateTime.now()))!;
+      expect(await immichPipeline.process(again), UploadOutcome.deduplicated);
+    });
+
     test('already thumb-stamped connector video short-circuits as '
         'deduplicated', () async {
       final id = await enqueueConnectorItem(

@@ -48,6 +48,7 @@ void main() {
     MediaType mediaType = MediaType.photo,
     MediaSourceType sourceType = MediaSourceType.platformGallery,
     String? originDeviceId,
+    String? connectorAccountId,
   }) => MediaItem(
     id: '',
     mediaType: mediaType,
@@ -58,6 +59,7 @@ void main() {
     diveId: diveId,
     siteId: siteId,
     originDeviceId: originDeviceId,
+    connectorAccountId: connectorAccountId,
     takenAt: DateTime(2026, 1, 1),
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
@@ -114,6 +116,50 @@ void main() {
     final ids = await repo.getBackfillCandidateIds();
     expect(ids, isNot(contains(fromDesktop.id)));
     expect(ids, containsAll([mine.id, legacy.id]));
+  });
+
+  test('an Immich photo is done once its thumb is uploaded; other '
+      'connector photos still need their original', () async {
+    await insertDive('dive-i1');
+    await db
+        .into(db.connectedAccounts)
+        .insert(
+          ConnectedAccountsCompanion(
+            id: const Value('immich1'),
+            kind: const Value('immich'),
+            label: const Value('photos.example.com'),
+            createdAt: Value(epoch),
+            updatedAt: Value(epoch),
+          ),
+        );
+    Future<MediaItem> connectorPhoto(String name, String? accountId) =>
+        repo.createMedia(
+          item(
+            name,
+            diveId: 'dive-i1',
+            sourceType: MediaSourceType.serviceConnector,
+            connectorAccountId: accountId,
+          ),
+        );
+    final immich = await connectorPhoto('immich.jpg', 'immich1');
+    final lightroom = await connectorPhoto('lightroom.jpg', 'lr1');
+    final legacy = await connectorPhoto('legacy.jpg', null);
+    expect(
+      await repo.getBackfillCandidateIds(),
+      containsAll([immich.id, lightroom.id, legacy.id]),
+    );
+
+    for (final row in [immich, lightroom, legacy]) {
+      await repo.stampRemoteThumbUploaded(
+        row.id,
+        uploadedAt: DateTime(2026, 6),
+      );
+    }
+    final ids = await repo.getBackfillCandidateIds();
+    expect(ids, isNot(contains(immich.id)));
+    expect(ids, containsAll([lightroom.id, legacy.id]));
+    final progress = await repo.countUploadProgress();
+    expect(progress, (copied: 1, total: 3));
   });
 
   group('videos are backfill candidates', () {

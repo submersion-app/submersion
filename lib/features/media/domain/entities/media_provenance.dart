@@ -161,12 +161,14 @@ class BackupFacts {
   final String? queueError;
 
   /// [storeId] is the attached store when known: stamps made in another
-  /// store say nothing about it (issue #3482).
+  /// store say nothing about it (issue #3482). [immichAccountIds] are the
+  /// library's Immich accounts, whose rows are thumb-only.
   factory BackupFacts.from(
     MediaItem raw, {
     required bool storeAttached,
     required QueueFacts? queue,
     String? storeId,
+    Set<String> immichAccountIds = const {},
   }) {
     final item = stampsInStore(raw, storeId);
     final eligible = kUploadableSources.contains(item.sourceType);
@@ -174,7 +176,8 @@ class BackupFacts {
       storeAttached: storeAttached,
       eligible: eligible,
       tier: eligible ? _tierFor(item) : BackupTier.none,
-      backedUp: eligible && isBackedUp(item),
+      backedUp:
+          eligible && isBackedUp(item, immichAccountIds: immichAccountIds),
       originalUploadedAt: item.remoteUploadedAt,
       thumbUploadedAt: item.remoteThumbUploadedAt,
       renditionUploadedAt: item.remoteCompressedUploadedAt,
@@ -260,6 +263,7 @@ class MediaProvenance {
     required bool storeAttached,
     required QueueFacts? queue,
     String? storeId,
+    Set<String> immichAccountIds = const {},
   }) => MediaProvenance(
     origin: OriginFacts.from(item),
     backup: BackupFacts.from(
@@ -267,6 +271,7 @@ class MediaProvenance {
       storeAttached: storeAttached,
       queue: queue,
       storeId: storeId,
+      immichAccountIds: immichAccountIds,
     ),
   );
 }

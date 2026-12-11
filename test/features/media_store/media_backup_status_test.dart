@@ -54,6 +54,18 @@ void main() {
       );
     });
 
+    test('an Immich photo is backed up by its thumb stamp alone', () {
+      final immich = item(
+        sourceType: MediaSourceType.serviceConnector,
+        remoteThumbUploadedAt: stamp,
+      ).copyWith(connectorAccountId: 'immich1');
+      expect(isThumbOnlyMedia(immich, immichAccountIds: {'immich1'}), isTrue);
+      expect(isBackedUp(immich, immichAccountIds: {'immich1'}), isTrue);
+      // A Lightroom photo of the same shape still needs its original.
+      expect(isThumbOnlyMedia(immich), isFalse);
+      expect(isBackedUp(immich), isFalse);
+    });
+
     test('a connector video with no thumb stamp is not backed up', () {
       expect(
         isBackedUp(

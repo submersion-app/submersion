@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
@@ -117,14 +118,17 @@ Future<MediaSourceData> _resolveNative(Ref ref, MediaItem item) async {
 }
 
 Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
+  // A thumb-only row (Immich, a connector video) has only its thumbnail in
+  // the store, which then stands in for the full size.
+  final thumbnail = storeAsksThumbnail(item, thumbnail: false);
   try {
     // This device's offline copy first (issue #5443): it needs no store.
     final kept = await ref
         .read(keptCopiesLookupProvider)
-        .find(item, thumbnail: false);
+        .find(item, thumbnail: thumbnail);
     if (kept != null) return kept;
     final runtime = await ref.read(mediaStoreRuntimeProvider.future);
-    return await runtime?.resolver.tryResolveRemote(item, thumbnail: false);
+    return await runtime?.resolver.tryResolveRemote(item, thumbnail: thumbnail);
   } on Object catch (e, st) {
     _log.warning(
       'Media store fallback failed for media ${item.id}',

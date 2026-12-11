@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/database/database.dart';
@@ -3338,21 +3339,33 @@ class MediaRepository {
   /// video branch a local video could never be uploaded after the fact and
   /// would show a permanent not-backed-up badge.
   ///
-  /// Connector videos are thumb-only (no original in the store by design),
-  /// so the thumb stamp completes them. They never get remoteUploadedAt:
-  /// judging them by it would re-enqueue them on every backfill forever.
+  /// Connector videos and every Immich row are thumb-only (no original in
+  /// the store by design), so the thumb stamp completes them. They never
+  /// get remoteUploadedAt: judging them by it would re-enqueue them on
+  /// every backfill forever. The twin of isThumbOnlyMedia.
   ///
   /// With [storeId], only stamps made in that store, or naming no store,
   /// count: the same view as stampsInStore.
   Expression<bool> _uploadDone(String? storeId) {
+    final m = _db.media;
+    final accounts = _db.connectedAccounts;
+    final immichAccounts = _db.selectOnly(accounts)
+      ..addColumns([accounts.id])
+      ..where(accounts.kind.equals(AccountKind.immich.name));
+    // isNotNull first: IN on a NULL id is NULL, not false, and a NULL here
+    // would drop legacy rows (no account id) from both branches below.
+    final thumbOnly =
+        m.sourceType.equals('serviceConnector') &
+        (m.fileType.equals('video') |
+            (m.connectorAccountId.isNotNull() &
+                m.connectorAccountId.isInQuery(immichAccounts)));
     final stamped =
-        ((_db.media.fileType.equals('photo') |
-                _db.media.sourceType.isIn(['platformGallery', 'localFile'])) &
-            (_db.media.remoteUploadedAt.isNotNull() |
-                _db.media.remoteCompressedUploadedAt.isNotNull())) |
-        (_db.media.fileType.equals('video') &
-            _db.media.sourceType.equals('serviceConnector') &
-            _db.media.remoteThumbUploadedAt.isNotNull());
+        (thumbOnly.not() &
+            (m.fileType.equals('photo') |
+                m.sourceType.isIn(['platformGallery', 'localFile'])) &
+            (m.remoteUploadedAt.isNotNull() |
+                m.remoteCompressedUploadedAt.isNotNull())) |
+        (thumbOnly & m.remoteThumbUploadedAt.isNotNull());
     if (storeId == null) return stamped;
     return stamped &
         (_db.media.remoteStoreId.isNull() |
