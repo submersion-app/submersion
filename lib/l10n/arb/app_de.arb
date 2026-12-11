@@ -10092,6 +10092,7 @@
   "insights_gas_tankConfig_multiGas": "Mehrere Gase",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "Ein Tauchgang zählt als Doppelgerät, wenn eine Flasche die Rolle Doppelgerät hat, und als Sidemount, wenn seine Flaschen Sidemount Links und Sidemount Rechts sind.",
+  "insights_gas_tankConfig_extrasNote": "Dekogas zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten. Mehrere Gase zählt Tauchgänge, bei denen zwei verschiedene Gemische geatmet wurden: Bei einem heruntergeladenen Tauchgang zählt eine Flasche, sobald ein Gaswechsel sie nennt oder ihr Druck sinkt.",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count} Tauchgang hat eine Flasche, die wie ein Doppelgerät aussieht.} other{{count} Tauchgänge haben Flaschen, die wie ein Doppelgerät aussehen.}}",
   "insights_gas_twinSetReview_body": "Ihr Name oder ihre Größe sagt twin, double, D12, 2x12 oder ab {size}, aber ihre Rolle ist Rückengas, daher zählen sie als Einzelgerät.",
   "insights_gas_twinSetReview_mark": "Als Doppelgeräte markieren",

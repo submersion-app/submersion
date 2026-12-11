@@ -35101,6 +35101,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una inmersión cuenta como bibotella cuando una botella tiene el rol Bibotella, y como sidemount cuando sus botellas son Sidemount izquierdo y Sidemount derecho.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Gas de deco cuenta las inmersiones que llevaban una botella con el rol Deco. Varios gases cuenta las inmersiones en las que se respiraron dos mezclas distintas: en una inmersión descargada, una botella cuenta cuando un cambio de gas la nombra o su presión baja.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

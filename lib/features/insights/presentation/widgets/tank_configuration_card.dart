@@ -126,6 +126,15 @@ class TankConfigurationCard extends ConsumerWidget {
       ),
     );
 
+    Widget note(String text) => Text(
+      text,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+
+    final showExtras = stats.extraCounts.values.any((n) => n > 0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -136,7 +145,7 @@ class TankConfigurationCard extends ConsumerWidget {
           theme.colorScheme.primary,
           tankConfigDivesFilter,
         ),
-        if (stats.extraCounts.values.any((n) => n > 0)) ...[
+        if (showExtras) ...[
           const SizedBox(height: 12),
           heading(l10n.insights_gas_tankConfig_extrasHeading),
           bars(
@@ -148,12 +157,13 @@ class TankConfigurationCard extends ConsumerWidget {
         ],
         const SizedBox(height: 12),
         const TwinSetReviewNote(),
-        Text(
-          l10n.insights_gas_tankConfig_note,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
+        note(l10n.insights_gas_tankConfig_note),
+        // Deco gas reads roles, Multi-gas reads what was breathed, so the
+        // two counts can differ on the same dives.
+        if (showExtras) ...[
+          const SizedBox(height: 4),
+          note(l10n.insights_gas_tankConfig_extrasNote),
+        ],
       ],
     );
   }

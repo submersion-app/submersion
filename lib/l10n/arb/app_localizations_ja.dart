@@ -33509,6 +33509,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'タンクの役割が「ツインタンク」のダイブはツインタンク（バックマウント）、タンクが「サイドマウント左」と「サイドマウント右」のダイブはサイドマウントとして数えます。';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      '減圧ガスは、役割が「減圧」のタンクを携行したダイブを数えます。マルチガスは、2種類の異なる混合ガスを呼吸したダイブを数えます。ダウンロードしたダイブでは、ガス切り替えで指定されたか圧力が下がったタンクを呼吸したものとみなします。';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

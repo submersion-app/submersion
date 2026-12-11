@@ -55390,6 +55390,12 @@ abstract class AppLocalizations {
   /// **'A dive counts as twin backmount when a cylinder\'s role is Twin Set, and as sidemount when its cylinders are Sidemount Left and Right.'**
   String get insights_gas_tankConfig_note;
 
+  /// No description provided for @insights_gas_tankConfig_extrasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different mixes: on a downloaded dive, a cylinder counts once a gas switch names it or its pressure drops.'**
+  String get insights_gas_tankConfig_extrasNote;
+
   /// How many dives carry a Back Gas cylinder the retired twin set guess would have counted
   ///
   /// In en, this message translates to:

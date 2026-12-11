@@ -128,6 +128,33 @@ void main() {
     expect(find.textContaining('Twin Set'), findsOneWidget);
   });
 
+  testWidgets('explains deco gas and multi-gas when extras show', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {
+          TankConfigurationExtra.decoGas: 9,
+          TankConfigurationExtra.multiGas: 8,
+        },
+      ),
+    );
+
+    expect(find.textContaining('Deco gas counts dives'), findsOneWidget);
+    expect(find.textContaining('Multi-gas counts dives'), findsOneWidget);
+  });
+
+  testWidgets('leaves out the extras explanation with no extras', (
+    tester,
+  ) async {
+    await pumpCard(tester, tenDives);
+
+    expect(find.textContaining('Deco gas counts dives'), findsNothing);
+  });
+
   testWidgets(
     'shows the twin set note above the explanation when there are candidates',
     (tester) async {

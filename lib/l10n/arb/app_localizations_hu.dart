@@ -34907,6 +34907,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Egy merülés ikerpalackosnak számít, ha egy palack szerepe Ikerpalack, és sidemountnak, ha palackjai Sidemount bal és Sidemount jobb.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'A Dekó gáz azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack. A Több gáz azokat, amelyeken két különböző keveréket lélegeztek: letöltött merülésnél egy palack akkor számít, ha egy gázváltás megnevezi, vagy csökken a nyomása.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

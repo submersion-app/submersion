@@ -9654,6 +9654,7 @@
   "insights_gas_tankConfig_multiGas": "Több gáz",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "Egy merülés ikerpalackosnak számít, ha egy palack szerepe Ikerpalack, és sidemountnak, ha palackjai Sidemount bal és Sidemount jobb.",
+  "insights_gas_tankConfig_extrasNote": "A Dekó gáz azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack. A Több gáz azokat, amelyeken két különböző keveréket lélegeztek: letöltött merülésnél egy palack akkor számít, ha egy gázváltás megnevezi, vagy csökken a nyomása.",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count} merülésnél van olyan palack, amely ikerpalacknak tűnik.} other{{count} merülésnél vannak olyan palackok, amelyek ikerpalacknak tűnnek.}}",
   "insights_gas_twinSetReview_body": "A nevük vagy a méretük twin, double, D12, 2x12 vagy {size} és nagyobb, de a szerepük Fő gáz, ezért egyes palackként számítanak.",
   "insights_gas_twinSetReview_mark": "Megjelölés ikerpalackként",

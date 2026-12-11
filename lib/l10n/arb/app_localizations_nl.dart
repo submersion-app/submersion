@@ -34858,6 +34858,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een duik telt als dubbelset wanneer een fles de rol Dubbelset heeft, en als sidemount wanneer zijn flessen Sidemount links en Sidemount rechts zijn.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Decogas telt duiken die een fles met de rol Deco meenamen. Meerdere gassen telt duiken waarop twee verschillende mengsels zijn ingeademd: bij een gedownloade duik telt een fles zodra een gaswissel hem noemt of zijn druk daalt.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -35061,6 +35061,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um mergulho conta como bicilindro quando um cilindro tem o papel Bi-cilindro, e como sidemount quando seus cilindros são Sidemount Esquerdo e Sidemount Direito.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Gás de deco conta os mergulhos que levavam um cilindro com o papel Deco. Vários gases conta os mergulhos em que duas misturas diferentes foram respiradas: em um mergulho baixado, um cilindro conta quando uma troca de gás o indica ou sua pressão cai.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

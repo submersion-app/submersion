@@ -35481,6 +35481,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحتسب الغوصة كطقم مزدوج على الظهر عندما يكون دور إحدى الأسطوانات طقم مزدوج، وكتعليق جانبي عندما تكون أسطواناتها تعليق جانبي أيسر وتعليق جانبي أيمن.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'يحتسب غاز تخفيف الضغط الغوصات التي حملت أسطوانة دورها تخفيف ضغط. ويحتسب غازات متعددة الغوصات التي تُنفّس فيها خليطان مختلفان: في الغوصة المنزّلة تُحتسب الأسطوانة عندما يذكرها تبديل غاز أو ينخفض ضغطها.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

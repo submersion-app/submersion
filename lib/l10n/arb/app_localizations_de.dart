@@ -35007,6 +35007,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang zählt als Doppelgerät, wenn eine Flasche die Rolle Doppelgerät hat, und als Sidemount, wenn seine Flaschen Sidemount Links und Sidemount Rechts sind.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Dekogas zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten. Mehrere Gase zählt Tauchgänge, bei denen zwei verschiedene Gemische geatmet wurden: Bei einem heruntergeladenen Tauchgang zählt eine Flasche, sobald ein Gaswechsel sie nennt oder ihr Druck sinkt.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

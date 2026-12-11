@@ -10168,6 +10168,7 @@
   "insights_gas_tankConfig_multiGas": "マルチガス",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "タンクの役割が「ツインタンク」のダイブはツインタンク（バックマウント）、タンクが「サイドマウント左」と「サイドマウント右」のダイブはサイドマウントとして数えます。",
+  "insights_gas_tankConfig_extrasNote": "減圧ガスは、役割が「減圧」のタンクを携行したダイブを数えます。マルチガスは、2種類の異なる混合ガスを呼吸したダイブを数えます。ダウンロードしたダイブでは、ガス切り替えで指定されたか圧力が下がったタンクを呼吸したものとみなします。",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count}本のダイブにツインタンクと思われるタンクがあります。} other{{count}本のダイブにツインタンクと思われるタンクがあります。}}",
   "insights_gas_twinSetReview_body": "名前やサイズにtwin、double、D12、2x12、または{size}以上と記載されていますが、役割が「バックガス」のため、シングルタンク（バックマウント）として数えられています。",
   "insights_gas_twinSetReview_mark": "ツインタンクとして設定",

@@ -9935,6 +9935,7 @@
   "insights_gas_tankConfig_multiGas": "ריבוי גזים",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "צלילה נספרת כצמד בלונים על הגב כשתפקיד של בלון הוא צמד בלונים, וכסיידמאונט כשהבלונים שלה הם סיידמאונט שמאל וסיידמאונט ימין.",
+  "insights_gas_tankConfig_extrasNote": "גז דקו סופר צלילות שנשאו בלון בתפקיד דקו. ריבוי גזים סופר צלילות שבהן נשמו שתי תערובות שונות: בצלילה שהורדה, בלון נספר כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד.",
   "insights_gas_twinSetReview_title": "{count, plural, one{בצלילה אחת יש בלון שנראה כמו צמד בלונים.} two{בשתי צלילות יש בלונים שנראים כמו צמד בלונים.} other{ב־{count} צלילות יש בלונים שנראים כמו צמד בלונים.}}",
   "insights_gas_twinSetReview_body": "השם או הגודל שלהם מציינים twin, double, D12, 2x12 או {size} ומעלה, אבל התפקיד שלהם הוא גז ראשי, ולכן הם נספרים כבלון יחיד.",
   "insights_gas_twinSetReview_mark": "סמן כצמדי בלונים",

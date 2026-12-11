@@ -35167,6 +35167,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une plongée compte comme bi-bouteille quand un bloc a le rôle Bi-bouteille, et comme sidemount quand ses blocs sont Sidemount gauche et Sidemount droit.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Gaz de déco compte les plongées qui emportaient un bloc avec le rôle Déco. Multigaz compte les plongées où deux mélanges différents ont été respirés : sur une plongée téléchargée, un bloc compte dès qu\'un changement de gaz le désigne ou que sa pression baisse.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

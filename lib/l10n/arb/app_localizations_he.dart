@@ -34203,6 +34203,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'צלילה נספרת כצמד בלונים על הגב כשתפקיד של בלון הוא צמד בלונים, וכסיידמאונט כשהבלונים שלה הם סיידמאונט שמאל וסיידמאונט ימין.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'גז דקו סופר צלילות שנשאו בלון בתפקיד דקו. ריבוי גזים סופר צלילות שבהן נשמו שתי תערובות שונות: בצלילה שהורדה, בלון נספר כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

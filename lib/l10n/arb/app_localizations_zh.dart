@@ -32988,6 +32988,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '当某个气瓶的角色为双瓶时，潜水计为背挂双瓶；当其气瓶为左侧挂和右侧挂时，计为侧挂。';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      '减压气统计携带了角色为减压的气瓶的潜水。多种气体统计呼吸了两种不同混合气的潜水：对于下载的潜水，当某次换气指向某个气瓶或其压力下降时，该气瓶才计入。';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -9935,6 +9935,7 @@
   "insights_gas_tankConfig_multiGas": "Vários gases",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "Um mergulho conta como bicilindro quando um cilindro tem o papel Bi-cilindro, e como sidemount quando seus cilindros são Sidemount Esquerdo e Sidemount Direito.",
+  "insights_gas_tankConfig_extrasNote": "Gás de deco conta os mergulhos que levavam um cilindro com o papel Deco. Vários gases conta os mergulhos em que duas misturas diferentes foram respiradas: em um mergulho baixado, um cilindro conta quando uma troca de gás o indica ou sua pressão cai.",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count} mergulho tem um cilindro que parece um bicilindro.} other{{count} mergulhos têm cilindros que parecem um bicilindro.}}",
   "insights_gas_twinSetReview_body": "O nome ou o tamanho indica twin, double, D12, 2x12 ou {size} ou mais, mas o papel é Gás Principal, então contam como monocilindro.",
   "insights_gas_twinSetReview_mark": "Marcar como bicilindros",

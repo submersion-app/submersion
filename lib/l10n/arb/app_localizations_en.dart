@@ -34513,6 +34513,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dive counts as twin backmount when a cylinder\'s role is Twin Set, and as sidemount when its cylinders are Sidemount Left and Right.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different mixes: on a downloaded dive, a cylinder counts once a gas switch names it or its pressure drops.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

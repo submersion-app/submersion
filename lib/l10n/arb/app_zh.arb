@@ -10103,6 +10103,7 @@
   "insights_gas_tankConfig_multiGas": "多种气体",
   "insights_gas_tankConfig_countAndPercent": "{count} · {percent}",
   "insights_gas_tankConfig_note": "当某个气瓶的角色为双瓶时，潜水计为背挂双瓶；当其气瓶为左侧挂和右侧挂时，计为侧挂。",
+  "insights_gas_tankConfig_extrasNote": "减压气统计携带了角色为减压的气瓶的潜水。多种气体统计呼吸了两种不同混合气的潜水：对于下载的潜水，当某次换气指向某个气瓶或其压力下降时，该气瓶才计入。",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count} 次潜水有一个看起来像双瓶的气瓶。} other{{count} 次潜水有看起来像双瓶的气瓶。}}",
   "insights_gas_twinSetReview_body": "它们的名称或容量表明是 twin、double、D12、2x12 或 {size} 及以上，但角色是背部气体，因此计为单瓶。",
   "insights_gas_twinSetReview_mark": "标记为双瓶",
