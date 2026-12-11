@@ -345,6 +345,11 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// when unknown.
   final bool? hasComputerStopInfo;
 
+  /// Whether the active source's NDL and stops are both the calculation's,
+  /// so a spent NDL over an empty stop curve reads as no stop needed
+  /// ([ProfileAnalysis.decoIsPlanned]).
+  final bool decoIsPlanned;
+
   /// The lines the active source's computer recorded; null when unknown.
   final Set<ComputerMetric>? recordedComputerMetrics;
 
@@ -895,6 +900,7 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.decoStopCurve,
     this.labelCeilingAsCalculated = false,
     this.hasComputerStopInfo,
+    this.decoIsPlanned = true,
     this.recordedComputerMetrics,
     this.ascentRates,
     this.events,
@@ -2457,7 +2463,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       if (ndl == null) {
         ndlValue = '-';
       } else if (ndl < 0) {
-        ndlValue = l10n.diveLog_playbackStats_deco;
+        ndlValue =
+            widget.decoIsPlanned && _noStopAt(_activeDecoStops, spot.spotIndex)
+            ? l10n.diveLog_tooltip_ndlDecoNoStop
+            : l10n.diveLog_playbackStats_deco;
       } else if (ndl < 3600) {
         final min = ndl ~/ 60;
         final sec = ndl % 60;
@@ -2484,7 +2493,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         if (ndl == null) {
           overlayNdlValue = '-';
         } else if (ndl < 0) {
-          overlayNdlValue = l10n.diveLog_playbackStats_deco;
+          overlayNdlValue =
+              (overlay.analysis?.decoIsPlanned ?? false) &&
+                  _noStopAt(_overlayDecoStops(overlay), idx)
+              ? l10n.diveLog_tooltip_ndlDecoNoStop
+              : l10n.diveLog_playbackStats_deco;
         } else if (ndl < 3600) {
           final min = ndl ~/ 60;
           final sec = ndl % 60;
@@ -5367,7 +5380,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                         resolvedTouch != null &&
                         resolvedTouch.index < decoStopCurve.length &&
                         // 0 means no deco obligation at that sample (see
-                        // quantizeCeilingToStops) -- without this, hovering a
+                        // decoStopCurveFromStatuses) -- without this, hovering a
                         // no-deco dive drew a stray focus dot pinned to the
                         // surface line at every sample.
                         decoStopCurve[resolvedTouch.index] > 0)
@@ -6101,6 +6114,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           ),
     ];
   }
+
+  /// Whether [stops] is known at [index] and holds no stop there: past the
+  /// NDL, the ascent itself clears the ceiling (#5296). Only for a source
+  /// whose NDL and stops are planned ([ProfileAnalysis.decoIsPlanned]).
+  bool _noStopAt(List<double>? stops, int index) =>
+      stops != null && index < stops.length && stops[index] <= 0;
 
   /// The active source's deco stops, as drawn.
   List<double>? get _activeDecoStops =>

@@ -18,8 +18,10 @@ class _FailingUnlink extends MediaUnlinkService {
     : super(repository: MediaRepository(), deleteMedia: (_) async {});
 
   @override
-  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(List<String> mediaIds) =>
-      Future.error(StateError('database is locked'));
+  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) => Future.error(StateError('database is locked'));
 }
 
 class _RecordingUnlink extends MediaUnlinkService {
@@ -30,8 +32,9 @@ class _RecordingUnlink extends MediaUnlinkService {
 
   @override
   Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) async {
     calls.add(mediaIds);
     return EquipmentUnlinkOutcome(deleted: mediaIds.length, keptLinked: 0);
   }

@@ -448,7 +448,9 @@ void main() {
       await change(tester);
 
       // A repository write, so the dive's list hears of it.
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
+      await tester.runAsync(
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
       await settleViewer(tester, rounds: 10);
 
       final controller = photoController(tester);
@@ -476,7 +478,9 @@ void main() {
         const PhotoViewerPage(diveId: 'd1', initialMediaId: 'p2'),
       );
       await tapUnlock(tester);
-      await tester.runAsync(() => MediaRepository().unlinkFromDive(['p2']));
+      await tester.runAsync(
+        () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
+      );
       await settleViewer(tester, rounds: 10);
 
       await tester.tap(find.byTooltip('Next media'));

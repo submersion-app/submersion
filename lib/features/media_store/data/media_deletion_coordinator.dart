@@ -1,4 +1,5 @@
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -90,7 +91,7 @@ class MediaDeletionCoordinator {
   /// the rows back first turns them into no-ops (issue #2718).
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) => _delete(
     [for (final item in items) item.id],
@@ -146,7 +147,7 @@ class MediaDeletionCoordinator {
   Future<void> _delete(
     List<String> ids,
     Map<String, MediaItem> known, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool kick = true,
     bool undoable = false,
   }) async {

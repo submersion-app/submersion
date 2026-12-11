@@ -12,6 +12,7 @@ import 'package:submersion/features/media/data/repositories/dive_center_media_re
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/trip_media_scanner.dart';
@@ -35,15 +36,23 @@ class ImportResult {
   /// Number of assets skipped because they were already linked to the dive.
   final int skippedDuplicates;
 
+  /// Rows the diver already had, linked here instead of copied (issue
+  /// #5272).
+  final List<String> linked;
+
   const ImportResult({
     required this.imported,
     required this.failures,
     this.skippedDuplicates = 0,
+    this.linked = const [],
   });
+
+  /// How many picks were already in the library and are now linked here.
+  int get linkedExisting => linked.length;
 
   /// Total number of items attempted.
   int get totalAttempted =>
-      imported.length + failures.length + skippedDuplicates;
+      imported.length + failures.length + skippedDuplicates + linked.length;
 
   /// Whether all imports succeeded (skipped duplicates are not failures).
   bool get allSucceeded => failures.isEmpty;
@@ -74,7 +83,9 @@ class MediaImportService {
     GearPhotoRepository? gearPhotos,
     DiveCenterMediaRepository? diveCenterMedia,
     Future<DateTime?> Function(String diveId)? primarySourceEntry,
+    LinkExistingMedia? linkExisting,
   }) : _mediaRepository = mediaRepository,
+       _linkExisting = linkExisting,
        _gearPhotos = gearPhotos,
        _diveCenterMedia = diveCenterMedia,
        _primarySourceEntry = primarySourceEntry,
@@ -85,6 +96,10 @@ class MediaImportService {
        _cloudIdentifiers = cloudIdentifiers;
 
   final Future<Directory> Function() _documentsDirectory;
+
+  /// Links a pick the diver already has to its new record (issue #5272);
+  /// null writes every pick as a new row.
+  final LinkExistingMedia? _linkExisting;
 
   /// When a dive's primary computer began recording, the instant its profile
   /// counts from (`DiveRepository.getPrimarySourceEntry`, issue #4539).
@@ -238,6 +253,7 @@ class MediaImportService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
     final List<MediaItem> imported = [];
+    final List<String> linked = [];
     final Map<String, String> failures = {};
 
     _log.info(
@@ -296,15 +312,19 @@ class MediaImportService {
           cloudAssetId: cloudIds[asset.id],
         );
 
-        // Save to database
-        final saved = await _mediaRepository.createMedia(mediaItem);
+        // A photo already in the library is linked, not copied (#5272),
+        // and gets this dive's depth and time all the same.
+        final existing = await _linkExisting?.call(mediaItem);
+        final saved = existing == null
+            ? await _mediaRepository.createMedia(mediaItem)
+            : null;
 
         // Calculate enrichment from dive profile
         final enrichment = _calculateEnrichment(
           asset: asset,
           dive: dive,
           clock: clock,
-          mediaId: saved.id,
+          mediaId: existing ?? saved!.id,
         );
 
         // Save enrichment if we got meaningful data
@@ -312,6 +332,10 @@ class MediaImportService {
           await _mediaRepository.saveEnrichment(enrichment);
         }
 
+        if (saved == null) {
+          linked.add(existing!);
+          continue;
+        }
         imported.add(saved);
         onMediaCreated?.call(saved.id);
         _log.info('Imported asset ${asset.id} as media ${saved.id}');
@@ -333,6 +357,7 @@ class MediaImportService {
       imported: imported,
       failures: failures,
       skippedDuplicates: skippedCount,
+      linked: linked,
     );
   }
 
@@ -406,8 +431,19 @@ class MediaImportService {
   Future<List<MediaItem>> writePrepared(List<PreparedMedia> prepared) async {
     final written = <MediaItem>[];
     for (final p in prepared) {
-      final saved = await _mediaRepository.createMedia(p.item);
+      // A photo already in the library is linked, not copied (#5272): it
+      // is no new row, so it is not returned and queues no upload.
+      final existing = await _linkExisting?.call(p.item);
       final enrichment = p.enrichment;
+      if (existing != null) {
+        if (enrichment != null) {
+          await _mediaRepository.saveEnrichment(
+            enrichment.copyWith(mediaId: existing),
+          );
+        }
+        continue;
+      }
+      final saved = await _mediaRepository.createMedia(p.item);
       if (enrichment != null) {
         await _mediaRepository.saveEnrichment(enrichment);
       }
@@ -677,6 +713,7 @@ class MediaImportService {
     required MediaItem Function(MediaItem) link,
   }) async {
     final List<MediaItem> imported = [];
+    final List<String> linked = [];
     final Map<String, String> failures = {};
     _log.info('Starting import of ${selectedAssets.length} assets for $owner');
 
@@ -690,11 +727,15 @@ class MediaImportService {
     final cloudIds = await _cloudIdsFor(newAssets);
     for (final asset in newAssets) {
       try {
-        final saved = await _mediaRepository.createMedia(
-          link(
-            _createMediaItemFromAsset(asset, cloudAssetId: cloudIds[asset.id]),
-          ),
+        final item = link(
+          _createMediaItemFromAsset(asset, cloudAssetId: cloudIds[asset.id]),
         );
+        // A photo already in the library is linked, not copied (#5272).
+        if (await _linkExisting?.call(item) case final existing?) {
+          linked.add(existing);
+          continue;
+        }
+        final saved = await _mediaRepository.createMedia(item);
         imported.add(saved);
         onMediaCreated?.call(saved.id);
       } catch (e, stackTrace) {
@@ -715,6 +756,7 @@ class MediaImportService {
       imported: imported,
       failures: failures,
       skippedDuplicates: skippedCount,
+      linked: linked,
     );
   }
 

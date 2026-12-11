@@ -150,6 +150,24 @@ extension _ReparseCylinders on ReparseService {
       end: needEnd ? endpoints.end : null,
     );
   }
+
+  /// Every pressure series of [diveId], by id, with the cylinder it is on.
+  Future<Map<String, String>> _seriesTanksOf(String diveId) async {
+    final rows =
+        await (db.selectOnly(db.tankPressureSeries)
+              ..addColumns([
+                db.tankPressureSeries.id,
+                db.tankPressureSeries.tankId,
+              ])
+              ..where(db.tankPressureSeries.diveId.equals(diveId)))
+            .get();
+    return {
+      for (final row in rows)
+        row.read(db.tankPressureSeries.id)!: row.read(
+          db.tankPressureSeries.tankId,
+        )!,
+    };
+  }
 }
 
 /// The cylinder values a re-parse writes from [tank] over the stored row

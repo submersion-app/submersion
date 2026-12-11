@@ -392,8 +392,8 @@ void main() {
             MediaCompanion.insert(
               id: id,
               filePath: 'path/$id.jpg',
-              equipmentId: const Value('lent'),
-              diveId: Value(dive),
+              legacyEquipmentId: const Value('lent'),
+              legacyDiveId: Value(dive),
               takenAt: const Value(t),
               createdAt: t,
               updatedAt: t,

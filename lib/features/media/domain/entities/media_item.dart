@@ -5,6 +5,7 @@ import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/entities/site_attachment_category.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// Type of media (photo, video, instructor signature)
 enum MediaType {
@@ -75,24 +76,48 @@ enum MatchConfidence {
 /// A media item (photo, video, or signature) associated with a dive
 class MediaItem extends Equatable {
   final String id;
-  final String? diveId;
-  final String? siteId;
 
-  /// Equipment this item is attached to (issue #1517): invoices,
-  /// receipts and warranty paperwork filed against a piece of gear.
-  final String? equipmentId;
+  /// The single owners given to the constructor; [owners] is built from
+  /// them when no owner list was given.
+  final String? _diveId;
+  final String? _siteId;
+  final String? _equipmentId;
+  final String? _diveCenterId;
+  final String? _tripId;
+  final MediaOwners? _owners;
 
-  /// Dive center this item is a photo of (issue #1744): the diver's own
-  /// pictures of the shop, the boats or the team, linked to the center.
-  final String? diveCenterId;
+  /// Every record this item belongs to, oldest link first (issue #5272):
+  /// dives, sites, a trip (only with no dive, issue #1746), gear (issue
+  /// #1517) and dive centers (issue #1744).
+  MediaOwners get owners =>
+      _owners ??
+      MediaOwners.fromColumns(
+        diveId: _diveId,
+        siteId: _siteId,
+        tripId: _tripId,
+        equipmentId: _equipmentId,
+        diveCenterId: _diveCenterId,
+      );
+
+  /// The oldest dive link, or null. A photo on several dives answers its
+  /// first; a screen that knows its own dive uses that one instead.
+  String? get diveId => owners.firstOf(MediaOwnerKind.dive);
+
+  /// The oldest site link, or null.
+  String? get siteId => owners.firstOf(MediaOwnerKind.site);
+
+  /// The oldest gear link (invoices, receipts, gear photos), or null.
+  String? get equipmentId => owners.firstOf(MediaOwnerKind.equipment);
+
+  /// The oldest dive center link, or null.
+  String? get diveCenterId => owners.firstOf(MediaOwnerKind.diveCenter);
+
+  /// The trip this item belongs to when it belongs to no dive, or null.
+  String? get tripId => owners.firstOf(MediaOwnerKind.trip);
 
   /// The gear check-in this photo backs up (issue #3355); null for an
   /// identification photo. May name a check-in this device does not have.
   final String? observationId;
-
-  /// The trip this item belongs to when it belongs to no dive (issue
-  /// #1746). Never set together with [diveId].
-  final String? tripId;
   final String? platformAssetId;
   final String? filePath;
   final String? originalFilename;
@@ -165,14 +190,17 @@ class MediaItem extends Equatable {
   final DateTime updatedAt;
   final MediaEnrichment? enrichment;
 
+  /// [owners] wins over the single owner fields, which are a shorthand
+  /// for an item with at most one owner of each kind.
   const MediaItem({
     required this.id,
-    this.diveId,
-    this.siteId,
-    this.equipmentId,
-    this.diveCenterId,
+    String? diveId,
+    String? siteId,
+    String? equipmentId,
+    String? diveCenterId,
     this.observationId,
-    this.tripId,
+    String? tripId,
+    MediaOwners? owners,
     this.platformAssetId,
     this.filePath,
     this.originalFilename,
@@ -218,7 +246,12 @@ class MediaItem extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     this.enrichment,
-  });
+  }) : _diveId = diveId,
+       _siteId = siteId,
+       _equipmentId = equipmentId,
+       _diveCenterId = diveCenterId,
+       _tripId = tripId,
+       _owners = owners;
 
   /// Returns true if this media came from the device's photo gallery
   bool get isGalleryPhoto => platformAssetId?.isNotEmpty ?? false;
@@ -343,6 +376,7 @@ class MediaItem extends Equatable {
     Object? diveCenterId = _undefined,
     Object? observationId = _undefined,
     Object? tripId = _undefined,
+    MediaOwners? owners,
     Object? platformAssetId = _undefined,
     Object? filePath = _undefined,
     Object? originalFilename = _undefined,
@@ -391,18 +425,19 @@ class MediaItem extends Equatable {
   }) {
     return MediaItem(
       id: id ?? this.id,
-      diveId: diveId == _undefined ? this.diveId : diveId as String?,
-      siteId: siteId == _undefined ? this.siteId : siteId as String?,
-      equipmentId: equipmentId == _undefined
-          ? this.equipmentId
-          : equipmentId as String?,
-      diveCenterId: diveCenterId == _undefined
-          ? this.diveCenterId
-          : diveCenterId as String?,
+      // A single owner field replaces every link of its kind (a move); the
+      // others keep theirs.
+      owners: _ownersWith(
+        owners ?? this.owners,
+        diveId: diveId,
+        siteId: siteId,
+        equipmentId: equipmentId,
+        diveCenterId: diveCenterId,
+        tripId: tripId,
+      ),
       observationId: observationId == _undefined
           ? this.observationId
           : observationId as String?,
-      tripId: tripId == _undefined ? this.tripId : tripId as String?,
       platformAssetId: platformAssetId == _undefined
           ? this.platformAssetId
           : platformAssetId as String?,
@@ -509,15 +544,34 @@ class MediaItem extends Equatable {
     );
   }
 
+  static MediaOwners _ownersWith(
+    MediaOwners owners, {
+    required Object? diveId,
+    required Object? siteId,
+    required Object? equipmentId,
+    required Object? diveCenterId,
+    required Object? tripId,
+  }) {
+    var result = owners;
+    for (final (kind, value) in [
+      (MediaOwnerKind.trip, tripId),
+      (MediaOwnerKind.dive, diveId),
+      (MediaOwnerKind.site, siteId),
+      (MediaOwnerKind.equipment, equipmentId),
+      (MediaOwnerKind.diveCenter, diveCenterId),
+    ]) {
+      if (value != _undefined) {
+        result = result.replacingKind(kind, value as String?);
+      }
+    }
+    return result;
+  }
+
   @override
   List<Object?> get props => [
     id,
-    diveId,
-    siteId,
-    equipmentId,
-    diveCenterId,
+    owners,
     observationId,
-    tripId,
     platformAssetId,
     filePath,
     originalFilename,

@@ -105,6 +105,7 @@ void main() {
       'first_stage': SubmersionIcons.firstStage,
       'second_stage': SubmersionIcons.secondStage,
       'tank_twin_set': SubmersionIcons.tankTwinSet,
+      'shorts': SubmersionIcons.shorts,
     };
     final cmap = cmaps[SubmersionIcons.fontFamily]!;
     for (final entry in drawn.entries) {

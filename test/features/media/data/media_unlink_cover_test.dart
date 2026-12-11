@@ -103,7 +103,7 @@ void main() {
       await covers.setCover(CoverOwner.trip, tripId, photo);
       await covers.setCover(CoverOwner.site, siteId, photo);
 
-      await service.unlinkFromDive([photo]);
+      await service.unlinkFromDive([photo], diveId: diveId);
 
       expect(await rawCover('dives', diveId), isNull);
       expect(await rawCover('trips', tripId), isNull);
@@ -118,7 +118,7 @@ void main() {
       await covers.setCover(CoverOwner.dive, diveId, photo);
       await covers.setCover(CoverOwner.site, siteId, photo);
 
-      await service.unlinkFromDive([photo]);
+      await service.unlinkFromDive([photo], diveId: diveId);
 
       expect(await rawCover('dives', diveId), isNull);
       expect(await rawCover('dive_sites', siteId), photo);
@@ -131,7 +131,7 @@ void main() {
       final photo = await addPhoto(siteId: siteId);
       await covers.setCover(CoverOwner.site, siteId, photo);
 
-      await service.unlinkFromSite([photo]);
+      await service.unlinkFromSite([photo], siteId: siteId);
 
       expect(await rawCover('dive_sites', siteId), isNull);
     },
@@ -143,7 +143,7 @@ void main() {
       final photo = await addPhoto(tripId: tripId);
       await covers.setCover(CoverOwner.trip, tripId, photo);
 
-      await service.unlinkFromTripPhotos([photo]);
+      await service.unlinkFromTripPhotos([photo], tripId: tripId);
 
       expect(await rawCover('trips', tripId), isNull);
     },
@@ -167,7 +167,7 @@ void main() {
     final other = await addPhoto(diveId: diveId);
     await covers.setCover(CoverOwner.dive, diveId, cover);
 
-    await service.unlinkFromDive([other]);
+    await service.unlinkFromDive([other], diveId: diveId);
     await service.unlinkEverywhere([other]);
 
     expect(await rawCover('dives', diveId), cover);

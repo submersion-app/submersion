@@ -74,6 +74,7 @@ const Map<String, List<String>> _sidePieces = {
   'smb_butt': ['smb_butt_side'],
   'smb_thigh': ['smb_thigh_side'],
   'snorkel': ['snorkel_side'],
+  'shorts': ['shorts_side'],
   'socks': ['socks_side'],
   'strobe_arm': ['strobe_side'],
   'tank_doubles': ['tank_doubles_side'],

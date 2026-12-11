@@ -47,6 +47,9 @@ Future<_Reach> _reach(
   void walk(String parent, String? scope, Set<String> path) {
     for (final key in keys) {
       if (key.parent != parent) continue;
+      // The records a photo or document belongs to (issue #5272) are
+      // reported as the media and documents themselves, never as rows.
+      if (_ownerLinkTables.contains(key.child)) continue;
       final takes = key.cascades || byHand.contains(key.child);
       // A key back into the path, such as a side trip's parent trip, is
       // only ever an unlink; following it would never end.
@@ -68,6 +71,8 @@ Future<_Reach> _reach(
   walk(table, null, {table});
   return (taken: taken, unlinked: unlinked);
 }
+
+const _ownerLinkTables = {'media_owner_links', 'document_owner_links'};
 
 typedef _Reach = ({
   Map<String, Set<String>> taken,
@@ -275,7 +280,8 @@ Future<int> countDocuments(List<DocumentOwner> owners) async {
     final column = kDocumentOwnerColumns[owner.kind];
     final id = owner.id;
     if (column == null || id == null) continue;
-    count += await countRows('documents', '"$column" = ?1', id);
+    // Filed under the owner by a link (issue #5272).
+    count += await countRows('document_owner_links', '"$column" = ?1', id);
   }
   return count;
 }
