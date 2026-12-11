@@ -12,6 +12,7 @@ import 'package:submersion/features/media/presentation/helpers/lightroom_scan_he
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/helpers/media_link_replacer.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
@@ -588,10 +589,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       (ref.watch(immichSignedInIdsProvider).value?.isNotEmpty ??
                           false))
                     IconButton(
-                      icon: Icon(
-                        Icons.photo_library_outlined,
-                        color: colorScheme.primary,
-                      ),
+                      icon: const ImmichScanIcon(),
                       visualDensity: VisualDensity.compact,
                       tooltip: context.l10n.media_immich_scanTooltip,
                       onPressed: () => _scanImmich(context),

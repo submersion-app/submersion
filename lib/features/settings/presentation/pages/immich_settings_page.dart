@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
@@ -251,7 +252,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
                     dimension: Spacing.s24,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.cloud_sync_outlined),
+                : const ImmichScanIcon(),
             title: Text(l10n.settings_immich_scanAll),
             enabled: !_scanning,
             onTap: () => _scanAll(account),
