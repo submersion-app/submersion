@@ -11,9 +11,12 @@ import 'package:flutter/material.dart';
 /// system's colour emoji font. Emoji outside that block (a ghost, U+1F47B)
 /// are not in DejaVu Sans and already render in colour.
 ///
-/// The list stops before DejaVu Sans. A character none of these fonts has goes
-/// to fontconfig's own fallback, which picks the colour emoji font for emoji
-/// and the desktop's configured sans-serif font for text. No emoji font is
+/// The list stops before DejaVu Sans. When one of these fonts is installed (the
+/// GNOME and Ubuntu desktops), a character it lacks goes to fontconfig's own
+/// fallback, which picks the colour emoji font for emoji. When none is, the
+/// engine's built-in Linux default families take over and still reach DejaVu
+/// Sans, so smileys look as they did before: the change fixes the common case
+/// and makes no setup worse. No emoji font is
 /// named here on purpose: colour emoji fonts also map the digits, `#`, `*` and
 /// the space (for keycap sequences), and listing one would let it take those
 /// characters on a system without Roboto.
