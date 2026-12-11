@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_identity.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -241,18 +242,21 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
             _ => null,
           },
         ),
-        const Divider(),
-        ListTile(
-          leading: _scanning
-              ? const SizedBox.square(
-                  dimension: Spacing.s24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.cloud_sync_outlined),
-          title: Text(l10n.settings_immich_scanAll),
-          enabled: !_scanning,
-          onTap: () => _scanAll(account),
-        ),
+        // A browser cannot link media (mediaAttach), so it gets no scan.
+        if (ref.watch(deviceCapabilitiesProvider).mediaAttach) ...[
+          const Divider(),
+          ListTile(
+            leading: _scanning
+                ? const SizedBox.square(
+                    dimension: Spacing.s24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.cloud_sync_outlined),
+            title: Text(l10n.settings_immich_scanAll),
+            enabled: !_scanning,
+            onTap: () => _scanAll(account),
+          ),
+        ],
         const Divider(),
         // Sign out and remove live on the account's page, which warns first.
         ListTile(
