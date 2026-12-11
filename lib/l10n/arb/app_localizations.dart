@@ -54382,7 +54382,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_category_geographic_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Countries & regions'**
+  /// **'Countries, regions & waters'**
   String get insights_category_geographic_subtitle;
 
   /// No description provided for @insights_category_geographic_title.

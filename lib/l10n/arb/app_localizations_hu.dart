@@ -34257,7 +34257,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_gas_title => 'Levegőfelhasználás';
 
   @override
-  String get insights_category_geographic_subtitle => 'Országok és régiók';
+  String get insights_category_geographic_subtitle =>
+      'Országok, régiók és víztestek';
 
   @override
   String get insights_category_geographic_title => 'Földrajzi';

@@ -33580,7 +33580,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_category_gas_title => 'צריכת אוויר';
 
   @override
-  String get insights_category_geographic_subtitle => 'מדינות ואזורים';
+  String get insights_category_geographic_subtitle =>
+      'מדינות, אזורים וגופי מים';
 
   @override
   String get insights_category_geographic_title => 'גיאוגרפיה';

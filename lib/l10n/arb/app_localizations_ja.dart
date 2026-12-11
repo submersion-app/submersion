@@ -32904,7 +32904,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_category_gas_title => '空気消費';
 
   @override
-  String get insights_category_geographic_subtitle => '国と地域';
+  String get insights_category_geographic_subtitle => '国・地域・水域';
 
   @override
   String get insights_category_geographic_title => '地域';

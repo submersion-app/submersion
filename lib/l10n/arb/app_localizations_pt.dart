@@ -34408,7 +34408,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_category_gas_title => 'Consumo de Ar';
 
   @override
-  String get insights_category_geographic_subtitle => 'Países e regiões';
+  String get insights_category_geographic_subtitle =>
+      'Países, regiões e massas de água';
 
   @override
   String get insights_category_geographic_title => 'Geográfico';

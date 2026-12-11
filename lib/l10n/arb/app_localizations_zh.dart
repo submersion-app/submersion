@@ -32391,7 +32391,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_category_gas_title => '空气消耗';
 
   @override
-  String get insights_category_geographic_subtitle => '国家与地区';
+  String get insights_category_geographic_subtitle => '国家、地区与水域';
 
   @override
   String get insights_category_geographic_title => '地理';

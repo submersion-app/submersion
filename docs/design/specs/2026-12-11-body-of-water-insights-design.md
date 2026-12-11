@@ -89,6 +89,10 @@ rejected alternative and why.
    card is the place for dive counts and it honours the Insights filter.
 6. **Card position.** After Regions, before Trips: it is geography, and trips
    are not.
-7. **Extremes.** Zero bodies of water shows the empty message; hundreds of
+7. **Finding the card.** The Insights list tile for Geographic read
+   "Countries & regions", which hides the new card from a diver looking for
+   bodies of water. Its subtitle now reads "Countries, regions & waters" in
+   every language. Rejected: a separate Insights category for one card.
+8. **Extremes.** Zero bodies of water shows the empty message; hundreds of
    rows are handled by `ExpandableRankingList` (ten, then Show all); long
    names ellipsise in the existing row widget.

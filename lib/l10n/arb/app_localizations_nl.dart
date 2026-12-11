@@ -34215,7 +34215,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_category_gas_title => 'Luchtverbruik';
 
   @override
-  String get insights_category_geographic_subtitle => 'Landen & regio\'s';
+  String get insights_category_geographic_subtitle =>
+      'Landen, regio\'s & wateren';
 
   @override
   String get insights_category_geographic_title => 'Geografisch';
