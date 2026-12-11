@@ -65,7 +65,15 @@ class DiveSiteRow extends ConsumerWidget {
             if (!context.mounted || session.isDisposed || session.isFrozen) {
               return;
             }
-            await pickSiteForSitting(context, ref, session, near: near);
+            // GPS that reached the dive during the wait comes first.
+            final now = session.working;
+            final arrived = now.entryLocation ?? now.exitLocation;
+            await pickSiteForSitting(
+              context,
+              ref,
+              session,
+              near: arrived == null ? near : null,
+            );
           },
           onClear: site == null
               ? null

@@ -637,6 +637,32 @@ void main() {
       expect(gps.asked, 0);
     });
 
+    // Review: GPS that reaches the dive while the tap waits comes first.
+    testWidgets('GPS arriving while the suggestion loads comes first', (
+      tester,
+    ) async {
+      const own = GeoPoint(-8.27, 115.59);
+      final found = Completer<void>();
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      final controller = await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(dive, gps, found: found.future),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pump();
+      controller.storedChanged(dive.copyWith(entryLocation: own));
+      found.complete();
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, own);
+    });
+
     // Review: a suggestion that never answers does not leave the row dead.
     testWidgets('a suggestion that does not answer in time is not waited for', (
       tester,
