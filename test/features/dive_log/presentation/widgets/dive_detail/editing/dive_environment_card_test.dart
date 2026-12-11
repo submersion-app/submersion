@@ -112,6 +112,7 @@ void main() {
     surfaceConditions: 'Calm',
     entryMethod: EntryMethod.shore,
     exitMethod: EntryMethod.boat,
+    exposureProtection: ExposureProtection.wetsuit,
   );
 
   group('the editor', () {
@@ -216,6 +217,7 @@ void main() {
         l10n.diveLog_edit_label_surfaceConditions,
         l10n.diveLog_edit_label_entryMethod,
         l10n.diveLog_edit_label_exitMethod,
+        l10n.diveLog_edit_label_exposureProtection,
       ];
       final tops = [
         for (final label in labels) tester.getTopLeft(find.text(label)).dy,
@@ -597,6 +599,33 @@ void main() {
 
       expect(controller.session!.working.entryMethod, EntryMethod.shore);
       expect(controller.session!.working.exitMethod, EntryMethod.ladder);
+    });
+
+    testWidgets('exposure protection is picked on the card (issue #5144)', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, bare);
+      final l10n = l10nOf(tester);
+      expect(
+        find.text(l10n.diveLog_edit_exposureProtectionCaption),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(l10n.diveLog_edit_label_exposureProtection));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.enum_exposureProtection_semiDry).last);
+      await tester.pumpAndSettle();
+
+      final session = controller.session!;
+      expect(session.working.exposureProtection, ExposureProtection.semiDry);
+      expect(session.changedCardIds, {_cardId});
+
+      // Not specified clears it again.
+      await tester.tap(find.text(l10n.diveLog_edit_label_exposureProtection));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.diveLog_edit_notSpecified).last);
+      await tester.pumpAndSettle();
+      expect(session.working.exposureProtection, isNull);
     });
 
     group('Fetch', () {

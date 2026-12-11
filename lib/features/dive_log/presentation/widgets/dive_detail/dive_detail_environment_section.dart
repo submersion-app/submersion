@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_water_conditions.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/reef/presentation/widgets/water_conditions_lines.dart';
 import 'package:submersion/features/weather/presentation/widgets/weather_description_builder.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -61,7 +62,8 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.swellHeight != null ||
         dive.swellRange != null ||
         dive.effectiveEntryMethod != null ||
-        dive.exitMethod != null;
+        dive.exitMethod != null ||
+        dive.exposureProtection != null;
 
     final satellite = watchSatelliteWaterConditions(ref, satelliteFor ?? dive);
 
@@ -211,6 +213,13 @@ class DiveEnvironmentSection extends ConsumerWidget {
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_exitMethod,
                     value: dive.exitMethod!.localizedName(context.l10n),
+                  ),
+                // Recorded on the dive itself, for a suit that is not a gear
+                // item (issue #5144).
+                if (dive.exposureProtection case final protection?)
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_exposureProtection,
+                    value: protection.localizedName(context.l10n),
                   ),
               ],
               if ((hasWeather || hasDiveConditions) && satellite != null) ...[

@@ -292,31 +292,16 @@ void main() {
     expect(find.byType(GeofenceSuggestionBanner), findsNothing);
   });
 
-  testWidgets('exposure protection is picked on the card (issue #5144)', (
-    tester,
-  ) async {
-    final c = await pump(tester, dive);
-
-    await tester.tap(find.text(l.diveLog_edit_label_exposureProtection));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l.enum_exposureProtection_semiDry).last);
-    await tester.pumpAndSettle();
-
-    expect(c.session!.working.exposureProtection, ExposureProtection.semiDry);
-    expect(c.session!.changedCardIds, {'equipment'});
-    expect(find.text(l.enum_exposureProtection_semiDry), findsOneWidget);
-    // Gear is left alone.
-    expect(c.session!.working.gear, hasLength(2));
-
-    // Not specified clears it again.
-    await tester.tap(find.text(l.diveLog_edit_label_exposureProtection));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l.diveLog_edit_notSpecified).last);
-    await tester.pumpAndSettle();
-    expect(c.session!.working.exposureProtection, isNull);
+  // Exposure protection is a condition of the dive, kept on the
+  // Environment card (issue #5144), so the Equipment card neither edits nor
+  // shows it.
+  testWidgets('the editor has no exposure protection picker', (tester) async {
+    await pump(tester, dive);
+    expect(find.text(l.diveLog_edit_label_exposureProtection), findsNothing);
+    expect(find.text(l.diveLog_edit_exposureProtectionCaption), findsNothing);
   });
 
-  testWidgets('the closed card shows the recorded exposure protection', (
+  testWidgets('the closed card shows no recorded exposure protection', (
     tester,
   ) async {
     await pump(
@@ -324,29 +309,18 @@ void main() {
       dive.copyWith(exposureProtection: ExposureProtection.drysuit),
       editor: false,
     );
-    expect(
-      find.text(l.diveLog_detail_label_exposureProtection),
-      findsOneWidget,
-    );
-    expect(find.text(l.enum_exposureProtection_drysuit), findsOneWidget);
-  });
-
-  testWidgets('the closed card shows no protection row when none is recorded', (
-    tester,
-  ) async {
-    await pump(tester, dive, editor: false);
     expect(find.text(l.diveLog_detail_label_exposureProtection), findsNothing);
+    expect(find.text(l.enum_exposureProtection_drysuit), findsNothing);
   });
 
-  testWidgets('a dive with only a recorded protection is not an empty card', (
+  testWidgets('a recorded protection does not fill an empty card', (
     tester,
   ) async {
     final card = diveEditCards[DiveDetailSectionId.equipment]!;
     final bare = dive.copyWith(gear: const []);
-    expect(card.isEmpty(bare), isTrue);
     expect(
       card.isEmpty(bare.copyWith(exposureProtection: ExposureProtection.none)),
-      isFalse,
+      isTrue,
     );
   });
 

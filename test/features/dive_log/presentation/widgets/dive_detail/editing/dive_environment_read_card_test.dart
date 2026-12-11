@@ -35,6 +35,7 @@ void main() {
     surfaceConditions: 'Calm',
     entryMethod: EntryMethod.shore,
     exitMethod: EntryMethod.boat,
+    exposureProtection: ExposureProtection.drysuit,
   );
 
   group('the read card', () {
@@ -95,6 +96,34 @@ void main() {
       await pumpCard(tester, controller: controller);
 
       expect(find.byTooltip('Edit Environment'), findsOneWidget);
+    });
+
+    testWidgets('it shows the recorded exposure protection (issue #5144)', (
+      tester,
+    ) async {
+      await pumpCard(tester);
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+      final label = find.text(l10n.diveLog_detail_label_exposureProtection);
+      expect(label, findsOneWidget);
+      expect(find.text(l10n.enum_exposureProtection_drysuit), findsOneWidget);
+      // With the dive conditions, below the exit method.
+      expect(
+        tester.getTopLeft(label).dy,
+        greaterThan(
+          tester.getTopLeft(find.text(l10n.diveLog_detail_label_exitMethod)).dy,
+        ),
+      );
+    });
+
+    test('a recorded protection alone keeps the card', () {
+      final card = diveEditCards[DiveDetailSectionId.environment]!;
+      expect(card.isEmpty(bare), isTrue);
+      expect(
+        card.isEmpty(
+          bare.copyWith(exposureProtection: ExposureProtection.none),
+        ),
+        isFalse,
+      );
     });
   });
 }

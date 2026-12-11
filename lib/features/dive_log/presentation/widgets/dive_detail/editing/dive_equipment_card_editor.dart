@@ -9,7 +9,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_set_use.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_gear_tree_view.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/geofence_suggestion_banner.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipment_picker_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipment_set_picker_sheet.dart';
@@ -23,7 +22,6 @@ import 'package:submersion/features/equipment/presentation/helpers/gear_expansio
 import 'package:submersion/features/equipment/presentation/widgets/equipment_arrange_sheet.dart';
 import 'package:submersion/features/gear_passports/presentation/utils/scan_owned_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
 import 'package:submersion/shared/widgets/forms/form_caption.dart';
 import 'package:submersion/shared/widgets/forms/form_empty_row.dart';
 import 'package:submersion/shared/widgets/forms/form_overline.dart';
@@ -230,15 +228,6 @@ class _DiveEquipmentCardEditorState
             ),
             // A Tank item here counts toward its dives and service but
             // feeds no gas data; the cylinders do that (issue #2599).
-            EnumPickerRow<ExposureProtection>(
-              label: l10n.diveLog_edit_label_exposureProtection,
-              value: _session.valueOf(diveExposureProtectionField),
-              values: ExposureProtection.values,
-              displayName: (value) => value.localizedName(l10n),
-              onChanged: (value) =>
-                  _session.set(diveExposureProtectionField, value),
-            ),
-            FormCaption(l10n.diveLog_edit_exposureProtectionCaption),
             if (dive.diveMode != DiveMode.gauge)
               FormCaption(l10n.diveLog_edit_equipmentCaption),
             DiveGeofenceSuggestion(session: _session, onUse: _useSet),

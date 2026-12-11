@@ -43,20 +43,6 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           onAdd: _bulkAddCourses,
           onChanged: (d) => _update(() => _courseDelta = d),
         ),
-        // What was worn, for a suit that is not in the diver's gear
-        // (#5144), above the gear as on a single dive.
-        _gatedRow(
-          BulkField.exposureProtection,
-          FormRow.custom(
-            label: l10n.diveLog_edit_label_exposureProtection,
-            child: _enumDropdown<ExposureProtection>(
-              value: _exposureProtection,
-              options: ExposureProtection.values,
-              label: (v) => v.localizedName(l10n),
-              onChanged: (v) => _update(() => _exposureProtection = v),
-            ),
-          ),
-        ),
         BulkMembershipEditor(
           title: l10n.diveLog_edit_section_equipment,
           total: total,

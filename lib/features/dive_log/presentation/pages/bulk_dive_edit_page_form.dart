@@ -273,6 +273,20 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
             ),
           ),
         ),
+        // What was worn, for a suit that is not in the diver's gear
+        // (#5144), with the conditions as on a single dive.
+        _gatedRow(
+          BulkField.exposureProtection,
+          FormRow.custom(
+            label: context.l10n.diveLog_edit_label_exposureProtection,
+            child: _enumDropdown<ExposureProtection>(
+              value: _exposureProtection,
+              options: ExposureProtection.values,
+              label: (v) => v.localizedName(context.l10n),
+              onChanged: (v) => _update(() => _exposureProtection = v),
+            ),
+          ),
+        ),
         _gatedRow(
           BulkField.visibility,
           _visibilityInput(

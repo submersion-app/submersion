@@ -84,11 +84,10 @@ void main() {
       await pumpBulk(tester);
 
       // 8 Logistics (operator, boat, captain, #3229; site, #3657)
-      // + 10 Conditions (surface conditions, #3229) + 6 Weather
-      // + 6 Rebreather + 1 Buddies (my role, #1220) + 1 Notes
-      // + 2 statistics-exclusion gates (#526, #1272)
-      // + cost and its currency (#5286)
-      // + exposure protection above the gear (#5144) = 37.
+      // + 11 Conditions (surface conditions, #3229; exposure protection,
+      // #5144) + 6 Weather + 6 Rebreather + 1 Buddies (my role, #1220)
+      // + 1 Notes + 2 statistics-exclusion gates (#526, #1272)
+      // + cost and its currency (#5286) = 37.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
       expect(find.byType(BulkFieldGate), findsNWidgets(37));

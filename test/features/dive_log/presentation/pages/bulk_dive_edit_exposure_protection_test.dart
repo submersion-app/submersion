@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_field_gate.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/forms/form_section.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
@@ -84,6 +85,25 @@ void main() {
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the row sits in Conditions, below Water Type', (tester) async {
+    await pumpBulk(tester);
+    final row = find.text('Exposure protection').first;
+    final section = find.ancestor(of: row, matching: find.byType(FormSection));
+    expect(section, findsOneWidget);
+    expect(tester.widget<FormSection>(section).label, 'Conditions');
+    final waterType = find.descendant(
+      of: section,
+      matching: find.text('Water Type'),
+    );
+    final visibility = find.descendant(
+      of: section,
+      matching: find.text('Visibility'),
+    );
+    final y = tester.getTopLeft(row).dy;
+    expect(y, greaterThan(tester.getTopLeft(waterType.first).dy));
+    expect(y, lessThan(tester.getTopLeft(visibility.first).dy));
+  });
 
   testWidgets('a picked protection is written to every dive', (tester) async {
     final dives = await pumpBulk(tester);

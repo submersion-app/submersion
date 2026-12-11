@@ -15,12 +15,14 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/suggested_text_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import 'package:submersion/shared/widgets/forms/form_caption.dart';
 import 'package:submersion/shared/widgets/forms/form_overline.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -380,6 +382,16 @@ class _DiveEnvironmentCardEditorState
           session.set(diveExitMethodField, value);
         },
       ),
+      // What was worn, for a suit that is not in the diver's gear (issue
+      // #5144). A suit in the gear still decides suit statistics.
+      EnumPickerRow<ExposureProtection>(
+        label: l10n.diveLog_edit_label_exposureProtection,
+        value: session.valueOf(diveExposureProtectionField),
+        values: ExposureProtection.values,
+        displayName: (value) => value.localizedName(l10n),
+        onChanged: (value) => session.set(diveExposureProtectionField, value),
+      ),
+      FormCaption(l10n.diveLog_edit_exposureProtectionCaption),
     ];
   }
 }

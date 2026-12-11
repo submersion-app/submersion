@@ -8,9 +8,7 @@ import 'package:submersion/features/dive_log/presentation/utils/dive_service_sta
 import 'package:submersion/features/dive_log/presentation/widgets/collapsible_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_set_use.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_gear_with_figure.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/equipment/domain/services/gear_tree.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_arrange_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/observation_status_chip.dart';
@@ -86,44 +84,25 @@ class DiveEquipmentSection extends ConsumerWidget {
       },
       contentBuilder: (context) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Recorded on the dive itself, for a suit that is not a gear
-            // item (issue #5144).
-            if (dive.exposureProtection case final protection?)
-              Padding(
-                padding: EdgeInsets.only(bottom: dive.gear.isEmpty ? 0 : 8),
-                child: DiveDetailRow(
-                  label: context.l10n.diveLog_detail_label_exposureProtection,
-                  value: protection.localizedName(context.l10n),
-                ),
-              ),
-            // The tree, and the diver figure above it unless the diver has
-            // turned it off (issue #2326). It marks gear another profile
-            // owns against this dive's diver, as the tree alone did (issue
-            // #2046).
-            DiveGearWithFigure(
-              dive: dive,
-              showFigure: showFigure,
-              showServiceStatus: diveGearShowsLiveServiceStatus(
-                dive,
-                DateTime.now(),
-              ),
-              onTap: (item) => context.push('/equipment/${item.id}'),
-              // The check-in chip for each row (condition phase 3a).
-              rowTrailing: (item) => ObservationStatusChip(
-                equipment: item,
-                dive: dive,
-                readOnly: checkInReadOnly(item.id),
-                operationReason: checkInReadOnly(item.id)
-                    ? null
-                    : operationReason,
-                runAsOperation: runAsOperation,
-              ),
-            ),
-          ],
+        // The tree, and the diver figure above it unless the diver has
+        // turned it off (issue #2326). It marks gear another profile owns
+        // against this dive's diver, as the tree alone did (issue #2046).
+        child: DiveGearWithFigure(
+          dive: dive,
+          showFigure: showFigure,
+          showServiceStatus: diveGearShowsLiveServiceStatus(
+            dive,
+            DateTime.now(),
+          ),
+          onTap: (item) => context.push('/equipment/${item.id}'),
+          // The check-in chip for each row (condition phase 3a).
+          rowTrailing: (item) => ObservationStatusChip(
+            equipment: item,
+            dive: dive,
+            readOnly: checkInReadOnly(item.id),
+            operationReason: checkInReadOnly(item.id) ? null : operationReason,
+            runAsOperation: runAsOperation,
+          ),
         ),
       ),
     );

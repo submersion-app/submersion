@@ -587,5 +587,22 @@ void main() {
     }, after);
     after = await rows();
     expect(after['d1']!.exposureProtection, isNull);
+
+    // The cell reads the stored name, and the pulldown offers every suit by
+    // its label.
+    expect(
+      column.valueOf(
+        after['d1']!.copyWith(exposureProtection: ExposureProtection.shorty),
+      ),
+      'shorty',
+    );
+    expect(column.valueOf(after['d1']!), isNull);
+    expect(column.choices(l10n).map((o) => o.label), [
+      'None',
+      'Shorty',
+      'Wetsuit',
+      'Semi-dry',
+      'Drysuit',
+    ]);
   });
 }
