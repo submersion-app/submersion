@@ -25,8 +25,8 @@ enum AccountKind {
     AccountKind.adobeLightroom || AccountKind.immich => null,
   };
 
-  /// Whether this kind is a media-source connector (Lightroom, Immich)
-  /// rather than a sync or media-store provider.
+  /// A media-source connector (Lightroom, Immich), not a sync or store
+  /// provider.
   bool get isMediaConnector => cloudProviderType == null;
 
   static AccountKind fromCloudProviderType(CloudProviderType type) =>

@@ -15,28 +15,23 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 /// Fetches one rendition of an asset; null when this device cannot sign in.
 typedef _RenditionFetch = Future<Uint8List?> Function(String remoteAssetId);
 
-/// Resolver for `serviceConnector` media rows. Dispatches by the row's
-/// connector account ([MediaItem.connectorAccountId]): Immich rows read
-/// their Immich account; rows of the Lightroom account, or of no account at
-/// all (rows from before accounts), read Lightroom. A row of any other
-/// account (one removed, or one this device has not loaded yet) cannot be
-/// read here.
+/// Resolver for `serviceConnector` media rows. Dispatches by
+/// [MediaItem.connectorAccountId]: Immich accounts read Immich; the
+/// Lightroom account or no account (rows from before accounts) read
+/// Lightroom; any other account cannot be read here.
 ///
 /// This is the single source of connector bytes for BOTH display (via
 /// MediaItemView) and store upload (MediaUploadPipeline materializes
-/// through the registry). On devices without the connector account, or
-/// without the Immich account's key, it declines via
-/// [canResolveOnThisDevice]; those devices display through the media store
-/// fallback instead.
+/// through the registry). On devices without the connector account or the
+/// Immich key it declines via [canResolveOnThisDevice]; those devices
+/// display through the media store fallback instead.
 ///
 /// Rendition bytes are cached in the media store cache pools once the
 /// row's contentHash is stamped by the upload pipeline: the rendition IS
 /// this row's store content, so the hash of freshly-downloaded bytes can
 /// be verified against it before entering the content-addressed cache.
-/// For Immich that rendition is the preview (about 1440 px), for photos
-/// and videos alike: a video's preview is its poster frame. The small
-/// Immich grid thumbnail is not the store's thumb, so it never enters the
-/// cache under the row's hash.
+/// For Immich the rendition is the preview (a video's is its poster frame).
+/// The small Immich grid thumbnail never enters the cache.
 class ConnectorMediaResolver
     implements MediaSourceResolver, TileThumbnailResolver {
   ConnectorMediaResolver({
@@ -55,7 +50,7 @@ class ConnectorMediaResolver
        _immichSignedInIds = immichSignedInIds,
        _immichClient = immichClient;
 
-  /// The Lightroom account; null on a device without one.
+  /// Null on a device without a Lightroom account.
   final String? _lightroomAccountId;
   final Future<LightroomApiClient?> Function() _apiClient;
   final Future<String?> Function() _catalogId;
@@ -75,9 +70,7 @@ class ConnectorMediaResolver
   bool _isImmich(MediaItem item) =>
       _immichAccountIds.contains(item.connectorAccountId);
 
-  /// Whether this device can read [item]'s connector account. A row naming
-  /// an account that is neither Immich nor the Lightroom account here is
-  /// never sent to Lightroom.
+  /// Rows of an unknown account are never sent to Lightroom.
   bool _signedIn(MediaItem item) {
     final accountId = item.connectorAccountId;
     if (_isImmich(item)) return _immichSignedInIds.contains(accountId);
@@ -99,8 +92,8 @@ class ConnectorMediaResolver
           fetch: (id) => _lightroom(id, '2048'),
         );
 
-  /// For Immich the preview too: the thumbnail generator resizes it, and
-  /// the small Immich thumbnail is smaller than the store's thumb.
+  /// For Immich the preview too: the small Immich thumbnail is smaller than
+  /// the store's thumb.
   @override
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
@@ -114,8 +107,6 @@ class ConnectorMediaResolver
           fetch: (id) => _lightroom(id, 'thumbnail2x'),
         );
 
-  /// A grid tile of an Immich row reads the small Immich thumbnail; every
-  /// other row reads what [resolveThumbnail] does.
   @override
   Future<MediaSourceData> resolveTileThumbnail(
     MediaItem item, {
@@ -124,9 +115,8 @@ class ConnectorMediaResolver
       ? _immichTileThumbnail(item)
       : resolveThumbnail(item, target: target);
 
-  /// The small Immich thumbnail. A cached store thumb serves first; a
-  /// fetched one is returned as bytes and never cached: the thumb pool keys
-  /// the store's thumb by the row's hash, and this one is not it.
+  /// A cached store thumb serves first. A fetched one is never cached: the
+  /// thumb pool keys by the row's hash, which these bytes do not match.
   Future<MediaSourceData> _immichTileThumbnail(MediaItem item) =>
       _resolveRendition(
         item,
@@ -168,9 +158,7 @@ class ConnectorMediaResolver
     return client?.thumbnail(assetId, preview: preview);
   }
 
-  /// The cache pool a rendition request targets also names its tier: a
-  /// thumbnail rendition lands in the thumb pool, a full one in the
-  /// originals pool.
+  /// The cache pool a rendition targets also names its tier.
   ServedTier _tierFor(MediaCacheKind kind) =>
       kind == MediaCacheKind.thumb ? ServedTier.thumbnail : ServedTier.original;
 
@@ -189,11 +177,9 @@ class ConnectorMediaResolver
       return const UnavailableData(kind: UnavailableKind.signInRequired);
     }
 
-    // Both services serve a JPEG for a video asset (Lightroom's rendition
-    // and Immich's thumbnail and preview are poster frames), so a video
-    // row's bytes here are always a decodable image rather than the video
-    // itself. MediaItemView cannot tell the two apart from the row alone,
-    // and its default reading of a video's FileData is "not decodable".
+    // Both services serve a poster-frame JPEG for a video asset, so these
+    // bytes are a decodable image. MediaItemView cannot tell that from the
+    // row, and by default reads a video's FileData as "not decodable".
     final isPoster = item.isVideo;
 
     try {
@@ -251,10 +237,8 @@ class ConnectorMediaResolver
           }
         }
       }
-      // Reached only when the bytes did not enter the content-addressed
-      // cache (no hash on the row, a rendition that failed verification, or
-      // a grid thumbnail), so they were still pulled from the API on this
-      // call.
+      // Not cached (no hash on the row, failed verification, or a grid
+      // thumbnail), so the bytes came from the API on this call.
       return BytesData(
         bytes: bytes,
         isPoster: isPoster,

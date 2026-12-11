@@ -75,7 +75,8 @@ final gitCredentialsStoreProvider = Provider<GitCredentialsStore>(
 ///
 /// The S3, WebDAV, Git and Immich adapters are wired to
 /// [accountCredentialsStoreProvider] so a test override of that provider
-/// (in-memory keychain) reaches the adapter's credential reads/writes. Dropbox and Lightroom adapters use their own
+/// (in-memory keychain) reaches the adapter's credential reads/writes.
+/// Dropbox and Lightroom adapters use their own
 /// auth stores (DropboxAuthStore / LightroomAuthStore), overridden
 /// separately via their store factories when a test needs to.
 final accountProviderRegistryProvider = Provider<AccountProviderRegistry>(

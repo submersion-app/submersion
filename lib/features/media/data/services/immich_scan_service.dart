@@ -12,15 +12,13 @@ import 'package:submersion/features/media/data/services/enrichment_service.dart'
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
-/// No Immich client for an account: this device has no key for it, or the
-/// row has no usable server URL.
+/// No key on this device, or no usable server URL.
 class ImmichNotSignedInException implements Exception {
   const ImmichNotSignedInException();
 }
 
-/// Matches the assets on an Immich server to dives by capture time: the
-/// user's own timeline plus every album shared with the user. Matching,
-/// dedup and the rows a match becomes are the [ConnectorScanCore]'s.
+/// Matches Immich assets (own timeline plus albums shared with the user)
+/// to dives by capture time, through [ConnectorScanCore].
 class ImmichScanService {
   ImmichScanService({
     required Future<ImmichApiClient?> Function(ConnectedAccount account)
@@ -41,24 +39,21 @@ class ImmichScanService {
          now: now,
        );
 
-  /// Immich searches on the real UTC instant, but capture times here are
-  /// wall clock stored as UTC. UTC offsets run from -12 h to +14 h, so a
-  /// query widened by 14 h each side holds every asset whose wall clock
-  /// falls in the window; [ImmichAsset.takenAt] then filters exactly.
+  /// Immich searches on the UTC instant; capture times here are wall clock
+  /// stored as UTC. Offsets run from -12 h to +14 h, so 14 h each side
+  /// catches every asset; [ImmichAsset.takenAt] then filters exactly.
   static const Duration utcOffsetMargin = Duration(hours: 14);
 
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
   final ConnectorScanCore _core;
   final _log = LoggerService.forClass(ImmichScanService);
 
-  /// The scan running per account id. Scans of one account run one after
-  /// the other: each reads the assets already linked before it writes, so
-  /// two at once would both attach the same asset.
+  /// Running scan per account id. Scans of one account run in sequence, or
+  /// two would both attach the same asset.
   final _running = <String, Future<void>>{};
 
-  /// Scans the server for assets taken during [dives] and attaches or
-  /// suggests them. Assets already linked or suggested are skipped. A scan
-  /// of an account that is already scanning waits for that one to end.
+  /// Attaches or suggests assets taken during [dives]. Waits for a running
+  /// scan of the same account.
   Future<ConnectorScanSummary> scanDives({
     required ConnectedAccount account,
     required List<Dive> dives,
@@ -95,9 +90,7 @@ class ImmichScanService {
     return summary;
   }
 
-  /// The rows a scan of [dive] would attach, built and placed but not
-  /// written, for a sitting on the dive that holds them until its Save
-  /// (issue #4527). See [ConnectorScanCore.prepareForDive].
+  /// See [ConnectorScanCore.prepareForDive].
   Future<List<PreparedMedia>> prepareForDive({
     required ConnectedAccount account,
     required Dive dive,
@@ -131,8 +124,7 @@ class ImmichScanService {
     );
   }
 
-  /// The user's own assets near [spans], plus every asset of the albums
-  /// others shared with the user, each once.
+  /// Own assets near [spans] plus all assets of albums others share.
   Future<Iterable<ImmichAsset>> _fetch(
     ImmichApiClient api,
     List<ConnectorScanSpan> spans,
@@ -152,13 +144,11 @@ class ImmichScanService {
         ),
       );
     }
-    // The search covers the user's own assets, those in the user's own
-    // albums included. Albums of others need reading one by one.
+    // The search covers only the user's own assets; read others' albums.
     final me = await api.me();
     for (final album in await api.albums()) {
       if (album.ownerId == me.id) continue;
-      // One album deleted or unshared since the list was read skips that
-      // album, not the scan.
+      // An album deleted or unshared meanwhile skips only that album.
       try {
         addAll(await api.albumAssets(album.id));
       } on ImmichApiException catch (e) {

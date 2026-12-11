@@ -235,7 +235,6 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     await runLightroomScanInSitting(context, ref, editing);
   }
 
-  /// The open card's Immich scan, held in the sitting like Lightroom's.
   Future<void> _scanImmich(BuildContext context) async {
     final editing = widget.editing;
     if (editing == null) return;

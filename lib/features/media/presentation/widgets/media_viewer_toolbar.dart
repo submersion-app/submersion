@@ -249,7 +249,7 @@ class MediaViewerToolbar extends ConsumerWidget {
   /// Non-null only for Lightroom-linked items on the connected device.
   final VoidCallback? onOpenInLightroom;
 
-  /// Opens the item in Immich's web app; non-null only for Immich items.
+  /// Non-null only for Immich items.
   final VoidCallback? onOpenInImmich;
 
   /// Non-null when the viewer is cross-dive and the item has a dive link.

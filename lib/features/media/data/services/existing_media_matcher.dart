@@ -7,9 +7,7 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 
 /// Finds a photo or video the diver already has, so an import of the same
 /// picture onto another record links it instead of copying it (issue
-/// #5272). A connector photo held in a sitting that a scan attached in the
-/// meantime is found the same way, so the sitting's Save does not write it
-/// twice.
+/// #5272), or a held connector photo that a scan has since attached.
 ///
 /// A row is the diver's when any record it is attached to is theirs. Of
 /// several copies (made before one item could be on many records) the
@@ -43,7 +41,6 @@ class ExistingMediaMatcher {
     String? remoteAssetId,
     required String? diverId,
   }) async {
-    // Each identity is a condition on the row and the values it binds.
     final identities = <(String, List<Variable<String>>)>[
       if (_given(platformAssetId) case final v?)
         _column('platform_asset_id', v),
@@ -51,8 +48,7 @@ class ExistingMediaMatcher {
       if (_given(localPath) case final v?) _column('local_path', v),
       if (_given(bookmarkRef) case final v?) _column('bookmark_ref', v),
       if (_given(url) case final v?) _column('url', v),
-      // A connector asset is one per account: a Lightroom and an Immich
-      // asset never share a row, even under one id.
+      // Asset ids are unique per account only.
       if ((_given(connectorAccountId), _given(remoteAssetId)) case (
         final account?,
         final asset?,

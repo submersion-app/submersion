@@ -7,8 +7,8 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 
-/// The download cache network videos play from, Immich videos included:
-/// an Immich API address gets its account's key.
+/// The download cache network videos play from. Immich API addresses get
+/// their account's key.
 final networkVideoCacheProvider = Provider<NetworkVideoCache>((ref) {
   final credentials = ref.watch(networkCredentialsServiceProvider);
   return NetworkVideoCache(

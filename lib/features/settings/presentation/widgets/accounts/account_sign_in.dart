@@ -115,8 +115,7 @@ Future<bool> signInToGroup(
         await switchSyncToRow(context, ref, syncRow);
       }
     case AccountKind.immich:
-      // The key belongs to one Immich user: another user's key saves another
-      // account, as for Git.
+      // Another user's key saves another account, as for Git.
       final saved = await showImmichSignInPage(
         context,
         serverUrl: group.rows.first.accountIdentifier,

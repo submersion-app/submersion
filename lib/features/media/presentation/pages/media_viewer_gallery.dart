@@ -145,9 +145,8 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // Lightroom-linked videos are poster-only (the original is never
           // downloaded), so show the poster with an Open-in-Lightroom play
           // affordance instead of the local player, which would otherwise
-          // fail with "video file not found". An Immich video plays its
-          // original, streamed with the account's key, on a device that has
-          // the key; elsewhere it shows its poster and opens in Immich.
+          // fail with "video file not found". An Immich video streams its
+          // original on a device with the account's key.
           final immichPlays =
               immichSignedIn?.contains(item.connectorAccountId) ?? false;
           if (item.sourceType == MediaSourceType.serviceConnector &&
@@ -387,11 +386,9 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
   }
 }
 
-/// A connector video this device cannot play: a Lightroom-linked one (the
-/// original is never downloaded, only a poster rendition is stored), or an
-/// Immich one without the account's key here. Shows the poster with a play
-/// badge that opens the video in Lightroom or Immich rather than attempting
-/// local playback.
+/// A connector video this device cannot play: a Lightroom one (only a
+/// poster is stored) or an Immich one without the key here. Shows the
+/// poster with a play badge that opens it in Lightroom or Immich.
 class _ConnectorVideoItem extends ConsumerWidget {
   final MediaItem item;
 

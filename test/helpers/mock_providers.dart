@@ -1217,9 +1217,8 @@ Future<List<Override>> getBaseOverrides({
     // presets (issue #1335 follow-up); without this it reaches the real
     // repository and a database widget tests do not have.
     tankPresetsProvider.overrideWith((ref) async => tankPresets ?? const []),
-    // The dive Media card asks for the Immich accounts (its scan action);
-    // without this it reaches the account roster and a database widget
-    // tests do not have.
+    // The dive Media card reads the Immich accounts; without this it
+    // reaches a database widget tests do not have.
     immichAccountsProvider.overrideWith((ref) async => const []),
   ];
 }

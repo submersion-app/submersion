@@ -222,7 +222,6 @@ Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
     }
   }
 
-  // An Immich video: its original, downloaded with the account's key.
   final immich = await immichVideoFile(ref, item);
   if (immich != null) return immich;
 

@@ -34,9 +34,8 @@ final immichAccountAdapterProvider = Provider<ImmichAccountAdapter>((ref) {
   return adapter;
 });
 
-/// The Immich account the settings page shows: the newest one signed in on
-/// this device, else the newest one in the library (which this device can
-/// sign in to), else null.
+/// The settings page's account: the newest signed in here, else the newest
+/// in the library, else null.
 final immichPageAccountProvider =
     FutureProvider<({domain.ConnectedAccount account, bool signedIn})?>((
       ref,
@@ -54,18 +53,15 @@ final immichPageAccountProvider =
           : (account: accounts.first, signedIn: false);
     });
 
-/// Recomputes everything read from the Immich API keys on this device. A
-/// sign-in or sign-out touches only the keychain, so nothing in the
-/// database ticks to do it.
+/// Sign-in and sign-out touch only the keychain, which no provider
+/// watches, so call this after them.
 void refreshImmichState(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(immichAccountsProvider);
   invalidate(immichSignedInIdsProvider);
   invalidate(immichPageAccountProvider);
 }
 
-/// The Immich user of a signed-in account, read from its server; null
-/// without a key here. Fails with the server's error, which the settings
-/// page shows.
+/// Null without a key here; fails with the server's error.
 final immichUserProvider = FutureProvider.autoDispose
     .family<ImmichUser?, String>((ref, accountId) async {
       final account = await ref
@@ -78,7 +74,7 @@ final immichUserProvider = FutureProvider.autoDispose
       return client?.me();
     });
 
-/// Every Immich account in the library (synced rows), signed in here or not.
+/// Synced Immich accounts, signed in here or not.
 final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
   ref,
 ) async {
@@ -90,8 +86,7 @@ final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
   ];
 });
 
-/// The ids of every Immich account in the library, empty while loading:
-/// the one way to ask whether a row's account is an Immich one.
+/// Empty while loading. A row names its account, not its kind: ask here.
 final immichAccountIdsProvider = Provider<Set<String>>(
   (ref) => {
     for (final account
@@ -111,8 +106,6 @@ final immichSignedInIdsProvider = FutureProvider<Set<String>>((ref) async {
   };
 });
 
-/// The Immich account among [accounts] that [item] comes from, or null
-/// for a row of another source or account.
 domain.ConnectedAccount? immichAccountOf(
   List<domain.ConnectedAccount>? accounts,
   media.MediaItem item,
@@ -127,8 +120,6 @@ domain.ConnectedAccount? immichAccountOf(
   return null;
 }
 
-/// The address of [item] in Immich's web app, or null when it is not an
-/// Immich row of [accounts].
 String? immichWebUrlOf(
   List<domain.ConnectedAccount>? accounts,
   media.MediaItem item,
@@ -141,10 +132,8 @@ String? immichWebUrlOf(
   return ImmichApiClient.assetWebUrl(server, assetId);
 }
 
-/// The key headers for [uri] when it is an API address of an Immich
-/// server this device has a key for, else null. The network video cache
-/// asks it, so an Immich video downloads with its account's key (a player
-/// sends no headers).
+/// Key headers for an Immich API [uri] this device has a key for. The
+/// network video cache uses them, as a player sends no headers.
 Future<Map<String, String>?> immichHeadersFor(Ref ref, Uri uri) async {
   final url = uri.toString();
   final adapter = ref.read(immichAccountAdapterProvider);
@@ -157,9 +146,8 @@ Future<Map<String, String>?> immichHeadersFor(Ref ref, Uri uri) async {
   return null;
 }
 
-/// A local file of [item]'s original when it is an Immich video whose
-/// account has its key here, downloaded on first use; null otherwise or
-/// when the server cannot be reached.
+/// The original of an Immich video, downloaded on first use; null without
+/// the key here or when the server is out of reach.
 Future<String?> immichVideoFile(Ref ref, media.MediaItem item) async {
   final assetId = item.remoteAssetId;
   if (!item.isVideo ||

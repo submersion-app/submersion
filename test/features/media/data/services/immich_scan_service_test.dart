@@ -16,9 +16,8 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 
 import '../../../../helpers/test_database.dart';
 
-/// An Immich server in memory: the user's timeline (returned whole for any
-/// search, as a server that ignores the range would), the shared albums,
-/// and a record of what was asked.
+/// An in-memory Immich server. Every search returns the whole timeline,
+/// as if the server ignored the range.
 class _FakeImmich {
   _FakeImmich({
     this.timeline = const [],

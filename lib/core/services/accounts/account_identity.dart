@@ -34,9 +34,8 @@ String webdavNaturalKey(WebDavConfig config) =>
 /// token is excluded, so a new token does not mint a new account.
 String gitNaturalKey(GitConfig config) => '${config.repoUrl}|${config.branch}';
 
-/// Endpoint identity for an Immich account: the normalized server URL plus
-/// the Immich user id, so two users on one server stay separate accounts.
-/// The API key is excluded, so a new key does not mint a new account.
+/// Server URL plus Immich user id: two users on one server stay separate
+/// accounts, and a new API key does not mint a new account.
 String immichNaturalKey(String serverUrl, String userId) =>
     '$serverUrl|$userId';
 

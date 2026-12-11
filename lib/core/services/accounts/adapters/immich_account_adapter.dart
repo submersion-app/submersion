@@ -9,9 +9,9 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 
-/// Immich servers as accounts (a media acquisition source). The synced row
-/// holds the normalized server URL in `accountIdentifier`; the API key stays
-/// in this device's keychain as `{"apiKey": ...}`.
+/// Immich accounts. The synced row holds the normalized server URL in
+/// `accountIdentifier`; the API key stays in this device's keychain as
+/// `{"apiKey": ...}`.
 class ImmichAccountAdapter extends AccountProviderAdapter
     implements MediaSourceCapable {
   ImmichAccountAdapter({
@@ -29,7 +29,6 @@ class ImmichAccountAdapter extends AccountProviderAdapter
   @override
   AccountKind get kind => AccountKind.immich;
 
-  /// This device's API key for [accountId], or null.
   Future<String?> apiKey(String accountId) async {
     final raw = await _credentials.read(accountId);
     if (raw == null) return null;
@@ -44,8 +43,7 @@ class ImmichAccountAdapter extends AccountProviderAdapter
   Future<void> saveApiKey(String accountId, String apiKey) =>
       _credentials.write(accountId, jsonEncode({'apiKey': apiKey}));
 
-  /// A client for [account], or null without a key on this device or a
-  /// usable server URL on the row.
+  /// Null without a key on this device or a usable server URL.
   Future<ImmichApiClient?> clientFor(domain.ConnectedAccount account) async {
     final url = normalizeImmichBaseUrl(account.accountIdentifier ?? '');
     final key = await apiKey(account.id);

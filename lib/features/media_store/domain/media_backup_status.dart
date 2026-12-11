@@ -11,16 +11,14 @@ const Set<MediaSourceType> kUploadableSources = {
 };
 
 /// Connector videos never download their original in v1 (Lightroom spec:
-/// match + thumbnail only), and every other connector (Immich) keeps the
-/// original of each photo and video it holds, so the store carries only
-/// their thumb and their backed-up signal is the thumb stamp rather than
-/// the original.
+/// match + thumbnail only), and other connectors (Immich) keep all
+/// originals, so the store carries only their thumb and the thumb stamp
+/// marks them backed up.
 ///
-/// A row names its connector account but not the account's kind:
-/// [lightroomAccountIds] are the library's Lightroom accounts. A connector
-/// photo of no account (from before accounts) or of a Lightroom account
-/// needs its original; one of any other account, even one since removed,
-/// is thumb-only. The SQL twin is MediaRepository._uploadDone.
+/// A connector photo of no account (from before accounts) or of a
+/// [lightroomAccountIds] account needs its original; one of any other
+/// account, even a removed one, is thumb-only. SQL twin:
+/// MediaRepository._uploadDone.
 bool isThumbOnlyMedia(
   MediaItem item, {
   Set<String> lightroomAccountIds = const {},

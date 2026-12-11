@@ -8,7 +8,6 @@ class ImmichUser {
   final String name;
   final String email;
 
-  /// The name, or the email when the name is blank.
   String get displayName => name.trim().isNotEmpty ? name : email;
 
   static ImmichUser? fromJson(Object? json) => switch (json) {
@@ -27,7 +26,7 @@ class ImmichAlbum {
 
   final String id;
 
-  /// The id of the user who owns the album; null when the server omits it.
+  /// Null when the server omits it.
   final String? ownerId;
 
   static ImmichAlbum? fromJson(Object? json) => switch (json) {
@@ -57,8 +56,8 @@ class ImmichAsset {
   final bool isVideo;
   final String originalFileName;
 
-  /// Capture time from Immich `localDateTime`: the camera's wall clock,
-  /// stored wall-clock-as-UTC like dive times.
+  /// Immich `localDateTime`: the camera's wall clock, stored as UTC like
+  /// dive times.
   final DateTime takenAt;
 
   /// Pixel size; null when Immich does not know it.
@@ -67,7 +66,6 @@ class ImmichAsset {
   final double? latitude;
   final double? longitude;
 
-  /// Video length; null for photos and unknown lengths.
   final Duration? duration;
 
   /// Null when [json] lacks an id, a known type or a readable capture time.

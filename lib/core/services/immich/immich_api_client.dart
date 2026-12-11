@@ -33,9 +33,8 @@ class ImmichApiException implements Exception {
   String toString() => 'ImmichApiException(${kind.name}, $statusCode)';
 }
 
-/// The server's base URL as the client stores it: trimmed, without trailing
-/// slashes or a trailing `/api`. Null unless it is an http or https URL with
-/// a host.
+/// Trims [raw] and strips trailing slashes and `/api`. Null unless it is an
+/// http or https URL with a host.
 String? normalizeImmichBaseUrl(String raw) {
   var url = raw.trim().replaceAll(RegExp(r'/+$'), '');
   if (url.endsWith('/api')) {
@@ -47,8 +46,8 @@ String? normalizeImmichBaseUrl(String raw) {
   return url;
 }
 
-/// Read-only client for the Immich endpoints Submersion needs. The API key
-/// travels in the `x-api-key` header and is never logged.
+/// Read-only Immich client. The API key travels in the `x-api-key` header
+/// and is never logged.
 class ImmichApiClient {
   ImmichApiClient(this.baseUrl, String apiKey, {http.Client? client})
     : _client = client ?? http.Client(),
@@ -119,7 +118,6 @@ class ImmichApiClient {
     return list.map(ImmichAlbum.fromJson).nonNulls.toList();
   }
 
-  /// The assets in album [id].
   Future<List<ImmichAsset>> albumAssets(String id) async {
     final json = await _json(_get(_uri('/albums/$id')));
     final assets = json is Map ? json['assets'] : null;
@@ -129,8 +127,7 @@ class ImmichApiClient {
     return assets.map(ImmichAsset.fromJson).nonNulls.toList();
   }
 
-  /// The small thumbnail (about 250 px), or with [preview] the preview
-  /// (about 1440 px).
+  /// The small thumbnail (about 250 px), or the preview (about 1440 px).
   Future<Uint8List> thumbnail(String id, {bool preview = false}) async =>
       (await _send(
         _get(
@@ -143,8 +140,8 @@ class ImmichApiClient {
   /// The original file's address, for streaming with [headers].
   Uri originalUri(String id) => _uri('/assets/$id/original');
 
-  /// The asset's page in Immich's web app on the server at [baseUrl]
-  /// (normalized). Needs no key: the browser signs in itself.
+  /// The asset's page in Immich's web app. Needs no key: the browser signs
+  /// in itself.
   static String assetWebUrl(String baseUrl, String assetId) =>
       '$baseUrl/photos/$assetId';
 

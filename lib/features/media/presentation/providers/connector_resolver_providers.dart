@@ -6,12 +6,10 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 
 /// The `serviceConnector` slot of the resolver registry.
 ///
-/// Watches the accounts' loaded values on purpose: the registry (and with
-/// it this resolver) rebuilds when they resolve, flipping it from its
-/// initial "no account" state. Devices without an account (or without the
-/// Immich key) keep a declining resolver, which routes their display
-/// through the media store fallback and keeps the upload pipeline from
-/// enqueueing work it cannot materialize.
+/// Watches the accounts' loaded values so the registry rebuilds once they
+/// resolve. Devices without an account or Immich key keep a declining
+/// resolver: display falls back to the media store, and the upload
+/// pipeline enqueues nothing it cannot materialize.
 final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
   final lightroom = ref.watch(lightroomAccountProvider).value;
   final immichAccounts = ref.watch(immichAccountsProvider).value ?? const [];

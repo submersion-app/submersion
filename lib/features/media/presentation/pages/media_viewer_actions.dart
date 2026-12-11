@@ -157,8 +157,7 @@ extension _ViewerActions on _MediaViewerPageState {
     return LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!);
   }
 
-  /// The item's page in Immich's web app, or null when it is not an
-  /// Immich row. Offered on every device: the browser signs in itself.
+  /// Offered on every device: the browser signs in itself.
   String? _immichWebUrl(MediaItem item) =>
       immichWebUrlOf(ref.watch(immichAccountsProvider).value, item);
 

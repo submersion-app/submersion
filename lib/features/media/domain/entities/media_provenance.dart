@@ -161,8 +161,8 @@ class BackupFacts {
   final String? queueError;
 
   /// [storeId] is the attached store when known: stamps made in another
-  /// store say nothing about it (issue #3482). [lightroomAccountIds] are the
-  /// library's Lightroom accounts: other connector rows are thumb-only.
+  /// store say nothing about it (issue #3482). Connector rows of accounts
+  /// outside [lightroomAccountIds] are thumb-only.
   factory BackupFacts.from(
     MediaItem raw, {
     required bool storeAttached,

@@ -118,8 +118,7 @@ Future<MediaSourceData> _resolveNative(Ref ref, MediaItem item) async {
 }
 
 Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
-  // A thumb-only row (Immich, a connector video) has only its thumbnail in
-  // the store, which then stands in for the full size.
+  // A thumb-only row's thumbnail stands in for the full size.
   final thumbnail = storeAsksThumbnail(item, thumbnail: false);
   try {
     // This device's offline copy first (issue #5443): it needs no store.

@@ -3339,11 +3339,10 @@ class MediaRepository {
   /// video branch a local video could never be uploaded after the fact and
   /// would show a permanent not-backed-up badge.
   ///
-  /// Connector videos and every connector row of an account that is not
-  /// Lightroom's (Immich, even one since removed) are thumb-only (no
-  /// original in the store by design), so the thumb stamp completes them. They never
-  /// get remoteUploadedAt: judging them by it would re-enqueue them on
-  /// every backfill forever. The twin of isThumbOnlyMedia.
+  /// Connector videos and connector rows of any non-Lightroom account
+  /// (Immich, even a removed one) are thumb-only, so the thumb stamp
+  /// completes them. They never get remoteUploadedAt: judging them by it
+  /// would re-enqueue them on every backfill. SQL twin of isThumbOnlyMedia.
   ///
   /// With [storeId], only stamps made in that store, or naming no store,
   /// count: the same view as stampsInStore.

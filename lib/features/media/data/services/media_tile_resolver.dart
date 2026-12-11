@@ -28,10 +28,8 @@ bool storeConfirmed(MediaItem item, {required bool thumbnail}) =>
         item.remoteCompressedUploadedAt != null ||
         (thumbnail && item.remoteThumbUploadedAt != null));
 
-/// Whether the store asks for [item]'s thumbnail: on a thumbnail request,
-/// and on a full-size one for a row whose store copy is only a thumbnail
-/// (a connector video, an Immich row: thumb stamped, no original and no
-/// rendition), which then falls back to that thumbnail.
+/// True on a thumbnail request, and on a full-size one for a thumb-only row
+/// (a connector video, an Immich row), whose thumbnail stands in.
 bool storeAsksThumbnail(MediaItem item, {required bool thumbnail}) =>
     thumbnail ||
     (item.sourceType == MediaSourceType.serviceConnector &&
@@ -122,8 +120,7 @@ class MediaTileResolver {
       return TileResolution(data: native);
     }
     final nativeFailure = native.kind;
-    // The tier the store serves: a full-size request for a thumb-only row
-    // takes its thumbnail. [thumbnail] keeps saying what was asked.
+    // [thumbnail] keeps saying what was asked.
     final storeThumb = storeAsksThumbnail(item, thumbnail: thumbnail);
     final kept = await _kept?.call(item, thumbnail: storeThumb);
     if (kept != null) {

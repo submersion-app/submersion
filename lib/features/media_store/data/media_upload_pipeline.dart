@@ -103,16 +103,15 @@ class MediaUploadPipeline {
     category: LogCategory.media,
   );
 
-  /// The library's Lightroom accounts, asked per item: the rows of every
-  /// other connector account are thumb-only. Null knows none.
+  /// Asked per item: connector rows of other accounts are thumb-only.
   final Future<Set<String>> Function()? _lightroomAccountIds;
 
   /// Connector videos never download their original in v1 (Lightroom spec:
-  /// match + thumbnail only), and Immich rows (every connector row of an
-  /// account that is not Lightroom's) keep theirs on the Immich server. The store carries just the thumb, derived from the rendition
-  /// the resolver materializes (for Immich, the preview, whose hash is the
-  /// row's contentHash), and remoteUploadedAt stays null so a future
-  /// playback phase can tell a poster frame from a playable original.
+  /// match + thumbnail only), and Immich rows keep theirs on the server.
+  /// The store carries just the thumb, derived from the rendition the
+  /// resolver materializes (for Immich the preview, whose hash is the row's
+  /// contentHash), and remoteUploadedAt stays null so a future playback
+  /// phase can tell a poster frame from a playable original.
   Future<bool> _isThumbOnly(MediaItem item) async => isThumbOnlyMedia(
     item,
     lightroomAccountIds: await _lightroomAccountIds?.call() ?? const {},

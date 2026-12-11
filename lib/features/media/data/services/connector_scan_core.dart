@@ -12,8 +12,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
-/// Counters describing one connector scan run, for the summary snackbar and
-/// the settings status line.
+/// Counters for one connector scan run.
 class ConnectorScanSummary {
   int examined = 0;
   int attached = 0;
@@ -22,8 +21,7 @@ class ConnectorScanSummary {
   int skippedNoCaptureTime = 0;
 }
 
-/// A remote photo or video as a connector scan sees it, whatever service
-/// it comes from.
+/// A remote photo or video, whatever service it comes from.
 class ConnectorAsset {
   const ConnectorAsset({
     required this.id,
@@ -37,7 +35,7 @@ class ConnectorAsset {
     this.durationSeconds,
   });
 
-  /// The service's asset id, stored as the row's `remoteAssetId`.
+  /// Stored as the row's `remoteAssetId`.
   final String id;
   final bool isVideo;
 
@@ -60,15 +58,11 @@ typedef ConnectorDivePlacement = ({
 /// A capture-time query span.
 typedef ConnectorScanSpan = ({DateTime start, DateTime end});
 
-/// The source-independent half of a connector scan: dive windows, matching,
-/// duplicate skip, and the media rows and suggestions a match becomes.
+/// The source-independent half of a connector scan: dive windows,
+/// matching, dedup, and the rows and suggestions a match becomes.
 ///
-/// Confident matches become `serviceConnector` media rows (enriched from
-/// the dive profile, then enqueued into the media store transfer queue);
-/// ambiguous matches become pending suggestions, one row per candidate
-/// dive. Dedup happens BEFORE row creation against remote asset ids on
-/// synced media rows, which is what makes re-scans and second-device
-/// scans idempotent.
+/// Dedup runs before row creation against remote asset ids on synced
+/// media rows, so re-scans and second-device scans are idempotent.
 class ConnectorScanCore {
   ConnectorScanCore({
     required MediaRepository mediaRepository,
@@ -91,9 +85,8 @@ class ConnectorScanCore {
   final DivePhotoMatcher _matcher;
   final DateTime Function() _now;
 
-  /// Merged capture-time query spans from dive windows (entry - preBuffer
-  /// to exit + postBuffer), so a day of repetitive dives is one API query
-  /// instead of one per dive.
+  /// Merged query spans (entry - preBuffer to exit + postBuffer), so a day
+  /// of repetitive dives is one API query, not one per dive.
   static List<ConnectorScanSpan> mergeWindows(List<DiveBounds> bounds) {
     if (bounds.isEmpty) return const [];
     final windows =
@@ -120,12 +113,9 @@ class ConnectorScanCore {
     return merged;
   }
 
-  /// Dive time bounds with the gallery scanner's fallbacks: entry falls
-  /// back to the dive's dateTime; exit to entry + runtime, or one hour.
-  ///
-  /// The window is the dive's as its camera reads it, so an asset is
-  /// matched, and fetched, on the clock [placementFor] then places it by
-  /// (issue #4539).
+  /// Dive bounds with the gallery scanner's fallbacks: entry falls back to
+  /// dateTime; exit to entry + runtime, or one hour. The bounds are on the
+  /// camera's clock, the one [placementFor] places by (issue #4539).
   static DiveBounds boundsFor(Dive dive) {
     final entry = dive.entryTime ?? dive.dateTime;
     final exit =
@@ -140,9 +130,8 @@ class ConnectorScanCore {
     );
   }
 
-  /// [assets] each with its match against [bounds], once each, skipping
-  /// those with no capture time and those already linked or suggested (on
-  /// any device; media rows sync). [summary] counts what was skipped.
+  /// Matches each asset once against [bounds]. Skips assets without a
+  /// capture time and those already linked or suggested on any device.
   Future<List<(ConnectorAsset, TimestampMatch)>> match(
     Iterable<ConnectorAsset> assets, {
     required List<DiveBounds> bounds,
@@ -180,8 +169,7 @@ class ConnectorScanCore {
     required ConnectedAccount account,
     required ConnectorScanSummary summary,
   }) async {
-    // A card of photos lands on a handful of dives. Each dive is read once
-    // for the scan, not once per photo placed on it.
+    // Read each dive once per scan, not once per photo.
     final placements = <String, Future<ConnectorDivePlacement?>>{};
     for (final (asset, match) in matched) {
       switch (match.kind) {
@@ -214,17 +202,14 @@ class ConnectorScanCore {
     }
   }
 
-  /// The rows [matched] would attach to [dive], built and placed but not
-  /// written, for a sitting on the dive that holds them until its Save
-  /// (issue #4527). A scan of one dive only ever matches it confidently, so
-  /// it suggests nothing. [dive] is the sitting's, whose profile and media
-  /// clock place the rows.
+  /// The rows [matched] would attach to [dive], placed but not written: the
+  /// sitting holds them until Save (issue #4527). A one-dive scan never
+  /// suggests.
   Future<List<PreparedMedia>> prepareForDive(
     List<(ConnectorAsset, TimestampMatch)> matched, {
     required Dive dive,
     required ConnectedAccount account,
   }) async {
-    // Read only when there is something to place.
     final placement = matched.isEmpty ? null : await _placementIn(dive);
     return [
       for (final (asset, match) in matched)
@@ -233,8 +218,7 @@ class ConnectorScanCore {
     ];
   }
 
-  /// Where media sits in [dive], the sitting's: its profile and media
-  /// clock. Null when it has no profile to place anything on.
+  /// Null when [dive] has no profile.
   Future<ConnectorDivePlacement?> _placementIn(Dive dive) async =>
       dive.profile.isEmpty
       ? null
@@ -248,10 +232,8 @@ class ConnectorScanCore {
           ),
         );
 
-  /// Confirms an ambiguous suggestion: creates the media row for the
-  /// suggestion's dive and removes every candidate row for the asset.
-  /// Filename/GPS/duration are not stored on suggestions; the row carries
-  /// the identity fields, and the store pipeline supplies display bytes.
+  /// Attaches the asset to the suggestion's dive and removes every
+  /// candidate row for it. Suggestions store no filename, GPS or duration.
   Future<void> confirmSuggestion({
     required ConnectedAccount account,
     required domain.PendingPhotoSuggestion suggestion,
@@ -271,14 +253,12 @@ class ConnectorScanCore {
     await _mediaRepository.deleteSuggestionsForRemoteAsset(remoteAssetId);
   }
 
-  /// What placing media on [diveId] needs, as [_placementIn]. Null when
-  /// the dive is gone or has no profile to place anything on.
+  /// Null when the dive is gone or has no profile.
   Future<ConnectorDivePlacement?> placementFor(String diveId) async {
     final dive = await _diveRepository.getDiveById(diveId);
     return dive == null ? null : _placementIn(dive);
   }
 
-  /// Creates the media row for [asset] on [diveId] and places it.
   /// [placements] caches [placementFor] per dive for one scan.
   Future<void> attach(
     ConnectorAsset asset, {
@@ -299,8 +279,7 @@ class ConnectorScanCore {
     _enqueueUpload(saved.id);
   }
 
-  /// The media row [asset] becomes on [diveId], under a fresh id of its
-  /// own, with its place in the dive when [at] gives one.
+  /// The row [asset] becomes on [diveId], placed when [at] is given.
   PreparedMedia prepare(
     ConnectorAsset asset, {
     required String diveId,

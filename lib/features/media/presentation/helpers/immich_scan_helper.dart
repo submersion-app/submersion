@@ -14,12 +14,10 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-/// A failed Immich scan in the diver's words.
 String _scanErrorText(AppLocalizations l10n, Object error) =>
     immichErrorText(l10n, error, other: l10n.settings_immich_scan_failed);
 
-/// Runs an Immich scan of [account] over [dives] with progress and summary
-/// snackbars.
+/// Scans [account] over [dives] with progress and summary snackbars.
 Future<void> runImmichScan(
   BuildContext context,
   WidgetRef ref,
@@ -57,10 +55,8 @@ Future<void> runImmichScan(
   }
 }
 
-/// The open Media card's Immich scan (issue #4527): the photos every Immich
-/// account signed in on this device holds for the dive of [session] are
-/// found and placed as a scan does, then held in it until Save, which
-/// writes them and queues their uploads. It makes no pending suggestion.
+/// Scans every signed-in Immich account for the dive of [session] and holds
+/// the rows in the sitting until Save (issue #4527). Makes no suggestions.
 Future<void> runImmichScanInSitting(
   BuildContext context,
   WidgetRef ref,
@@ -97,9 +93,8 @@ Future<void> runImmichScanInSitting(
   }
 }
 
-/// Takes down the running scan's snackbar and shows [text] in its place, or
-/// nothing when [text] is null. The scan outlives the page that started it,
-/// so a messenger that has gone since is left alone.
+/// Replaces the running scan's snackbar with [text], if any. Skips a
+/// messenger that is gone: the scan outlives its page.
 void _replaceSnackBar(ScaffoldMessengerState messenger, String? text) {
   if (!messenger.mounted) return;
   messenger.hideCurrentSnackBar();

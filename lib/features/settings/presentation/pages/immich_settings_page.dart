@@ -18,8 +18,7 @@ import 'package:submersion/features/settings/presentation/widgets/settings_pane_
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Opens the Immich page to sign in to [serverUrl]'s account on this device.
-/// Returns the account saved, or null when the diver leaves without saving.
+/// Returns the saved account, or null when the diver leaves without saving.
 Future<domain.ConnectedAccount?> showImmichSignInPage(
   BuildContext context, {
   String? serverUrl,
@@ -30,8 +29,7 @@ Future<domain.ConnectedAccount?> showImmichSignInPage(
   ),
 );
 
-/// [error] in the diver's words. An error that is not the server's reads as
-/// [other], by default as an unreachable server.
+/// A non-Immich error reads as [other], by default an unreachable server.
 String immichErrorText(AppLocalizations l10n, Object error, {String? other}) =>
     switch (error) {
       ImmichApiException(kind: ImmichErrorKind.unreachable) =>
@@ -47,9 +45,7 @@ String immichErrorText(AppLocalizations l10n, Object error, {String? other}) =>
       _ => other ?? l10n.settings_immich_error_unreachable,
     };
 
-/// Settings page for the Immich connector: server URL and API key while
-/// this device is not signed in; server, user, scan and a way to the
-/// account's own page once it is.
+/// Immich connector settings: the sign-in form, or the signed-in account.
 class ImmichSettingsPage extends ConsumerStatefulWidget {
   const ImmichSettingsPage({
     super.key,
@@ -57,10 +53,9 @@ class ImmichSettingsPage extends ConsumerStatefulWidget {
     this.popOnSave = false,
   });
 
-  /// Prefills the server URL field (signing in to a synced account).
   final String? initialServerUrl;
 
-  /// Closes the page with the saved account after a successful save.
+  /// Pops with the saved account as the result.
   final bool popOnSave;
 
   @override
@@ -124,7 +119,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       await ref
           .read(immichAccountAdapterProvider)
           .saveApiKey(account.id, apiKey);
-      // A key saved for an account already in the roster ticks nothing.
+      // A key save changes no account row, so refresh by hand.
       refreshAccountState(ref.invalidate);
       _key.clear();
       if (!mounted) return;
@@ -150,8 +145,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(e.toString())),
-        // Opened to sign in to one account: the form, whatever else this
-        // device is signed in to.
+        // Opened to sign in to one account: show the form.
         data: (state) => state != null && state.signedIn && !widget.popOnSave
             ? _connectedBody(l10n, state.account)
             : _signInBody(l10n),
@@ -260,8 +254,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
           onTap: () => _scanAll(account),
         ),
         const Divider(),
-        // Sign out and remove live on the account's page, which warns
-        // about what uses the account first.
+        // Sign out and remove live on the account's page, which warns first.
         ListTile(
           leading: const Icon(Icons.manage_accounts_outlined),
           title: Text(l10n.settings_connectedAccounts_title),

@@ -393,8 +393,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
           ],
         ),
       );
-      // A connector video that did not stream (an Immich server out of
-      // reach) still has its poster: the stored one, under the message.
+      // A connector video that did not stream still shows its poster.
       if (widget.item.sourceType != MediaSourceType.serviceConnector) {
         return message;
       }
