@@ -192,8 +192,9 @@ void main() {
       await tester.pumpWidget(_harness(notifier));
       await _openMenu(tester);
 
-      await _tapMenuItem(tester, 'Notes');
+      // In list order: the helper only scrolls down.
       await _tapMenuItem(tester, 'Tags');
+      await _tapMenuItem(tester, 'Notes');
 
       final hidden = notifier.state.diveDetailSections
           .where((s) => !s.visible)
