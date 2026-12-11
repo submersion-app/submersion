@@ -6,9 +6,12 @@ const String gearNameSeparator = ' · ';
 /// The name a service alert shows for each item in [items], by item id
 /// (issue #5622).
 ///
-/// An item whose name no other item shares keeps it. Items that share a
-/// name (trimmed, case ignored) each take the first identifier that no
-/// namesake shares: the serial number, then brand and model. The rest are
+/// The diver's own identifier (the mark written on the item, issue #1549)
+/// follows the name whenever it is set: the diver chose it to tell the item
+/// apart. Otherwise an item whose name no other item shares keeps it. Items
+/// that share a name (trimmed, case ignored) each take the first mark that
+/// no namesake shares: the identifier, the serial number, then brand and
+/// model. The rest are
 /// numbered in creation order (`HP100 #1`, `HP100 #2`), skipping a number
 /// another item already goes by. A number is a label, not a property of the
 /// item: retiring an older namesake renumbers the ones after it, which is
@@ -26,18 +29,26 @@ Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
   final names = <String, String>{};
   for (final group in groups.values) {
     if (group.length == 1) {
-      names[group.single.id] = group.single.name.trim();
+      final item = group.single;
+      final mark = _identifier(item);
+      names[item.id] = mark == null
+          ? item.name.trim()
+          : '${item.name.trim()}$gearNameSeparator$mark';
       continue;
     }
     final ordered = [...group]..sort(_byCreation);
+    final marks = _counts(ordered.map(_identifier));
     final serials = _counts(ordered.map(_serial));
     final makes = _counts(ordered.map(_make));
     var number = 0;
     for (final item in ordered) {
       final name = item.name.trim();
+      final mark = _identifier(item);
       final serial = _serial(item);
       final make = _make(item);
-      if (serial != null && serials[_key(serial)] == 1) {
+      if (mark != null && marks[_key(mark)] == 1) {
+        names[item.id] = '$name$gearNameSeparator$mark';
+      } else if (serial != null && serials[_key(serial)] == 1) {
         names[item.id] = '$name$gearNameSeparator$serial';
       } else if (make != null && makes[_key(make)] == 1) {
         names[item.id] = '$name$gearNameSeparator$make';
@@ -68,6 +79,11 @@ String withServiceKind(String name, String kindName) {
 }
 
 String _key(String value) => value.trim().toLowerCase();
+
+String? _identifier(EquipmentItem item) {
+  final mark = item.identifier?.trim();
+  return mark == null || mark.isEmpty ? null : mark;
+}
 
 String? _serial(EquipmentItem item) {
   final serial = item.serialNumber?.trim();

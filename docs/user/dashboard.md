@@ -53,7 +53,7 @@ Tap any panel to open the full screen behind it.
 |-------|---------------|
 | **Key numbers** | A row of headline numbers, each with a comparison and, where there is one, a small trend line: dives, time underwater, days since your last dive, average gas consumption, species seen (with how many are new this year) and days to your next trip. Deepest dive this year and average depth can be added. |
 | **Activity calendar** | One square per day for the last twelve months (six on a phone), darker on days with more dives. |
-| **Gear service** | The equipment nearest its service, each with a bar showing how far through its interval it is, and the service that is due (for example `HP100 · Hydrostatic test`). Overdue gear comes first. When several items share a name, each also shows its serial number, else its brand and model, else a number (`HP100 #2`), so you can tell them apart. |
+| **Gear service** | The equipment nearest its service, each with a bar showing how far through its interval it is, and the service that is due (for example `HP100 · Hydrostatic test`). Overdue gear comes first. An item with an **Identifier** (the mark you write on it, such as `JG1`) shows it after the name. When several items share a name, each also shows its identifier, else its serial number, else its brand and model, else a number (`HP100 #2`), so you can tell them apart. |
 | **Coming due** | The next gear services, insurance renewal, certifications and documents, soonest first. A gear row names the service, and same-named gear is told apart as in **Gear service**. |
 | **Next trip** | Your next trip's dates, countdown and checklist progress. |
 | **Latest profile** | The depth profile of your most recent dive. |

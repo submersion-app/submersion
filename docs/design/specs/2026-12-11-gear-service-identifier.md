@@ -33,12 +33,15 @@ A pure function in `lib/features/equipment/domain/services/` that maps
 each item id to the name an alert shows:
 
 - Items are grouped by name, trimmed and case-insensitive.
-- A group of one keeps its name unchanged.
+- An item with the diver's own **Identifier** attribute (the mark written
+  on the item, issue #1549) always shows it after its name.
+- Otherwise a group of one keeps its name unchanged.
 - In a group of several, each item takes the first identifier that is
   unique inside the group:
-  1. its serial number;
-  2. its brand and model (`fullName`), when they are set;
-  3. otherwise a number, `#1`, `#2`, ... given only to the items that
+  1. its Identifier attribute;
+  2. its serial number;
+  3. its brand and model, when they are set;
+  4. otherwise a number, `#1`, `#2`, ... given only to the items that
      fall back to it, in order of creation time, then id, and skipping a
      number another item is actually named (`HP100 #2`).
 - The result reads `HP100 · 4711`, `HP100 · Faber 12L`, `HP100 #2`.
@@ -61,8 +64,9 @@ the clock they stand for. The panels append it to the label:
 
 | Question | Chosen | Rejected | Why |
 |---|---|---|---|
-| Always add an identifier, or only on a name clash? | Only on a clash | Always | Unique names are the common case; a serial on every row is noise and costs width on a phone. |
-| Which identifier first? | Serial, then brand/model, then ordinal | Tags (as the issue suggests) | Tags are shared labels ("Sidemount") and often the same on all namesakes; they also need a second query per item. The serial is the field that is unique by nature. |
+| Always add an identifier, or only on a name clash? | Only on a clash (the diver's own Identifier excepted, see below) | Always | Unique names are the common case; a serial on every row is noise and costs width on a phone. |
+| Which identifier first? | The diver's Identifier attribute, then serial, then brand/model, then ordinal | Serial first; tags (as the issue suggests) | The issue's reporter writes their own mark on each cylinder and records it in the Identifier field (PR review); a serial is hard to read off a cylinder. Tags are shared labels and often the same on all namesakes. |
+| Show the Identifier on a unique name too? | Yes | Only on a name clash | The diver set it to tell the item apart, and the gear lists already show it; an alert should name the item the same way. |
 | Clash context | All active gear | Only the rows shown | A single due HP100 among five would otherwise read as plain "HP100". |
 | What if serial and brand/model are both missing or equal? | `#n` by creation order | Item id fragment | A short ordinal is readable; an id fragment is not. Creation order keeps it stable. |
 | Where does the service type go? | End of the label | In the value column | The value column holds the overdue/remaining text, which must never be cut; the label truncates from the end, so the type goes first on a narrow phone. |

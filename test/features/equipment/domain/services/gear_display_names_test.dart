@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 
@@ -9,6 +11,7 @@ EquipmentItem _item(
   String? serial,
   String? brand,
   String? model,
+  String? identifier,
   DateTime? createdAt,
 }) => EquipmentItem(
   id: id,
@@ -18,6 +21,15 @@ EquipmentItem _item(
   brand: brand,
   model: model,
   createdAt: createdAt,
+  attributes: [
+    if (identifier != null)
+      EquipmentAttribute(
+        id: 'attr-$id',
+        equipmentId: id,
+        key: EquipmentAttrKeys.identifier,
+        valueText: identifier,
+      ),
+  ],
 );
 
 void main() {
@@ -28,6 +40,35 @@ void main() {
         _item('b', 'AL80', serial: '222'),
       ]);
       expect(names, {'a': 'HP100', 'b': 'AL80'});
+    });
+
+    test('shows the diver\'s own identifier even on a unique name', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'JG1', serial: '111'),
+        _item('b', 'AL80'),
+      ]);
+      expect(names, {'a': 'HP100 · JG1', 'b': 'AL80'});
+    });
+
+    test('prefers the identifier to the serial number on namesakes', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'JG1', serial: '111'),
+        _item('b', 'HP100', identifier: 'JG2', serial: '222'),
+      ]);
+      expect(names, {'a': 'HP100 · JG1', 'b': 'HP100 · JG2'});
+    });
+
+    test('skips an identifier the namesakes share', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'JG', serial: '111'),
+        _item('b', 'HP100', identifier: 'jg', serial: '222'),
+      ]);
+      expect(names, {'a': 'HP100 · 111', 'b': 'HP100 · 222'});
+    });
+
+    test('ignores a blank identifier', () {
+      final names = gearDisplayNames([_item('a', 'HP100', identifier: ' ')]);
+      expect(names, {'a': 'HP100'});
     });
 
     test('adds the serial number to same-named items', () {
