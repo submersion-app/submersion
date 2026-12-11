@@ -170,8 +170,11 @@ class FakeNavTrackImport implements NavTrackImportService {
   final updates = <String>[];
 
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) =>
-      ParsedNavTrack(points: _samples(12));
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) async => (parsed: ParsedNavTrack(points: _samples(12)), sourceFile: bytes);
 
   @override
   Future<bool> updateFromFile({

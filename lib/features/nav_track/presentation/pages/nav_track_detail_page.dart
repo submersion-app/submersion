@@ -236,7 +236,13 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
             PopupMenuItem(
               key: const ValueKey('nav-track-export-csv'),
               value: 'exportCsv',
-              child: Text(l10n.navTrack_detail_menuExportCsv),
+              // A route downloaded or picked as the console's own files
+              // keeps them as a ZIP bundle, not a CSV (D17).
+              child: Text(
+                route.sourceRef?.toLowerCase().endsWith('.csv') ?? true
+                    ? l10n.navTrack_detail_menuExportCsv
+                    : l10n.navTrack_detail_menuExportOriginalFiles,
+              ),
             ),
           // Update from file and Delete: whole-record operations, under
           // the lock.

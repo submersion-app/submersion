@@ -72201,4 +72201,121 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Exportar archivos originales';
+
+  @override
+  String get seacraftEnc_download_action => 'Descargar de Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_title => 'Descargar de Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'El Bluetooth está desactivado. Actívalo para llegar a la consola.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion no puede usar el Bluetooth. Permítelo en los ajustes del sistema.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'El Bluetooth no está disponible en este dispositivo.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Reintentar';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Enciende la consola y cierra la app de Seacraft: mientras esté conectada, la consola no se encuentra.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Buscando consolas...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'No se pudo buscar consolas. Comprueba que el Bluetooth esté activado y vuelve a buscar.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Conectando con $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'No se pudo leer la consola. Comprueba que esté encendida y cerca, y vuelve a buscar.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Buscar de nuevo';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'Se perdió la conexión con la consola.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'La consola no tiene rutas.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Ruta $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, unos $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'con GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly =>
+      'Solo posiciones GPS, sin grabación';
+
+  @override
+  String get seacraftEnc_download_imported => 'Ya importada';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Descargar $count rutas',
+      one: 'Descargar $count ruta',
+      zero: 'Descargar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'En espera';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Revisar';
+
+  @override
+  String get seacraftEnc_download_saved => 'Guardada';
+
+  @override
+  String get seacraftEnc_download_failed => 'Error';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => '¿Salir de la descarga?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Las rutas que aún se descargan o no se han guardado se perderán. Puedes volver a descargarlas más tarde.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Salir';
+
+  @override
+  String get seacraftEnc_download_stay => 'Quedarse';
 }

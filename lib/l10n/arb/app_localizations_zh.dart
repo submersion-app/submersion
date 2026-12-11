@@ -67635,4 +67635,113 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => '导出原始文件';
+
+  @override
+  String get seacraftEnc_download_action => '从 Seacraft ENC 下载';
+
+  @override
+  String get seacraftEnc_download_title => '从 Seacraft ENC 下载';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff => '蓝牙已关闭。请打开蓝牙以连接控制台。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion 无权使用蓝牙。请在系统设置中允许。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported => '此设备不支持蓝牙。';
+
+  @override
+  String get seacraftEnc_download_tryAgain => '重试';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      '请打开控制台并关闭 Seacraft 应用：应用连接期间无法找到控制台。';
+
+  @override
+  String get seacraftEnc_download_searching => '正在搜索控制台...';
+
+  @override
+  String get seacraftEnc_download_scanFailed => '搜索控制台失败。请确认蓝牙已开启，然后重新搜索。';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return '正在连接 $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      '无法读取控制台。请确认它已开机且在附近，然后重新搜索。';
+
+  @override
+  String get seacraftEnc_download_searchAgain => '重新搜索';
+
+  @override
+  String get seacraftEnc_download_disconnected => '与控制台的连接已断开。';
+
+  @override
+  String get seacraftEnc_download_noRoutes => '控制台上没有路线。';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return '路线 $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size，约 $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => '含 GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => '仅 GPS 位置，无记录';
+
+  @override
+  String get seacraftEnc_download_imported => '已导入';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '下载 $count 条路线',
+      zero: '下载',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => '等待中';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => '查看';
+
+  @override
+  String get seacraftEnc_download_saved => '已保存';
+
+  @override
+  String get seacraftEnc_download_failed => '失败';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => '离开下载？';
+
+  @override
+  String get seacraftEnc_download_leaveMessage => '仍在下载或尚未保存的路线将丢失。您可以稍后重新下载。';
+
+  @override
+  String get seacraftEnc_download_leave => '离开';
+
+  @override
+  String get seacraftEnc_download_stay => '留下';
 }

@@ -85,6 +85,7 @@ NavTrackImportPreview _preview({
     duplicateIsSameRecording:
         duplicateIsSameRecording ?? duplicateOfRouteId != null,
     sourceRef: '005.DAT.csv',
+    sourceFile: Uint8List(0),
     diverId: diverId,
   );
 }
@@ -348,7 +349,14 @@ Future<GoRouter> _pumpWithRouter(
 /// them without touching a real database.
 class _RecordingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   String? lastUpdatedRouteId;
   Uint8List? lastUpdatedSourceFile;
@@ -409,7 +417,14 @@ class _RecordingImportService implements NavTrackImportService {
 /// own parse-error branch (as opposed to the preview's).
 class _ParseRejectingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -448,7 +463,14 @@ class _ParseRejectingImportService implements NavTrackImportService {
 /// of a commit that never lands.
 class _ThrowingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -1430,11 +1452,107 @@ void main() {
       expect(results, [null]);
     });
   });
+
+  group('close mode (Seacraft ENC download)', () {
+    Future<List<bool?>> pumpCloseMode(
+      WidgetTester tester, {
+      required NavTrackImportPreview preview,
+      required NavTrackImportService service,
+    }) async {
+      final results = <bool?>[];
+      final base = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...base,
+            navTrackImportServiceProvider.overrideWithValue(service),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () async => results.add(
+                    await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => NavTrackImportReviewPage(
+                          bytes: Uint8List(0),
+                          fileName: '013.DAT',
+                          preview: preview,
+                          closeOnSave: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: const Text('HOST'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('HOST'));
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    testWidgets('saves, then closes back to the download page', (tester) async {
+      final service = _RecordingImportService();
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(),
+        service: service,
+      );
+
+      await _tapSave(tester);
+
+      expect(service.commitCount, 1);
+      expect(results, [true]);
+      expect(find.text('HOST'), findsOneWidget);
+    });
+
+    testWidgets('updates the duplicate, then closes', (tester) async {
+      final service = _RecordingImportService();
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(duplicateOfRouteId: 'existing-route'),
+        service: service,
+      );
+
+      await _tapSave(tester);
+
+      expect(service.updateCount, 1);
+      expect(results, [true]);
+    });
+
+    testWidgets('reports nothing saved when the diver backs out', (
+      tester,
+    ) async {
+      final results = await pumpCloseMode(
+        tester,
+        preview: _preview(),
+        service: _RecordingImportService(),
+      );
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(results, [null]);
+    });
+  });
 }
 
 class _FailingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -1474,7 +1592,14 @@ class _FailingImportService implements NavTrackImportService {
 /// branch (as opposed to the localized parse-reason text).
 class _GenericFailingImportService implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({

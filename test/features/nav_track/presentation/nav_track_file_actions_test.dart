@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_file_actions.dart';
@@ -27,7 +29,7 @@ class _FakeRepository extends NavTrackRepository {
 class _FakeImportService implements NavTrackImportService {
   _FakeImportService({this.error, this.updated = true, this.recordedAt = 0});
 
-  /// Thrown by `parseFile` when it is a [NavTrackParseException], else by
+  /// Thrown by `readFile` when it is a [NavTrackParseException], else by
   /// `updateFromFile`.
   final Object? error;
   final bool updated;
@@ -38,13 +40,20 @@ class _FakeImportService implements NavTrackImportService {
   final updates = <({String routeId, Uint8List bytes, String? fileName})>[];
 
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) {
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) async {
     if (error is NavTrackParseException) throw error!;
-    return ParsedNavTrack(
-      points: [
-        NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
-        NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
-      ],
+    return (
+      parsed: ParsedNavTrack(
+        points: [
+          NavTrackPoint(timestamp: recordedAt, north: 0, east: 0, depth: 2),
+          NavTrackPoint(timestamp: recordedAt + 1, north: 1, east: 0, depth: 2),
+        ],
+      ),
+      sourceFile: bytes,
     );
   }
 
@@ -113,6 +122,52 @@ Future<void> _pump(
 }
 
 void main() {
+  group('exportFileName', () {
+    final bundle = SeacraftEncBundle(
+      routeNumber: '013',
+      dat: Uint8List(72),
+    ).encode();
+
+    test('keeps a CSV under its own name', () {
+      expect(
+        NavTrackFileActions.exportFileName(_route(), _file),
+        '023.DAT.csv',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), _file),
+        'r1.csv',
+      );
+    });
+
+    test('names the console files after the route', () {
+      expect(
+        NavTrackFileActions.exportFileName(
+          _route(sourceRef: '013.DAT'),
+          bundle,
+        ),
+        '013.zip',
+      );
+      expect(
+        NavTrackFileActions.exportFileName(_route(sourceRef: null), bundle),
+        'r1.zip',
+      );
+    });
+
+    test('drops only the file endings, not dots inside the name', () {
+      for (final (ref, name) in [
+        ('Route 2026.11.03 013.DAT.csv', 'Route 2026.11.03 013.zip'),
+        ('Route 2026.11.03 013.DAT', 'Route 2026.11.03 013.zip'),
+        ('013.zip', '013.zip'),
+        ('013.dat', '013.zip'),
+      ]) {
+        expect(
+          NavTrackFileActions.exportFileName(_route(sourceRef: ref), bundle),
+          name,
+        );
+      }
+    });
+  });
+
   group('exportCsv (issue #4231)', () {
     testWidgets('hands the stored file out under the name it was imported '
         'with', (tester) async {
