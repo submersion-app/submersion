@@ -72267,4 +72267,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Escanear todas las inmersiones';
+
+  @override
+  String get settings_immich_scan_running => 'Escaneando Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached vinculadas, $suggested sugeridas, $skipped ya vinculadas';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'El último escaneo falló';
+
+  @override
+  String get media_immich_scanTooltip => 'Buscar fotos en Immich';
+
+  @override
+  String get media_connector_suggestions_title => 'Fotos sugeridas';
 }

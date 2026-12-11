@@ -8,6 +8,8 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -65,6 +67,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
   late final _url = TextEditingController(text: widget.initialServerUrl);
   final _key = TextEditingController();
   bool _busy = false;
+  bool _scanning = false;
   String? _error;
 
   @override
@@ -289,8 +292,42 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     );
   }
 
-  /// Slot for the "Scan all dives" action of the Immich scan (plan step 5,
-  /// docs/design/plans/2026-12-11-immich-connector.md). Empty until the
-  /// scan service exists.
-  List<Widget> _scanTiles(domain.ConnectedAccount account) => const [];
+  Future<void> _scanAll(domain.ConnectedAccount account) async {
+    setState(() => _scanning = true);
+    try {
+      final dives = await ref.read(diveRepositoryProvider).getAllDives();
+      if (mounted) await runImmichScan(context, ref, account, dives);
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  /// "Scan all dives", with the last scan's failure under it.
+  List<Widget> _scanTiles(domain.ConnectedAccount account) {
+    final l10n = context.l10n;
+    final lastError = ref.read(immichScanStateProvider(account.id)).lastError();
+    final errorKind = ImmichErrorKind.values.asNameMap()[lastError];
+    return [
+      const Divider(),
+      ListTile(
+        leading: _scanning
+            ? const SizedBox.square(
+                dimension: Spacing.s24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.cloud_sync_outlined),
+        title: Text(l10n.settings_immich_scanAll),
+        subtitle: lastError == null
+            ? null
+            : Text(
+                errorKind == null
+                    ? l10n.settings_immich_scan_failed
+                    : immichErrorText(l10n, ImmichApiException(errorKind)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+        enabled: !_scanning,
+        onTap: () => _scanAll(account),
+      ),
+    ];
+  }
 }

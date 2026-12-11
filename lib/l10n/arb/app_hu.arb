@@ -20750,5 +20750,11 @@
   "settings_immich_error_tooOld": "Ez az Immich-verzió túl régi a Submersionhoz",
   "settings_immich_error_badAnswer": "A cím nem úgy válaszol, mint egy Immich-szerver",
   "settings_immich_error_status": "A szerver {code} hibával válaszolt",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "Összes merülés átvizsgálása",
+  "settings_immich_scan_running": "Immich vizsgálata...",
+  "settings_immich_scan_summary": "{attached} összekapcsolva, {suggested} javasolva, {skipped} már összekapcsolva",
+  "settings_immich_scan_failed": "Az utolsó vizsgálat sikertelen volt",
+  "media_immich_scanTooltip": "Fotók keresése az Immichben",
+  "media_connector_suggestions_title": "Javasolt fotók"
 }

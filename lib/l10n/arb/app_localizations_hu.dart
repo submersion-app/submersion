@@ -71788,4 +71788,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Összes merülés átvizsgálása';
+
+  @override
+  String get settings_immich_scan_running => 'Immich vizsgálata...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached összekapcsolva, $suggested javasolva, $skipped már összekapcsolva';
+  }
+
+  @override
+  String get settings_immich_scan_failed =>
+      'Az utolsó vizsgálat sikertelen volt';
+
+  @override
+  String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
+
+  @override
+  String get media_connector_suggestions_title => 'Javasolt fotók';
 }

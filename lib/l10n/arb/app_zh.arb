@@ -20750,5 +20750,11 @@
   "settings_immich_error_tooOld": "此 Immich 版本对 Submersion 来说过旧",
   "settings_immich_error_badAnswer": "该地址的响应不像 Immich 服务器",
   "settings_immich_error_status": "服务器返回错误 {code}",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "扫描所有潜水",
+  "settings_immich_scan_running": "正在扫描 Immich...",
+  "settings_immich_scan_summary": "已关联 {attached} 张，建议 {suggested} 张，{skipped} 张已关联",
+  "settings_immich_scan_failed": "上次扫描失败",
+  "media_immich_scanTooltip": "在 Immich 中扫描照片",
+  "media_connector_suggestions_title": "建议的照片"
 }

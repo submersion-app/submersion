@@ -8,6 +8,14 @@ import 'package:submersion/core/services/accounts/adapters/immich_account_adapte
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/data/services/immich_scan_service.dart';
+import 'package:submersion/features/media/data/services/immich_scan_state.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The Immich adapter, checked like `lightroomAccountAdapterProvider`.
 final immichAccountAdapterProvider = Provider<ImmichAccountAdapter>((ref) {
@@ -62,3 +70,73 @@ final immichUserProvider = FutureProvider.autoDispose
           .clientFor(account);
       return client?.me();
     });
+
+/// Every Immich account in the library (synced rows), signed in here or not.
+final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
+  ref,
+) async {
+  final repository = ref.watch(connectedAccountsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchAccountsChanges());
+  return [
+    for (final account in await repository.getAll())
+      if (account.kind == AccountKind.immich) account,
+  ];
+});
+
+/// The ids of the Immich accounts with an API key on this device.
+final immichSignedInIdsProvider = FutureProvider<Set<String>>((ref) async {
+  final accounts = await ref.watch(immichAccountsProvider.future);
+  final adapter = ref.watch(immichAccountAdapterProvider);
+  return {
+    for (final account in accounts)
+      if (await adapter.status(account) == AccountStatus.signedIn) account.id,
+  };
+});
+
+/// This device's scan state for an Immich account, keyed by account id.
+final immichScanStateProvider = Provider.family<ImmichScanState, String>(
+  (ref, accountId) => ImmichScanState(
+    prefs: ref.watch(sharedPreferencesProvider),
+    accountId: accountId,
+  ),
+);
+
+final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
+  final adapter = ref.watch(immichAccountAdapterProvider);
+  return ImmichScanService(
+    clientFor: adapter.clientFor,
+    mediaRepository: ref.watch(mediaRepositoryProvider),
+    diveRepository: ref.watch(diveRepositoryProvider),
+    enrichmentService: ref.watch(enrichmentServiceProvider),
+    enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
+  );
+});
+
+/// How often the startup auto scan runs per account and device.
+const immichAutoScanInterval = Duration(hours: 6);
+
+/// Fire-and-forget startup scan of the last 90 days, for each Immich
+/// account signed in on this device, at most every [immichAutoScanInterval].
+/// Failures are recorded on the scan state and logged, never surfaced.
+final immichAutoScanProvider = FutureProvider<void>((ref) async {
+  final accounts = await ref.watch(immichAccountsProvider.future);
+  final signedIn = await ref.watch(immichSignedInIdsProvider.future);
+  for (final account in accounts) {
+    if (!signedIn.contains(account.id)) continue;
+    final state = ref.read(immichScanStateProvider(account.id));
+    final last = state.lastScanAt();
+    if (last != null &&
+        DateTime.now().difference(last) < immichAutoScanInterval) {
+      continue;
+    }
+    try {
+      await state.record(
+        () => ref.read(immichScanServiceProvider).scanRecent(account: account),
+      );
+    } on Exception catch (e, st) {
+      LoggerService.forClass(
+        ImmichScanService,
+      ).warning('Immich auto scan failed: $e', stackTrace: st);
+    }
+  }
+});

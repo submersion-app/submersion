@@ -69239,4 +69239,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'すべてのダイブをスキャン';
+
+  @override
+  String get settings_immich_scan_running => 'Immichをスキャンしています…';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return 'リンク$attached件、候補$suggested件、リンク済み$skipped件';
+  }
+
+  @override
+  String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
+
+  @override
+  String get media_immich_scanTooltip => 'Immichから写真をスキャン';
+
+  @override
+  String get media_connector_suggestions_title => '候補の写真';
 }

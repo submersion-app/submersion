@@ -20749,5 +20749,11 @@
   "settings_immich_error_tooOld": "この Immich のバージョンは Submersion には古すぎます",
   "settings_immich_error_badAnswer": "このアドレスは Immich サーバーとして応答しません",
   "settings_immich_error_status": "サーバーがエラー {code} を返しました",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "すべてのダイブをスキャン",
+  "settings_immich_scan_running": "Immichをスキャンしています…",
+  "settings_immich_scan_summary": "リンク{attached}件、候補{suggested}件、リンク済み{skipped}件",
+  "settings_immich_scan_failed": "前回のスキャンに失敗しました",
+  "media_immich_scanTooltip": "Immichから写真をスキャン",
+  "media_connector_suggestions_title": "候補の写真"
 }

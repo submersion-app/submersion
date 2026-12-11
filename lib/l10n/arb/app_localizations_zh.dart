@@ -67695,4 +67695,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => '扫描所有潜水';
+
+  @override
+  String get settings_immich_scan_running => '正在扫描 Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '已关联 $attached 张，建议 $suggested 张，$skipped 张已关联';
+  }
+
+  @override
+  String get settings_immich_scan_failed => '上次扫描失败';
+
+  @override
+  String get media_immich_scanTooltip => '在 Immich 中扫描照片';
+
+  @override
+  String get media_connector_suggestions_title => '建议的照片';
 }

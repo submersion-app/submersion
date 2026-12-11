@@ -72366,4 +72366,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Analyser toutes les plongées';
+
+  @override
+  String get settings_immich_scan_running => 'Analyse d\'Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached liées, $suggested suggérées, $skipped déjà liées';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'La dernière analyse a échoué';
+
+  @override
+  String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
+
+  @override
+  String get media_connector_suggestions_title => 'Photos suggérées';
 }

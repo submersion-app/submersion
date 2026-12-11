@@ -20750,5 +20750,11 @@
   "settings_immich_error_tooOld": "إصدار Immich هذا قديم جدًا بالنسبة لـ Submersion",
   "settings_immich_error_badAnswer": "العنوان لا يستجيب كخادم Immich",
   "settings_immich_error_status": "أجاب الخادم بالخطأ {code}",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "فحص كل الغطسات",
+  "settings_immich_scan_running": "جارٍ فحص Immich...",
+  "settings_immich_scan_summary": "{attached} مرتبطة، {suggested} مقترحة، {skipped} مرتبطة بالفعل",
+  "settings_immich_scan_failed": "فشل الفحص الأخير",
+  "media_immich_scanTooltip": "فحص Immich بحثا عن الصور",
+  "media_connector_suggestions_title": "صور مقترحة"
 }

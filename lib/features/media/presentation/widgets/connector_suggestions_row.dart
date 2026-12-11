@@ -3,29 +3,63 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/providers/account_providers.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Ambiguous Lightroom matches for a dive: a horizontal row of suggestion
-/// cards with per-card accept and dismiss. Renders nothing when there are
-/// no live connector suggestions or no connected account.
-class LightroomSuggestionsRow extends ConsumerWidget {
-  const LightroomSuggestionsRow({required this.diveId, super.key});
+/// The connector account [suggestion] came from: the Lightroom account when
+/// it names that one or none (rows from before accounts), else the library
+/// row it names. Null when that account is gone.
+Future<ConnectedAccount?> _accountFor(
+  WidgetRef ref,
+  domain.PendingPhotoSuggestion suggestion,
+) async {
+  final lightroom = await ref.read(lightroomAccountProvider.future);
+  final id = suggestion.connectorAccountId;
+  if (id == null || id == lightroom?.id) return lightroom;
+  return ref.read(connectedAccountsRepositoryProvider).getById(id);
+}
+
+/// Ambiguous connector matches for a dive (Lightroom and Immich): a
+/// horizontal row of suggestion cards with per-card accept and dismiss.
+/// Renders nothing when there are no live connector suggestions.
+class ConnectorSuggestionsRow extends ConsumerWidget {
+  const ConnectorSuggestionsRow({
+    required this.diveId,
+    this.includeLightroom = true,
+    super.key,
+  });
 
   final String diveId;
+
+  /// Whether Lightroom suggestions show; without, only Immich ones do
+  /// (Lightroom is hidden pending Adobe review, `lightroomUiEnabled`).
+  final bool includeLightroom;
 
   Future<void> _accept(
     WidgetRef ref,
     domain.PendingPhotoSuggestion suggestion,
   ) async {
-    final account = await ref.read(lightroomAccountProvider.future);
+    final account = await _accountFor(ref, suggestion);
     if (account == null) return;
-    await ref
-        .read(lightroomScanServiceProvider)
-        .confirmSuggestion(account: account, suggestion: suggestion);
+    // The row a suggestion becomes names its own account, so each service
+    // later reads the asset from the right server.
+    await switch (account.kind) {
+      AccountKind.immich =>
+        ref
+            .read(immichScanServiceProvider)
+            .confirmSuggestion(account: account, suggestion: suggestion),
+      _ =>
+        ref
+            .read(lightroomScanServiceProvider)
+            .confirmSuggestion(account: account, suggestion: suggestion),
+    };
     ref.invalidate(pendingSuggestionsForDiveProvider(diveId));
     ref.invalidate(mediaForDiveProvider(diveId));
   }
@@ -42,13 +76,25 @@ class LightroomSuggestionsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final immichIds = {
+      for (final account
+          in ref.watch(immichAccountsProvider).value ??
+              const <ConnectedAccount>[])
+        account.id,
+    };
+    if (!includeLightroom && immichIds.isEmpty) return const SizedBox.shrink();
     // .value keeps showing the previous list during reloads instead of
     // flashing empty (AsyncValue reload-flicker trap).
     final suggestions =
         ref
             .watch(pendingSuggestionsForDiveProvider(diveId))
             .value
-            ?.where((s) => s.remoteAssetId != null)
+            ?.where(
+              (s) =>
+                  s.remoteAssetId != null &&
+                  (includeLightroom ||
+                      immichIds.contains(s.connectorAccountId)),
+            )
             .toList() ??
         const <domain.PendingPhotoSuggestion>[];
     if (suggestions.isEmpty) return const SizedBox.shrink();
@@ -59,7 +105,7 @@ class LightroomSuggestionsRow extends ConsumerWidget {
       children: [
         const SizedBox(height: 16),
         Text(
-          context.l10n.media_lightroom_suggestions_title,
+          context.l10n.media_connector_suggestions_title,
           style: textTheme.titleSmall,
         ),
         const SizedBox(height: 8),
@@ -96,11 +142,19 @@ class _SuggestionCard extends ConsumerWidget {
   final VoidCallback onDismiss;
 
   Future<Uint8List?> _thumbnail(WidgetRef ref) async {
-    final account = await ref.read(lightroomAccountProvider.future);
-    final catalogId = account?.accountIdentifier;
     final assetId = suggestion.remoteAssetId;
-    if (catalogId == null || assetId == null) return null;
+    if (assetId == null) return null;
     try {
+      final account = await _accountFor(ref, suggestion);
+      if (account == null) return null;
+      if (account.kind == AccountKind.immich) {
+        final client = await ref
+            .read(immichAccountAdapterProvider)
+            .clientFor(account);
+        return await client?.thumbnail(assetId);
+      }
+      final catalogId = account.accountIdentifier;
+      if (catalogId == null) return null;
       return await ref
           .read(lightroomApiClientProvider)
           .getRendition(

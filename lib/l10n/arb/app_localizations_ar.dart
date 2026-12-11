@@ -73401,4 +73401,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'فحص كل الغطسات';
+
+  @override
+  String get settings_immich_scan_running => 'جارٍ فحص Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached مرتبطة، $suggested مقترحة، $skipped مرتبطة بالفعل';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'فشل الفحص الأخير';
+
+  @override
+  String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';
+
+  @override
+  String get media_connector_suggestions_title => 'صور مقترحة';
 }

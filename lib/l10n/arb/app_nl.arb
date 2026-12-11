@@ -20750,5 +20750,11 @@
   "settings_immich_error_tooOld": "Deze Immich-versie is te oud voor Submersion",
   "settings_immich_error_badAnswer": "Het adres antwoordt niet als een Immich-server",
   "settings_immich_error_status": "De server antwoordde met fout {code}",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "Alle duiken scannen",
+  "settings_immich_scan_running": "Immich wordt gescand...",
+  "settings_immich_scan_summary": "{attached} gekoppeld, {suggested} voorgesteld, {skipped} al gekoppeld",
+  "settings_immich_scan_failed": "De laatste scan is mislukt",
+  "media_immich_scanTooltip": "Immich doorzoeken naar foto's",
+  "media_connector_suggestions_title": "Voorgestelde foto's"
 }

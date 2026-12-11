@@ -71801,4 +71801,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Alle duiken scannen';
+
+  @override
+  String get settings_immich_scan_running => 'Immich wordt gescand...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached gekoppeld, $suggested voorgesteld, $skipped al gekoppeld';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'De laatste scan is mislukt';
+
+  @override
+  String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
+
+  @override
+  String get media_connector_suggestions_title => 'Voorgestelde foto\'s';
 }

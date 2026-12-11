@@ -20750,5 +20750,11 @@
   "settings_immich_error_tooOld": "Questa versione di Immich è troppo vecchia per Submersion",
   "settings_immich_error_badAnswer": "L'indirizzo non risponde come un server Immich",
   "settings_immich_error_status": "Il server ha risposto con l'errore {code}",
-  "settings_connectedAccounts_usage_immich": "Immich"
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "settings_immich_scanAll": "Scansiona tutte le immersioni",
+  "settings_immich_scan_running": "Scansione di Immich...",
+  "settings_immich_scan_summary": "{attached} collegate, {suggested} suggerite, {skipped} già collegate",
+  "settings_immich_scan_failed": "L'ultima scansione non è riuscita",
+  "media_immich_scanTooltip": "Cerca foto in Immich",
+  "media_connector_suggestions_title": "Foto suggerite"
 }

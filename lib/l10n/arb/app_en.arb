@@ -41639,5 +41639,17 @@
   "settings_immich_error_status": "The server answered with error {code}",
   "@settings_immich_error_status": {"description": "Immich error: any other HTTP status", "placeholders": {"code": {"type": "int"}}},
   "settings_connectedAccounts_usage_immich": "Immich",
-  "@settings_connectedAccounts_usage_immich": {"description": "What an Immich account is used for on the Connected accounts page; Immich is a product name"}
+  "@settings_connectedAccounts_usage_immich": {"description": "What an Immich account is used for on the Connected accounts page; Immich is a product name"},
+  "settings_immich_scanAll": "Scan all dives",
+  "@settings_immich_scanAll": {"description": "Immich settings: action that scans the Immich server for photos and videos taken during every dive"},
+  "settings_immich_scan_running": "Scanning Immich...",
+  "@settings_immich_scan_running": {"description": "Snackbar while an Immich scan runs; Immich is a product name"},
+  "settings_immich_scan_summary": "{attached} linked, {suggested} suggested, {skipped} already linked",
+  "@settings_immich_scan_summary": {"description": "Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked", "placeholders": {"attached": {"type": "int"}, "suggested": {"type": "int"}, "skipped": {"type": "int"}}},
+  "settings_immich_scan_failed": "The last scan failed",
+  "@settings_immich_scan_failed": {"description": "Immich settings: shown under Scan all dives when the last scan failed for a reason other than a server error"},
+  "media_immich_scanTooltip": "Scan Immich for photos",
+  "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
+  "media_connector_suggestions_title": "Suggested photos",
+  "@media_connector_suggestions_title": {"description": "Title of the dive Media card row of photos from connected photo services (Immich, Lightroom) that may belong to this dive"}
 }

@@ -112223,6 +112223,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Immich'**
   String get settings_connectedAccounts_usage_immich;
+
+  /// Immich settings: action that scans the Immich server for photos and videos taken during every dive
+  ///
+  /// In en, this message translates to:
+  /// **'Scan all dives'**
+  String get settings_immich_scanAll;
+
+  /// Snackbar while an Immich scan runs; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Immich...'**
+  String get settings_immich_scan_running;
+
+  /// Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked
+  ///
+  /// In en, this message translates to:
+  /// **'{attached} linked, {suggested} suggested, {skipped} already linked'**
+  String settings_immich_scan_summary(int attached, int suggested, int skipped);
+
+  /// Immich settings: shown under Scan all dives when the last scan failed for a reason other than a server error
+  ///
+  /// In en, this message translates to:
+  /// **'The last scan failed'**
+  String get settings_immich_scan_failed;
+
+  /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Immich for photos'**
+  String get media_immich_scanTooltip;
+
+  /// Title of the dive Media card row of photos from connected photo services (Immich, Lightroom) that may belong to this dive
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested photos'**
+  String get media_connector_suggestions_title;
 }
 
 class _AppLocalizationsDelegate

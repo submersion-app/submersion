@@ -23,15 +23,19 @@ class ImmichUser {
 
 /// An album the user owns or that was shared with the user.
 class ImmichAlbum {
-  const ImmichAlbum({required this.id, required this.name});
+  const ImmichAlbum({required this.id, required this.name, this.ownerId});
 
   final String id;
   final String name;
+
+  /// The id of the user who owns the album; null when the server omits it.
+  final String? ownerId;
 
   static ImmichAlbum? fromJson(Object? json) => switch (json) {
     {'id': final String id} => ImmichAlbum(
       id: id,
       name: json['albumName'] as String? ?? '',
+      ownerId: json['ownerId'] as String?,
     ),
     _ => null,
   };
