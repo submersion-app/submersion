@@ -114,16 +114,22 @@ void main() {
       expect(find.textContaining('Dive Profile'), findsOneWidget);
     });
 
-    testWidgets('all switches are initially on', (tester) async {
+    testWidgets('every switch starts as its section does', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(_buildTestWidget());
       await tester.pumpAndSettle();
 
-      final switches = tester.widgetList<Switch>(find.byType(Switch));
-      for (final s in switches) {
-        expect(s.value, true);
+      // Every section but Near-misses, which starts off.
+      final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
+      const defaults = DiveDetailSectionConfig.defaultSections;
+      for (var i = 0; i < switches.length; i++) {
+        expect(
+          switches[i].value,
+          defaults[i].visible,
+          reason: defaults[i].id.name,
+        );
       }
     });
 
@@ -168,7 +174,7 @@ void main() {
       expect(opacityList[1].opacity, 1.0);
     });
 
-    testWidgets('reset to default restores all sections visible', (
+    testWidgets('reset to default restores every section as it starts', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
@@ -193,10 +199,15 @@ void main() {
       await tester.tap(find.text('Reset to Default'));
       await tester.pumpAndSettle();
 
-      // All switches should be back on
+      // Every switch is back as its section starts: on, but Near-misses.
       switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-      for (final s in switches) {
-        expect(s.value, true);
+      const defaults = DiveDetailSectionConfig.defaultSections;
+      for (var i = 0; i < switches.length; i++) {
+        expect(
+          switches[i].value,
+          defaults[i].visible,
+          reason: defaults[i].id.name,
+        );
       }
     });
 

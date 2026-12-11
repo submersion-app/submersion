@@ -203,7 +203,7 @@ void main() {
     });
 
     test('an order saved before Near-misses existed gains it hidden, '
-        'after the safety review', () {
+        'after the notes', () {
       final saved = [
         for (final id in DiveDetailSectionId.values)
           if (id != DiveDetailSectionId.incidents)
@@ -215,7 +215,7 @@ void main() {
       final ids = result.map((s) => s.id).toList();
       expect(
         ids.indexOf(DiveDetailSectionId.incidents),
-        ids.indexOf(DiveDetailSectionId.safetyReview) + 1,
+        ids.indexOf(DiveDetailSectionId.notes) + 1,
       );
       expect(
         result.firstWhere((s) => s.id == DiveDetailSectionId.incidents).visible,
@@ -304,15 +304,20 @@ void main() {
       ];
       final result = DiveDetailSectionConfig.ensureAllSections(saved);
       final ids = result.map((s) => s.id).toList();
-      // Documents (issue #2613) sits between them in the canonical order,
-      // and is unsaved too, so both follow Notes in that order.
+      // Near-misses and Documents (issue #2613) sit between them in the
+      // canonical order, and are unsaved too, so all three follow Notes in
+      // that order.
       expect(
-        ids.indexOf(DiveDetailSectionId.documents),
+        ids.indexOf(DiveDetailSectionId.incidents),
         ids.indexOf(DiveDetailSectionId.notes) + 1,
       );
       expect(
-        ids.indexOf(DiveDetailSectionId.customFields),
+        ids.indexOf(DiveDetailSectionId.documents),
         ids.indexOf(DiveDetailSectionId.notes) + 2,
+      );
+      expect(
+        ids.indexOf(DiveDetailSectionId.customFields),
+        ids.indexOf(DiveDetailSectionId.notes) + 3,
       );
     });
 

@@ -21,10 +21,6 @@ enum DiveDetailSectionId {
   tissueLoading,
   safetyReview,
 
-  /// Near-miss reports linked to the dive. Off until the diver turns it on
-  /// (see [visibleByDefault]): most dives have none, and the safety review
-  /// already carries a chip when one is linked.
-  incidents,
   tanks,
   sacSegments,
   details,
@@ -47,6 +43,13 @@ enum DiveDetailSectionId {
   media,
   tags,
   notes,
+
+  /// Near-miss reports linked to the dive. Off until the diver turns it on
+  /// (see [visibleByDefault]): most dives have none, and the safety review
+  /// already carries a chip when one is linked. After [notes], the diver's
+  /// own account of the dive, and clear of the Safety Review and Cylinders
+  /// cards, which the default order keeps together.
+  incidents,
 
   /// Documents filed under the dive (issue #2613). After [notes], so an
   /// order saved before it existed gains it there.
@@ -339,7 +342,6 @@ class DiveDetailSectionConfig {
       id: DiveDetailSectionId.safetyReview,
       visible: true,
     ),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.incidents, visible: false),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tanks, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sacSegments, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.details, visible: true),
@@ -357,6 +359,7 @@ class DiveDetailSectionConfig {
     DiveDetailSectionConfig(id: DiveDetailSectionId.media, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tags, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.notes, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.incidents, visible: false),
     DiveDetailSectionConfig(id: DiveDetailSectionId.documents, visible: true),
     DiveDetailSectionConfig(
       id: DiveDetailSectionId.customFields,
