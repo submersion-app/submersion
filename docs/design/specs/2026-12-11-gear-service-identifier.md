@@ -18,7 +18,8 @@ and one overdue for its visual inspection read the same.
 3. **One helper for every alert surface.** The same label everywhere an
    item is named for its service:
    - Home: Gear service panel, Coming due panel, gear status light
-   - Trip: service alert list (and its sheet)
+   - Trip: the gear alert sheet's title (its rows already name only the
+     clock, never the item)
    - Equipment: the "Service due" section of the summary pane
 4. **Layout.** The label stays on one line and truncates from the end, so
    the least important part (the service type) is the first to go and the
@@ -37,15 +38,16 @@ each item id to the name an alert shows:
   unique inside the group:
   1. its serial number;
   2. its brand and model (`fullName`), when they are set;
-  3. otherwise its position in the group, `#1`, `#2`, ... ordered by
-     creation time, then id, so the number stays put across restarts.
+  3. otherwise a number, `#1`, `#2`, ... given only to the items that
+     fall back to it, in order of creation time, then id, and skipping a
+     number another item is actually named (`HP100 #2`).
 - The result reads `HP100 · 4711`, `HP100 · Faber 12L`, `HP100 #2`.
 
 The context is every active item (`activeEquipmentClocksProvider`, which
 lists active gear with or without a schedule), not only the items shown,
 so a name is disambiguated even when only one of the namesakes is due.
 
-`gearDisplayNamesProvider` exposes the map to widgets (trip list,
+`gearDisplayNamesProvider` exposes the map to widgets (trip gear sheet,
 equipment summary). The Home data functions, which already hold the
 clocks, call the helper directly.
 
@@ -66,6 +68,8 @@ the clock they stand for. The panels append it to the label:
 | Where does the service type go? | End of the label | In the value column | The value column holds the overdue/remaining text, which must never be cut; the label truncates from the end, so the type goes first on a narrow phone. |
 | Service type in the status light? | No | Yes | The light is a short chip; its tap opens the item. Only the name is disambiguated there. |
 | Service type in the trip list and summary? | Already shown | - | Their subtitle names the service type today. |
+| How stable is a number? | Stable across restarts, not across retiring a namesake | A stored number | Numbering active gear only needs no schema change; serial and make come first precisely because they do not move. |
+| Retired gear in the trip sheet? | Plain name | Compare against retired gear too | Alerts exist only for active gear; the sheet title of a retired item is the rare case. |
 | New localized strings? | None | "S/N" prefix | The separator `·` and `#n` read the same in every language, and the serial alone is recognisable next to the name. |
 
 ## Tests
@@ -75,4 +79,5 @@ the clock they stand for. The panels append it to the label:
   partially unique groups.
 - Home data: bars, coming-due items and status-light gauges use the
   disambiguated name and carry the service type.
-- Widgets: trip alert list and summary show the disambiguated title.
+- Widgets: the equipment summary shows the disambiguated title; Home
+  panels show the service type in the row label.

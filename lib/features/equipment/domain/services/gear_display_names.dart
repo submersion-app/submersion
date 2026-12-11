@@ -8,8 +8,11 @@ const String gearNameSeparator = ' · ';
 ///
 /// An item whose name no other item shares keeps it. Items that share a
 /// name (trimmed, case ignored) each take the first identifier that no
-/// namesake shares: the serial number, then brand and model, then the
-/// item's place among its namesakes in creation order (`HP100 #2`).
+/// namesake shares: the serial number, then brand and model. The rest are
+/// numbered in creation order (`HP100 #1`, `HP100 #2`), skipping a number
+/// another item already goes by. A number is a label, not a property of the
+/// item: retiring an older namesake renumbers the ones after it, which is
+/// why a serial or make, when there is one, comes first.
 ///
 /// Pass every active item, not only those on screen: one due cylinder
 /// among five named alike still needs telling apart.
@@ -18,17 +21,19 @@ Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
   for (final item in items) {
     groups.putIfAbsent(_key(item.name), () => []).add(item);
   }
+  // Every name in use, so a number never repeats another item's name.
+  final taken = groups.keys.toSet();
   final names = <String, String>{};
   for (final group in groups.values) {
     if (group.length == 1) {
-      names[group.single.id] = group.single.name;
+      names[group.single.id] = group.single.name.trim();
       continue;
     }
     final ordered = [...group]..sort(_byCreation);
     final serials = _counts(ordered.map(_serial));
     final makes = _counts(ordered.map(_make));
-    for (var i = 0; i < ordered.length; i++) {
-      final item = ordered[i];
+    var number = 0;
+    for (final item in ordered) {
       final name = item.name.trim();
       final serial = _serial(item);
       final make = _make(item);
@@ -37,7 +42,13 @@ Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
       } else if (make != null && makes[_key(make)] == 1) {
         names[item.id] = '$name$gearNameSeparator$make';
       } else {
-        names[item.id] = '$name #${i + 1}';
+        String label;
+        do {
+          number++;
+          label = '$name #$number';
+        } while (taken.contains(_key(label)));
+        taken.add(_key(label));
+        names[item.id] = label;
       }
     }
   }

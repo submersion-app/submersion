@@ -86,11 +86,26 @@ void main() {
         _item('b', 'HP100', brand: 'Faber', createdAt: DateTime(2026, 2)),
         _item('c', 'HP100', createdAt: DateTime(2026, 3)),
       ]);
+      // Only the items that fall back to a number are numbered, so the
+      // numbers start at 1 and leave no gaps.
       expect(names, {
         'a': 'HP100 · 111',
         'b': 'HP100 · Faber',
-        'c': 'HP100 #3',
+        'c': 'HP100 #1',
       });
+    });
+
+    test('skips a number that another item already goes by', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', createdAt: DateTime(2026, 1)),
+        _item('b', 'HP100', createdAt: DateTime(2026, 2)),
+        _item('c', 'HP100 #2', createdAt: DateTime(2026, 3)),
+      ]);
+      expect(names, {'a': 'HP100 #1', 'b': 'HP100 #3', 'c': 'HP100 #2'});
+    });
+
+    test('trims a unique name as it trims a shared one', () {
+      expect(gearDisplayNames([_item('a', ' HP100 ')]), {'a': 'HP100'});
     });
 
     test('ignores a blank serial number', () {

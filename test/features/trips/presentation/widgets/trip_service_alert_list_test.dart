@@ -53,11 +53,7 @@ void main() {
     );
   }
 
-  Widget buildList(
-    List<DueClock> alerts, {
-    bool showItemName = true,
-    Map<String, String> names = const {},
-  }) {
+  Widget buildList(List<DueClock> alerts, {bool showItemName = true}) {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -78,7 +74,6 @@ void main() {
     return ProviderScope(
       overrides: [
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
-        gearDisplayNamesProvider.overrideWith((ref) async => names),
       ],
       child: MaterialApp.router(
         locale: const Locale('en'),
@@ -97,16 +92,6 @@ void main() {
 
     expect(find.text('AL80'), findsOneWidget);
     expect(find.textContaining('Hydrostatic test due'), findsOneWidget);
-  });
-
-  testWidgets('names same-named gear apart (#5622)', (tester) async {
-    await tester.pumpWidget(
-      buildList([hydroAlert()], names: const {'e1': 'AL80 · 4711'}),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('AL80 · 4711'), findsOneWidget);
-    expect(find.text('AL80'), findsNothing);
   });
 
   testWidgets('inside one item\'s sheet a row reads only its clock (#2882)', (

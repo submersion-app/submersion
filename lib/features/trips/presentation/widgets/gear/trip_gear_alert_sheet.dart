@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -37,7 +36,8 @@ Future<void> showTripGearAlertSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Same-named gear gets an identifier (issue #5622).
+            // Same-named gear gets an identifier (issue #5622). Only active
+            // gear is compared, so a retired item keeps its plain name.
             Consumer(
               builder: (context, ref, _) => Text(
                 gearDisplayName(
