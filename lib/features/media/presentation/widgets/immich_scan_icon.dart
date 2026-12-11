@@ -11,7 +11,7 @@ class ImmichScanIcon extends StatelessWidget {
 
   final double? size;
 
-  static const String asset = 'assets/brands/immich_logo.svg';
+  static const String asset = 'assets/connectors/immich_logo.svg';
 
   @override
   Widget build(BuildContext context) {

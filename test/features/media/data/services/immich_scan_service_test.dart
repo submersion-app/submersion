@@ -36,6 +36,17 @@ class _FakeImmich {
     final path = request.url.path;
     if (request.method == 'POST' && path == '/api/search/metadata') {
       final body = jsonDecode(request.body) as Map<String, Object?>;
+      // Albums no longer list their assets; the search reads them by id.
+      if (body['albumIds'] case [final String id]) {
+        albumReads.add(id);
+        // An album deleted or unshared since the list was read: Immich
+        // answers 400 ("Not found or no album.read access").
+        final assets = albumAssets[id];
+        if (assets == null) return http.Response('', 400);
+        return _json({
+          'assets': {'items': assets, 'nextPage': null},
+        });
+      }
       searches.add((
         after: DateTime.parse(body['takenAfter']! as String),
         before: DateTime.parse(body['takenBefore']! as String),
@@ -55,14 +66,6 @@ class _FakeImmich {
         for (final album in albums)
           if (album['shared'] == true) album,
       ]);
-    }
-    if (path.startsWith('/api/albums/')) {
-      final id = path.substring('/api/albums/'.length);
-      albumReads.add(id);
-      // An album deleted or unshared since the list was read.
-      final assets = albumAssets[id];
-      if (assets == null) return http.Response('', 404);
-      return _json({'id': id, 'assets': assets});
     }
     return http.Response('', 404);
   });

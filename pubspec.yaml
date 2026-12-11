@@ -293,7 +293,7 @@ flutter:
     - assets/data/tide/fes/
     - assets/data/tide/fes/coastal/
     - assets/certification_agencies/
-    - assets/brands/
+    - assets/connectors/
     - assets/icon/
     - assets/licenses/
 
