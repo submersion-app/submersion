@@ -218,6 +218,20 @@ void main() {
       // Going there changes nothing.
       expect(controller.isDirty, isFalse);
     });
+
+    testWidgets('tapped with the cylinders card already open, still asks '
+        'for it to be shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.openCard(diveTanksCardId);
+      await tester.pump();
+      expect(controller.revealRequest, isNull);
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+    });
   });
 
   // Edited on the Details card, a card of its own: a copy here was a row
