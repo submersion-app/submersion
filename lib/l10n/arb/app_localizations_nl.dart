@@ -36366,7 +36366,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'Geen rollen vastgelegd voor de mensen op je duiken';
+      'Niemand anders was op deze duiken';
 
   @override
   String get insights_social_othersRoles_error => 'Kan rolgegevens niet laden';

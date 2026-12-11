@@ -75,12 +75,13 @@ void main() {
     );
   });
 
-  test('with no ranks the people sort by name and leave the input alone', () {
+  test('with no ranks the people keep their order and the input is left '
+      'alone', () {
     final people = [
       person('1', 'Zoe', ['student']),
       person('2', 'Anna', ['buddy']),
     ];
-    expect(names(buddiesInRoleOrder(people, const {})), ['Anna', 'Zoe']);
+    expect(names(buddiesInRoleOrder(people, const {})), ['Zoe', 'Anna']);
     expect(names(people), ['Zoe', 'Anna']);
   });
 }

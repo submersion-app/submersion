@@ -36614,7 +36614,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'Nessun ruolo registrato per le persone delle tue immersioni';
+      'Nessun altro era presente in queste immersioni';
 
   @override
   String get insights_social_othersRoles_error =>

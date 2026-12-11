@@ -9994,7 +9994,7 @@
   "insights_social_soloVsBuddy_title": "Immersioni solitarie vs con compagno",
   "insights_social_soloVsBuddy_withBuddy": "Con compagno",
   "insights_social_othersRoles_dives": "{count, plural, =1{1 immersione} other{{count} immersioni}}",
-  "insights_social_othersRoles_empty": "Nessun ruolo registrato per le persone delle tue immersioni",
+  "insights_social_othersRoles_empty": "Nessun altro era presente in queste immersioni",
   "insights_social_othersRoles_error": "Impossibile caricare i dati dei ruoli",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} persona} other{{count} persone}}",
   "insights_social_othersRoles_subtitle": "Immersioni in cui qualcuno con cui ti sei immerso ha avuto ciascun ruolo",

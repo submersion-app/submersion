@@ -33,7 +33,7 @@ class InsightsSocialPage extends ConsumerWidget {
           const SizedBox(height: 16),
           // The roles of the people the diver dived with (issue #5581).
           const OthersRolesCard(),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           _buildTopBuddiesSection(context, ref),
           const SizedBox(height: 16),
           _buildTopDiveCentersSection(context, ref),

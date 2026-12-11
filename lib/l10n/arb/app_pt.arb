@@ -10279,7 +10279,7 @@
   "insights_social_soloVsBuddy_title": "Mergulhos Solo vs com Dupla",
   "insights_social_soloVsBuddy_withBuddy": "Com Dupla",
   "insights_social_othersRoles_dives": "{count, plural, =1{{count} mergulho} other{{count} mergulhos}}",
-  "insights_social_othersRoles_empty": "Nenhuma função registada para as pessoas dos seus mergulhos",
+  "insights_social_othersRoles_empty": "Mais ninguém esteve nestes mergulhos",
   "insights_social_othersRoles_error": "Falha ao carregar os dados de funções",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} pessoa} other{{count} pessoas}}",
   "insights_social_othersRoles_subtitle": "Mergulhos em que alguém com quem mergulhou teve cada função",

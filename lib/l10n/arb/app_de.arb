@@ -10436,7 +10436,7 @@
   "insights_social_soloVsBuddy_title": "Solo- vs. Buddy-Tauchgänge",
   "insights_social_soloVsBuddy_withBuddy": "Mit Buddy",
   "insights_social_othersRoles_dives": "{count, plural, =1{1 Tauchgang} other{{count} Tauchgänge}}",
-  "insights_social_othersRoles_empty": "Für die Personen auf deinen Tauchgängen sind keine Rollen erfasst",
+  "insights_social_othersRoles_empty": "Niemand sonst war auf diesen Tauchgängen",
   "insights_social_othersRoles_error": "Rollendaten konnten nicht geladen werden",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} Person} other{{count} Personen}}",
   "insights_social_othersRoles_subtitle": "Tauchgänge, auf denen jemand aus deiner Begleitung die jeweilige Rolle hatte",

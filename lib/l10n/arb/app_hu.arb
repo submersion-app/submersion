@@ -9998,7 +9998,7 @@
   "insights_social_soloVsBuddy_title": "Egyedüli vs. társakkal",
   "insights_social_soloVsBuddy_withBuddy": "Merülőtárssal",
   "insights_social_othersRoles_dives": "{count, plural, =1{1 merülés} other{{count} merülés}}",
-  "insights_social_othersRoles_empty": "A merüléseiden részt vevő személyekhez nincs szerep rögzítve",
+  "insights_social_othersRoles_empty": "Ezeken a merüléseken senki más nem vett részt",
   "insights_social_othersRoles_error": "Nem sikerült betölteni a szerepadatokat",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} személy} other{{count} személy}}",
   "insights_social_othersRoles_subtitle": "Merülések, amelyeken valaki a társaid közül az adott szerepet töltötte be",

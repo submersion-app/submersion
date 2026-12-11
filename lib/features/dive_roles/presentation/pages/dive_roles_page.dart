@@ -8,6 +8,7 @@ import 'package:submersion/core/ordering/id_order.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/dive_roles/presentation/widgets/dive_role_tile.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -113,6 +114,9 @@ class DiveRolesPage extends ConsumerWidget {
     // Read through the container, not this page's ref: the snack bar
     // outlives the page, so Undo can be tapped after the diver leaves it.
     final container = ProviderScope.containerOf(context, listen: false);
+    // The order belongs to the diver who reset it: an Undo tapped after a
+    // switch to another profile must not write it into theirs.
+    final diverId = ref.read(currentDiverIdProvider);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -122,9 +126,12 @@ class DiveRolesPage extends ConsumerWidget {
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: l10n.diveRoles_order_undo,
-            onPressed: () => container
-                .read(settingsProvider.notifier)
-                .setDiveRoleOrder(previous),
+            onPressed: () {
+              if (container.read(currentDiverIdProvider) != diverId) return;
+              container
+                  .read(settingsProvider.notifier)
+                  .setDiveRoleOrder(previous);
+            },
           ),
         ),
       );

@@ -36582,7 +36582,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'Nenhuma função registada para as pessoas dos seus mergulhos';
+      'Mais ninguém esteve nestes mergulhos';
 
   @override
   String get insights_social_othersRoles_error =>

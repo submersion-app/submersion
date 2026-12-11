@@ -12,11 +12,14 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 /// [people] grouped by role: each person by the best-placed of their roles
 /// in [ranks] (an id's position in the diver's order), then by name (case-
 /// and accent-folded), then by buddy id. A role missing from [ranks] ranks
-/// after every known role. Returns a new list.
+/// after every known role. With empty [ranks] (the roles not loaded yet)
+/// [people] keep their given order, so the list does not sort by name for
+/// a frame and then jump. Returns a new list.
 List<BuddyWithRole> buddiesInRoleOrder(
   Iterable<BuddyWithRole> people,
   Map<String, int> ranks,
 ) {
+  if (ranks.isEmpty) return [...people];
   final unranked = ranks.length;
   int rankOf(BuddyWithRole person) => person.roles
       .map((r) => ranks[r.id] ?? unranked)

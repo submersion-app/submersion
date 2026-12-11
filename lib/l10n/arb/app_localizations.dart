@@ -57603,10 +57603,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
   String insights_social_othersRoles_dives(int count);
 
-  /// Insights Social: roles of others card when no person on a dive has a role
+  /// Insights Social: roles of others card when no one else was on the dives in scope
   ///
   /// In en, this message translates to:
-  /// **'No roles recorded for the people on your dives'**
+  /// **'No one else was on these dives'**
   String get insights_social_othersRoles_empty;
 
   /// Insights Social: roles of others card when loading fails

@@ -10512,7 +10512,7 @@
   "insights_social_soloVsBuddy_title": "ソロとバディのダイブ",
   "insights_social_soloVsBuddy_withBuddy": "バディあり",
   "insights_social_othersRoles_dives": "{count, plural, =1{1本} other{{count}本}}",
-  "insights_social_othersRoles_empty": "ダイブの同行者に役割が記録されていません",
+  "insights_social_othersRoles_empty": "これらのダイブに他の人はいませんでした",
   "insights_social_othersRoles_error": "役割データの読み込みに失敗しました",
   "insights_social_othersRoles_people": "{count, plural, =1{{count}人} other{{count}人}}",
   "insights_social_othersRoles_subtitle": "一緒に潜った人が各役割を担ったダイブ",

@@ -118,10 +118,7 @@ void main() {
 
   testWidgets('no roles in scope shows the empty state', (tester) async {
     await pump(tester, data: const []);
-    expect(
-      find.text('No roles recorded for the people on your dives'),
-      findsOneWidget,
-    );
+    expect(find.text('No one else was on these dives'), findsOneWidget);
   });
 
   test('roles missing from the order follow the ranked ones', () {

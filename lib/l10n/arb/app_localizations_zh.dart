@@ -34413,7 +34413,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get insights_social_othersRoles_empty => '你的潜水中没有记录同伴的角色';
+  String get insights_social_othersRoles_empty => '这些潜水中没有其他人';
 
   @override
   String get insights_social_othersRoles_error => '无法加载角色数据';

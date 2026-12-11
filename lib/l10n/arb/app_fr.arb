@@ -9998,7 +9998,7 @@
   "insights_social_soloVsBuddy_title": "Plongées solo vs en binôme",
   "insights_social_soloVsBuddy_withBuddy": "Avec binôme",
   "insights_social_othersRoles_dives": "{count, plural, =1{{count} plongée} other{{count} plongées}}",
-  "insights_social_othersRoles_empty": "Aucun rôle enregistré pour les personnes de vos plongées",
+  "insights_social_othersRoles_empty": "Personne d'autre n'était sur ces plongées",
   "insights_social_othersRoles_error": "Impossible de charger les données de rôle",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} personne} other{{count} personnes}}",
   "insights_social_othersRoles_subtitle": "Plongées où une personne avec qui vous avez plongé tenait chaque rôle",

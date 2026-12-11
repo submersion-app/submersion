@@ -152,6 +152,21 @@ void main() {
     expect(rowTitles(tester).take(2), ['Boat Captain', 'Student']);
   });
 
+  testWidgets('Undo after a switch to another diver changes nothing', (
+    tester,
+  ) async {
+    await settings.setDiveRoleOrder(const ['captain', 'student']);
+    await pump(tester);
+
+    await tester.tap(find.byKey(const Key('dive-roles-reset')));
+    await tester.pumpAndSettle();
+    await diverIdNotifier.setCurrentDiver('diver-2');
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(settings.state.diveRoleOrder, isNull);
+  });
+
   testWidgets('custom rows keep rename and delete, built-ins their switch', (
     tester,
   ) async {

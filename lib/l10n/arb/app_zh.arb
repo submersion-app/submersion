@@ -10447,7 +10447,7 @@
   "insights_social_soloVsBuddy_title": "独潜与结伴潜水",
   "insights_social_soloVsBuddy_withBuddy": "与潜伴",
   "insights_social_othersRoles_dives": "{count, plural, =1{1 次潜水} other{{count} 次潜水}}",
-  "insights_social_othersRoles_empty": "你的潜水中没有记录同伴的角色",
+  "insights_social_othersRoles_empty": "这些潜水中没有其他人",
   "insights_social_othersRoles_error": "无法加载角色数据",
   "insights_social_othersRoles_people": "{count, plural, other{{count} 人}}",
   "insights_social_othersRoles_subtitle": "同伴担任各角色的潜水次数",

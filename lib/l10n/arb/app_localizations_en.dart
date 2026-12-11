@@ -36003,7 +36003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'No roles recorded for the people on your dives';
+      'No one else was on these dives';
 
   @override
   String get insights_social_othersRoles_error => 'Failed to load role data';

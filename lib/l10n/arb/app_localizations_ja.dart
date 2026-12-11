@@ -34955,7 +34955,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get insights_social_othersRoles_empty => 'ダイブの同行者に役割が記録されていません';
+  String get insights_social_othersRoles_empty => 'これらのダイブに他の人はいませんでした';
 
   @override
   String get insights_social_othersRoles_error => '役割データの読み込みに失敗しました';

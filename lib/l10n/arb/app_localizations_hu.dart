@@ -36407,7 +36407,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'A merüléseiden részt vevő személyekhez nincs szerep rögzítve';
+      'Ezeken a merüléseken senki más nem vett részt';
 
   @override
   String get insights_social_othersRoles_error =>

@@ -10279,7 +10279,7 @@
   "insights_social_soloVsBuddy_title": "צלילות סולו לעומת שותף",
   "insights_social_soloVsBuddy_withBuddy": "עם שותף",
   "insights_social_othersRoles_dives": "{count, plural, =1{צלילה אחת} other{{count} צלילות}}",
-  "insights_social_othersRoles_empty": "לא נרשמו תפקידים לאנשים בצלילות שלך",
+  "insights_social_othersRoles_empty": "אף אחד אחר לא היה בצלילות האלה",
   "insights_social_othersRoles_error": "טעינת נתוני התפקידים נכשלה",
   "insights_social_othersRoles_people": "{count, plural, =1{אדם אחד} other{{count} אנשים}}",
   "insights_social_othersRoles_subtitle": "צלילות שבהן מישהו שצללת איתו מילא כל תפקיד",

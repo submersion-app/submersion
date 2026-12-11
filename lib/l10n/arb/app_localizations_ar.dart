@@ -37025,7 +37025,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'لم تُسجَّل أدوار للأشخاص في غوصاتك';
+      'لم يكن أحد غيرك في هذه الغوصات';
 
   @override
   String get insights_social_othersRoles_error => 'تعذّر تحميل بيانات الأدوار';

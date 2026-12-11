@@ -35700,7 +35700,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_empty =>
-      'לא נרשמו תפקידים לאנשים בצלילות שלך';
+      'אף אחד אחר לא היה בצלילות האלה';
 
   @override
   String get insights_social_othersRoles_error => 'טעינת נתוני התפקידים נכשלה';
