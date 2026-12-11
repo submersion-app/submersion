@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/presentation/providers/data_qua
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -257,13 +258,14 @@ GearSeverityGroup? _severityGroup(List<GearGauge> gauges) {
 ) {
   final overdue = <GearGauge>[];
   final dueSoon = <GearGauge>[];
+  final names = gearDisplayNames(clocks.map((e) => e.item));
   for (final entry in clocks) {
     final worst = _worstStatus(entry.statuses);
     if (worst == null || worst.severity == ServiceClockSeverity.ok) continue;
     final gauge = GearGauge(
       type: entry.item.type,
       itemId: entry.item.id,
-      itemName: entry.item.name,
+      itemName: gearDisplayName(entry.item, names),
       status: worst,
     );
     (worst.severity == ServiceClockSeverity.overdue ? overdue : dueSoon).add(

@@ -96,8 +96,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Reg 1'), findsOneWidget);
-    expect(find.text('Reg 2'), findsOneWidget);
+    expect(find.text('Reg 1 · Annual'), findsOneWidget);
+    expect(find.text('Reg 2 · Annual'), findsOneWidget);
     expect(find.text('Perdix 2'), findsOneWidget);
     expect(find.text('Firmware V95'), findsOneWidget);
     expect(find.text('Teric'), findsNothing);
@@ -151,7 +151,7 @@ void main() {
       overrides: overrides([bar('1')], []),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Reg 1'), findsOneWidget);
+    expect(find.text('Reg 1 · Annual'), findsOneWidget);
     expect(find.textContaining('firmware'), findsNothing);
     expect(find.textContaining('Firmware'), findsNothing);
   });
@@ -169,11 +169,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     final y = {
-      for (final t in ['Reg 1', 'Perdix 2', 'Reg 2'])
+      for (final t in ['Reg 1 · Annual', 'Perdix 2', 'Reg 2 · Annual'])
         t: tester.getTopLeft(find.text(t)).dy,
     };
-    expect(y['Reg 1']! < y['Perdix 2']!, isTrue);
-    expect(y['Perdix 2']! < y['Reg 2']!, isTrue);
-    expect(find.text('Reg 3'), findsNothing);
+    expect(y['Reg 1 · Annual']! < y['Perdix 2']!, isTrue);
+    expect(y['Perdix 2']! < y['Reg 2 · Annual']!, isTrue);
+    expect(find.text('Reg 3 · Annual'), findsNothing);
   });
 }

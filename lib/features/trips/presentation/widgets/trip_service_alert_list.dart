@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -38,6 +39,11 @@ class TripServiceAlertList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(unitFormatterProvider);
+    // Same-named gear gets an identifier (issue #5622); until the names
+    // load, the plain name.
+    final names = showItemName
+        ? ref.watch(gearDisplayNamesProvider).value
+        : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -45,6 +51,7 @@ class TripServiceAlertList extends ConsumerWidget {
           _row(
             context,
             alert,
+            gearDisplayName(alert.item, names),
             tripServiceAlertSubtitle(context, units, alert.status),
           ),
       ],
@@ -54,7 +61,12 @@ class TripServiceAlertList extends ConsumerWidget {
   // No Semantics wrapper: a tappable ListTile is already one button node
   // that reads its title and subtitle, and a wrapper adds a second,
   // actionless node announcing the same row.
-  Widget _row(BuildContext context, DueClock alert, String clockLine) {
+  Widget _row(
+    BuildContext context,
+    DueClock alert,
+    String itemName,
+    String clockLine,
+  ) {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
@@ -63,7 +75,7 @@ class TripServiceAlertList extends ConsumerWidget {
         size: 12,
         color: serviceSeverityDotColor(context, alert.status.severity),
       ),
-      title: Text(showItemName ? alert.item.name : clockLine),
+      title: Text(showItemName ? itemName : clockLine),
       subtitle: showItemName ? Text(clockLine) : null,
       onTap: () => context.push('/equipment/${alert.item.id}'),
     );

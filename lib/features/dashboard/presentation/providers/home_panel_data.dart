@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 
@@ -58,6 +59,9 @@ double serviceFraction(ServiceClockStatus s) {
 @immutable
 class GearServiceBar {
   final String itemId;
+
+  /// The item's name, with what tells it apart from same-named gear
+  /// (issue #5622).
   final String itemName;
   final ServiceClockStatus status;
   final double fraction;
@@ -68,6 +72,9 @@ class GearServiceBar {
     required this.status,
     required this.fraction,
   });
+
+  /// The row label: the item, then the service type its bar measures.
+  String get label => withServiceKind(itemName, status.kind.name);
 }
 
 /// The [max] gear items nearest service, overdue first, then fullest.
@@ -76,6 +83,7 @@ List<GearServiceBar> gearServiceBars(
   int max = 5,
 }) {
   final bars = <GearServiceBar>[];
+  final names = gearDisplayNames(clocks.map((e) => e.item));
   for (final e in clocks) {
     if (e.statuses.isEmpty) continue;
     ServiceClockStatus? worst;
@@ -90,7 +98,7 @@ List<GearServiceBar> gearServiceBars(
     bars.add(
       GearServiceBar(
         itemId: e.item.id,
-        itemName: e.item.name,
+        itemName: gearDisplayName(e.item, names),
         status: worst!,
         fraction: worstFraction,
       ),
@@ -154,6 +162,7 @@ List<ComingDueItem> comingDueItems({
   int max = 5,
 }) {
   final horizon = DateTime(now.year + 1, now.month, now.day);
+  final gearNames = gearDisplayNames(clocks.map((e) => e.item));
   final stale = DateTime(now.year, now.month, now.day - 90);
   final items =
       <ComingDueItem>[
@@ -163,7 +172,10 @@ List<ComingDueItem> comingDueItems({
               ComingDueItem(
                 kind: ComingDueKind.gear,
                 id: e.item.id,
-                name: e.item.name,
+                name: withServiceKind(
+                  gearDisplayName(e.item, gearNames),
+                  s.kind.name,
+                ),
                 due: s.dueDate!,
               ),
         if (insurance?.providerLabel != null && insurance?.expiryDate != null)

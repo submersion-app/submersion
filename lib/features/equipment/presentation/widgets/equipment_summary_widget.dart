@@ -8,6 +8,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
@@ -228,6 +229,8 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             serviceDue,
             serviceSwatch,
             clockByItemId,
+            // Same-named gear gets an identifier (issue #5622).
+            ref.watch(gearDisplayNamesProvider).value,
           ),
         ],
         if (owned.isNotEmpty) ...[
@@ -292,6 +295,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     List<EquipmentItem> serviceDue,
     StatusSwatch swatch,
     Map<String, DueClock> clockByItemId,
+    Map<String, String>? names,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,10 +317,11 @@ class EquipmentSummaryWidget extends ConsumerWidget {
           color: swatch.container,
           child: Column(
             children: serviceDue.take(3).map((item) {
+              final name = gearDisplayName(item, names);
               return Semantics(
                 button: true,
                 label: context.l10n.equipment_summary_serviceDueSemanticLabel(
-                  item.name,
+                  name,
                   item.type.localizedName(context.l10n),
                 ),
                 child: ListTile(
@@ -329,7 +334,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                     child: Icon(Icons.build, color: swatch.onAccent, size: 20),
                   ),
                   title: Text(
-                    item.name,
+                    name,
                     style: TextStyle(color: swatch.onContainer),
                   ),
                   subtitle: Column(
@@ -344,7 +349,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                         ServiceStatusIndicator(
                           clock: (
                             ownerId: due.item.id,
-                            ownerName: due.item.name,
+                            ownerName: gearDisplayName(due.item, names),
                             status: due.status,
                           ),
                           subjectId: item.id,

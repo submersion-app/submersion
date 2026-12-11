@@ -298,6 +298,36 @@ void main() {
       expect(result.overdue?.worst.itemName, 'Reg B');
     });
 
+    test('names a lone due item apart from its namesakes (#5622)', () {
+      final result = gearSeverityGroups([
+        _clocks(
+          const EquipmentItem(
+            id: 'a',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '111',
+          ),
+          [
+            _status(
+              ServiceClockSeverity.overdue,
+              dueDate: DateTime(2026, 6, 1),
+            ),
+          ],
+        ),
+        _clocks(
+          const EquipmentItem(
+            id: 'b',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '222',
+          ),
+          const [],
+        ),
+      ]);
+      expect(result.overdue?.count, 1);
+      expect(result.overdue?.worst.itemName, 'HP100 · 111');
+    });
+
     test('an item with no clocks at all is ignored', () {
       final result = gearSeverityGroups([
         _clocks(_item('Untracked', EquipmentType.regulator), const []),
