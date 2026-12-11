@@ -968,23 +968,34 @@ class EquipmentRepository {
       // what the Retired filter and getActiveEquipment read, isActive is
       // the legacy one. Flipping only isActive left items invisible under
       // the Retired filter (#636).
-      await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
-        EquipmentCompanion(
-          isActive: const Value(false),
-          status: Value(EquipmentStatus.retired.name),
-          updatedAt: Value(now),
-        ),
-      );
-      await _stampOwnershipEnd(id, now);
-      // Retiring is a real edit to the row, so it has to be staged for sync
-      // like create/update -- otherwise the item stays active on every other
-      // device, which now also hides it from the active-gear queries.
-      await _syncRepository.markRecordPending(
-        entityType: 'equipment',
-        recordId: id,
-        localUpdatedAt: now,
-      );
-      SyncEventBus.notifyLocalChange();
+      // One transaction: the end of ownership (issue #5588) is never left
+      // behind without the retirement staged for sync, nor the other way.
+      final written = await _db.transaction(() async {
+        final rows =
+            await (_db.update(
+              _db.equipment,
+            )..where((t) => t.id.equals(id))).write(
+              EquipmentCompanion(
+                isActive: const Value(false),
+                status: Value(EquipmentStatus.retired.name),
+                updatedAt: Value(now),
+              ),
+            );
+        // An item gone already (deleted by a sync) gets no orphan date.
+        if (rows == 0) return false;
+        await _stampOwnershipEnd(id, now);
+        // Retiring is a real edit to the row, so it has to be staged for
+        // sync like create/update -- otherwise the item stays active on
+        // every other device, which now also hides it from the active-gear
+        // queries.
+        await _syncRepository.markRecordPending(
+          entityType: 'equipment',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+        return true;
+      });
+      if (written) SyncEventBus.notifyLocalChange();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to retire equipment: $id',
@@ -1069,6 +1080,10 @@ class EquipmentRepository {
           ),
         );
         for (final id in list) {
+          // Lost gear found again is back in hand (issue #5588).
+          if (!EquipmentItem.endsOwnershipStatuses.contains(status)) {
+            await _clearOwnershipEnd(id);
+          }
           await _syncRepository.markRecordPending(
             entityType: 'equipment',
             recordId: id,
@@ -1181,27 +1196,30 @@ class EquipmentRepository {
       final clearsTerminalStatus =
           current.status == EquipmentStatus.retired.name ||
           current.status == EquipmentStatus.sold.name;
-      await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
-        EquipmentCompanion(
-          isActive: const Value(true),
-          status: clearsTerminalStatus
-              ? Value(EquipmentStatus.active.name)
-              : const Value.absent(),
-          updatedAt: Value(now),
-        ),
-      );
-      // Back in hand, so no longer gone (issue #5588); lost gear stays lost.
-      final after = clearsTerminalStatus
-          ? EquipmentStatus.active
-          : EquipmentStatus.values.asNameMap()[current.status];
-      if (!EquipmentItem.endsOwnershipStatuses.contains(after)) {
-        await _clearOwnershipEnd(id);
-      }
-      await _syncRepository.markRecordPending(
-        entityType: 'equipment',
-        recordId: id,
-        localUpdatedAt: now,
-      );
+      await _db.transaction(() async {
+        await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
+          EquipmentCompanion(
+            isActive: const Value(true),
+            status: clearsTerminalStatus
+                ? Value(EquipmentStatus.active.name)
+                : const Value.absent(),
+            updatedAt: Value(now),
+          ),
+        );
+        // Back in hand, so no longer gone (issue #5588); lost gear stays
+        // lost.
+        final after = clearsTerminalStatus
+            ? EquipmentStatus.active
+            : EquipmentStatus.values.asNameMap()[current.status];
+        if (!EquipmentItem.endsOwnershipStatuses.contains(after)) {
+          await _clearOwnershipEnd(id);
+        }
+        await _syncRepository.markRecordPending(
+          entityType: 'equipment',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+      });
       SyncEventBus.notifyLocalChange();
     } catch (e, stackTrace) {
       _log.error(

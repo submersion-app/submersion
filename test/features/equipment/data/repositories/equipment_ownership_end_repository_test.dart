@@ -66,4 +66,36 @@ void main() {
     expect(stored!.status, EquipmentStatus.active);
     expect(stored.ownershipEndDate, isNull);
   });
+
+  test('lost gear found again by a move loses its date', () async {
+    final item = await repository.createEquipment(
+      regulator().copyWith(status: EquipmentStatus.lost),
+    );
+    await repository.updateEquipment(
+      (await repository.getEquipmentById(item.id))!.copyWith(
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: item.id,
+            key: EquipmentAttrKeys.ownershipEndDate,
+            valueNum: DateTime(2010).millisecondsSinceEpoch.toDouble(),
+          ),
+        ],
+      ),
+    );
+    expect(
+      (await repository.getEquipmentById(item.id))!.ownershipEndDate,
+      isNotNull,
+    );
+
+    await repository.setStatusForMany([item.id], EquipmentStatus.active);
+
+    final stored = await repository.getEquipmentById(item.id);
+    expect(stored!.ownershipEndDate, isNull);
+  });
+
+  test('retiring an item that is gone writes no orphan date', () async {
+    await repository.retireEquipment('no-such-item');
+
+    expect(await repository.getAttributesForEquipment('no-such-item'), isEmpty);
+  });
 }

@@ -10,6 +10,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
@@ -253,15 +254,18 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 _session.set(gearStatusField, value);
                 // When it left the diver's hands (issue #5588): today for
                 // a status that ends ownership, none for one that does not.
+                // A status changed and changed back gets the stored date
+                // back rather than today's.
                 final endField = gearAttributeField(
                   EquipmentAttrKeys.ownershipEndDate,
                 );
                 _session.set(
                   endField,
-                  gearOwnershipEndAfterStatus(
+                  ownershipEndAfterStatus(
                     _session.valueOf(endField),
                     value,
                     now: DateTime.now(),
+                    restore: endField.read(_session.stored),
                   ),
                 );
               },

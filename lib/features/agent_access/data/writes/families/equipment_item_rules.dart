@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
@@ -247,7 +248,7 @@ EquipmentItem nextItem(
   final ofType = {
     for (final def in EquipmentAttributeCatalog.attributesFor(type)) def.key,
   };
-  final attributes = [
+  final keptAttributes = [
     for (final a
         in values.containsKey('attributes')
             ? _attributes(current, values['attributes'])
@@ -257,6 +258,14 @@ EquipmentItem nextItem(
           EquipmentAttributeCatalog.isSystemKey(a.key))
         a,
   ];
+  // A status change moves the end of ownership as the editor does (issue
+  // #5588), unless the agent wrote the attributes itself.
+  final attributes =
+      values['status'] != null &&
+          status != seededStatus(current) &&
+          !values.containsKey('attributes')
+      ? withOwnershipEndAfterStatus(keptAttributes, status, now: DateTime.now())
+      : keptAttributes;
   final enabled = kept(
     'custom_reminder_enabled',
     current.customReminderEnabled,

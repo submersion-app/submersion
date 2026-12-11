@@ -101,11 +101,17 @@ those items until the diver enters one.
 6. **Leaving an ending status clears the date**, in the editor and on
    reactivation. Rejected: keep it hidden, which would resurface a stale
    date on the next retirement because prefill only fills a blank.
-   Accepted cost: flipping Retired to Active and back in one sitting
-   drops a typed date.
-7. **Agent-access status changes are not stamped.** Agents write attributes
-   explicitly; the rule set stays as it is. A gone item without a date
-   simply hides "Owned For".
+   Flipping Retired to Active and back in one sitting restores the
+   stored date rather than today's.
+12. **Retire and reactivate are one transaction each**, so the date is
+    never written without the status change staged for sync. Retiring an
+    id that no longer exists writes nothing.
+7. **Agent-access status changes follow the same rule** as the editor
+   (`withOwnershipEndAfterStatus`), unless the agent writes the attributes
+   itself, which then wins. The location-move status offer
+   (`setStatusForMany`) clears the date too, since it only ever sets a
+   status of gear in hand. Rejected: leave those paths alone, which let a
+   stale date survive into a later retirement.
 8. **A clone keeps the end date**, as it keeps the purchase date and the
    status. Rejected: drop it, which would leave a retired clone
    undated.

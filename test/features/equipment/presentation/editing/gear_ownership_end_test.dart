@@ -19,7 +19,6 @@ import '../../../../helpers/test_database.dart';
 /// The date a retired, sold or lost item left the diver's hands, set in
 /// the Details card (issue #5588).
 void main() {
-  final today = DateTime(2026, 12, 11);
   final gone = DateTime(2010, 2, 1);
   const key = EquipmentAttrKeys.ownershipEndDate;
 
@@ -28,53 +27,6 @@ void main() {
     key: key,
     valueNum: date.millisecondsSinceEpoch.toDouble(),
   );
-
-  group('gearOwnershipEndAfterStatus', () {
-    test('an ending status with no date gets today', () {
-      for (final status in [
-        EquipmentStatus.retired,
-        EquipmentStatus.sold,
-        EquipmentStatus.lost,
-      ]) {
-        final end = gearOwnershipEndAfterStatus(
-          null,
-          status,
-          now: DateTime(2026, 12, 11, 15, 42),
-        );
-        expect(end?.key, key, reason: status.name);
-        expect(
-          end?.valueNum,
-          today.millisecondsSinceEpoch.toDouble(),
-          reason: 'the calendar day, not the moment',
-        );
-      }
-    });
-
-    test('a date already there stays, from Retired to Sold', () {
-      final kept = endOn(gone);
-      expect(
-        gearOwnershipEndAfterStatus(kept, EquipmentStatus.sold, now: today),
-        same(kept),
-      );
-    });
-
-    test('any other status clears it', () {
-      for (final status in [
-        EquipmentStatus.active,
-        EquipmentStatus.spare,
-        EquipmentStatus.needsService,
-        EquipmentStatus.inService,
-        EquipmentStatus.loaned,
-        EquipmentStatus.wanted,
-      ]) {
-        expect(
-          gearOwnershipEndAfterStatus(endOn(gone), status, now: today),
-          isNull,
-          reason: status.name,
-        );
-      }
-    });
-  });
 
   group('Details editor', () {
     const regulator = EquipmentItem(
@@ -202,6 +154,22 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(session.working.ownershipEndDate, isNull);
+    });
+
+    testWidgets('changing the status and back keeps the stored date', (
+      tester,
+    ) async {
+      final retired = regulator.copyWith(
+        status: EquipmentStatus.retired,
+        isActive: false,
+        attributes: [endOn(gone)],
+      );
+      final session = await pumpEditor(tester, retired);
+
+      await pickStatus(tester, 'Active');
+      await pickStatus(tester, 'Retired');
+
+      expect(session.working.ownershipEndDate, gone);
     });
 
     testWidgets('Owned For runs to the end date', (tester) async {
