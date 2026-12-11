@@ -1,0 +1,98 @@
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+
+/// Separator between an item's name and what tells it apart.
+const String gearNameSeparator = ' · ';
+
+/// The name a service alert shows for each item in [items], by item id
+/// (issue #5622).
+///
+/// An item whose name no other item shares keeps it. Items that share a
+/// name (trimmed, case ignored) each take the first identifier that no
+/// namesake shares: the serial number, then brand and model, then the
+/// item's place among its namesakes in creation order (`HP100 #2`).
+///
+/// Pass every active item, not only those on screen: one due cylinder
+/// among five named alike still needs telling apart.
+Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
+  final groups = <String, List<EquipmentItem>>{};
+  for (final item in items) {
+    groups.putIfAbsent(_key(item.name), () => []).add(item);
+  }
+  final names = <String, String>{};
+  for (final group in groups.values) {
+    if (group.length == 1) {
+      names[group.single.id] = group.single.name;
+      continue;
+    }
+    final ordered = [...group]..sort(_byCreation);
+    final serials = _counts(ordered.map(_serial));
+    final makes = _counts(ordered.map(_make));
+    for (var i = 0; i < ordered.length; i++) {
+      final item = ordered[i];
+      final name = item.name.trim();
+      final serial = _serial(item);
+      final make = _make(item);
+      if (serial != null && serials[_key(serial)] == 1) {
+        names[item.id] = '$name$gearNameSeparator$serial';
+      } else if (make != null && makes[_key(make)] == 1) {
+        names[item.id] = '$name$gearNameSeparator$make';
+      } else {
+        names[item.id] = '$name #${i + 1}';
+      }
+    }
+  }
+  return names;
+}
+
+/// [item]'s alert name from [names], or its plain name when the map is
+/// not loaded yet or does not hold it.
+String gearDisplayName(EquipmentItem item, Map<String, String>? names) =>
+    names?[item.id] ?? item.name;
+
+/// [name] followed by the service type [kindName] that is due, as the
+/// service panels show it; [name] alone when the type has no name.
+String withServiceKind(String name, String kindName) {
+  final kind = kindName.trim();
+  return kind.isEmpty ? name : '$name$gearNameSeparator$kind';
+}
+
+String _key(String value) => value.trim().toLowerCase();
+
+String? _serial(EquipmentItem item) {
+  final serial = item.serialNumber?.trim();
+  return serial == null || serial.isEmpty ? null : serial;
+}
+
+/// Brand and model, or null when neither is set.
+String? _make(EquipmentItem item) {
+  final parts = [
+    for (final part in [item.brand, item.model])
+      if (part != null && part.trim().isNotEmpty) part.trim(),
+  ];
+  return parts.isEmpty ? null : parts.join(' ');
+}
+
+Map<String, int> _counts(Iterable<String?> values) {
+  final counts = <String, int>{};
+  for (final value in values) {
+    if (value == null) continue;
+    counts.update(_key(value), (n) => n + 1, ifAbsent: () => 1);
+  }
+  return counts;
+}
+
+/// Oldest first; items with no creation time after those with one; ties
+/// by id, so the order is the same on every read.
+int _byCreation(EquipmentItem a, EquipmentItem b) {
+  final ac = a.createdAt;
+  final bc = b.createdAt;
+  if (ac != null && bc != null) {
+    final c = ac.compareTo(bc);
+    if (c != 0) return c;
+  } else if (ac != null) {
+    return -1;
+  } else if (bc != null) {
+    return 1;
+  }
+  return a.id.compareTo(b.id);
+}
