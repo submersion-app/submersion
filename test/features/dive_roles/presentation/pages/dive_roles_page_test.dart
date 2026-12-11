@@ -33,6 +33,14 @@ Widget _buildPage(MockCurrentDiverIdNotifier diverIdNotifier) {
   );
 }
 
+/// Tall enough for every role row: the list builds its rows lazily, and
+/// custom roles sit after the ten built-ins in the default order.
+void _useTallView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   late MockCurrentDiverIdNotifier diverIdNotifier;
 
@@ -49,14 +57,15 @@ void main() {
 
   testWidgets('shows built-in section with localized roles and no delete '
       'affordance on built-ins', (tester) async {
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('Built-in Dive Roles'), findsOneWidget);
+    expect(find.text('Built-in'), findsWidgets);
     expect(find.text('Rear Guard'), findsOneWidget);
     expect(find.text('Divemaster'), findsOneWidget);
-    // Built-ins only: no custom header and no delete icons.
-    expect(find.text('Custom Dive Roles'), findsNothing);
+    // Built-ins only: no custom row and no delete icons.
+    expect(find.text('Custom'), findsNothing);
     expect(find.byIcon(Icons.delete_outline), findsNothing);
   });
 
@@ -73,6 +82,7 @@ void main() {
   testWidgets('add dialog creates a custom role listed under Custom', (
     tester,
   ) async {
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -83,7 +93,7 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Custom Dive Roles'), findsOneWidget);
+    expect(find.text('Custom'), findsOneWidget);
     expect(find.text('Hekkensluiter'), findsWidgets);
   });
 
@@ -91,6 +101,7 @@ void main() {
     final repo = DiveRoleRepository();
     await repo.createDiveRole(name: 'Hekkensluiter', diverId: 'diver-1');
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -120,6 +131,7 @@ void main() {
       "diver_role) VALUES ('d1', 1000, 1000, 1000, '${custom.id}')",
     );
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -133,6 +145,7 @@ void main() {
   testWidgets('add dialog validates an empty name and can be cancelled', (
     tester,
   ) async {
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -146,7 +159,7 @@ void main() {
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Custom Dive Roles'), findsNothing);
+    expect(find.text('Custom'), findsNothing);
   });
 
   testWidgets('add failure shows an error snackbar', (tester) async {
@@ -182,6 +195,7 @@ void main() {
       diverId: 'diver-1',
     );
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -210,6 +224,7 @@ void main() {
       diverId: 'diver-1',
     );
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -237,6 +252,7 @@ void main() {
     final repo = DiveRoleRepository();
     await repo.createDiveRole(name: 'Hekkensluiter', diverId: 'diver-1');
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -256,6 +272,7 @@ void main() {
     final repo = DiveRoleRepository();
     await repo.createDiveRole(name: 'Hekkensluiter', diverId: 'diver-1');
 
+    _useTallView(tester);
     await tester.pumpWidget(_buildPage(diverIdNotifier));
     await tester.pumpAndSettle();
 
@@ -267,6 +284,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hekkensluiter'), findsNothing);
-    expect(find.text('Custom Dive Roles'), findsNothing);
+    expect(find.text('Custom'), findsNothing);
   });
 }

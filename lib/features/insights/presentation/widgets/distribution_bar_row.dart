@@ -37,6 +37,10 @@ class DistributionBarRow extends StatelessWidget {
   /// Set to open the dives behind the row in one tap (issue #3805).
   final VoidCallback? onTap;
 
+  /// Replaces the "count • duration" text, for a list whose rows count
+  /// something else beside the dives (the roles of others, #5581).
+  final String? trailingText;
+
   const DistributionBarRow({
     super.key,
     required this.label,
@@ -46,6 +50,7 @@ class DistributionBarRow extends StatelessWidget {
     required this.fraction,
     this.fillKey,
     this.onTap,
+    this.trailingText,
   });
 
   @override
@@ -54,8 +59,9 @@ class DistributionBarRow extends StatelessWidget {
     final theme = Theme.of(context);
     final duration = Duration(seconds: totalDurationSeconds ?? 0);
     final trailing =
+        trailingText ??
         '${l10n.insights_filterBar_diveCount(count)} • '
-        '${duration.inHours}h ${duration.inMinutes % 60}m';
+            '${duration.inHours}h ${duration.inMinutes % 60}m';
 
     final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

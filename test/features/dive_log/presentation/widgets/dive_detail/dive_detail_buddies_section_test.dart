@@ -52,13 +52,13 @@ Widget _buildSection({
   Map<String, Diver> diversById = const {},
   Diver? currentDiver,
   bool ownerNeverLoads = false,
+  List<BuddyWithRole> buddies = const [],
+  List<DiveRole>? roles,
 }) {
   return ProviderScope(
     overrides: [
-      buddiesForDiveProvider(
-        dive.id,
-      ).overrideWith((ref) async => const <BuddyWithRole>[]),
-      allDiveRolesProvider.overrideWith((ref) async => _testRoles),
+      buddiesForDiveProvider(dive.id).overrideWith((ref) async => buddies),
+      allDiveRolesProvider.overrideWith((ref) async => roles ?? _testRoles),
       siblingDivesProvider(dive.id).overrideWith((ref) async => const []),
       diverByIdProvider.overrideWith(
         (ref, id) => ownerNeverLoads
@@ -77,7 +77,57 @@ Widget _buildSection({
   );
 }
 
+BuddyWithRole _person(String id, String name, List<String> roleIds) =>
+    BuddyWithRole(
+      buddy: Buddy(id: id, name: name, createdAt: _now, updatedAt: _now),
+      roles: [
+        for (final roleId in roleIds)
+          _testRoles.firstWhere((r) => r.id == roleId),
+      ],
+    );
+
 void main() {
+  group('people in the diver\'s role order (#5581)', () {
+    final people = [
+      _person('1', 'Zoe', [DiveRole.studentId]),
+      _person('2', 'Anna', [DiveRole.studentId]),
+      _person('3', 'Max', [DiveRole.buddyId]),
+      _person('4', 'Lea', [DiveRole.diveMasterId, DiveRole.diveGuideId]),
+    ];
+
+    double top(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text)).dy;
+
+    testWidgets('people group by role, then by name', (tester) async {
+      await tester.pumpWidget(_buildSection(dive: _dive(), buddies: people));
+      await tester.pumpAndSettle();
+      // Default order: buddy, diveGuide, instructor, student, diveMaster, ...
+      expect(top(tester, 'Max'), lessThan(top(tester, 'Lea')));
+      expect(top(tester, 'Lea'), lessThan(top(tester, 'Anna')));
+      expect(top(tester, 'Anna'), lessThan(top(tester, 'Zoe')));
+      // Each person's roles in the same order.
+      expect(find.text('Dive Guide, Divemaster'), findsOneWidget);
+    });
+
+    testWidgets('a reordered role list reorders the people', (tester) async {
+      final byId = {for (final r in _testRoles) r.id: r};
+      final reordered = [
+        byId[DiveRole.studentId]!,
+        byId[DiveRole.diveMasterId]!,
+        for (final r in _testRoles)
+          if (r.id != DiveRole.studentId && r.id != DiveRole.diveMasterId) r,
+      ];
+      await tester.pumpWidget(
+        _buildSection(dive: _dive(), buddies: people, roles: reordered),
+      );
+      await tester.pumpAndSettle();
+      expect(top(tester, 'Anna'), lessThan(top(tester, 'Zoe')));
+      expect(top(tester, 'Zoe'), lessThan(top(tester, 'Lea')));
+      expect(top(tester, 'Lea'), lessThan(top(tester, 'Max')));
+      expect(find.text('Divemaster, Dive Guide'), findsOneWidget);
+    });
+  });
+
   group('own role tile (#4458)', () {
     testWidgets("shows the dive owner's photo and name", (tester) async {
       final photo = _jpeg();
