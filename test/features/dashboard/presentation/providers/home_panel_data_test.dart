@@ -148,7 +148,7 @@ void main() {
         tank('b', '222'),
         // A namesake with no schedule still counts as a namesake.
         (
-          item: EquipmentItem(
+          item: const EquipmentItem(
             id: 'c',
             name: 'HP100',
             type: EquipmentType.tank,
@@ -177,7 +177,7 @@ void main() {
     test('a lone item whose namesake is not due still gets its identifier', () {
       final bars = gearServiceBars([
         (
-          item: EquipmentItem(
+          item: const EquipmentItem(
             id: 'a',
             name: 'HP100',
             type: EquipmentType.tank,
@@ -192,7 +192,7 @@ void main() {
           ],
         ),
         (
-          item: EquipmentItem(
+          item: const EquipmentItem(
             id: 'b',
             name: 'HP100',
             type: EquipmentType.tank,
