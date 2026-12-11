@@ -56257,6 +56257,40 @@ abstract class AppLocalizations {
   /// **'Dives Per Trip'**
   String get insights_geographic_trips_title;
 
+  /// No description provided for @insights_geographic_waters_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a body of water'**
+  String get insights_geographic_waters_empty;
+
+  /// No description provided for @insights_geographic_waters_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load body of water data'**
+  String get insights_geographic_waters_error;
+
+  /// No description provided for @insights_geographic_waters_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives by body of water'**
+  String get insights_geographic_waters_subtitle;
+
+  /// No description provided for @insights_geographic_waters_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bodies of water. Top: {topName} with {topCount} dives'**
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  );
+
+  /// No description provided for @insights_geographic_waters_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodies of Water'**
+  String get insights_geographic_waters_title;
+
   /// No description provided for @insights_listContent_selectedSuffix.
   ///
   /// In en, this message translates to:
@@ -100824,6 +100858,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get query_siteTypes_name;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Body of water'**
+  String get query_sites_bodyOfWater;
 
   /// Field label in the query builder
   ///

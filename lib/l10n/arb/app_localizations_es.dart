@@ -35689,6 +35689,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insights_geographic_trips_title => 'Inmersiones por viaje';
 
   @override
+  String get insights_geographic_waters_empty =>
+      'No hay inmersiones en un sitio con masa de agua';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'No se pudieron cargar los datos de masas de agua';
+
+  @override
+  String get insights_geographic_waters_subtitle =>
+      'Inmersiones por masa de agua';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count masas de agua. Principal: $topName con $topCount inmersiones';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Masas de agua';
+
+  @override
   String get insights_listContent_selectedSuffix => ', seleccionado';
 
   @override
@@ -64632,6 +64656,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nombre';
+
+  @override
+  String get query_sites_bodyOfWater => 'Masa de agua';
 
   @override
   String get query_sites_city => 'Ciudad';

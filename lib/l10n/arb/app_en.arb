@@ -20654,6 +20654,11 @@
   "insights_geographic_trips_subtitle": "Most productive trips",
   "insights_geographic_trips_summary": "{count} trips. Top: {topName} with {topCount} dives",
   "insights_geographic_trips_title": "Dives Per Trip",
+  "insights_geographic_waters_empty": "No dives at a site with a body of water",
+  "insights_geographic_waters_error": "Failed to load body of water data",
+  "insights_geographic_waters_subtitle": "Dives by body of water",
+  "insights_geographic_waters_summary": "{count} bodies of water. Top: {topName} with {topCount} dives",
+  "insights_geographic_waters_title": "Bodies of Water",
   "insights_listContent_selectedSuffix": ", selected",
   "insights_marineLife_appBar_title": "Species",
   "insights_marineLife_bestSites_empty": "No site data",
@@ -21092,6 +21097,19 @@
     }
   },
   "@insights_geographic_trips_summary": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "topName": {
+        "type": "Object"
+      },
+      "topCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "@insights_geographic_waters_summary": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -38601,6 +38619,8 @@
   "@query_sightings_species": {"description": "Field label in the query builder"},
   "query_siteTypes_name": "Name",
   "@query_siteTypes_name": {"description": "Field label in the query builder"},
+  "query_sites_bodyOfWater": "Body of water",
+  "@query_sites_bodyOfWater": {"description": "Field label in the query builder"},
   "query_sites_city": "City",
   "@query_sites_city": {"description": "Field label in the query builder"},
   "query_sites_coordinates": "Coordinates",

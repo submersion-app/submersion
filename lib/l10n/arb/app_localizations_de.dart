@@ -35599,6 +35599,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_geographic_trips_title => 'Tauchgänge pro Reise';
 
   @override
+  String get insights_geographic_waters_empty =>
+      'Keine Tauchgänge an einem Platz mit Gewässer';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Gewässerdaten konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Tauchgänge nach Gewässer';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count Gewässer. Spitzenreiter: $topName mit $topCount Tauchgängen';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Gewässer';
+
+  @override
   String get insights_listContent_selectedSuffix => ', ausgewählt';
 
   @override
@@ -64442,6 +64465,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Name';
+
+  @override
+  String get query_sites_bodyOfWater => 'Gewässer';
 
   @override
   String get query_sites_city => 'Stadt';
