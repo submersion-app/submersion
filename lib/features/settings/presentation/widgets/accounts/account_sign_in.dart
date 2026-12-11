@@ -20,6 +20,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_copy_pr
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/git_config_page.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/own_server_form.dart';
 import 'package:submersion/features/settings/presentation/widgets/cloud_provider_authenticate.dart';
@@ -113,6 +114,15 @@ Future<bool> signInToGroup(
       if (ok && syncRow != null && context.mounted) {
         await switchSyncToRow(context, ref, syncRow);
       }
+    case AccountKind.immich:
+      // The key belongs to one Immich user: another user's key saves another
+      // account, as for Git.
+      final saved = await showImmichSignInPage(
+        context,
+        serverUrl: group.rows.first.accountIdentifier,
+      );
+      ok = saved != null && saved.id == group.rows.first.id;
+      if (saved != null && !ok) _refresh(container);
     case AccountKind.icloud || AccountKind.adobeLightroom:
       ok = false;
   }
