@@ -121,7 +121,6 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
   Widget build(BuildContext context) {
     final mediaList = widget.mediaList;
     final people = widget.people;
-    final immichAccounts = ref.watch(immichAccountsProvider).value;
     final immichSignedIn = ref.watch(immichSignedInIdsProvider).value;
     final gallery = PhotoViewGallery.builder(
       // Tag mode holds the page still, so dragging a box never swipes.
@@ -150,8 +149,7 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // original, streamed with the account's key, on a device that has
           // the key; elsewhere it shows its poster and opens in Immich.
           final immichPlays =
-              immichAccountOf(immichAccounts, item) != null &&
-              (immichSignedIn?.contains(item.connectorAccountId) ?? false);
+              immichSignedIn?.contains(item.connectorAccountId) ?? false;
           if (item.sourceType == MediaSourceType.serviceConnector &&
               !immichPlays) {
             return PhotoViewGalleryPageOptions.customChild(
@@ -420,7 +418,9 @@ class _ConnectorVideoItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final immichAccounts = ref.watch(immichAccountsProvider).value;
-    final isImmich = immichAccountOf(immichAccounts, item) != null;
+    final isImmich = ref
+        .watch(immichAccountIdsProvider)
+        .contains(item.connectorAccountId);
     final catalogId = ref
         .watch(lightroomAccountProvider)
         .value

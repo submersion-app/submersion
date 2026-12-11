@@ -41,7 +41,6 @@ import 'package:submersion/features/media/presentation/helpers/video_diver_moves
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/set_time_seed.dart';
 import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
-import 'package:submersion/features/media/presentation/pages/immich_original_page.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';

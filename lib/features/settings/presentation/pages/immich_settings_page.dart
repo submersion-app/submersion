@@ -12,6 +12,9 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
+import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -27,25 +30,26 @@ Future<domain.ConnectedAccount?> showImmichSignInPage(
   ),
 );
 
-/// [error] in the diver's words.
-String immichErrorText(AppLocalizations l10n, Object error) => switch (error) {
-  ImmichApiException(kind: ImmichErrorKind.unreachable) =>
-    l10n.settings_immich_error_unreachable,
-  ImmichApiException(kind: ImmichErrorKind.keyRejected) =>
-    l10n.settings_immich_error_keyRejected,
-  ImmichApiException(kind: ImmichErrorKind.tooOld) =>
-    l10n.settings_immich_error_tooOld,
-  ImmichApiException(kind: ImmichErrorKind.badAnswer) =>
-    l10n.settings_immich_error_badAnswer,
-  ImmichApiException(:final statusCode) => l10n.settings_immich_error_status(
-    statusCode ?? 0,
-  ),
-  _ => l10n.settings_immich_error_unreachable,
-};
+/// [error] in the diver's words. An error that is not the server's reads as
+/// [other], by default as an unreachable server.
+String immichErrorText(AppLocalizations l10n, Object error, {String? other}) =>
+    switch (error) {
+      ImmichApiException(kind: ImmichErrorKind.unreachable) =>
+        l10n.settings_immich_error_unreachable,
+      ImmichApiException(kind: ImmichErrorKind.keyRejected) =>
+        l10n.settings_immich_error_keyRejected,
+      ImmichApiException(kind: ImmichErrorKind.tooOld) =>
+        l10n.settings_immich_error_tooOld,
+      ImmichApiException(kind: ImmichErrorKind.badAnswer) =>
+        l10n.settings_immich_error_badAnswer,
+      ImmichApiException(:final statusCode) =>
+        l10n.settings_immich_error_status(statusCode ?? 0),
+      _ => other ?? l10n.settings_immich_error_unreachable,
+    };
 
 /// Settings page for the Immich connector: server URL and API key while
-/// this device is not signed in; server, user, sign out and remove once it
-/// is.
+/// this device is not signed in; server, user, scan and a way to the
+/// account's own page once it is.
 class ImmichSettingsPage extends ConsumerStatefulWidget {
   const ImmichSettingsPage({
     super.key,
@@ -120,7 +124,8 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       await ref
           .read(immichAccountAdapterProvider)
           .saveApiKey(account.id, apiKey);
-      ref.invalidate(immichPageAccountProvider);
+      // A key saved for an account already in the roster ticks nothing.
+      refreshAccountState(ref.invalidate);
       _key.clear();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -134,36 +139,6 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<void> _signOut(domain.ConnectedAccount account) async {
-    await ref.read(immichAccountAdapterProvider).disconnect(account);
-    ref.invalidate(immichPageAccountProvider);
-  }
-
-  Future<void> _remove(domain.ConnectedAccount account) async {
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settings_connectedAccounts_removeConfirmTitle),
-        content: Text(l10n.settings_connectedAccounts_removeConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.settings_accounts_removeEverywhere),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await ref.read(immichAccountAdapterProvider).disconnect(account);
-    await ref.read(connectedAccountsRepositoryProvider).delete(account.id);
-    ref.invalidate(immichPageAccountProvider);
   }
 
   @override
@@ -259,7 +234,6 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     domain.ConnectedAccount account,
   ) {
     final user = ref.watch(immichUserProvider(account.id));
-    final errorColor = Theme.of(context).colorScheme.error;
     return ListView(
       children: [
         ListTile(
@@ -273,20 +247,28 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
             _ => null,
           },
         ),
-        ..._scanTiles(account),
         const Divider(),
         ListTile(
-          leading: const Icon(Icons.logout),
-          title: Text(l10n.settings_connectedAccounts_disconnectDevice),
-          onTap: () => _signOut(account),
+          leading: _scanning
+              ? const SizedBox.square(
+                  dimension: Spacing.s24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.cloud_sync_outlined),
+          title: Text(l10n.settings_immich_scanAll),
+          enabled: !_scanning,
+          onTap: () => _scanAll(account),
         ),
+        const Divider(),
+        // Sign out and remove live on the account's page, which warns
+        // about what uses the account first.
         ListTile(
-          leading: Icon(Icons.delete_outline, color: errorColor),
-          title: Text(
-            l10n.settings_accounts_removeEverywhere,
-            style: TextStyle(color: errorColor),
+          leading: const Icon(Icons.manage_accounts_outlined),
+          title: Text(l10n.settings_connectedAccounts_title),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.pushSettingsPage(
+            ConnectedAccountsPage.detailRoute(account.id),
           ),
-          onTap: () => _remove(account),
         ),
       ],
     );
@@ -300,34 +282,5 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
-  }
-
-  /// "Scan all dives", with the last scan's failure under it.
-  List<Widget> _scanTiles(domain.ConnectedAccount account) {
-    final l10n = context.l10n;
-    final lastError = ref.read(immichScanStateProvider(account.id)).lastError();
-    final errorKind = ImmichErrorKind.values.asNameMap()[lastError];
-    return [
-      const Divider(),
-      ListTile(
-        leading: _scanning
-            ? const SizedBox.square(
-                dimension: Spacing.s24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.cloud_sync_outlined),
-        title: Text(l10n.settings_immich_scanAll),
-        subtitle: lastError == null
-            ? null
-            : Text(
-                errorKind == null
-                    ? l10n.settings_immich_scan_failed
-                    : immichErrorText(l10n, ImmichApiException(errorKind)),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-        enabled: !_scanning,
-        onTap: () => _scanAll(account),
-      ),
-    ];
   }
 }

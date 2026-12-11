@@ -76,18 +76,6 @@ void main() {
       expect(bodies.last['page'], 2);
     });
 
-    test('stops when the server repeats a page', () async {
-      var calls = 0;
-      await client((_) async {
-        calls++;
-        return json({
-          'assets': {'items': [], 'nextPage': '1'},
-        });
-      }).searchByTakenRange(DateTime.utc(2026), DateTime.utc(2027));
-
-      expect(calls, 1);
-    });
-
     test('stops after 50 pages', () async {
       var calls = 0;
       await client((_) async {
@@ -114,25 +102,18 @@ void main() {
     });
   });
 
-  test('albums joins owned and shared albums once each', () async {
+  test('albums reads the albums shared with the user', () async {
     final queries = <String>[];
     final albums = await client((request) async {
       queries.add(request.url.query);
-      return json(
-        request.url.queryParameters['shared'] == 'true'
-            ? [
-                {'id': 'b', 'albumName': 'Both'},
-                {'id': 'c', 'albumName': 'Club'},
-              ]
-            : [
-                {'id': 'a', 'albumName': 'Mine'},
-                {'id': 'b', 'albumName': 'Both'},
-              ],
-      );
+      return json([
+        {'id': 'b', 'albumName': 'Both', 'ownerId': 'u1'},
+        {'id': 'c', 'albumName': 'Club', 'ownerId': 'u2'},
+      ]);
     }).albums();
 
-    expect(queries, ['', 'shared=true']);
-    expect(albums.map((a) => a.id), ['a', 'b', 'c']);
+    expect(queries, ['shared=true']);
+    expect(albums.map((a) => (a.id, a.ownerId)), [('b', 'u1'), ('c', 'u2')]);
   });
 
   test('albumAssets reads the album assets', () async {
@@ -147,7 +128,7 @@ void main() {
     expect(assets.map((a) => (a.id, a.isVideo)), [('a', false), ('v', true)]);
   });
 
-  test('thumbnail and original return bytes from their endpoints', () async {
+  test('thumbnails return bytes from their endpoint', () async {
     final urls = <String>[];
     final api = client((request) async {
       urls.add(request.url.toString());
@@ -157,11 +138,9 @@ void main() {
 
     expect(await api.thumbnail('a'), [1, 2, 3]);
     expect(await api.thumbnail('a', preview: true), [1, 2, 3]);
-    expect(await api.original('a'), [1, 2, 3]);
     expect(urls, [
       '$baseUrl/api/assets/a/thumbnail?size=thumbnail',
       '$baseUrl/api/assets/a/thumbnail?size=preview',
-      '$baseUrl/api/assets/a/original',
     ]);
     expect(api.originalUri('a').toString(), '$baseUrl/api/assets/a/original');
     expect(api.headers, {'x-api-key': apiKey});

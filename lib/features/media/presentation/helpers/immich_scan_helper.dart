@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/accounts/connected_account.dart';
-import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
@@ -16,20 +15,17 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// A failed Immich scan in the diver's words.
-String immichScanErrorText(AppLocalizations l10n, Object error) =>
-    error is ImmichApiException
-    ? immichErrorText(l10n, error)
-    : l10n.settings_immich_scan_failed;
+String _scanErrorText(AppLocalizations l10n, Object error) =>
+    immichErrorText(l10n, error, other: l10n.settings_immich_scan_failed);
 
 /// Runs an Immich scan of [account] over [dives] with progress and summary
-/// snackbars, and records it on the account's scan state.
+/// snackbars.
 Future<void> runImmichScan(
   BuildContext context,
   WidgetRef ref,
   ConnectedAccount account,
   List<Dive> dives,
 ) async {
-  final state = ref.read(immichScanStateProvider(account.id));
   final service = ref.read(immichScanServiceProvider);
   final messenger = ScaffoldMessenger.of(context);
   // Outlives the page: the refresh below still lands if the diver has left.
@@ -40,9 +36,7 @@ Future<void> runImmichScan(
     SnackBar(content: Text(l10n.settings_immich_scan_running)),
   );
   try {
-    final summary = await state.record(
-      () => service.scanDives(account: account, dives: dives),
-    );
+    final summary = await service.scanDives(account: account, dives: dives);
     _replaceSnackBar(
       messenger,
       l10n.settings_immich_scan_summary(
@@ -59,7 +53,7 @@ Future<void> runImmichScan(
       await offerSiteReviewAfterImport(context, ref, dives.map((d) => d.id));
     }
   } on Exception catch (e) {
-    _replaceSnackBar(messenger, immichScanErrorText(l10n, e));
+    _replaceSnackBar(messenger, _scanErrorText(l10n, e));
   }
 }
 
@@ -99,7 +93,7 @@ Future<void> runImmichScanInSitting(
     if (session.isDisposed || session.isFrozen) return;
     addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
   } on Exception catch (e) {
-    _replaceSnackBar(messenger, immichScanErrorText(l10n, e));
+    _replaceSnackBar(messenger, _scanErrorText(l10n, e));
   }
 }
 

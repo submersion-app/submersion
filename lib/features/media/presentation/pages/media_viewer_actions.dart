@@ -162,38 +162,6 @@ extension _ViewerActions on _MediaViewerPageState {
   String? _immichWebUrl(MediaItem item) =>
       immichWebUrlOf(ref.watch(immichAccountsProvider).value, item);
 
-  /// Shows [item]'s original, loaded from Immich, when it is an Immich
-  /// photo whose account has its key on this device; null otherwise.
-  VoidCallback? _viewImmichOriginal(MediaItem item) {
-    final account = immichAccountOf(
-      ref.watch(immichAccountsProvider).value,
-      item,
-    );
-    final assetId = item.remoteAssetId;
-    final signedIn =
-        ref.watch(immichSignedInIdsProvider).value?.contains(account?.id) ??
-        false;
-    if (account == null || assetId == null || item.isVideo || !signedIn) {
-      return null;
-    }
-    return () => unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ImmichOriginalPage(
-            title: item.originalFilename,
-            load: () async {
-              final client = await ref
-                  .read(immichAccountAdapterProvider)
-                  .clientFor(account);
-              if (client == null) return null;
-              return client.original(assetId);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _shareCurrentPhoto(MediaItem item, Rect? anchor) async {
     // Shared resolve-and-share flow (also used by the library selection bar).
     await shareMediaItems(context, ref, [item], anchor: anchor);

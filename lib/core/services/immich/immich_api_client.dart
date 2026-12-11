@@ -85,7 +85,6 @@ class ImmichApiClient {
     DateTime before,
   ) async {
     final assets = <ImmichAsset>[];
-    final seen = <int>{};
     int? page = 1;
     for (var i = 0; i < _maxPages && page != null; i++) {
       final request = http.Request('POST', _uri('/search/metadata'))
@@ -104,28 +103,20 @@ class ImmichApiClient {
         throw const ImmichApiException(ImmichErrorKind.badAnswer);
       }
       assets.addAll(items.map(ImmichAsset.fromJson).nonNulls);
-      seen.add(page);
       // Immich sends the next page number as a string, null on the last.
-      final next = int.tryParse('${result['nextPage']}');
-      page = next == null || seen.contains(next) ? null : next;
+      page = int.tryParse('${result['nextPage']}');
     }
     return assets;
   }
 
-  /// The albums the user owns plus those shared with the user, each once.
+  /// The shared albums the user sees: those shared with the user, and
+  /// those the user shares (which the caller tells apart by owner).
   Future<List<ImmichAlbum>> albums() async {
-    final owned = await _json(_get(_uri('/albums')));
-    final shared = await _json(_get(_uri('/albums', {'shared': 'true'})));
-    final byId = <String, ImmichAlbum>{};
-    for (final list in [owned, shared]) {
-      if (list is! List) {
-        throw const ImmichApiException(ImmichErrorKind.badAnswer);
-      }
-      for (final album in list.map(ImmichAlbum.fromJson).nonNulls) {
-        byId.putIfAbsent(album.id, () => album);
-      }
+    final list = await _json(_get(_uri('/albums', {'shared': 'true'})));
+    if (list is! List) {
+      throw const ImmichApiException(ImmichErrorKind.badAnswer);
     }
-    return byId.values.toList();
+    return list.map(ImmichAlbum.fromJson).nonNulls.toList();
   }
 
   /// The assets in album [id].
@@ -148,10 +139,6 @@ class ImmichApiClient {
           }),
         ),
       )).bodyBytes;
-
-  /// The original file.
-  Future<Uint8List> original(String id) async =>
-      (await _send(_get(originalUri(id)))).bodyBytes;
 
   /// The original file's address, for streaming with [headers].
   Uri originalUri(String id) => _uri('/assets/$id/original');

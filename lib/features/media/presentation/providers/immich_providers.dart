@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
@@ -9,20 +10,15 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
-import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
-import 'package:submersion/features/media/data/services/immich_scan_state.dart';
-import 'package:submersion/features/media/data/services/network_video_cache.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as media;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
-import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// The Immich adapter, checked like `lightroomAccountAdapterProvider`.
 final immichAccountAdapterProvider = Provider<ImmichAccountAdapter>((ref) {
@@ -45,16 +41,11 @@ final immichPageAccountProvider =
     FutureProvider<({domain.ConnectedAccount account, bool signedIn})?>((
       ref,
     ) async {
-      final repository = ref.watch(connectedAccountsRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchAccountsChanges());
-      final adapter = ref.watch(immichAccountAdapterProvider);
-      final accounts =
-          (await repository.getAll())
-              .where((a) => a.kind == AccountKind.immich)
-              .toList()
-            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final accounts = [...await ref.watch(immichAccountsProvider.future)]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final signedIn = await ref.watch(immichSignedInIdsProvider.future);
       for (final account in accounts) {
-        if (await adapter.status(account) == AccountStatus.signedIn) {
+        if (signedIn.contains(account.id)) {
           return (account: account, signedIn: true);
         }
       }
@@ -62,6 +53,15 @@ final immichPageAccountProvider =
           ? null
           : (account: accounts.first, signedIn: false);
     });
+
+/// Recomputes everything read from the Immich API keys on this device. A
+/// sign-in or sign-out touches only the keychain, so nothing in the
+/// database ticks to do it.
+void refreshImmichState(void Function(ProviderOrFamily provider) invalidate) {
+  invalidate(immichAccountsProvider);
+  invalidate(immichSignedInIdsProvider);
+  invalidate(immichPageAccountProvider);
+}
 
 /// The Immich user of a signed-in account, read from its server; null
 /// without a key here. Fails with the server's error, which the settings
@@ -90,8 +90,8 @@ final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
   ];
 });
 
-/// The ids of every Immich account in the library, empty while loading.
-/// Their `serviceConnector` rows are thumb-only in the media store.
+/// The ids of every Immich account in the library, empty while loading:
+/// the one way to ask whether a row's account is an Immich one.
 final immichAccountIdsProvider = Provider<Set<String>>(
   (ref) => {
     for (final account
@@ -141,24 +141,21 @@ String? immichWebUrlOf(
   return ImmichApiClient.assetWebUrl(server, assetId);
 }
 
-/// Downloads Immich videos with the key of the account whose server they
-/// are on, so the player opens them as files (a player sends no headers).
-final immichVideoCacheProvider = Provider<NetworkVideoCache>(
-  (ref) => NetworkVideoCache(
-    client: ref.watch(httpClientProvider),
-    directory: () async => (await cacheLocation()).networkVideos,
-    headersFor: (uri) async {
-      final adapter = ref.read(immichAccountAdapterProvider);
-      for (final account in await ref.read(immichAccountsProvider.future)) {
-        final client = await adapter.clientFor(account);
-        if (client != null && uri.toString().startsWith('${client.baseUrl}/')) {
-          return client.headers;
-        }
-      }
-      return null;
-    },
-  ),
-);
+/// The key headers for [uri] when it is an API address of an Immich
+/// server this device has a key for, else null. The network video cache
+/// asks it, so an Immich video downloads with its account's key (a player
+/// sends no headers).
+Future<Map<String, String>?> immichHeadersFor(Ref ref, Uri uri) async {
+  final url = uri.toString();
+  final adapter = ref.read(immichAccountAdapterProvider);
+  for (final account in await ref.read(immichAccountsProvider.future)) {
+    final client = await adapter.clientFor(account);
+    if (client != null && url.startsWith('${client.baseUrl}/api/')) {
+      return client.headers;
+    }
+  }
+  return null;
+}
 
 /// A local file of [item]'s original when it is an Immich video whose
 /// account has its key here, downloaded on first use; null otherwise or
@@ -180,17 +177,9 @@ Future<String?> immichVideoFile(Ref ref, media.MediaItem item) async {
       .clientFor(account);
   if (client == null) return null;
   return ref
-      .read(immichVideoCacheProvider)
+      .read(networkVideoCacheProvider)
       .fileFor(client.originalUri(assetId));
 }
-
-/// This device's scan state for an Immich account, keyed by account id.
-final immichScanStateProvider = Provider.family<ImmichScanState, String>(
-  (ref, accountId) => ImmichScanState(
-    prefs: ref.watch(sharedPreferencesProvider),
-    accountId: accountId,
-  ),
-);
 
 final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
   final adapter = ref.watch(immichAccountAdapterProvider);
@@ -201,33 +190,4 @@ final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
     enrichmentService: ref.watch(enrichmentServiceProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
   );
-});
-
-/// How often the startup auto scan runs per account and device.
-const immichAutoScanInterval = Duration(hours: 6);
-
-/// Fire-and-forget startup scan of the last 90 days, for each Immich
-/// account signed in on this device, at most every [immichAutoScanInterval].
-/// Failures are recorded on the scan state and logged, never surfaced.
-final immichAutoScanProvider = FutureProvider<void>((ref) async {
-  final accounts = await ref.watch(immichAccountsProvider.future);
-  final signedIn = await ref.watch(immichSignedInIdsProvider.future);
-  for (final account in accounts) {
-    if (!signedIn.contains(account.id)) continue;
-    final state = ref.read(immichScanStateProvider(account.id));
-    final last = state.lastScanAt();
-    if (last != null &&
-        DateTime.now().difference(last) < immichAutoScanInterval) {
-      continue;
-    }
-    try {
-      await state.record(
-        () => ref.read(immichScanServiceProvider).scanRecent(account: account),
-      );
-    } on Exception catch (e, st) {
-      LoggerService.forClass(
-        ImmichScanService,
-      ).warning('Immich auto scan failed: $e', stackTrace: st);
-    }
-  }
 });

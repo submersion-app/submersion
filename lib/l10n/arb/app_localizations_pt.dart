@@ -72221,15 +72221,5 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_immich_scanTooltip => 'Pesquisar fotos no Immich';
 
   @override
-  String get media_connector_suggestions_title => 'Fotos sugeridas';
-
-  @override
   String get media_immich_openInImmich => 'Abrir no Immich';
-
-  @override
-  String get media_immich_viewOriginal => 'Ver original';
-
-  @override
-  String get media_immich_originalFailed =>
-      'Não foi possível carregar o original do Immich.';
 }

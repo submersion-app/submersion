@@ -112242,7 +112242,7 @@ abstract class AppLocalizations {
   /// **'{attached} linked, {suggested} suggested, {skipped} already linked'**
   String settings_immich_scan_summary(int attached, int suggested, int skipped);
 
-  /// Immich settings: shown under Scan all dives when the last scan failed for a reason other than a server error
+  /// Snackbar after an Immich scan that failed for a reason other than a server error
   ///
   /// In en, this message translates to:
   /// **'The last scan failed'**
@@ -112254,29 +112254,11 @@ abstract class AppLocalizations {
   /// **'Scan Immich for photos'**
   String get media_immich_scanTooltip;
 
-  /// Title of the dive Media card row of photos from connected photo services (Immich, Lightroom) that may belong to this dive
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested photos'**
-  String get media_connector_suggestions_title;
-
   /// Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name
   ///
   /// In en, this message translates to:
   /// **'Open in Immich'**
   String get media_immich_openInImmich;
-
-  /// Action in the photo viewer that loads and shows the full original file of an Immich photo; also the title of that page when the file has no name
-  ///
-  /// In en, this message translates to:
-  /// **'View original'**
-  String get media_immich_viewOriginal;
-
-  /// Message shown when the original file of an Immich photo could not be loaded or shown; Immich is a product name
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load the original from Immich.'**
-  String get media_immich_originalFailed;
 }
 
 class _AppLocalizationsDelegate

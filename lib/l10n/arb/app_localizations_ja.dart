@@ -69262,14 +69262,5 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';
 
   @override
-  String get media_connector_suggestions_title => '候補の写真';
-
-  @override
   String get media_immich_openInImmich => 'Immichで開く';
-
-  @override
-  String get media_immich_viewOriginal => 'オリジナルを表示';
-
-  @override
-  String get media_immich_originalFailed => 'Immichからオリジナルを読み込めませんでした。';
 }

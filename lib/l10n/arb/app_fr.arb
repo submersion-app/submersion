@@ -20756,8 +20756,5 @@
   "settings_immich_scan_summary": "{attached} liées, {suggested} suggérées, {skipped} déjà liées",
   "settings_immich_scan_failed": "La dernière analyse a échoué",
   "media_immich_scanTooltip": "Rechercher des photos dans Immich",
-  "media_connector_suggestions_title": "Photos suggérées",
-  "media_immich_openInImmich": "Ouvrir dans Immich",
-  "media_immich_viewOriginal": "Voir l'original",
-  "media_immich_originalFailed": "Impossible de charger l'original depuis Immich."
+  "media_immich_openInImmich": "Ouvrir dans Immich"
 }

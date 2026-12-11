@@ -17,8 +17,8 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import '../../../../helpers/test_database.dart';
 
 /// An Immich server in memory: the user's timeline (returned whole for any
-/// search, as a server that ignores the range would), the user's albums and
-/// those shared with the user, and a record of what was asked.
+/// search, as a server that ignores the range would), the shared albums,
+/// and a record of what was asked.
 class _FakeImmich {
   _FakeImmich({
     this.timeline = const [],
@@ -49,19 +49,21 @@ class _FakeImmich {
       return _json({'id': 'me', 'name': 'Eric', 'email': 'e@example.com'});
     }
     if (path == '/api/albums') {
-      // The user's own albums, or with `shared` every shared album (the
-      // user's own shared ones included), as Immich lists them.
-      final shared = request.url.queryParameters['shared'] == 'true';
+      // With `shared` every shared album (the user's own shared ones
+      // included), as Immich lists them.
+      expect(request.url.queryParameters['shared'], 'true');
       return _json([
         for (final album in albums)
-          if (shared ? album['shared'] == true : album['ownerId'] == 'me')
-            album,
+          if (album['shared'] == true) album,
       ]);
     }
     if (path.startsWith('/api/albums/')) {
       final id = path.substring('/api/albums/'.length);
       albumReads.add(id);
-      return _json({'id': id, 'assets': albumAssets[id] ?? const []});
+      // An album deleted or unshared since the list was read.
+      final assets = albumAssets[id];
+      if (assets == null) return http.Response('', 404);
+      return _json({'id': id, 'assets': assets});
     }
     return http.Response('', 404);
   });
@@ -211,83 +213,6 @@ void main() {
     );
   });
 
-  test('an ambiguous match becomes a suggestion per candidate dive with the '
-      'account id', () async {
-    final diveA = await createDive(
-      entry: DateTime.utc(2026, 7, 1, 10),
-      exit: DateTime.utc(2026, 7, 1, 11),
-    );
-    final diveB = await createDive(
-      entry: DateTime.utc(2026, 7, 1, 12, 30),
-      exit: DateTime.utc(2026, 7, 1, 13, 30),
-    );
-    final server = _FakeImmich(
-      timeline: [_asset('surface1', '2026-07-01T12:00:00.000Z')],
-    );
-
-    final summary = await service(
-      server,
-    ).scanDives(account: account, dives: [diveA, diveB]);
-
-    expect(summary.attached, 0);
-    expect(summary.suggested, 1);
-    for (final dive in [diveA, diveB]) {
-      expect(await mediaRepository.getMediaForDive(dive.id), isEmpty);
-      final suggestion = (await mediaRepository.getPendingSuggestionsForDive(
-        dive.id,
-      )).single;
-      expect(suggestion.remoteAssetId, 'surface1');
-      expect(suggestion.connectorAccountId, 'immich1');
-    }
-    expect(enqueued, isEmpty);
-  });
-
-  test('skips assets already linked or suggested', () async {
-    final dive = await createDive(
-      entry: DateTime.utc(2026, 7, 1, 10),
-      exit: DateTime.utc(2026, 7, 1, 11),
-    );
-    await mediaRepository.createMedia(
-      domain.MediaItem(
-        id: '',
-        diveId: dive.id,
-        mediaType: domain.MediaType.photo,
-        takenAt: DateTime.utc(2026, 7, 1, 10, 30),
-        createdAt: DateTime.utc(2026, 7, 1),
-        updatedAt: DateTime.utc(2026, 7, 1),
-        sourceType: MediaSourceType.serviceConnector,
-        connectorAccountId: 'immich1',
-        remoteAssetId: 'linked1',
-      ),
-    );
-    await mediaRepository.createPendingSuggestion(
-      domain.PendingPhotoSuggestion(
-        id: '',
-        diveId: dive.id,
-        platformAssetId: 'suggested1',
-        takenAt: DateTime.utc(2026, 7, 1, 10, 40),
-        createdAt: DateTime.utc(2026, 7, 1),
-        connectorAccountId: 'immich1',
-        remoteAssetId: 'suggested1',
-      ),
-    );
-    final server = _FakeImmich(
-      timeline: [
-        _asset('linked1', '2026-07-01T10:30:00.000Z'),
-        _asset('suggested1', '2026-07-01T10:40:00.000Z'),
-      ],
-    );
-
-    final summary = await service(
-      server,
-    ).scanDives(account: account, dives: [dive]);
-
-    expect(summary.skippedExisting, 2);
-    expect(summary.attached, 0);
-    expect(await mediaRepository.getMediaForDive(dive.id), hasLength(1));
-    expect(enqueued, isEmpty);
-  });
-
   test('reads the albums others shared, not the user\'s own, and counts an '
       'asset in both once', () async {
     final dive = await createDive(
@@ -366,35 +291,50 @@ void main() {
     expect(enqueued, isEmpty);
   });
 
-  test('confirmSuggestion attaches the dive on the Immich account and clears '
-      'every candidate', () async {
+  test('two scans of one account at once attach an asset once', () async {
     final dive = await createDive(
       entry: DateTime.utc(2026, 7, 1, 10),
       exit: DateTime.utc(2026, 7, 1, 11),
     );
-    final suggestion = await mediaRepository.createPendingSuggestion(
-      domain.PendingPhotoSuggestion(
-        id: '',
-        diveId: dive.id,
-        platformAssetId: 'a1',
-        takenAt: DateTime.utc(2026, 7, 1, 10, 30),
-        createdAt: DateTime.utc(2026, 7, 1),
-        connectorAccountId: 'immich1',
-        remoteAssetId: 'a1',
-      ),
+    final scan = service(
+      _FakeImmich(timeline: [_asset('a1', '2026-07-01T10:30:00.000Z')]),
     );
 
-    await service(
-      _FakeImmich(),
-    ).confirmSuggestion(account: account, suggestion: suggestion);
+    final summaries = await Future.wait([
+      scan.scanDives(account: account, dives: [dive]),
+      scan.scanDives(account: account, dives: [dive]),
+    ]);
 
-    final item = (await mediaRepository.getMediaForDive(dive.id)).single;
-    expect(item.remoteAssetId, 'a1');
-    expect(item.connectorAccountId, 'immich1');
+    expect(summaries.map((s) => s.attached), [1, 0]);
+    expect(summaries.last.skippedExisting, 1);
+    expect(await mediaRepository.getMediaForDive(dive.id), hasLength(1));
+    expect(enqueued, hasLength(1));
+  });
+
+  test('a shared album that fails to load is skipped, not the scan', () async {
+    final dive = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    final server = _FakeImmich(
+      albums: [
+        {'id': 'gone', 'ownerId': 'friend', 'shared': true},
+        {'id': 'buddy', 'ownerId': 'friend', 'shared': true},
+      ],
+      albumAssets: {
+        'buddy': [_asset('fromBuddy', '2026-07-01T10:45:00.000Z')],
+      },
+    );
+
+    final summary = await service(
+      server,
+    ).scanDives(account: account, dives: [dive]);
+
+    expect(server.albumReads, ['gone', 'buddy']);
+    expect(summary.attached, 1);
     expect(
-      await mediaRepository.getPendingSuggestionsForDive(dive.id),
-      isEmpty,
+      (await mediaRepository.getMediaForDive(dive.id)).single.remoteAssetId,
+      'fromBuddy',
     );
-    expect(enqueued, [item.id]);
   });
 }

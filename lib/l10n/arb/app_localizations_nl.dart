@@ -71824,15 +71824,5 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
 
   @override
-  String get media_connector_suggestions_title => 'Voorgestelde foto\'s';
-
-  @override
   String get media_immich_openInImmich => 'Openen in Immich';
-
-  @override
-  String get media_immich_viewOriginal => 'Origineel bekijken';
-
-  @override
-  String get media_immich_originalFailed =>
-      'Het origineel kon niet uit Immich worden geladen.';
 }

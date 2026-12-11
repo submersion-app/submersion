@@ -20881,8 +20881,5 @@
   "settings_immich_scan_summary": "{attached} verknüpft, {suggested} vorgeschlagen, {skipped} bereits verknüpft",
   "settings_immich_scan_failed": "Die letzte Suche ist fehlgeschlagen",
   "media_immich_scanTooltip": "Immich nach Fotos durchsuchen",
-  "media_connector_suggestions_title": "Vorgeschlagene Fotos",
-  "media_immich_openInImmich": "In Immich öffnen",
-  "media_immich_viewOriginal": "Original anzeigen",
-  "media_immich_originalFailed": "Das Original konnte nicht aus Immich geladen werden."
+  "media_immich_openInImmich": "In Immich öffnen"
 }

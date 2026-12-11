@@ -71812,15 +71812,5 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
 
   @override
-  String get media_connector_suggestions_title => 'Javasolt fotók';
-
-  @override
   String get media_immich_openInImmich => 'Megnyitás az Immichben';
-
-  @override
-  String get media_immich_viewOriginal => 'Eredeti megtekintése';
-
-  @override
-  String get media_immich_originalFailed =>
-      'Az eredeti nem tölthető be az Immichből.';
 }

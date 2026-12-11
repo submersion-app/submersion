@@ -154,7 +154,6 @@ extension _ViewerChrome on _MediaViewerPageState {
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
-          onViewOriginal: scratch ? null : _viewImmichOriginal(currentItem),
           onMarineLifeLabels: labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,

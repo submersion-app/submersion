@@ -233,30 +233,6 @@ class ConnectorScanCore {
     ];
   }
 
-  /// The row an accepted [suggestion] becomes on [dive], built and placed
-  /// but not written, for a sitting on the dive that holds it until its
-  /// Save (issue #4527). Null for a suggestion that names no asset. Save
-  /// writes the row; the suggestion then no longer lists, since its asset
-  /// is linked.
-  Future<PreparedMedia?> prepareSuggestion(
-    domain.PendingPhotoSuggestion suggestion, {
-    required Dive dive,
-    required ConnectedAccount account,
-  }) async {
-    final remoteAssetId = suggestion.remoteAssetId;
-    if (remoteAssetId == null) return null;
-    return prepare(
-      ConnectorAsset(
-        id: remoteAssetId,
-        isVideo: false,
-        takenAt: suggestion.takenAt,
-      ),
-      diveId: dive.id,
-      account: account,
-      at: await _placementIn(dive),
-    );
-  }
-
   /// Where media sits in [dive], the sitting's: its profile and media
   /// clock. Null when it has no profile to place anything on.
   Future<ConnectorDivePlacement?> _placementIn(Dive dive) async =>
@@ -290,37 +266,30 @@ class ConnectorScanCore {
       ),
       diveId: suggestion.diveId,
       account: account,
+      placements: {},
     );
     await _mediaRepository.deleteSuggestionsForRemoteAsset(remoteAssetId);
   }
 
-  /// What placing media on a dive needs: its profile and its media clock.
-  /// Null when the dive is gone or has no profile to place anything on.
+  /// What placing media on [diveId] needs, as [_placementIn]. Null when
+  /// the dive is gone or has no profile to place anything on.
   Future<ConnectorDivePlacement?> placementFor(String diveId) async {
     final dive = await _diveRepository.getDiveById(diveId);
-    if (dive == null || dive.profile.isEmpty) return null;
-    return (
-      profile: dive.profile,
-      clock: DiveMediaClock.forDive(
-        dive,
-        primarySourceEntry: await _diveRepository.getPrimarySourceEntry(diveId),
-      ),
-    );
+    return dive == null ? null : _placementIn(dive);
   }
 
   /// Creates the media row for [asset] on [diveId] and places it.
-  ///
-  /// [placements] is a scan's per-dive cache of [placementFor]; without one
-  /// (a single confirmed suggestion) the dive is read for this asset alone.
+  /// [placements] caches [placementFor] per dive for one scan.
   Future<void> attach(
     ConnectorAsset asset, {
     required String diveId,
     required ConnectedAccount account,
-    Map<String, Future<ConnectorDivePlacement?>>? placements,
+    required Map<String, Future<ConnectorDivePlacement?>> placements,
   }) async {
-    final placement = await (placements == null
-        ? placementFor(diveId)
-        : placements.putIfAbsent(diveId, () => placementFor(diveId)));
+    final placement = await placements.putIfAbsent(
+      diveId,
+      () => placementFor(diveId),
+    );
     final row = prepare(asset, diveId: diveId, account: account, at: placement);
     final saved = await _mediaRepository.createMedia(row.item);
     final enrichment = row.enrichment;

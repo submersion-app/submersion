@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
@@ -8,8 +10,6 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
-import 'package:submersion/features/media/domain/entities/media_item.dart'
-    as domain;
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
 /// No Immich client for an account: this device has no key for it, or the
@@ -32,8 +32,6 @@ class ImmichScanService {
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
     DateTime Function()? now,
   }) : _clientFor = clientFor,
-       _diveRepository = diveRepository,
-       _now = now ?? DateTime.now,
        _core = ConnectorScanCore(
          mediaRepository: mediaRepository,
          diveRepository: diveRepository,
@@ -43,9 +41,6 @@ class ImmichScanService {
          now: now,
        );
 
-  /// How far back [scanRecent] looks, as the Lightroom poll does.
-  static const Duration recentLookback = Duration(days: 90);
-
   /// Immich searches on the real UTC instant, but capture times here are
   /// wall clock stored as UTC. UTC offsets run from -12 h to +14 h, so a
   /// query widened by 14 h each side holds every asset whose wall clock
@@ -53,17 +48,40 @@ class ImmichScanService {
   static const Duration utcOffsetMargin = Duration(hours: 14);
 
   final Future<ImmichApiClient?> Function(ConnectedAccount account) _clientFor;
-  final DiveRepository _diveRepository;
-  final DateTime Function() _now;
   final ConnectorScanCore _core;
   final _log = LoggerService.forClass(ImmichScanService);
 
+  /// The scan running per account id. Scans of one account run one after
+  /// the other: each reads the assets already linked before it writes, so
+  /// two at once would both attach the same asset.
+  final _running = <String, Future<void>>{};
+
   /// Scans the server for assets taken during [dives] and attaches or
-  /// suggests them. Assets already linked or suggested are skipped.
+  /// suggests them. Assets already linked or suggested are skipped. A scan
+  /// of an account that is already scanning waits for that one to end.
   Future<ConnectorScanSummary> scanDives({
     required ConnectedAccount account,
     required List<Dive> dives,
   }) async {
+    final previous = _running[account.id];
+    final done = Completer<void>();
+    final current = done.future;
+    _running[account.id] = current;
+    try {
+      if (previous != null) await previous;
+      return await _scan(account, dives);
+    } finally {
+      done.complete();
+      if (identical(_running[account.id], current)) {
+        _running.remove(account.id);
+      }
+    }
+  }
+
+  Future<ConnectorScanSummary> _scan(
+    ConnectedAccount account,
+    List<Dive> dives,
+  ) async {
     final summary = ConnectorScanSummary();
     final matched = await _matched(account, [
       for (final dive in dives) ConnectorScanCore.boundsFor(dive),
@@ -89,31 +107,6 @@ class ImmichScanService {
     ], ConnectorScanSummary());
     return _core.prepareForDive(matched, dive: dive, account: account);
   }
-
-  /// Scans the dives of the last [recentLookback].
-  Future<ConnectorScanSummary> scanRecent({
-    required ConnectedAccount account,
-  }) async {
-    final until = _now();
-    final dives = await _diveRepository.getDivesInRange(
-      until.subtract(recentLookback),
-      until,
-    );
-    return scanDives(account: account, dives: dives);
-  }
-
-  /// See [ConnectorScanCore.prepareSuggestion].
-  Future<PreparedMedia?> prepareSuggestion({
-    required ConnectedAccount account,
-    required domain.PendingPhotoSuggestion suggestion,
-    required Dive dive,
-  }) => _core.prepareSuggestion(suggestion, dive: dive, account: account);
-
-  /// See [ConnectorScanCore.confirmSuggestion].
-  Future<void> confirmSuggestion({
-    required ConnectedAccount account,
-    required domain.PendingPhotoSuggestion suggestion,
-  }) => _core.confirmSuggestion(account: account, suggestion: suggestion);
 
   Future<List<(ConnectorAsset, TimestampMatch)>> _matched(
     ConnectedAccount account,
@@ -164,7 +157,13 @@ class ImmichScanService {
     final me = await api.me();
     for (final album in await api.albums()) {
       if (album.ownerId == me.id) continue;
-      addAll(await api.albumAssets(album.id));
+      // One album deleted or unshared since the list was read skips that
+      // album, not the scan.
+      try {
+        addAll(await api.albumAssets(album.id));
+      } on ImmichApiException catch (e) {
+        _log.warning('Immich album skipped: ${e.kind.name}');
+      }
     }
     return byId.values;
   }

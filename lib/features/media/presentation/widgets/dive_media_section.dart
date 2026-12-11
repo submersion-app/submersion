@@ -21,7 +21,7 @@ import 'package:submersion/shared/utils/file_reveal.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/connector_suggestions_row.dart';
+import 'package:submersion/features/media/presentation/widgets/lightroom_suggestions_row.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_hover_region.dart';
@@ -685,16 +685,10 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            // Only in the open card, beside the scan buttons: Accept is
-            // held until Save (issue #4527). Lightroom suggestions stay
-            // hidden pending Adobe review (lightroomUiEnabled); the row
-            // drops them itself.
-            if (widget.editing case final editing? when _canWrite)
-              ConnectorSuggestionsRow(
-                diveId: widget.diveId,
-                session: editing,
-                includeLightroom: lightroomUiEnabled,
-              ),
+            // Lightroom suggestions hidden pending Adobe review
+            // (lightroomUiEnabled).
+            if (lightroomUiEnabled)
+              LightroomSuggestionsRow(diveId: widget.diveId),
           ],
         ),
       ),

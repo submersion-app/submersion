@@ -41647,15 +41647,9 @@
   "settings_immich_scan_summary": "{attached} linked, {suggested} suggested, {skipped} already linked",
   "@settings_immich_scan_summary": {"description": "Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked", "placeholders": {"attached": {"type": "int"}, "suggested": {"type": "int"}, "skipped": {"type": "int"}}},
   "settings_immich_scan_failed": "The last scan failed",
-  "@settings_immich_scan_failed": {"description": "Immich settings: shown under Scan all dives when the last scan failed for a reason other than a server error"},
+  "@settings_immich_scan_failed": {"description": "Snackbar after an Immich scan that failed for a reason other than a server error"},
   "media_immich_scanTooltip": "Scan Immich for photos",
   "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
-  "media_connector_suggestions_title": "Suggested photos",
-  "@media_connector_suggestions_title": {"description": "Title of the dive Media card row of photos from connected photo services (Immich, Lightroom) that may belong to this dive"},
   "media_immich_openInImmich": "Open in Immich",
-  "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"},
-  "media_immich_viewOriginal": "View original",
-  "@media_immich_viewOriginal": {"description": "Action in the photo viewer that loads and shows the full original file of an Immich photo; also the title of that page when the file has no name"},
-  "media_immich_originalFailed": "Could not load the original from Immich.",
-  "@media_immich_originalFailed": {"description": "Message shown when the original file of an Immich photo could not be loaded or shown; Immich is a product name"}
+  "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"}
 }

@@ -37,7 +37,7 @@ import 'package:flutter/foundation.dart';
 /// Lightroom code and this flag can be deleted together in a follow-up cleanup.
 ///
 /// Before it is turned on, the dive page's Lightroom suggestions row
-/// (`connector_suggestions_row.dart`) must hold Accept and Dismiss in the
+/// (`lightroom_suggestions_row.dart`) must hold Accept and Dismiss in the
 /// dive's Media card and hide them while the dive is locked: today they write
 /// at once (issue #4527, the media library design note, "Left for later").
 bool lightroomUiEnabled = false;
