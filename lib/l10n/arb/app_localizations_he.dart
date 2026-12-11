@@ -33580,7 +33580,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_category_gas_title => 'צריכת אוויר';
 
   @override
-  String get insights_category_geographic_subtitle => 'מדינות ואזורים';
+  String get insights_category_geographic_subtitle =>
+      'מדינות, אזורים וגופי מים';
 
   @override
   String get insights_category_geographic_title => 'גיאוגרפיה';
@@ -34792,6 +34793,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'צלילות לפי טיול';
+
+  @override
+  String get insights_geographic_waters_empty => 'אין צלילות באתר עם גוף מים';
+
+  @override
+  String get insights_geographic_waters_error => 'טעינת נתוני גופי המים נכשלה';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'צלילות לפי גוף מים';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count גופי מים. המוביל: $topName עם $topCount צלילות';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'גופי מים';
 
   @override
   String get insights_listContent_selectedSuffix => ', נבחר';
@@ -63230,6 +63252,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'שם';
+
+  @override
+  String get query_sites_bodyOfWater => 'גוף מים';
 
   @override
   String get query_sites_city => 'עיר';

@@ -32391,7 +32391,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_category_gas_title => '空气消耗';
 
   @override
-  String get insights_category_geographic_subtitle => '国家与地区';
+  String get insights_category_geographic_subtitle => '国家、地区与水域';
 
   @override
   String get insights_category_geographic_title => '地理';
@@ -33548,6 +33548,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => '每次旅行的潜水次数';
+
+  @override
+  String get insights_geographic_waters_empty => '没有在设有水域的潜点的潜水';
+
+  @override
+  String get insights_geographic_waters_error => '无法加载水域数据';
+
+  @override
+  String get insights_geographic_waters_subtitle => '按水域统计潜水';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count 个水域。最多：$topName，$topCount 次潜水';
+  }
+
+  @override
+  String get insights_geographic_waters_title => '水域';
 
   @override
   String get insights_listContent_selectedSuffix => ', 已选择';
@@ -60587,6 +60608,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => '名称';
+
+  @override
+  String get query_sites_bodyOfWater => '水域';
 
   @override
   String get query_sites_city => '城市';

@@ -34438,7 +34438,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_category_gas_title => 'Consumo aria';
 
   @override
-  String get insights_category_geographic_subtitle => 'Paesi e regioni';
+  String get insights_category_geographic_subtitle =>
+      'Paesi, regioni e specchi d\'acqua';
 
   @override
   String get insights_category_geographic_title => 'Geografiche';
@@ -35680,6 +35681,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Immersioni per viaggio';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nessuna immersione in un sito con specchio d\'acqua';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Impossibile caricare i dati degli specchi d\'acqua';
+
+  @override
+  String get insights_geographic_waters_subtitle =>
+      'Immersioni per specchio d\'acqua';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count specchi d\'acqua. In testa: $topName con $topCount immersioni';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Specchi d\'acqua';
 
   @override
   String get insights_listContent_selectedSuffix => ', selezionato';
@@ -64589,6 +64614,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nome';
+
+  @override
+  String get query_sites_bodyOfWater => 'Specchio d\'acqua';
 
   @override
   String get query_sites_city => 'Città';

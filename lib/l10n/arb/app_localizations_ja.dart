@@ -32904,7 +32904,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_category_gas_title => '空気消費';
 
   @override
-  String get insights_category_geographic_subtitle => '国と地域';
+  String get insights_category_geographic_subtitle => '国・地域・水域';
 
   @override
   String get insights_category_geographic_title => '地域';
@@ -34081,6 +34081,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'トリップ別のダイブ数';
+
+  @override
+  String get insights_geographic_waters_empty => '水域が設定されたサイトでのダイブはありません';
+
+  @override
+  String get insights_geographic_waters_error => '水域データを読み込めませんでした';
+
+  @override
+  String get insights_geographic_waters_subtitle => '水域別のダイブ';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$countか所の水域。最多: $topName（$topCountダイブ）';
+  }
+
+  @override
+  String get insights_geographic_waters_title => '水域';
 
   @override
   String get insights_listContent_selectedSuffix => '、選択済み';
@@ -61903,6 +61924,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => '名前';
+
+  @override
+  String get query_sites_bodyOfWater => '水域';
 
   @override
   String get query_sites_city => '市区町村';

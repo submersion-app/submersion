@@ -34257,7 +34257,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_category_gas_title => 'Levegőfelhasználás';
 
   @override
-  String get insights_category_geographic_subtitle => 'Országok és régiók';
+  String get insights_category_geographic_subtitle =>
+      'Országok, régiók és víztestek';
 
   @override
   String get insights_category_geographic_title => 'Földrajzi';
@@ -35484,6 +35485,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Merülések utazásonként';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Nincs merülés víztesttel rendelkező helyen';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'A víztestadatok betöltése sikertelen';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Merülések víztest szerint';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count víztest. Első: $topName, $topCount merüléssel';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Víztestek';
 
   @override
   String get insights_listContent_selectedSuffix => ', kiválasztva';
@@ -64222,6 +64246,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Név';
+
+  @override
+  String get query_sites_bodyOfWater => 'Víztest';
 
   @override
   String get query_sites_city => 'Város';

@@ -26,7 +26,8 @@ QueryField _text(String key, String column, {String? trimmed}) => QueryField(
 /// CR or pasted with a no-break space would miss the location chip that
 /// the dropdown (deduped with Dart's trim) offers for it. Insights groups
 /// its country and region rankings on the same trim, so a row's count
-/// matches the dives `site.country` / `site.region` open for it.
+/// matches the dives `site.country` / `site.region` / `site.bodyOfWater`
+/// open for it.
 const dartWhitespaceSqlChars =
     'char(9, 10, 11, 12, 13, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, '
     '8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, '
@@ -81,6 +82,13 @@ final siteQueryEntity = QueryEntity(
       'island',
       'island',
       trimmed: 'TRIM({r}.island, $dartWhitespaceSqlChars)',
+    ),
+    // Trimmed like the place fields: Insights ranks bodies of water on the
+    // same trim (#5580), so a row opens the dives it counted.
+    _text(
+      'bodyOfWater',
+      'body_of_water',
+      trimmed: 'TRIM({r}.body_of_water, $dartWhitespaceSqlChars)',
     ),
     _text('notes', 'notes'),
     const QueryField(

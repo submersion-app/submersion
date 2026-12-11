@@ -2083,6 +2083,52 @@ class InsightsRepository with InsightsChartDives {
     }
   }
 
+  /// Get dives per body of water (#5580), one row per body of water
+  /// whatever country its sites are in: a sea or lake often borders
+  /// several. Grouped like [getCountriesVisited], so a row opens the dives
+  /// `site.bodyOfWater` matches for it.
+  ///
+  /// A null [limit] returns every row.
+  Future<List<RankingItem>> getBodiesOfWater({
+    String? diverId,
+    int? limit = 10,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final df = _diveFilter(filter, alias: 'd');
+      final params = [?diverId, ...df.params, ?limit];
+
+      final results = await _db.customSelect('''
+        SELECT
+          MIN(TRIM(ds.body_of_water, $dartWhitespaceSqlChars)) AS body_of_water,
+          COUNT(d.id) AS dive_count
+        FROM dive_sites ds
+        JOIN dives d ON d.site_id = ds.id
+        WHERE TRIM(ds.body_of_water, $dartWhitespaceSqlChars) != '' $diverFilter ${df.clause}
+        GROUP BY unicode_lower(TRIM(ds.body_of_water, $dartWhitespaceSqlChars))
+        ORDER BY dive_count DESC, unicode_lower(body_of_water)
+        ${limit == null ? '' : 'LIMIT ?'}
+        ''', variables: params.map((p) => Variable(p)).toList()).get();
+
+      return results.map((row) {
+        final water = row.read<String>('body_of_water');
+        return RankingItem(
+          id: water,
+          name: water,
+          count: row.read<int>('dive_count'),
+        );
+      }).toList();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get bodies of water',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Get dives per trip. A larger trip counts its side trips' dives, and
   /// the side trips are left out of the ranking so no dive counts twice
   /// (issue #3658). With [diverId], only trips the profile can see rank, and

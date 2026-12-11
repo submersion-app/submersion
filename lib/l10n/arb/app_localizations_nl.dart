@@ -34215,7 +34215,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_category_gas_title => 'Luchtverbruik';
 
   @override
-  String get insights_category_geographic_subtitle => 'Landen & regio\'s';
+  String get insights_category_geographic_subtitle =>
+      'Landen, regio\'s & wateren';
 
   @override
   String get insights_category_geographic_title => 'Geografisch';
@@ -35441,6 +35442,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Duiken per reis';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Geen duiken op een stek met een waterlichaam';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Gegevens over wateren konden niet worden geladen';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Duiken per waterlichaam';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count wateren. Top: $topName met $topCount duiken';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Wateren';
 
   @override
   String get insights_listContent_selectedSuffix => ', geselecteerd';
@@ -64183,6 +64207,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Naam';
+
+  @override
+  String get query_sites_bodyOfWater => 'Waterlichaam';
 
   @override
   String get query_sites_city => 'Stad';

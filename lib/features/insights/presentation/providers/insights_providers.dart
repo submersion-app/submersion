@@ -589,6 +589,19 @@ final regionsExploredProvider = FutureProvider<List<RankingItem>>((ref) async {
   );
 });
 
+final bodiesOfWaterProvider = FutureProvider<List<RankingItem>>((ref) async {
+  await _keepAliveWithExpiry(ref);
+  final repository = ref.watch(insightsRepositoryProvider);
+  final currentDiverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  // Every row: the card shows ten until the diver asks for the rest.
+  return repository.getBodiesOfWater(
+    diverId: currentDiverId,
+    limit: null,
+    filter: filter,
+  );
+});
+
 final divesPerTripProvider = FutureProvider<List<RankingItem>>((ref) async {
   await _keepAliveWithExpiry(ref);
   final repository = ref.watch(insightsRepositoryProvider);

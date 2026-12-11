@@ -593,6 +593,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_sightings_species;
     case 'query_siteTypes_name':
       return l10n.query_siteTypes_name;
+    case 'query_sites_bodyOfWater':
+      return l10n.query_sites_bodyOfWater;
     case 'query_sites_city':
       return l10n.query_sites_city;
     case 'query_sites_coordinates':

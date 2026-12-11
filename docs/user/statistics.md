@@ -135,7 +135,7 @@ rolling average and an overall trend line, and let you choose the range shown.
 | **Dive focus** | A chosen group of dives and what they have in common (see below) |
 | **Conditions** | Visibility, water type, site types, entry method, and water temperature over time, by month and by band |
 | **Social** | Solo versus buddy dives, your top buddies, and your top dive centers |
-| **Geographic** | Dives by country, by region and by trip |
+| **Geographic** | Dives by country, by region, by body of water and by trip |
 | **Species** | Species spotted, your most common sightings, and the sites with the most variety |
 | **Time Patterns** | Dives by day of week, time of day and month, the calendar days you have dived on, and your surface intervals |
 | **Equipment** | Your most used gear, gear exposure, condition findings, reported issues, and your weight trend |
