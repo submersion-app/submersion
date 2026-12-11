@@ -221,7 +221,9 @@ class PlanRuntimeTable extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          cell('${(mark.seconds / 60).round()}′', style: style),
+          // Whole minutes passed, as the result card and slate print the
+          // turn.
+          cell('${(mark.seconds / 60).floor()}′', style: style),
           const Spacer(flex: 4),
         ],
       ),

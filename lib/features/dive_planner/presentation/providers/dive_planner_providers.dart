@@ -430,7 +430,11 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   }
 
   /// Remove a segment from the plan.
-  void removeSegment(String id) {
+  ///
+  /// [alsoRemoveMarkerIds] names overhead markers to remove with it: the
+  /// "back to" markers that led to a junction on the segment, when the diver
+  /// chose to remove them too (issue #5534).
+  void removeSegment(String id, {Set<String> alsoRemoveMarkerIds = const {}}) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
     // An overhead marker on the segment goes with it: nothing could show or
@@ -441,7 +445,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       overhead: overhead?.copyWith(
         markers: [
           for (final m in overhead.markers)
-            if (m.afterSegmentId != id) m,
+            if (m.afterSegmentId != id && !alsoRemoveMarkerIds.contains(m.id))
+              m,
         ],
       ),
       isDirty: true,

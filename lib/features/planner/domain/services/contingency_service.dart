@@ -355,5 +355,7 @@ domain.DivePlan deviatePlan(
   }
 
   final deviated = plan.copyWith(segments: segments);
-  return hasGenerated ? withOverheadSegments(deviated) : deviated;
+  return hasGenerated
+      ? withOverheadSegments(deviated, descentRate: descentRate)
+      : deviated;
 }

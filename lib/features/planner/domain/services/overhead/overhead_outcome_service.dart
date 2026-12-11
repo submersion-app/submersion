@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -156,7 +158,8 @@ List<PlanIssue> _overheadIssues(
 }
 
 /// What the ascent after the exit draws from the active diver's back gas
-/// when two divers share it at the stressed rate, litres (D10); null when
+/// when the active diver shares it with their neediest partner, each at
+/// their own stressed rate, litres (D10); null when
 /// the plan breathes no back gas on the ascent.
 ///
 /// The schedule folds the travel between stops into the line it leads to
@@ -173,13 +176,16 @@ double? overheadAscentLitersShared(
   final active = overhead.divers.where((d) => d.diver.isActive).firstOrNull;
   if (start == null || active == null) return null;
   final cylinders = active.diver.cylinders.keys.toSet();
-  final sharing = overhead.divers.length > 1 ? 2 : 1;
+  // The active diver and, on a team, the partner who breathes the most, each
+  // at their own stressed rate: the receiver's RMV is theirs, not the
+  // donor's.
+  final partnerSac = overhead.divers
+      .where((d) => !d.diver.isActive)
+      .map((d) => d.diver.stressedSacLitersPerMinute)
+      .fold(0.0, math.max);
+  final sac = active.diver.stressedSacLitersPerMinute + partnerSac;
   double litersAt(double depth, int seconds) =>
-      active.diver.stressedSacLitersPerMinute *
-      sharing *
-      environment.pressureAtDepth(depth) *
-      seconds /
-      60;
+      sac * environment.pressureAtDepth(depth) * seconds / 60;
   var liters = 0.0;
   var any = false;
   var depth = outcome.schedule.isEmpty ? 0.0 : null;

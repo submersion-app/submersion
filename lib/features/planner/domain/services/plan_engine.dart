@@ -545,6 +545,14 @@ class PlanEngineConfig extends Equatable {
     SegmentPhase.ascent || SegmentPhase.stop => sacDeco,
   };
 
+  /// The rate [leg] is breathed at: [sacForPhase], except that a leg the
+  /// planner generated for an overhead plan (a return from a side passage or
+  /// the exit) is the team swimming, at the working rate even where the
+  /// passage rises (issue #5534).
+  double sacForLeg(ResolvedLeg leg) => isOverheadGeneratedSegment(leg.segment)
+      ? sacBottom
+      : sacForPhase(leg.phase);
+
   /// Surface liters a cylinder gives up over [minutes] at [ambientBar] on a
   /// [sac] rate, breathed in [mode] (issue #3972).
   ///
@@ -890,19 +898,20 @@ class PlanEngine {
     final outcome = PlanEngine(
       config: resolvedConfig,
     )._computeInternal(inputPlan, startState: startState);
-    final flownExit = route == null
-        ? null
-        : flownExitEnds(
-            route: route,
-            segmentEnds: flownSegmentEnds(
-              inputPlan,
-              descentRate: resolvedConfig.descentRate,
-              ascentRate: resolvedConfig.ascentRate,
-              gasSwitchStopSeconds: resolvedConfig.gasSwitchStopSeconds,
-            ),
-            flown: inputPlan.segments,
-            schedule: outcome.schedule,
-          );
+    // Not an overhead plan: nothing to add, and nothing to resolve for it on
+    // a path every solver probe takes.
+    if (route == null) return outcome;
+    final flownExit = flownExitEnds(
+      route: route,
+      segmentEnds: flownSegmentEnds(
+        inputPlan,
+        descentRate: resolvedConfig.descentRate,
+        ascentRate: resolvedConfig.ascentRate,
+        gasSwitchStopSeconds: resolvedConfig.gasSwitchStopSeconds,
+      ),
+      flown: inputPlan.segments,
+      schedule: outcome.schedule,
+    );
     // An overhead plan's team turn and worst-case check (issue #5534).
     return applyOverhead(
       plan: const TankRoleResolver().apply(inputPlan),
@@ -1815,7 +1824,7 @@ class PlanEngine {
     DiveEnvironment environment,
   ) => config.cylinderLiters(
     _modeFor(plan, leg.segment),
-    sac: config.sacForPhase(leg.phase),
+    sac: config.sacForLeg(leg),
     minutes: leg.durationSeconds / 60.0,
     ambientBar: environment.pressureAtDepth(leg.avgDepth),
   );

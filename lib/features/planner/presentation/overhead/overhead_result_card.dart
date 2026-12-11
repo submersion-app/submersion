@@ -79,7 +79,7 @@ class OverheadResultCard extends StatelessWidget {
         if (outcome.currentFactor > 1 && outcome.adjustedFraction != null)
           Text(
             l10n.plannerOverhead_result_adjusted(
-              _percent(outcome.adjustedFraction!),
+              units.percent(outcome.adjustedFraction!),
             ),
             style: theme.textTheme.bodySmall,
           ),
@@ -124,7 +124,7 @@ class OverheadResultCard extends StatelessWidget {
                       cell(
                         l10n.plannerOverhead_result_needs(
                           units.volume(d.haveLiters),
-                          units.volume(d.needLiters),
+                          units.need(d.needLiters),
                         ),
                       ),
                       // Status is an icon and a word, never colour alone.
@@ -184,5 +184,3 @@ class OverheadResultCard extends StatelessWidget {
     );
   }
 }
-
-String _percent(double fraction) => '${(fraction * 100).toStringAsFixed(1)} %';

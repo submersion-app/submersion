@@ -1,6 +1,7 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
@@ -70,7 +71,7 @@ List<String> planSlateOverheadCells(
       : units.formatPressure(result.turnByRuleBar),
   units.formatPressure(result.pressureAtTurnBar),
   '${units.formatVolume(result.haveLiters)} / '
-      '${units.formatVolume(result.needLiters)}'
+      '${result.needLiters.isFinite ? units.formatVolume(result.needLiters) : '--'}'
       '${result.covered ? '' : ' !'}',
 ];
 
@@ -110,7 +111,7 @@ String planSlateOverheadTurnLine(
         : labels.turnEnd(minutes),
     if (adjusted)
       labels.adjusted(
-        '${(outcome.adjustedFraction! * 100).toStringAsFixed(1)} %',
+        '${formatFixedForDisplay(outcome.adjustedFraction! * 100, 1)} %',
       ),
   ].join('   ');
 }
@@ -122,8 +123,8 @@ String planSlateOverheadAssumptions(
 ) => labels.assumptions(
   outcome.fraction == null
       ? labels.noRule
-      : '${(outcome.fraction! * 100).toStringAsFixed(1)} %',
-  outcome.stressFactor.toStringAsFixed(2),
+      : '${formatFixedForDisplay(outcome.fraction! * 100, 1)} %',
+  formatFixedForDisplay(outcome.stressFactor, 2),
   outcome.problemSolvingMinutes.round().toString(),
 );
 

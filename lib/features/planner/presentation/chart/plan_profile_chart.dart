@@ -21,6 +21,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_series
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_waypoint_actions.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_provider.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_chart_hover_bands.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_issue_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
@@ -692,35 +693,13 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                             scrub: scrubTime,
                             pinned: ref.watch(planPinnedRangeProvider),
                           );
-                          final plot = geometry.plotRect;
-                          double xAt(int seconds) => geometry
-                              .xFor(seconds.toDouble())
-                              .clamp(plot.left, plot.right)
-                              .toDouble();
-                          final bands = [
-                            for (final r in hoverRanges ?? const [])
-                              if (xAt(r.end) > xAt(r.start))
-                                (left: xAt(r.start), right: xAt(r.end)),
-                          ];
                           return Stack(
                             children: [
-                              for (final (i, band) in bands.indexed)
-                                Positioned(
-                                  key: i == 0
-                                      ? const Key('planChartHoverBand')
-                                      : ValueKey('planChartHoverBand-$i'),
-                                  left: band.left,
-                                  top: plot.top,
-                                  width: band.right - band.left,
-                                  height: plot.height,
-                                  child: IgnorePointer(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: planHoverFill(Theme.of(context)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              ...planChartHoverBands(
+                                geometry: geometry,
+                                ranges: hoverRanges,
+                                fill: planHoverFill(Theme.of(context)),
+                              ),
                               // Under the handles sharing its point, and the
                               // warnings, whose card covers it.
                               if (placedWorstCase != null)

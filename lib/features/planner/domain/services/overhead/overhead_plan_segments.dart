@@ -50,12 +50,21 @@ OverheadRoute? overheadRouteFor(
 /// engine follows the climb, up to the first stop or to the surface, so a
 /// stored plan never shows an ascent through a ceiling. The stored segments
 /// are a cache: the engine rebuilds them on every computation at the rates
-/// it flies with, which the diver's settings can change.
+/// it flies with, which the diver's settings can change. A caller that knows
+/// those rates passes [descentRate] and [ascentRate], so the segments match
+/// what the engine flies; without them the plan's own or the planner's
+/// defaults apply (see [overheadRouteFor]).
 domain.DivePlan withOverheadSegments(
   domain.DivePlan plan, {
   double climbFloorMeters = double.infinity,
+  double? descentRate,
+  double? ascentRate,
 }) {
-  final route = overheadRouteFor(plan);
+  final route = overheadRouteFor(
+    plan,
+    descentRate: descentRate,
+    ascentRate: ascentRate,
+  );
   if (route != null) {
     return plan.copyWith(segments: route.segmentsClimbingTo(climbFloorMeters));
   }

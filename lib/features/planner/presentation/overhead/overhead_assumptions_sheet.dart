@@ -77,18 +77,16 @@ class _AssumptionsSheet extends StatelessWidget {
         line(
           o.fraction == null
               ? l10n.plannerOverhead_sheet_noRule
-              : l10n.plannerOverhead_sheet_rule(_percent(o.fraction!)),
+              : l10n.plannerOverhead_sheet_rule(units.percent(o.fraction!)),
         ),
         if (o.fraction != null && o.currentFactor > 1)
           line(
             l10n.plannerOverhead_sheet_current(
-              o.currentFactor.toStringAsFixed(2),
-              _percent(o.adjustedFraction!),
+              units.factor(o.currentFactor),
+              units.percent(o.adjustedFraction!),
             ),
           ),
-        line(
-          l10n.plannerOverhead_sheet_stress(o.stressFactor.toStringAsFixed(2)),
-        ),
+        line(l10n.plannerOverhead_sheet_stress(units.factor(o.stressFactor))),
         line(
           l10n.plannerOverhead_sheet_problemSolving(
             o.problemSolvingMinutes.round().toString(),
@@ -129,5 +127,3 @@ class _AssumptionsSheet extends StatelessWidget {
     );
   }
 }
-
-String _percent(double fraction) => '${(fraction * 100).toStringAsFixed(1)} %';

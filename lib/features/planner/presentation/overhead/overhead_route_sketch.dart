@@ -624,7 +624,9 @@ class OverheadSketchPainter extends CustomPainter {
           Paint()..color = background,
         );
       }
-      painter.paint(canvas, rect.topLeft);
+      painter
+        ..paint(canvas, rect.topLeft)
+        ..dispose();
     }
   }
 

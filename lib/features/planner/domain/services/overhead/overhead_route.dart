@@ -719,7 +719,13 @@ class OverheadRoute {
     return OverheadRoute._(
       userSegments: user,
       wayIn: List.unmodifiable(wayIn),
-      passages: List.unmodifiable(passages),
+      // The empty passage a route ending on a marker leaves only joins the
+      // end to that marker's node for the exit: it was never swum, so it
+      // has no heading or current for the sketch, the scale or the checks.
+      passages: List.unmodifiable([
+        for (final p in passages)
+          if (p.legs.isNotEmpty || p.toNode != endNode) p,
+      ]),
       exitSteps: exit,
       generatedAfter: generatedAfter,
       ignoredMarkers: ignored,

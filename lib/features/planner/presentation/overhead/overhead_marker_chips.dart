@@ -72,6 +72,41 @@ Future<void> addOverheadMarker(
   }
 }
 
+/// Removes the diver's segment [segmentId]. A marker after it goes with it;
+/// when that is a junction "back to" markers lead to, asks first, as
+/// removing the junction from its chip does (issue #5534).
+Future<void> removeOverheadSegment(
+  BuildContext context,
+  WidgetRef ref,
+  String segmentId,
+) async {
+  final notifier = ref.read(divePlanNotifierProvider.notifier);
+  final state = ref.read(divePlanNotifierProvider);
+  final overhead = state.overhead;
+  if (overhead == null || !overheadEditing(state)) {
+    notifier.removeSegment(segmentId);
+    return;
+  }
+  final segmentOrder = [for (final s in state.segments) s.id];
+  final cut = overhead.markersCutOff([
+    for (final m in overhead.markers)
+      if (m.afterSegmentId != segmentId) m,
+  ], segmentOrder: segmentOrder);
+  if (cut.isEmpty) {
+    notifier.removeSegment(segmentId);
+    return;
+  }
+  final junction = overhead.markers.firstWhere(
+    (m) => m.afterSegmentId == segmentId && m.kind == RouteMarkerKind.junction,
+  );
+  final choice = await _askAboutCutOff(context, junction.label, cut.length);
+  if (choice == null) return;
+  notifier.removeSegment(
+    segmentId,
+    alsoRemoveMarkerIds: choice ? {for (final m in cut) m.id} : const {},
+  );
+}
+
 /// The markers after one of the diver's segments, as chips under it: "at
 /// T1" or "back to T1". A marker the route cannot use is flagged. A "back
 /// to" chip with a stretch in [returnSpans] (by marker id) stands for its
@@ -234,34 +269,34 @@ class OverheadMarkerChips extends ConsumerWidget {
       );
     });
   }
+}
 
-  /// Whether the [count] "back to" markers that lead to [label] go with
-  /// it (true) or stay, flagged as ignored (false); null cancels the edit.
-  Future<bool?> _askAboutCutOff(BuildContext context, String label, int count) {
-    final l10n = context.l10n;
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('overheadCutOffDialog'),
-        title: Text(l10n.plannerOverhead_marker_dependentsTitle(label)),
-        content: Text(l10n.plannerOverhead_marker_dependentsBody(count, label)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
-            ),
+/// Whether the [count] "back to" markers that lead to [label] go with
+/// it (true) or stay, flagged as ignored (false); null cancels the edit.
+Future<bool?> _askAboutCutOff(BuildContext context, String label, int count) {
+  final l10n = context.l10n;
+  return showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('overheadCutOffDialog'),
+      title: Text(l10n.plannerOverhead_marker_dependentsTitle(label)),
+      content: Text(l10n.plannerOverhead_marker_dependentsBody(count, label)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(
+            MaterialLocalizations.of(dialogContext).cancelButtonLabel,
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.plannerOverhead_marker_dependentsKeep),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.plannerOverhead_marker_dependentsRemove),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.plannerOverhead_marker_dependentsKeep),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.plannerOverhead_marker_dependentsRemove),
+        ),
+      ],
+    ),
+  );
 }

@@ -121,6 +121,7 @@ SegmentGasBreach? firstGasBreach(
   required double reservePressure,
 }) {
   final found = <SegmentGasBreach>[];
+  final overhead = outcome.overhead;
   for (final usage in outcome.tankUsages) {
     if (usage.litersUsed <= 0) continue;
     final remaining = usage.remainingPressure;
@@ -133,10 +134,18 @@ SegmentGasBreach? firstGasBreach(
       if (minGas != null && bottomEnd < minGas) {
         found.add(SegmentGasBreach(SegmentGasLimit.minGas, usage.tankId));
       }
+      // An overhead plan's bottom ends after its exit, far past the turn:
+      // its turn is the team's, checked below (issue #5534).
       final turn = usage.turnPressureBar;
-      if (turn != null && bottomEnd < turn) {
+      if (overhead == null && turn != null && bottomEnd < turn) {
         found.add(SegmentGasBreach(SegmentGasLimit.turnPressure, usage.tankId));
       }
+    }
+    // The way in going on past the point the team turns by rule.
+    if (overhead != null &&
+        overhead.pastTurn &&
+        overhead.turnByCylinder.containsKey(usage.tankId)) {
+      found.add(SegmentGasBreach(SegmentGasLimit.turnPressure, usage.tankId));
     }
     if (remaining != null && remaining < reservePressure) {
       found.add(SegmentGasBreach(SegmentGasLimit.reserve, usage.tankId));

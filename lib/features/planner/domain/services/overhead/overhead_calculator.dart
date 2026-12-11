@@ -188,6 +188,7 @@ class OverheadOutcome extends Equatable {
 
   @override
   List<Object?> get props => [
+    route,
     fraction,
     adjustedFraction,
     currentFactor,
@@ -378,7 +379,10 @@ class OverheadCalculator {
         if (previous == null || need - have > previous.need - previous.have) {
           worstByDonor[donor] = (have: have, need: need);
         }
-        if (need > have &&
+        // Where current cuts the team off there is no exit to need gas for:
+        // the blocked-by-current issue says so, not an endless shortfall.
+        if (need.isFinite &&
+            need > have &&
             (worst == null || need - have > worst.missingLiters)) {
           worst = OverheadShortfall(
             donor: donor,
@@ -460,18 +464,55 @@ class OverheadCalculator {
   ) {
     var used = 0.0;
     for (final piece in wayIn) {
-      final rate =
+      final leg = piece.leg;
+      final liters =
           d.sacLitersPerMinute *
-          environment.pressureAtDepth(piece.leg.avgDepth) /
+          environment.pressureAtDepth(leg.avgDepth) *
+          leg.durationSeconds /
           60;
-      final liters = rate * piece.leg.durationSeconds;
       if (used + liters >= share) {
-        if (rate <= 0) return piece.startSeconds;
-        return piece.startSeconds + ((share - used) / rate).floor();
+        return piece.startSeconds +
+            _secondsToUse(
+              share - used,
+              startRate:
+                  d.sacLitersPerMinute *
+                  environment.pressureAtDepth(leg.startDepth) /
+                  60,
+              endRate:
+                  d.sacLitersPerMinute *
+                  environment.pressureAtDepth(leg.endDepth) /
+                  60,
+              durationSeconds: leg.durationSeconds,
+            );
       }
       used += liters;
     }
     return null;
+  }
+
+  /// Seconds into a leg at which [liters] have been used, the rate running
+  /// linearly from [startRate] to [endRate] litres per second over
+  /// [durationSeconds], as the depth does: the same integral [compute]'s use
+  /// on the way in takes. An average rate would put the turn late on a leg
+  /// that rises, where the deeper start burns gas faster.
+  static int _secondsToUse(
+    double liters, {
+    required double startRate,
+    required double endRate,
+    required int durationSeconds,
+  }) {
+    if (liters <= 0 || durationSeconds <= 0) return 0;
+    // used(t) = startRate * t + slope * t^2 / 2
+    final slope = (endRate - startRate) / durationSeconds;
+    final double t;
+    if (slope.abs() < 1e-12) {
+      if (startRate <= 0) return 0;
+      t = liters / startRate;
+    } else {
+      final disc = startRate * startRate + 2 * slope * liters;
+      t = (-startRate + math.sqrt(math.max(0, disc))) / slope;
+    }
+    return t.floor().clamp(0, durationSeconds);
   }
 
   static double _depthAt(WayInPiece piece, int seconds) {

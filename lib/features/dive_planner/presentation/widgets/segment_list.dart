@@ -15,6 +15,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
     show OverheadRouteTimes, overheadReturnMarkerId;
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
@@ -30,6 +31,13 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
         resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Room the segment title leaves on its right for the edit and delete
+/// buttons that float over the tile.
+const double _titleInset = 64;
+
+/// The same room with the overhead plan's add-marker button beside them.
+const double _titleInsetWithMarker = 92;
 
 /// Whether a long press anywhere on a segment starts a reorder: on the
 /// platforms where Flutter's own reorderable list does so.
@@ -88,8 +96,19 @@ class SegmentList extends ConsumerWidget {
     // with the diver's own typed duration unless a rate-split leg's travel
     // outlasts it (below), since edit/delete/reorder key off
     // that same one-row-per-segment correspondence to [planState.segments].
-    final resolvedPlan = const TankRoleResolver().apply(
+    final statePlan = const TankRoleResolver().apply(
       divePlanFromState(planState),
+    );
+    // A plan shown read-only resolves its own settings, not the editor's.
+    final config = readOnly
+        ? ref.watch(planEngineConfigProvider).resolvedFor(statePlan)
+        : ref.watch(resolvedPlanEngineConfigProvider);
+    // An overhead plan's returns and exit at the rates the engine flies, so
+    // the times below match the computed schedule (issue #5534).
+    final resolvedPlan = withOverheadSegments(
+      statePlan,
+      descentRate: config.descentRate,
+      ascentRate: config.ascentRate,
     );
     // A segment after a "back to" starts at that junction's depth: its start
     // and phase come from the chain with the returns, everything else stays
@@ -108,10 +127,6 @@ class SegmentList extends ConsumerWidget {
         else
           leg,
     ];
-    // A plan shown read-only resolves its own settings, not the editor's.
-    final config = readOnly
-        ? ref.watch(planEngineConfigProvider).resolvedFor(resolvedPlan)
-        : ref.watch(resolvedPlanEngineConfigProvider);
     // How long each authored segment is flown: a rate-split leg whose
     // travel outlasts its time is stretched to the travel (#5183).
     final flownSeconds = <String, int>{};
@@ -298,9 +313,10 @@ class SegmentList extends ConsumerWidget {
                               segment.id,
                       onEdit: () =>
                           _showEditSegmentDialog(context, ref, segment),
-                      onDelete: () => ref
-                          .read(divePlanNotifierProvider.notifier)
-                          .removeSegment(segment.id),
+                      // A junction on it may strand "back to" markers:
+                      // asked first, as its chip asks (issue #5534).
+                      onDelete: () =>
+                          removeOverheadSegment(context, ref, segment.id),
                       onAddMarker: canAddMarker
                           ? () => addOverheadMarker(context, ref, segment.id)
                           : null,
@@ -549,7 +565,9 @@ class _SegmentTile extends StatelessWidget {
                 ),
           title: Padding(
             padding: EdgeInsets.only(
-              right: _readOnly ? 0 : (onAddMarker != null ? 92 : 64),
+              right: _readOnly
+                  ? 0
+                  : (onAddMarker != null ? _titleInsetWithMarker : _titleInset),
             ),
             child: Text(
               _formatDescription(context.l10n),
