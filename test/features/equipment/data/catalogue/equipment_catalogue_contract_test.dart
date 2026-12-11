@@ -7,8 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 
 /// The contract shared with submersion-app/equipment-catalogue: its sample
-/// file, byte for byte, and the attribute keys its validator checks records
-/// against. A change on either side fails here, in the PR that makes it.
+/// file and the attribute keys its validator checks records against. A change
+/// on either side fails here, in the PR that makes it.
 String _fixture(String name) => File(
   p.join('test', 'fixtures', 'equipment_catalogue', name),
 ).readAsStringSync();
@@ -20,10 +20,10 @@ const _sampleSha256 =
 
 void main() {
   test('the sample fixture is the catalogue repository sample', () {
-    final bytes = File(
-      p.join('test', 'fixtures', 'equipment_catalogue', 'sample.json'),
-    ).readAsBytesSync();
-    expect(sha256.convert(bytes).toString(), _sampleSha256);
+    final text = _fixture(
+      'sample.json',
+    ).replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    expect(sha256.convert(utf8.encode(text)).toString(), _sampleSha256);
   });
 
   test('the attribute key fixture matches the curated attribute catalogue', () {

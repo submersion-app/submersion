@@ -39,6 +39,8 @@ import 'csv_test_fixtures.dart';
 const _write = bool.fromEnvironment('WRITE_CSV_GOLDENS');
 const _dir = 'test/core/services/export/csv/goldens';
 
+String _normalizeLineEndings(String value) => value.replaceAll('\r\n', '\n');
+
 void _check(String name, String actual) {
   final file = File('$_dir/$name');
   if (_write) {
@@ -47,7 +49,10 @@ void _check(String name, String actual) {
       ..writeAsStringSync(actual);
     return;
   }
-  expect(actual, file.readAsStringSync());
+  expect(
+    _normalizeLineEndings(actual),
+    _normalizeLineEndings(file.readAsStringSync()),
+  );
 }
 
 void main() {
