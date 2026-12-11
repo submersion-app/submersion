@@ -219,6 +219,24 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
+    // Brought in from the Add strip and still open: a second tap must still
+    // scroll there (PR review).
+    testWidgets('tapped with the cylinders card already added, asks again', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.addCard(diveTanksCardId);
+      await tester.pump();
+      final first = controller.revealRequest!.serial;
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      expect(controller.revealRequest!.serial, greaterThan(first));
+    });
+
     testWidgets('tapped with the cylinders card already open, still asks '
         'for it to be shown', (tester) async {
       final controller = await pumpEditor(tester, full);

@@ -357,6 +357,20 @@ class RecordEditController<T> extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes the diver to [cardId] from a link on another card: brought in
+  /// and opened as [addCard] does when it is not open, and asked to be
+  /// shown ([revealRequest]) even when it already is, however it was
+  /// opened. A card opened from its pencil is not counted as added.
+  void showCard(String cardId) {
+    if (_session == null || isBusy) return;
+    if (!_openCardIds.contains(cardId)) {
+      addCard(cardId);
+      return;
+    }
+    _requestReveal(cardId);
+    notifyListeners();
+  }
+
   /// Tells the sitting the stored record changed underneath it.
   ///
   /// While a save is running the sitting is frozen and cannot follow. The

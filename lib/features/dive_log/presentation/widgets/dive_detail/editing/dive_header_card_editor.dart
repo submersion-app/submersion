@@ -188,7 +188,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
       value: diveModeLabel(l10n, widget.session.working.diveMode),
       // The editor is only ever open in a sitting, under its scope.
       onTap: () =>
-          RecordEditScope.maybeOf<Dive>(context)?.addCard(diveTanksCardId),
+          RecordEditScope.maybeOf<Dive>(context)?.showCard(diveTanksCardId),
     );
   }
 
