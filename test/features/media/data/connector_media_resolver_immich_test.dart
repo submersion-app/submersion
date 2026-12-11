@@ -1,0 +1,188 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' show Size;
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/immich/immich_api_client.dart';
+import 'package:submersion/core/services/lightroom/adobe_ims_auth_manager.dart';
+import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
+import 'package:submersion/core/services/media_store/store_keys.dart';
+import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
+
+/// Records the renditions asked of Lightroom.
+class _FakeLightroom extends LightroomApiClient {
+  _FakeLightroom() : super(auth: AdobeImsAuthManager());
+
+  final sizes = <String>[];
+
+  @override
+  Future<Uint8List> getRendition({
+    required String catalogId,
+    required String assetId,
+    required String size,
+  }) async {
+    sizes.add(size);
+    return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 9]);
+  }
+}
+
+void main() {
+  late LocalCacheDatabase db;
+  late Directory root;
+  late MediaCacheStore cache;
+  late _FakeLightroom lightroom;
+
+  final preview = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+  final small = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 4]);
+
+  /// Immich requests, as `path?size`; [status] answers each.
+  late List<String> requests;
+  late int status;
+
+  setUp(() async {
+    db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    root = await Directory.systemTemp.createTemp('cmr_immich_test');
+    cache = MediaCacheStore(database: db, root: root);
+    lightroom = _FakeLightroom();
+    requests = [];
+    status = 200;
+  });
+
+  tearDown(() async {
+    await db.close();
+    await root.delete(recursive: true);
+  });
+
+  ImmichApiClient immichClient() => ImmichApiClient(
+    'https://photos.example.com',
+    'test-key',
+    client: MockClient((request) async {
+      final size = request.url.queryParameters['size'];
+      requests.add('${request.url.path}?$size');
+      if (status != 200) return http.Response('', status);
+      return http.Response.bytes(size == 'preview' ? preview : small, 200);
+    }),
+  );
+
+  ConnectorMediaResolver resolver({
+    Set<String> signedIn = const {'immich1'},
+    MediaCacheStore? withCache,
+  }) => ConnectorMediaResolver(
+    hasLightroomAccount: true,
+    apiClient: () async => lightroom,
+    catalogId: () async => 'cat1',
+    cache: () async => withCache,
+    accountKinds: const {'immich1': AccountKind.immich},
+    immichSignedInIds: signedIn,
+    immichClient: (id) async => id == 'immich1' ? immichClient() : null,
+  );
+
+  MediaItem row({
+    String? accountId = 'immich1',
+    MediaType mediaType = MediaType.photo,
+    String? contentHash,
+  }) => MediaItem(
+    id: 'm1',
+    mediaType: mediaType,
+    sourceType: MediaSourceType.serviceConnector,
+    connectorAccountId: accountId,
+    remoteAssetId: 'asset1',
+    contentHash: contentHash,
+    takenAt: DateTime(2026),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+  );
+
+  test('a legacy row with no account reads Lightroom', () async {
+    final r = resolver(signedIn: const {});
+    final legacy = row(accountId: null);
+    expect(r.canResolveOnThisDevice(legacy), isTrue);
+    expect(await r.resolve(legacy), isA<BytesData>());
+    expect(lightroom.sizes, ['2048']);
+    expect(requests, isEmpty);
+  });
+
+  test('a row of an unknown account reads Lightroom', () async {
+    await resolver().resolve(row(accountId: 'lr-account'));
+    expect(lightroom.sizes, ['2048']);
+    expect(requests, isEmpty);
+  });
+
+  test('an Immich row declines on a device without its key', () async {
+    final r = resolver(signedIn: const {});
+    expect(r.canResolveOnThisDevice(row()), isFalse);
+    final data = await r.resolve(row());
+    expect((data as UnavailableData).kind, UnavailableKind.signInRequired);
+    expect(await r.verify(row()), VerifyResult.unauthenticated);
+    expect(requests, isEmpty);
+    expect(lightroom.sizes, isEmpty);
+  });
+
+  test('an Immich row resolves to the preview bytes', () async {
+    final r = resolver();
+    expect(r.canResolveOnThisDevice(row()), isTrue);
+    final data = await r.resolve(row());
+    expect((data as BytesData).bytes, preview);
+    expect(data.isPoster, isFalse);
+    expect(requests, ['/api/assets/asset1/thumbnail?preview']);
+    expect(lightroom.sizes, isEmpty);
+  });
+
+  test('the upload thumbnail is the preview, the grid tile the small '
+      'thumbnail', () async {
+    final r = resolver();
+    final thumb = await r.resolveThumbnail(row(), target: const Size(512, 512));
+    expect((thumb as BytesData).bytes, preview);
+    final tile = await r.resolveTileThumbnail(
+      row(),
+      target: const Size(200, 200),
+    );
+    expect((tile as BytesData).bytes, small);
+    expect(requests, [
+      '/api/assets/asset1/thumbnail?preview',
+      '/api/assets/asset1/thumbnail?thumbnail',
+    ]);
+  });
+
+  test('a video preview is its poster', () async {
+    final data = await resolver().resolve(row(mediaType: MediaType.video));
+    expect((data as BytesData).isPoster, isTrue);
+  });
+
+  test('a preview matching contentHash is cached and served again from '
+      'the cache', () async {
+    final staged = File(p.join(root.path, 'probe'))..writeAsBytesSync(preview);
+    final hash = (await sha256OfFile(staged)).hash;
+    final r = resolver(withCache: cache);
+
+    expect(await r.resolve(row(contentHash: hash)), isA<FileData>());
+    final again = await r.resolve(row(contentHash: hash));
+    expect((again as FileData).servedFrom, ServedFrom.connectorCache);
+    expect(requests, hasLength(1));
+  });
+
+  test('a rejected key asks for sign-in, other failures are network '
+      'errors', () async {
+    status = 401;
+    final rejected = await resolver().resolve(row());
+    expect((rejected as UnavailableData).kind, UnavailableKind.signInRequired);
+
+    status = 500;
+    final failed = await resolver().resolve(row());
+    expect((failed as UnavailableData).kind, UnavailableKind.networkError);
+  });
+}
