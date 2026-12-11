@@ -33,10 +33,13 @@ whose rule is: only a map whose camera never moves may skip the fade.
 ## Fix
 
 `OutingSitesMap.cameraFor` works out the framed camera before the map is
-built, from the size a `LayoutBuilder` gives: `CameraFit.bounds` with the
-same padding and zoom cap, applied to a camera of that size. The map starts
-on it through `initialCenter`/`initialZoom` and has no `initialCameraFit`,
-so its camera really never moves and instantaneous display stays safe.
+built, from the size a `LayoutBuilder` gives: the sites' bounds framed with
+the same padding and zoom cap as before, for a camera of that size. The map
+starts on it through `initialCenter`/`initialZoom` and has no
+`initialCameraFit`, so its camera really never moves and instantaneous
+display stays safe. The keyboard is switched off too: flutter_map's default
+`KeyboardOptions` focus the map and pan it with the arrow keys whatever the
+interaction flags say.
 
 ## Decisions
 
@@ -49,21 +52,32 @@ so its camera really never moves and instantaneous display stays safe.
 - **No map until there is a size.** With an empty or unbounded size there is
   nothing to frame; the cover shows nothing until the layout gives it a
   size, which happens in the same frame for a card.
-- **A later size change keeps the camera.** flutter_map keeps the camera
-  when options change, as it did with the one-time `initialCameraFit`, so
-  this is unchanged behaviour. On a phone the carousel fixes a postcard's
-  size; on desktop the cards of the row follow the window width, and a
-  narrowed window keeps the framing of the first layout. Two ways to
-  refit were rejected:
+- **A size change keeps the map while it still frames the sites.** On
+  desktop the cards of the row follow the window width, and a phone can
+  rotate. The map in place stays while every pin is at least half the
+  padding inside the edges and the framing for the new size is within a
+  quarter of a zoom level; otherwise a new map, under a new key, starts on
+  the new framing. A narrowed window therefore refits in a few steps, not
+  on every frame. Two other ways were rejected:
   - Moving the camera through a `MapController` on a size change brings
     the race back: the tiles of the new view may come straight from the
     image cache and be pruned against the old camera.
   - Remounting the map on every size change (a key with the size) would
     rebuild every postcard map and request tiles on every frame of a
     window resize.
-- **Same fit as before.** `CameraFit.bounds` with the existing padding and
-  `maxZoom`, not `WorldCameraFit`: this change fixes the tiles and leaves
-  the framing as it was.
+- **Framed across the 180th meridian when that is closer.** Sites either
+  side of it (Taveuni in Fiji) would otherwise get bounds from -180 to 180
+  and a map of the world. The framing is worked out in projected pixels,
+  with the sites west of the widest gap moved a world east, because a
+  `LatLng` cannot hold a longitude past 180.
+- **The padding shrinks on a small map.** It takes at most half of each
+  axis, so a cover smaller than the padding still frames its sites rather
+  than the world.
+- **The map takes taps.** The card used to wrap its whole cover in an
+  `IgnorePointer`, which left the map's folded tile credits unopenable.
+  The map now passes its taps on to the card through `MapOptions.onTap`,
+  and a trackpad scroll over it reaches the page through
+  `LockedMapScrollPassthrough`, as on the Recent sites panel.
 - **Other maps unchanged.** Every other map with `initialCameraFit` fades
   its tiles in (the `SubmersionMapLayers` default), and the dive details
   header picks instantaneous display only when its camera never moves.

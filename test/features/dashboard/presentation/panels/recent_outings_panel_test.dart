@@ -585,6 +585,44 @@ void main() {
       expect(find.byType(OutingSkyline), findsNothing);
     });
 
+    testWidgets('a tap on the map opens the outing', (tester) async {
+      final nav = await _pump(
+        tester,
+        outings: () async => [HomeOuting(outing: sited('pr'))],
+      );
+      await tester.tap(find.byType(OutingSitesMap));
+      await tester.pumpAndSettle();
+      expect(nav.location, '/trips/t');
+    });
+
+    // Each tile source requires visible credit, and the map's credits
+    // start folded into an info button, which has to stay tappable.
+    testWidgets('the map\'s tile credits open from its info button', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        outings: () async => [HomeOuting(outing: sited('pr'))],
+      );
+      final close = find.descendant(
+        of: find.byType(OutingSitesMap),
+        matching: find.byIcon(Icons.cancel_outlined),
+      );
+      expect(close, findsNothing);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(OutingSitesMap),
+          matching: find.byIcon(Icons.info_outlined),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Open: the credits show with the button that folds them away.
+      expect(close, findsOneWidget);
+      expect(find.textContaining('OpenStreetMap'), findsWidgets);
+    });
+
     testWidgets('is the skyline when no site has a position', (tester) async {
       await _pump(tester, outings: () async => _many(1));
       expect(find.byType(OutingSitesMap), findsNothing);

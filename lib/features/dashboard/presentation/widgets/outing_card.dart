@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_sites_map.dart';
+import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -95,38 +96,45 @@ class _OutingCardState extends ConsumerState<OutingCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // The whole cover is part of the card's tap: a photo still
-              // downloading would otherwise take the tap to retry.
+              // downloading would otherwise take the tap to retry. The map
+              // takes taps itself, so the info button of its tile credits
+              // opens, and passes the rest on to the card.
               Expanded(
-                child: IgnorePointer(
-                  child: LayoutBuilder(
-                    builder: (context, box) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // Shown until the cover has drawn, and for good when
-                        // it cannot: a missing file, a photo still on its
-                        // way, a video with no poster. A map of the sites
-                        // dived, faded into the text strip, or the depth
-                        // skyline when no site has a position. Gone once
-                        // the photo has drawn, so a photo card holds no map
-                        // or tiles it never shows.
-                        if (cover == null || _coverFailed || !_coverReady)
-                          if (outing.sites.isNotEmpty)
-                            _MapCover(
-                              fadeColor: fill,
-                              // A map places its camera once; a new key
-                              // places it again when the sites change.
+                child: LayoutBuilder(
+                  builder: (context, box) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Shown until the cover has drawn, and for good when
+                      // it cannot: a missing file, a photo still on its
+                      // way, a video with no poster. A map of the sites
+                      // dived, faded into the text strip, or the depth
+                      // skyline when no site has a position. Gone once
+                      // the photo has drawn, so a photo card holds no map
+                      // or tiles it never shows.
+                      if (cover == null || _coverFailed || !_coverReady)
+                        if (outing.sites.isNotEmpty)
+                          _MapCover(
+                            fadeColor: fill,
+                            // A new key frames the map afresh when the
+                            // sites change.
+                            child: LockedMapScrollPassthrough(
                               child: OutingSitesMap(
                                 key: ValueKey(Object.hashAll(outing.sites)),
                                 sites: outing.sites,
+                                onTap: widget.onTap,
                               ),
-                            )
-                          else
-                            OutingSkyline(
+                            ),
+                          )
+                        else
+                          IgnorePointer(
+                            child: OutingSkyline(
                               depths: outing.depths,
                               scaleMeters: widget.skylineScaleMeters,
                             ),
-                        if (cover != null && !_coverFailed)
-                          Opacity(
+                          ),
+                      if (cover != null && !_coverFailed)
+                        IgnorePointer(
+                          child: Opacity(
                             opacity: _coverReady ? 1 : 0,
                             child: MediaItemView(
                               item: cover,
@@ -148,8 +156,8 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               },
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
