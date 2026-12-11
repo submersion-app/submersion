@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -173,6 +175,58 @@ void main() {
     ];
     expect(order, orderedEquals([...order]..sort()));
     expect(order.toSet(), hasLength(order.length));
+  });
+
+  // The open card stands in for the hero, so it keeps the dive mode, but
+  // as a row that goes where the mode is changed rather than one that
+  // looks editable and does nothing (issue #5577).
+  group('dive mode', () {
+    FormRow modeRow(WidgetTester tester, AppLocalizations l) =>
+        tester.widget<FormRow>(
+          find.ancestor(
+            of: find.text(l.diveLog_diveMode_title),
+            matching: find.byType(FormRow),
+          ),
+        );
+
+    testWidgets('reads as a row that can be tapped', (tester) async {
+      await pumpEditor(tester, full.copyWith(diveMode: DiveMode.ccr));
+      final l = l10nOf(tester);
+
+      expect(find.text(diveModeLabel(l, DiveMode.ccr)), findsOneWidget);
+      expect(modeRow(tester, l).onTap, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(modeRow(tester, l)),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tapped, opens the cylinders card and asks for it to be '
+        'shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      expect(controller.openCardIds, isNot(contains(diveTanksCardId)));
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveTanksCardId));
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      // Going there changes nothing.
+      expect(controller.isDirty, isFalse);
+    });
+  });
+
+  // Edited on the Details card, a card of its own: a copy here was a row
+  // that looked editable and did nothing (issue #5577).
+  testWidgets('the dive types are not shown', (tester) async {
+    await pumpEditor(tester, full.copyWith(diveTypeIds: const ['cave']));
+    final l = l10nOf(tester);
+
+    expect(find.text(l.diveLog_edit_label_diveTypes), findsNothing);
   });
 
   for (final (name, settings) in [
