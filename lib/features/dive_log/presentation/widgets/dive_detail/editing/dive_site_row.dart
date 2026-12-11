@@ -57,8 +57,7 @@ class DiveSiteRow extends ConsumerWidget {
           placeholder: l10n.diveLog_edit_row_addSite,
           onTap: () async {
             final dive = session.working;
-            // The suggestion reads the saved dive: GPS given in this sitting
-            // comes first.
+            // A dive with its own GPS needs no suggestion.
             final ownGps = dive.entryLocation ?? dive.exitLocation;
             final near = ownGps == null
                 ? await _photoPointOf(ref, dive.id)
@@ -79,15 +78,19 @@ class DiveSiteRow extends ConsumerWidget {
   }
 }
 
+/// How long a tap waits for the dive's site suggestion before the picker
+/// opens without it.
+const _suggestionWait = Duration(seconds: 3);
+
 /// Where the photos of the dive [diveId] place it, from its site suggestion,
-/// waiting for the suggestion's first answer. Null when there is none, or
-/// when the suggestion's point is the saved dive's own GPS (a dive
-/// computer's), which the sitting's dive decides; never fails the picker.
+/// waiting (up to [_suggestionWait]) for the suggestion's first answer.
+/// Null when there is none, or when its point is a dive computer's, which is
+/// the dive's own GPS; never fails the picker.
 Future<GeoPoint?> _photoPointOf(WidgetRef ref, String diveId) async {
   try {
-    final suggestion = await ref.read(
-      siteSuggestionForDiveProvider(diveId).future,
-    );
+    final suggestion = await ref
+        .read(siteSuggestionForDiveProvider(diveId).future)
+        .timeout(_suggestionWait);
     if (suggestion == null || suggestion.pointSource != PointSource.photo) {
       return null;
     }

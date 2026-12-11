@@ -637,10 +637,33 @@ void main() {
       expect(gps.asked, 0);
     });
 
-    // Review: a dive computer's point is the saved dive's own GPS; once the
-    // sitting has removed it, the picker does not bring it back.
-    testWidgets('GPS removed in the sitting is not brought back by the '
-        'suggestion', (tester) async {
+    // Review: a suggestion that never answers does not leave the row dead.
+    testWidgets('a suggestion that does not answer in time is not waited for', (
+      tester,
+    ) async {
+      final gps = _CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(dive, gps, found: Completer<void>().future),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, isNull);
+    });
+
+    // Review: a dive computer's point is the dive's own GPS, which the row
+    // reads from the dive; only a photo point is taken from the suggestion.
+    testWidgets('a dive computer\'s point is not taken from the suggestion', (
+      tester,
+    ) async {
       final gps = _CountingLocationService();
       final dive = full.copyWith(clearSite: true);
       await pumpEditor(
