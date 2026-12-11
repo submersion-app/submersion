@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -25,5 +27,31 @@ String incidentSeverityLabel(AppLocalizations l10n, IncidentSeverity s) {
     IncidentSeverity.minor => l10n.incidentEdit_severity_minor,
     IncidentSeverity.moderate => l10n.incidentEdit_severity_moderate,
     IncidentSeverity.serious => l10n.incidentEdit_severity_serious,
+  };
+}
+
+/// Icon standing for an [IncidentCategory] on the dive page's Near-misses
+/// card.
+IconData incidentCategoryIcon(IncidentCategory c) {
+  return switch (c) {
+    IncidentCategory.buoyancy => Icons.swap_vert,
+    IncidentCategory.gasSupply => Icons.air,
+    IncidentCategory.equipment => Icons.build_outlined,
+    IncidentCategory.buddySeparation => Icons.person_off_outlined,
+    IncidentCategory.marineLife => Icons.pets,
+    IncidentCategory.boatSurface => Icons.directions_boat_outlined,
+    IncidentCategory.medical => Icons.medical_services_outlined,
+    IncidentCategory.planning => Icons.event_note_outlined,
+    IncidentCategory.other => Icons.flag_outlined,
+  };
+}
+
+/// Icon carried beside an [IncidentSeverity]'s word, so the severity never
+/// reads by colour alone.
+IconData incidentSeverityIcon(IncidentSeverity s) {
+  return switch (s) {
+    IncidentSeverity.minor => Icons.info_outline,
+    IncidentSeverity.moderate => Icons.warning_amber_rounded,
+    IncidentSeverity.serious => Icons.error_outline,
   };
 }

@@ -96,13 +96,18 @@ void main() {
   });
 
   group('AppSettings diveDetailSections', () {
-    test('defaults to all sections visible', () {
+    test('defaults to every section as it starts', () {
       const settings = AppSettings();
       expect(
         settings.diveDetailSections.length,
         DiveDetailSectionId.values.length,
       );
-      expect(settings.diveDetailSections.every((s) => s.visible), true);
+      expect(
+        settings.diveDetailSections.every(
+          (s) => s.visible == s.id.visibleByDefault,
+        ),
+        true,
+      );
     });
 
     test('copyWith updates diveDetailSections', () {
@@ -136,7 +141,12 @@ void main() {
         updated.diveDetailSections.length,
         DiveDetailSectionId.values.length,
       );
-      expect(updated.diveDetailSections.every((s) => s.visible), true);
+      expect(
+        updated.diveDetailSections.every(
+          (s) => s.visible == s.id.visibleByDefault,
+        ),
+        true,
+      );
     });
 
     test('copyWith preserves diveDetailSections when not specified', () {
@@ -190,7 +200,12 @@ void main() {
           updated.diveDetailSections.length,
           DiveDetailSectionId.values.length,
         );
-        expect(updated.diveDetailSections.every((s) => s.visible), true);
+        expect(
+          updated.diveDetailSections.every(
+            (s) => s.visible == s.id.visibleByDefault,
+          ),
+          true,
+        );
       },
     );
 

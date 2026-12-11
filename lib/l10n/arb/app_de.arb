@@ -20858,5 +20858,14 @@
   "transmitters_onConfiguration": "Über Flaschenkonfigurationen eingerichtet",
   "transmitters_field_onConfiguration": "Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Flaschenkonfiguration wählen",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.",
+  "diveDetailSection_incidents_name": "Beinahe-Unfälle",
+  "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
+  "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
+  "diveIncidents_layout": "Darstellung",
+  "diveIncidents_layout_cards": "Karten",
+  "diveIncidents_layout_compact": "Kompakte Liste",
+  "diveIncidents_layout_bySeverity": "Nach Schweregrad gruppiert",
+  "diveIncidents_contributingFactors": "Was beigetragen hat",
+  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
 }

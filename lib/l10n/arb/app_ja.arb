@@ -20732,5 +20732,14 @@
   "transmitters_onConfiguration": "タンク構成で設定",
   "transmitters_field_onConfiguration": "このトランスミッターは構成のタンクに割り当てられています。ダウンロードでは、下の設定ではなく、ダイビングに合う構成から設定されます。",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "タンク構成を選んでください",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。"
+  "universalImport_summary_noticeNoConfigurationFitsBody": "一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。",
+  "diveDetailSection_incidents_name": "ヒヤリハット",
+  "diveDetailSection_incidents_description": "このダイブのヒヤリハット（カテゴリと深刻度別）",
+  "diveIncidents_empty": "このダイブに紐づくヒヤリハットはありません。",
+  "diveIncidents_layout": "レイアウト",
+  "diveIncidents_layout_cards": "カード",
+  "diveIncidents_layout_compact": "コンパクトリスト",
+  "diveIncidents_layout_bySeverity": "深刻度別",
+  "diveIncidents_contributingFactors": "要因",
+  "diveIncidents_lessonsLearned": "次回に役立つこと"
 }

@@ -20,6 +20,11 @@ enum DiveDetailSectionId {
   decoStatus,
   tissueLoading,
   safetyReview,
+
+  /// Near-miss reports linked to the dive. Off until the diver turns it on
+  /// (see [visibleByDefault]): most dives have none, and the safety review
+  /// already carries a chip when one is linked.
+  incidents,
   tanks,
   sacSegments,
   details,
@@ -79,6 +84,7 @@ enum DiveDetailSectionId {
       decoStatus => 'Deco Status',
       tissueLoading => 'Tissue Loading',
       safetyReview => 'Safety Review',
+      incidents => 'Near-misses',
       sacSegments => 'Gas consumption by segment',
       details => 'Details',
       environment => 'Environment',
@@ -111,6 +117,7 @@ enum DiveDetailSectionId {
       decoStatus => 'NDL, ceiling, stops, O2 toxicity',
       tissueLoading => 'Per-compartment saturation and heat map',
       safetyReview => 'Automatic post-dive profile observations',
+      incidents => 'Near-miss reports for the dive, by category and severity',
       sacSegments => 'SAC and RMV by phase or time',
       details => 'Type, location, trip, dive center, interval',
       environment => 'Air/water temp, visibility, current',
@@ -147,6 +154,7 @@ enum DiveDetailSectionId {
       decoStatus => Icons.timer_outlined,
       tissueLoading => Icons.grid_view,
       safetyReview => Icons.health_and_safety_outlined,
+      incidents => Icons.flag_outlined,
       sacSegments => Icons.speed,
       details => Icons.info_outline,
       environment => Icons.thermostat,
@@ -178,6 +186,7 @@ enum DiveDetailSectionId {
       decoStatus => l10n.diveDetailSection_decoStatus_name,
       tissueLoading => l10n.diveDetailSection_tissueLoading_name,
       safetyReview => l10n.diveDetailSection_safetyReview_name,
+      incidents => l10n.diveDetailSection_incidents_name,
       sacSegments => l10n.diveDetailSection_sacSegments_name,
       details => l10n.diveDetailSection_details_name,
       environment => l10n.diveDetailSection_environment_name,
@@ -209,6 +218,7 @@ enum DiveDetailSectionId {
       decoStatus => l10n.diveDetailSection_decoStatus_description,
       tissueLoading => l10n.diveDetailSection_tissueLoading_description,
       safetyReview => l10n.diveDetailSection_safetyReview_description,
+      incidents => l10n.diveDetailSection_incidents_description,
       sacSegments => l10n.diveDetailSection_sacSegments_description,
       details => l10n.diveDetailSection_details_description,
       environment => l10n.diveDetailSection_environment_description,
@@ -243,6 +253,13 @@ enum DiveDetailSectionId {
       this == DiveDetailSectionId.tissueLoading ||
       this == DiveDetailSectionId.sacSegments ||
       this == DiveDetailSectionId.tanks;
+
+  /// Whether the section is on a new diver's page, and on a saved order
+  /// written before the section existed.
+  ///
+  /// Only [incidents] starts off: it is an opt-in view of the near-miss log,
+  /// which the diver turns on from the section settings.
+  bool get visibleByDefault => this != DiveDetailSectionId.incidents;
 }
 
 /// Reading a saved section list.
@@ -322,6 +339,7 @@ class DiveDetailSectionConfig {
       id: DiveDetailSectionId.safetyReview,
       visible: true,
     ),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.incidents, visible: false),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tanks, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sacSegments, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.details, visible: true),
@@ -429,8 +447,9 @@ class DiveDetailSectionConfig {
     return config == null ? const [] : [config];
   }
 
-  /// [sections] with every missing section added, visible, at the place the
-  /// default order puts it.
+  /// [sections] with every missing section added at the place the default
+  /// order puts it, visible unless it starts off (see
+  /// [DiveDetailSectionId.visibleByDefault]).
   ///
   /// A section added in a later release must not land at the bottom of an
   /// order saved before it existed -- the dive profile chart, appended, would
@@ -444,6 +463,6 @@ class DiveDetailSectionConfig {
         sections,
         (s) => s.id,
         DiveDetailSectionId.values,
-        (id) => DiveDetailSectionConfig(id: id, visible: true),
+        (id) => DiveDetailSectionConfig(id: id, visible: id.visibleByDefault),
       );
 }

@@ -70688,4 +70688,32 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'כמעט-תאונות';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'כמעט-תאונות בצלילה, לפי קטגוריה וחומרה';
+
+  @override
+  String get diveIncidents_empty => 'אין כמעט-תאונות המקושרות לצלילה זו.';
+
+  @override
+  String get diveIncidents_layout => 'פריסה';
+
+  @override
+  String get diveIncidents_layout_cards => 'כרטיסים';
+
+  @override
+  String get diveIncidents_layout_compact => 'רשימה מצומצמת';
+
+  @override
+  String get diveIncidents_layout_bySeverity => 'מקובצות לפי חומרה';
+
+  @override
+  String get diveIncidents_contributingFactors => 'מה תרם';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 }

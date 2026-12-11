@@ -73337,4 +73337,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'الحوادث الوشيكة';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'الحوادث الوشيكة في الغطسة حسب الفئة والخطورة';
+
+  @override
+  String get diveIncidents_empty => 'لا توجد حوادث وشيكة مرتبطة بهذه الغطسة.';
+
+  @override
+  String get diveIncidents_layout => 'التخطيط';
+
+  @override
+  String get diveIncidents_layout_cards => 'بطاقات';
+
+  @override
+  String get diveIncidents_layout_compact => 'قائمة مختصرة';
+
+  @override
+  String get diveIncidents_layout_bySeverity => 'مجمّعة حسب الخطورة';
+
+  @override
+  String get diveIncidents_contributingFactors => 'ما الذي ساهم';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
 }

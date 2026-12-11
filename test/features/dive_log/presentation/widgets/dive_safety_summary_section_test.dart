@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_safety_summary_section.dart';
@@ -57,11 +58,14 @@ void main() {
     List<Incident> incidents = const [],
     bool hasProfile = true,
     double topGap = 24,
+    AppSettings settings = const AppSettings(),
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(settings),
+          ),
           safetyReviewProvider('dive-1').overrideWith((ref) async => review),
           incidentsForDiveProvider(
             'dive-1',
@@ -174,5 +178,43 @@ void main() {
     final above = tester.getBottomLeft(find.text('ABOVE')).dy;
     final review = tester.getTopLeft(find.byType(SafetyReviewSection)).dy;
     expect(review - above, 0);
+  });
+
+  // With the Near-misses section on, the reports are on the page already, so
+  // the chip pointing at the log would say the same thing twice.
+  testWidgets('the chip stands aside while the Near-misses section is on', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      review: null,
+      incidents: [incident()],
+      settings: AppSettings(
+        diveDetailSections: [
+          for (final s in DiveDetailSectionConfig.defaultSections)
+            s.id == DiveDetailSectionId.incidents
+                ? s.copyWith(visible: true)
+                : s,
+        ],
+      ),
+    );
+
+    expect(find.byType(LinkedIncidentsRow), findsNothing);
+    expect(tester.getSize(find.byType(DiveSafetySummarySection)), Size.zero);
+  });
+
+  testWidgets('the chip shows while the Near-misses section is off', (
+    tester,
+  ) async {
+    await pump(tester, review: null, incidents: [incident()]);
+
+    expect(
+      const AppSettings().diveDetailSections.shows(
+        DiveDetailSectionId.incidents,
+        gauge: false,
+      ),
+      isFalse,
+    );
+    expect(find.byType(LinkedIncidentsRow), findsOneWidget);
   });
 }

@@ -72132,4 +72132,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Quase acidentes';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Quase acidentes do mergulho, por categoria e gravidade';
+
+  @override
+  String get diveIncidents_empty =>
+      'Nenhum quase acidente ligado a este mergulho.';
+
+  @override
+  String get diveIncidents_layout => 'Layout';
+
+  @override
+  String get diveIncidents_layout_cards => 'Cartões';
+
+  @override
+  String get diveIncidents_layout_compact => 'Lista compacta';
+
+  @override
+  String get diveIncidents_layout_bySeverity => 'Agrupados por gravidade';
+
+  @override
+  String get diveIncidents_contributingFactors => 'O que contribuiu';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
 }

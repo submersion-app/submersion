@@ -20,7 +20,8 @@ void main() {
       // Raised for the Apple Health section (issue #637).
       // Lowered for the retired buoyancy section, whose model joined the
       // Weights card (issue #5005).
-      expect(DiveDetailSectionId.values.length, 25);
+      // Raised for the Near-misses section, which starts hidden.
+      expect(DiveDetailSectionId.values.length, 26);
     });
 
     test('values match expected IDs', () {
@@ -125,7 +126,7 @@ void main() {
         sections.firstWhere((s) => s.id == DiveDetailSectionId.details).visible,
         false,
       );
-      // Everything the saved config never named comes back visible.
+      // Everything the saved config never named comes back as it starts.
       expect(
         sections
             .where(
@@ -133,7 +134,7 @@ void main() {
                   s.id != DiveDetailSectionId.decoStatus &&
                   s.id != DiveDetailSectionId.details,
             )
-            .every((s) => s.visible),
+            .every((s) => s.visible == s.id.visibleByDefault),
         true,
       );
     });
@@ -154,7 +155,7 @@ void main() {
     test('sectionsFromJson returns defaults for null input', () {
       final sections = DiveDetailSectionConfig.sectionsFromJson(null);
       expect(sections.length, DiveDetailSectionId.values.length);
-      expect(sections.every((s) => s.visible), true);
+      expect(sections.every((s) => s.visible == s.id.visibleByDefault), true);
     });
 
     test('sectionsFromJson returns defaults for empty string', () {
@@ -180,10 +181,55 @@ void main() {
       expect(ids, DiveDetailSectionId.values.toSet());
     });
 
-    test('all sections are visible by default', () {
+    test('every section but Near-misses is visible by default', () {
+      for (final s in DiveDetailSectionConfig.defaultSections) {
+        expect(
+          s.visible,
+          s.id != DiveDetailSectionId.incidents,
+          reason: s.id.name,
+        );
+        expect(s.visible, s.id.visibleByDefault, reason: s.id.name);
+      }
+    });
+
+    test('the Near-misses section starts hidden', () {
+      expect(DiveDetailSectionId.incidents.visibleByDefault, isFalse);
       expect(
-        DiveDetailSectionConfig.defaultSections.every((s) => s.visible),
-        true,
+        DiveDetailSectionConfig.defaultSections
+            .firstWhere((s) => s.id == DiveDetailSectionId.incidents)
+            .visible,
+        isFalse,
+      );
+    });
+
+    test('an order saved before Near-misses existed gains it hidden, '
+        'after the safety review', () {
+      final saved = [
+        for (final id in DiveDetailSectionId.values)
+          if (id != DiveDetailSectionId.incidents)
+            DiveDetailSectionConfig(id: id, visible: true),
+      ];
+      final result = DiveDetailSectionConfig.sectionsFromJson(
+        DiveDetailSectionConfig.sectionsToJson(saved),
+      );
+      final ids = result.map((s) => s.id).toList();
+      expect(
+        ids.indexOf(DiveDetailSectionId.incidents),
+        ids.indexOf(DiveDetailSectionId.safetyReview) + 1,
+      );
+      expect(
+        result.firstWhere((s) => s.id == DiveDetailSectionId.incidents).visible,
+        isFalse,
+      );
+    });
+
+    test('a diver who turned Near-misses on keeps it on', () {
+      final result = DiveDetailSectionConfig.sectionsFromJson(
+        '[{"id":"incidents","visible":true}]',
+      );
+      expect(
+        result.firstWhere((s) => s.id == DiveDetailSectionId.incidents).visible,
+        isTrue,
       );
     });
 
@@ -223,7 +269,7 @@ void main() {
       expect(
         result
             .where((s) => s.id != DiveDetailSectionId.details)
-            .every((s) => s.visible),
+            .every((s) => s.visible == s.id.visibleByDefault),
         true,
       );
     });
@@ -411,7 +457,7 @@ void main() {
     test('handles empty input list', () {
       final result = DiveDetailSectionConfig.ensureAllSections([]);
       expect(result.length, DiveDetailSectionId.values.length);
-      expect(result.every((s) => s.visible), true);
+      expect(result.every((s) => s.visible == s.id.visibleByDefault), true);
     });
 
     test('preserves custom visibility for existing sections', () {
@@ -440,13 +486,13 @@ void main() {
         '{"foo":"bar"}',
       );
       expect(sections.length, DiveDetailSectionId.values.length);
-      expect(sections.every((s) => s.visible), true);
+      expect(sections.every((s) => s.visible == s.id.visibleByDefault), true);
     });
 
     test('returns defaults when JSON list contains non-map items', () {
       final sections = DiveDetailSectionConfig.sectionsFromJson('[1, 2, 3]');
       expect(sections.length, DiveDetailSectionId.values.length);
-      expect(sections.every((s) => s.visible), true);
+      expect(sections.every((s) => s.visible == s.id.visibleByDefault), true);
     });
 
     test('returns defaults when all entries have unknown IDs', () {
@@ -455,7 +501,7 @@ void main() {
       final sections = DiveDetailSectionConfig.sectionsFromJson(jsonStr);
       // All unknown → parsed list empty → returns defaults
       expect(sections.length, DiveDetailSectionId.values.length);
-      expect(sections.every((s) => s.visible), true);
+      expect(sections.every((s) => s.visible == s.id.visibleByDefault), true);
     });
 
     test(

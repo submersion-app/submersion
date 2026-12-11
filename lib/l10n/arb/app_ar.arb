@@ -20733,5 +20733,14 @@
   "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
   "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "اختر إعداد الأسطوانات",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.",
+  "diveDetailSection_incidents_name": "الحوادث الوشيكة",
+  "diveDetailSection_incidents_description": "الحوادث الوشيكة في الغطسة حسب الفئة والخطورة",
+  "diveIncidents_empty": "لا توجد حوادث وشيكة مرتبطة بهذه الغطسة.",
+  "diveIncidents_layout": "التخطيط",
+  "diveIncidents_layout_cards": "بطاقات",
+  "diveIncidents_layout_compact": "قائمة مختصرة",
+  "diveIncidents_layout_bySeverity": "مجمّعة حسب الخطورة",
+  "diveIncidents_contributingFactors": "ما الذي ساهم",
+  "diveIncidents_lessonsLearned": "ما الذي سيساعد في المرة القادمة"
 }

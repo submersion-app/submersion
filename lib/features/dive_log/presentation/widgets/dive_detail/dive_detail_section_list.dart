@@ -47,6 +47,7 @@ import 'package:submersion/features/media/presentation/widgets/dive_media_sectio
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_section.dart';
 import 'package:submersion/features/safety/domain/services/altitude_flag.dart';
+import 'package:submersion/features/safety/presentation/widgets/dive_incidents_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_fade.dart';

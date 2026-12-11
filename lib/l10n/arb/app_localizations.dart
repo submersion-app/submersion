@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -112121,6 +112118,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// No description provided for @diveDetailSection_incidents_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get diveDetailSection_incidents_name;
+
+  /// No description provided for @diveDetailSection_incidents_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Near-miss reports for the dive, by category and severity'**
+  String get diveDetailSection_incidents_description;
+
+  /// No description provided for @diveIncidents_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No near-misses linked to this dive.'**
+  String get diveIncidents_empty;
+
+  /// No description provided for @diveIncidents_layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get diveIncidents_layout;
+
+  /// No description provided for @diveIncidents_layout_cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get diveIncidents_layout_cards;
+
+  /// No description provided for @diveIncidents_layout_compact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact list'**
+  String get diveIncidents_layout_compact;
+
+  /// No description provided for @diveIncidents_layout_bySeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by severity'**
+  String get diveIncidents_layout_bySeverity;
+
+  /// No description provided for @diveIncidents_contributingFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'What contributed'**
+  String get diveIncidents_contributingFactors;
+
+  /// No description provided for @diveIncidents_lessonsLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'What would help next time'**
+  String get diveIncidents_lessonsLearned;
 }
 
 class _AppLocalizationsDelegate
