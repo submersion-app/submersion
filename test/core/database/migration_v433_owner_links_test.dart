@@ -1,0 +1,237 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/owner_link_identity.dart';
+
+/// v433 (issue #5272): a photo, video or document can belong to many
+/// records. The rung moves each single owner column into a link row with a
+/// derived id, leaves the old column null, and never brings back a link
+/// some device already removed.
+void main() {
+  Future<File> databaseAt(
+    int userVersion,
+    Future<void> Function(AppDatabase db) seed,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('v433_owner_links');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File(p.join(dir.path, 'submersion.db'));
+    final db = AppDatabase(
+      NativeDatabase(file, setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    await db.customStatement(
+      "INSERT INTO divers (id, name, is_default, created_at, updated_at) "
+      "VALUES ('diver', 'Ana', 1, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO dives (id, dive_date_time, created_at, updated_at) VALUES ('d1', 0, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_sites (id, name, created_at, updated_at) VALUES ('s1', 's1', 0, 0)",
+    );
+    // A library below v433 has no owner-column triggers yet.
+    for (final trigger in const [
+      'media_owner_fold_i',
+      'media_owner_fold_u',
+      'documents_owner_fold_i',
+      'documents_owner_fold_u',
+    ]) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+    }
+    await seed(db);
+    await db.customStatement('PRAGMA user_version = $userVersion');
+    await db.close();
+    return file;
+  }
+
+  AppDatabase reopen(File file) {
+    final db = AppDatabase(
+      NativeDatabase(file, setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    return db;
+  }
+
+  Future<List<Map<String, Object?>>> rows(AppDatabase db, String sql) async => [
+    for (final r in await db.customSelect(sql).get()) r.data,
+  ];
+
+  Future<void> insertMedia(
+    AppDatabase db,
+    String id, {
+    String? diveId,
+    String? siteId,
+  }) => db.customStatement(
+    'INSERT INTO media (id, dive_id, site_id, file_path, created_at, '
+    'updated_at) VALUES (?, ?, ?, ?, 1, 1)',
+    [id, diveId, siteId, '/p/$id.jpg'],
+  );
+
+  test('v433 is in the ladder and is the sync floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(433));
+    expect(AppDatabase.migrationVersions, contains(433));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, 433);
+  });
+
+  test('v433 moves each media owner column into one link', () async {
+    final db = reopen(
+      await databaseAt(
+        429,
+        (db) => insertMedia(db, 'm1', diveId: 'd1', siteId: 's1'),
+      ),
+    );
+
+    final links = await rows(
+      db,
+      'SELECT id, media_id, dive_id, site_id, hlc FROM media_owner_links '
+      'ORDER BY id',
+    );
+    expect(links.map((l) => l['id']).toSet(), {
+      mediaOwnerLinkId('m1', 'dive', 'd1'),
+      mediaOwnerLinkId('m1', 'site', 's1'),
+    });
+    expect(links.every((l) => l['media_id'] == 'm1'), isTrue);
+    // Unstamped, so the next sync's HLC backfill publishes them.
+    expect(links.every((l) => l['hlc'] == null), isTrue);
+    expect(await rows(db, 'SELECT dive_id, site_id FROM media'), [
+      {'dive_id': null, 'site_id': null},
+    ]);
+  });
+
+  // A library that reached v434 on a build without this rung skipped it:
+  // the open-time backstop folds its owners all the same.
+  test(
+    'a library at v434 that skipped v433 has its owners folded on open',
+    () async {
+      final db = reopen(
+        await databaseAt(434, (db) => insertMedia(db, 'm1', diveId: 'd1')),
+      );
+
+      expect(
+        await rows(db, 'SELECT media_id, dive_id FROM media_owner_links'),
+        [
+          {'media_id': 'm1', 'dive_id': 'd1'},
+        ],
+      );
+      expect(await rows(db, 'SELECT dive_id FROM media'), [
+        {'dive_id': null},
+      ]);
+    },
+  );
+
+  test('v433 moves a document owner column into one link', () async {
+    final db = reopen(
+      await databaseAt(
+        429,
+        (db) => db.customStatement(
+          'INSERT INTO documents (id, diver_id, site_id, type, created_at, '
+          "updated_at) VALUES ('x1', 'diver', 's1', 'permit', 1, 1)",
+        ),
+      ),
+    );
+
+    expect(
+      await rows(
+        db,
+        'SELECT id, document_id, site_id FROM document_owner_links',
+      ),
+      [
+        {
+          'id': documentOwnerLinkId('x1', 'site', 's1'),
+          'document_id': 'x1',
+          'site_id': 's1',
+        },
+      ],
+    );
+    expect(await rows(db, 'SELECT site_id FROM documents'), [
+      {'site_id': null},
+    ]);
+  });
+
+  test('v433 skips a link whose id has a tombstone', () async {
+    final db = reopen(
+      await databaseAt(429, (db) async {
+        await insertMedia(db, 'm1', diveId: 'd1');
+        await db.customStatement(
+          'INSERT INTO deletion_log (id, entity_type, record_id, deleted_at) '
+          "VALUES ('t1', 'mediaOwnerLinks', ?, 1)",
+          [mediaOwnerLinkId('m1', 'dive', 'd1')],
+        );
+      }),
+    );
+
+    expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+    expect(await rows(db, 'SELECT dive_id FROM media'), [
+      {'dive_id': null},
+    ]);
+  });
+
+  test('v433 skips an owner that no longer exists', () async {
+    final db = reopen(
+      await databaseAt(429, (db) async {
+        await db.customStatement('PRAGMA foreign_keys = OFF');
+        await insertMedia(db, 'm1', diveId: 'gone');
+        await db.customStatement('PRAGMA foreign_keys = ON');
+      }),
+    );
+
+    expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+  });
+
+  test('v433 drops the per-owner asset unique indexes', () async {
+    final db = reopen(await databaseAt(429, (_) async {}));
+
+    final names = [
+      for (final r in await rows(
+        db,
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND "
+        "name IN ('idx_media_asset_dive_unique', 'idx_media_asset_site_unique')",
+      ))
+        r['name'],
+    ];
+    expect(names, isEmpty);
+  });
+
+  test('writing an old owner column after v433 makes a link', () async {
+    final db = reopen(await databaseAt(429, (_) async {}));
+
+    await insertMedia(db, 'm2', diveId: 'd1');
+    await db.customStatement("UPDATE media SET site_id = 's1' WHERE id = 'm2'");
+
+    expect(
+      (await rows(
+        db,
+        'SELECT id FROM media_owner_links ORDER BY id',
+      )).map((r) => r['id']),
+      [
+        mediaOwnerLinkId('m2', 'dive', 'd1'),
+        mediaOwnerLinkId('m2', 'site', 's1'),
+      ],
+    );
+    expect(
+      await rows(db, "SELECT dive_id, site_id FROM media WHERE id = 'm2'"),
+      [
+        {'dive_id': null, 'site_id': null},
+      ],
+    );
+  });
+
+  test('a link to the same owner is made once', () async {
+    final db = reopen(
+      await databaseAt(429, (db) => insertMedia(db, 'm1', diveId: 'd1')),
+    );
+
+    await expectLater(
+      db.customStatement(
+        'INSERT INTO media_owner_links (id, media_id, dive_id, created_at) '
+        "VALUES ('other', 'm1', 'd1', 1)",
+      ),
+      throwsA(anything),
+    );
+  });
+}

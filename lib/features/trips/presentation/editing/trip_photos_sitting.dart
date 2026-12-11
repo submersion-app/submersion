@@ -11,7 +11,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 void holdTripPhotos(EditSession<Trip> session, ProviderRead read) =>
     holdSittingMedia(
       session,
-      SittingMediaWriters.forTrip(read),
+      SittingMediaWriters.forTrip(read, tripId: session.stored.id),
       cardId: TripCardId.photos.name,
     );
 

@@ -173,7 +173,9 @@ void main() {
       1,
     );
     expect(
-      await cell("SELECT dive_id FROM documents WHERE id = 'doc'"),
+      await cell(
+        "SELECT MAX(dive_id) FROM document_owner_links WHERE document_id = 'doc'",
+      ),
       'dive',
     );
     expect(
@@ -219,7 +221,8 @@ void main() {
         'dives',
         'dive_safety_findings',
         'tank_pressure_series',
-        'documents',
+        // Filed under the dive by a link (issue #5272).
+        'document_owner_links',
         'dive_plans',
         'nav_tracks',
       ]),
@@ -260,7 +263,9 @@ void main() {
       'a',
     );
     expect(
-      await cell("SELECT dive_id FROM documents WHERE id = 'doc'"),
+      await cell(
+        "SELECT MAX(dive_id) FROM document_owner_links WHERE document_id = 'doc'",
+      ),
       isNull,
     );
     expect(
@@ -283,44 +288,43 @@ void main() {
     expect((await changeLog.getOperation(entry.id))!.isReverted, isTrue);
   });
 
-  test(
-    'Cancel (dispose without save) writes nothing and logs nothing',
-    () async {
-      final session = await started();
-      await changeEverything(session);
+  test('Cancel (dispose without save) writes nothing and logs nothing', () async {
+    final session = await started();
+    await changeEverything(session);
 
-      session.dispose();
-      await changeLog.settleAll();
+    session.dispose();
+    await changeLog.settleAll();
 
-      expect(await cell("SELECT notes FROM dives WHERE id = 'dive'"), 'Calm');
-      expect(
-        await cell(
-          "SELECT dismissed_at FROM dive_safety_findings WHERE id = 'finding'",
-        ),
-        isNull,
-      );
-      expect(
-        await cell(
-          "SELECT tank_id FROM tank_pressure_series WHERE id = 'series'",
-        ),
-        'a',
-      );
-      expect(
-        await cell("SELECT dive_id FROM documents WHERE id = 'doc'"),
-        isNull,
-      );
-      expect(
-        await cell("SELECT linked_dive_id FROM dive_plans WHERE id = 'plan'"),
-        isNull,
-      );
-      expect(
-        await cell("SELECT dive_id FROM nav_tracks WHERE id = 'route'"),
-        isNull,
-      );
-      expect(await logEvents(db), isEmpty);
-      expect(await cell('SELECT COUNT(*) FROM change_log_operations'), 0);
-    },
-  );
+    expect(await cell("SELECT notes FROM dives WHERE id = 'dive'"), 'Calm');
+    expect(
+      await cell(
+        "SELECT dismissed_at FROM dive_safety_findings WHERE id = 'finding'",
+      ),
+      isNull,
+    );
+    expect(
+      await cell(
+        "SELECT tank_id FROM tank_pressure_series WHERE id = 'series'",
+      ),
+      'a',
+    );
+    expect(
+      await cell(
+        "SELECT MAX(dive_id) FROM document_owner_links WHERE document_id = 'doc'",
+      ),
+      isNull,
+    );
+    expect(
+      await cell("SELECT linked_dive_id FROM dive_plans WHERE id = 'plan'"),
+      isNull,
+    );
+    expect(
+      await cell("SELECT dive_id FROM nav_tracks WHERE id = 'route'"),
+      isNull,
+    );
+    expect(await logEvents(db), isEmpty);
+    expect(await cell('SELECT COUNT(*) FROM change_log_operations'), 0);
+  });
 
   test("the entry's label names every card that changed", () async {
     final session = await started();

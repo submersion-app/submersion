@@ -37,6 +37,8 @@ mixin _DocumentDetailPageCreating
   ) async {
     // Read before the first wait: the page can be gone by the end.
     final service = ref.read(documentEditSaveServiceProvider);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final linkedExisting = context.l10n.documents_linkedExisting;
     var record = session.applyTo(session.stored);
     if (record.document.diverId?.isEmpty ?? true) {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -45,11 +47,17 @@ mixin _DocumentDetailPageCreating
         document: record.document.copyWith(diverId: diverId),
       );
     }
-    return service.create(
+    final created = await service.create(
       record: record,
       changedCardIds: session.changedCardIds,
       alsoWrite: heldWritesForCreate(session),
     );
+    // The diver already had these pages: that document was filed under
+    // the record instead, and the page leaves with it (issue #5272).
+    if (created.id != record.id) {
+      messenger?.showSnackBar(SnackBar(content: Text(linkedExisting)));
+    }
+    return created;
   }
 
   /// Re-arms the new document's reminders, as the form's save does.

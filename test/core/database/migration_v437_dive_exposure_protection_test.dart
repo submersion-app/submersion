@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v431: dives.exposure_protection, the exposure protection worn on
+/// Schema v437: dives.exposure_protection, the exposure protection worn on
 /// a dive (issue #5144). Nullable, no backfill, so the sync floor holds.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -33,19 +33,19 @@ void main() {
     );
   }
 
-  test('v431 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(431));
-    expect(AppDatabase.migrationVersions, contains(431));
+  test('v437 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(437));
+    expect(AppDatabase.migrationVersions, contains(437));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(431));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(437));
   });
 
   test(
-    'upgrading from v430 adds a null protection and keeps the row',
+    'upgrading from v436 adds a null protection and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(430));
+      final db = AppDatabase(dbAt(436));
       addTearDown(db.close);
       final row = await storedRow(db);
       expect(row.id, 'd1');
@@ -54,7 +54,7 @@ void main() {
   );
 
   test('a database already carrying the column keeps its value', () async {
-    final db = AppDatabase(dbAt(430, withColumn: true));
+    final db = AppDatabase(dbAt(436, withColumn: true));
     addTearDown(db.close);
     expect((await storedRow(db)).protection, 'semiDry');
   });

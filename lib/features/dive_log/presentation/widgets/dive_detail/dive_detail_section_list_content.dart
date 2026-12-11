@@ -7,8 +7,8 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
   /// The widget for section [id], or null when it has nothing to show.
   ///
   /// Each case preserves the data-driven visibility conditions of the section,
-  /// and emits no gap of its own: [build] places one gap between consecutive
-  /// sections, so spacing is decided in one place. The exceptions are the
+  /// and emits no gap of its own: [build] places one gap above every
+  /// section, the first included, so spacing is decided in one place. The exceptions are the
   /// [DiveDetailSectionList._selfSpacingSections], which only learn whether they have anything to
   /// show after build; they take [topGap], the gap to put above themselves,
   /// and collapse to nothing when empty.
@@ -154,6 +154,20 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         // buddies' signatures: a course or a buddy added in a sitting must
         // not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
+        // Without a course it is the buddies' signatures alone, which draw
+        // nothing for a dive without buddies or when a read fails: no card
+        // then, so no gap for one (issue #5539). The card's own answer, so
+        // the buddies a sitting holds count as they do on the card, and a
+        // placeholder while they first load counts as shown. Open, its frame
+        // draws the editor all the same.
+        if (presence.courseIds.isEmpty &&
+            !DiveSignaturesSection.watchBuddiesShow(
+              ref,
+              stored.id,
+              edit?.session,
+            )) {
+          return null;
+        }
         return DiveSignaturesSection(dive: dive);
       case DiveDetailSectionId.equipment:
         if (!_onPage(ref, id, presence, stored, edit)) return null;

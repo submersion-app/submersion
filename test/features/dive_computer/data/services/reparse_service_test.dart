@@ -17,6 +17,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
+
 void main() {
   late AppDatabase db;
   late ReparseService service;
@@ -864,38 +866,39 @@ void main() {
       expect(dive.cnsEnd, 55.0);
     });
 
-    test(
-      'clears DiveDataSources.cns when the re-parse reports no CNS',
-      () async {
-        // Arrange
-        await insertDive('dive-1', cnsEnd: 12.0);
-        await insertComputer('comp-1');
-        await insertSource(
-          id: 'src-1',
-          diveId: 'dive-1',
-          computerId: 'comp-1',
-          isPrimary: true,
-          cns: 12.0,
-        );
+    test('clears DiveDataSources.cns but keeps the dive cnsEnd when the '
+        're-parse reports no CNS (issue #5527)', () async {
+      // Arrange
+      await insertDive('dive-1', cnsEnd: 12.0);
+      await insertComputer('comp-1');
+      await insertSource(
+        id: 'src-1',
+        diveId: 'dive-1',
+        computerId: 'comp-1',
+        isPrimary: true,
+        cns: 12.0,
+      );
 
-        // Act: the default samples carry no CNS at all.
-        await service.applyParsedUpdate(
-          diveId: 'dive-1',
-          sourceRowId: 'src-1',
-          parsed: makeParsedDive(),
-          descriptorVendor: 'Shearwater',
-          descriptorProduct: 'Perdix',
-          descriptorModel: 42,
-          libdivecomputerVersion: '0.9.0',
-        );
+      // Act: the default samples carry no CNS at all.
+      await service.applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: makeParsedDive(),
+        descriptorVendor: 'Shearwater',
+        descriptorProduct: 'Perdix',
+        descriptorModel: 42,
+        libdivecomputerVersion: '0.9.0',
+      );
 
-        // Assert: a stale value is not left behind on either row.
-        final src = await getSource('src-1');
-        final dive = await getDive('dive-1');
-        expect(src.cns, isNull);
-        expect(dive.cnsEnd, isNull);
-      },
-    );
+      // Assert: the source row records the computer's own answer, none,
+      // while the dive keeps the value it had, which may have come from a
+      // file import, a source promotion or the combined-dive repair, as
+      // water temperature and GPS already do.
+      final src = await getSource('src-1');
+      final dive = await getDive('dive-1');
+      expect(src.cns, isNull);
+      expect(dive.cnsEnd, 12.0);
+    });
 
     test('derives water temp from profile samples when the computer reports no '
         'top-level minimum', () async {
@@ -2640,6 +2643,9 @@ void main() {
               tankName: Value('My Primary AL80'),
             ),
           );
+      // Accounted for, so the parse's second cylinder is one it gained
+      // (issue #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         tanks: [
@@ -3302,7 +3308,8 @@ void main() {
         isPrimary: true,
       );
 
-      // A stale switch that must be cleared and replaced by the re-parse.
+      // A stale switch the computer logged, which the re-parse must clear
+      // and replace (only the computer's own switches are replaced, #5525).
       await db
           .into(db.diveTanks)
           .insert(
@@ -3322,9 +3329,13 @@ void main() {
               diveId: const Value('dive-1'),
               timestamp: const Value(10),
               tankId: const Value('stale-tank'),
+              computerId: const Value('comp-1'),
               createdAt: Value(nowMs),
             ),
           );
+      // Accounted for, so the deco cylinder is one the parse gained (issue
+      // #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         gasMixes: [

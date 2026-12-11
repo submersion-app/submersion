@@ -276,7 +276,8 @@ void main() {
     // A peer's delete can leave a row naming an item this device lacks.
     await db.customStatement('PRAGMA foreign_keys = OFF');
     await db.customStatement(
-      "UPDATE media SET equipment_id = 'missing-item' WHERE equipment_id = ?",
+      "UPDATE media_owner_links SET equipment_id = 'missing-item' "
+      'WHERE equipment_id = ?',
       [reg.id],
     );
     await db.customStatement('PRAGMA foreign_keys = ON');
@@ -364,7 +365,7 @@ void main() {
       diveId: dive.id,
     );
 
-    await media.unlinkMediaFromDeletedEquipment([kept.id]);
+    await media.unlinkMediaFromDeletedEquipment([kept.id], [item.id]);
 
     final read = await media.getMediaById(kept.id);
     expect(read!.equipmentId, isNull);

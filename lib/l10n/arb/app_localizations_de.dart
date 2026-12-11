@@ -8521,7 +8521,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Laufzeit';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
+  String get diveLog_detail_stat_minTemp => 'Min. Temp.';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -15447,6 +15447,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_equipmentType_vest => 'Neoprenweste';
 
   @override
+  String get enum_equipmentType_shorts => 'Shorts';
+
+  @override
   String get enum_equipmentType_wing => 'Wing';
 
   @override
@@ -21830,6 +21833,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schon in deiner Mediathek: verknüpft',
+      one: 'Schon in deiner Mediathek: verknüpft',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27915,6 +27929,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gespeicherte Pläne: Sortierung';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Atemregler vom letzten Tauchgang vorschlagen';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Reisen: Sortierung';
 
   @override
@@ -28703,6 +28721,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => 'Von Hand gesetzte Werte';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Entfernte Flaschen';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -30788,6 +30809,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Abgelegt unter';
+
+  @override
+  String get documents_owners_add => 'Unter einem weiteren Eintrag ablegen';
+
+  @override
+  String get documents_linkedExisting => 'Schon in deiner Mediathek: verknüpft';
 
   @override
   String get documents_owner_pickerTitle => 'Ablegen unter';
@@ -42473,6 +42500,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tankPresets_showInPickers => 'In der Flaschenauswahl anzeigen';
 
   @override
+  String get tankPresets_suggestRegulator =>
+      'Atemregler vom letzten Tauchgang vorschlagen';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Bei Wahl einer Flaschengröße wird der Atemregler eingetragen, der beim letzten Tauchgang daran hing';
+
+  @override
   String get tankPresets_title => 'Flaschenvorlagen';
 
   @override
@@ -43198,6 +43233,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reparseBatch_cancelling => 'Wird abgebrochen...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Es lief bereits eine andere Neuanalyse, daher wurde deine nicht gestartet. Starte sie erneut, sobald diese abgeschlossen ist.';
+
+  @override
   String get reparseBatch_resultTitle => 'Neu-Auswertung abgeschlossen';
 
   @override
@@ -43272,6 +43311,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Von Hand gesetzte Werte bleiben erhalten.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Tauchmodus, Diluent, Konservatismus, Grundzeit und Flaschenwerte, die du in einer älteren Version der App geändert hast, können ersetzt werden.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43520,6 +43563,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält einen passenden Tauchgang für mehrere Taucher, und bei diesem Tauchgang ist nicht gespeichert, von welchem er stammt';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält diesen Tauchgang mehrfach, und bei diesem Tauchgang ist nicht gespeichert, aus welcher Kopie er stammt';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45331,6 +45378,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get attrLabel_sock_type => 'Typ';
 
   @override
+  String get attrLabel_shorts_type => 'Typ';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Auftrieb';
 
   @override
@@ -45948,6 +45998,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Trockentauchanzug (Thermo)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neopren';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tech (mit Taschen)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Boardshorts (Stoff)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'Zum Ziehen';
@@ -58682,6 +58741,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deko, kein Stopp';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpoliert)';
   }
@@ -66429,6 +66491,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_info_editGear => 'Ausrüstung bearbeiten';
 
   @override
+  String get media_info_attachedTo => 'Zugeordnet zu';
+
+  @override
+  String get media_info_attachedToAdd => 'Einem weiteren Eintrag zuordnen';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Von $name entfernen';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return '$name öffnen';
   }
@@ -67542,6 +67615,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Tauchgänge neu ausgewertet';
+
+  @override
+  String get changeLog_label_resync =>
+      'Tauchgang aus der Originaldatei neu synchronisiert';
 
   @override
   String get changeLog_label_splitDive => 'Tauchgang geteilt';

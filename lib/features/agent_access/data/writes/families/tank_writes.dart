@@ -124,7 +124,7 @@ class TankWrites extends WritableEntry {
 
   @override
   Future<void> delete(String id, String? ownerId) async {
-    if (!await _rows.deleteTank(id)) _gone(id);
+    if (!await _rows.deleteTank(id, recordRemoval: true)) _gone(id);
   }
 
   Never _gone(String id) => throw AgentToolException(

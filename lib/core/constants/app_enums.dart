@@ -45,6 +45,11 @@ enum EquipmentType {
   // suit, so a dive in a full suit and a vest still has one suit for the
   // suit statistics, the suit-thickness filter and the buoyancy history.
   vest('Vest'),
+  // Requested in #5548. Neoprene shorts, pocketed tech shorts and cloth board
+  // shorts, worn alone in warm water or with a suit. A layer like the vest,
+  // so a dive in a full suit and shorts still has one suit; shorts_type tells
+  // the kinds apart, because only the neoprene ones need lead.
+  shorts('Shorts'),
   fins('Fins'),
   mask('Mask'),
   snorkel('Snorkel'),

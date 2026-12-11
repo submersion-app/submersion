@@ -774,7 +774,7 @@ extension DiveMigrations on AppDatabase {
     ''');
   }
 
-  /// v431: dives.exposure_protection (issue #5144). Idempotent, so the
+  /// v437: dives.exposure_protection (issue #5144). Idempotent, so the
   /// ladder and the beforeOpen backstop can both call it.
   Future<void> _assertDiveExposureProtectionColumn() =>
       _addColumnIfMissing('dives', 'exposure_protection', 'TEXT');

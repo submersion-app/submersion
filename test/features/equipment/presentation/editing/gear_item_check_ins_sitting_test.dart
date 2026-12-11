@@ -79,7 +79,8 @@ void main() {
     addTearDown(session.dispose);
     holdCheckIns(
       session,
-      writers ?? SittingMediaWriters.forEquipment(container.read),
+      writers ??
+          SittingMediaWriters.forEquipment(container.read, equipmentId: 'g1'),
     );
     await gearItemCheckInsList.load(session);
     return session;
@@ -121,7 +122,10 @@ void main() {
 
   test('a new check-in\'s row is written before its photos', () async {
     final seen = <bool>[];
-    final real = SittingMediaWriters.forEquipment(container.read);
+    final real = SittingMediaWriters.forEquipment(
+      container.read,
+      equipmentId: 'g1',
+    );
     final writers = SittingMediaWriters(
       writeRows: (rows) async {
         seen.add(await exists('equipment_observations', 'o2'));
@@ -243,7 +247,7 @@ void main() {
     // As the page holds the Photos card's media at the sitting's start.
     holdSittingMedia(
       session,
-      SittingMediaWriters.forEquipment(container.read),
+      SittingMediaWriters.forEquipment(container.read, equipmentId: 'g1'),
       cardId: 'photos',
     );
     addMediaToSitting(session, [photo('p1', 'none')]);
@@ -282,7 +286,7 @@ void main() {
       final session = await sitting();
       holdSittingMedia(
         session,
-        SittingMediaWriters.forEquipment(container.read),
+        SittingMediaWriters.forEquipment(container.read, equipmentId: 'g1'),
         cardId: 'photos',
       );
       unlinkMediaInSitting(session, {'stored-1'});

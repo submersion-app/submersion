@@ -435,6 +435,7 @@ void main() {
                 diveId: const Value('dive-1'),
                 tankId: const Value('stage'),
                 timestamp: const Value(40),
+                computerId: const Value('comp-1'),
                 createdAt: Value(nowMs),
               ),
             );

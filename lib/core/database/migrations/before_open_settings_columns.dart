@@ -83,6 +83,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5356).
     await _assertMapOverlayColumns();
 
+    // v434 backstop: diver_settings.suggest_regulator_from_last_dive (issue
+    // #5569).
+    await _assertRegulatorSuggestionColumn();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();

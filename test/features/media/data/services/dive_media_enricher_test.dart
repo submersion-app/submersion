@@ -3,6 +3,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/services/dive_media_enricher.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 Dive _diveWithProfile() => Dive(
   id: 'd1',
@@ -32,6 +33,50 @@ MediaItem _media(
 
 void main() {
   manualPositionTests();
+
+  // Issue #5272: a photo on two dives has a depth and time on the one it
+  // was taken on, not a made-up one on the other.
+  group('a photo linked to two dives', () {
+    MediaItem onBoth(DateTime takenAt) =>
+        _media('m1', takenAt: takenAt).copyWith(
+          owners: const MediaOwners([
+            MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+            MediaOwnerRef(MediaOwnerKind.dive, 'd2'),
+          ]),
+        );
+
+    Future<List<MediaEnrichment>> enrich(MediaItem item) async {
+      final saved = <MediaEnrichment>[];
+      await DiveMediaEnricher(
+        loadDive: (_) async => _diveWithProfile(),
+        loadMediaForDive: (_) async => [item],
+        loadPrimarySourceEntry: (_) async => null,
+        saveEnrichments: (rows) async => saved.addAll(rows),
+      ).enrichMissingForDive('d1');
+      return saved;
+    }
+
+    test('is enriched on the dive whose window holds it', () async {
+      final saved = await enrich(onBoth(DateTime.utc(2025, 12, 27, 12, 8)));
+      expect(saved.single.elapsedSeconds, 2520);
+    });
+
+    test('is not enriched on a dive it was not taken on', () async {
+      // The next day: hours outside this dive's window.
+      final saved = await enrich(onBoth(DateTime.utc(2025, 12, 28, 12, 8)));
+      expect(saved, isEmpty);
+    });
+
+    test(
+      'a photo on one dive is enriched as before, wherever it falls',
+      () async {
+        final saved = await enrich(
+          _media('m1', takenAt: DateTime.utc(2025, 12, 28, 12, 8)),
+        );
+        expect(saved, hasLength(1));
+      },
+    );
+  });
   test('enriches a linked item that has no enrichment yet', () async {
     final saved = <MediaEnrichment>[];
     final enricher = DiveMediaEnricher(

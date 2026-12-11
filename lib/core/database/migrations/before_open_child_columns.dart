@@ -106,6 +106,9 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
     await _assertTankHandSetFieldsColumn();
+
+    // v432: dives.removed_cylinders (issue #5520), for the same reason.
+    await _assertDiveRemovedCylindersColumn();
     // v421: media.trip_id (issue #1746). Every media read selects the whole
     // row, for the same reason as the tank columns.
     await _assertMediaTripIdColumn();
@@ -180,7 +183,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
 
-    // v431: dives.exposure_protection (issue #5144). Every dive read selects
+    // v437: dives.exposure_protection (issue #5144). Every dive read selects
     // the whole row.
     await _assertDiveExposureProtectionColumn();
   }

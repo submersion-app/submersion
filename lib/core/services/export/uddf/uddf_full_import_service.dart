@@ -2928,10 +2928,10 @@ class UddfFullImportService {
         }
       }
 
-      // Interpolate sparse temperature data (common in Subsurface exports)
-      // Some dive software only records temperature at certain intervals or at dive start
+      // Waypoints carry a temperature only when it changed, so each reading
+      // holds until the next one (issue #5585).
       if (profile.isNotEmpty) {
-        _interpolateProfileTemperatures(profile);
+        _holdProfileTemperatures(profile);
       }
 
       if (profile.isNotEmpty) {
@@ -3178,75 +3178,29 @@ class UddfFullImportService {
     return diveData;
   }
 
-  /// Interpolates sparse temperature data across profile points.
+  /// Fills the profile points that carry no temperature.
   ///
-  /// Some dive software (e.g., Subsurface) only records temperature at the start
-  /// of the dive or at sparse intervals. This method fills in missing temperature
-  /// values by interpolating between known readings, or forward-filling if there's
-  /// only one reading.
+  /// Dive computers delta-encode temperature: a waypoint has a reading only
+  /// when it changed, and the value holds until the next one (the Subsurface
+  /// UDDF export keeps that shape). So each point takes the last reading
+  /// before it, as the Subsurface XML import does (issue #3055). Interpolating
+  /// instead turned "36 C for ten minutes, then 35 C" into a ten-minute ramp
+  /// (issue #5585). The points before the first reading take that reading.
   ///
   /// This is done in-place on the profile list.
-  void _interpolateProfileTemperatures(List<Map<String, dynamic>> profile) {
-    // Find all points with temperature data
-    final tempPoints = <int, double>{};
-    for (var i = 0; i < profile.length; i++) {
-      final temp = profile[i]['temperature'] as double?;
+  void _holdProfileTemperatures(List<Map<String, dynamic>> profile) {
+    final firstReading = profile
+        .map((point) => point['temperature'] as double?)
+        .firstWhere((temp) => temp != null, orElse: () => null);
+    if (firstReading == null) return;
+
+    var held = firstReading;
+    for (final point in profile) {
+      final temp = point['temperature'] as double?;
       if (temp != null) {
-        tempPoints[i] = temp;
-      }
-    }
-
-    // No temperature data at all - nothing to do
-    if (tempPoints.isEmpty) return;
-
-    // Only one temperature point - forward-fill to all points
-    if (tempPoints.length == 1) {
-      final singleTemp = tempPoints.values.first;
-      for (var i = 0; i < profile.length; i++) {
-        profile[i]['temperature'] = singleTemp;
-      }
-      return;
-    }
-
-    // Multiple temperature points - interpolate between them
-    final sortedIndices = tempPoints.keys.toList()..sort();
-
-    for (var i = 0; i < profile.length; i++) {
-      if (tempPoints.containsKey(i)) continue; // Already has temperature
-
-      // Find surrounding temperature points
-      int? beforeIdx;
-      int? afterIdx;
-
-      for (final idx in sortedIndices) {
-        if (idx < i) {
-          beforeIdx = idx;
-        } else if (idx > i) {
-          afterIdx = idx;
-          break;
-        }
-      }
-
-      if (beforeIdx != null && afterIdx != null) {
-        // Interpolate between two known points
-        final beforeTemp = tempPoints[beforeIdx]!;
-        final afterTemp = tempPoints[afterIdx]!;
-        final beforeTimestamp = profile[beforeIdx]['timestamp'] as int;
-        final afterTimestamp = profile[afterIdx]['timestamp'] as int;
-        final currentTimestamp = profile[i]['timestamp'] as int;
-
-        // Linear interpolation based on timestamp
-        final ratio =
-            (currentTimestamp - beforeTimestamp) /
-            (afterTimestamp - beforeTimestamp);
-        final interpolatedTemp = beforeTemp + (afterTemp - beforeTemp) * ratio;
-        profile[i]['temperature'] = interpolatedTemp;
-      } else if (beforeIdx != null) {
-        // After last known temp - forward-fill
-        profile[i]['temperature'] = tempPoints[beforeIdx]!;
-      } else if (afterIdx != null) {
-        // Before first known temp - backward-fill
-        profile[i]['temperature'] = tempPoints[afterIdx]!;
+        held = temp;
+      } else {
+        point['temperature'] = held;
       }
     }
   }

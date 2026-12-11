@@ -46,6 +46,9 @@ abstract final class ChangeLogLabels {
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';
   static const reparse = 'reparse';
+
+  /// A dive rewritten from the file it was imported from (issue #5518).
+  static const resync = 'resync';
   static const splitDive = 'split_dive';
   static const gearTransfer = 'gear_transfer';
   static const mediaRepair = 'media_repair';
@@ -77,7 +80,10 @@ abstract final class ChangeLogLabels {
 /// Tells the change log triggers what is happening (issue #3922).
 ///
 /// Logging must never block work, so a null database or a failure here costs
-/// only the log entry: the body still runs. Call these outside any
+/// only the log entry: the body still runs. A writer that must keep every
+/// other writer out of its entry opens the scope inside its own write
+/// transaction instead, as a re-parse and a resync do, so the operation and
+/// the context roll back with a failed body. Otherwise call these outside any
 /// transaction the body opens, so a failed body cannot discard the operation
 /// row or the context reset.
 abstract final class ChangeLogScope {

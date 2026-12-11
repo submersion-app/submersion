@@ -94,19 +94,19 @@ void _set<T>(EditSession<T> session, _Held next) {
     write: () async {
       final held = _held(session);
       final owner = filed.owner;
-      await repository.setOwner(owner.kind, [
-        for (final d in held.attach) d.id,
-      ], owner.id);
+      // Filed under this record too: its other records keep it (issue
+      // #5272).
+      await repository.linkOwner(owner, [for (final d in held.attach) d.id]);
       // Only ones still filed under this record: a document a sync moved
       // to another owner since the sitting read it stays there.
       final onRecord = {
         for (final d in await repository.getForOwner(owner)) d.id: d,
       };
       final library = LibraryDocumentStamper(documents: repository);
-      await repository.setOwner(owner.kind, [
+      await repository.unlinkOwner(owner, [
         for (final id in held.detach)
           if (onRecord[id] case final d? when !d.isShared) id,
-      ], null);
+      ]);
       // A shared library document is removed from its library instead: it
       // never moves to another owner (issue #4713).
       for (final id in held.detach) {

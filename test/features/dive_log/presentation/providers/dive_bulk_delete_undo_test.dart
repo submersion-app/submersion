@@ -328,7 +328,8 @@ void main() {
 
     await deleteAndUndo([diveId]);
 
-    expect(await count('media', "dive_id = '$diveId'"), 2);
+    // Back on the dive (issue #5272: a dive is a link).
+    expect(await count('media_owner_links', "dive_id = '$diveId'"), 2);
     expect(await count('deletion_log', "entity_type = 'media'"), 0);
   });
 
@@ -383,7 +384,13 @@ void main() {
 
     await deleteAndUndo([diveId]);
 
-    expect(await count('documents', "id = 'doc' AND dive_id = '$diveId'"), 1);
+    expect(
+      await count(
+        'document_owner_links',
+        "document_id = 'doc' AND dive_id = '$diveId'",
+      ),
+      1,
+    );
   });
 
   test('a delete the log did not record returns the dive and says it is '
