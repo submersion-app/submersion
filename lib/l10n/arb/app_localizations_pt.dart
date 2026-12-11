@@ -48961,7 +48961,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Remover $count fontes de arquivo redundantes?',
-      one: 'Remover 1 fonte de arquivo redundante?',
+      one: 'Remover $count fonte de arquivo redundante?',
     );
     return '$_temp0';
   }
@@ -48983,7 +48983,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fontes de arquivo removidas',
-      one: '1 fonte de arquivo removida',
+      one: '$count fonte de arquivo removida',
     );
     return '$_temp0';
   }

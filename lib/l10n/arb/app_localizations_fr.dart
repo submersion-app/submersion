@@ -49107,7 +49107,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Supprimer $count sources de fichier redondantes ?',
-      one: 'Supprimer 1 source de fichier redondante ?',
+      one: 'Supprimer $count source de fichier redondante ?',
     );
     return '$_temp0';
   }
@@ -49129,7 +49129,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sources de fichier supprimées',
-      one: '1 source de fichier supprimée',
+      one: '$count source de fichier supprimée',
     );
     return '$_temp0';
   }
