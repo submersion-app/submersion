@@ -76,6 +76,14 @@ void main() {
     expect(paths.toSet(), hasLength(paths.length));
   });
 
+  test('activeDataIsolation holds what startup set', () {
+    final previous = activeDataIsolation;
+    addTearDown(() => setActiveDataIsolation(previous));
+    final isolation = DataIsolation(chosen);
+    setActiveDataIsolation(isolation);
+    expect(activeDataIsolation, same(isolation));
+  });
+
   test('a relative root becomes absolute', () {
     expect(p.isAbsolute(DataIsolation('dev-data').root), isTrue);
   });

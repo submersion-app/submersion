@@ -108,6 +108,15 @@ void main() {
     expect(jsonDecode(await File(path).readAsString()), {'flutter.s': 'fresh'});
   });
 
+  test('a write that cannot reach the disk reports false', () async {
+    final blocker = File(p.join(sandbox.path, 'blocker'));
+    await blocker.writeAsString('a file, not a folder');
+    final store = await FileSharedPreferencesStore.open(
+      p.join(blocker.path, 'shared_preferences.json'),
+    );
+    expect(await store.setValue('String', 'flutter.s', 'v'), isFalse);
+  });
+
   test('values of a type it does not write are skipped on read', () async {
     await File(path).create(recursive: true);
     await File(path).writeAsString(
