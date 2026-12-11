@@ -20733,5 +20733,6 @@
   "transmitters_onConfiguration": "Configurado por configuraciones de botellas",
   "transmitters_field_onConfiguration": "Este transmisor está en botellas de tus configuraciones. Las descargas lo configuran según la configuración que encaja con la inmersión, no según los datos de abajo.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Elige una configuración de botellas",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.",
+  "diveLog_edit_editedOnCard": "Se edita en «{card}»"
 }

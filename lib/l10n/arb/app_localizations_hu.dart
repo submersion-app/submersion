@@ -71723,4 +71723,9 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String diveLog_edit_editedOnCard(String card) {
+    return 'A(z) „$card” kártyán szerkeszthető';
+  }
 }

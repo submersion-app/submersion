@@ -326,6 +326,44 @@ void main() {
       expect(find.byType(InkWell), findsNothing);
     });
 
+    testWidgets('display row can say where it is edited and go there', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _wrap(
+          FormRow.display(
+            label: 'Dive types',
+            value: 'Reef',
+            helpText: 'Edited on the Details card',
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      expect(find.text('Edited on the Details card'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+
+      await tester.tap(find.text('Reef'));
+      expect(taps, 1);
+    });
+
+    testWidgets('display row with help and no tap has no chevron', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const FormRow.display(
+            label: 'Dive types',
+            value: 'Reef',
+            helpText: 'Edited on the Details card',
+          ),
+        ),
+      );
+      expect(find.text('Edited on the Details card'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(find.byType(InkWell), findsNothing);
+    });
+
     // A screen reader, and the web smoke test, find a switch by its name:
     // the row's label is the switch's, as a SwitchListTile's is.
     testWidgets('toggle row names its switch', (tester) async {

@@ -8,9 +8,12 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edited_elsewhere_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -186,8 +189,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   /// the trip editor's own dates reach.
   static final DateTime _planHorizon = DateTime(2100);
 
-  /// The dive mode (edited on the Tanks card) and the dive types (edited
-  /// on Details): the hero shows both, so the open card keeps them.
+  /// The dive mode (edited on the Cylinders card) and the dive types
+  /// (edited on Details): the hero shows both, so the open card keeps them.
+  /// Each row names the card that edits it and opens that card on a tap,
+  /// and the types row stays when there are none, so the way to them is
+  /// always on the card.
   List<Widget> _shownElsewhere(
     AppLocalizations l10n,
     Map<String, DiveTypeEntity> typesById,
@@ -195,19 +201,26 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   ) {
     final working = widget.session.working;
     return [
-      FormRow.display(
+      DiveEditedElsewhereRow(
+        key: const Key('dive_header_dive_mode_row'),
         label: l10n.diveLog_diveMode_title,
         value: diveModeLabel(l10n, working.diveMode),
+        cardId: diveModeField.cardId,
+        cardTitle: l10n.diveLog_detail_section_cylinders,
       ),
-      if (working.diveTypeIds.isNotEmpty)
-        FormRow.display(
-          label: l10n.diveLog_edit_label_diveTypes,
-          value: [
-            // The diver's own order (issue #5418); the dive keeps its own.
-            for (final id in typeOrder(working.diveTypeIds))
-              diveTypeShortLabel(l10n, id, typesById: typesById),
-          ].join(', '),
-        ),
+      DiveEditedElsewhereRow(
+        key: const Key('dive_header_dive_types_row'),
+        label: l10n.diveLog_edit_label_diveTypes,
+        value: working.diveTypeIds.isEmpty
+            ? l10n.diveLog_edit_row_notSet
+            : [
+                // The diver's own order (issue #5418); the dive keeps its own.
+                for (final id in typeOrder(working.diveTypeIds))
+                  diveTypeShortLabel(l10n, id, typesById: typesById),
+              ].join(', '),
+        cardId: diveTypeIdsField.cardId,
+        cardTitle: l10n.diveLog_detail_section_details,
+      ),
     ];
   }
 

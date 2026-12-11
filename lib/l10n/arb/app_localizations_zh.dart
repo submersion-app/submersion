@@ -67635,4 +67635,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String diveLog_edit_editedOnCard(String card) {
+    return '在“$card”卡片中编辑';
+  }
 }

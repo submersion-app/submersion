@@ -109,33 +109,39 @@ class FormRow extends StatefulWidget {
        onIntChanged = null,
        child = null;
 
-  const FormRow.display({super.key, required this.label, required this.value})
-    : _kind = _RowKind.display,
-      enabled = true,
-      helpText = null,
-      profileSuggestion = null,
-      decoration = null,
-      controller = null,
-      inputFormatters = null,
-      onClear = null,
-      clearTooltip = null,
-      placeholder = null,
-      suffixText = null,
-      keyboardType = null,
-      textCapitalization = TextCapitalization.none,
-      maxLines = 1,
-      alwaysEditing = false,
-      markdown = false,
-      onAnnotate = null,
-      validator = null,
-      inputValidator = null,
-      onChanged = null,
-      onTap = null,
-      boolValue = null,
-      onBoolChanged = null,
-      intValue = null,
-      onIntChanged = null,
-      child = null;
+  /// A value the row shows but does not edit. Give [helpText] to say where
+  /// it is edited, and [onTap] to take the diver there: the row then shows
+  /// a chevron, as a picker row does.
+  const FormRow.display({
+    super.key,
+    required this.label,
+    required this.value,
+    this.helpText,
+    this.onTap,
+  }) : _kind = _RowKind.display,
+       enabled = true,
+       profileSuggestion = null,
+       decoration = null,
+       controller = null,
+       inputFormatters = null,
+       onClear = null,
+       clearTooltip = null,
+       placeholder = null,
+       suffixText = null,
+       keyboardType = null,
+       textCapitalization = TextCapitalization.none,
+       maxLines = 1,
+       alwaysEditing = false,
+       markdown = false,
+       onAnnotate = null,
+       validator = null,
+       inputValidator = null,
+       onChanged = null,
+       boolValue = null,
+       onBoolChanged = null,
+       intValue = null,
+       onIntChanged = null,
+       child = null;
 
   /// Set [enabled] to false to render the switch in its current position but
   /// inert, for a value that is implied by another control rather than freely
@@ -610,14 +616,28 @@ class _FormRowState extends State<FormRow> {
         );
 
       case _RowKind.display:
+        final valueText = Text(
+          widget.value ?? '',
+          style: _valueTextStyle(context, muted: true),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
         return _shell(
           context,
-          trailing: Text(
-            widget.value ?? '',
-            style: _valueTextStyle(context, muted: true),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          onTap: widget.onTap,
+          trailing: widget.onTap == null
+              ? valueText
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: valueText),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
         );
 
       case _RowKind.toggle:

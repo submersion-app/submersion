@@ -20733,5 +20733,6 @@
   "transmitters_onConfiguration": "מוגדר דרך תצורות בלונים",
   "transmitters_field_onConfiguration": "משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "בחר תצורת בלונים",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.",
+  "diveLog_edit_editedOnCard": "נערך בכרטיס „{card}”"
 }

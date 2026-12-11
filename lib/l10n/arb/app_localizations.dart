@@ -112121,6 +112121,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Help under a dive page editor row that shows a value another card edits, such as the dive types on the Dive card; card is that card's title, such as Details or Cylinders. Tapping the row opens that card
+  ///
+  /// In en, this message translates to:
+  /// **'Edited on the {card} card'**
+  String diveLog_edit_editedOnCard(String card);
 }
 
 class _AppLocalizationsDelegate
