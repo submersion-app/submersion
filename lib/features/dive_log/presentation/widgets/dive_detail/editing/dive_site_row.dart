@@ -106,18 +106,23 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 
 const _pickerOpenKey = 'sitePickerOpen';
 
-/// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the sites of its trip (else the device's location), and
-/// puts the site picked or created on the dive. One sheet at a time: a
-/// second tap while the first is opening does nothing.
+/// Opens the site picker for the dive [session] holds, and puts the site
+/// picked or created on the dive. One sheet at a time: a second tap while
+/// the first is opening does nothing.
+///
+/// The picker searches around [near] when given (the point a site
+/// suggestion found, such as the location in the dive's photos), else
+/// around the dive's own GPS, else around the sites of its trip, and only
+/// lacking all of these around the device's location.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
 Future<void> pickSiteForSitting(
   BuildContext context,
   WidgetRef ref,
-  EditSession<Dive> session,
-) async {
+  EditSession<Dive> session, {
+  GeoPoint? near,
+}) async {
   if (session.recall<bool>(_pickerOpenKey) ?? false) return;
   session.remember(_pickerOpenKey, true);
   try {
@@ -125,8 +130,8 @@ Future<void> pickSiteForSitting(
     final assign = readDiveSiteAssigner(context);
     final anchors = ref.read(siteAreaAnchorRepositoryProvider);
     final dive = session.working;
-    final gps = dive.entryLocation ?? dive.exitLocation;
-    // A dive with its own GPS needs no inference.
+    final gps = near ?? dive.entryLocation ?? dive.exitLocation;
+    // A known point needs no inference.
     final area = gps == null ? await _areaOf(ref, anchors, dive) : null;
     // A sitting saved or cancelled while the area loaded opens no picker.
     if (!context.mounted || session.isDisposed || session.isFrozen) return;

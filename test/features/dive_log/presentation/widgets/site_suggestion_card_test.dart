@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
@@ -15,8 +17,10 @@ import 'package:submersion/features/dive_log/presentation/widgets/site_suggestio
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
@@ -28,6 +32,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
 import '../support/fake_matching_service.dart';
 import '../../../../helpers/fake_hosts.dart';
+import '../../../../helpers/fake_site_catalogue.dart';
 
 /// Notes when the logbook rules run, and changes nothing.
 class _RecordingEngine extends RuleEngine {
@@ -66,6 +71,24 @@ class _RecordingSites extends SiteRepository {
   @override
   Future<DiveSite?> getSiteById(String id) async =>
       DiveSite(id: id, name: id, location: _stored[id]);
+}
+
+/// Device GPS that counts how often it is asked and never has a fix.
+class _CountingLocationService implements LocationService {
+  int asked = 0;
+
+  @override
+  Future<LocationResult?> getCurrentLocation({
+    bool includeGeocoding = true,
+    Duration timeout = const Duration(seconds: 15),
+    String languageCode = LocationService.defaultLanguageCode,
+  }) async {
+    asked++;
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _StubDiveRepository implements DiveRepository {
@@ -330,6 +353,51 @@ void main() {
 
       expect(log, ['rules']);
       expect(session.valueOf(diveSiteField)?.id, 'new');
+    });
+
+    testWidgets('choose nearby opens the picker at the photo location, '
+        'not the device location', (tester) async {
+      final gps = _CountingLocationService();
+      await tester.pumpWidget(
+        await host(
+          suggestionFor(
+            service,
+            status: ProposalStatus.review,
+            candidates: const [
+              MatchCandidateView(
+                id: 's1',
+                name: 'Blue Hole',
+                isExisting: true,
+                distanceMeters: 40,
+                location: GeoPoint(20.5, -87.25),
+              ),
+              MatchCandidateView(
+                id: 's2',
+                name: 'Coral Garden',
+                isExisting: true,
+                distanceMeters: 90,
+                location: GeoPoint(20.5, -87.25),
+              ),
+            ],
+          ),
+          editing: SiteSuggestionSitting(session),
+          extra: [
+            locationServiceProvider.overrideWithValue(gps),
+            sitesProvider.overrideWith((ref) async => const []),
+            siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose nearby site (2)'));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, const GeoPoint(20.5, -87.25));
+      expect(gps.asked, 0);
     });
 
     testWidgets('add location is held as a change of the header', (
