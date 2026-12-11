@@ -685,12 +685,16 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            // Lightroom suggestions stay hidden pending Adobe review
-            // (lightroomUiEnabled); the row drops them itself.
-            ConnectorSuggestionsRow(
-              diveId: widget.diveId,
-              includeLightroom: lightroomUiEnabled,
-            ),
+            // Only in the open card, beside the scan buttons: Accept is
+            // held until Save (issue #4527). Lightroom suggestions stay
+            // hidden pending Adobe review (lightroomUiEnabled); the row
+            // drops them itself.
+            if (widget.editing case final editing? when _canWrite)
+              ConnectorSuggestionsRow(
+                diveId: widget.diveId,
+                session: editing,
+                includeLightroom: lightroomUiEnabled,
+              ),
           ],
         ),
       ),

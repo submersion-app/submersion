@@ -2172,8 +2172,18 @@ class MediaRepository {
   Future<List<domain.PendingPhotoSuggestion>> getPendingSuggestionsForDive(
     String diveId,
   ) async {
+    // A connector asset already linked (a suggestion accepted in a sitting,
+    // written at its Save) is not suggested again.
+    final linked = _db.selectOnly(_db.media)
+      ..addColumns([_db.media.remoteAssetId])
+      ..where(_db.media.remoteAssetId.isNotNull());
     final query = _db.select(_db.pendingPhotoSuggestions)
-      ..where((t) => t.diveId.equals(diveId) & t.dismissed.equals(false))
+      ..where(
+        (t) =>
+            t.diveId.equals(diveId) &
+            t.dismissed.equals(false) &
+            (t.remoteAssetId.isNull() | t.remoteAssetId.isNotInQuery(linked)),
+      )
       ..orderBy([(t) => OrderingTerm.asc(t.takenAt)]);
     final rows = await query.get();
     return rows.map(_mapRowToSuggestion).toList();

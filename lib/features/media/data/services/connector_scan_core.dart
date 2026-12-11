@@ -225,23 +225,52 @@ class ConnectorScanCore {
     required ConnectedAccount account,
   }) async {
     // Read only when there is something to place.
-    final placement = dive.profile.isEmpty || matched.isEmpty
-        ? null
-        : (
-            profile: dive.profile,
-            clock: DiveMediaClock.forDive(
-              dive,
-              primarySourceEntry: await _diveRepository.getPrimarySourceEntry(
-                dive.id,
-              ),
-            ),
-          );
+    final placement = matched.isEmpty ? null : await _placementIn(dive);
     return [
       for (final (asset, match) in matched)
         if (match.kind == TimestampMatchKind.confident)
           prepare(asset, diveId: dive.id, account: account, at: placement),
     ];
   }
+
+  /// The row an accepted [suggestion] becomes on [dive], built and placed
+  /// but not written, for a sitting on the dive that holds it until its
+  /// Save (issue #4527). Null for a suggestion that names no asset. Save
+  /// writes the row; the suggestion then no longer lists, since its asset
+  /// is linked.
+  Future<PreparedMedia?> prepareSuggestion(
+    domain.PendingPhotoSuggestion suggestion, {
+    required Dive dive,
+    required ConnectedAccount account,
+  }) async {
+    final remoteAssetId = suggestion.remoteAssetId;
+    if (remoteAssetId == null) return null;
+    return prepare(
+      ConnectorAsset(
+        id: remoteAssetId,
+        isVideo: false,
+        takenAt: suggestion.takenAt,
+      ),
+      diveId: dive.id,
+      account: account,
+      at: await _placementIn(dive),
+    );
+  }
+
+  /// Where media sits in [dive], the sitting's: its profile and media
+  /// clock. Null when it has no profile to place anything on.
+  Future<ConnectorDivePlacement?> _placementIn(Dive dive) async =>
+      dive.profile.isEmpty
+      ? null
+      : (
+          profile: dive.profile,
+          clock: DiveMediaClock.forDive(
+            dive,
+            primarySourceEntry: await _diveRepository.getPrimarySourceEntry(
+              dive.id,
+            ),
+          ),
+        );
 
   /// Confirms an ambiguous suggestion: creates the media row for the
   /// suggestion's dive and removes every candidate row for the asset.

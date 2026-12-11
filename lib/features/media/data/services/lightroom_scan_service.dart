@@ -163,6 +163,13 @@ class LightroomScanService {
     return summary;
   }
 
+  /// See [ConnectorScanCore.prepareSuggestion].
+  Future<PreparedMedia?> prepareSuggestion({
+    required ConnectedAccount account,
+    required domain.PendingPhotoSuggestion suggestion,
+    required Dive dive,
+  }) => _core.prepareSuggestion(suggestion, dive: dive, account: account);
+
   /// See [ConnectorScanCore.confirmSuggestion].
   Future<void> confirmSuggestion({
     required ConnectedAccount account,

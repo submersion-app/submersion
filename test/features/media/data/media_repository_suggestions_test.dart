@@ -67,6 +67,39 @@ void main() {
     expect(await repository.getPendingSuggestionRemoteAssetIds(), isEmpty);
   });
 
+  test('a suggestion whose asset is linked no longer lists', () async {
+    // Accepted in a sitting: Save writes the row, the suggestion stays.
+    final diveA = await createDive();
+    final diveB = await createDive();
+    await repository.createPendingSuggestion(
+      connectorSuggestion(diveId: diveA.id),
+    );
+    await repository.createPendingSuggestion(
+      connectorSuggestion(diveId: diveB.id, assetId: 'lr-asset-2'),
+    );
+    await repository.createMedia(
+      domain.MediaItem(
+        id: '',
+        diveId: diveA.id,
+        mediaType: domain.MediaType.photo,
+        sourceType: MediaSourceType.serviceConnector,
+        connectorAccountId: 'acct1',
+        remoteAssetId: 'lr-asset-1',
+        takenAt: DateTime.utc(2026, 7, 1, 10),
+        createdAt: DateTime.utc(2026, 7, 2),
+        updatedAt: DateTime.utc(2026, 7, 2),
+      ),
+    );
+
+    expect(await repository.getPendingSuggestionsForDive(diveA.id), isEmpty);
+    expect(
+      (await repository.getPendingSuggestionsForDive(
+        diveB.id,
+      )).single.remoteAssetId,
+      'lr-asset-2',
+    );
+  });
+
   test('deleteSuggestionsForRemoteAsset removes all candidate rows', () async {
     final diveA = await createDive();
     final diveB = await createDive();
