@@ -121,6 +121,24 @@ void main() {
       expect(names, {'x': 'HP100 #1', 'y': 'HP100 #2', 'z': 'HP100 #3'});
     });
 
+    test('orders a tie in creation time by id', () {
+      final names = gearDisplayNames([
+        _item('b', 'HP100', createdAt: DateTime(2026)),
+        _item('a', 'HP100', createdAt: DateTime(2026)),
+      ]);
+      expect(names, {'a': 'HP100 #1', 'b': 'HP100 #2'});
+    });
+
+    test('puts an item without a creation time after one with it, '
+        'whichever comes first in the list', () {
+      for (final order in [
+        [_item('a', 'HP100'), _item('b', 'HP100', createdAt: DateTime(2026))],
+        [_item('b', 'HP100', createdAt: DateTime(2026)), _item('a', 'HP100')],
+      ]) {
+        expect(gearDisplayNames(order), {'b': 'HP100 #1', 'a': 'HP100 #2'});
+      }
+    });
+
     test('mixes identifiers inside one group as each item allows', () {
       final names = gearDisplayNames([
         _item('a', 'HP100', serial: '111', createdAt: DateTime(2026, 1)),
