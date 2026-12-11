@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/secure_storage_backend.dart';
 import 'package:submersion/core/services/secure_storage/legacy_keychain_options.dart';
 
@@ -11,11 +12,18 @@ import 'package:submersion/core/services/secure_storage/legacy_keychain_options.
 /// unavailable; in a browser a session store that local storage takes over
 /// once the user asks to be remembered. [SecureStorageBackend] holds each
 /// build's behaviour and the reasoning behind the keychain probe.
+///
+/// An isolated run (see [activeDataIsolation]) prefixes every key, so it
+/// never sees the release app's credentials.
 class FallbackSecureStorage {
-  FallbackSecureStorage(FlutterSecureStorage storage)
-    : _backend = SecureStorageBackend(storage);
+  FallbackSecureStorage(FlutterSecureStorage storage, {String? keyPrefix})
+    : _backend = SecureStorageBackend(storage),
+      _keyPrefix =
+          keyPrefix ??
+          (activeDataIsolation == null ? '' : kIsolatedSecureKeyPrefix);
 
   final SecureStorageBackend _backend;
+  final String _keyPrefix;
 
   /// Options that select the legacy file-based keychain.
   ///
@@ -36,10 +44,12 @@ class FallbackSecureStorage {
   /// at most one throwaway write per instance.
   Future<bool> legacyKeychainRequired() => _backend.legacyKeychainRequired();
 
-  Future<String?> read({required String key}) => _backend.read(key);
+  Future<String?> read({required String key}) =>
+      _backend.read('$_keyPrefix$key');
 
   Future<void> write({required String key, required String value}) =>
-      _backend.write(key, value);
+      _backend.write('$_keyPrefix$key', value);
 
-  Future<void> delete({required String key}) => _backend.delete(key);
+  Future<void> delete({required String key}) =>
+      _backend.delete('$_keyPrefix$key');
 }

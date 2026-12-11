@@ -1,6 +1,10 @@
 /// The loopback port the MCP server binds when the diver has not chosen one.
 const kAgentAccessDefaultPort = 47831;
 
+/// The default port of an isolated run, so it does not collide with the
+/// release app.
+const kAgentAccessIsolatedDefaultPort = 47832;
+
 /// Lowest port a non-privileged process may bind.
 const kAgentAccessMinPort = 1024;
 

@@ -32,6 +32,16 @@ void main() {
       expect(prefs.read().confirmWrites, isFalse);
     });
 
+    test('a data-isolated run defaults to its own port', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = AgentAccessPreferences(
+        await SharedPreferences.getInstance(),
+        defaultPort: kAgentAccessIsolatedDefaultPort,
+      );
+      expect(prefs.read().port, kAgentAccessIsolatedDefaultPort);
+      expect(kAgentAccessIsolatedDefaultPort, isNot(kAgentAccessDefaultPort));
+    });
+
     test('an invalid stored port falls back to the default', () async {
       final tooHigh = await prefsWith({AgentAccessPreferences.portKey: 70000});
       expect(tooHigh.read().port, kAgentAccessDefaultPort);

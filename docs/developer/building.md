@@ -113,6 +113,8 @@ flutter run -d windows
 flutter run -d linux
 ```
 
+Desktop dev builds keep their own data: see [isolated dev data](isolated-dev-data.md).
+
 On macOS, `flutter run` builds the Debug configuration, which is pinned to the
 maintainer's signing team. Without access to it, see
 [macOS Signing Issues](#macos-signing-issues).

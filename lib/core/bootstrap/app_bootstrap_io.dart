@@ -12,6 +12,7 @@ import 'package:submersion/core/network/proxy/proxy_refresh_triggers.dart';
 import 'package:submersion/core/network/proxy/proxy_settings_store.dart';
 import 'package:submersion/core/network/proxy/system/system_proxy_resolver.dart';
 import 'package:submersion/core/platform/app_directories.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/global_error_handler.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -57,7 +58,11 @@ Future<void> bootstrapApp() async {
   // would strand the user's real settings under the old company name. Never
   // throws; the reports are logged once file logging is up.
   // (Windows-only and inside main(), so not reachable from the test host.)
-  final appDataMigrations = await migrateWindowsAppDataDirectories();
+  // An isolated run skips it: those folders belong to the release app.
+  final dataIsolation = activeDataIsolation;
+  final appDataMigrations = dataIsolation == null
+      ? await migrateWindowsAppDataDirectories()
+      : const <AppDataMigrationReport>[];
 
   // Initialize SharedPreferences first (needed for storage config)
   final prefs = await SharedPreferences.getInstance();
@@ -89,6 +94,12 @@ Future<void> bootstrapApp() async {
     prefs,
     p.join(appSupportDir, 'logs'),
   );
+
+  if (dataIsolation != null) {
+    const LoggerService(
+      'DataIsolation',
+    ).info('Using isolated data at ${dataIsolation.root}');
+  }
 
   // Now that file logging is wired, report what the app-data migration did.
   // Anything other than "no legacy data" is worth a line in a shared log:
