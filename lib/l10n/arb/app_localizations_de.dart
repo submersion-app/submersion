@@ -10045,6 +10045,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Support-Taucher';
 
   @override
+  String get diveRoles_builtIn => 'Integriert';
+
+  @override
+  String get diveRoles_custom => 'Benutzerdefiniert';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Standardreihenfolge wiederherstellen';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Tauchrollen in der Standardreihenfolge';
+
+  @override
+  String get diveRoles_order_undo => 'Rückgängig';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Hinzufügen';
 
   @override
@@ -10065,12 +10086,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Tauchrollen';
-
-  @override
-  String get diveRoles_builtInHeader => 'Integrierte Tauchrollen';
-
-  @override
-  String get diveRoles_customHeader => 'Benutzerdefinierte Tauchrollen';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36496,6 +36511,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'Mit Buddy';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Für die Personen auf deinen Tauchgängen sind keine Rollen erfasst';
+
+  @override
+  String get insights_social_othersRoles_error =>
+      'Rollendaten konnten nicht geladen werden';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '$count Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Tauchgänge, auf denen jemand aus deiner Begleitung die jeweilige Rolle hatte';
+
+  @override
+  String get insights_social_othersRoles_title => 'Rollen der anderen';
 
   @override
   String get insights_social_myRole_title => 'Meine Rolle';
@@ -65929,6 +65981,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorisierte Tauchgangstypen';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder =>
+      'Reihenfolge der Tauchrollen';
 
   @override
   String get settings_conflict_field_diveTypeOrder =>

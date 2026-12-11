@@ -96,6 +96,7 @@ part 'helpers/dive_computer_stand_in_migrations.dart';
 part 'helpers/dive_hand_set_fields_migrations.dart';
 part 'helpers/dive_removed_cylinders_migrations.dart';
 part 'helpers/dive_swell_range_migrations.dart';
+part 'helpers/dive_role_order_migrations.dart';
 part 'helpers/dive_type_order_migrations.dart';
 part 'helpers/dive_weight_side_migrations.dart';
 part 'helpers/dive_health_migrations.dart';

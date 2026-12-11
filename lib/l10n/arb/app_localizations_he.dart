@@ -9834,6 +9834,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'צולל תמיכה';
 
   @override
+  String get diveRoles_builtIn => 'מובנה';
+
+  @override
+  String get diveRoles_custom => 'מותאם';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'שינוי סדר $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'איפוס לסדר ברירת המחדל';
+
+  @override
+  String get diveRoles_order_resetDone => 'תפקידי הצלילה חזרו לסדר ברירת המחדל';
+
+  @override
+  String get diveRoles_order_undo => 'ביטול';
+
+  @override
   String get diveRoles_addDialog_addButton => 'הוסף';
 
   @override
@@ -9853,12 +9873,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'תפקידי צלילה';
-
-  @override
-  String get diveRoles_builtInHeader => 'תפקידי צלילה מובנים';
-
-  @override
-  String get diveRoles_customHeader => 'תפקידי צלילה מותאמים';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -35672,6 +35686,42 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'עם שותף';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'לא נרשמו תפקידים לאנשים בצלילות שלך';
+
+  @override
+  String get insights_social_othersRoles_error => 'טעינת נתוני התפקידים נכשלה';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אנשים',
+      one: 'אדם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'צלילות שבהן מישהו שצללת איתו מילא כל תפקיד';
+
+  @override
+  String get insights_social_othersRoles_title => 'תפקידי האחרים';
 
   @override
   String get insights_social_myRole_title => 'התפקיד שלי';
@@ -64698,6 +64748,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'סוגי צלילה מועדפים';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'סדר תפקידי הצלילה';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'סדר סוגי הצלילה';

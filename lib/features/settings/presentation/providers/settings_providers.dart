@@ -884,6 +884,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Null means alphabetical by the name shown on screen.
   final List<String>? diveTypeOrder;
 
+  /// This diver's own order of dive roles, as dive role ids (issue #5581).
+  /// Null means the default order: built-in roles, then custom ones.
+  final List<String>? diveRoleOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -1239,6 +1243,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.diveTypeOrder,
+    this.diveRoleOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1511,6 +1516,8 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? favouriteDiveTypeIds,
     List<String>? diveTypeOrder,
     bool clearDiveTypeOrder = false,
+    List<String>? diveRoleOrder,
+    bool clearDiveRoleOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1809,6 +1816,9 @@ class AppSettings implements UnitFormatterSettings {
       diveTypeOrder: clearDiveTypeOrder
           ? null
           : (diveTypeOrder ?? this.diveTypeOrder),
+      diveRoleOrder: clearDiveRoleOrder
+          ? null
+          : (diveRoleOrder ?? this.diveRoleOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -2951,6 +2961,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Returns the dive types to alphabetical order (issue #5418).
   Future<void> resetDiveTypeOrder() =>
       _update((s) => s.copyWith(clearDiveTypeOrder: true));
+
+  /// Sets this diver's own order of dive roles (issue #5581), as dive role
+  /// ids in order.
+  Future<void> setDiveRoleOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveRoleOrder: copy));
+  }
+
+  /// Returns the dive roles to their default order (issue #5581).
+  Future<void> resetDiveRoleOrder() =>
+      _update((s) => s.copyWith(clearDiveRoleOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));

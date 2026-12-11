@@ -3,9 +3,11 @@ import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/ordering/id_order.dart';
+
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
-import 'package:submersion/features/dive_roles/presentation/dive_role_display.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
+import 'package:submersion/features/dive_roles/presentation/widgets/dive_role_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -13,8 +15,11 @@ import 'package:submersion/shared/widgets/built_in_show_column.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
 /// Settings page managing the per-dive role vocabulary (#551): built-in
-/// roles are listed read-only; custom roles can be added, renamed, and
-/// deleted (delete is blocked while any dive references the role).
+/// roles can be hidden from the pickers; custom roles can be added, renamed,
+/// and deleted (delete is blocked while any dive references the role).
+/// Every role is listed in the diver's own order (issue #5581): dragging a
+/// row's handle sets that order, and the app bar's reset returns it to the
+/// default, built-ins first.
 class DiveRolesPage extends ConsumerWidget {
   const DiveRolesPage({super.key});
 
@@ -24,6 +29,7 @@ class DiveRolesPage extends ConsumerWidget {
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveRoles),
     );
+    final order = ref.watch(diveRoleOrderProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -33,6 +39,15 @@ class DiveRolesPage extends ConsumerWidget {
           onPressed: () => context.pop(),
           tooltip: context.l10n.common_action_back,
         ),
+        actions: [
+          IconButton(
+            key: const Key('dive-roles-reset'),
+            icon: const Icon(Icons.restart_alt),
+            tooltip: context.l10n.diveRoles_order_reset,
+            // Nothing to reset while the order is already the default.
+            onPressed: order == null ? null : () => _reset(context, ref, order),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddDiveRoleDialog(context, ref),
@@ -45,36 +60,43 @@ class DiveRolesPage extends ConsumerWidget {
         error: (e, st) =>
             Center(child: Text('${context.l10n.common_label_error}: $e')),
         data: (diveRoles) {
-          final builtInRoles = diveRoles.where((r) => r.isBuiltIn).toList();
-          final customRoles = diveRoles.where((r) => !r.isBuiltIn).toList();
+          final ordered = orderedByIds(diveRoles, order, idOf: (r) => r.id);
+          final ids = [for (final r in ordered) r.id];
 
-          return ListView(
-            padding: kFabListPadding,
-            children: [
-              if (customRoles.isNotEmpty) ...[
-                _buildSectionHeader(
-                  context,
-                  context.l10n.diveRoles_customHeader,
-                ),
-                ...customRoles.map(
-                  (role) =>
-                      _buildDiveRoleTile(context, ref, role, canEdit: true),
-                ),
-                const Divider(),
-              ],
-              BuiltInShowColumnHeader(
-                title: context.l10n.diveRoles_builtInHeader,
-                titleStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              ...builtInRoles.map(
-                (role) => _buildDiveRoleTile(
-                  context,
-                  ref,
-                  role,
-                  canEdit: false,
-                  isHidden: hidden.contains(role.id),
+          return CustomScrollView(
+            slivers: [
+              // Labels the Show switches on the built-in rows.
+              const SliverToBoxAdapter(child: BuiltInShowColumnHeader()),
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: kFabListPadding.bottom),
+                sliver: SliverReorderableList(
+                  itemCount: ordered.length,
+                  // The first drag writes the whole list as displayed, so
+                  // every role, hidden built-ins included, keeps its place.
+                  onReorderItem: (oldIndex, newIndex) => ref
+                      .read(settingsProvider.notifier)
+                      .setDiveRoleOrder(movedIdOrder(ids, oldIndex, newIndex)),
+                  // Not `context`: the row callbacks below must keep the
+                  // page's context, which outlives a row that a delete or a
+                  // reload unmounts before their snack bars show.
+                  itemBuilder: (_, index) {
+                    final role = ordered[index];
+                    return DiveRoleTile(
+                      key: ValueKey('dive-role-${role.id}'),
+                      role: role,
+                      index: index,
+                      isHidden: role.isBuiltIn && hidden.contains(role.id),
+                      onRename: () => _showRenameDialog(context, ref, role),
+                      onDelete: () => _confirmDelete(context, ref, role),
+                      onShownChanged: (shown) => ref
+                          .read(settingsProvider.notifier)
+                          .setBuiltInHidden(
+                            BuiltInCatalog.diveRoles,
+                            role.id,
+                            !shown,
+                          ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -84,64 +106,28 @@ class DiveRolesPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
+  /// Returns to the default order, with an Undo that restores [previous].
+  void _reset(BuildContext context, WidgetRef ref, List<String> previous) {
+    ref.read(settingsProvider.notifier).resetDiveRoleOrder();
+    final l10n = context.l10n;
+    // Read through the container, not this page's ref: the snack bar
+    // outlives the page, so Undo can be tapped after the diver leaves it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.diveRoles_order_resetDone),
+          persist: false,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: l10n.diveRoles_order_undo,
+            onPressed: () => container
+                .read(settingsProvider.notifier)
+                .setDiveRoleOrder(previous),
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDiveRoleTile(
-    BuildContext context,
-    WidgetRef ref,
-    DiveRole role, {
-    required bool canEdit,
-    bool isHidden = false,
-  }) {
-    return ListTile(
-      // A hidden built-in stays listed so it can be shown again (issue #401).
-      textColor: isHidden ? Theme.of(context).disabledColor : null,
-      leading: Icon(
-        canEdit ? Icons.group_outlined : Icons.groups,
-        color: isHidden
-            ? Theme.of(context).disabledColor
-            : canEdit
-            ? Theme.of(context).colorScheme.secondary
-            : Theme.of(context).colorScheme.primary,
-      ),
-      title: Text(role.localizedName(context.l10n)),
-      trailing: canEdit
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _showRenameDialog(context, ref, role),
-                  tooltip: context.l10n.diveRoles_renameTooltip,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _confirmDelete(context, ref, role),
-                  tooltip: context.l10n.diveRoles_deleteTooltip,
-                ),
-              ],
-            )
-          : BuiltInShowSwitch(
-              switchKey: builtInShowSwitchKey(
-                BuiltInCatalog.diveRoles,
-                role.id,
-              ),
-              shown: !isHidden,
-              onChanged: (shown) => ref
-                  .read(settingsProvider.notifier)
-                  .setBuiltInHidden(BuiltInCatalog.diveRoles, role.id, !shown),
-            ),
-    );
+      );
   }
 
   Future<void> _showAddDiveRoleDialog(

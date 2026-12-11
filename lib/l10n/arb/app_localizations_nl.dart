@@ -9996,6 +9996,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'Supportduiker';
 
   @override
+  String get diveRoles_builtIn => 'Ingebouwd';
+
+  @override
+  String get diveRoles_custom => 'Aangepast';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '$name verplaatsen';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Standaardvolgorde herstellen';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Duikrollen terug in de standaardvolgorde';
+
+  @override
+  String get diveRoles_order_undo => 'Ongedaan maken';
+
+  @override
   String get diveRoles_addDialog_addButton => 'Toevoegen';
 
   @override
@@ -10015,12 +10036,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Duikrollen';
-
-  @override
-  String get diveRoles_builtInHeader => 'Ingebouwde duikrollen';
-
-  @override
-  String get diveRoles_customHeader => 'Aangepaste duikrollen';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36337,6 +36352,42 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'Met buddy';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'Geen rollen vastgelegd voor de mensen op je duiken';
+
+  @override
+  String get insights_social_othersRoles_error => 'Kan rolgegevens niet laden';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personen',
+      one: '$count persoon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Duiken waarop iemand met wie je dook elke rol had';
+
+  @override
+  String get insights_social_othersRoles_title => 'Rollen van anderen';
 
   @override
   String get insights_social_myRole_title => 'Mijn rol';
@@ -65669,6 +65720,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favoriete duiktypes';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'Volgorde van duikrollen';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'Volgorde van duiktypes';

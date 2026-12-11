@@ -483,6 +483,7 @@ class DiverSettingsRepository {
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
                 diveTypeOrder: Value(encodeDiveTypeOrder(s.diveTypeOrder)),
+                diveRoleOrder: Value(encodeDiveTypeOrder(s.diveRoleOrder)),
                 defaultShowEstimatedTankPressure: Value(
                   s.defaultShowEstimatedTankPressure,
                 ),
@@ -936,6 +937,7 @@ class DiverSettingsRepository {
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
       diveTypeOrder: Value(encodeDiveTypeOrder(settings.diveTypeOrder)),
+      diveRoleOrder: Value(encodeDiveTypeOrder(settings.diveRoleOrder)),
       defaultShowEstimatedTankPressure: Value(
         settings.defaultShowEstimatedTankPressure,
       ),
@@ -1258,6 +1260,7 @@ class DiverSettingsRepository {
       defaultShowDecoZone: row.defaultShowDecoZone,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
       diveTypeOrder: decodeDiveTypeOrder(row.diveTypeOrder),
+      diveRoleOrder: decodeDiveTypeOrder(row.diveRoleOrder),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
       notificationsEnabled: row.notificationsEnabled,
@@ -1554,18 +1557,19 @@ List<String> decodePreferredCurrencyCodes(String? raw) {
   }
 }
 
-/// JSON-encodes a diver's order of dive types (issue #5418); null when there
-/// is none, so a diver who never reordered keeps the alphabetical default.
+/// JSON-encodes a diver's order of dive types (issue #5418) or of dive roles
+/// (issue #5581); null when there is none, so a diver who never reordered
+/// keeps the default order.
 @visibleForTesting
 String? encodeDiveTypeOrder(List<String>? ids) {
   if (ids == null || ids.isEmpty) return null;
   return jsonEncode(ids);
 }
 
-/// The order of dive types stored in [raw]: null (alphabetical) for null,
-/// empty, malformed or `[]`, otherwise the string entries in order, each id
-/// at its first position. A bad sync payload falls back to alphabetical
-/// rather than an order nobody chose.
+/// The order of dive types or dive roles stored in [raw]: null (the
+/// default order) for null, empty, malformed or `[]`, otherwise the string
+/// entries in order, each id at its first position. A bad sync payload
+/// falls back to the default rather than an order nobody chose.
 @visibleForTesting
 List<String>? decodeDiveTypeOrder(String? raw) {
   if (raw == null || raw.isEmpty) return null;

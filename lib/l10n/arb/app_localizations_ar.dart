@@ -10231,6 +10231,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveRole_builtin_supportDiver => 'غواص دعم';
 
   @override
+  String get diveRoles_builtIn => 'مدمج';
+
+  @override
+  String get diveRoles_custom => 'مخصص';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'إعادة التعيين إلى الترتيب الافتراضي';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'عادت أدوار الغوص إلى ترتيبها الافتراضي';
+
+  @override
+  String get diveRoles_order_undo => 'تراجع';
+
+  @override
   String get diveRoles_addDialog_addButton => 'إضافة';
 
   @override
@@ -10250,12 +10271,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'أدوار الغوص';
-
-  @override
-  String get diveRoles_builtInHeader => 'أدوار الغوص المدمجة';
-
-  @override
-  String get diveRoles_customHeader => 'أدوار الغوص المخصصة';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -36993,6 +37008,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => 'مع رفيق';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'لم تُسجَّل أدوار للأشخاص في غوصاتك';
+
+  @override
+  String get insights_social_othersRoles_error => 'تعذّر تحميل بيانات الأدوار';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'الغوصات التي شغل فيها أحد رفاقك كل دور';
+
+  @override
+  String get insights_social_othersRoles_title => 'أدوار الآخرين';
 
   @override
   String get insights_social_myRole_title => 'دوري';
@@ -67083,6 +67140,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'أنواع الغوص المفضلة';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => 'ترتيب أدوار الغوص';
 
   @override
   String get settings_conflict_field_diveTypeOrder => 'ترتيب أنواع الغوص';

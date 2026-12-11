@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/ordering/id_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddies_by_role_order.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/legacy_buddy_text_section.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -35,6 +37,8 @@ class DiveBuddiesSection extends ConsumerWidget {
         ? diveBuddiesList.current(session)
         : null;
     final buddiesAsync = held == null ? stored : AsyncValue.data(held);
+    // People and their roles in the diver's own role order (issue #5581).
+    final ranks = ref.watch(diveRoleRanksProvider);
     // Only the own-role row needs the dive's owner; it draws a placeholder
     // while the owner loads rather than holding back the whole card.
     final ownerAsync = dive.diverRoleIds.isEmpty
@@ -93,7 +97,8 @@ class DiveBuddiesSection extends ConsumerWidget {
                     ),
                   )
                 else
-                  ...buddies.map((bwr) => _buildBuddyTile(context, bwr)),
+                  for (final bwr in buddiesInRoleOrder(buddies, ranks))
+                    _buildBuddyTile(context, bwr, ranks),
                 // Other profiles' logs of this outing (issue #2002).
                 LoggedWithTiles(diveId: dive.id),
               ],
@@ -111,7 +116,11 @@ class DiveBuddiesSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildBuddyTile(BuildContext context, BuddyWithRole bwr) {
+  Widget _buildBuddyTile(
+    BuildContext context,
+    BuddyWithRole bwr,
+    Map<String, int> ranks,
+  ) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: ProfileAvatar(
@@ -120,7 +129,9 @@ class DiveBuddiesSection extends ConsumerWidget {
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       ),
       title: Text(bwr.buddy.name),
-      subtitle: Text(bwr.roles.joinedLocalizedNames(context.l10n)),
+      subtitle: Text(
+        rolesInDiverOrder(bwr.roles, ranks).joinedLocalizedNames(context.l10n),
+      ),
       trailing: const Icon(Icons.chevron_right, size: 20),
       onTap: () => context.push('/buddies/${bwr.buddy.id}'),
     );
@@ -137,7 +148,7 @@ class DiveBuddiesSection extends ConsumerWidget {
     final rolesById =
         ref.watch(diveRoleMapProvider).value ?? const <String, DiveRole>{};
     final label = rolesForIds(
-      dive.diverRoleIds,
+      sortedByIdRank(dive.diverRoleIds, ref.watch(diveRoleRanksProvider)),
       rolesById,
     ).joinedLocalizedNames(context.l10n);
     final owner = ownerAsync.value;
