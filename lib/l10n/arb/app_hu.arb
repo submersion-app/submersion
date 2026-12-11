@@ -4922,6 +4922,9 @@
   "equipment_detail_notFoundTitle": "Felszerelés nem található",
   "equipment_detail_notesTitle": "Megjegyzések",
   "equipment_detail_ownedForLabel": "Birtoklási idő",
+  "equipment_ownershipEnd_retiredOnLabel": "Kivonva",
+  "equipment_ownershipEnd_soldOnLabel": "Eladva",
+  "equipment_ownershipEnd_lostOnLabel": "Elveszett",
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "Üzemidő",
   "attrLabel_cell_slot": "Cellahely",
   "attrLabel_installed_date": "Beszerelve",
+  "attrLabel_ownership_end_date": "Birtoklás vége",
   "attrLabel_rechargeable": "Újratölthető",
   "attrLabel_battery_type": "Akkumulátor",
   "attrLabel_battery_capacity_wh": "Akkukapacitás (Wh)",

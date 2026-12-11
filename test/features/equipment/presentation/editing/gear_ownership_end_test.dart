@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+
+/// The date a retired, sold or lost item left the diver's hands, set in
+/// the Details card (issue #5588).
+void main() {
+  final today = DateTime(2026, 12, 11);
+  final gone = DateTime(2010, 2, 1);
+  const key = EquipmentAttrKeys.ownershipEndDate;
+
+  EquipmentAttribute endOn(DateTime date) => EquipmentAttribute.curated(
+    equipmentId: 'g1',
+    key: key,
+    valueNum: date.millisecondsSinceEpoch.toDouble(),
+  );
+
+  group('gearOwnershipEndAfterStatus', () {
+    test('an ending status with no date gets today', () {
+      for (final status in [
+        EquipmentStatus.retired,
+        EquipmentStatus.sold,
+        EquipmentStatus.lost,
+      ]) {
+        final end = gearOwnershipEndAfterStatus(
+          null,
+          status,
+          now: DateTime(2026, 12, 11, 15, 42),
+        );
+        expect(end?.key, key, reason: status.name);
+        expect(
+          end?.valueNum,
+          today.millisecondsSinceEpoch.toDouble(),
+          reason: 'the calendar day, not the moment',
+        );
+      }
+    });
+
+    test('a date already there stays, from Retired to Sold', () {
+      final kept = endOn(gone);
+      expect(
+        gearOwnershipEndAfterStatus(kept, EquipmentStatus.sold, now: today),
+        same(kept),
+      );
+    });
+
+    test('any other status clears it', () {
+      for (final status in [
+        EquipmentStatus.active,
+        EquipmentStatus.spare,
+        EquipmentStatus.needsService,
+        EquipmentStatus.inService,
+        EquipmentStatus.loaned,
+        EquipmentStatus.wanted,
+      ]) {
+        expect(
+          gearOwnershipEndAfterStatus(endOn(gone), status, now: today),
+          isNull,
+          reason: status.name,
+        );
+      }
+    });
+  });
+
+  group('Details editor', () {
+    const regulator = EquipmentItem(
+      id: 'g1',
+      name: 'Apex',
+      type: EquipmentType.regulator,
+    );
+
+    setUp(() async {
+      await setUpTestDatabase();
+      addTearDown(SyncCoordinator.reset);
+    });
+    tearDown(tearDownTestDatabase);
+
+    Future<EditSession<EquipmentItem>> pumpEditor(
+      WidgetTester tester,
+      EquipmentItem item,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(800, 2600);
+      addTearDown(tester.view.reset);
+      final session = EditSession(item);
+      addTearDown(session.dispose);
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides,
+            activeEquipmentProvider.overrideWith(
+              (ref) => Future.value(const <EquipmentItem>[]),
+            ),
+            equipmentDiveCountProvider(item.id).overrideWith((ref) async => 3),
+            equipmentTripCountProvider(item.id).overrideWith((ref) async => 1),
+          ].cast(),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GearItemDetailsEditor(session: session),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return session;
+    }
+
+    final endField = find.byKey(const ValueKey('gear-edit-ownership-end'));
+
+    Future<void> pickStatus(WidgetTester tester, String label) async {
+      await tester.tap(find.byKey(const ValueKey('gear-edit-status')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('gear in hand shows no end date', (tester) async {
+      await pumpEditor(tester, regulator);
+      expect(endField, findsNothing);
+    });
+
+    testWidgets('retiring it offers today, labelled by the status', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+
+      await pickStatus(tester, 'Retired');
+
+      expect(endField, findsOneWidget);
+      expect(find.text('Retired on'), findsOneWidget);
+      expect(session.working.ownershipEndDate, isNotNull);
+      final now = DateTime.now();
+      expect(
+        session.working.ownershipEndDate,
+        DateTime(now.year, now.month, now.day),
+      );
+
+      await pickStatus(tester, 'Sold');
+      expect(find.text('Sold on'), findsOneWidget);
+
+      await pickStatus(tester, 'Lost');
+      expect(find.text('Lost on'), findsOneWidget);
+    });
+
+    testWidgets('bringing it back clears the date', (tester) async {
+      final retired = regulator.copyWith(
+        status: EquipmentStatus.retired,
+        isActive: false,
+        attributes: [endOn(gone)],
+      );
+      final session = await pumpEditor(tester, retired);
+      expect(endField, findsOneWidget);
+
+      await pickStatus(tester, 'Active');
+
+      expect(endField, findsNothing);
+      expect(session.working.ownershipEndDate, isNull);
+    });
+
+    testWidgets('opening an undated gone item changes nothing', (tester) async {
+      final sold = regulator.copyWith(
+        status: EquipmentStatus.sold,
+        isActive: false,
+      );
+      final session = await pumpEditor(tester, sold);
+
+      expect(endField, findsOneWidget);
+      expect(session.working.ownershipEndDate, isNull);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('the date can be cleared', (tester) async {
+      final lost = regulator.copyWith(
+        status: EquipmentStatus.lost,
+        attributes: [endOn(gone)],
+      );
+      final session = await pumpEditor(tester, lost);
+
+      await tester.tap(
+        find.descendant(of: endField, matching: find.byIcon(Icons.clear)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(session.working.ownershipEndDate, isNull);
+    });
+
+    testWidgets('Owned For runs to the end date', (tester) async {
+      final retired = regulator.copyWith(
+        status: EquipmentStatus.retired,
+        isActive: false,
+        purchaseDate: DateTime(2004, 2, 1),
+        attributes: [endOn(gone)],
+      );
+      await pumpEditor(tester, retired);
+
+      expect(find.text('Owned For'), findsOneWidget);
+      expect(find.textContaining('6 years'), findsOneWidget);
+    });
+
+    testWidgets('Owned For is hidden for gone gear without an end', (
+      tester,
+    ) async {
+      final retired = regulator.copyWith(
+        status: EquipmentStatus.retired,
+        isActive: false,
+        purchaseDate: DateTime(2004, 2, 1),
+      );
+      await pumpEditor(tester, retired);
+
+      expect(find.text('Owned For'), findsNothing);
+    });
+  });
+}

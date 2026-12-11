@@ -27370,6 +27370,24 @@ abstract class AppLocalizations {
   /// **'Owned For'**
   String get equipment_detail_ownedForLabel;
 
+  /// Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Retired on'**
+  String get equipment_ownershipEnd_retiredOnLabel;
+
+  /// Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Sold on'**
+  String get equipment_ownershipEnd_soldOnLabel;
+
+  /// Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)
+  ///
+  /// In en, this message translates to:
+  /// **'Lost on'**
+  String get equipment_ownershipEnd_lostOnLabel;
+
   /// No description provided for @equipment_detail_parentWithStatus.
   ///
   /// In en, this message translates to:
@@ -70734,6 +70752,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installed'**
   String get attrLabel_installed_date;
+
+  /// No description provided for @attrLabel_ownership_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership ended'**
+  String get attrLabel_ownership_end_date;
 
   /// No description provided for @attrLabel_rechargeable.
   ///

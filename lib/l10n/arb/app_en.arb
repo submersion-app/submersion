@@ -10470,6 +10470,12 @@
   "equipment_detail_notFoundTitle": "Equipment Not Found",
   "equipment_detail_notesTitle": "Notes",
   "equipment_detail_ownedForLabel": "Owned For",
+  "equipment_ownershipEnd_retiredOnLabel": "Retired on",
+  "@equipment_ownershipEnd_retiredOnLabel": {"description": "Label of the date a retired item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_soldOnLabel": "Sold on",
+  "@equipment_ownershipEnd_soldOnLabel": {"description": "Label of the date a sold item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
+  "equipment_ownershipEnd_lostOnLabel": "Lost on",
+  "@equipment_ownershipEnd_lostOnLabel": {"description": "Label of the date a lost item left the diver's hands, in the gear editor and on the item page (issue #5588)"},
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -27800,6 +27806,7 @@
   "attrLabel_burn_time_h": "Burn time",
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
+  "attrLabel_ownership_end_date": "Ownership ended",
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",

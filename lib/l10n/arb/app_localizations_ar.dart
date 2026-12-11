@@ -17554,6 +17554,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'مدة الملكية';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'تاريخ الإيقاف';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'تاريخ البيع';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'تاريخ الفقدان';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -46156,6 +46165,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'تاريخ التركيب';
+
+  @override
+  String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';

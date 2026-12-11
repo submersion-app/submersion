@@ -393,6 +393,27 @@ bool gearIsActive(EquipmentStatus status) =>
     status != EquipmentStatus.sold &&
     status != EquipmentStatus.wanted;
 
+/// The end date to hold once the status changes to [status] (issue #5588):
+/// [current] when it ends ownership and a date is there, today's calendar
+/// date when one is missing, and none for any other status, so an item
+/// brought back carries no stale end into a later retirement. Called on a
+/// status change only, never on opening, so an undated old item stays
+/// as it was stored.
+EquipmentAttribute? gearOwnershipEndAfterStatus(
+  EquipmentAttribute? current,
+  EquipmentStatus status, {
+  required DateTime now,
+}) {
+  if (!EquipmentItem.endsOwnershipStatuses.contains(status)) return null;
+  if (current?.valueNum != null) return current;
+  final day = DateTime(now.year, now.month, now.day);
+  return EquipmentAttribute.curated(
+    equipmentId: '',
+    key: EquipmentAttrKeys.ownershipEndDate,
+    valueNum: day.millisecondsSinceEpoch.toDouble(),
+  );
+}
+
 /// The status the item is shown with: a legacy row out of the kit with a
 /// status that does not say so shows as Retired, so saving it does not
 /// bring it back (#636). Sold and wanted keep their own.

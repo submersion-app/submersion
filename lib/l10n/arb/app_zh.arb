@@ -5325,6 +5325,9 @@
   "equipment_detail_notFoundTitle": "装备未找到",
   "equipment_detail_notesTitle": "备注",
   "equipment_detail_ownedForLabel": "拥有为",
+  "equipment_ownershipEnd_retiredOnLabel": "停用日期",
+  "equipment_ownershipEnd_soldOnLabel": "出售日期",
+  "equipment_ownershipEnd_lostOnLabel": "丢失日期",
   "equipment_detail_parentWithStatus": "{name}（{status}）",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "续航时间",
   "attrLabel_cell_slot": "电池槽位",
   "attrLabel_installed_date": "安装日期",
+  "attrLabel_ownership_end_date": "不再拥有日期",
   "attrLabel_rechargeable": "可充电",
   "attrLabel_battery_type": "电池",
   "attrLabel_battery_capacity_wh": "电池容量（瓦时）",

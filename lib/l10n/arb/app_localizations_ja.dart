@@ -16649,6 +16649,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_ownedForLabel => '所有期間';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => '引退日';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => '売却日';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => '紛失日';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name（$status）';
   }
@@ -43506,6 +43515,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => '取り付け日';
+
+  @override
+  String get attrLabel_ownership_end_date => '所有終了日';
 
   @override
   String get attrLabel_rechargeable => '充電式';

@@ -5203,6 +5203,9 @@
   "equipment_detail_notFoundTitle": "Equipo no encontrado",
   "equipment_detail_notesTitle": "Notas",
   "equipment_detail_ownedForLabel": "En posesión durante",
+  "equipment_ownershipEnd_retiredOnLabel": "Retirado el",
+  "equipment_ownershipEnd_soldOnLabel": "Vendido el",
+  "equipment_ownershipEnd_lostOnLabel": "Perdido el",
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "Autonomía",
   "attrLabel_cell_slot": "Posición de la célula",
   "attrLabel_installed_date": "Instalada el",
+  "attrLabel_ownership_end_date": "Fin de la propiedad",
   "attrLabel_rechargeable": "Recargable",
   "attrLabel_battery_type": "Batería",
   "attrLabel_battery_capacity_wh": "Capacidad de batería (Wh)",

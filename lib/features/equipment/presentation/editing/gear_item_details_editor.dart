@@ -13,6 +13,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_ownership_end_field.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -248,9 +249,24 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                   ),
               ],
               onChanged: (value) {
-                if (value != null) _session.set(gearStatusField, value);
+                if (value == null) return;
+                _session.set(gearStatusField, value);
+                // When it left the diver's hands (issue #5588): today for
+                // a status that ends ownership, none for one that does not.
+                final endField = gearAttributeField(
+                  EquipmentAttrKeys.ownershipEndDate,
+                );
+                _session.set(
+                  endField,
+                  gearOwnershipEndAfterStatus(
+                    _session.valueOf(endField),
+                    value,
+                    now: DateTime.now(),
+                  ),
+                );
               },
             ),
+            GearOwnershipEndField(session: _session, units: units),
             const SizedBox(height: 16),
             // What the item is fitted to, for the child types only (v202).
             // Wishlist gear (#2025) cannot be fitted into anything yet.
