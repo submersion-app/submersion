@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dashboard/domain/home_outings.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Where an outing map's camera stands.
 typedef OutingMapCamera = ({LatLng center, double zoom});
@@ -180,21 +181,6 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
   OutingMapCamera? _placed;
   int _generation = 0;
 
-  /// Given to flutter_map so the map is no stop in the Tab order: with the
-  /// keys off it has nothing to show or do there. Its credits button keeps
-  /// its own focus.
-  final FocusNode _focus = FocusNode(
-    debugLabel: 'OutingSitesMap',
-    skipTraversal: true,
-    canRequestFocus: false,
-  );
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
   @override
   void didUpdateWidget(OutingSitesMap oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -237,58 +223,47 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
         if (size.isEmpty || !size.isFinite) return const SizedBox.shrink();
         final camera = _cameraFor(points, size);
         return _CreditsOnlyHitTest(
-          child: FlutterMap(
-            key: ValueKey(_generation),
-            options: MapOptions(
-              initialCenter: camera.center,
-              initialZoom: camera.zoom,
-              backgroundColor: scheme.primaryContainer,
-              interactionOptions: InteractionOptions(
-                flags: InteractiveFlag.none,
-                // flutter_map's defaults take focus and pan with the arrow
-                // keys whatever the flags say, which would move the camera.
-                keyboardOptions: KeyboardOptions(
-                  enableArrowKeysPanning: false,
-                  autofocus: false,
-                  focusNode: _focus,
+          child: LockedMapInteraction(
+            builder: (locked) => FlutterMap(
+              key: ValueKey(_generation),
+              options: MapOptions(
+                initialCenter: camera.center,
+                initialZoom: camera.zoom,
+                backgroundColor: scheme.primaryContainer,
+                interactionOptions: locked,
+              ),
+              children: [
+                // The camera never moves (see [OutingSitesMap.cameraFor]),
+                // so tiles may show at once, and a postcard swiped back shows
+                // its map without a blink.
+                const SubmersionMapLayers(
+                  overlays: MapOverlayScope.none,
+                  tileDisplay: TileDisplay.instantaneous(),
                 ),
-                // So does a click or drag with a Control key held: it turns
-                // the map.
-                cursorKeyboardRotationOptions:
-                    CursorKeyboardRotationOptions.disabled(),
-              ),
-            ),
-            children: [
-              // The camera never moves (see [OutingSitesMap.cameraFor]),
-              // so tiles may show at once, and a postcard swiped back shows
-              // its map without a blink.
-              const SubmersionMapLayers(
-                overlays: MapOverlayScope.none,
-                tileDisplay: TileDisplay.instantaneous(),
-              ),
-              MarkerLayer(
-                markers: [
-                  for (final p in points)
-                    Marker(
-                      point: p,
-                      width: 22,
-                      height: 22,
-                      child: _SitePin(
-                        color: scheme.primary,
-                        ring: scheme.onPrimary,
+                MarkerLayer(
+                  markers: [
+                    for (final p in points)
+                      Marker(
+                        point: p,
+                        width: 22,
+                        height: 22,
+                        child: _SitePin(
+                          color: scheme.primary,
+                          ring: scheme.onPrimary,
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              if (widget.overlay case final overlay?)
-                Positioned.fill(child: IgnorePointer(child: overlay)),
-              // Each tile source requires visible credit, folded here into
-              // an info button that has to stay tappable, so it comes last
-              // and nothing is drawn over it.
-              const _Credits(
-                child: MapAttribution(overlays: MapOverlayScope.none),
-              ),
-            ],
+                  ],
+                ),
+                if (widget.overlay case final overlay?)
+                  Positioned.fill(child: IgnorePointer(child: overlay)),
+                // Each tile source requires visible credit, folded here into
+                // an info button that has to stay tappable, so it comes last
+                // and nothing is drawn over it.
+                const _Credits(
+                  child: MapAttribution(overlays: MapOverlayScope.none),
+                ),
+              ],
+            ),
           ),
         );
       },

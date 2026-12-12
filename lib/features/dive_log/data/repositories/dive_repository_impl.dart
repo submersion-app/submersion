@@ -171,8 +171,10 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
   weatherCode: dive.weatherCode,
 );
 
-/// A dive that a conditions fetch can still do something for: it has a
-/// location and at least one weather column is empty.
+/// A logged dive a conditions fetch has a location for. From
+/// [DiveRepository.getDivesNeedingConditions] it also has at least one empty
+/// weather column; from [DiveRepository.getConditionsCandidates] with
+/// `missingOnly: false` its weather may already be complete.
 ///
 /// [latitude] and [longitude] are the site's coordinates when it has them,
 /// otherwise the dive's own entry GPS fix, otherwise its exit fix (#4329).
@@ -188,7 +190,8 @@ typedef ConditionsCandidate = ({
 
 /// `dives.weather_fetched_at` holds Unix seconds, where most columns here hold
 /// milliseconds (issue #4119), so every read and write goes through this pair.
-int? _weatherStamp(DateTime? fetchedAt) =>
+/// Public so an agent's dive writes stamp the column the same way.
+int? weatherStamp(DateTime? fetchedAt) =>
     fetchedAt == null ? null : fetchedAt.millisecondsSinceEpoch ~/ 1000;
 
 DateTime? _weatherStampTime(int? stamp) =>
@@ -1472,6 +1475,16 @@ class DiveRepository {
   Future<List<ConditionsCandidate>> getDivesNeedingConditions({
     String? diverId,
     Set<String>? diveIds,
+  }) => getConditionsCandidates(diverId: diverId, diveIds: diveIds);
+
+  /// Logged dives a conditions fetch has a location for, restricted to
+  /// [diveIds] when given, newest first. With [missingOnly], only those with
+  /// an empty weather column, as [getDivesNeedingConditions]; without it,
+  /// complete ones too, for a fetch that replaces their weather.
+  Future<List<ConditionsCandidate>> getConditionsCandidates({
+    String? diverId,
+    Set<String>? diveIds,
+    bool missingOnly = true,
   }) async {
     try {
       final sites = _db.diveSites;
@@ -1492,7 +1505,11 @@ class DiveRepository {
             sites.longitude,
           ])
           ..where(
-            _conditionsScope(diverId: diverId, diveIds: chunk) &
+            _conditionsScope(
+                  diverId: diverId,
+                  diveIds: chunk,
+                  missingOnly: missingOnly,
+                ) &
                 _hasConditionsLocation(sites),
           );
         query.join([leftOuterJoin(sites, sites.id.equalsExp(dives.siteId))]);
@@ -1609,7 +1626,7 @@ class DiveRepository {
                 ? Value(source.name)
                 : const Value.absent(),
             weatherFetchedAt: stampProvenance
-                ? Value(_weatherStamp(fetchedAt))
+                ? Value(weatherStamp(fetchedAt))
                 : const Value.absent(),
             updatedAt: Value(now),
           ),
@@ -1710,7 +1727,7 @@ class DiveRepository {
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
             weatherSource: Value(source.name),
-            weatherFetchedAt: Value(_weatherStamp(fetchedAt)),
+            weatherFetchedAt: Value(weatherStamp(fetchedAt)),
             updatedAt: Value(now),
           ),
         );
@@ -2697,6 +2714,7 @@ class DiveRepository {
                 entryMethod: Value(dive.entryMethod?.name),
                 exitMethod: Value(dive.exitMethod?.name),
                 waterType: Value(dive.waterType?.name),
+                exposureProtection: Value(dive.exposureProtection?.name),
                 altitude: Value(dive.altitude),
                 surfacePressure: Value(dive.surfacePressure),
                 // Entry/exit GPS (previously dropped on create, so file-imported
@@ -2714,7 +2732,7 @@ class DiveRepository {
                 weatherDescription: Value(dive.weatherDescription),
                 weatherCode: Value(dive.weatherCode),
                 weatherSource: Value(dive.weatherSource?.name),
-                weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+                weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
                 // Surface interval and deco settings
                 surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
                 gradientFactorLow: Value(dive.gradientFactorLow),
@@ -3063,6 +3081,7 @@ class DiveRepository {
             entryMethod: Value(dive.entryMethod?.name),
             exitMethod: Value(dive.exitMethod?.name),
             waterType: Value(dive.waterType?.name),
+            exposureProtection: Value(dive.exposureProtection?.name),
             altitude: Value(dive.altitude),
             surfacePressure: Value(dive.surfacePressure),
             // Weather conditions
@@ -3074,7 +3093,7 @@ class DiveRepository {
             weatherDescription: Value(dive.weatherDescription),
             weatherCode: Value(dive.weatherCode),
             weatherSource: Value(dive.weatherSource?.name),
-            weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+            weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
             // Surface interval and deco settings
             surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
             gradientFactorLow: Value(dive.gradientFactorLow),
@@ -5528,6 +5547,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null
@@ -5992,6 +6013,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null
@@ -7103,22 +7126,16 @@ class DiveRepository {
   /// only timestamps and effective runtime, and this method sits on the
   /// residual-decompression lookback hot path (WS2, large-DB performance).
   ///
-  /// [sameDiverOnly] measures from the dive's own diver's previous dive, as
-  /// [getPreviousDiveTimes] picks it. The lookback passes it: that interval
-  /// off-gasses one person's tissues.
+  /// It measures from the dive's own diver's previous dive, as
+  /// [getPreviousDiveTimes] picks it: the interval off-gasses one person's
+  /// tissues, and a buddy's paired dive is not the diver's previous dive.
   // stats-scope-exempt: physiological interval between real dives, not a statistic
-  Future<Duration?> getSurfaceInterval(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  Future<Duration?> getSurfaceInterval(String diveId) async {
     try {
       final current = await getDiveTimes(diveId);
       if (current == null) return null;
 
-      final previous = await getPreviousDiveTimes(
-        diveId,
-        sameDiverOnly: sameDiverOnly,
-      );
+      final previous = await getPreviousDiveTimes(diveId);
       if (previous == null) return null;
 
       // Calculate interval: from previous dive exit to current dive entry
@@ -7230,8 +7247,8 @@ class DiveRepository {
   /// link meant for the real dive) whose effective start (entryTime,
   /// falling back to the legacy diveDateTime) is at or after [notBefore].
   /// Mirrors [getPreviousDiveTimes]'s predicate and ordering in reverse, with
-  /// an explicit diver filter: [getPreviousDiveTimes] has none by default,
-  /// because the surface interval a shared logbook shows spans every diver.
+  /// an explicit diver filter where [getPreviousDiveTimes] takes the dive's
+  /// own diver.
   ///
   /// Returns only the id, not a hydrated [domain.Dive]: the sole caller,
   /// [ChecklistDiveLinker], only compares identity, and that linker runs
@@ -7279,15 +7296,13 @@ class DiveRepository {
   /// A plan nobody has dived ([diveUndivedSql]) is the previous dive of another
   /// such plan only: a dive that happened looks past it (issue #3924).
   ///
-  /// By default this is any diver's dive: the gap a shared logbook shows. A
-  /// residual load is one person's, so the lookback passes [sameDiverOnly] and
-  /// reads the dive's own diver's dives, whichever diver is active (#3923).
-  /// `IS` matches a null owner: unassigned dives are one implicit diver's, as
-  /// in `quality_prefilters.dart`, and never pair with an assigned diver's.
-  Future<domain.DiveTimes?> getPreviousDiveTimes(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  /// It is the dive's own diver's previous dive, whichever diver is active
+  /// (#3923): a surface interval and a residual load are one person's, and a
+  /// buddy's copy of the same dive, logged a minute earlier, would otherwise
+  /// make the gap zero. `IS` matches a null owner: unassigned dives are one
+  /// implicit diver's, as in `quality_prefilters.dart`, and never pair with an
+  /// assigned diver's.
+  Future<domain.DiveTimes?> getPreviousDiveTimes(String diveId) async {
     final current = await getDiveTimes(diveId);
     if (current == null) return null;
 
@@ -7297,14 +7312,14 @@ class DiveRepository {
           '$_diveTimesSelect '
           'WHERE d.id != ? AND (d.entry_time < ? OR '
           '(d.entry_time IS NULL AND d.dive_date_time < ?)) '
-          '${sameDiverOnly ? 'AND d.diver_id IS ? ' : ''}'
+          'AND d.diver_id IS ? '
           '${current.isUndivedPlan ? '' : 'AND NOT ${diveUndivedSql('d')} '}'
           'ORDER BY d.entry_time DESC, d.dive_date_time DESC LIMIT 1',
           variables: [
             Variable<String>(diveId),
             Variable<int>(cutoff),
             Variable<int>(cutoff),
-            if (sameDiverOnly) Variable<String>(current.diverId),
+            Variable<String>(current.diverId),
           ],
           readsFrom: {_db.dives, _db.diveProfileSeries},
         )

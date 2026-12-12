@@ -1,7 +1,7 @@
 name: submersion
 description: An open-source dive logging application for scuba divers.
 publish_to: 'none'
-version: 1.8.8+136
+version: 1.8.9+137
 
 environment:
   # The language version stays at 3.10: raising this floor moves every file

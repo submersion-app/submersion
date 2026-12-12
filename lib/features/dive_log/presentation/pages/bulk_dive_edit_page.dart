@@ -72,6 +72,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
 import 'package:submersion/features/weight_presets/domain/entities/weight_preset.dart';
@@ -219,6 +220,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   EntryMethod? _entryMethod;
   // Exit does not follow entry here: each is its own bulk row.
   EntryMethod? _exitMethod;
+  ExposureProtection? _exposureProtection;
   WaterType? _waterType;
 
   /// Each selected dive's own water type and its site's (issue #5212), so
