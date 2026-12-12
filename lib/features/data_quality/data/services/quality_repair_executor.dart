@@ -21,6 +21,9 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/source_clock_repository.dart';
 import 'package:submersion/features/dive_log/data/services/source_timeline_shift.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart'
+    show restoreStretchedTripDates;
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_role_repair_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -167,19 +170,29 @@ class QualityRepairExecutor {
     required String findingId,
   }) async {
     final snapshot = await _diveRepo.getDiveTimesSnapshot(diveIds);
-    final primaries = await _sourceClocks.snapshot(
-      await _sourceClocks.primarySourceIds(diveIds),
+    // A dive moved to another day stretches its trip, as a resync does.
+    final moved = await _db.transaction(
+      () => shiftDiveClocks(
+        _db,
+        diveIds: diveIds,
+        offset: offset,
+        shiftDiveRows: _diveRepo.bulkShiftDiveTimes,
+        sourceClocks: _sourceClocks,
+      ),
     );
-    await _db.transaction(() async {
-      await _diveRepo.bulkShiftDiveTimes(diveIds, offset);
-      await _sourceClocks.shift(primaries, offset);
-    });
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, diveIds);
     return RepairResult.applied(() async {
       await _db.transaction(() async {
         await _diveRepo.restoreDiveTimes(snapshot);
-        await _sourceClocks.restore(primaries);
+        await _sourceClocks.restore(moved.primaries);
+        // Latest first: each stretch of a trip starts where the last ended.
+        await restoreStretchedTripDates(
+          _db,
+          SyncRepository(database: _db),
+          moved.tripStretches.reversed,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
       });
       SyncEventBus.notifyLocalChange();
       _rescan(diveIds);

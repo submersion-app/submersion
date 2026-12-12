@@ -444,6 +444,49 @@ void main() {
       expect(await rewrittenIds(phone), here);
     });
 
+    test('write the same event ids for a source whose computer was deleted, '
+        'so sync keeps one copy of each event', () async {
+      // With no computer there is no scope tombstone: each replaced event
+      // is tombstoned by its own id, and random ids for the fresh ones
+      // would leave both devices' copies after the two synced.
+      Future<void> deleteComputer(AppDatabase on) async {
+        await on.customStatement(
+          "UPDATE dive_data_sources SET computer_id = NULL WHERE id = 'src-1'",
+        );
+        for (final table in ['dive_tanks', 'dive_profile_events']) {
+          await on.customStatement('UPDATE $table SET computer_id = NULL');
+        }
+      }
+
+      Future<Set<String>> eventIds(AppDatabase on) async => {
+        for (final e in await on.select(on.diveProfileEvents).get()) e.id,
+      };
+
+      final phone = createTestDatabase();
+      addTearDown(phone.close);
+      await seedDive(db);
+      await seedDive(phone);
+      await deleteComputer(db);
+      await deleteComputer(phone);
+
+      await reparse();
+      await reparse(on: phone);
+
+      final here = await eventIds(db);
+      expect(here, hasLength(1));
+      expect(here, isNot(contains('old-event')));
+      expect(await eventIds(phone), here);
+
+      // A second re-parse steps past the id it just tombstoned.
+      await reparse();
+      final tombstoned = {
+        for (final t in await db.select(db.deletionLog).get())
+          if (t.entityType == 'diveProfileEvents') t.recordId,
+      };
+      expect(tombstoned, containsAll(here));
+      expect((await eventIds(db)).intersection(tombstoned), isEmpty);
+    });
+
     test('a second re-parse never reuses an id it tombstoned', () async {
       await seedDive(db);
       await reparse();

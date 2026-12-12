@@ -96,6 +96,7 @@ Future<DivesCompanion> promoteAfterPrimaryLeaves({
   );
 
   final deco = carriedDecoSettings(promoted, diveRow);
+  final exposure = carriedExposure(promoted, diveRow);
   return DivesCompanion(
     updatedAt: Value(now),
     diveDateTime: Value(
@@ -133,7 +134,8 @@ Future<DivesCompanion> promoteAfterPrimaryLeaves({
     surfaceIntervalSeconds: Value(
       promoted.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
     ),
-    cnsEnd: Value(promoted.cns ?? diveRow.cnsEnd),
+    cnsEnd: exposure.cnsEnd,
+    otu: exposure.otu,
     decoAlgorithm: deco.algorithm,
     gradientFactorLow: deco.gfLow,
     gradientFactorHigh: deco.gfHigh,

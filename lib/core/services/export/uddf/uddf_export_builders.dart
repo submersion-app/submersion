@@ -21,6 +21,7 @@ import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_participant_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_rebreather_writers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_classification_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_feature_writers.dart';
@@ -210,6 +211,8 @@ class UddfExportBuilders {
     List<GasSwitchWithTank> gasSwitches, {
     Map<String, List<TankPressurePoint>>? tankPressures,
     List<DiveSourceExport> sources = const [],
+    // The dive's stored removed_cylinders record (issue #5520).
+    String? removedCylinders,
   }) {
     // Find the trip this dive belongs to
     Trip? diveTrip;
@@ -583,6 +586,10 @@ class UddfExportBuilders {
                 nest: dive.mediaTimeOffsetSeconds.toString(),
               );
             }
+            // The cylinders the diver removed (issue #5520): without them a
+            // restored dive's next re-parse pairs a removed computer
+            // cylinder onto whatever now sits at its order.
+            UddfRemovedCylinders.write(builder, removedCylinders, sources);
             if (dive.photoIds.isNotEmpty) {
               builder.element(
                 'photos',
@@ -686,6 +693,14 @@ class UddfExportBuilders {
                         if (event.tankId != null) {
                           builder.element('tankref', nest: event.tankId);
                         }
+                        // The computer that logged it, named as a gas
+                        // switch names its own: a restore without it read
+                        // every event as the primary computer's.
+                        UddfSourceAttribution.writeSwitchComputer(
+                          builder,
+                          event.computerId,
+                          sources,
+                        );
                       },
                     );
                   }

@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -52,6 +54,103 @@ Future<void> moveMediaDiveLinks(
       );
     }
     await links.link(mediaId, target, notify: false);
+  }
+}
+
+/// The species tags pointing at [sightingIds], read before a merge or
+/// consolidation replaces those sightings, so an undo can point them back.
+Future<List<MediaSpecy>> readSightingTags(
+  AppDatabase db,
+  Iterable<String> sightingIds,
+) async => [
+  for (final chunk in seriesIdChunks(sightingIds.toSet().toList()))
+    ...await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.sightingId.isIn(chunk))).get(),
+];
+
+/// Points each species tag on one of [fromSightingIds] at [toDiveId]'s
+/// sighting of the same species. A merge or consolidation carries a dive's
+/// sightings over under new ids, and the old ones' delete would otherwise
+/// clear the tag's link (FK SET NULL) with no clock, as moving a photo to
+/// another dive relinks its tags (#5122). Call it before the old sightings
+/// are deleted. The "created the sighting" mark goes with the old link, as
+/// `MediaSpeciesRepository.setTagSighting` drops it.
+Future<void> relinkSightingTags(
+  AppDatabase db,
+  SyncRepository sync, {
+  required Iterable<String> fromSightingIds,
+  required String toDiveId,
+  required int now,
+}) async {
+  final tags = await readSightingTags(db, fromSightingIds);
+  if (tags.isEmpty) return;
+  final bySpecies = <String, String>{};
+  for (final s
+      in await (db.select(db.sightings)
+            ..where((t) => t.diveId.equals(toDiveId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get()) {
+    bySpecies.putIfAbsent(s.speciesId, () => s.id);
+  }
+  for (final tag in tags) {
+    final target = bySpecies[tag.speciesId];
+    if (target == tag.sightingId) continue;
+    await (db.update(db.mediaSpecies)..where((t) => t.id.equals(tag.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(target),
+        createdSighting: const Value(null),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: tag.id,
+      localUpdatedAt: now,
+    );
+  }
+}
+
+/// Undoes [relinkSightingTags] once the captured sightings exist again:
+/// each tag in [captured] that is on no sighting, or on one of
+/// [keptDiveId]'s, points at its own again, with its mark. A tag the diver
+/// has linked to another dive's sighting since, or removed, is left alone.
+Future<void> restoreSightingTags(
+  AppDatabase db,
+  SyncRepository sync,
+  List<MediaSpecy> captured, {
+  required String keptDiveId,
+  required int now,
+}) async {
+  Future<Sighting?> sightingOf(String? id) async => id == null
+      ? null
+      : await (db.select(
+          db.sightings,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+  for (final was in captured) {
+    final current = await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.id.equals(was.id))).getSingleOrNull();
+    if (current == null) continue;
+    if (current.sightingId == was.sightingId &&
+        current.createdSighting == was.createdSighting) {
+      continue;
+    }
+    // The undo's delete usually clears the link already (FK SET NULL); a
+    // link still naming the kept dive's sighting is the fold's own.
+    final linked = await sightingOf(current.sightingId);
+    if (linked != null && linked.diveId != keptDiveId) continue;
+    if (await sightingOf(was.sightingId) == null) continue;
+    await (db.update(db.mediaSpecies)..where((t) => t.id.equals(was.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(was.sightingId),
+        createdSighting: Value(was.createdSighting),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: was.id,
+      localUpdatedAt: now,
+    );
   }
 }
 

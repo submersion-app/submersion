@@ -1145,11 +1145,22 @@ void main() {
     test('a secondary reading leaves a stored surface pressure and the dive '
         'alone', () async {
       await twoComputerDive(surfacePressure: 0.8);
+      // A water temperature of its own and a parse with no deco settings:
+      // a secondary reading fills both on a dive with none, as its download
+      // does.
+      await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+        const DivesCompanion(waterTemp: Value(16.0)),
+      );
 
       await service.applyParsedUpdate(
         diveId: 'dive-1',
         sourceRowId: 'src-2',
-        parsed: makeParsedDive(surfacePressureBar: 0.961),
+        parsed: makeParsedDive(
+          surfacePressureBar: 0.961,
+          decoAlgorithm: null,
+          gfLow: null,
+          gfHigh: null,
+        ),
         descriptorVendor: null,
         descriptorProduct: null,
         descriptorModel: null,
@@ -2635,6 +2646,9 @@ void main() {
             const DiveTanksCompanion(
               id: Value('tank-0'),
               diveId: Value('dive-1'),
+              // A download before v200 recorded the computer, not the index;
+              // a row with neither on an accounted dive is the diver's own.
+              computerId: Value('comp-1'),
               startPressure: Value(200.0),
               endPressure: Value(50.0),
               o2Percent: Value(32.0),

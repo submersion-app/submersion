@@ -345,6 +345,20 @@ class UddfSourceAttribution {
     }
   }
 
+  /// The ordinal [writeSwitchComputer] names [computerId] by, for another
+  /// record of the dive that names a computer the same way. Null for no
+  /// computer, or one none of [sources] recorded.
+  static int? computerOrdinalOf(
+    List<DiveSourceExport> sources,
+    String? computerId,
+  ) => _computerOrdinal(sources, computerId, null);
+
+  /// The ordinal of [sourceId] among [sources], or null for none of them.
+  static int? sourceOrdinalOf(
+    List<DiveSourceExport> sources,
+    String? sourceId,
+  ) => _ordinalOf(sources, sourceId);
+
   /// The `<tank>` attributes for [tank], or null when neither its source
   /// nor its computer is one of [sources]: a hand-added tank, or one whose
   /// source was never recorded, restores as it is written today.

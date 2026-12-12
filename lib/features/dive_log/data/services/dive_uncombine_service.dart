@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -10,6 +13,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/markdown/notes_markdown.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
@@ -17,6 +21,7 @@ import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fie
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/merge_gap_fill.dart';
 import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
+import 'package:submersion/features/dive_log/data/services/uncombine_timeline_items.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
@@ -222,23 +227,36 @@ class DiveUncombineService {
           return index < 0 ? null : index;
         });
 
-        for (final segment in segments.skip(1)) {
-          newDiveIds.add(
-            await _restoreSegment(
-              segment: segment,
-              isLast: identical(segment, segments.last),
-              diveId: diveId,
-              diveRow: diveRow,
-              sourceById: sourceById,
-              allSeries: allSeries,
-              allPressures: allPressures,
-              allTanks: allTanks,
-              sharedTankIds: sharedTankIds,
-              allEvents: allEvents,
-              allSwitches: allSwitches,
-              gaps: gaps,
-              now: now,
-            ),
+        for (var i = 1; i < segments.length; i++) {
+          final segment = segments[i];
+          final restoredId = await _restoreSegment(
+            segment: segment,
+            isLast: identical(segment, segments.last),
+            diveId: diveId,
+            diveRow: diveRow,
+            sourceById: sourceById,
+            allSeries: allSeries,
+            allPressures: allPressures,
+            allTanks: allTanks,
+            sharedTankIds: sharedTankIds,
+            allEvents: allEvents,
+            allSwitches: allSwitches,
+            gaps: gaps,
+            now: now,
+          );
+          newDiveIds.add(restoredId);
+          // Left behind, a later segment's scenario or timed sighting sat
+          // past the kept dive's end.
+          await moveSegmentTimelineItems(
+            db: _db,
+            sync: _sync,
+            fromDiveId: diveId,
+            toDiveId: restoredId,
+            fromSeconds: segment.startSeconds,
+            untilSeconds: i + 1 < segments.length
+                ? segments[i + 1].startSeconds
+                : null,
+            now: now,
           );
         }
         await _refreshSharedTankPressures(diveId, sharedTankIds, now);
@@ -280,6 +298,10 @@ class DiveUncombineService {
           diveId: diveId,
           diveRow: diveRow,
           keptLead: sourceById[segments.first.sourceIds.first],
+          departedOtu: [
+            for (final s in segments.skip(1))
+              ?sourceById[s.sourceIds.first]?.otu,
+          ].fold<double>(0, (sum, otu) => sum + otu),
           keptSegment: segments.first,
           keptSummary: _summaryOf([
             for (final s in await _profileSeries.getSeriesForDive(diveId))
@@ -441,6 +463,19 @@ class DiveUncombineService {
                   lead.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                 ),
                 cnsEnd: Value(lead.cns ?? diveRow.cnsEnd),
+                // The segment's own dose, as its row reports it. The
+                // combined dive's is every segment's summed (#4136), so it
+                // is never a fallback here.
+                otu: Value(lead.otu),
+                // The combined dive's start CNS is the first segment's, and
+                // no source row stores one, so a later segment's is unknown:
+                // the column default, as a download reporting none leaves.
+                cnsStart: const Value(0),
+                // Combine kept the first segment's start state and the last
+                // one's end state, so only the last restored dive has a part.
+                computerTissueJson: Value(
+                  _tissuePart(diveRow, start: false, end: isLast),
+                ),
                 decoAlgorithm: leadDeco.algorithm,
                 gradientFactorLow: leadDeco.gfLow,
                 gradientFactorHigh: leadDeco.gfHigh,
@@ -765,11 +800,17 @@ class DiveUncombineService {
     required String diveId,
     required Dive diveRow,
     required DiveDataSourcesData? keptLead,
+    required double departedOtu,
     required _ProfileSummary? keptSummary,
     required UncombineSegment keptSegment,
     required int now,
   }) async {
-    var update = DivesCompanion(updatedAt: Value(now));
+    var update = DivesCompanion(
+      updatedAt: Value(now),
+      // The start state is the first segment's, this one's; the end state
+      // went with the last segment.
+      computerTissueJson: Value(_tissuePart(diveRow, start: true, end: false)),
+    );
     if (keptLead != null) {
       final keptDeco = carriedDecoSettings(keptLead, diveRow);
       update = update.copyWith(
@@ -804,6 +845,9 @@ class DiveUncombineService {
               : keptSegment.endSeconds - keptSegment.startSeconds,
         ),
         cnsEnd: Value(keptLead.cns ?? diveRow.cnsEnd),
+        // Combine summed the segments' doses (#4136). Without its own, the
+        // kept segment's is what the departed segments did not add.
+        otu: Value(keptLead.otu ?? _remainingOtu(diveRow.otu, departedOtu)),
         decoAlgorithm: keptDeco.algorithm,
         gradientFactorLow: keptDeco.gfLow,
         gradientFactorHigh: keptDeco.gfHigh,
@@ -816,6 +860,10 @@ class DiveUncombineService {
     // A value refreshed from the kept segment is no longer the one the diver
     // set, so its mark goes (issue #4909).
     await carryHandSetMarks(_db, diveId, [diveRow]);
+    // The stored review graded the whole combined profile; the kept dive
+    // now shows its first segment alone, as every other profile rewrite
+    // clears it. The restored dives are new rows with no review.
+    await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
     await _sync.markRecordPending(
       entityType: 'dives',
       recordId: diveId,
@@ -823,10 +871,31 @@ class DiveUncombineService {
     );
   }
 
+  /// The combined [combinedOtu] less the [departedOtu] the restored segments
+  /// took, never below zero; null when the combined dive had none.
+  static double? _remainingOtu(double? combinedOtu, double departedOtu) =>
+      combinedOtu == null ? null : math.max(0, combinedOtu - departedOtu);
+
   /// An annotation is the passage its link names, and the Notes stay on the
   /// kept dive. So one that left with its segment takes its words along as a
   /// linked paragraph of the restored dive's Notes, and on the kept dive
   /// they are plain words again (#4109).
+  /// The part of the combined dive's computer tissue snapshot one separated
+  /// dive keeps: [start] and/or [end] state, null when that leaves none.
+  static String? _tissuePart(
+    Dive diveRow, {
+    required bool start,
+    required bool end,
+  }) {
+    final snapshot = ComputerTissueSnapshot.decode(diveRow.computerTissueJson);
+    if (snapshot == null) return null;
+    final part = ComputerTissueSnapshot(
+      start: start ? snapshot.start : null,
+      end: end ? snapshot.end : null,
+    );
+    return part.start == null && part.end == null ? null : part.encode();
+  }
+
   Future<void> _carryAnnotationWords({
     required String fromDiveId,
     required String toDiveId,

@@ -646,4 +646,42 @@ void main() {
 
     expect(await storedIds(), {'dil', 'o2', 'gas-air'});
   });
+
+  test('a stage the diver added where an omitted gas sits is not taken over '
+      'when the switch is turned off', () async {
+    // Downloaded with the switch on: the O2 and Air gases (cylinders 2 and
+    // 3) were left out, and the download accounted for the dive. The diver
+    // then added an EAN50 stage, which the editor numbers 2.
+    await storeTransmitters();
+    await storeTank(
+      'stage',
+      tankOrder: 2,
+      o2: 50.0,
+      role: 'stage',
+      computerId: null,
+      startPressure: 200.0,
+      volume: 11.1,
+    );
+    await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
+
+    await reparse(ReparseService(db: db));
+
+    final stage = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('stage'))).getSingle();
+    expect(stage.o2Percent, 50.0);
+    expect(stage.tankRole, 'stage');
+    expect(stage.startPressure, 200.0);
+    expect(stage.volume, 11.1);
+    expect(stage.sourceTankIndex, isNull);
+    // The computer's O2 and Air come back as cylinders of their own, as a
+    // download of the same bytes adds them, after the diver's stage.
+    final gained = [
+      for (final t in await db.select(db.diveTanks).get())
+        if (!{'dil', 'o2', 'stage'}.contains(t.id)) t,
+    ]..sort((a, b) => a.sourceTankIndex!.compareTo(b.sourceTankIndex!));
+    expect([for (final t in gained) t.sourceTankIndex], [2, 3]);
+    expect([for (final t in gained) t.o2Percent], [100.0, 21.0]);
+    expect(gained.every((t) => t.tankOrder > 2), isTrue);
+  });
 }

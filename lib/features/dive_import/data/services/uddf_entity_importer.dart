@@ -30,6 +30,7 @@ import 'package:submersion/features/dive_import/data/services/import_weight_mapp
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/imported_gas_switches.dart';
+import 'package:submersion/features/dive_import/data/services/restored_removed_cylinders.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_import/domain/import_source_file.dart';
@@ -3529,35 +3530,6 @@ class UddfEntityImporter {
         );
       }
 
-      // Persist profile events emitted by the parser, converted by the same
-      // mapper the resync writer uses; the types it does not know are skipped
-      // with a log line.
-      if (eventMaps != null && eventMaps.isNotEmpty) {
-        final events = profileEventsFromParsed(
-          diveId: diveId,
-          eventMaps: [
-            for (final map in eventMaps)
-              {...map, 'id': ?freshEventIds[map['id']]},
-          ],
-          now: now,
-          onSkipped: _log.warning,
-        );
-        // A failure here must not leave the dive half imported: the events
-        // are a detail of it, not the dive.
-        try {
-          if (events.isNotEmpty) {
-            await repos.diveRepository.insertProfileEvents(events);
-          }
-        } catch (e, stackTrace) {
-          _log.error(
-            'Failed to import the profile events of dive $diveId; the dive '
-            'itself is kept',
-            error: e,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-
       // Link buddies to dive
       final linkedIds = await _linkBuddiesToDive(
         diveData,
@@ -3604,6 +3576,7 @@ class UddfEntityImporter {
           ? SourceDiver.unqualifyForFile(diverKey, sourceFileId)
           : diverKey;
 
+      var sourceIdByOrdinal = const <int, String>{};
       var computerIdByOrdinal = const <int, String?>{};
       if (sourceEntries.isEmpty) {
         final dataSourceId = _uuid.v4();
@@ -3647,8 +3620,9 @@ class UddfEntityImporter {
         );
         // The dive's cylinders are the file's, every one just written, so
         // a resync adds one a parser fix finds (issue #5520). A restore of
-        // a backup's sources (below) is left unaccounted: the dive may have
-        // had cylinders removed before the record existed.
+        // a backup's sources (below) is left unaccounted unless the backup
+        // carries the dive's record: the dive may have had cylinders removed
+        // before the record existed.
         await repos.diveRepository.recordCylindersAccounted(
           diveId,
           dataSourceId,
@@ -3697,7 +3671,7 @@ class UddfEntityImporter {
         // it, and the computer of the one its computer recorded; a series
         // that named neither keeps neither. The companions are built in
         // entry order, so entry i is restored as row i.
-        final sourceIdByOrdinal = <int, String>{
+        sourceIdByOrdinal = {
           for (var i = 0; i < sourceEntries.length; i++)
             if (sourceEntries[i]['ordinal'] case final int ordinal)
               ordinal: restored[i].id.value,
@@ -3792,6 +3766,56 @@ class UddfEntityImporter {
       );
       if (switches.isNotEmpty) {
         await repos.diveRepository.insertGasSwitches(switches);
+      }
+
+      // The cylinders the diver removed (issue #5520), under the restored
+      // sources and computers, so a re-parse leaves them removed rather
+      // than pairing one onto a cylinder the diver added at its order.
+      final removedCylinders = restoredRemovedCylinders(
+        diveData['removedCylinders'],
+        sourceIdByOrdinal: sourceIdByOrdinal,
+        computerIdByOrdinal: computerIdByOrdinal,
+      );
+      if (removedCylinders != null) {
+        await writeRestoredRemovedCylinders(
+          diveId,
+          removedCylinders,
+          now: now.millisecondsSinceEpoch,
+        );
+      }
+
+      // Persist profile events emitted by the parser, converted by the same
+      // mapper the resync writer uses; the types it does not know are skipped
+      // with a log line. After the source rows, as the switches above: an
+      // event names its computer by the ordinal of a <source>.
+      if (eventMaps != null && eventMaps.isNotEmpty) {
+        final events = profileEventsFromParsed(
+          diveId: diveId,
+          eventMaps: [
+            for (final map in eventMaps)
+              {
+                ...map,
+                'id': ?freshEventIds[map['id']],
+                'computerId': ?computerIdByOrdinal[map['computerOrdinal']],
+              },
+          ],
+          now: now,
+          onSkipped: _log.warning,
+        );
+        // A failure here must not leave the dive half imported: the events
+        // are a detail of it, not the dive.
+        try {
+          if (events.isNotEmpty) {
+            await repos.diveRepository.insertProfileEvents(events);
+          }
+        } catch (e, stackTrace) {
+          _log.error(
+            'Failed to import the profile events of dive $diveId; the dive '
+            'itself is kept',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
       }
 
       // Every further computer the dive was worn with (issue #2672). After

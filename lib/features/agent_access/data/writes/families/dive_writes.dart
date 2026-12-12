@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
     show DiveGearPreview;
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_dive_edit_service.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/media/data/services/dive_media_enricher.dart';
@@ -553,7 +554,8 @@ class DiveWrites extends WritableEntry {
       // A revert restores the rows, and its media needs the blobs still there.
       _r.dives.bulkDeleteDives([id], holdRemoteMedia: true);
 
-  /// The clock moves as a shift, so entry and exit keep their place in it.
+  /// The clock moves as a shift, so entry and exit keep their place in it,
+  /// with the primary source and a hand-set mark, as the editor's Save.
   Future<void> _moveTo(String id, DateTime when) async {
     final times = await _r.dives.getDiveTimesSnapshot([id]);
     if (times.isEmpty) {
@@ -566,7 +568,12 @@ class DiveWrites extends WritableEntry {
     final offset = Duration(
       milliseconds: when.millisecondsSinceEpoch - times.single.diveDateTime,
     );
-    await _r.dives.bulkShiftDiveTimes([id], offset);
+    await moveDiveClockByHand(
+      DatabaseService.instance.database,
+      diveId: id,
+      offset: offset,
+      shiftDiveRows: _r.dives.bulkShiftDiveTimes,
+    );
   }
 
   /// The runtime a named exit gives the dive, measured from its entry as

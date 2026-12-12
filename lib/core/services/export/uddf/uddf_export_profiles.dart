@@ -1,5 +1,6 @@
 import 'package:submersion/core/services/export/uddf/uddf_dive_chunk.dart';
 import 'package:submersion/core/services/export/uddf/uddf_edited_profiles.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -64,5 +65,6 @@ UddfDiveChunkLoader databaseUddfDiveChunks({
       profileSeriesRepository ?? ProfileSeriesRepository(),
       sources,
     ),
+    removedCylinders: await UddfRemovedCylinders.load(ids),
   );
 };

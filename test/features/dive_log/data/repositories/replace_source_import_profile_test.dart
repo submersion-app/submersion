@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -72,6 +73,49 @@ void main() {
 
   Future<Dive> diveRow(String diveId) =>
       (db.select(db.dives)..where((t) => t.id.equals(diveId))).getSingle();
+
+  test('a cylinder the diver added where the new reading has one is left '
+      'alone, and the reading gets its own', () async {
+    final diveId = await download('comp-a');
+    // The cylinders editor adds a stage: no computer, no source index, the
+    // next list position.
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(
+            id: 'stage',
+            diveId: diveId,
+          ).copyWith(tankOrder: const Value(1), o2Percent: const Value(50)),
+        );
+
+    final wasPrimary = await repo.clearSourceAndProfiles(
+      diveId: diveId,
+      computerId: 'comp-a',
+    );
+    // The replacing reading lists a second gas (an unused one the first
+    // download omitted).
+    await download(
+      'comp-a',
+      replacing: diveId,
+      isPrimary: wasPrimary,
+      tanks: const [
+        TankData(index: 0, o2Percent: 21),
+        TankData(index: 1, o2Percent: 32),
+      ],
+    );
+
+    final stage = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('stage'))).getSingle();
+    expect(stage.o2Percent, 50);
+    expect(stage.sourceTankIndex, isNull);
+    expect(stage.computerId, isNull);
+    final gained = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.sourceTankIndex.equals(1))).getSingle();
+    expect(gained.id, isNot('stage'));
+    expect(gained.o2Percent, 32);
+  });
 
   group('a cylinder the diver removed', () {
     Future<String> diveWithRemovedSecondCylinder() async {

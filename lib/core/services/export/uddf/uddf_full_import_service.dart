@@ -23,6 +23,7 @@ import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.
 import 'package:submersion/features/universal_import/data/services/import_site_fold.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
 import 'package:submersion/core/services/export/uddf/uddf_operator_centers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_species.dart';
 import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
@@ -1767,6 +1768,12 @@ class UddfFullImportService {
           DiveMediaClock.isValidOffset(mediaTimeOffset)) {
         diveData['mediaTimeOffsetSeconds'] = mediaTimeOffset;
       }
+      // The cylinders the diver removed (issue #5520), resolved against the
+      // restored sources by the importer.
+      final removedCylinders = UddfRemovedCylinders.read(afterElement);
+      if (removedCylinders != null) {
+        diveData['removedCylinders'] = removedCylinders;
+      }
 
       // Parse additional weights (app-specific, beyond single weight)
       final weightsElement = afterElement.findElements('weights').firstOrNull;
@@ -1856,6 +1863,15 @@ class UddfFullImportService {
             eventElement,
             'tankref',
           );
+          // Which <source> recorded the computer that logged it, resolved
+          // once the source rows are restored, as for a gas switch.
+          final computer = UddfImportParsers.getElementText(
+            eventElement,
+            'computer',
+          );
+          if (computer != null) {
+            event['computerOrdinal'] = int.tryParse(computer);
+          }
           eventsList.add(event);
         }
         if (eventsList.isNotEmpty) {

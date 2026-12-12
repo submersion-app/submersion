@@ -10,6 +10,7 @@ import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -144,6 +145,7 @@ class DiveSplitService {
       // computer, override summary fields with the source's snapshot, and
       // leave the logbook entry (site, notes, number) behind.
       final deco = carriedDecoSettings(source, diveRow);
+      final exposure = carriedExposure(source, diveRow);
       final newDiveTiming = snapshotSourceTiming(
         [source],
         source,
@@ -211,7 +213,8 @@ class DiveSplitService {
                   surfaceIntervalSeconds: Value(
                     source.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                   ),
-                  cnsEnd: Value(source.cns ?? diveRow.cnsEnd),
+                  cnsEnd: exposure.cnsEnd,
+                  otu: exposure.otu,
                   decoAlgorithm: deco.algorithm,
                   gradientFactorLow: deco.gfLow,
                   gradientFactorHigh: deco.gfHigh,
@@ -562,6 +565,11 @@ class DiveSplitService {
           leavingProfileIds: {for (final s in movingProfiles) s.id},
           now: now,
         );
+      } else if (movingProfiles.any((s) => s.isPrimary)) {
+        // A source that is not primary can still have live samples (each
+        // segment of a combined dive). The stored review graded them, and
+        // they have left, as a promotion's own clear says for the primary.
+        await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
       }
 
       // 10. Touch the original dive so sync carries the split.

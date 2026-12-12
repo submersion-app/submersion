@@ -8,8 +8,10 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
@@ -316,10 +318,18 @@ class DiveSourceRemovalService {
           leavingProfileIds: leavingProfileIds,
           now: now,
         );
+      } else if (leavingProfiles.any((s) => s.isPrimary)) {
+        // A source that is not primary can still have live samples (each
+        // segment of a combined dive). The stored review graded them, and
+        // they are gone, as a promotion's own clear says for the primary.
+        await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
       }
       await (_db.update(
         _db.dives,
       )..where((t) => t.id.equals(diveId))).write(diveUpdate);
+      // A value the promotion refreshed from the next source is no longer
+      // the one the diver set, so its mark goes, as Split does (#4909).
+      await carryHandSetMarks(_db, diveId, [diveRow]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: diveId,

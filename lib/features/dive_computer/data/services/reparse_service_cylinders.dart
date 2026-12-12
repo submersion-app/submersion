@@ -46,6 +46,7 @@ extension _ReparseCylinders on ReparseService {
     if (resolved.isEmpty) return const [];
     final computerId = sourceRow.computerId;
     final sampled = _sampledTankIndices(parsed);
+    final removedRecord = await RemovedCylinders.read(db, diveId);
     // As the re-parse writes it (issue #5484): the stand-in already carries
     // the real gas, so a hand-set gas is compared with what will be written.
     final diveMode = DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode));
@@ -84,10 +85,11 @@ extension _ReparseCylinders on ReparseService {
         computerId: computerId,
       ),
       removedIndexes: _removedIndexes(
-        await RemovedCylinders.read(db, diveId),
+        removedRecord,
         parsedTanks,
         computerId: computerId,
       ),
+      sourceAccounted: removedRecord.isReconciled(sourceRow.id),
     );
     final backfill = _backfilledEndpoints(parsed);
     return [

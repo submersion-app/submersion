@@ -641,4 +641,14 @@ void main() {
       expect(samples[1].trim, isNull);
     },
   );
+
+  test('the re-parsed series is recorded in the history as a computer '
+      'import, as a download records it', () async {
+    await seedDive();
+
+    await apply(makeParsedDive());
+
+    final revisions = await profileSeries.getRevisionsForDive('dive-1');
+    expect(revisions.map((r) => r.revisionKind), ['computer_import']);
+  });
 }

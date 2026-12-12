@@ -13,6 +13,18 @@ double? carriedWaterTemp(DiveDataSourcesData source, Dive diveRow) {
   return temp != null && isPlausibleWaterTemp(temp) ? temp : diveRow.waterTemp;
 }
 
+/// The oxygen exposure a dive takes when [source] becomes the recording it
+/// shows: the CNS at the end and the OTU dose go as one pair, as a download
+/// writes both, so a dive never holds one computer's CNS beside another's
+/// dose (issue #1798). A source reporting either gives both, a missing one
+/// cleared; a source reporting neither leaves [diveRow]'s pair.
+({Value<double?> cnsEnd, Value<double?> otu}) carriedExposure(
+  DiveDataSourcesData source,
+  Dive diveRow,
+) => source.cns != null || source.otu != null
+    ? (cnsEnd: Value(source.cns), otu: Value(source.otu))
+    : (cnsEnd: Value(diveRow.cnsEnd), otu: Value(diveRow.otu));
+
 /// The deco settings a dive takes when [source] becomes the recording it
 /// shows. They go as one set, as a download and a re-parse write them, so a
 /// dive never holds one computer's gradient factors beside another's

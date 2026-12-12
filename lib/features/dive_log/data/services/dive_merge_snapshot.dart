@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
@@ -44,6 +46,10 @@ class DiveMergeSnapshot {
     this.navTrackRows = const [],
     this.linkedRows = const [],
     this.scenarioRows = const [],
+    this.courseCreditRows = const [],
+    this.planLinks = const [],
+    this.speciesTagRows = const [],
+    this.findings = const DiveFoldFindings(),
   });
 
   /// The id assigned to the new merged dive.
@@ -136,6 +142,19 @@ class DiveMergeSnapshot {
   /// their own dives and branch points.
   final List<DiveScenario> scenarioRows;
 
+  /// The dives' course requirement credits and the plan links to them,
+  /// which a fold moves to the dive it keeps, for an undo to put back.
+  final List<CourseRequirementDiveRow> courseCreditRows;
+  final List<PlanDiveLink> planLinks;
+
+  /// The photo species tags on [sightingRows], whose link a fold moves to
+  /// the kept dive's sighting, for an undo to point back.
+  final List<MediaSpecy> speciesTagRows;
+
+  /// The dives' safety review and quality findings, dismissals included,
+  /// which cascade with the dive, for an undo to restore.
+  final DiveFoldFindings findings;
+
   /// The sync key (entity type, record id) of every data source, tide record,
   /// health record and gear link, the children an undo restores by a verbatim batch insert
   /// and then marks pending (#2670).
@@ -158,6 +177,10 @@ class DiveMergeSnapshot {
       database: db,
       syncRepository: SyncRepository(database: db),
     );
+    final sightingRows = await (db.select(
+      db.sightings,
+    )..where((t) => t.diveId.isIn(diveIds))).get();
+    final credits = DiveFoldCredits(db, SyncRepository(database: db));
 
     return DiveMergeSnapshot(
       mergedDiveId: mergedDiveId,
@@ -188,9 +211,7 @@ class DiveMergeSnapshot {
       buddyRows: await (db.select(
         db.diveBuddies,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
-      sightingRows: await (db.select(
-        db.sightings,
-      )..where((t) => t.diveId.isIn(diveIds))).get(),
+      sightingRows: sightingRows,
       eventRows: await (db.select(
         db.diveProfileEvents,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
@@ -228,6 +249,12 @@ class DiveMergeSnapshot {
       scenarioRows: await (db.select(
         db.diveScenarios,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
+      courseCreditRows: await credits.readCredits(diveIds),
+      planLinks: await credits.readPlanLinks(diveIds),
+      speciesTagRows: await readSightingTags(db, [
+        for (final r in sightingRows) r.id,
+      ]),
+      findings: await DiveFoldFindings.read(db, diveIds),
     );
   }
 }

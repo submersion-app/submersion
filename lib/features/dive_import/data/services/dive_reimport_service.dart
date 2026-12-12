@@ -182,6 +182,9 @@ class DiveReimportService {
 
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
+    // The stored cylinder each file cylinder was paired with, for the
+    // computers added after the commit (null when this resync paired none).
+    List<String?>? fileTankIds;
     Future<void> rewrite() async {
       if (basis != null &&
           await StoredSourceDiveFinder.basisNow(db, diveId) != basis) {
@@ -241,6 +244,7 @@ class DiveReimportService {
           now: now,
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
+        fileTankIds = tanks.idsByIndex;
 
         final insertedSwitchIds = await _replaceGasSwitches(
           diveId: diveId,
@@ -343,6 +347,7 @@ class DiveReimportService {
           diveId: diveId,
           diveData: fileData,
           primary: primarySource,
+          fileTankIds: fileTankIds,
           now: now,
         );
       },
@@ -396,6 +401,7 @@ class DiveReimportService {
     required String diveId,
     required Map<String, dynamic> diveData,
     required DiveDataSourcesData? primary,
+    required List<String?>? fileTankIds,
     required DateTime now,
   }) async {
     if (primary == null) return 0;
@@ -409,6 +415,7 @@ class DiveReimportService {
         diveData: {...diveData}..remove('dateTime'),
         sourceFileName: primary.sourceFileName,
         sourceFileFormat: primary.sourceFileFormat ?? 'uddf',
+        tankIdsByFileIndex: fileTankIds,
         now: now,
       );
     } catch (e, stackTrace) {
@@ -1306,16 +1313,31 @@ class DiveReimportService {
     // is what the edit undoes to, and what tells the next resync it is one.
     if (profileData.isEmpty && editIds.isNotEmpty) return;
 
-    await _profileSeries.deleteByIds([
+    // A series that names this source is its own whatever computer it
+    // carries, as a re-parse reads it: a consolidation stamps a file
+    // source's series with its computer, and a split or Remove source can
+    // leave that source the dive's only one. One with no source is the
+    // file's only on the null-computer strand; another computer's sourceless
+    // recording (from before #2002) stays.
+    bool owned(ProfileSeriesIdentity s) =>
+        s.sourceId != null ? s.sourceId == source?.id : s.computerId == null;
+    final replaced = {
       for (final s in identities)
-        if (s.computerId == null && !editIds.contains(s.id)) s.id,
-    ]);
+        if (owned(s) && !editIds.contains(s.id)) s.id,
+    };
+    await _profileSeries.deleteByIds(replaced.toList());
     if (profileData.isEmpty) return;
 
+    // A live series left standing is the diver's choice (an edit, or another
+    // computer's recording), so the fresh parse lands beneath it rather than
+    // giving the dive two live profiles.
+    final otherLive = identities.any(
+      (s) => s.isPrimary && !replaced.contains(s.id),
+    );
     await _profileSeries.insertSeries(
       diveId: diveId,
       sourceId: source?.id,
-      isPrimary: liveEditIds.isEmpty,
+      isPrimary: !otherLive,
       isEdit: false,
       // Through the readers the first import converts with, so every
       // channel it stores (setpoint, ppO2, cell readings and millivolts, RBT,

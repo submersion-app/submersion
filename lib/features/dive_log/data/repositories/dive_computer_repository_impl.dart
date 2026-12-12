@@ -2289,11 +2289,24 @@ class DiveComputerRepository {
           // This computer's own reading again, so its rows are found the way
           // a re-parse finds them: by source index, which a diver's
           // reassignment moves, before falling back to the stored order.
+          // A cylinder the diver added is never this reading's cylinder at
+          // its list position: a gas the first download omitted gets a row
+          // of its own, as a re-parse gives it (isDiverAddedTank).
+          final candidates = [
+            for (final t in existingTanks)
+              if (!isDiverAddedTank(
+                t,
+                existingTanks,
+                computerId: computerId,
+                sourceAccounted: replaced?.reconciled ?? false,
+              ))
+                t,
+          ];
           final matches = pairFileTanksByPressure(
-            matchStoredTanks(existingTanks, [
+            matchStoredTanks(candidates, [
               for (final tank in tanks) tank.index,
             ], computerId: computerId),
-            existingTanks,
+            candidates,
             [
               for (final tank in tanks)
                 (index: tank.index, startPressure: tank.startPressure),

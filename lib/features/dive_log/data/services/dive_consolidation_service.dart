@@ -20,6 +20,7 @@ import 'package:submersion/features/dive_log/data/services/consolidation_sightin
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_field_fill.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
@@ -419,6 +420,10 @@ class DiveConsolidationService {
                   ),
                   surfaceInterval: Value(secRow.surfaceIntervalSeconds),
                   cns: Value(secRow.cnsEnd),
+                  // As backfillPrimaryDataSource writes it for the target:
+                  // this row is the only copy of the dose once the
+                  // secondary's dives row is deleted.
+                  otu: Value(secRow.otu),
                   decoAlgorithm: Value(secRow.decoAlgorithm),
                   gradientFactorLow: Value(secRow.gradientFactorLow),
                   gradientFactorHigh: Value(secRow.gradientFactorHigh),
@@ -1016,6 +1021,24 @@ class DiveConsolidationService {
         toDiveId: targetDiveId,
         now: now,
       );
+      // Course requirement credits and plan links, which the delete would
+      // cascade or clear; the target's own credit for a course stands.
+      await DiveFoldCredits(
+        _db,
+        _sync,
+      ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
+      // Photo species tags on a secondary's sightings follow them to the
+      // target's sighting of the species, before the delete clears them.
+      await relinkSightingTags(
+        _db,
+        _sync,
+        fromSightingIds: [
+          for (final r in snapshot.sightingRows)
+            if (r.diveId != targetDiveId) r.id,
+        ],
+        toDiveId: targetDiveId,
+        now: now,
+      );
       // Dive Lab scenarios, which the delete below would cascade away, by
       // each secondary's offset as its sightings are.
       await _scenarios.move(
@@ -1264,6 +1287,17 @@ class DiveConsolidationService {
         // already emptied the target, so it cannot see these to tombstone.
         'diveDiverRoles': {for (final r in snapshot.diverRoleRows) r.id},
         'diveBuddyRoles': {for (final r in snapshot.buddyRoleRows) r.id},
+        // Findings a rescan of the consolidated target wrote: the REPLACE
+        // cascades them away here, and the captured ones come back below.
+        'diveSafetyFindings': {
+          for (final r in snapshot.findings.safetyFindings) r.id,
+        },
+        'diveSafetyReviews': {
+          for (final r in snapshot.findings.safetyReviews) r.diveId,
+        },
+        'qualityFindings': {
+          for (final r in snapshot.findings.qualityFindings) r.id,
+        },
       };
       final currentChildIds = <String, List<String>>{
         'diveTanks': [
@@ -1354,6 +1388,24 @@ class DiveConsolidationService {
         'diveBuddyRoles': [
           for (final r in await (_db.select(
             _db.diveBuddyRoles,
+          )..where((t) => t.diveId.equals(mergedId))).get())
+            r.id,
+        ],
+        'diveSafetyFindings': [
+          for (final r in await (_db.select(
+            _db.diveSafetyFindings,
+          )..where((t) => t.diveId.equals(mergedId))).get())
+            r.id,
+        ],
+        'diveSafetyReviews': [
+          for (final r in await (_db.select(
+            _db.diveSafetyReviews,
+          )..where((t) => t.diveId.equals(mergedId))).get())
+            r.diveId,
+        ],
+        'qualityFindings': [
+          for (final r in await (_db.select(
+            _db.qualityFindings,
           )..where((t) => t.diveId.equals(mergedId))).get())
             r.id,
         ],
@@ -1627,6 +1679,22 @@ class DiveConsolidationService {
         survivingDiveId: mergedId,
         now: now,
       );
+      // Credits, plan links, photo tags' sightings and finding dismissals,
+      // the target's own included: its REPLACE above cascades those too.
+      await DiveFoldCredits(_db, _sync).restore(
+        credits: snapshot.courseCreditRows,
+        planLinks: snapshot.planLinks,
+        keptDiveId: mergedId,
+        now: now,
+      );
+      await restoreSightingTags(
+        _db,
+        _sync,
+        snapshot.speciesTagRows,
+        keptDiveId: mergedId,
+        now: now,
+      );
+      await snapshot.findings.restore(_db, _sync, now: now);
     });
 
     SyncEventBus.notifyLocalChange();
