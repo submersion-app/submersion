@@ -139,4 +139,53 @@ void main() {
       );
     });
   });
+
+  group('a trip scale (issue #5543)', () {
+    test('dives on one trip read its scale whatever their water', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          [freshDive, saltDive],
+          tripScales: [VisibilityScale.coldWater, VisibilityScale.coldWater],
+        ),
+        VisibilityScale.coldWater,
+      );
+    });
+
+    test('a trip dive and an off-trip dive on other scales give none', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          [saltDive, saltDive],
+          tripScales: [VisibilityScale.coldWater, null],
+        ),
+        isNull,
+      );
+    });
+
+    test('a trip set in the edit replaces each dive scale', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          [freshDive, saltDive],
+          tripScales: [VisibilityScale.coldWater, null],
+          setsTrip: true,
+          newTripScale: VisibilityScale.temperate,
+        ),
+        VisibilityScale.temperate,
+      );
+    });
+
+    test('a trip cleared or set to one with none falls to water type', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          [saltDive, saltDive],
+          tripScales: [VisibilityScale.coldWater, null],
+          setsTrip: true,
+        ),
+        VisibilityScale.tropical,
+      );
+    });
+  });
 }
