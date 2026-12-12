@@ -1,0 +1,86 @@
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:image/image.dart' as img;
+
+/// The backing a mostly dark image with transparency is stored on.
+const lightAvatarBacking = Color(0xFFFFFFFF);
+
+/// The backing a mostly light image with transparency is stored on.
+const darkAvatarBacking = Color(0xFF121212);
+
+/// Mean luma of the visible pixels above which the content counts as light.
+const _lightContentThreshold = 0.6;
+
+/// Pixels sampled per axis at most. Colour statistics need no more, and it
+/// keeps the scan cheap for a full-size photo.
+const _maxSamplesPerAxis = 128;
+
+/// Picks what an image with transparency is stored on, since JPEG has no
+/// alpha channel and the encoder would otherwise blend every transparent
+/// pixel onto white. A logo drawn in white on a transparent background was
+/// stored white on white that way (issue #5153).
+///
+/// Returns null when no sampled pixel is translucent: an opaque image needs
+/// no backing. Otherwise returns [darkAvatarBacking] when the visible
+/// content is mostly light and [lightAvatarBacking] when it is mostly dark,
+/// with each pixel's vote weighted by its alpha so the colour an exporter
+/// left under fully transparent pixels does not count.
+///
+/// [rgba] is straight (non-premultiplied) RGBA, 4 bytes a pixel, row-major.
+Color? backingForRgba(Uint8List rgba, int width, int height) {
+  final tally = _LumaTally();
+  _sample(width, height, (x, y) {
+    final i = (y * width + x) * 4;
+    tally.add(
+      rgba[i] / 255,
+      rgba[i + 1] / 255,
+      rgba[i + 2] / 255,
+      rgba[i + 3] / 255,
+    );
+  });
+  return tally.backing;
+}
+
+/// [backingForRgba] for a package:image [image], as the codec holds it.
+Color? backingForImage(img.Image image) {
+  if (!image.hasAlpha) return null;
+  final tally = _LumaTally();
+  _sample(image.width, image.height, (x, y) {
+    final p = image.getPixel(x, y);
+    tally.add(p.rNormalized, p.gNormalized, p.bNormalized, p.aNormalized);
+  });
+  return tally.backing;
+}
+
+void _sample(int width, int height, void Function(int x, int y) visit) {
+  final stepX = (width / _maxSamplesPerAxis).ceil().clamp(1, width);
+  final stepY = (height / _maxSamplesPerAxis).ceil().clamp(1, height);
+  for (var y = 0; y < height; y += stepY) {
+    for (var x = 0; x < width; x += stepX) {
+      visit(x, y);
+    }
+  }
+}
+
+class _LumaTally {
+  bool _translucent = false;
+  double _weightedLuma = 0;
+  double _weight = 0;
+
+  void add(num r, num g, num b, num a) {
+    if (a < 1) _translucent = true;
+    // Rec. 709 luma on the stored values: a cheap brightness measure that is
+    // plenty to tell a white logo from a navy one.
+    _weightedLuma += (0.2126 * r + 0.7152 * g + 0.0722 * b) * a;
+    _weight += a;
+  }
+
+  Color? get backing {
+    if (!_translucent) return null;
+    if (_weight == 0) return lightAvatarBacking;
+    return _weightedLuma / _weight > _lightContentThreshold
+        ? darkAvatarBacking
+        : lightAvatarBacking;
+  }
+}

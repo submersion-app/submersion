@@ -38,6 +38,68 @@ void main() {
     expect(centre.b, greaterThanOrEqualTo(250));
   });
 
+  /// A 64x64 transparent PNG with an opaque [stroke] block in its top half,
+  /// standing in for a logo exported on a transparent background.
+  Uint8List logoPng(img.Color stroke) {
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 0));
+    img.fillRect(source, x1: 0, y1: 0, x2: 63, y2: 31, color: stroke);
+    return Uint8List.fromList(img.encodePng(source));
+  }
+
+  test('a white logo on transparency keeps contrast on a dark backing', () {
+    // Issue #5153: the JPEG encoder blended transparency onto white, so a
+    // white logo was stored white on white.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    expect(result.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
+  test('a dark logo on transparency still lands on white', () {
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(12, 40, 90, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, greaterThanOrEqualTo(240));
+    expect(background.g, greaterThanOrEqualTo(240));
+    expect(background.b, greaterThanOrEqualTo(240));
+  });
+
+  test('an explicit backing wins over the automatic choice', () {
+    // The crop dialog passes the backing it previewed, so what the diver saw
+    // is what gets stored.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+        transparentBacking: const Color(0xFF00FF00),
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, greaterThanOrEqualTo(220));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
   test('a landscape source becomes a 512x512 square', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(

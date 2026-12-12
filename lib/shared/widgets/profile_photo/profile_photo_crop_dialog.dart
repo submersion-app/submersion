@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
@@ -18,6 +19,11 @@ import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geome
 /// context, which addresses the root navigator that `showDialog` already
 /// defaults to, so this is not the pattern that blanked master-detail in
 /// PR #1312.
+/// The backing drawn behind a photo with transparency, present only when one
+/// is.
+@visibleForTesting
+const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
+
 Future<Uint8List?> showProfilePhotoCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
@@ -46,6 +52,10 @@ class _ProfilePhotoCropDialog extends StatefulWidget {
 class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   final TransformationController _controller = TransformationController();
   ui.Image? _decoded;
+
+  /// What a source with transparency is previewed and stored on, or null for
+  /// an opaque one. Chosen once per source, so panning never changes it.
+  Color? _backing;
   bool _busy = false;
   bool _centered = false;
   bool _decodeFailed = false;
@@ -78,11 +88,53 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       if (mounted) setState(() => _decodeFailed = true);
       return;
     }
+    // Before the first frame shows the photo, so a transparent logo never
+    // flashes over the bare dialog background and then jumps onto its
+    // backing.
+    final backing = await _chooseBacking();
     if (!mounted) {
       frame.image.dispose();
       return;
     }
-    setState(() => _decoded = frame.image);
+    setState(() {
+      _decoded = frame.image;
+      _backing = backing;
+    });
+  }
+
+  /// Picks the backing from a small thumbnail of the source.
+  ///
+  /// Colour statistics need few pixels, and reading back the full-size frame
+  /// would copy tens of megabytes for a phone photo. Any failure falls back to
+  /// null, which leaves the codec to choose on its own at save time.
+  Future<Color?> _chooseBacking() async {
+    try {
+      final codec = await ui.instantiateImageCodec(
+        widget.sourceBytes,
+        targetWidth: 128,
+      );
+      final ui.Image thumbnail;
+      try {
+        thumbnail = (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+      try {
+        final data = await thumbnail.toByteData(
+          format: ui.ImageByteFormat.rawStraightRgba,
+        );
+        if (data == null) return null;
+        return backingForRgba(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          thumbnail.width,
+          thumbnail.height,
+        );
+      } finally {
+        thumbnail.dispose();
+      }
+    } on Object {
+      return null;
+    }
   }
 
   @override
@@ -134,6 +186,7 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
           spec: ImageEncodeSpec.avatar,
           cropRect: rect,
           declaredName: widget.declaredName,
+          transparentBacking: _backing,
         ),
       );
     } on Object {
@@ -160,6 +213,19 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       return;
     }
     Navigator.of(context).pop(result.bytes);
+  }
+
+  /// Puts [viewer] on the stored backing, so a transparent logo previews
+  /// exactly as it will be saved rather than over the dialog's own
+  /// background (#5153).
+  Widget _withBacking(Widget viewer) {
+    final backing = _backing;
+    if (backing == null) return viewer;
+    return ColoredBox(
+      key: profilePhotoCropBackingKey,
+      color: backing,
+      child: viewer,
+    );
   }
 
   @override
@@ -226,22 +292,24 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
                             width: side,
                             height: side,
                             child: ClipOval(
-                              child: InteractiveViewer(
-                                transformationController: _controller,
-                                minScale: 1,
-                                maxScale: 5,
-                                constrained: false,
-                                // Renders the ui.Image already decoded for
-                                // its dimensions. Image.memory would decode
-                                // the same JPEG a second time, doubling both
-                                // the work and the resident bitmap for a large
-                                // source photo.
-                                child: SizedBox(
-                                  width: childSize.width,
-                                  height: childSize.height,
-                                  child: RawImage(
-                                    image: decoded,
-                                    fit: BoxFit.cover,
+                              child: _withBacking(
+                                InteractiveViewer(
+                                  transformationController: _controller,
+                                  minScale: 1,
+                                  maxScale: 5,
+                                  constrained: false,
+                                  // Renders the ui.Image already decoded for
+                                  // its dimensions. Image.memory would decode
+                                  // the same JPEG a second time, doubling both
+                                  // the work and the resident bitmap for a large
+                                  // source photo.
+                                  child: SizedBox(
+                                    width: childSize.width,
+                                    height: childSize.height,
+                                    child: RawImage(
+                                      image: decoded,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                               ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
 
 import '../../../helpers/test_app.dart';
@@ -231,6 +232,78 @@ void main() {
       reason: 'the default crop must centre on the photo, not its left edge',
     );
     expect(centre.g, greaterThan(centre.b));
+  });
+
+  /// Opens the dialog on [bytes] and returns a getter for its result.
+  Future<Uint8List? Function()> openDialog(
+    WidgetTester tester,
+    Uint8List bytes,
+    String name,
+  ) async {
+    Uint8List? result;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              result = await showProfilePhotoCropDialog(
+                context: context,
+                sourceBytes: bytes,
+                declaredName: name,
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    return () => result;
+  }
+
+  testWidgets('a white transparent logo previews and saves on the dark '
+      'backing (#5153)', (tester) async {
+    // White strokes in the top half, transparent below: a club logo exported
+    // for dark backgrounds. The encoder used to put it on white, white on
+    // white, while the preview drew it over the dark dialog.
+    final source = img.Image(width: 400, height: 400, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 0));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 399,
+      y2: 199,
+      color: img.ColorRgba8(255, 255, 255, 255),
+    );
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(img.encodePng(source)),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, darkAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, lessThanOrEqualTo(40));
+    expect(bottom.g, lessThanOrEqualTo(40));
+    expect(bottom.b, lessThanOrEqualTo(40));
+  });
+
+  testWidgets('an opaque photo previews with no backing', (tester) async {
+    await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.byKey(profilePhotoCropBackingKey), findsNothing);
   });
 
   testWidgets('undecodable bytes report the reason instead of hanging', (

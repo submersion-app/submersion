@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/services/images/transparent_backing.dart';
+
 /// How a stored image blob is bounded.
 ///
 /// Sizing is enforced HERE, in Dart, and never through `ImagePicker`'s
@@ -16,6 +18,7 @@ class ImageEncodeSpec {
     required this.maxDimension,
     required this.jpegQuality,
     required this.square,
+    this.contrastBacking = false,
   });
 
   /// Longest edge of the output, in pixels. A source already within this is
@@ -28,6 +31,11 @@ class ImageEncodeSpec {
   /// avatar render site can assume a 1:1 aspect and never letterbox.
   final bool square;
 
+  /// When true, a source with transparency is stored on a dark or light
+  /// backing chosen by [backingForImage] rather than the encoder's white, so
+  /// a white logo on a transparent background keeps its contrast (#5153).
+  final bool contrastBacking;
+
   /// Profile photo for a diver or buddy: 512x512, roughly 50-80 KB. The
   /// largest avatar in the app draws at radius 50, so 300 physical pixels at
   /// 3x. 512 is deliberate headroom for a future enlarged view, since the
@@ -36,6 +44,7 @@ class ImageEncodeSpec {
     maxDimension: 512,
     jpegQuality: 85,
     square: true,
+    contrastBacking: true,
   );
 
   /// Certification card face. Card text must stay readable, so the ceiling is
@@ -55,6 +64,7 @@ class ImageEncodeRequest {
     required this.spec,
     this.cropRect,
     this.declaredName,
+    this.transparentBacking,
     this.maxSourcePixels = defaultMaxSourcePixels,
   });
 
@@ -75,6 +85,11 @@ class ImageEncodeRequest {
   /// probe tries every format and the permissive ones accept arbitrary bytes,
   /// so pass this whenever the source name is known.
   final String? declaredName;
+
+  /// What transparent pixels are stored on, overriding the automatic choice.
+  /// The crop dialog passes the backing it previewed, so the stored avatar
+  /// matches what the diver saw. Ignored for an opaque source.
+  final Color? transparentBacking;
 
   final int maxSourcePixels;
 }
@@ -169,6 +184,24 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
               : null,
         )
       : cropped;
+
+  // JPEG has no alpha, and the encoder blends transparency onto
+  // image.backgroundColor, white when unset. `resized` is a buffer this
+  // function made (crop and resize both copy), so setting it touches nothing
+  // the caller holds.
+  if (resized.hasAlpha) {
+    final backing =
+        request.transparentBacking ??
+        (request.spec.contrastBacking ? backingForImage(resized) : null);
+    if (backing != null) {
+      final argb = backing.toARGB32();
+      resized.backgroundColor = img.ColorRgb8(
+        (argb >> 16) & 0xFF,
+        (argb >> 8) & 0xFF,
+        argb & 0xFF,
+      );
+    }
+  }
 
   // Re-encoding drops EXIF, so GPS embedded in a gallery or contact photo
   // cannot ride into a blob that syncs to every device and cloud provider.
