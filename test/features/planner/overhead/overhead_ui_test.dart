@@ -593,4 +593,108 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('overheadAssumptionsSheet')), findsOneWidget);
   });
+
+  testWidgets('two bends the exit passes at once each get a schedule row', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.setOverheadEnabled(true);
+    // Two markers after one segment, as a plan file can hold: nothing is
+    // swum between them, so the exit passes both at the same moment.
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'b1',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.bend,
+            label: '',
+          ),
+          RouteMarker(
+            id: 'b2',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.bend,
+            label: '',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final outcome = container.read(planOutcomeProvider);
+
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+        child: SingleChildScrollView(
+          child: PlanRuntimeTable(
+            outcome: outcome,
+            units: const UnitFormatter(AppSettings()),
+            editable: false,
+            stopMinimums: const {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_keyStartsWith('planRouteMark-bend-'), findsNWidgets(2));
+  });
+
+  testWidgets('removing a segment names the junction its returns lead to', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier.addSegment(
+      PlanSegment.hold(
+        id: 'side',
+        depth: 20,
+        durationMinutes: 5,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 2,
+      ),
+    );
+    notifier.setOverheadEnabled(true);
+    // Two junctions after one segment, as a plan file can hold; only B has
+    // a return leading to it.
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'a',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'A',
+          ),
+          RouteMarker(
+            id: 'b',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'B',
+          ),
+          RouteMarker(
+            id: 'back',
+            afterSegmentId: 'side',
+            kind: RouteMarkerKind.turnBack,
+            label: 'B',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete).at(1));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
+    expect(find.text('Markers lead back to B'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
 }

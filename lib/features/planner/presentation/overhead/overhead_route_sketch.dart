@@ -84,10 +84,13 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     }
   }
 
-  /// The range this sketch set, so leaving clears only its own.
+  /// The range this sketch set, so leaving clears only its own, and the
+  /// passage it belongs to.
   List<PlanHoverRange>? _set;
+  int? _setPassage;
 
-  void _point(List<PlanHoverRange>? range) {
+  void _point(List<PlanHoverRange>? range, {int? passage}) {
+    _setPassage = range == null ? null : passage;
     if (listEquals(range, _set)) return;
     if (range != null) {
       _hover.state = range;
@@ -95,6 +98,25 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
       _hover.state = null;
     }
     _set = range;
+  }
+
+  @override
+  void didUpdateWidget(OverheadRouteSketch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final set = _set;
+    final passage = _setPassage;
+    if (set == null || passage == null) return;
+    final now = widget.spans[passage];
+    final next = now == null || now.isEmpty ? null : now;
+    if (listEquals(next, set)) return;
+    // An edit moved the passage's times under a resting pointer: point at
+    // the new ones, as a row of the other views does. Deferred: a provider
+    // cannot change while the tree is being rebuilt.
+    _set = next;
+    if (next == null) _setPassage = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && listEquals(_hover.state, set)) _hover.state = next;
+    });
   }
 
   @override
@@ -195,7 +217,10 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
                         final list = passage == null
                             ? null
                             : spans[passage.index];
-                        _point(list == null || list.isEmpty ? null : list);
+                        _point(
+                          list == null || list.isEmpty ? null : list,
+                          passage: passage?.index,
+                        );
                       },
                 onExit: (_) => _point(null),
                 child: GestureDetector(

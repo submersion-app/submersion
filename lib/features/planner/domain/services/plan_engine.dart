@@ -545,11 +545,14 @@ class PlanEngineConfig extends Equatable {
     SegmentPhase.ascent || SegmentPhase.stop => sacDeco,
   };
 
-  /// The rate [leg] is breathed at: [sacForPhase], except that a leg the
-  /// planner generated for an overhead plan (a return from a side passage or
-  /// the exit) is the team swimming, at the working rate even where the
-  /// passage rises (issue #5534).
-  double sacForLeg(ResolvedLeg leg) => isOverheadGeneratedSegment(leg.segment)
+  /// The rate [leg] is breathed at: [sacForPhase], except on an [overhead]
+  /// plan, and for a leg the planner generated for one (a return from a
+  /// side passage or the exit). Every segment of an overhead plan is the
+  /// team swimming the cave, at the working rate even where the passage
+  /// rises or levels off shallower, as the team check charges it (issue
+  /// #5534).
+  double sacForLeg(ResolvedLeg leg, {bool overhead = false}) =>
+      overhead || isOverheadGeneratedSegment(leg.segment)
       ? sacBottom
       : sacForPhase(leg.phase);
 
@@ -1824,7 +1827,7 @@ class PlanEngine {
     DiveEnvironment environment,
   ) => config.cylinderLiters(
     _modeFor(plan, leg.segment),
-    sac: config.sacForLeg(leg),
+    sac: config.sacForLeg(leg, overhead: overheadApplies(plan)),
     minutes: leg.durationSeconds / 60.0,
     ambientBar: environment.pressureAtDepth(leg.avgDepth),
   );

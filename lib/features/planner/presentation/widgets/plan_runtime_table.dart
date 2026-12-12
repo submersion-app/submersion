@@ -119,8 +119,8 @@ class PlanRuntimeTable extends ConsumerWidget {
               ),
             ),
           ),
-          for (final mark in marks[i] ?? const <_RouteMark>[])
-            _buildMarkRow(context, mark, cell),
+          for (final (n, mark) in (marks[i] ?? const <_RouteMark>[]).indexed)
+            _buildMarkRow(context, mark, cell, position: n),
         ],
       ],
     );
@@ -170,11 +170,15 @@ class PlanRuntimeTable extends ConsumerWidget {
     return marks;
   }
 
+  /// [position] is the mark's place under its line: two marks of one kind
+  /// can fall on the same second, where the exit passes both ends of a
+  /// passage with nothing swum in it, and each row needs a key of its own.
   Widget _buildMarkRow(
     BuildContext context,
     _RouteMark mark,
-    Widget Function(String, {TextStyle? style, int flex}) cell,
-  ) {
+    Widget Function(String, {TextStyle? style, int flex}) cell, {
+    required int position,
+  }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final color = mark.pastTurn
@@ -202,7 +206,8 @@ class PlanRuntimeTable extends ConsumerWidget {
     };
     return Padding(
       key: ValueKey(
-        'planRouteMark-${waypoint?.kind.name ?? 'turn'}-${mark.seconds}',
+        'planRouteMark-${waypoint?.kind.name ?? 'turn'}-${mark.seconds}'
+        '${position == 0 ? '' : '-$position'}',
       ),
       padding: const EdgeInsets.symmetric(vertical: Spacing.s2),
       child: Row(

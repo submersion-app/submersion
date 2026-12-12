@@ -339,4 +339,62 @@ void main() {
     );
     expect(state.overheadReturnsInProfile, isFalse);
   });
+
+  test('the ascent check charges no part of the exit swim', () {
+    // Entered at 9 m, deepest at the far end: the exit swims 30 min back
+    // at 9 m, which the team check already holds.
+    final outcome = _compute(
+      _plan(
+        segments: [
+          _seg('down', 9, 60, 0),
+          _seg('shallow', 9, 30 * 60, 1),
+          _seg('drop', 40, 120, 2),
+          _seg('deep', 40, 10 * 60, 3),
+        ],
+      ),
+    );
+    const env = DiveEnvironment();
+    final liters = overheadAscentLitersShared(outcome.overhead!, outcome, env);
+    // The exit's 30 min at 9 m alone, at the stressed 20 L/min.
+    final exitSwim = 20 * env.pressureAtDepth(9) * 30;
+    expect(liters ?? 0, lessThan(exitSwim));
+  });
+
+  test('every leg of an overhead plan is breathed at the working rate', () {
+    const config = PlanEngineConfig(sacBottom: 20, sacDeco: 12);
+    const own = ResolvedLeg(
+      segment: PlanSegment(
+        id: 'up',
+        targetDepth: 9,
+        durationSeconds: 1800,
+        tankId: 'back',
+        gasMix: _air,
+      ),
+      startDepth: 9,
+      phase: SegmentPhase.stop,
+      runtimeSeconds: 3000,
+    );
+    expect(config.sacForLeg(own, overhead: true), 20);
+    expect(config.sacForLeg(own), 12);
+
+    // A way in that rises after its deepest point, with no stop owed: the
+    // gas plan holds no leg at the deco rate.
+    double used(double sacDeco) {
+      final outcome = _compute(
+        _plan(
+          segments: [
+            _seg('down', 18, 60, 0),
+            _seg('deep', 18, 10 * 60, 1),
+            _seg('rise', 9, 60, 2),
+            _seg('shallow', 9, 20 * 60, 3),
+          ],
+          sacDeco: sacDeco,
+        ),
+      );
+      expect(outcome.ttsAtBottom, 0);
+      return outcome.tankUsages.single.litersUsed;
+    }
+
+    expect(used(12), closeTo(used(20), 1e-6));
+  });
 }

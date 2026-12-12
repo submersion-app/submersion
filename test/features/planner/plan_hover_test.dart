@@ -384,6 +384,41 @@ void main() {
       expect(container.read(planHoverRangeProvider), isNull);
     });
 
+    testWidgets('a resting pointer follows its passage when the times move', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final box = tester.getRect(paint());
+      final frame = sketch.fit(
+        box.width,
+        box.height,
+        OverheadSketchPainter.margin,
+      );
+      final middle = frame.map((x: 50, y: -100));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(box.topLeft + Offset(middle.x, middle.y));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), spans[1]);
+
+      // An edit moves the passage's times while the pointer rests on it.
+      const moved = {
+        0: [(start: 0, end: 360), (start: 960, end: 1260)],
+        1: [(start: 360, end: 660), (start: 660, end: 960)],
+      };
+      await tester.pumpWidget(
+        testApp(
+          child: const SizedBox(
+            width: 400,
+            child: OverheadRouteSketch(sketch: sketch, spans: moved),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), moved[1]);
+    });
+
     testWidgets('a finger pins a passage, and lets go off every passage', (
       tester,
     ) async {

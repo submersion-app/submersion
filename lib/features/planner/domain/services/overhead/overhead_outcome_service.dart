@@ -172,9 +172,16 @@ double? overheadAscentLitersShared(
   PlanOutcome outcome,
   DiveEnvironment environment,
 ) {
-  final start = outcome.ascentStartSeconds;
+  final ascentStart = outcome.ascentStartSeconds;
   final active = overhead.divers.where((d) => d.diver.isActive).firstOrNull;
-  if (start == null || active == null) return null;
+  if (ascentStart == null || active == null) return null;
+  // The ascent starts where the segments end: the exit, its final climb
+  // included, is the team check's. The profile's own ascent start can lie
+  // at the turn or early in the exit, where the cave is deepest.
+  final start = math.max(
+    ascentStart,
+    outcome.runtimeSeconds - outcome.ttsAtBottom,
+  );
   final cylinders = active.diver.cylinders.keys.toSet();
   // The active diver and, on a team, the partner who breathes the most, each
   // at their own stressed rate: the receiver's RMV is theirs, not the

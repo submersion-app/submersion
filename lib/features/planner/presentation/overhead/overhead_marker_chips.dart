@@ -96,10 +96,9 @@ Future<void> removeOverheadSegment(
     notifier.removeSegment(segmentId);
     return;
   }
-  final junction = overhead.markers.firstWhere(
-    (m) => m.afterSegmentId == segmentId && m.kind == RouteMarkerKind.junction,
-  );
-  final choice = await _askAboutCutOff(context, junction.label, cut.length);
+  // Named by the junction the returns lead to: the segment can hold more
+  // than one, as a plan file can (issue #5534).
+  final choice = await _askAboutCutOff(context, cut.first.label, cut.length);
   if (choice == null) return;
   notifier.removeSegment(
     segmentId,
