@@ -1,0 +1,18 @@
+import 'package:flutter/foundation.dart';
+import 'package:video_player_media_kit/video_player_media_kit.dart';
+
+import 'package:submersion/core/platform/host_platform.dart';
+
+/// Makes media_kit (libmpv) `video_player`'s backend on Linux, which has no
+/// player of its own (issue #5195). Every other platform keeps the backend
+/// it already has. Called before the first `VideoPlayerController` is made,
+/// by the main window and by a pop-out window, which is its own engine.
+///
+/// libmpv is linked into the Linux app, so a machine without it never
+/// reaches this call; nothing here guards against a missing library.
+///
+/// [linux] and [register] are for tests.
+void registerLinuxVideoPlayer({bool? linux, void Function()? register}) {
+  if (!(linux ?? (!kIsWeb && HostPlatform.isLinux))) return;
+  (register ?? () => VideoPlayerMediaKit.ensureInitialized(linux: true))();
+}

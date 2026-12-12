@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/bootstrap/bootstrap_shared.dart';
+import 'package:submersion/core/bootstrap/linux_video_player.dart';
 import 'package:submersion/core/network/proxy/app_http_overrides.dart';
 import 'package:submersion/core/network/proxy/proxy_controller.dart';
 import 'package:submersion/core/network/proxy/proxy_refresh_triggers.dart';
@@ -32,6 +33,9 @@ Future<void> bootstrapApp() async {
   installGlobalErrorHandlers();
 
   registerBundledLicenses();
+
+  // Linux has no video player of its own; media_kit plays there (#5195).
+  registerLinuxVideoPlayer();
 
   // Every HttpClient in the Dart VM (S3 sync, map tiles, NetworkImage,
   // weather, geocoding) goes through one hook. On Windows it supplies a

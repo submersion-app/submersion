@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'package:submersion/core/bootstrap/linux_video_player.dart';
 import 'package:submersion/core/database/background_database_connection.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -49,6 +50,8 @@ Future<PopOutLaunch?> readPopOutLaunch() async {
 /// backups, update checks, file logging) runs here.
 Future<void> runPopOutApp(PopOutLaunch launch) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // This engine plays videos too, and registers its own player (#5195).
+  registerLinuxVideoPlayer();
   // Writes stay in this window's memory: only the main window writes the
   // prefs file.
   SharedPreferencesStorePlatform.instance =
