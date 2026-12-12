@@ -448,37 +448,39 @@ class RecentSitesPanel extends ConsumerWidget {
         // credit to be readable. A tap anywhere else on the locked map opens
         // the sites, as the rest of the panel does.
         child: LockedMapScrollPassthrough(
-          child: FlutterMap(
-            key: ValueKey(Object.hashAllUnordered(points)),
-            options: MapOptions(
-              initialCenter: points.first,
-              initialZoom: 11,
-              initialCameraFit: fit,
-              backgroundColor: background,
-              interactionOptions: lockedMapInteraction,
-              onTap: (_, _) => context.push('/sites'),
-            ),
-            children: [
-              const SubmersionMapLayers(overlays: MapOverlayScope.none),
-              MarkerLayer(
-                markers: [
-                  for (final p in pins)
-                    Marker(
-                      point: LatLng(p.latitude, p.longitude),
-                      width: 14,
-                      height: 14,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.error,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+          child: LockedMapInteraction(
+            builder: (locked) => FlutterMap(
+              key: ValueKey(Object.hashAllUnordered(points)),
+              options: MapOptions(
+                initialCenter: points.first,
+                initialZoom: 11,
+                initialCameraFit: fit,
+                backgroundColor: background,
+                interactionOptions: locked,
+                onTap: (_, _) => context.push('/sites'),
+              ),
+              children: [
+                const SubmersionMapLayers(overlays: MapOverlayScope.none),
+                MarkerLayer(
+                  markers: [
+                    for (final p in pins)
+                      Marker(
+                        point: LatLng(p.latitude, p.longitude),
+                        width: 14,
+                        height: 14,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const MapAttribution(overlays: MapOverlayScope.none),
-            ],
+                  ],
+                ),
+                const MapAttribution(overlays: MapOverlayScope.none),
+              ],
+            ),
           ),
         ),
       ),

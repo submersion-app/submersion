@@ -576,57 +576,59 @@ class _MapSectionState extends ConsumerState<_MapSection> {
         child: Stack(
           children: [
             LockedMapScrollPassthrough(
-              child: FlutterMap(
-                key: ValueKey('${center.latitude}_${center.longitude}'),
-                options: MapOptions(
-                  initialCenter: centerLocation,
-                  initialZoom: 14.0,
-                  minZoom: 2.0,
-                  maxZoom: 18.0,
-                  // Locked: the preview sits in the scrolling detail page, and
-                  // a map that takes gestures there catches the wheel or drag
-                  // as soon as it scrolls under the pointer (issue #3156). The
-                  // fullscreen button opens the interactive map.
-                  interactionOptions: lockedMapInteraction,
-                ),
-                children: [
-                  const SubmersionMapLayers(overlays: MapOverlayScope.none),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: centerLocation,
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colorScheme.onPrimary,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+              child: LockedMapInteraction(
+                builder: (locked) => FlutterMap(
+                  key: ValueKey('${center.latitude}_${center.longitude}'),
+                  options: MapOptions(
+                    initialCenter: centerLocation,
+                    initialZoom: 14.0,
+                    minZoom: 2.0,
+                    maxZoom: 18.0,
+                    // Locked: the preview sits in the scrolling detail page, and
+                    // a map that takes gestures there catches the wheel or drag
+                    // as soon as it scrolls under the pointer (issue #3156). The
+                    // fullscreen button opens the interactive map.
+                    interactionOptions: locked,
+                  ),
+                  children: [
+                    const SubmersionMapLayers(overlays: MapOverlayScope.none),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: centerLocation,
+                          width: 50,
+                          height: 50,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colorScheme.onPrimary,
+                                width: 2,
                               ),
-                            ],
-                          ),
-                          child: Center(
-                            child: DiveCenterMarkerGlyph(
-                              logo: center.logo,
-                              radius: DiveCenterMarkerGlyph.radiusFor(50),
-                              iconColor: colorScheme.onPrimary,
-                              iconSize: 24,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: DiveCenterMarkerGlyph(
+                                logo: center.logo,
+                                radius: DiveCenterMarkerGlyph.radiusFor(50),
+                                iconColor: colorScheme.onPrimary,
+                                iconSize: 24,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const MapAttribution(overlays: MapOverlayScope.none),
-                ],
+                      ],
+                    ),
+                    const MapAttribution(overlays: MapOverlayScope.none),
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -680,9 +682,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                 initialZoom: 14.0,
                 minZoom: 2.0,
                 maxZoom: 18.0,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                ),
+                interactionOptions: northUpMapInteraction(),
               ),
               children: [
                 // Its own Consumer: this route is built from the detail

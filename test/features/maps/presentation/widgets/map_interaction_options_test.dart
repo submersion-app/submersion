@@ -15,29 +15,42 @@ import 'package:submersion/features/maps/presentation/widgets/map_interaction_op
 typedef _Waypoint = ({double scale, double twistDegrees});
 
 void main() {
+  /// A 400 by 400 map centred on 0, 0 with [interactionOptions], built
+  /// inside a [LockedMapInteraction] when [interactionOptions] is null, after
+  /// a button that takes focus first.
   Future<MapController> pumpMap(
     WidgetTester tester,
-    InteractionOptions interactionOptions,
-  ) async {
+    InteractionOptions? interactionOptions, {
+    List<Widget> children = const [],
+  }) async {
     final controller = MapController();
+    Widget map(InteractionOptions options) => FlutterMap(
+      mapController: controller,
+      options: MapOptions(
+        initialCenter: const LatLng(0, 0),
+        initialZoom: 5,
+        minZoom: 1,
+        maxZoom: 18,
+        interactionOptions: options,
+      ),
+      children: children,
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: SizedBox(
-              width: 400,
-              height: 400,
-              child: FlutterMap(
-                mapController: controller,
-                options: MapOptions(
-                  initialCenter: const LatLng(0, 0),
-                  initialZoom: 5,
-                  minZoom: 1,
-                  maxZoom: 18,
-                  interactionOptions: interactionOptions,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(onPressed: () {}, child: const Text('Before')),
+                SizedBox(
+                  width: 400,
+                  height: 400,
+                  child: interactionOptions == null
+                      ? LockedMapInteraction(builder: map)
+                      : map(interactionOptions),
                 ),
-                children: const [],
-              ),
+              ],
             ),
           ),
         ),
@@ -176,22 +189,42 @@ void main() {
     });
   });
 
-  group('lockedMapInteraction', () {
-    /// Clicks the map off its centre (the angle from the centre is what the
-    /// map turns to) with a Control key held, and returns its rotation.
-    Future<double> controlClick(
-      WidgetTester tester,
-      MapController controller,
-    ) async {
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.tapAt(
-        tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 40),
-      );
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      return controller.camera.rotation;
-    }
+  /// Clicks the map off its centre (the angle from the centre is what the
+  /// map turns to) with a Control key held, and returns its rotation.
+  Future<double> controlClick(
+    WidgetTester tester,
+    MapController controller,
+  ) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tapAt(
+      tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 40),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    return controller.camera.rotation;
+  }
 
+  /// Drags down the map's right side with a Control key held, and returns
+  /// its rotation.
+  Future<double> controlDrag(
+    WidgetTester tester,
+    MapController controller,
+  ) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 0),
+    );
+    for (var i = 0; i < 5; i++) {
+      await drag.moveBy(const Offset(0, 20));
+      await tester.pump();
+    }
+    await drag.up();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    return controller.camera.rotation;
+  }
+
+  group('lockedMapInteraction', () {
     // flutter_map turns a map to the cursor on a click or drag with a
     // Control key held, whatever its flags say.
     testWidgets('flutter_map defaults turn a locked map on a Control click', (
@@ -204,24 +237,24 @@ void main() {
       expect(await controlClick(tester, controller), isNot(0));
     });
 
+    testWidgets('flutter_map defaults turn a locked map on a Control drag', (
+      tester,
+    ) async {
+      final controller = await pumpMap(
+        tester,
+        const InteractionOptions(flags: InteractiveFlag.none),
+      );
+      expect(await controlDrag(tester, controller), isNot(0));
+    });
+
     testWidgets('a Control click leaves a locked map unturned', (tester) async {
-      final controller = await pumpMap(tester, lockedMapInteraction);
+      final controller = await pumpMap(tester, null);
       expect(await controlClick(tester, controller), 0);
     });
 
     testWidgets('a Control drag leaves a locked map unturned', (tester) async {
-      final controller = await pumpMap(tester, lockedMapInteraction);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      final drag = await tester.startGesture(
-        tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 0),
-      );
-      for (var i = 0; i < 5; i++) {
-        await drag.moveBy(const Offset(0, 20));
-        await tester.pump();
-      }
-      await drag.up();
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      expect(controller.camera.rotation, 0);
+      final controller = await pumpMap(tester, null);
+      expect(await controlDrag(tester, controller), 0);
     });
 
     // The default keyboard options focus the map and pan it with the arrow
@@ -229,8 +262,26 @@ void main() {
     testWidgets('the arrow keys leave a locked map where it is', (
       tester,
     ) async {
-      Future<LatLng> afterArrows(InteractionOptions options) async {
+      FocusNode mapNode() => tester
+          .widget<Focus>(
+            find.byWidgetPredicate(
+              (w) => w is Focus && w.debugLabel == 'FlutterMap',
+            ),
+          )
+          .focusNode!;
+
+      Future<LatLng> afterArrows(
+        InteractionOptions? options, {
+        bool tryFocus = false,
+      }) async {
         final controller = await pumpMap(tester, options);
+        if (tryFocus) {
+          // Not focused as it is built, nor when asked to be.
+          expect(mapNode().hasFocus, isFalse);
+          mapNode().requestFocus();
+          await tester.pump();
+          expect(mapNode().hasFocus, isFalse);
+        }
         for (var i = 0; i < 3; i++) {
           await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
           await tester.pump(const Duration(milliseconds: 200));
@@ -247,37 +298,115 @@ void main() {
         isNot(const LatLng(0, 0)),
       );
       await tester.pumpWidget(const SizedBox());
-      expect(await afterArrows(lockedMapInteraction), const LatLng(0, 0));
+
+      expect(await afterArrows(null, tryFocus: true), const LatLng(0, 0));
+    });
+    // flutter_map gives a map with no focus node of its own a focusable one,
+    // so Tab stopped on every locked map with nothing to do there.
+    testWidgets('Tab passes over a locked map to what it holds', (
+      tester,
+    ) async {
+      await pumpMap(
+        tester,
+        null,
+        children: [
+          Align(
+            alignment: Alignment.bottomRight,
+            child: IconButton(
+              tooltip: 'Credits',
+              onPressed: () {},
+              icon: const Icon(Icons.info_outline),
+            ),
+          ),
+        ],
+      );
+      final mapNode = tester
+          .widget<Focus>(
+            find.byWidgetPredicate(
+              (w) => w is Focus && w.debugLabel == 'FlutterMap',
+            ),
+          )
+          .focusNode!;
+      final focused = <String>[];
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(mapNode.hasPrimaryFocus, isFalse, reason: 'Tab ${i + 1}');
+        focused.add(
+          FocusManager.instance.primaryFocus?.context
+                  ?.findAncestorWidgetOfExactType<IconButton>()
+                  ?.tooltip ??
+              FocusManager.instance.primaryFocus?.context
+                  ?.findAncestorWidgetOfExactType<TextButton>()
+                  ?.runtimeType
+                  .toString() ??
+              'other',
+        );
+      }
+      expect(focused.take(2), ['TextButton', 'Credits']);
+    });
+  });
+
+  group('northUpMapInteraction', () {
+    // Clearing the rotate flag does not stop the Control turn.
+    testWidgets('flutter_map turns a map without the rotate flag on a '
+        'Control click', (tester) async {
+      final controller = await pumpMap(
+        tester,
+        const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
+      );
+      expect(await controlClick(tester, controller), isNot(0));
     });
 
-    test('is one instance, so map options built from it compare equal', () {
-      expect(identical(lockedMapInteraction, lockedMapInteraction), isTrue);
+    testWidgets('a Control click or drag leaves a north-up map unturned', (
+      tester,
+    ) async {
+      final controller = await pumpMap(tester, northUpMapInteraction());
+      expect(await controlClick(tester, controller), 0);
+      expect(await controlDrag(tester, controller), 0);
+    });
+
+    testWidgets('a north-up map still pans', (tester) async {
+      final controller = await pumpMap(tester, northUpMapInteraction());
+      await tester.drag(find.byType(FlutterMap), const Offset(-120, 0));
+      await tester.pumpAndSettle();
+      expect(controller.camera.center, isNot(const LatLng(0, 0)));
+      expect(controller.camera.rotation, 0);
+    });
+
+    test('keeps the flags it is given, less rotation', () {
       expect(
-        MapOptions(interactionOptions: lockedMapInteraction),
-        MapOptions(interactionOptions: lockedMapInteraction),
+        northUpMapInteraction().flags,
+        InteractiveFlag.all & ~InteractiveFlag.rotate,
+      );
+      expect(
+        northUpMapInteraction(
+          flags: InteractiveFlag.pinchZoom | InteractiveFlag.rotate,
+        ).flags,
+        InteractiveFlag.pinchZoom,
       );
     });
+  });
 
-    // A locked map built with its own options would take the Control turn
-    // and the arrow keys back.
-    test('every locked map in lib/ uses it', () {
-      const ownOptions = {
-        // Builds its own locked options, as they carry a focus node it
-        // owns; its card keeps pointers off it.
-        'lib/features/dashboard/presentation/widgets/outing_sites_map.dart',
-        // Where it is defined and documented.
-        'lib/features/maps/presentation/widgets/map_interaction_options.dart',
-        'lib/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart',
-      };
-      final offenders = [
-        for (final f in Directory('lib').listSync(recursive: true))
-          if (f is File &&
-              f.path.endsWith('.dart') &&
-              !ownOptions.contains(p.posix.joinAll(p.split(f.path))) &&
-              f.readAsStringSync().contains('InteractiveFlag.none'))
-            f.path,
-      ];
-      expect(offenders, isEmpty);
-    });
+  // A map that builds its own options takes the Control turn back, and a
+  // locked one the arrow keys too.
+  test('every map in lib/ takes its interaction options from here', () {
+    const home =
+        'lib/features/maps/presentation/widgets/map_interaction_options.dart';
+    final offenders = [
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File &&
+            f.path.endsWith('.dart') &&
+            p.posix.joinAll(p.split(f.path)) != home &&
+            f
+                .readAsStringSync()
+                .split('\n')
+                .map((line) => line.split('//').first)
+                .any((code) => code.contains('InteractionOptions(')))
+          f.path,
+    ];
+    expect(offenders, isEmpty);
   });
 }

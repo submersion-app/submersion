@@ -13,8 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Small previews that take no gestures at all (a dashboard card, a detail
 /// page strip, a story card) skip it (issue #3473): they open a fullscreen
 /// map that has one, and on a strip that size the button only crowds it. A
-/// map is always locked when it is built with
-/// `interactionOptions: lockedMapInteraction`, or with
+/// map is always locked when it is built inside `LockedMapInteraction` and
+/// handed the builder's options unconditionally,
+/// `interactionOptions: locked`, or with
 /// `interactionOptions: const InteractionOptions(flags: InteractiveFlag.none)`.
 /// A map that is locked only sometimes (its flags chosen by a condition)
 /// still needs a control, gated on the same condition.
@@ -37,13 +38,13 @@ void main() {
   int count(String code, String call) => call.allMatches(code).length;
 
   /// A map whose interaction options turn every gesture off unconditionally:
-  /// the shared `lockedMapInteraction`, or `InteractionOptions(...)` (const or
-  /// not, other arguments allowed) with `flags: InteractiveFlag.none`. A
-  /// condition before either, or inside `flags:`, does not match, so a
-  /// sometimes-locked map still counts as interactive. `[^()]` keeps the
-  /// match inside one argument list.
+  /// `locked`, the options `LockedMapInteraction` hands its builder, or
+  /// `InteractionOptions(...)` (const or not, other arguments allowed) with
+  /// `flags: InteractiveFlag.none`. A condition before either, or inside
+  /// `flags:`, does not match, so a sometimes-locked map still counts as
+  /// interactive. `[^()]` keeps the match inside one argument list.
   final alwaysLocked = RegExp(
-    r'interactionOptions:\s*(?:lockedMapInteraction\b|'
+    r'interactionOptions:\s*(?:locked\s*[,)]|'
     r'(?:const\s+)?InteractionOptions\([^()]*?'
     r'\bflags:\s*InteractiveFlag\.none\s*[,)])',
   );

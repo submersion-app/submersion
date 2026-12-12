@@ -174,38 +174,38 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
         children: [
           _withTrackpad(
             maxZoom,
-            FlutterMap(
-              mapController: _controller,
-              options: MapOptions(
-                initialCameraFit: _fit(maxZoom),
-                minZoom: TripDayMap.minZoom,
-                maxZoom: maxZoom,
-                cameraConstraint: worldMapCameraConstraint,
-                onTap: widget.onMapTap == null
-                    ? null
-                    : (_, _) => widget.onMapTap!(),
-                // Interactive, it pans and zooms like the other embedded maps
-                // with north up. In a story card it takes no gestures, as the
-                // app's other maps in a scrolling list do: a drag over it
-                // scrolls the story, and pins stay tappable.
-                interactionOptions: widget.interactive
-                    ? const InteractionOptions(
-                        flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                      )
-                    : lockedMapInteraction,
-              ),
-              children: [
-                // Overlays only with the layers menu that switches them: the
-                // story card has none, so it shows the basemap alone.
-                SubmersionMapLayers(overlays: overlays),
-                // Its own builder, so a pan or zoom regroups the pins
-                // without rebuilding the tiles.
-                Builder(
-                  builder: (context) =>
-                      MarkerLayer(markers: _markers(MapCamera.of(context))),
+            LockedMapInteraction(
+              builder: (locked) => FlutterMap(
+                mapController: _controller,
+                options: MapOptions(
+                  initialCameraFit: _fit(maxZoom),
+                  minZoom: TripDayMap.minZoom,
+                  maxZoom: maxZoom,
+                  cameraConstraint: worldMapCameraConstraint,
+                  onTap: widget.onMapTap == null
+                      ? null
+                      : (_, _) => widget.onMapTap!(),
+                  // Interactive, it pans and zooms like the other embedded maps
+                  // with north up. In a story card it takes no gestures, as the
+                  // app's other maps in a scrolling list do: a drag over it
+                  // scrolls the story, and pins stay tappable.
+                  interactionOptions: widget.interactive
+                      ? northUpMapInteraction()
+                      : locked,
                 ),
-                MapAttribution(overlays: overlays),
-              ],
+                children: [
+                  // Overlays only with the layers menu that switches them: the
+                  // story card has none, so it shows the basemap alone.
+                  SubmersionMapLayers(overlays: overlays),
+                  // Its own builder, so a pan or zoom regroups the pins
+                  // without rebuilding the tiles.
+                  Builder(
+                    builder: (context) =>
+                        MarkerLayer(markers: _markers(MapCamera.of(context))),
+                  ),
+                  MapAttribution(overlays: overlays),
+                ],
+              ),
             ),
           ),
           // The map style switcher, only on an interactive map: the story

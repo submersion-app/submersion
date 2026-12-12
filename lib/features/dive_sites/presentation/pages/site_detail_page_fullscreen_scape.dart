@@ -212,9 +212,7 @@ class _FullscreenSiteScapePageState
                   initialZoom: 14.0,
                   minZoom: 2.0,
                   maxZoom: 18.0,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                  ),
+                  interactionOptions: northUpMapInteraction(),
                   onTap: (_, latLng) => _onMapTap(context, latLng),
                 ),
                 children: [

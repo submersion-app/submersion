@@ -60,33 +60,36 @@ class GpsTrackThumbnail extends ConsumerWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LockedMapScrollPassthrough(
-            child: FlutterMap(
-              options: MapOptions(
-                // Never interactive: a live map here would fight the parent
-                // ListView for the gesture arena on every drag.
-                interactionOptions: lockedMapInteraction,
-                initialCameraFit: camera.fit,
-                initialCenter: camera.center ?? const LatLng(0, 0),
-                initialZoom: camera.zoom ?? _kThumbMaxZoom,
+            child: LockedMapInteraction(
+              builder: (locked) => FlutterMap(
+                options: MapOptions(
+                  // Never interactive: a live map here would fight the parent
+                  // ListView for the gesture arena on every drag.
+                  interactionOptions: locked,
+                  initialCameraFit: camera.fit,
+                  initialCenter: camera.center ?? const LatLng(0, 0),
+                  initialZoom: camera.zoom ?? _kThumbMaxZoom,
+                ),
+                children: [
+                  const SubmersionMapLayers(
+                    overlays: MapOverlayScope.none,
+                    maxZoomOverride: _kThumbMaxZoom,
+                  ),
+                  PolylineLayer(
+                    polylines: [
+                      Polyline(
+                        points: [
+                          for (final p in points)
+                            LatLng(p.latitude, p.longitude),
+                        ],
+                        color: Theme.of(context).colorScheme.primary,
+                        strokeWidth: 2.5,
+                        strokeCap: StrokeCap.round,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              children: [
-                const SubmersionMapLayers(
-                  overlays: MapOverlayScope.none,
-                  maxZoomOverride: _kThumbMaxZoom,
-                ),
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: [
-                        for (final p in points) LatLng(p.latitude, p.longitude),
-                      ],
-                      color: Theme.of(context).colorScheme.primary,
-                      strokeWidth: 2.5,
-                      strokeCap: StrokeCap.round,
-                    ),
-                  ],
-                ),
-              ],
             ),
           ),
         ),

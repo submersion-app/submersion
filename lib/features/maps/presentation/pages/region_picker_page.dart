@@ -13,6 +13,7 @@ import 'package:submersion/features/maps/presentation/widgets/region_selector.da
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Page for selecting a rectangular region on a map and opening the
 /// [RegionDownloadDialog] for that region.
@@ -163,7 +164,7 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                   initialZoom: 2.0,
                   minZoom: _minZoom,
                   maxZoom: ref.watch(mapTileMaxZoomProvider),
-                  interactionOptions: InteractionOptions(flags: flags),
+                  interactionOptions: northUpMapInteraction(flags: flags),
                   // Stops at the poles like the app's other world maps, so
                   // the map cannot be dragged to show the grey area above or
                   // below the world.

@@ -399,18 +399,20 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
               children: [
                 Positioned.fill(
                   child: LockedMapScrollPassthrough(
-                    child: FlutterMap(
-                      options: MapOptions(
-                        initialCenter: siteLocation,
-                        initialZoom: 13.0,
-                        interactionOptions: lockedMapInteraction,
-                      ),
-                      children: [
-                        const SubmersionMapLayers(
-                          overlays: MapOverlayScope.none,
+                    child: LockedMapInteraction(
+                      builder: (locked) => FlutterMap(
+                        options: MapOptions(
+                          initialCenter: siteLocation,
+                          initialZoom: 13.0,
+                          interactionOptions: locked,
                         ),
-                        const MapAttribution(overlays: MapOverlayScope.none),
-                      ],
+                        children: [
+                          const SubmersionMapLayers(
+                            overlays: MapOverlayScope.none,
+                          ),
+                          const MapAttribution(overlays: MapOverlayScope.none),
+                        ],
+                      ),
                     ),
                   ),
                 ),

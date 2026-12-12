@@ -28,29 +28,31 @@ class GeofencesOverviewMap extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.r12),
       // A trackpad scroll over the locked map still scrolls the page.
       child: LockedMapScrollPassthrough(
-        child: FlutterMap(
-          // A changed fence is a new map, framed afresh.
-          key: geofencesKey(circles),
-          options: MapOptions(
-            initialCameraFit: geofencesCameraFit(circles),
-            interactionOptions: lockedMapInteraction,
+        child: LockedMapInteraction(
+          builder: (locked) => FlutterMap(
+            // A changed fence is a new map, framed afresh.
+            key: geofencesKey(circles),
+            options: MapOptions(
+              initialCameraFit: geofencesCameraFit(circles),
+              interactionOptions: locked,
+            ),
+            children: [
+              const GeofenceTileLayer(),
+              CircleLayer(
+                circles: [
+                  for (final (center, radius) in circles)
+                    geofenceCircle(scheme, center, radius),
+                ],
+              ),
+              MarkerLayer(
+                markers: [
+                  for (final (center, _) in circles)
+                    geofenceCenterMarker(scheme, center),
+                ],
+              ),
+              const MapAttribution(),
+            ],
           ),
-          children: [
-            const GeofenceTileLayer(),
-            CircleLayer(
-              circles: [
-                for (final (center, radius) in circles)
-                  geofenceCircle(scheme, center, radius),
-              ],
-            ),
-            MarkerLayer(
-              markers: [
-                for (final (center, _) in circles)
-                  geofenceCenterMarker(scheme, center),
-              ],
-            ),
-            const MapAttribution(),
-          ],
         ),
       ),
     );

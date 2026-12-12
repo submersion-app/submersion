@@ -47,16 +47,18 @@ class CatalogueSiteMapStrip extends ConsumerWidget {
         child: Stack(
           children: [
             LockedMapScrollPassthrough(
-              child: FlutterMap(
-                key: ValueKey('${location.latitude}_${location.longitude}'),
-                options: MapOptions(
-                  initialCenter: point,
-                  initialZoom: _stripZoom,
-                  minZoom: 2.0,
-                  maxZoom: 18.0,
-                  interactionOptions: lockedMapInteraction,
+              child: LockedMapInteraction(
+                builder: (locked) => FlutterMap(
+                  key: ValueKey('${location.latitude}_${location.longitude}'),
+                  options: MapOptions(
+                    initialCenter: point,
+                    initialZoom: _stripZoom,
+                    minZoom: 2.0,
+                    maxZoom: 18.0,
+                    interactionOptions: locked,
+                  ),
+                  children: _layers(ref, site, point),
                 ),
-                children: _layers(ref, site, point),
               ),
             ),
             Positioned(

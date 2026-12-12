@@ -234,63 +234,63 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
       }
     }
 
-    final map = FlutterMap(
-      mapController: _effectiveController,
-      options: MapOptions(
-        initialCenter: center,
-        initialZoom: zoom,
-        onMapReady: () {
-          _mapReady = true;
-          _framedOn = trackRuns;
-        },
-        initialCameraFit: fit,
-        interactionOptions: interactive
-            ? rotatableMapInteraction
-            : lockedMapInteraction,
-      ),
-      children: [
-        // The decorative header remounts on every dive selected in the
-        // master-detail pane, and the default fade restarts each tile at
-        // opacity 0 even when it is already in memory, which blinked
-        // the header's map background on every selection.
-        //
-        // Only a camera that never moves may skip the fade. When a tile
-        // loads synchronously from the image cache, instantaneous display
-        // prunes at once against the camera of the layer's previous build,
-        // so after a camera fit, tap-to-focus or track refit it discards the
-        // tiles it just loaded and never asks for them again (issue #3285).
-        // The fade defers that prune until the layer has the new camera.
-        SubmersionMapLayers(
-          overlays: MapOverlayScope.all,
-          tileDisplay: _cameraNeverMoves
-              ? const TileDisplay.instantaneous()
-              : const TileDisplay.fadeIn(),
+    final map = LockedMapInteraction(
+      builder: (locked) => FlutterMap(
+        mapController: _effectiveController,
+        options: MapOptions(
+          initialCenter: center,
+          initialZoom: zoom,
+          onMapReady: () {
+            _mapReady = true;
+            _framedOn = trackRuns;
+          },
+          initialCameraFit: fit,
+          interactionOptions: interactive ? rotatableMapInteraction : locked,
         ),
-        // Drawn before the drift line and markers so the surface track
-        // sits underneath both.
-        if (hasTrack)
-          GpsTrackPolylineLayer(
-            runs: trackRuns,
-            mode: TrackColorMode.uniform,
-            strokeWidth: 3.0,
+        children: [
+          // The decorative header remounts on every dive selected in the
+          // master-detail pane, and the default fade restarts each tile at
+          // opacity 0 even when it is already in memory, which blinked
+          // the header's map background on every selection.
+          //
+          // Only a camera that never moves may skip the fade. When a tile
+          // loads synchronously from the image cache, instantaneous display
+          // prunes at once against the camera of the layer's previous build,
+          // so after a camera fit, tap-to-focus or track refit it discards the
+          // tiles it just loaded and never asks for them again (issue #3285).
+          // The fade defers that prune until the layer has the new camera.
+          SubmersionMapLayers(
+            overlays: MapOverlayScope.all,
+            tileDisplay: _cameraNeverMoves
+                ? const TileDisplay.instantaneous()
+                : const TileDisplay.fadeIn(),
           ),
-        if (entry != null && exit != null)
-          PolylineLayer(
-            polylines: [
-              Polyline(
-                points: [
-                  LatLng(entry.latitude, entry.longitude),
-                  LatLng(exit.latitude, exit.longitude),
-                ],
-                strokeWidth: 3.0,
-                color: colorScheme.onSurface.withValues(alpha: 0.7),
-                pattern: const StrokePattern.dotted(),
-              ),
-            ],
-          ),
-        MarkerLayer(markers: markers),
-        const MapAttribution(),
-      ],
+          // Drawn before the drift line and markers so the surface track
+          // sits underneath both.
+          if (hasTrack)
+            GpsTrackPolylineLayer(
+              runs: trackRuns,
+              mode: TrackColorMode.uniform,
+              strokeWidth: 3.0,
+            ),
+          if (entry != null && exit != null)
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: [
+                    LatLng(entry.latitude, entry.longitude),
+                    LatLng(exit.latitude, exit.longitude),
+                  ],
+                  strokeWidth: 3.0,
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
+                  pattern: const StrokePattern.dotted(),
+                ),
+              ],
+            ),
+          MarkerLayer(markers: markers),
+          const MapAttribution(),
+        ],
+      ),
     );
 
     return Stack(

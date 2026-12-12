@@ -1133,66 +1133,68 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         child: Stack(
           children: [
             LockedMapScrollPassthrough(
-              child: FlutterMap(
-                key: ValueKey(
-                  '${site.location!.latitude}_${site.location!.longitude}',
-                ),
-                options: MapOptions(
-                  initialCenter: siteLocation,
-                  initialZoom: 14.0,
-                  minZoom: 2.0,
-                  maxZoom: 18.0,
-                  // Locked: the preview sits in the scrolling detail page, and
-                  // a map that takes gestures there catches the wheel or drag
-                  // as soon as it scrolls under the pointer (issue #3156). The
-                  // fullscreen button opens the interactive map.
-                  interactionOptions: lockedMapInteraction,
-                ),
-                children: [
-                  const SubmersionMapLayers(
-                    overlays: MapOverlayScope.depthOnly,
+              child: LockedMapInteraction(
+                builder: (locked) => FlutterMap(
+                  key: ValueKey(
+                    '${site.location!.latitude}_${site.location!.longitude}',
                   ),
-                  SiteFeatureMarkerLayer(
-                    siteId: site.id,
-                    // The page edits features only in their open card.
-                    readOnly: true,
-                    features: _heldList(siteFeaturesList),
+                  options: MapOptions(
+                    initialCenter: siteLocation,
+                    initialZoom: 14.0,
+                    minZoom: 2.0,
+                    maxZoom: 18.0,
+                    // Locked: the preview sits in the scrolling detail page, and
+                    // a map that takes gestures there catches the wheel or drag
+                    // as soon as it scrolls under the pointer (issue #3156). The
+                    // fullscreen button opens the interactive map.
+                    interactionOptions: locked,
                   ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: siteLocation,
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colorScheme.onPrimary,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+                  children: [
+                    const SubmersionMapLayers(
+                      overlays: MapOverlayScope.depthOnly,
+                    ),
+                    SiteFeatureMarkerLayer(
+                      siteId: site.id,
+                      // The page edits features only in their open card.
+                      readOnly: true,
+                      features: _heldList(siteFeaturesList),
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: siteLocation,
+                          width: 50,
+                          height: 50,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colorScheme.onPrimary,
+                                width: 2,
                               ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.scuba_diving,
-                              size: 24,
-                              color: colorScheme.onPrimary,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.scuba_diving,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const MapAttribution(overlays: MapOverlayScope.none),
-                ],
+                      ],
+                    ),
+                    const MapAttribution(overlays: MapOverlayScope.none),
+                  ],
+                ),
               ),
             ),
             Positioned(

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 /// Interaction settings for the maps that allow two-finger rotation.
@@ -16,9 +17,9 @@ import 'package:flutter_map/flutter_map.dart';
 /// rotates anything. The trade-off is that a gesture can no longer start as a
 /// zoom and become a rotation partway through, which is the whole point.
 ///
-/// Maps that should never rotate do not need this; they clear
-/// [InteractiveFlag.rotate] instead, which skips the rotate handler outright.
-/// A locked map uses [lockedMapInteraction].
+/// Maps that should never rotate do not need this: they use
+/// [northUpMapInteraction], and a locked map is built by
+/// [LockedMapInteraction].
 const InteractionOptions rotatableMapInteraction = InteractionOptions(
   enableMultiFingerGestureRace: true,
   rotationThreshold: _rotationThresholdDegrees,
@@ -49,8 +50,23 @@ const double _pinchZoomThresholdZoomLevels = 0.05;
 /// large threshold reads as lag.
 const double _pinchMoveThresholdPixels = 12.0;
 
-/// Interaction settings for a locked map: one that shows a place and never
-/// moves, whatever the hand or the keyboard does.
+/// Interaction settings for a map a diver can move but never turn: [flags]
+/// (every gesture by default) less [InteractiveFlag.rotate].
+///
+/// Clearing the rotate flag alone stops the two-finger twist, not the turn a
+/// click or drag gives with a Control key held, which `flutter_map` runs
+/// whatever the flags say. These maps carry no compass to put north back
+/// up, so that turn is switched off as well. The keyboard keeps its arrow
+/// key panning, as the map is one a diver moves.
+InteractionOptions northUpMapInteraction({int flags = InteractiveFlag.all}) =>
+    InteractionOptions(
+      flags: flags & ~InteractiveFlag.rotate,
+      cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
+    );
+
+/// Builds a locked map: one that shows a place and never moves, whatever
+/// the hand or the keyboard does. [builder] gets the map's interaction
+/// settings and passes them to its `MapOptions`.
 ///
 /// [InteractiveFlag.none] alone does not lock a map. `flutter_map` has two
 /// ways to move a camera that ignore the flags:
@@ -62,13 +78,46 @@ const double _pinchMoveThresholdPixels = 12.0;
 ///   the click is not reported as a tap either, so a map that opens
 ///   something on a tap does nothing.
 ///
-/// Both are switched off here. A `final`, not a `const`:
-/// [CursorKeyboardRotationOptions.disabled] holds a closure, a new one on
-/// every call, and map options compare their interaction options down to
-/// it. One shared instance keeps the options of a map equal from one build
-/// to the next, so `flutter_map` does not take them for a change.
-final InteractionOptions lockedMapInteraction = InteractionOptions(
-  flags: InteractiveFlag.none,
-  keyboardOptions: const KeyboardOptions.disabled(),
-  cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
-);
+/// Both are switched off. A locked map also takes no keyboard focus:
+/// `flutter_map` gives a map with no focus node of its own a focusable one,
+/// which made every locked map a stop for Tab and the arrow keys with
+/// nothing to do there. One focus node cannot serve two maps, so each map
+/// gets its own from this widget, which never takes focus. What the map
+/// holds, such as its tile credits button, still can.
+class LockedMapInteraction extends StatefulWidget {
+  const LockedMapInteraction({super.key, required this.builder});
+
+  /// Builds the map with [locked] as its `interactionOptions`.
+  final Widget Function(InteractionOptions locked) builder;
+
+  @override
+  State<LockedMapInteraction> createState() => _LockedMapInteractionState();
+}
+
+class _LockedMapInteractionState extends State<LockedMapInteraction> {
+  final FocusNode _focus = FocusNode(
+    debugLabel: 'LockedMap',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
+
+  late final InteractionOptions _locked = InteractionOptions(
+    flags: InteractiveFlag.none,
+    keyboardOptions: KeyboardOptions(
+      enableArrowKeysPanning: false,
+      performLeapTriggerDuration: null,
+      autofocus: false,
+      focusNode: _focus,
+    ),
+    cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
+  );
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_locked);
+}
