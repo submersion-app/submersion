@@ -77,6 +77,30 @@ void main() {
     });
   });
 
+  test('a dive with fog and storm counts once under each (#5578)', () {
+    final stats = ConditionsStats.fromRows([
+      ConditionsRow(
+        diveId: 'a',
+        dateTime: DateTime.utc(2026, 1, 1),
+        weatherConditions: const {WeatherCondition.storm, WeatherCondition.fog},
+      ),
+      ConditionsRow(
+        diveId: 'b',
+        dateTime: DateTime.utc(2026, 1, 2),
+        weatherConditions: const {WeatherCondition.fog},
+      ),
+      ConditionsRow(diveId: 'c', dateTime: DateTime.utc(2026, 1, 3)),
+    ], metric);
+    final conditions = stats.weatherConditions;
+    expect(conditions.counts, [
+      (value: WeatherCondition.fog, count: 2),
+      (value: WeatherCondition.storm, count: 1),
+    ]);
+    expect(conditions.recorded, 2);
+    expect(conditions.diveIdsByValue[WeatherCondition.fog], ['a', 'b']);
+    expect(conditions.unrecordedDiveIds, ['c']);
+  });
+
   test('no rows gives empty slices and zero total', () {
     final stats = ConditionsStats.fromRows(const [], metric);
     expect(stats.totalDives, 0);
