@@ -251,9 +251,12 @@ final expiringCertificationsProvider =
         validatedCurrentDiverIdProvider.future,
       );
       ref.invalidateSelfWhen(repository.watchCertificationsChanges());
-      return repository.getExpiringCertifications(
-        days,
-        diverId: validatedDiverId,
+      return _withoutSuperseded(
+        ref,
+        await repository.getExpiringCertifications(
+          days,
+          diverId: validatedDiverId,
+        ),
       );
     });
 
@@ -266,8 +269,28 @@ final expiredCertificationsProvider = FutureProvider<List<Certification>>((
     validatedCurrentDiverIdProvider.future,
   );
   ref.invalidateSelfWhen(repository.watchCertificationsChanges());
-  return repository.getExpiredCertifications(diverId: validatedDiverId);
+  return _withoutSuperseded(
+    ref,
+    await repository.getExpiredCertifications(diverId: validatedDiverId),
+  );
 });
+
+/// [certifications] without the ones a newer card of the diver's supersedes
+/// (issue #5601). The queries already skip archived rows; supersession needs
+/// every card of the holder, so it is decided over the diver's whole list.
+Future<List<Certification>> _withoutSuperseded(
+  Ref ref,
+  List<Certification> certifications,
+) async {
+  if (certifications.isEmpty) return certifications;
+  final superseding = supersedingCertifications(
+    await ref.read(certificationMetadataProvider.future),
+  );
+  return [
+    for (final c in certifications)
+      if (!superseding.containsKey(c.id)) c,
+  ];
+}
 
 /// Certifications by agency id (built-in enum name or custom id) provider
 final certificationsByAgencyProvider =

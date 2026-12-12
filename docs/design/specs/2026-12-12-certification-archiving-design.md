@@ -48,9 +48,10 @@ certification_supersession.dart`, the counterpart of
 `documents/domain/clearance_supersession.dart`:
 
 - Holder: `(diverId, buddyId)`. A buddy's card never supersedes the diver's.
-- Credential key: the agency plus the level, when the level is set and is not
-  `other`; otherwise the agency plus the card name, trimmed and case folded.
-  Additional credentials do not take part.
+- Credential key: the agency, the level (none and `other` count as the
+  same) and the card name, trimmed and case folded. The name takes part even
+  with a level, since first aid, oxygen provider and the specialty levels
+  hold distinct courses. Additional credentials do not take part.
 - Archived cards take no part, on either side.
 - Card B supersedes card A of the same holder and key when B is strictly later:
   by issue date when both have one, otherwise by expiry date when both have
@@ -71,7 +72,7 @@ certification_supersession.dart`, the counterpart of
   and `getExpiredCertifications` skip archived rows.
 - Sync carries it through the generic row JSON; the conflict catalogue labels
   it with the existing "Archived" string.
-- Agent access: the training document reports `archived`; the certification
+- Agent access: the training document reports `is_archived`; the certification
   write family accepts `is_archived`; the SQL column notes are regenerated.
 
 ### Presentation

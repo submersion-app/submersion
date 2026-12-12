@@ -352,7 +352,7 @@ class CertificationEcardFront extends StatelessWidget {
     // Neutral, like the list's badge: an inactive card no longer warns. A
     // literal for the same reason as the others: it sits on the gradient.
     final inactive = certificationActivityLabel(context.l10n, activity);
-    if (inactive != null) return _badge(inactive, Colors.blueGrey.shade700);
+    if (inactive != null) return _badge(inactive, _inactiveBadgeColor);
 
     if (certification.isExpired) {
       return _badge(
@@ -390,6 +390,12 @@ class CertificationEcardFront extends StatelessWidget {
     );
   }
 }
+
+/// The inactive badge's fill (issue #5601): neutral, as the list's badge,
+/// but a literal like the status badges beside it because it sits on the
+/// agency gradient or a photo, not on a theme surface; dark enough for its
+/// white label in either theme.
+final Color _inactiveBadgeColor = Colors.blueGrey.shade700;
 
 /// One labelled fact on the generated card front.
 class _CardField {

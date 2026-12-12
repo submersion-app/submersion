@@ -69,6 +69,31 @@ void main() {
       );
     });
 
+    test('a shared catalog level with another name supersedes nothing', () {
+      // firstAid, oxygenProvider and the specialties hold distinct courses:
+      // two first aid cards are two credentials, not a renewal.
+      expect(
+        supersedingCertifications([
+          cert(
+            'adults',
+            agency: 'efr',
+            level: 'firstAid',
+            name: 'Primary and Secondary Care',
+            issued: DateTime(2023),
+            expiry: DateTime(2025),
+          ),
+          cert(
+            'children',
+            agency: 'efr',
+            level: 'firstAid',
+            name: 'Care for Children',
+            issued: DateTime(2024),
+          ),
+        ]),
+        isEmpty,
+      );
+    });
+
     test('compares expiry dates when an issue date is missing', () {
       final result = supersedingCertifications([
         cert('old', expiry: DateTime(2025)),

@@ -17,11 +17,14 @@ enum CertificationActivity {
 /// supersede only one another.
 typedef _Holder = ({String? diverId, String? buddyId});
 
-/// What a renewal shares with the card it replaces: the agency and the
-/// catalog level, or the agency and the card's name when the level says
-/// nothing (none, or `other`). Additional credentials take no part: one
-/// agency's renewal must not retire another agency's card.
-typedef _Key = ({_Holder holder, String agency, String credential});
+/// What a renewal shares with the card it replaces: the agency, the catalog
+/// level (none and `other` count as the same) and the card's name, case
+/// folded. The name takes part even with a level: first aid, oxygen
+/// provider and the specialty levels each hold distinct courses, and two
+/// first aid cards are two credentials, not a renewal. Additional
+/// credentials take no part: one agency's renewal must not retire another
+/// agency's card.
+typedef _Key = ({_Holder holder, String agency, String level, String name});
 
 _Key _keyOf(Certification c) {
   final level = c.level;
@@ -29,7 +32,8 @@ _Key _keyOf(Certification c) {
   return (
     holder: (diverId: c.diverId, buddyId: c.buddyId),
     agency: c.agency,
-    credential: byLevel ? 'level:$level' : 'name:${_fold(c.name)}',
+    level: byLevel ? level : '',
+    name: _fold(c.name),
   );
 }
 

@@ -78,11 +78,11 @@ void main() {
           'aow-old',
           CertificationLevel.advancedOpenWater,
           expires: DateTime(2021),
-        ).copyWith(issueDate: DateTime(2020)),
+        ).copyWith(name: 'AOW', issueDate: DateTime(2020)),
         _cert(
           'aow-new',
           CertificationLevel.advancedOpenWater,
-        ).copyWith(issueDate: DateTime(2024)),
+        ).copyWith(name: 'AOW', issueDate: DateTime(2024)),
       ],
       lastDive: DateTime(2020, 1, 1),
     );
