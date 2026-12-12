@@ -77,6 +77,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     // photo in a format the engine does not decode. Unhandled, the exception
     // escapes into the zone and leaves this dialog on its spinner forever
     // with no way out but Cancel.
+    //
+    // The backing analysis decodes its own thumbnail, so it starts now and
+    // runs alongside the full decode rather than after it. It never throws,
+    // so leaving it unawaited on the failure path below is safe.
+    final pendingAnalysis = _chooseBacking();
     final ui.FrameInfo frame;
     try {
       // The codec holds native decode resources separate from the frame's
@@ -93,10 +98,10 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       if (mounted) setState(() => _decodeFailed = true);
       return;
     }
-    // Before the first frame shows the photo, so a transparent logo never
-    // flashes over the bare dialog background and then jumps onto its
+    // Awaited before the first frame shows the photo, so a transparent logo
+    // never flashes over the bare dialog background and then jumps onto its
     // backing.
-    final analysis = await _chooseBacking();
+    final analysis = await pendingAnalysis;
     if (!mounted) {
       frame.image.dispose();
       return;

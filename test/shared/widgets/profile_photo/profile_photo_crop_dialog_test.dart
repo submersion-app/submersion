@@ -299,6 +299,40 @@ void main() {
     expect(bottom.b, lessThanOrEqualTo(40));
   });
 
+  testWidgets('a dark transparent logo previews and saves on white', (
+    tester,
+  ) async {
+    final source = img.Image(width: 400, height: 400, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(0, 0, 0, 0));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 399,
+      y2: 199,
+      color: img.ColorRgba8(12, 40, 90, 255),
+    );
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(img.encodePng(source)),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, lightAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, greaterThanOrEqualTo(240));
+    expect(bottom.g, greaterThanOrEqualTo(240));
+    expect(bottom.b, greaterThanOrEqualTo(240));
+  });
+
   testWidgets('an opaque photo previews with no backing', (tester) async {
     await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
 

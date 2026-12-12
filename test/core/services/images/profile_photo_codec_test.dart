@@ -82,6 +82,33 @@ void main() {
     expect(background.b, greaterThanOrEqualTo(240));
   });
 
+  test('a white card with small transparent corners keeps white corners', () {
+    // Only the corners are transparent, so the backing shows in slivers and
+    // must stay the encoder's white rather than turning dark.
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 255));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 7,
+      y2: 7,
+      color: img.ColorRgba8(0, 0, 0, 0),
+    );
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: Uint8List.fromList(img.encodePng(source)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.png',
+      ),
+    );
+
+    final corner = _decode(result.bytes!).getPixel(2, 2);
+    expect(corner.r, greaterThanOrEqualTo(240));
+    expect(corner.g, greaterThanOrEqualTo(240));
+    expect(corner.b, greaterThanOrEqualTo(240));
+  });
+
   test('an explicit backing wins over the automatic choice', () {
     // The crop dialog passes the backing it previewed, so what the diver saw
     // is what gets stored.
