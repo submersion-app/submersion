@@ -16,6 +16,7 @@ void main() {
         listened = true;
         return null;
       });
+      addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
       final container = ProviderContainer.test();
       final stream = container.listen(systemBarLayoutProvider, (_, _) {});
       await tester.pump();
@@ -35,6 +36,7 @@ void main() {
         calls.add(call.method);
         return null;
       });
+      addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
       final container = ProviderContainer.test();
       final stream = container.listen(systemBarLayoutProvider, (_, _) {});
       await tester.pump();

@@ -38,7 +38,8 @@ Instructions for building and running Submersion on all supported platforms.
 **iOS**
 
 - macOS only
-- Xcode 27.1+ with the iOS 27.1 SDK or later for iPhone Duo support
+- Xcode 27.1+ with the iOS 27.1 SDK or later. The app uses its iPhone Duo
+  bar placement APIs, so an older Xcode cannot compile the iOS app at all.
 - Apple Developer account (for device testing)
 
 ## Quick Start

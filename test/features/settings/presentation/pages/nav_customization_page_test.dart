@@ -222,6 +222,30 @@ void main() {
       expect(selector.selected, {NavOrderScope.phone});
     }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
+    testWidgets('a rotation past the breakpoint keeps the scope being edited', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildHarness(FakeAppSettingsRepository()));
+      await tester.pumpAndSettle();
+
+      NavOrderScope selectedScope() => tester
+          .widget<SegmentedButton<NavOrderScope>>(
+            find.byKey(const ValueKey('navScopeSegments')),
+          )
+          .selected
+          .single;
+      expect(selectedScope(), NavOrderScope.phone);
+
+      // A phone turned to landscape crosses 800 wide, which shows the rail,
+      // but the diver is still editing the phone layout they opened.
+      tester.view.physicalSize = const Size(852, 393);
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.phone);
+    });
+
     testWidgets('follows the system bar until the diver chooses a scope', (
       tester,
     ) async {
