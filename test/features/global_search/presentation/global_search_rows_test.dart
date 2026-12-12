@@ -9,7 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -296,7 +296,7 @@ void main() {
     GlobalSearchKind.trips: CompactTripListTile,
     GlobalSearchKind.equipment: EquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
-    GlobalSearchKind.buddies: CompactBuddyListTile,
+    GlobalSearchKind.buddies: BuddyListItem,
     GlobalSearchKind.diveCenters: DiveCenterListItem,
     GlobalSearchKind.certifications: CertificationListTile,
     GlobalSearchKind.courses: CourseCard,
@@ -577,7 +577,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CompactBuddyListTile), findsNothing);
+    expect(find.byType(BuddyListItem), findsNothing);
     expect(tester.getSize(find.byType(GlobalSearchRows)).height, 144);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(days: 2));

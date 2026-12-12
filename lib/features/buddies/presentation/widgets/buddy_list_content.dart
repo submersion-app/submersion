@@ -38,8 +38,7 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/dense_buddy_list_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -983,18 +982,12 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             final isChecked = _selectedIds.contains(buddy.id);
             final viewMode = ref.watch(buddyListViewModeProvider);
             final tile = switch (viewMode) {
-              ListViewMode.detailed => BuddyListTile(
+              ListViewMode.detailed || ListViewMode.compact => BuddyListItem(
                 entry: buddyWithCount,
+                mode: viewMode,
                 isSelected: isSelected,
                 isChecked: isChecked,
                 isSelectionMode: _isSelectionMode,
-                onTap: () => _handleRowTap(buddy.id, buddies),
-              ),
-              ListViewMode.compact => CompactBuddyListTile(
-                entry: buddyWithCount,
-                isSelectionMode: _isSelectionMode,
-                isSelected: isChecked,
-                isHighlighted: !_isSelectionMode && isHighlighted,
                 onTap: () => _handleRowTap(buddy.id, buddies),
               ),
               ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(

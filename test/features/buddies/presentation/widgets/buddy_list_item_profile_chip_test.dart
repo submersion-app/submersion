@@ -6,7 +6,7 @@ import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
@@ -66,7 +66,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: BuddyListTile(entry: _entry(linkedDiverId: 'chris')),
+        child: BuddyListItem(entry: _entry(linkedDiverId: 'chris')),
       ),
     );
     await tester.pumpAndSettle();
@@ -81,7 +81,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: BuddyListTile(entry: _entry()),
+        child: BuddyListItem(entry: _entry()),
       ),
     );
     await tester.pumpAndSettle();

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
@@ -73,7 +73,7 @@ void main() {
           showBuddyCountryFlagsProvider.overrideWithValue(flags),
         ],
         locale: const Locale('en'),
-        child: BuddyListTile(entry: buddy ?? entry, onTap: () {}),
+        child: BuddyListItem(entry: buddy ?? entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -159,7 +159,7 @@ void main() {
           showBuddyCountryFlagsProvider.overrideWithValue(true),
         ],
         locale: const Locale('he'),
-        child: BuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -206,7 +206,11 @@ void main() {
       testApp(
         overrides: await overrides(BuddyField.country),
         locale: const Locale('en'),
-        child: CompactBuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(
+          mode: ListViewMode.compact,
+          entry: entry,
+          onTap: () {},
+        ),
       ),
     );
     await tester.pumpAndSettle();

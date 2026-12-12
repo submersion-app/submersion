@@ -14,8 +14,7 @@ import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_content.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/dense_buddy_list_tile.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
@@ -278,7 +277,7 @@ void main() {
         ),
         selectMenu: overflowMenuButton,
         selectButton: find.byKey(selectItemsMenuKey),
-        rowRoot: find.byType(BuddyListTile).first,
+        rowRoot: find.byType(BuddyListItem).first,
         firstRow: find.text('Aaa Buddy'),
         applyFilter: (tester) async {
           final container = ProviderScope.containerOf(
@@ -677,7 +676,7 @@ void main() {
           await tester.pumpAndSettle();
 
           final tiles = tester
-              .widgetList<BuddyListTile>(find.byType(BuddyListTile))
+              .widgetList<BuddyListItem>(find.byType(BuddyListItem))
               .toList();
           final alice = tiles.firstWhere((t) => t.buddy.id == 'b1');
           final bob = tiles.firstWhere((t) => t.buddy.id == 'b2');
@@ -877,7 +876,7 @@ void main() {
     });
   });
   group('compact view mode', () {
-    testWidgets('renders CompactBuddyListTile rows', (tester) async {
+    testWidgets('renders compact BuddyListItem rows', (tester) async {
       final overrides = await _buildPhoneOverrides(
         buddies: [_makeBuddy(id: 'b1', name: 'Jane Doe', diveCount: 3)],
         viewMode: ListViewMode.compact,
@@ -887,8 +886,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(CompactBuddyListTile), findsOneWidget);
-      expect(find.byType(BuddyListTile), findsNothing);
+      expect(
+        tester.widget<BuddyListItem>(find.byType(BuddyListItem)).mode,
+        ListViewMode.compact,
+      );
     });
   });
 

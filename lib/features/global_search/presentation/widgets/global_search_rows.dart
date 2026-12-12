@@ -7,7 +7,7 @@ import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_list_content.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
@@ -96,7 +96,11 @@ class GlobalSearchRows extends ConsumerWidget {
       GlobalSearchKind.buddies => _each(
         ref.watch(globalSearchBuddiesProvider(idsKey)),
         (entry) => entry.buddy.id,
-        (entry, onTap) => CompactBuddyListTile(entry: entry, onTap: onTap),
+        (entry, onTap) => BuddyListItem(
+          entry: entry,
+          mode: ListViewMode.compact,
+          onTap: onTap,
+        ),
       ),
       GlobalSearchKind.diveCenters => _each(
         _alongside(ref.watch(globalSearchDiveCentersProvider(idsKey)), [

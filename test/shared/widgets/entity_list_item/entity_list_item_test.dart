@@ -299,6 +299,24 @@ void main() {
     });
   });
 
+  testWidgets('a leading badge sits on the lower end corner, unclipped', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _item(
+        leading: const EntityListLeading(
+          badge: SizedBox(key: ValueKey('badge'), width: 12, height: 8),
+          child: Text('AB'),
+        ),
+      ),
+    );
+    final box = tester.getRect(find.byKey(EntityListLeading.boxKey));
+    final badge = tester.getRect(find.byKey(const ValueKey('badge')));
+    expect(badge.right, greaterThan(box.right));
+    expect(badge.bottom, greaterThan(box.bottom - 8));
+  });
+
   group('stats', () {
     testWidgets('use the feature accent', (tester) async {
       await _pump(tester, _item(stats: _stats));
@@ -357,7 +375,7 @@ void main() {
         tester.getSemantics(find.byType(EntityListItem)),
         matchesSemantics(
           isButton: true,
-          label: 'Anna Berg',
+          label: 'Anna Berg\nPalau',
           isSelected: true,
           hasSelectedState: true,
           hasTapAction: true,

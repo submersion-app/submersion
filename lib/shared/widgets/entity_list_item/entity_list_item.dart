@@ -114,7 +114,9 @@ class EntityListItem extends ConsumerWidget {
   final VoidCallback? onDoubleTap;
   final VoidCallback? onLongPress;
 
-  /// What a screen reader says for the row. Null reads its text.
+  /// What a screen reader says for the row in place of the title and the
+  /// leading picture; the subtitle, stats, badges and trailing still follow.
+  /// Null reads the row's text as drawn.
   final String? semanticsLabel;
 
   /// False inside a host that bounds the row itself, such as a card.
@@ -299,10 +301,7 @@ class EntityListItem extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          children: [
-            titleLine,
-            if (described) ExcludeSemantics(child: lines) else lines,
-          ],
+          children: [titleLine, lines],
         );
       },
     );

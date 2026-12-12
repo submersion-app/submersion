@@ -14,6 +14,7 @@ class EntityListLeading {
     this.shape = EntityListLeadingShape.circle,
     this.fill,
     this.foreground,
+    this.badge,
   });
 
   /// A photo or logo filling the box, a rounded square by default.
@@ -22,7 +23,8 @@ class EntityListLeading {
     this.shape = EntityListLeadingShape.roundedSquare,
   }) : child = Image(image: image, fit: BoxFit.cover),
        fill = Colors.transparent,
-       foreground = null;
+       foreground = null,
+       badge = null;
 
   /// The test handle on the leading box.
   static const Key boxKey = ValueKey('entity_list_leading_box');
@@ -39,6 +41,14 @@ class EntityListLeading {
   /// The colour of an icon or text in the box. Null takes the feature accent,
   /// or the colour that reads on the primary container.
   final Color? foreground;
+
+  /// A small mark on the box's lower end corner, overlapping its edge, such
+  /// as a buddy's country flag.
+  final Widget? badge;
+
+  /// How far a [badge] reaches past the box's end and bottom edges.
+  static const double badgeEndOverhang = 4;
+  static const double badgeBottomOverhang = 2;
 }
 
 /// Draws an [EntityListLeading] at [size].
@@ -75,7 +85,7 @@ class EntityListLeadingBox extends StatelessWidget {
     final foreground =
         leading.foreground ?? accent ?? scheme.onPrimaryContainer;
     final isCircle = leading.shape == EntityListLeadingShape.circle;
-    return Container(
+    final box = Container(
       key: EntityListLeading.boxKey,
       width: size,
       height: size,
@@ -97,6 +107,22 @@ class EntityListLeadingBox extends StatelessWidget {
           maxLines: 1,
           child: leading.child,
         ),
+      ),
+    );
+    final badge = leading.badge;
+    if (badge == null) return box;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          box,
+          PositionedDirectional(
+            end: -EntityListLeading.badgeEndOverhang,
+            bottom: -EntityListLeading.badgeBottomOverhang,
+            child: badge,
+          ),
+        ],
       ),
     );
   }

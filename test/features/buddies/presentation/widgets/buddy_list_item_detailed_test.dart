@@ -3,19 +3,20 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -91,7 +92,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: BuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -116,7 +117,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -139,7 +140,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: BuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -162,7 +163,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(photo: bytes), diveCount: 1),
           onTap: () {},
         ),
@@ -177,7 +178,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 1),
           onTap: () {},
         ),
@@ -205,7 +206,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('de'),
-        child: BuddyListTile(entry: entry, onTap: () {}),
+        child: BuddyListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -217,7 +218,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 1),
           isSelectionMode: true,
           isChecked: true,
@@ -235,7 +236,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 1),
           isSelectionMode: true,
           isChecked: false,
@@ -264,7 +265,7 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: BuddyListTile(
+          child: BuddyListItem(
             entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 23),
             isSelectionMode: selecting,
             isChecked: false,
@@ -304,7 +305,7 @@ void main() {
         testApp(
           overrides: await _overrides(config: withExtras),
           locale: const Locale('en'),
-          child: BuddyListTile(
+          child: BuddyListItem(
             entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 23),
             isSelectionMode: selecting,
             isChecked: false,
@@ -327,7 +328,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 1),
           isSelectionMode: true,
           isChecked: false,
@@ -357,7 +358,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
-          child: BuddyListTile(
+          child: BuddyListItem(
             entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
             onTap: () {},
           ),
@@ -373,7 +374,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
-          child: BuddyListTile(
+          child: BuddyListItem(
             entry: BuddyWithDiveCount(
               buddy: _buddy().copyWith(isFavorite: true),
               diveCount: 0,
@@ -399,7 +400,7 @@ void main() {
               ...await _overrides(),
               buddyListNotifierProvider.overrideWith((ref) => notifier),
             ],
-            child: BuddyListTile(
+            child: BuddyListItem(
               entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
               onTap: () => rowTaps++,
             ),
@@ -421,7 +422,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
-          child: BuddyListTile(
+          child: BuddyListItem(
             entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
             isSelectionMode: true,
             isChecked: false,
@@ -448,7 +449,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: BuddyListTile(
+        child: BuddyListItem(
           entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 3),
           onTap: () {},
         ),
@@ -458,8 +459,8 @@ void main() {
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardDetailedPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 
@@ -478,7 +479,7 @@ void main() {
             data: Theme.of(
               context,
             ).copyWith(extensions: const [FeatureAccentColors.light]),
-            child: BuddyListTile(
+            child: BuddyListItem(
               entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 3),
               onTap: () {},
             ),

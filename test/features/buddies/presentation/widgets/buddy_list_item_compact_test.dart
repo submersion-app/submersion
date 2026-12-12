@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -55,7 +57,11 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: CompactBuddyListTile(entry: _entry, onTap: () {}),
+        child: BuddyListItem(
+          mode: ListViewMode.compact,
+          entry: _entry,
+          onTap: () {},
+        ),
       ),
     );
     await tester.pump();
@@ -64,17 +70,19 @@ void main() {
     expect(find.text('Advanced Open Water'), findsOneWidget);
     expect(find.text('7 dives'), findsOneWidget);
     expect(find.byIcon(Icons.history), findsOneWidget);
-    expect(find.byType(CircleAvatar), findsNothing);
+    // Every row leads with a picture now, compact included (#5542).
+    expect(find.byType(CircleAvatar), findsOneWidget);
   });
 
   testWidgets('shows a checkbox in selection mode', (tester) async {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: CompactBuddyListTile(
+        child: BuddyListItem(
           entry: _entry,
+          mode: ListViewMode.compact,
           isSelectionMode: true,
-          isSelected: true,
+          isChecked: true,
           onTap: () {},
         ),
       ),
@@ -89,7 +97,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
-          child: CompactBuddyListTile(
+          child: BuddyListItem(
+            mode: ListViewMode.compact,
             entry: BuddyWithDiveCount(
               buddy: _entry.buddy.copyWith(isFavorite: true),
               diveCount: _entry.diveCount,
@@ -115,7 +124,11 @@ void main() {
               ...await _overrides(),
               buddyListNotifierProvider.overrideWith((ref) => notifier),
             ],
-            child: CompactBuddyListTile(entry: _entry, onTap: () => rowTaps++),
+            child: BuddyListItem(
+              mode: ListViewMode.compact,
+              entry: _entry,
+              onTap: () => rowTaps++,
+            ),
           ),
         );
         await tester.pump();
@@ -138,15 +151,19 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: CompactBuddyListTile(entry: _entry, onTap: () {}),
+        child: BuddyListItem(
+          mode: ListViewMode.compact,
+          entry: _entry,
+          onTap: () {},
+        ),
       ),
     );
     await tester.pump();
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardCompactPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 }

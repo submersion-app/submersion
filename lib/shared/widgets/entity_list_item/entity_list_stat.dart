@@ -7,9 +7,10 @@ import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_styl
 /// One figure on a row's stats line: an icon and its pre-formatted text,
 /// such as a dive count or a depth already in the diver's units.
 class EntityListStat {
-  const EntityListStat({required this.icon, required this.text, this.tooltip});
+  const EntityListStat({required this.text, this.icon, this.tooltip});
 
-  final IconData icon;
+  /// Null draws the text alone, for a field that has no icon.
+  final IconData? icon;
   final String text;
 
   /// A longer description, shown on hover and read by screen readers.
@@ -31,8 +32,16 @@ class EntityListStatView extends StatelessWidget {
     final view = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(stat.icon, size: EntityListItemStyle.statIconSize, color: color),
-        const SizedBox(width: Spacing.s4),
+        if (stat.icon case final icon?) ...[
+          ExcludeSemantics(
+            child: Icon(
+              icon,
+              size: EntityListItemStyle.statIconSize,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: Spacing.s4),
+        ],
         Flexible(
           child: Text(
             stat.text,
