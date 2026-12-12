@@ -12766,6 +12766,12 @@ abstract class AppLocalizations {
   /// **'Current Strength'**
   String get diveLog_detail_label_currentStrength;
 
+  /// No description provided for @diveLog_detail_label_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get diveLog_detail_label_exposureProtection;
+
   /// No description provided for @diveLog_detail_label_diveComputer.
   ///
   /// In en, this message translates to:
@@ -13486,6 +13492,18 @@ abstract class AppLocalizations {
   /// **'Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.'**
   String get diveLog_edit_equipmentCaption;
 
+  /// No description provided for @diveLog_edit_exposureProtectionCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.'**
+  String get diveLog_edit_exposureProtectionCaption;
+
+  /// Caption under exposure protection when a suit in the dive's gear sets it
+  ///
+  /// In en, this message translates to:
+  /// **'Set by {suit} in this dive\'s gear.'**
+  String diveLog_edit_exposureProtectionFromGear(String suit);
+
   /// No description provided for @diveLog_edit_errorLoadingDiveTypes.
   ///
   /// In en, this message translates to:
@@ -13647,6 +13665,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current Strength'**
   String get diveLog_edit_label_currentStrength;
+
+  /// No description provided for @diveLog_edit_label_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get diveLog_edit_label_exposureProtection;
 
   /// No description provided for @diveLog_edit_label_diveTypes.
   ///
@@ -23919,6 +23943,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong'**
   String get enum_currentStrength_strong;
+
+  /// No description provided for @enum_exposureProtection_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get enum_exposureProtection_none;
+
+  /// No description provided for @enum_exposureProtection_shorty.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorty'**
+  String get enum_exposureProtection_shorty;
+
+  /// No description provided for @enum_exposureProtection_wetsuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Wetsuit'**
+  String get enum_exposureProtection_wetsuit;
+
+  /// No description provided for @enum_exposureProtection_semiDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Semi-dry'**
+  String get enum_exposureProtection_semiDry;
+
+  /// No description provided for @enum_exposureProtection_drysuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Drysuit'**
+  String get enum_exposureProtection_drysuit;
 
   /// No description provided for @enum_diveMode_ccr.
   ///
@@ -72316,6 +72370,12 @@ abstract class AppLocalizations {
   /// **'semi-dry'**
   String get insights_suitType_style_semiDry;
 
+  /// No description provided for @insights_suitType_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No suit'**
+  String get insights_suitType_none;
+
   /// No description provided for @diveLog_filter_sectionSuitThickness.
   ///
   /// In en, this message translates to:
@@ -77764,6 +77824,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scrubber Min'**
   String get enum_diveField_scrubberDuration_short;
+
+  /// No description provided for @enum_diveField_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure Protection'**
+  String get enum_diveField_exposureProtection;
+
+  /// No description provided for @enum_diveField_exposureProtection_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Suit'**
+  String get enum_diveField_exposureProtection_short;
 
   /// No description provided for @enum_diveField_weatherDescription_short.
   ///
@@ -100156,6 +100228,12 @@ abstract class AppLocalizations {
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get query_dives_exposureProtection;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
   /// **'Favorite'**
   String get query_dives_favorite;
 
@@ -108437,8 +108515,20 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_tankConfig_summary.
   ///
   /// In en, this message translates to:
-  /// **'How the cylinders were set up on each dive, counted from the cylinders\' logged roles.'**
+  /// **'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.'**
   String get info_insights_tankConfig_summary;
+
+  /// No description provided for @info_insights_tankConfig_decoGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.'**
+  String get info_insights_tankConfig_decoGasBody;
+
+  /// No description provided for @info_insights_tankConfig_multiGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
+  String get info_insights_tankConfig_multiGasBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
   ///

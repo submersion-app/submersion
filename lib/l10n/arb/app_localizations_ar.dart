@@ -8397,6 +8397,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'قوة التيار';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'الحماية الحرارية';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'حاسوب الغوص';
 
   @override
@@ -8840,6 +8843,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعدات التي استخدمتها، لعدد غطساتها وسجل صيانتها. الأسطوانة المدرجة هنا لا تضيف بيانات غاز؛ أضفها أيضًا ضمن الأسطوانات.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'ما ارتديته. لبدلة ليست ضمن معداتك، مثل بدلة مستأجرة؛ تستخدم إحصاءات البدلات أولاً بدلة من معداتك.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'تحدده $suit ضمن معدات هذه الغطسة.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'خطأ في تحميل أنواع الغوص: $error';
   }
@@ -8951,6 +8963,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'قوة التيار';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'الحماية الحرارية';
 
   @override
   String get diveLog_edit_label_diveTypes => 'أنواع الغوص';
@@ -15513,6 +15528,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'قوي';
+
+  @override
+  String get enum_exposureProtection_none => 'بدون';
+
+  @override
+  String get enum_exposureProtection_shorty => 'شورتي';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'بدلة غوص';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'بدلة شبه جافة';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'بدلة جافة';
 
   @override
   String get enum_diveMode_ccr => 'جهاز إعادة تنفس دائرة مغلقة';
@@ -46972,6 +47002,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'شبه جافة';
 
   @override
+  String get insights_suitType_none => 'بدون بدلة';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'سماكة البدلة (مم)';
 
   @override
@@ -50844,6 +50877,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'دقائق الممتص';
+
+  @override
+  String get enum_diveField_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'البدلة';
 
   @override
   String get enum_diveField_weatherDescription_short => 'الطقس';
@@ -65241,6 +65280,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_exitMethod => 'طريقة الخروج';
 
   @override
+  String get query_dives_exposureProtection => 'الحماية الحرارية';
+
+  @override
   String get query_dives_favorite => 'مفضّل';
 
   @override
@@ -70749,7 +70791,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'كيف رُكّبت الأسطوانات في كل غطسة، محسوبة من الأدوار المسجلة للأسطوانات.';
+      'كيف رُكّبت الأسطوانات في كل غطسة. يُحتسب كل صف من الأدوار المسجلة للأسطوانات، إلا أن جهاز إعادة تنفس يحتسب أيضًا الغطسات التي وضع الغوص فيها جهاز إعادة تنفس، ويحتسب غازات متعددة الخلائط التي تُنفّست.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'يحتسب الغوصات التي حملت أسطوانة دورها تخفيف ضغط، سواء تُنفّس منها أم لا.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
 
   @override
   String get info_insights_sacRecords_summary =>

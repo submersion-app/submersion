@@ -684,10 +684,16 @@ extension RungsFromV340 on AppDatabase {
     if (from < 436) await removeRedundantStartingGasSwitches(this);
     if (from < 436) await reportProgress();
 
+    // v437: dives.exposure_protection (issue #5144). Column only, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 437: main holds 436 and open work (#5536) claims 435.
+    if (from < 437) await _assertDiveExposureProtectionColumn();
+    if (from < 437) await reportProgress();
+
     // v438 (issue #5601): certifications.is_archived, a card the diver keeps
     // as a record that no longer warns or counts. Defaulted off, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 438: open
-    // work claims 431 (#5419), 435 (#5536) and 437 (#5419, #5581).
+    // re-asserted in beforeOpen. The floor does not move. Numbered 438: main
+    // holds 437 and open work claims 431 (#5419) and 435 (#5536).
     if (from < 438) await _assertCertificationArchiveColumn();
     if (from < 438) await reportProgress();
   }

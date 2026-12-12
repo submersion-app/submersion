@@ -2081,10 +2081,14 @@ class AppDatabase extends _$AppDatabase {
     // Data only, so the floor does not move. Numbered 436: open work claims
     // 431 (#5419) and 435 (#5536).
     436,
+    // v437: dives.exposure_protection (issue #5144). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 437: main
+    // holds 436 and open work (#5536) claims 435.
+    437,
     // v438: certifications.is_archived, a card kept as a record that no
     // longer warns or counts (issue #5601). Defaulted off, no backfill; the
-    // floor does not move. Numbered 438: open work claims 431 (#5419), 435
-    // (#5536) and 437 (#5419, #5581).
+    // floor does not move. Numbered 438: main holds 437 and open work
+    // claims 431 (#5419) and 435 (#5536).
     438,
   ];
 

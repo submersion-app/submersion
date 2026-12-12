@@ -8254,6 +8254,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Force du courant';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Protection thermique';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Ordinateur de plongée';
 
   @override
@@ -8695,6 +8698,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le matériel utilisé, pour son nombre de plongées et son historique d\'entretien. Un bloc listé ici n\'apporte aucune donnée de gaz ; ajoutez-le aussi dans Blocs.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Ce que vous portiez. Pour une combinaison absente de votre équipement, comme une location ; les statistiques de combinaison utilisent d’abord une combinaison de votre équipement.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Défini par $suit, dans l\'équipement de cette plongée.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Erreur lors du chargement des types de plongée : $error';
   }
@@ -8804,6 +8816,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Force du courant';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Protection thermique';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Types de plongée';
@@ -15271,6 +15286,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Fort';
+
+  @override
+  String get enum_exposureProtection_none => 'Aucune';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Combinaison';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-étanche';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Combinaison étanche';
 
   @override
   String get enum_diveMode_ccr => 'Recycleur à circuit fermé';
@@ -46421,6 +46451,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semi-étanche';
 
   @override
+  String get insights_suitType_none => 'Sans combinaison';
+
+  @override
   String get diveLog_filter_sectionSuitThickness =>
       'Épaisseur de combinaison (mm)';
 
@@ -50175,6 +50208,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Min scrubber';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Protection thermique';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Combi';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Météo';
@@ -64374,6 +64413,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_exitMethod => 'Mode de sortie';
 
   @override
+  String get query_dives_exposureProtection => 'Protection thermique';
+
+  @override
   String get query_dives_favorite => 'Favori';
 
   @override
@@ -69766,7 +69808,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Comment les blocs étaient configurés à chaque plongée, d\'après les rôles enregistrés des blocs.';
+      'Comment les blocs étaient configurés à chaque plongée. Chaque ligne est comptée d\'après les rôles enregistrés des blocs, sauf que Recycleur compte aussi les plongées dont le mode de plongée est un recycleur et que Multigaz compte les mélanges respirés.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Compte les plongées qui emportaient un bloc avec le rôle Déco, qu\'il ait été respiré ou non.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne ou si sa pression baisse, et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -67,6 +67,7 @@ const Set<String> kHumanDiveFields = {
   'entryMethod',
   'exitMethod',
   'waterType',
+  'exposureProtection',
   'altitude',
   'diveTypeIds',
   'diveType',

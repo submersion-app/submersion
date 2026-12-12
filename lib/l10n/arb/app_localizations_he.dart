@@ -8066,6 +8066,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'עוצמת זרם';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'הגנה תרמית';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'מחשב צלילה';
 
   @override
@@ -8498,6 +8501,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'הציוד שבו השתמשת, לספירת הצלילות ולהיסטוריית השירות שלו. בלון שמופיע כאן אינו מוסיף נתוני גז; הוסיפו אותו גם תחת בלונים.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'מה שלבשת. לחליפה שאינה בציוד שלך, כמו חליפה שכורה; סטטיסטיקת החליפות משתמשת קודם בחליפה מהציוד שלך.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'נקבע לפי $suit בציוד של צלילה זו.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'שגיאה בטעינת סוגי צלילה: $error';
   }
@@ -8605,6 +8617,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'עוצמת זרם';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'הגנה תרמית';
 
   @override
   String get diveLog_edit_label_diveTypes => 'סוגי צלילה';
@@ -14918,6 +14933,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'חזק';
+
+  @override
+  String get enum_exposureProtection_none => 'ללא';
+
+  @override
+  String get enum_exposureProtection_shorty => 'שורטי';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'חליפת צלילה';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'חליפה חצי יבשה';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'חליפה יבשה';
 
   @override
   String get enum_diveMode_ccr => 'ריברידר מעגל סגור';
@@ -45197,6 +45227,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'חצי יבשה';
 
   @override
+  String get insights_suitType_none => 'ללא חליפה';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'עובי חליפה (מ\"מ)';
 
   @override
@@ -48877,6 +48910,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'דקות סקרבר';
+
+  @override
+  String get enum_diveField_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'חליפה';
 
   @override
   String get enum_diveField_weatherDescription_short => 'מזג אוויר';
@@ -62900,6 +62939,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_exitMethod => 'שיטת יציאה';
 
   @override
+  String get query_dives_exposureProtection => 'הגנה תרמית';
+
+  @override
   String get query_dives_favorite => 'מועדף';
 
   @override
@@ -68195,7 +68237,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'איך הוגדרו הבלונים בכל צלילה, לפי התפקידים שנרשמו לבלונים.';
+      'איך הוגדרו הבלונים בכל צלילה. כל שורה נספרת לפי התפקידים שנרשמו לבלונים, אלא שריברידר סופר גם צלילות שמצב הצלילה שלהן הוא ריברידר, וריבוי גזים סופר את התערובות שנשמו.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'סופר צלילות שנשאו בלון בתפקיד דקו, בין אם נשמו ממנו ובין אם לא.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד, ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
 
   @override
   String get info_insights_sacRecords_summary =>

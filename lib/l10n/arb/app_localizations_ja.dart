@@ -7923,6 +7923,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => '流れの強さ';
 
   @override
+  String get diveLog_detail_label_exposureProtection => '保温スーツ';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'ダイブコンピューター';
 
   @override
@@ -8350,6 +8353,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '使用した器材です。ダイブ本数とメンテナンス履歴に使われます。ここに載せたタンクはガスのデータを追加しないため、「タンク」にも追加してください。';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      '着用したスーツ。レンタルなど、器材に登録していないスーツに使います。スーツの統計では器材に登録したスーツが優先されます。';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'このダイブの器材にある$suitで決まります。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'ダイブの種類の読み込み中にエラーが発生しました：$error';
   }
@@ -8454,6 +8466,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => '流れの強さ';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => '保温スーツ';
 
   @override
   String get diveLog_edit_label_diveTypes => 'ダイブの種類';
@@ -14673,6 +14688,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => '強い';
+
+  @override
+  String get enum_exposureProtection_none => 'なし';
+
+  @override
+  String get enum_exposureProtection_shorty => 'ショーティ';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'ウェットスーツ';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'セミドライ';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'ドライスーツ';
 
   @override
   String get enum_diveMode_ccr => '閉鎖式リブリーザー（CCR）';
@@ -44320,6 +44350,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'セミドライ';
 
   @override
+  String get insights_suitType_none => 'スーツなし';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'スーツの厚さ（mm）';
 
   @override
@@ -47926,6 +47959,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'スクラバー分';
+
+  @override
+  String get enum_diveField_exposureProtection => '保温スーツ';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'スーツ';
 
   @override
   String get enum_diveField_weatherDescription_short => '天気';
@@ -61573,6 +61612,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_exitMethod => 'エキジット方法';
 
   @override
+  String get query_dives_exposureProtection => '保温スーツ';
+
+  @override
   String get query_dives_favorite => 'お気に入り';
 
   @override
@@ -66766,7 +66808,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      '各ダイブでのタンクの構成で、記録されたタンクの役割から数えます。';
+      '各ダイブでのタンクの構成です。各行は記録されたタンクの役割から数えますが、リブリーザーはダイブモードがリブリーザーのダイブも数え、マルチガスは呼吸した混合ガスから数えます。';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      '役割が「減圧」のタンクを携行したダイブを、呼吸したかどうかに関係なく数えます。';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンクを呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
 
   @override
   String get info_insights_sacRecords_summary =>

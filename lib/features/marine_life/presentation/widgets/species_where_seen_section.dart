@@ -11,6 +11,7 @@ import 'package:submersion/features/marine_life/domain/entities/species_map_pins
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_markers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// "Where seen" on a species' detail page (issue #4358): a small locked map
 /// of the diver's logged and expected sites for the species, the top three
@@ -117,43 +118,43 @@ class _MiniMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final points = [for (final p in pins) LatLng(p.latitude, p.longitude)];
-    return FlutterMap(
-      // The camera frames the pins once, at creation, and the diver cannot
-      // pan this map; a new set of sites is a new map, framed afresh.
-      key: ValueKey(Object.hashAll(points)),
-      options: MapOptions(
-        initialCameraFit: MapCameraAnimator.fitAllCameraFit(
-          points,
-          singlePointZoom: 9,
-          maxZoom: 10,
-          padding: const EdgeInsets.all(24),
+    return LockedMapInteraction(
+      builder: (locked) => FlutterMap(
+        // The camera frames the pins once, at creation, and the diver cannot
+        // pan this map; a new set of sites is a new map, framed afresh.
+        key: ValueKey(Object.hashAll(points)),
+        options: MapOptions(
+          initialCameraFit: MapCameraAnimator.fitAllCameraFit(
+            points,
+            singlePointZoom: 9,
+            maxZoom: 10,
+            padding: const EdgeInsets.all(24),
+          ),
+          // A preview strip: the full map is one tap away and carries the
+          // style switcher and gestures.
+          interactionOptions: locked,
         ),
-        // A preview strip: the full map is one tap away and carries the
-        // style switcher and gestures.
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.none,
-        ),
+        children: [
+          const SubmersionMapLayers(overlays: MapOverlayScope.none),
+          MarkerLayer(
+            markers: [
+              for (final pin in pins)
+                Marker(
+                  point: LatLng(pin.latitude, pin.longitude),
+                  width: 36,
+                  height: 36,
+                  child: pin.kind == SpeciesPinKind.logged
+                      ? LoggedSpeciesMarker(
+                          sightingCount: pin.sightingCount,
+                          selected: false,
+                        )
+                      : const ExpectedSpeciesMarker(selected: false),
+                ),
+            ],
+          ),
+          const MapAttribution(overlays: MapOverlayScope.none),
+        ],
       ),
-      children: [
-        const SubmersionMapLayers(overlays: MapOverlayScope.none),
-        MarkerLayer(
-          markers: [
-            for (final pin in pins)
-              Marker(
-                point: LatLng(pin.latitude, pin.longitude),
-                width: 36,
-                height: 36,
-                child: pin.kind == SpeciesPinKind.logged
-                    ? LoggedSpeciesMarker(
-                        sightingCount: pin.sightingCount,
-                        selected: false,
-                      )
-                    : const ExpectedSpeciesMarker(selected: false),
-              ),
-          ],
-        ),
-        const MapAttribution(overlays: MapOverlayScope.none),
-      ],
     );
   }
 }

@@ -249,6 +249,12 @@ abstract final class UddfSharedDiveWriter {
             if (dive.swellHeight != null) {
               builder.element('swellheight', nest: dive.swellHeight.toString());
             }
+            if (dive.exposureProtection != null) {
+              builder.element(
+                'exposureprotection',
+                nest: dive.exposureProtection!.name,
+              );
+            }
             if (dive.exitMethod != null) {
               builder.element('exittype', nest: dive.exitMethod!.name);
             }

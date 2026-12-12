@@ -8238,6 +8238,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Intensidad de la corriente';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Protección térmica';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Ordenador de buceo';
 
   @override
@@ -8680,6 +8683,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'El equipo que usaste, para su número de inmersiones y su historial de mantenimiento. Una botella listada aquí no aporta datos de gas; añádela también en Botellas.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Lo que llevaste. Úsalo para un traje que no está en tu equipo, como uno alquilado; las estadísticas de trajes usan primero un traje de tu equipo.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Lo fija $suit, en el equipo de esta inmersión.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Error al cargar tipos de inmersión: $error';
   }
@@ -8787,6 +8799,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Intensidad de la corriente';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Protección térmica';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Tipos de inmersión';
@@ -15236,6 +15251,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Fuerte';
+
+  @override
+  String get enum_exposureProtection_none => 'Ninguna';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Traje de neopreno';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semiseco';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Traje seco';
 
   @override
   String get enum_diveMode_ccr => 'Rebreather de circuito cerrado';
@@ -46346,6 +46376,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semiseco';
 
   @override
+  String get insights_suitType_none => 'Sin traje';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Grosor del traje (mm)';
 
   @override
@@ -50096,6 +50129,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Min scrubber';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Protección térmica';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Traje';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Clima';
@@ -64303,6 +64342,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_exitMethod => 'Método de salida';
 
   @override
+  String get query_dives_exposureProtection => 'Protección térmica';
+
+  @override
   String get query_dives_favorite => 'Favorito';
 
   @override
@@ -69676,7 +69718,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Cómo se configuraron las botellas en cada inmersión, contado a partir de las funciones registradas.';
+      'Cómo se configuraron las botellas en cada inmersión. Cada fila se cuenta a partir de los roles registrados de las botellas, salvo que la fila Rebreather también cuenta las inmersiones con un rebreather como modo de buceo y la fila Varios gases cuenta las mezclas respiradas.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Cuenta las inmersiones que llevaban una botella con el rol Deco, se respirara o no.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Cuenta las inmersiones en las que se respiraron dos mezclas distintas en circuito abierto. Una botella cuenta como respirada si la inmersión empieza con ella, un cambio de gas la nombra o su presión baja, y en una inmersión sin perfil, cambio de gas ni bajada de presión cuentan todas las botellas.';
 
   @override
   String get info_insights_sacRecords_summary =>

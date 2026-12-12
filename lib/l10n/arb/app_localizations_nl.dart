@@ -8189,6 +8189,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Stromingssterkte';
 
   @override
+  String get diveLog_detail_label_exposureProtection =>
+      'Thermische bescherming';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Duikcomputer';
 
   @override
@@ -8631,6 +8635,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrusting die je gebruikte, voor het aantal duiken en de onderhoudsgeschiedenis. Een fles die hier staat levert geen gasgegevens; voeg hem ook toe onder Flessen.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Wat je droeg. Voor een pak dat niet in je uitrusting staat, zoals een huurpak; pakstatistieken gebruiken eerst een pak uit je uitrusting.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Bepaald door $suit in de uitrusting van deze duik.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fout bij laden van duiktypes: $error';
   }
@@ -8738,6 +8751,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Stromingssterkte';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Thermische bescherming';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Duiktypes';
@@ -15150,6 +15166,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Sterk';
+
+  @override
+  String get enum_exposureProtection_none => 'Geen';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Wetsuit';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-droogpak';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Droogpak';
 
   @override
   String get enum_diveMode_ccr => 'Gesloten Circuit Rebreather';
@@ -46016,6 +46047,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semi-droog';
 
   @override
+  String get insights_suitType_none => 'Geen pak';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Pakdikte (mm)';
 
   @override
@@ -49748,6 +49782,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Scrubberminuten';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Thermische bescherming';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Pak';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Weer';
@@ -63855,6 +63895,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_exitMethod => 'Uitstapmethode';
 
   @override
+  String get query_dives_exposureProtection => 'Thermische bescherming';
+
+  @override
   String get query_dives_favorite => 'Favoriet';
 
   @override
@@ -69213,7 +69256,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hoe de flessen per duik waren opgesteld, geteld uit de gelogde flesrollen.';
+      'Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve dat de rij Rebreather ook duiken telt met een rebreather als duikmodus en de rij Meerdere gassen de ingeademde mengsels telt.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Telt duiken die een fles met de rol Deco meenamen, of die nu is ingeademd of niet.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt of zijn druk daalt, en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>
