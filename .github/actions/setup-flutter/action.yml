@@ -20,6 +20,50 @@ inputs:
 runs:
   using: composite
   steps:
+    # The upstream setup.sh unpacks the Windows SDK zip with `unzip`, which the
+    # windows-2025-vs2026 runner image (20261207) no longer puts on Git Bash's
+    # PATH: every attempt then fails with exit 127, "unzip: command not found"
+    # (subosito/flutter-action#408). Where unzip is missing, put a stand-in on
+    # the PATH that handles the one form setup.sh uses,
+    # `unzip -q -o ARCHIVE -d DEST`, with 7-Zip, or Windows' own bsdtar.
+    - name: Provide unzip for the Flutter SDK archive on Windows
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        if command -v unzip >/dev/null 2>&1; then
+          exit 0
+        fi
+        shim_dir="$RUNNER_TEMP/unzip-shim"
+        mkdir -p "$shim_dir"
+        cat > "$shim_dir/unzip" <<'SHIM'
+        #!/usr/bin/env bash
+        set -euo pipefail
+        archive=""
+        dest="."
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -d) dest="$2"; shift 2 ;;
+            -*) shift ;;
+            *) archive="$1"; shift ;;
+          esac
+        done
+        if [ -z "$archive" ]; then
+          echo "unzip stand-in: no archive given" >&2
+          exit 2
+        fi
+        mkdir -p "$dest"
+        if command -v 7z >/dev/null 2>&1; then
+          exec 7z x -y -bso0 -bsp0 "-o$dest" "$archive"
+        fi
+        if [ -x "/c/Program Files/7-Zip/7z.exe" ]; then
+          exec "/c/Program Files/7-Zip/7z.exe" x -y -bso0 -bsp0 "-o$dest" "$archive"
+        fi
+        exec "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$archive" -C "$dest"
+        SHIM
+        chmod +x "$shim_dir/unzip"
+        cygpath -w "$shim_dir" >> "$GITHUB_PATH"
+        echo "unzip not on PATH; using a 7-Zip/bsdtar stand-in from $shim_dir"
+
     - name: Set up Flutter (attempt 1 of 3)
       id: first
       uses: subosito/flutter-action@v2
