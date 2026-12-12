@@ -156,6 +156,14 @@ class QueryField {
   /// For [FieldType.date]: the frame the column stores.
   final DateFrame dateFrame;
 
+  /// For an enumName field whose row holds a set rather than one value
+  /// (a dive's weather conditions, issue #5578): SQL against `{r}` selecting
+  /// one row per member, in a column named `value`. `=` then asks whether
+  /// the set holds the value, `in` whether it holds any of them, and `!=`
+  /// whether a set it does not hold the value is there at all, as `!=` needs
+  /// a value on every other field. [emptySql] decides `:none` and `:any`.
+  final String? setMemberSql;
+
   /// Tables this field's SQL reads besides the entity's own (dive_weights
   /// inside weight's emptySql, the profile tables inside deco), for ticks.
   final List<String> tables;
@@ -185,6 +193,7 @@ class QueryField {
     this.dateFrame = DateFrame.wallClockUtc,
     this.tables = const [],
     this.translated,
+    this.setMemberSql,
   }) : _ops = ops;
 
   static Set<QueryOp> _defaultOps(FieldType type) => switch (type) {

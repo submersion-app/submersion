@@ -90,6 +90,8 @@ class AppQueryLabels implements QueryLabels {
         };
       case 'query_dives_exposureProtection':
         return byName(ExposureProtection.values)?.localizedName(_l10n) ?? value;
+      case 'query_dives_weatherConditions':
+        return byName(WeatherCondition.values)?.localizedName(_l10n) ?? value;
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null

@@ -37,7 +37,10 @@ void main() {
   group('the column', () {
     test('is an equipment field appended after every saved name', () {
       const field = DiveField.exposureProtection;
-      expect(DiveField.values.last, field);
+      // Appended after every saved name; only later columns follow it.
+      expect(DiveField.values.skip(DiveField.values.indexOf(field) + 1), [
+        DiveField.weatherConditions,
+      ]);
       expect(field.category, DiveFieldCategory.equipment);
       expect(field.displayName, 'Exposure Protection');
       expect(field.shortLabel, 'Suit');

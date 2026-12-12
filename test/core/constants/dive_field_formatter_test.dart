@@ -505,6 +505,7 @@ void main() {
         DiveField.scrubberType: 'ExtendAir',
         DiveField.scrubberDuration: 180,
         DiveField.exposureProtection: 'Drysuit',
+        DiveField.weatherConditions: 'Fog, Storm',
       };
 
       for (final field in DiveField.values) {
