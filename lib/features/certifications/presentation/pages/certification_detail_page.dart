@@ -272,7 +272,7 @@ class _CertificationDetailContent extends ConsumerWidget {
           // Dates
           _framed(
             CertificationCardId.dates,
-            _buildDatesSection(context, units),
+            _buildDatesSection(context, ref, units),
           ),
           const SizedBox(height: 16),
           // Refresher and renewal currency (issue #2267). Carries its own
@@ -736,7 +736,16 @@ class _CertificationDetailContent extends ConsumerWidget {
     );
   }
 
-  Widget _buildDatesSection(BuildContext context, UnitFormatter units) {
+  Widget _buildDatesSection(
+    BuildContext context,
+    WidgetRef ref,
+    UnitFormatter units,
+  ) {
+    // An archived or superseded card's expiry is history, not a warning
+    // (issue #5601).
+    final active =
+        watchCertificationActivity(ref, certification) ==
+        CertificationActivity.active;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -760,7 +769,9 @@ class _CertificationDetailContent extends ConsumerWidget {
                   icon: Icons.event_busy,
                   label: context.l10n.certifications_detail_label_expiryDate,
                   value: units.formatDate(certification.expiryDate),
-                  valueColor: certification.isExpired
+                  valueColor: !active
+                      ? null
+                      : certification.isExpired
                       ? Colors.red
                       : certification.expiresWithin(90)
                       ? Colors.orange

@@ -151,6 +151,10 @@ certification_supersession.dart`, the counterpart of
     page's whole-record operation runner, which refuses while the record is
     locked or has unsaved changes. Rejected: a one-tap action on a locked page,
     which no other record operation offers.
+14. **No query field for it yet.** Searches and rules over certifications
+    keep their current fields; "archived" as a query field needs its own
+    label and query documentation and can follow if divers ask for it.
+    Rejected for now: adding it in this change.
 
 ## Tests
 
