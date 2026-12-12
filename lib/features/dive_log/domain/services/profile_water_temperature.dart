@@ -57,34 +57,37 @@ abstract final class ProfileWaterTemperature {
         .firstOrNull;
     if (firstUnderwater == null) return null;
 
-    final settled = _secondsAtEachReading(
-      ordered,
-      from: firstUnderwater.timestamp + settleSeconds,
-    );
+    final settled = _secondsAtEachReading(ordered, skip: settleSeconds);
     final settledSeconds = settled.values.fold(0, (a, b) => a + b);
     return _median(
       settledSeconds >= settleSeconds
           ? settled
-          : _secondsAtEachReading(ordered, from: firstUnderwater.timestamp),
+          : _secondsAtEachReading(ordered, skip: 0),
     );
   }
 
-  /// The seconds spent underwater at each held reading over the intervals of
-  /// [ordered] that lie after [from].
+  /// The seconds spent underwater at each held reading of [ordered], with
+  /// the first [skip] seconds underwater left out. Only underwater time
+  /// counts towards [skip], so a surface interval between descents does not
+  /// use up the settle window.
   static Map<double, int> _secondsAtEachReading(
     List<DiveProfilePoint> ordered, {
-    required int from,
+    required int skip,
   }) {
     final secondsAt = <double, int>{};
     double? held;
+    var underwater = 0;
     for (var i = 0; i < ordered.length - 1; i++) {
       final p = ordered[i];
       if (p.temperature case final t? when isPlausible(t)) held = t;
-      final start = math.max(p.timestamp, from);
-      final seconds = ordered[i + 1].timestamp - start;
-      if (held == null || seconds <= 0) continue;
       if (p.depth <= kGasUseSurfaceDepthM) continue;
-      secondsAt[held] = (secondsAt[held] ?? 0) + seconds;
+      final seconds = ordered[i + 1].timestamp - p.timestamp;
+      if (seconds <= 0) continue;
+      final skipped = math.min(seconds, math.max(0, skip - underwater));
+      underwater += seconds;
+      final counted = seconds - skipped;
+      if (held == null || counted <= 0) continue;
+      secondsAt[held] = (secondsAt[held] ?? 0) + counted;
     }
     return secondsAt;
   }

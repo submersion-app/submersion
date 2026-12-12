@@ -172,6 +172,23 @@ void main() {
       expect(ProfileWaterTemperature.inWaterOf(profile), 18);
     });
 
+    test('a surface interval does not use up the settle window', () {
+      // One minute down, eight at the surface, then a second descent whose
+      // first minutes still carry 30 C from the sun before settling at 20 C.
+      final profile = [
+        d(0, 0, 30),
+        d(1, 5, 20),
+        d(2, 0, 30),
+        d(10, 0, 30),
+        d(11, 10, 30),
+        d(15, 10, 20),
+        d(17, 10, 20),
+        d(18, 0, 20),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 20);
+    });
+
     test('sentinel and implausible readings are left out', () {
       final profile = [
         d(0, 0, -128),
