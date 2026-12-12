@@ -206,10 +206,11 @@ class BulkConditionsService {
   /// and an agent's fetch turns the weather into a plan the diver allows.
   ///
   /// [isCancelled] is polled before each dive. With [requestTimeout], an
-  /// archive request still unanswered after it counts as the archive having
-  /// nothing for that place and day, so one stalled connection cannot hold
-  /// the whole run. Returns whether the run was cancelled before every dive
-  /// was handed on.
+  /// archive request still unanswered after it is given up, so one stalled
+  /// connection cannot hold the whole run: the dives at that place and day
+  /// are not handed on at all, which tells a stall (worth asking again) from
+  /// a day the archive has nothing for. Returns whether the run was cancelled
+  /// before every dive was reached.
   Future<bool> fetchEach(
     List<ConditionsCandidate> candidates, {
     required Future<void> Function(
@@ -225,26 +226,43 @@ class BulkConditionsService {
     // The raw hourly block is cached, not a mapped result, so each dive still
     // reads the sample for its own entry hour.
     final cache = <_FetchKey, Map<String, dynamic>?>{};
+    // Places and days whose request stalled: not cached as "nothing", so a
+    // later call asks again, and not asked twice here, so each costs one
+    // timeout however many dives share it.
+    final stalled = <_FetchKey>{};
 
     for (final candidate in candidates) {
       if (isCancelled?.call() ?? false) return true;
 
       final key = _keyFor(candidate);
+      if (stalled.contains(key)) continue;
       final Map<String, dynamic>? hourly;
       if (cache.containsKey(key)) {
         hourly = cache[key];
       } else {
+        var timedOut = false;
         final request = _fetch(candidate);
-        hourly = await (requestTimeout == null
+        final answer = await (requestTimeout == null
             ? request
-            : request.timeout(requestTimeout, onTimeout: () => null));
-        cache[key] = hourly;
+            : request.timeout(
+                requestTimeout,
+                onTimeout: () {
+                  timedOut = true;
+                  return null;
+                },
+              ));
         // The pacing exists to space out the NEXT request. A run cancelled
         // while this one was in flight has no next request, so waiting would
         // only make the button feel unresponsive.
         if (requestDelay > Duration.zero && !(isCancelled?.call() ?? false)) {
           await Future<void>.delayed(requestDelay);
         }
+        if (timedOut) {
+          stalled.add(key);
+          continue;
+        }
+        cache[key] = answer;
+        hourly = answer;
       }
 
       // Dive times are a wall clock flagged UTC. The request asked for the

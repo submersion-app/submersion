@@ -358,16 +358,26 @@ temperature and surface pressure are only filled, and a fetch with none of
 the replaced values is reported unavailable rather than clearing the dive.
 `weather_description` is never written.
 
-The archive can take a while, so a call fetches for at most
-`kConditionsFetchBudget` (dives it does not reach come back as `not_fetched`)
-and gives up on one request after `kConditionsRequestTimeout`. What to write is
-decided on the rows as they are once the archive has answered: a column
-filled meanwhile is kept, and a dive moved, re-timed or (on a refetch) given
-other weather meanwhile is skipped as `changed`, as the app's own fetch drops
-it (#5427). `conditionsGapColumns` is the one list of gap columns, used by the
+The archive can take a while, so a call starts no archive request after
+`kConditionsFetchBudget` and waits at most `kConditionsRequestTimeout` for
+each one, answering within the minute an MCP client commonly allows. Dives
+the budget did not reach, and dives whose place and day stalled, come back
+as `not_fetched` for the agent to send again; a stall is not reported as
+`unavailable`, which means the archive has nothing. What to write is decided
+on the rows as they are once the archive has answered: a column filled
+meanwhile is kept, and a dive moved, re-timed or (on a refetch) given other
+weather meanwhile is skipped as `changed`, as the app's own fetch drops it
+(#5427). The plan's own staleness check then covers the time between the
+preview and `apply_changes`. `conditionsGapColumns` is the one list of gap columns, used by the
 SQL queries and by the tool's `complete` skip. The weather columns are writable
 fields of `dives` for this, so a diver's hand-entered values can be written
-by `preview_changes` too.
+by `preview_changes` too. Such a write follows the editor's rules
+(`weatherEffects` in `dive_weather_fields.dart`): a cloud cover or
+precipitation that changes clears `weather_code`, since the dive page names
+the sky from the code first, and words in the description of fetched weather
+set `weather_source` to manual, since the dive page shows a stored
+description only for weather that was not fetched. A field the change names
+itself wins, which is how a fill that sets the sky keeps the stored code.
 
 ### Catalogs and merges
 

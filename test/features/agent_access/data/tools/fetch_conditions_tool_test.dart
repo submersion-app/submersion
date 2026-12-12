@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -156,35 +157,36 @@ void main() {
   Map<String, Object?> fetchOf(Map<String, Object?> out) =>
       out['fetch']! as Map<String, Object?>;
 
-  /// The tool, fetching for at most [budget].
-  FetchConditionsTool build({Duration budget = kConditionsFetchBudget}) =>
-      FetchConditionsTool(
-        loader: DiverContextLoader(
-          db: () => db,
-          divers: DiverRepository(),
-          settings: DiverSettingsRepository(),
-          localeTag: 'en',
-          activeDiverId: () async => kDiverA,
-        ),
-        planner: WritePlanner(
-          writes: writes,
-          records: RecordCatalog(repositories),
-        ),
-        store: store,
-        conditions: BulkConditionsService(
-          diveRepository: DiveRepository(),
-          weatherService: WeatherService(
-            client: MockClient((request) async {
-              requests.add(request.url);
-              await duringFetch();
-              return respond();
-            }),
-          ),
-          requestDelay: Duration.zero,
-        ),
-        clock: () => fetchedAt,
-        fetchBudget: budget,
-      );
+  /// The tool, starting requests for at most [budget] and waiting at most
+  /// [requestTimeout] for each.
+  FetchConditionsTool build({
+    Duration budget = kConditionsFetchBudget,
+    Duration requestTimeout = kConditionsRequestTimeout,
+  }) => FetchConditionsTool(
+    loader: DiverContextLoader(
+      db: () => db,
+      divers: DiverRepository(),
+      settings: DiverSettingsRepository(),
+      localeTag: 'en',
+      activeDiverId: () async => kDiverA,
+    ),
+    planner: WritePlanner(writes: writes, records: RecordCatalog(repositories)),
+    store: store,
+    conditions: BulkConditionsService(
+      diveRepository: DiveRepository(),
+      weatherService: WeatherService(
+        client: MockClient((request) async {
+          requests.add(request.url);
+          await duringFetch();
+          return respond();
+        }),
+      ),
+      requestDelay: Duration.zero,
+    ),
+    clock: () => fetchedAt,
+    fetchBudget: budget,
+    requestTimeout: requestTimeout,
+  );
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -256,6 +258,20 @@ void main() {
     expect(saved.humidity, 70.0);
     expect(saved.weatherSource, 'manual');
     expect(saved.weatherFetchedAt, isNull);
+  });
+
+  test('a fill that sets the sky keeps the stored weather code', () async {
+    await dive('d1', weather: const DivesCompanion(weatherCode: Value(61)));
+
+    final out = await tool.call({
+      'label': 'Weather',
+      'dive_ids': ['d1'],
+    }, ctx());
+    await apply(out);
+
+    final saved = await row('d1');
+    expect(saved.cloudCover, isNotNull);
+    expect(saved.weatherCode, 61);
   });
 
   test('refetch replaces the fetched weather but only fills air and '
@@ -482,6 +498,23 @@ void main() {
     expect(requests, isEmpty);
     expect(out['applicable'], isFalse);
     expect(fetchOf(out)['not_fetched'], ['d1']);
+  });
+
+  test('a stalled archive request is not_fetched, not unavailable', () async {
+    await dive('d1');
+    // The request never answers, as on a stalled connection.
+    duringFetch = () => Completer<void>().future;
+    tool = build(requestTimeout: const Duration(milliseconds: 20));
+
+    final out = await tool.call({
+      'label': 'Weather',
+      'dive_ids': ['d1'],
+    }, ctx());
+
+    expect(requests, hasLength(1));
+    expect(out['applicable'], isFalse);
+    expect(fetchOf(out)['not_fetched'], ['d1']);
+    expect(fetchOf(out)['unavailable'], isEmpty);
   });
 
   test('counts dive_ids as sent, repeats included, against the cap', () async {

@@ -12,8 +12,10 @@ import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 /// Without [refetch] it fills, as the app's fetch for selected dives does
 /// ([DiveRepository.fillDiveConditions]): only empty columns are set, and the
 /// source and fetch time are stamped only on a dive whose weather has no
-/// source yet, so hand-entered weather is never relabelled as fetched. An
-/// empty map means the archive had nothing for the dive's gaps.
+/// source yet, so hand-entered weather is never relabelled as fetched, and a
+/// stored weather code is named beside a filled sky so the planner keeps it
+/// (`weatherEffects` would otherwise clear it). An empty map means the
+/// archive had nothing for the dive's gaps.
 ///
 /// With [refetch] it replaces, as the app does for a dive moved to another
 /// site ([DiveRepository.replaceDiveConditions]): wind, direction, cloud,
@@ -69,7 +71,17 @@ Map<String, Object?>? conditionsFetchFields(
   }
   final fields = filled({...fetched, ...fillOnly});
   if (fields.isEmpty) return const {};
-  return {...fields, if (row.weatherSource == null) ...stamp};
+  // A sky the planner sees change clears the code, as the editor's does; a
+  // fill keeps the stored one, as the app's fill does, so it names it.
+  final keepsCode =
+      row.weatherCode != null &&
+      (fields.containsKey('cloud_cover') ||
+          fields.containsKey('precipitation'));
+  return {
+    ...fields,
+    if (keepsCode) 'weather_code': row.weatherCode,
+    if (row.weatherSource == null) ...stamp,
+  };
 }
 
 /// Whether [row] has a weather column a fill could still set: one of

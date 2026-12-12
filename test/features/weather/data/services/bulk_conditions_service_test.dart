@@ -415,14 +415,17 @@ void main() {
       expect(requests, hasLength(1));
     });
 
-    test('fetchEach hands on a request past its timeout as unavailable and '
-        'moves on', () async {
+    test('fetchEach gives up a request past its timeout, hands none of its '
+        'dives on, and moves on', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
+      await insertDive('d3', siteId: 's1', at: DateTime.utc(2024, 6, 15, 14));
       await insertDive('d2', siteId: 's1', at: DateTime.utc(2024, 6, 16, 9));
 
       // The first day's request never answers, as on a stalled connection.
+      final requests = <Uri>[];
       final client = MockClient((request) async {
+        requests.add(request.url);
         if (request.url.query.contains('2024-06-15')) {
           return Completer<http.Response>().future;
         }
@@ -443,7 +446,10 @@ void main() {
       );
 
       expect(cancelled, isFalse);
-      expect(handed, {'d1': false, 'd2': true});
+      // A stall is not the archive having nothing: neither dive of the
+      // stalled day is handed on, and that day is asked only once.
+      expect(handed, {'d2': true});
+      expect(requests, hasLength(2));
     });
 
     test('processed counts every bucket the run filled out', () async {

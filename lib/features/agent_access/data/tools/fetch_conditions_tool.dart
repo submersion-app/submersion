@@ -17,13 +17,16 @@ import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 /// calls.
 const kMaxConditionsFetchDives = 50;
 
-/// How long one call spends fetching. Dives not reached by then are reported
-/// as not_fetched for the agent to send again, so a call on 50 different
-/// days still answers inside a client's tool timeout.
-const kConditionsFetchBudget = Duration(seconds: 45);
+/// How long one call spends starting archive requests. Dives not reached by
+/// then are reported as not_fetched for the agent to send again. The budget
+/// is checked before each request, so the last one may still run for
+/// [kConditionsRequestTimeout]: the two together stay under the minute an
+/// MCP client commonly waits for a tool, even for 50 dives on 50 days.
+const kConditionsFetchBudget = Duration(seconds: 40);
 
-/// How long one archive request is waited for before its place and day
-/// count as unavailable, so a stalled connection cannot hold the call.
+/// How long one archive request is waited for. A stalled place and day is
+/// given up and its dives reported as not_fetched, not as unavailable: the
+/// archive may well have their weather on the next call.
 const kConditionsRequestTimeout = Duration(seconds: 15);
 
 /// Why a dive named in a fetch is left out of its plan.
@@ -61,12 +64,14 @@ class FetchConditionsTool implements AgentTool {
     required BulkConditionsService conditions,
     DateTime Function()? clock,
     Duration fetchBudget = kConditionsFetchBudget,
+    Duration requestTimeout = kConditionsRequestTimeout,
   }) : _loader = loader,
        _planner = planner,
        _store = store,
        _conditions = conditions,
        _clock = clock ?? DateTime.now,
-       _fetchBudget = fetchBudget;
+       _fetchBudget = fetchBudget,
+       _requestTimeout = requestTimeout;
 
   final DiverContextLoader _loader;
   final WritePlanner _planner;
@@ -74,6 +79,7 @@ class FetchConditionsTool implements AgentTool {
   final BulkConditionsService _conditions;
   final DateTime Function() _clock;
   final Duration _fetchBudget;
+  final Duration _requestTimeout;
 
   @override
   String get name => 'fetch_conditions';
@@ -95,17 +101,17 @@ class FetchConditionsTool implements AgentTool {
       'With refetch true it replaces the fetched weather (a value the archive '
       'lacks clears the stored one) but still only fills air_temp_c and '
       'surface_pressure_bar, which often come from the dive computer. At '
-      'most $kMaxConditionsFetchDives dives per call, fetched for at most '
-      '${kConditionsFetchBudget.inSeconds} seconds; send the rest in further '
-      'calls. To find dives a fill can still help, use sql_query for logged '
+      'most $kMaxConditionsFetchDives dives per call, and no archive request '
+      'starts after ${kConditionsFetchBudget.inSeconds} seconds; send the '
+      'rest in further calls. To find dives a fill can still help, use sql_query for logged '
       'dives (is_planned = 0) with any of wind_speed, wind_direction, '
       'cloud_cover, precipitation, humidity, weather_code, air_temp or '
       'surface_pressure null. The result is a preview_changes plan with a '
       'fetch section: dives updated, dives the archive had no data for '
       '(unavailable), dives whose gaps the archive could not fill '
-      '(nothing_to_fill), dives the time limit left unfetched (not_fetched; '
-      'send them again), and dives skipped with a reason: not_found, '
-      'other_diver (diver_id given and the dive is another profile\'s), '
+      '(nothing_to_fill), dives the time limit or a stalled archive request '
+      'left unfetched (not_fetched; send them again), and dives skipped '
+      'with a reason: not_found, other_diver (diver_id given and the dive is another profile\'s), '
       'planned, no_location, complete (every column set; use refetch to '
       'replace it), or changed (moved, re-timed or its weather edited while '
       'the archive was asked; fetch it again).';
@@ -201,7 +207,7 @@ class FetchConditionsTool implements AgentTool {
     await _conditions.fetchEach(
       toFetch,
       isCancelled: () => !_clock().isBefore(deadline),
-      requestTimeout: kConditionsRequestTimeout,
+      requestTimeout: _requestTimeout,
       onEach: (candidate, weather) async => fetched[candidate.id] = weather,
     );
 
