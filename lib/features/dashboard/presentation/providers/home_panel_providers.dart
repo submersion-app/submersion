@@ -424,7 +424,8 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     monthlySeries: [for (final m in months) m.count.toDouble()],
     daysSinceLastDive: latest == null ? null : days,
     lastDiveId: latest?.id,
-    lastDiveSite: latest?.site?.name ?? latest?.name,
+    // A named dive goes by its name, as its card does (issue #5470).
+    lastDiveSite: latest?.effectiveName ?? latest?.site?.name,
     lastDiveDate: latest?.effectiveEntryTime,
     lastDiveMaxDepth: latest?.maxDepth,
     lastDiveRuntime: latest?.measuredRuntime,

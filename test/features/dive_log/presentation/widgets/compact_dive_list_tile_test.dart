@@ -732,13 +732,11 @@ void main() {
       tester.view.physicalSize = const Size(375, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await pumpNamed(
-        tester,
-        name:
-            'N' * 10 +
-            ' night drift along the eastern pinnacle wall at Los'
-                ' Islotes',
-      );
+      final name =
+          'N' * 10 +
+          ' night drift along the eastern pinnacle wall at Los Islotes!';
+      expect(name.length, 70);
+      await pumpNamed(tester, name: name);
       expect(tester.takeException(), isNull);
     });
 

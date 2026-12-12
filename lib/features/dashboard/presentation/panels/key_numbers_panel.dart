@@ -210,7 +210,7 @@ class KeyNumbersPanel extends ConsumerWidget {
       case HomeKeyNumber.lastDive:
         final days = n.daysSinceLastDive!;
         final lastDate = n.lastDiveDate;
-        // Its site and date; either may be missing.
+        // Its name or site, and its date; either may be missing.
         final where = [
           n.lastDiveSite?.trim() ?? '',
           if (lastDate != null) units.formatDate(lastDate),

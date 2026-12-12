@@ -219,6 +219,8 @@ class HomeKeyNumbers {
 
   final int? daysSinceLastDive;
   final String? lastDiveId;
+
+  /// What the last dive goes by: its name, or its site without one.
   final String? lastDiveSite;
   final DateTime? lastDiveDate;
   final double? lastDiveMaxDepth;

@@ -6,7 +6,7 @@
 
 **Architecture:** One pure helper decides the title and the optional site line from the title slot field, the dive's effective name and its site name. `DiveListTile` (detailed, dense) and `CompactDiveListTile` call it, so every surface built on `DiveListItem` follows. Dashboard panels switch their one-line label to name first. No stored data or settings change.
 
-**Tech Stack:** Flutter, Riverpod, flutter_test, ARB l10n (25 locales).
+**Tech Stack:** Flutter, Riverpod, flutter_test, ARB l10n (12 locales).
 
 **Spec:** `docs/design/specs/2026-12-12-dive-name-primary-design.md`
 
@@ -50,7 +50,7 @@
   - `siteName` slot, name "Deep Dive #3", site "San Francisco Wall" gives `NamedDiveTitle(name: 'Deep Dive #3', site: 'San Francisco Wall')`.
   - `diveName` slot gives the same result.
   - `effectiveName: null` gives `null`.
-  - `titleField: DiveField.diveType` with a name gives `null`.
+  - `titleField: DiveField.diveTypeName` with a name gives `null`.
   - site `null` or `'  '` gives `site: null`.
 - [ ] **Step 2:** Run `flutter test test/features/dive_log/presentation/formatters/dive_card_title_test.dart`; expect a compile failure.
 - [ ] **Step 3:** Implement. Site is trimmed; empty becomes null.
@@ -60,7 +60,7 @@
 
 **Files:**
 - Modify: `lib/features/dive_log/presentation/widgets/unfilled_dive_chip.dart` (`diveTileSemanticsLabel`)
-- Modify: all 25 `lib/l10n/arb/app_*.arb` (new key beside `diveLog_listPage_siteWithCountry`), then regenerate l10n
+- Modify: all 12 `lib/l10n/arb/app_*.arb` (new key beside `diveLog_listPage_siteWithCountry`), then regenerate l10n
 - Test: `test/features/dive_log/presentation/widgets/dive_tile_semantics_label_test.dart`
 
 **Interfaces:**
@@ -89,11 +89,11 @@
   - default config, summary name "Deep Dive #3", site "Reef": finds text `'Deep Dive #3'` and `'Reef'`, and the name's top is above the site's (`tester.getTopLeft`).
   - default config, name `'   '`: finds exactly one `'Reef'` text and no second line.
   - default config, name set, site null: finds `'Deep Dive #3'`, finds no `'Unknown Site'`.
-  - title slot `diveType` with a name: title is the type label, no `'Reef'` line added.
+  - title slot `diveTypeName` with a name: title is the type label, no `'Reef'` line added.
   - semantics label of the named tile starts with `'Deep Dive #3, '`.
 - [ ] **Step 2:** Run; expect FAIL.
 - [ ] **Step 3:** Implement: compute `namedDiveTitle(titleField: titleField, effectiveName: summary?.effectiveName, siteName: siteName)` once. When non-null, the title text is its `name`, and a `Text(site)` in `bodyMedium` with `secondaryTextColor`, ellipsized to one line, sits directly under the title row, above the location line. Pass `diveName` to the semantics label when the helper returned a value.
-- [ ] **Step 4:** Run the file plus `dive_tile_title_wrap_test.dart`; expect PASS.
+- [ ] **Step 4:** Run the file plus `widgets/dive_tile_title_wrap_test.dart`; expect PASS.
 
 ### Task 4: Compact card (`CompactDiveListTile`)
 
