@@ -14,16 +14,6 @@ import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geome
 @visibleForTesting
 const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
 
-/// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
-/// or null if the user cancelled.
-///
-/// A full-screen dialog rather than a bottom sheet: a crop wants maximum area,
-/// and `showModalBottomSheet(isScrollControlled: true)` removes the height
-/// ceiling entirely, which puts a drag handle inside Android's notification
-/// shade zone (issue #1188). Popping happens from inside this builder's own
-/// context, which addresses the root navigator that `showDialog` already
-/// defaults to, so this is not the pattern that blanked master-detail in
-/// PR #1312.
 /// Longest edge of the thumbnail the crop dialog chooses a backing from.
 const _thumbnailEdge = 128;
 
@@ -43,6 +33,16 @@ const _thumbnailEdge = 128;
   );
 }
 
+/// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
+/// or null if the user cancelled.
+///
+/// A full-screen dialog rather than a bottom sheet: a crop wants maximum area,
+/// and `showModalBottomSheet(isScrollControlled: true)` removes the height
+/// ceiling entirely, which puts a drag handle inside Android's notification
+/// shade zone (issue #1188). Popping happens from inside this builder's own
+/// context, which addresses the root navigator that `showDialog` already
+/// defaults to, so this is not the pattern that blanked master-detail in
+/// PR #1312.
 Future<Uint8List?> showProfilePhotoCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
@@ -76,9 +76,9 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// an opaque one. Chosen once per source, so panning never changes it.
   Color? _backing;
 
-  /// Whether the thumbnail analysis ran. When it did, its answer decides the
-  /// stored backing, including "opaque, no backing"; only when it failed does
-  /// the codec choose on its own.
+  /// Whether the thumbnail analysis succeeded. When it did, its answer decides
+  /// the stored backing, including "opaque, no backing"; only when it failed
+  /// does the codec choose on its own.
   bool _backingAnalysed = false;
   bool _busy = false;
   bool _centered = false;
@@ -138,24 +138,22 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// would copy tens of megabytes for a phone photo. A failure reports
   /// `ok: false`, which leaves the codec to choose on its own at save time.
   Future<({bool ok, Color? backing})> _chooseBacking() async {
-    ui.ImageDescriptor? descriptor;
     try {
-      // The descriptor reads the source's own size before anything decodes,
-      // so both target dimensions can be bounded. It stays alive until the
-      // frame is out, then the outer finally releases it.
+      // instantiateImageCodecWithSize hands the callback the source's own
+      // size, so both target dimensions can be bounded, and it disposes the
+      // buffer itself. Not ImageDescriptor directly: on the web its width and
+      // height throw UnsupportedError for an encoded image, which failed
+      // every analysis there and left the preview without its backing.
       final buffer = await ui.ImmutableBuffer.fromUint8List(widget.sourceBytes);
-      try {
-        descriptor = await ui.ImageDescriptor.encoded(buffer);
-      } finally {
-        buffer.dispose();
-      }
-      final size = profilePhotoThumbnailSize(
-        descriptor.width,
-        descriptor.height,
-      );
-      final codec = await descriptor.instantiateCodec(
-        targetWidth: size.width,
-        targetHeight: size.height,
+      final codec = await ui.instantiateImageCodecWithSize(
+        buffer,
+        getTargetSize: (intrinsicWidth, intrinsicHeight) {
+          final size = profilePhotoThumbnailSize(
+            intrinsicWidth,
+            intrinsicHeight,
+          );
+          return ui.TargetImageSize(width: size.width, height: size.height);
+        },
       );
       final ui.Image thumbnail;
       try {
@@ -181,8 +179,6 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       }
     } on Object {
       return (ok: false, backing: null);
-    } finally {
-      descriptor?.dispose();
     }
   }
 

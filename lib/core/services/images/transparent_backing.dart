@@ -34,7 +34,17 @@ const _maxSamplesPerAxis = 128;
 /// transparent pixels does not count.
 ///
 /// [rgba] is straight (non-premultiplied) RGBA, 4 bytes a pixel, row-major.
+/// An empty image needs no backing; a buffer too short for [width] x
+/// [height] is an [ArgumentError].
 Color? backingForRgba(Uint8List rgba, int width, int height) {
+  if (width <= 0 || height <= 0) return null;
+  if (rgba.length < width * height * 4) {
+    throw ArgumentError.value(
+      rgba.length,
+      'rgba',
+      'holds fewer than $width x $height x 4 bytes',
+    );
+  }
   final tally = _LumaTally();
   _sample(width, height, (x, y) {
     final i = (y * width + x) * 4;
@@ -60,6 +70,8 @@ Color? backingForImage(img.Image image) {
 }
 
 void _sample(int width, int height, void Function(int x, int y) visit) {
+  // clamp(1, 0) throws, and an empty image has nothing to sample anyway.
+  if (width <= 0 || height <= 0) return;
   final stepX = (width / _maxSamplesPerAxis).ceil().clamp(1, width);
   final stepY = (height / _maxSamplesPerAxis).ceil().clamp(1, height);
   for (var y = 0; y < height; y += stepY) {

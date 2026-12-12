@@ -312,6 +312,47 @@ void main() {
     expect(bottom.b, lessThanOrEqualTo(40));
   });
 
+  testWidgets('a grey+alpha logo saves on the backing it previewed', (
+    tester,
+  ) async {
+    // Raw interleaved grey+alpha bytes: white strokes on the top half, white
+    // at alpha 0 below. The JPEG encoder ignores a 2-channel image's alpha,
+    // so this stored solid white until the codec flattened it by hand.
+    final greyAlpha = Uint8List(400 * 400 * 2);
+    for (var i = 0; i < 400 * 400; i++) {
+      greyAlpha[i * 2] = 255;
+      greyAlpha[i * 2 + 1] = i < 400 * 200 ? 255 : 0;
+    }
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(
+        img.encodePng(
+          img.Image.fromBytes(
+            width: 400,
+            height: 400,
+            bytes: greyAlpha.buffer,
+            numChannels: 2,
+          ),
+        ),
+      ),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, darkAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, lessThanOrEqualTo(40));
+    expect(bottom.g, lessThanOrEqualTo(40));
+    expect(bottom.b, lessThanOrEqualTo(40));
+  });
+
   testWidgets('a dark transparent logo previews and saves on white', (
     tester,
   ) async {

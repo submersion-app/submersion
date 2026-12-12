@@ -185,34 +185,51 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
         )
       : cropped;
 
-  // JPEG has no alpha, and the encoder blends transparency onto
-  // image.backgroundColor, white when unset. `resized` descends from the
-  // image this function decoded, so setting it touches nothing the caller
-  // holds.
-  if (resized.hasAlpha) {
-    final backing =
-        request.transparentBacking ??
-        (request.spec.contrastBacking ? backingForImage(resized) : null);
-    if (backing != null) {
-      final argb = backing.toARGB32();
-      resized.backgroundColor = img.ColorRgb8(
-        (argb >> 16) & 0xFF,
-        (argb >> 8) & 0xFF,
-        argb & 0xFF,
-      );
-    }
-  }
+  // JPEG has no alpha. Left alone, the encoder blends transparency onto
+  // white, which hid a white logo (#5153).
+  final backing = resized.hasAlpha
+      ? request.transparentBacking ??
+            (request.spec.contrastBacking ? backingForImage(resized) : null)
+      : null;
+  final flattened = backing == null ? resized : _flatten(resized, backing);
 
   // Re-encoding drops EXIF, so GPS embedded in a gallery or contact photo
   // cannot ride into a blob that syncs to every device and cloud provider.
   final jpeg = Uint8List.fromList(
-    img.encodeJpg(resized, quality: request.spec.jpegQuality),
+    img.encodeJpg(flattened, quality: request.spec.jpegQuality),
   );
   return ImageEncodeResult(
     ImageEncodeOutcome.encoded,
     bytes: jpeg,
     sizeBytes: jpeg.length,
   );
+}
+
+/// [source] blended over an opaque [backing], as a new RGB image.
+///
+/// Blended by hand through the normalised pixel accessors, which resolve
+/// palettes, 16-bit samples and grey+alpha alike. package:image's own paths
+/// do not: its JPEG encoder blends alpha only for pixels with more than 3
+/// channels, and compositeImage ignores a 2-channel image's alpha, so a
+/// grey+alpha PNG (common for monochrome logos) kept its raw grey.
+img.Image _flatten(img.Image source, Color backing) {
+  final argb = backing.toARGB32();
+  final backR = (argb >> 16) & 0xFF;
+  final backG = (argb >> 8) & 0xFF;
+  final backB = argb & 0xFF;
+  final canvas = img.Image(width: source.width, height: source.height);
+  for (final pixel in source) {
+    final a = pixel.aNormalized;
+    final keep = 1 - a;
+    canvas.setPixelRgb(
+      pixel.x,
+      pixel.y,
+      (pixel.rNormalized * 255 * a + backR * keep).round(),
+      (pixel.gNormalized * 255 * a + backG * keep).round(),
+      (pixel.bNormalized * 255 * a + backB * keep).round(),
+    );
+  }
+  return canvas;
 }
 
 img.Image _crop(img.Image source, ImageEncodeRequest request) {

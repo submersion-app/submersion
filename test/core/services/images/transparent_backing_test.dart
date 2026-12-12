@@ -57,6 +57,18 @@ void main() {
       expect(backingForRgba(bytes, 8, 8), isNotNull);
     });
 
+    test('an empty image needs no backing', () {
+      expect(backingForRgba(Uint8List(0), 0, 0), isNull);
+      expect(backingForRgba(Uint8List(0), 0, 5), isNull);
+    });
+
+    test('a buffer shorter than width x height x 4 is an argument error', () {
+      expect(
+        () => backingForRgba(Uint8List(12), 2, 2),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
     test('a light logo with only small transparent corners stays on white', () {
       // A white card with transparent rounded corners: the backing only
       // shows in the corners, and white keeps them seamless as before.

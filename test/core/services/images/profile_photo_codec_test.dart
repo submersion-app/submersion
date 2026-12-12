@@ -67,6 +67,46 @@ void main() {
     expect(background.b, lessThanOrEqualTo(40));
   });
 
+  test('a grey+alpha PNG logo is flattened onto its backing too', () {
+    // Optimisers often store monochrome art as grey+alpha, which decodes to a
+    // 2-channel image. The JPEG encoder only blends pixels with more than 3
+    // channels, so relying on it left these on their raw grey.
+    // Built from raw interleaved grey+alpha bytes: package:image's convert()
+    // and setPixelRgba both leave a 2-channel image's alpha at full. White
+    // strokes in the top half; white at alpha 0 below, as exporters store it.
+    final greyAlpha = Uint8List(64 * 64 * 2);
+    for (var i = 0; i < 64 * 64; i++) {
+      greyAlpha[i * 2] = 255;
+      greyAlpha[i * 2 + 1] = i < 64 * 32 ? 255 : 0;
+    }
+    final png = Uint8List.fromList(
+      img.encodePng(
+        img.Image.fromBytes(
+          width: 64,
+          height: 64,
+          bytes: greyAlpha.buffer,
+          numChannels: 2,
+        ),
+      ),
+    );
+    expect(img.decodePng(png)!.numChannels, 2, reason: 'precondition');
+
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: png,
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
   test('a dark logo on transparency still lands on white', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(
