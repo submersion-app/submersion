@@ -1689,8 +1689,10 @@ final allDivesForTableProvider = Provider<AsyncValue<List<domain.Dive>>>((ref) {
 
 /// Every dive's surface interval for the table (#2984), over the whole log
 /// so a filter never changes the dive a gap is measured from. Reloaded on
-/// writes to `dives` (entry, exit, runtime) and to what a measured runtime
-/// reads, whose span stands in for a missing runtime, and nothing else.
+/// writes to `dives` (entry, exit, runtime, and the owner, since a dive
+/// moved to another diver changes both divers' next intervals) and to what a
+/// measured runtime reads, whose span stands in for a missing runtime, and
+/// nothing else.
 /// Auto-disposed, so nothing re-queries the whole log once the table closes.
 final diveSurfaceIntervalsProvider =
     FutureProvider.autoDispose<Map<String, Duration?>>((ref) async {

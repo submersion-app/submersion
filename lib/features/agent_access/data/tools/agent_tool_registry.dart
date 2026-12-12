@@ -8,6 +8,7 @@ import 'package:submersion/features/agent_access/data/resources/units_resource.d
 import 'package:submersion/features/agent_access/data/sql/sql_window_runner.dart';
 import 'package:submersion/features/agent_access/data/tools/apply_changes_tool.dart';
 import 'package:submersion/features/agent_access/data/tools/compute_plan_tool.dart';
+import 'package:submersion/features/agent_access/data/tools/fetch_conditions_tool.dart';
 import 'package:submersion/features/agent_access/data/tools/get_records_tool.dart';
 import 'package:submersion/features/agent_access/data/tools/list_divers_tool.dart';
 import 'package:submersion/features/agent_access/data/tools/list_records_tool.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 
 /// The tools and resources one MCP session exposes.
 class AgentToolRegistry {
@@ -51,8 +53,11 @@ class AgentToolRegistry {
   /// Profiles, query, every record, the SQL window for whatever those miss,
   /// the planner, and the write tools. [followOf] reads a logged dive as a
   /// plan following it does, [planCaveat] is the planner's caveat in the
-  /// app's language, and [prepareQueryCaches] brings the caches of engine
-  /// verdicts a query reads up to date before it runs.
+  /// app's language, [prepareQueryCaches] brings the caches of engine
+  /// verdicts a query reads up to date before it runs, and [conditions] is
+  /// the app's conditions fetch. It is required so nothing builds one on a
+  /// live weather client by accident: a test passes one whose client
+  /// answers offline.
   static AgentToolRegistry standard({
     required DiverContextLoader loader,
     required DiverRepository divers,
@@ -64,8 +69,10 @@ class AgentToolRegistry {
     required String Function() planCaveat,
     Future<void> Function(String diverId, Set<String> tables)?
     prepareQueryCaches,
+    required BulkConditionsService conditions,
   }) {
     final catalog = RecordCatalog(records);
+    final planner = WritePlanner(writes: writes.catalog, records: catalog);
     return AgentToolRegistry(
       tools: [
         ListDiversTool(loader: loader, divers: divers, settings: settings),
@@ -86,9 +93,15 @@ class AgentToolRegistry {
         ),
         PreviewChangesTool(
           loader: loader,
-          planner: WritePlanner(writes: writes.catalog, records: catalog),
+          planner: planner,
           store: writes.plans,
           writes: writes.catalog,
+        ),
+        FetchConditionsTool(
+          loader: loader,
+          planner: planner,
+          store: writes.plans,
+          conditions: conditions,
         ),
         ApplyChangesTool(store: writes.plans, applier: writes.applier),
         RevertOperationTool(revert: writes.revert, changeLog: writes.changeLog),

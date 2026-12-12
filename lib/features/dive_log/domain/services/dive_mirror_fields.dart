@@ -33,6 +33,8 @@ const Set<String> kMirroredDiveFields = {
 /// gear, breathing configuration, opinions, people (rebuilt by the service
 /// from the buddy group) and provenance.
 const Set<String> kUnmirroredDiveFields = {
+  // The suit each diver wore is their own (issue #5144).
+  'exposureProtection',
   'diveNumber',
   'name',
   'bottomTime',

@@ -146,6 +146,10 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
     'entryMethod',
     DiveColumnFilterKind.enumValue,
   ),
+  DiveField.exposureProtection: DiveColumnFilter(
+    'exposureProtection',
+    DiveColumnFilterKind.enumValue,
+  ),
   DiveField.exitMethod: DiveColumnFilter(
     'exitMethod',
     DiveColumnFilterKind.enumValue,

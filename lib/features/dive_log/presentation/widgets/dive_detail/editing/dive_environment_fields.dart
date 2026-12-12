@@ -175,6 +175,18 @@ final diveExitMethodField = EditField<Dive, EntryMethod?>(
       dive.copyWith(exitMethod: value, clearExitMethod: value == null),
 );
 
+/// The exposure protection worn (issue #5144), a condition of the dive
+/// rather than a gear item, for a suit that is not in the diver's gear.
+final diveExposureProtectionField = EditField<Dive, ExposureProtection?>(
+  id: 'exposureProtection',
+  cardId: _card,
+  read: (dive) => dive.exposureProtection,
+  write: (dive, value) => dive.copyWith(
+    exposureProtection: value,
+    clearExposureProtection: value == null,
+  ),
+);
+
 /// Whether [dive]'s exit method follows its entry method when editing
 /// begins: it is unset, or the same. This is what the dive form decides as
 /// it loads a dive.

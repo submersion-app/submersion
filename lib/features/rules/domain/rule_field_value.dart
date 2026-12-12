@@ -48,6 +48,7 @@ RuleValueKind diveFieldKind(BulkField field) => switch (field) {
   BulkField.currentStrength ||
   BulkField.entryMethod ||
   BulkField.exitMethod ||
+  BulkField.exposureProtection ||
   BulkField.windDirection ||
   BulkField.cloudCover ||
   BulkField.precipitation ||
@@ -89,6 +90,7 @@ List<String> diveFieldEnumValues(BulkField field) => switch (field) {
   BulkField.windDirection => _names(CurrentDirection.values),
   BulkField.currentStrength => _names(CurrentStrength.values),
   BulkField.entryMethod || BulkField.exitMethod => _names(EntryMethod.values),
+  BulkField.exposureProtection => _names(ExposureProtection.values),
   BulkField.cloudCover => _names(CloudCover.values),
   BulkField.precipitation => _names(Precipitation.values),
   BulkField.diveMode => [for (final m in DiveMode.values) m.code],
@@ -165,6 +167,7 @@ BulkScalarInputs bulkInputsFor(BulkField field, Map<String, Object?> values) {
     diluentHe: _d(v('diluentHe')),
     scrubberType: _s(v('scrubberType')),
     scrubberDuration: _i(v('scrubberDuration')),
+    exposureProtection: _s(v('exposureProtection')),
   );
 }
 

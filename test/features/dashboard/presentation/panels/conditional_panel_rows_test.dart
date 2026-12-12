@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -271,6 +272,39 @@ void main() {
       expect(nav.location, '/sites');
     },
   );
+
+  // flutter_map turns a map on a click with a Control key held, whatever its
+  // flags say, and drops the click as a tap.
+  testWidgets('a Control click on the sites map opens the sites and leaves '
+      'the map unturned', (tester) async {
+    final nav = await pumpPanel(
+      tester,
+      const RecentSitesPanel(),
+      overrides: [
+        recentSitesProvider.overrideWith(
+          (ref) async => const [
+            RecentSitePin(
+              siteName: 'Salt Pier',
+              latitude: 12.08,
+              longitude: -68.28,
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tapAt(
+      tester.getCenter(find.byType(FlutterMap)) + const Offset(60, 30),
+    );
+    await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+    expect(MapCamera.of(tester.element(find.byType(MarkerLayer))).rotation, 0);
+    await tester.pumpAndSettle();
+    expect(nav.location, '/sites');
+  });
 
   group('the recent sites map', () {
     var pins = <RecentSitePin>[];

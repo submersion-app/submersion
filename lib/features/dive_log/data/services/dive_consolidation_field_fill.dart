@@ -78,6 +78,7 @@ const List<_FillGroup> _groups = [
   _FillGroup(['swell_height', 'swell_min_meters', 'swell_max_meters']),
   _FillGroup(['surface_conditions']),
   _FillGroup(['water_type']),
+  _FillGroup(['exposure_protection']),
   _FillGroup(['altitude']),
   _FillGroup(['surface_pressure']),
   _FillGroup(['entry_method']),
