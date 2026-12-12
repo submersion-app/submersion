@@ -36646,7 +36646,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_social_othersRoles_subtitle =>
-      'Inmersiones en las que alguien con quien buceaste tuvo cada rol';
+      'Inmersiones en las que alguien que buceaba contigo tuvo cada rol';
 
   @override
   String get insights_social_othersRoles_title => 'Roles de los demás';

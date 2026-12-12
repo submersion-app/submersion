@@ -10282,7 +10282,7 @@
   "insights_social_othersRoles_empty": "Nadie más estuvo en estas inmersiones",
   "insights_social_othersRoles_error": "No se pudieron cargar los datos de roles",
   "insights_social_othersRoles_people": "{count, plural, =1{{count} persona} other{{count} personas}}",
-  "insights_social_othersRoles_subtitle": "Inmersiones en las que alguien con quien buceaste tuvo cada rol",
+  "insights_social_othersRoles_subtitle": "Inmersiones en las que alguien que buceaba contigo tuvo cada rol",
   "insights_social_othersRoles_title": "Roles de los demás",
   "insights_social_myRole_title": "Mi rol",
   "insights_social_myRole_subtitle": "Inmersiones según tu rol; una inmersión con varios roles cuenta en cada uno",
