@@ -20143,7 +20143,7 @@
   "info_insights_airTempTrend_summary": "Die je Tauchgang geloggte Lufttemperatur im Zeitverlauf.",
   "info_insights_weightTrend_summary": "Das je Tauchgang getragene Blei im Zeitverlauf.",
   "info_insights_gasMix_summary": "Wie viele Tauchgänge jedes Gasgemisch als Bodengas nutzten.",
-  "info_insights_tankConfig_summary": "Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus und Mehrere Gase die geatmeten Gemische.",
+  "info_insights_tankConfig_summary": "Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt die Zeile Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus, und die Zeile Mehrere Gase zählt die geatmeten Gemische.",
   "info_insights_tankConfig_decoGasBody": "Zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten, ob sie geatmet wurde oder nicht.",
   "info_insights_tankConfig_multiGasBody": "Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt oder ihr Druck sinkt, und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.",
   "info_insights_sacRecords_summary": "Die Tauchgänge mit dem niedrigsten und höchsten Gasverbrauch im Zeitraum.",

@@ -69637,7 +69637,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Cómo se configuraron las botellas en cada inmersión. Cada fila se cuenta a partir de los roles registrados de las botellas, salvo que Rebreather también cuenta las inmersiones con un rebreather como modo de buceo y Varios gases cuenta las mezclas respiradas.';
+      'Cómo se configuraron las botellas en cada inmersión. Cada fila se cuenta a partir de los roles registrados de las botellas, salvo que la fila Rebreather también cuenta las inmersiones con un rebreather como modo de buceo y la fila Varios gases cuenta las mezclas respiradas.';
 
   @override
   String get info_insights_tankConfig_decoGasBody =>

@@ -69562,7 +69562,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Como os cilindros estavam configurados em cada mergulho. Cada linha é contada a partir dos papéis registados dos cilindros, exceto que Rebreather também conta mergulhos com um rebreather como modo de mergulho e Vários gases conta as misturas respiradas.';
+      'Como os cilindros estavam configurados em cada mergulho. Cada linha é contada a partir dos papéis registados dos cilindros, exceto que a linha Rebreather também conta mergulhos com um rebreather como modo de mergulho e a linha Vários gases conta as misturas respiradas.';
 
   @override
   String get info_insights_tankConfig_decoGasBody =>

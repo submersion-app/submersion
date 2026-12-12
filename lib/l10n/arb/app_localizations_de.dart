@@ -69449,7 +69449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus und Mehrere Gase die geatmeten Gemische.';
+      'Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt die Zeile Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus, und die Zeile Mehrere Gase zählt die geatmeten Gemische.';
 
   @override
   String get info_insights_tankConfig_decoGasBody =>
