@@ -169,13 +169,20 @@ class ConnectorScanState {
     await _prefs.remove(_albumIdsKey);
     await _prefs.remove(_autoPollKey);
     await _prefs.remove(_lastErrorKey);
-    for (final key in [
-      _albumIdsSettingKey,
-      _autoPollSettingKey,
-      _includePartnersKey,
-    ]) {
+    for (final key in [_albumIdsSettingKey, _autoPollSettingKey]) {
       await (_db.delete(_db.settings)..where((t) => t.key.equals(key))).go();
       await _syncRepository.logDeletion(entityType: 'settings', recordId: key);
+    }
+    // Written only for Immich, and only once the diver turns it off: a
+    // tombstone for a row that never existed would only add sync noise.
+    final partnerRows = await (_db.delete(
+      _db.settings,
+    )..where((t) => t.key.equals(_includePartnersKey))).go();
+    if (partnerRows > 0) {
+      await _syncRepository.logDeletion(
+        entityType: 'settings',
+        recordId: _includePartnersKey,
+      );
     }
     SyncEventBus.notifyLocalChange();
   }

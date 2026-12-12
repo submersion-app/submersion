@@ -132,4 +132,37 @@ void main() {
         .get();
     expect(tombstones, hasLength(2));
   });
+
+  group('Immich include partners', () {
+    late ImmichConnectorState immich;
+
+    setUp(() async {
+      immich = ImmichConnectorState(
+        prefs: await SharedPreferences.getInstance(),
+        accountId: 'im-1',
+      );
+    });
+
+    test('is on until turned off, and syncs', () async {
+      expect(await immich.includePartners(), isTrue);
+      await immich.setIncludePartners(false);
+      expect(await immich.includePartners(), isFalse);
+      expect(await settingValue('immich_im-1_include_partners'), 'false');
+    });
+
+    test('clear removes and tombstones the choice', () async {
+      await immich.setIncludePartners(false);
+      await immich.clear();
+
+      expect(await settingValue('immich_im-1_include_partners'), isNull);
+      expect(await immich.includePartners(), isTrue);
+      final tombstones = await db
+          .customSelect(
+            "SELECT record_id FROM deletion_log WHERE entity_type = "
+            "'settings' AND record_id = 'immich_im-1_include_partners'",
+          )
+          .get();
+      expect(tombstones, hasLength(1));
+    });
+  });
 }
