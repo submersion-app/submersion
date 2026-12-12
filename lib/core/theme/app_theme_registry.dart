@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/full_themes/deep_theme.dart';
 import 'package:submersion/core/theme/full_themes/minimalist_theme.dart';
 import 'package:submersion/core/theme/full_themes/submersion_theme.dart';
 import 'package:submersion/core/theme/full_themes/tropical_theme.dart';
+import 'package:submersion/core/theme/linux_emoji_font_fallback.dart';
 
 class AppThemeRegistry {
   AppThemeRegistry._();
@@ -57,8 +58,8 @@ class AppThemeRegistry {
     return AppThemePreset(
       id: id,
       nameKey: nameKey,
-      lightTheme: withAppSnackBarDefaults(light),
-      darkTheme: withAppSnackBarDefaults(dark),
+      lightTheme: withLinuxEmojiFallback(withAppSnackBarDefaults(light)),
+      darkTheme: withLinuxEmojiFallback(withAppSnackBarDefaults(dark)),
     );
   }
 
