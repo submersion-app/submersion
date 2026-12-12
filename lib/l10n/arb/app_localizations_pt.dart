@@ -8522,7 +8522,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tempo Total';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp. Mín. da Água';
+  String get diveLog_detail_stat_minTemp => 'Temp. Mínima';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -15422,6 +15422,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentType_vest => 'Colete de neoprene';
 
   @override
+  String get enum_equipmentType_shorts => 'Bermuda';
+
+  @override
   String get enum_equipmentType_wing => 'Asa';
 
   @override
@@ -21827,6 +21830,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count já estão na sua biblioteca: associados',
+      one: 'Já está na sua biblioteca: associado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27919,6 +27933,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Planos salvos: ordenação';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Sugerir regulador do último mergulho';
+
+  @override
   String get settings_conflict_field_tripListSort => 'Viagens: ordenação';
 
   @override
@@ -28710,6 +28728,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_handSetFields =>
       'Valores definidos manualmente';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Cilindros removidos';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
@@ -30808,6 +30829,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get documents_detail_owner => 'Arquivado em';
+
+  @override
+  String get documents_owners_add => 'Arquivar noutro registo';
+
+  @override
+  String get documents_linkedExisting => 'Já está na sua biblioteca: associado';
 
   @override
   String get documents_owner_pickerTitle => 'Arquivar em';
@@ -42510,6 +42537,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tankPresets_showInPickers => 'Mostrar nos seletores de cilindro';
 
   @override
+  String get tankPresets_suggestRegulator =>
+      'Sugerir regulador do último mergulho';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Ao escolher um tamanho de cilindro, preenche o regulador usado com ele no seu último mergulho';
+
+  @override
   String get tankPresets_title => 'Presets de Cilindro';
 
   @override
@@ -43238,6 +43273,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelando...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Já havia outra reanálise em andamento, por isso a sua não foi iniciada. Inicie-a novamente quando esta terminar.';
+
+  @override
   String get reparseBatch_resultTitle => 'Reanálise concluída';
 
   @override
@@ -43313,6 +43352,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reparseBatch_confirmHandSetKept =>
       'Os valores definidos manualmente são mantidos.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Modo de mergulho, diluente, conservadorismo, tempo de fundo e valores de cilindro que você alterou numa versão anterior do app podem ser substituídos.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -43561,6 +43604,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Não foi possível ressincronizar: o arquivo original tem um mergulho correspondente para mais de um mergulhador, e este mergulho não registra de qual deles veio';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Não foi possível ressincronizar: o arquivo original contém este mergulho mais de uma vez, e este mergulho não registra de qual cópia veio';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45373,6 +45420,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attrLabel_sock_type => 'Tipo';
 
   @override
+  String get attrLabel_shorts_type => 'Tipo';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Flutuabilidade';
 
   @override
@@ -45990,6 +46040,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Roupa seca (térmicas)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neoprene';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Técnica (com bolsos)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Bermuda de praia (tecido)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'De reboque';
@@ -58765,6 +58824,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, sem parada';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolado)';
   }
@@ -66501,6 +66563,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_info_editGear => 'Editar equipamento';
 
   @override
+  String get media_info_attachedTo => 'Anexado a';
+
+  @override
+  String get media_info_attachedToAdd => 'Anexar a outro registo';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Remover de $name';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return 'Abrir $name';
   }
@@ -67619,6 +67692,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => 'Mergulhos reanalisados';
+
+  @override
+  String get changeLog_label_resync =>
+      'Mergulho ressincronizado a partir do arquivo original';
 
   @override
   String get changeLog_label_splitDive => 'Mergulho dividido';

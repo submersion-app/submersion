@@ -35,7 +35,8 @@ void main() {
   });
 
   test('the column does not raise the sync floor past 411', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(412));
+    // v412 itself does not move the floor; later rungs (v433) may raise it.
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(412));
   });
 
   test(

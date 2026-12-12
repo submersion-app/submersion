@@ -100,7 +100,19 @@ const List<DiverDeleteStep> diverDiveSteps = [
     entityType: 'documentTags',
     where: 'document_id IN (SELECT id FROM documents WHERE diver_id = ?1)',
   ),
+  (
+    table: 'document_owner_links',
+    entityType: 'documentOwnerLinks',
+    where: 'document_id IN (SELECT id FROM documents WHERE diver_id = ?1)',
+  ),
   (table: 'documents', entityType: 'documents', where: 'diver_id = ?1'),
+  // Photos on the diver's dives (issue #5272): a photo that survives the
+  // delete on another record loses the link, tombstoned.
+  (
+    table: 'media_owner_links',
+    entityType: 'mediaOwnerLinks',
+    where: 'dive_id IN (SELECT id FROM dives WHERE diver_id = ?1)',
+  ),
   (table: 'dives', entityType: 'dives', where: 'diver_id = ?1'),
 ];
 
@@ -121,6 +133,12 @@ const _ofDiverTripChecklists =
 /// as `TripRepository.deleteTrip` tombstones them. A site's own links
 /// cascade, as they do from `SiteRepository.deleteSite`.
 const List<DiverDeleteStep> diverTripAndSiteSteps = [
+  // Photos on the diver's trips (issue #5272), as on their dives.
+  (
+    table: 'media_owner_links',
+    entityType: 'mediaOwnerLinks',
+    where: _ofDiverTrips,
+  ),
   (
     table: 'liveaboard_detail_records',
     entityType: 'liveaboardDetails',
@@ -265,6 +283,12 @@ const List<DiverDeleteStep> diverGearSteps = [
   (
     table: 'media_equipment',
     entityType: 'mediaEquipment',
+    where: 'equipment_id IN ($_diverGear)',
+  ),
+  // Photos filed under the diver's gear (issue #5272).
+  (
+    table: 'media_owner_links',
+    entityType: 'mediaOwnerLinks',
     where: 'equipment_id IN ($_diverGear)',
   ),
   // Shares of the diver's gear, and the diver's own shares of other

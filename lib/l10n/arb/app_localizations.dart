@@ -13222,11 +13222,11 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_minWaterTemp.
+  /// No description provided for @diveLog_detail_stat_minTemp.
   ///
   /// In en, this message translates to:
-  /// **'Min Water Temp'**
-  String get diveLog_detail_stat_minWaterTemp;
+  /// **'Min Temp'**
+  String get diveLog_detail_stat_minTemp;
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -24298,6 +24298,12 @@ abstract class AppLocalizations {
   /// **'Vest'**
   String get enum_equipmentType_vest;
 
+  /// No description provided for @enum_equipmentType_shorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorts'**
+  String get enum_equipmentType_shorts;
+
   /// No description provided for @enum_equipmentType_wing.
   ///
   /// In en, this message translates to:
@@ -34196,6 +34202,12 @@ abstract class AppLocalizations {
   /// **'Imported {count} {count, plural, =1{photo} other{photos}}'**
   String media_import_importedPhotos(int count);
 
+  /// Import result line: picks the diver already had are linked to this record instead of copied (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Already in your library: linked} other{{count} already in your library: linked}}'**
+  String media_import_linkedExisting(int count);
+
   /// No description provided for @media_import_importingPhotos.
   ///
   /// In en, this message translates to:
@@ -43542,6 +43554,12 @@ abstract class AppLocalizations {
   /// **'Saved plans sort'**
   String get settings_conflict_field_divePlanListSort;
 
+  /// No description provided for @settings_conflict_field_suggestRegulatorFromLastDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest regulator from last dive'**
+  String get settings_conflict_field_suggestRegulatorFromLastDive;
+
   /// Label for a saved list arrangement in a sync conflict
   ///
   /// In en, this message translates to:
@@ -44903,6 +44921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values set by hand'**
   String get settings_conflict_field_handSetFields;
+
+  /// Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)
+  ///
+  /// In en, this message translates to:
+  /// **'Removed cylinders'**
+  String get settings_conflict_field_removedCylinders;
 
   /// No description provided for @settings_conflict_field_mediaTimeOffsetSeconds.
   ///
@@ -48551,6 +48575,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filed under'**
   String get documents_detail_owner;
+
+  /// Button under a document's Filed under list that files it under one more record (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'File under another record'**
+  String get documents_owners_add;
+
+  /// Shown when a new document has the same pages as one the diver already has: that one is filed under the record instead of a copy being saved (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your library: linked'**
+  String get documents_linkedExisting;
 
   /// No description provided for @documents_owner_pickerTitle.
   ///
@@ -66191,6 +66227,18 @@ abstract class AppLocalizations {
   /// **'Show in cylinder pickers'**
   String get tankPresets_showInPickers;
 
+  /// No description provided for @tankPresets_suggestRegulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest regulator from last dive'**
+  String get tankPresets_suggestRegulator;
+
+  /// No description provided for @tankPresets_suggestRegulator_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a cylinder size fills in the regulator used with it on your last dive'**
+  String get tankPresets_suggestRegulator_subtitle;
+
   /// No description provided for @tankPresets_title.
   ///
   /// In en, this message translates to:
@@ -67331,6 +67379,12 @@ abstract class AppLocalizations {
   /// **'Cancelling...'**
   String get reparseBatch_cancelling;
 
+  /// Bulk re-parse: shown when a new request found another run going and was not started (issue #5530)
+  ///
+  /// In en, this message translates to:
+  /// **'Another re-parse was already running, so yours did not start. Start it again once this one finishes.'**
+  String get reparseBatch_alreadyRunning;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:
@@ -67438,6 +67492,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values you set by hand are kept.'**
   String get reparseBatch_confirmHandSetKept;
+
+  /// Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.'**
+  String get reparseBatch_confirmOlderEditsMayChange;
 
   /// Bulk re-parse (issue #224)
   ///
@@ -67789,6 +67849,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from'**
   String get diveLog_detail_resyncFailed_ambiguousDiver;
+
+  /// Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
+  String get diveLog_detail_resyncFailed_ambiguousCopy;
 
   /// Snackbar shown when reading or parsing the stored original file threw
   ///
@@ -70585,6 +70651,12 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get attrLabel_sock_type;
 
+  /// No description provided for @attrLabel_shorts_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get attrLabel_shorts_type;
+
   /// No description provided for @attrLabel_buoyancy_kg.
   ///
   /// In en, this message translates to:
@@ -71802,6 +71874,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drysuit (thermal)'**
   String get attrChoice_sock_type_drysuit;
+
+  /// No description provided for @attrChoice_shorts_type_neoprene.
+  ///
+  /// In en, this message translates to:
+  /// **'Neoprene'**
+  String get attrChoice_shorts_type_neoprene;
+
+  /// No description provided for @attrChoice_shorts_type_tech.
+  ///
+  /// In en, this message translates to:
+  /// **'Tech (pockets)'**
+  String get attrChoice_shorts_type_tech;
+
+  /// No description provided for @attrChoice_shorts_type_board.
+  ///
+  /// In en, this message translates to:
+  /// **'Board (cloth)'**
+  String get attrChoice_shorts_type_board;
 
   /// No description provided for @attrChoice_dpv_style_tow_behind.
   ///
@@ -91810,6 +91900,12 @@ abstract class AppLocalizations {
   /// **'>60 min'**
   String get diveLog_tooltip_ndlOverMax;
 
+  /// NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop
+  ///
+  /// In en, this message translates to:
+  /// **'Deco, no stop'**
+  String get diveLog_tooltip_ndlDecoNoStop;
+
   /// Profile readout value carried over from the first sample rather than measured at the surface lead-in.
   ///
   /// In en, this message translates to:
@@ -103737,6 +103833,24 @@ abstract class AppLocalizations {
   /// **'Edit gear'**
   String get media_info_editGear;
 
+  /// Title of the photo info card listing every dive, site, trip, gear item and dive center the photo is attached to (issue #5272).
+  ///
+  /// In en, this message translates to:
+  /// **'Attached to'**
+  String get media_info_attachedTo;
+
+  /// Button on the Attached to card that attaches the photo to one more record.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to another record'**
+  String get media_info_attachedToAdd;
+
+  /// Tooltip on a record chip of the Attached to card; takes the photo off that record.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {name}'**
+  String media_info_attachedToRemove(String name);
+
   /// Tooltip on a gear chip in the photo info panel; opens that gear item's page.
   ///
   /// In en, this message translates to:
@@ -105299,6 +105413,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reparsed dives'**
   String get changeLog_label_reparse;
+
+  /// Change log entry title for rewriting a dive from the file it was imported from (Resync from original file).
+  ///
+  /// In en, this message translates to:
+  /// **'Resynced a dive from its original file'**
+  String get changeLog_label_resync;
 
   /// No description provided for @changeLog_label_splitDive.
   ///

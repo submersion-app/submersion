@@ -10,12 +10,15 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 /// Species tags on photos: the `media_species` link table.
 ///
@@ -219,20 +222,18 @@ class MediaSpeciesRepository {
       ..where((t) => t.unconfirmed.equals(1))
       ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
     if (diveId != null) {
-      final onDive = _db.selectOnly(_db.media)
-        ..addColumns([_db.media.id])
-        ..where(_db.media.diveId.equals(diveId));
+      final onDive = _db.selectOnly(_db.mediaOwnerLinks)
+        ..addColumns([_db.mediaOwnerLinks.mediaId])
+        ..where(_db.mediaOwnerLinks.diveId.equals(diveId));
       query.where((t) => t.mediaId.isInQuery(onDive));
     } else if (diverId != null) {
       final m = _db.media;
-      final d = _db.dives;
-      final mine =
-          _db.selectOnly(m).join([leftOuterJoin(d, d.id.equalsExp(m.diveId))])
-            ..addColumns([m.id])
-            ..where(
-              (m.diveId.isNull() | d.diverId.equals(diverId)) &
-                  VisibilityFilter.tripMediaVisibleTo(_db, m, diverId),
-            );
+      final mine = _db.selectOnly(m)
+        ..addColumns([m.id])
+        ..where(
+          MediaOwnerLinkRepository.onNoDiveOrDiversDive(_db, diverId) &
+              VisibilityFilter.tripMediaVisibleTo(_db, m, diverId),
+        );
       query.where((t) => t.mediaId.isInQuery(mine));
     }
     return (await query.get()).map(_tagFromRow).toList();
@@ -346,11 +347,16 @@ class MediaSpeciesRepository {
             ),
             leftOuterJoin(
               _db.mediaEnrichment,
-              _db.mediaEnrichment.mediaId.equalsExp(m.id),
+              enrichmentJoinOn(_db, diveId: diveId),
             ),
             // Only the two columns an entry carries: a dive row is wide,
-            // and DISTINCT compares every column selected.
-            leftOuterJoin(d, d.id.equalsExp(m.diveId), useColumns: false),
+            // and DISTINCT compares every column selected. The photo's
+            // first dive (issue #5272).
+            leftOuterJoin(
+              d,
+              MediaOwnerLinkRepository.joinsFirstOwner(d, MediaOwnerKind.dive),
+              useColumns: false,
+            ),
             leftOuterJoin(s, s.id.equalsExp(d.siteId), useColumns: false),
           ])
           ..addColumns([d.diveDateTime, s.name])
@@ -359,7 +365,11 @@ class MediaSpeciesRepository {
                 _diverScope(diverId) &
                 (diveId == null
                     ? const Constant(true)
-                    : m.diveId.equals(diveId)),
+                    : MediaOwnerLinkRepository.ownedBy(
+                        _db,
+                        MediaOwnerKind.dive,
+                        diveId,
+                      )),
           )
           ..orderBy([
             OrderingTerm.desc(m.takenAt),
@@ -435,22 +445,24 @@ class MediaSpeciesRepository {
     final byDive = <String, List<MediaItem>>{};
     for (var i = 0; i < diveIds.length; i += _chunkSize) {
       final chunk = diveIds.sublist(i, min(i + _chunkSize, diveIds.length));
+      // Through the owner links: a photo on two of the dives is a
+      // candidate under each, with that dive's enrichment (issue #5272).
+      final l = _db.mediaOwnerLinks;
+      final e = _db.mediaEnrichment;
       final mediaQuery =
           _db.select(m).join([
+              innerJoin(l, l.mediaId.equalsExp(m.id)),
               leftOuterJoin(
-                _db.mediaEnrichment,
-                _db.mediaEnrichment.mediaId.equalsExp(m.id),
+                e,
+                e.mediaId.equalsExp(m.id) & e.diveId.equalsExp(l.diveId),
               ),
             ])
-            ..where(m.diveId.isIn(chunk) & m.id.isNotInQuery(taggedIds))
+            ..where(l.diveId.isIn(chunk) & m.id.isNotInQuery(taggedIds))
             ..orderBy([OrderingTerm.asc(m.takenAt), OrderingTerm.asc(m.id)]);
       for (final row in await mediaQuery.get()) {
-        final item = mediaItemFromRow(
-          row.readTable(m),
-          row.readTableOrNull(_db.mediaEnrichment),
-        );
+        final item = mediaItemFromRow(row.readTable(m), row.readTableOrNull(e));
         if (item.isDocument) continue;
-        byDive.putIfAbsent(item.diveId!, () => []).add(item);
+        byDive.putIfAbsent(row.readTable(l).diveId!, () => []).add(item);
       }
     }
 
@@ -518,7 +530,7 @@ class MediaSpeciesRepository {
                                  THEN ms.media_id END) AS videos
       FROM media_species ms
       JOIN media m ON m.id = ms.media_id
-      WHERE m.dive_id = ?
+      WHERE ${mediaOwnedBySql('m', 'dive_id', '?')}
       GROUP BY ms.species_id
     ''',
           variables: [Variable.withString(diveId)],
@@ -543,7 +555,8 @@ class MediaSpeciesRepository {
   }) async {
     if (speciesIds != null && speciesIds.isEmpty) return const {};
     final diverClause = diverId != null
-        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+        ? "AND (${mediaFirstOwnerSql('m', 'dive_id')} IS NULL "
+              'OR d.diver_id = ?) '
               'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}'
         : '';
     final speciesClause = speciesIds == null
@@ -561,7 +574,7 @@ class MediaSpeciesRepository {
                ) AS rn
         FROM media_species ms
         JOIN media m ON m.id = ms.media_id
-        LEFT JOIN dives d ON d.id = m.dive_id
+        LEFT JOIN dives d ON d.id = ${mediaFirstOwnerSql('m', 'dive_id')}
         WHERE 1=1 $diverClause $speciesClause
       ) WHERE rn = 1
     ''',
@@ -608,10 +621,7 @@ class MediaSpeciesRepository {
     for (var i = 0; i < ids.length; i += _chunkSize) {
       final chunk = ids.sublist(i, min(i + _chunkSize, ids.length));
       final query = _db.select(m).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(m.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(m.id.isIn(chunk));
       for (final row in await query.get()) {
         final item = mediaItemFromRow(
@@ -626,7 +636,7 @@ class MediaSpeciesRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+    return MediaOwnerLinkRepository.onNoDiveOrDiversDive(_db, diverId) &
         VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 

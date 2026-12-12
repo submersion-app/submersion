@@ -97,7 +97,7 @@ void main() {
     expect(statements.where((s) => s.contains('AFTER DELETE')), hasLength(1));
     const optIn =
         "o.label IN ('remove_duplicate_cylinders', 'remove_source', "
-        "'reparse', 'update_planned_dives')";
+        "'reparse', 'resync', 'update_planned_dives')";
     final update = statements.singleWhere((s) => s.contains('AFTER UPDATE'));
     expect(update, contains(optIn));
     // A re-parse replaces a series, so its revert must see the new one to

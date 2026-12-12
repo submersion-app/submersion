@@ -124,6 +124,7 @@ void main() {
     String? vendor = 'Shearwater',
     String? product = 'Perdix',
     int? model = 42,
+    double? snapshotWaterTemp,
   }) => db
       .into(db.diveDataSources)
       .insert(
@@ -137,6 +138,7 @@ void main() {
           descriptorVendor: Value(vendor),
           descriptorProduct: Value(product),
           descriptorModel: Value(model),
+          waterTemp: Value(snapshotWaterTemp),
           importedAt: Value(now),
           createdAt: Value(now),
         ),
@@ -570,6 +572,45 @@ void main() {
       );
 
       expect(changes, isEmpty);
+    });
+
+    // A value corrected before marks existed carries none; the source
+    // snapshot, still the computer's 20 degrees, shows it moved (#5528).
+    Future<void> correctUnmarked(String diveId, double temp) async {
+      await addDive(diveId);
+      await addSource(id: 's$diveId', diveId: diveId, snapshotWaterTemp: 20);
+      await db.customStatement('UPDATE dives SET water_temp = ? WHERE id = ?', [
+        temp,
+        diveId,
+      ]);
+    }
+
+    test('a run keeps a value corrected before marks existed', () async {
+      await correctUnmarked('d1', 24);
+      // As the computer recorded it: the parse replaces it.
+      await correctUnmarked('d2', 20);
+
+      final result = await batch.run(['d1', 'd2'], parseFn: okParse);
+
+      expect(result.succeeded, 2);
+      expect(result.handSetKept, 1);
+      expect(await waterTemp('d1'), 24);
+      expect(await waterTemp('d2'), 18);
+    });
+
+    test('the single-dive preview lists a value corrected before marks '
+        'existed', () async {
+      await correctUnmarked('d1', 24);
+
+      final changes = await batch.previewSingleDive('d1', parseFn: okParse);
+
+      expect(
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
+        [(HandSetField.waterTemp, 24.0, 18.0)],
+      );
     });
 
     test('a single-dive re-parse takes the parse where the diver chose '

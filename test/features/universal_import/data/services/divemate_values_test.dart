@@ -189,6 +189,15 @@ void main() {
       expect(DiveMateValues.suitFromName('5mm Neo'), EquipmentType.wetsuit);
       expect(DiveMateValues.suitFromName('Shorty'), EquipmentType.wetsuit);
       expect(DiveMateValues.suitFromName('Lycra'), EquipmentType.rashGuard);
+      // Shorts filed as a suit are shorts (#5548), ahead of "neo".
+      expect(
+        DiveMateValues.suitFromName('Neo Shorts 1.5mm'),
+        EquipmentType.shorts,
+      );
+      expect(
+        DiveMateValues.suitFromName('Kurze Neoprenhose'),
+        EquipmentType.shorts,
+      );
       expect(
         DiveMateValues.suitFromName('Halbtrocken 7mm'),
         EquipmentType.wetsuit,

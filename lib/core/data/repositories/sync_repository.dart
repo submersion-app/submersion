@@ -243,6 +243,8 @@ class SyncRepository {
     'equipmentTags': (table: 'equipment_tags', pk: 'id'),
     'mediaTags': (table: 'media_tags', pk: 'id'),
     'mediaEquipment': (table: 'media_equipment', pk: 'id'),
+    'mediaOwnerLinks': (table: 'media_owner_links', pk: 'id'),
+    'documentOwnerLinks': (table: 'document_owner_links', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
     'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
@@ -938,6 +940,21 @@ class SyncRepository {
     (
       entityType: 'mediaEnrichment',
       table: 'media_enrichment',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    // The v433 fold, and the same fold after an older peer's payload,
+    // writes owner links with a NULL hlc so the next sync publishes them
+    // (issue #5272).
+    (
+      entityType: 'mediaOwnerLinks',
+      table: 'media_owner_links',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    (
+      entityType: 'documentOwnerLinks',
+      table: 'document_owner_links',
       timestamp: 'created_at',
       filter: null,
     ),

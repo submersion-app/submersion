@@ -8081,7 +8081,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+  String get diveLog_detail_stat_minTemp => '最低温度';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -14664,6 +14664,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentType_vest => '保暖背心';
 
   @override
+  String get enum_equipmentType_shorts => '短裤';
+
+  @override
   String get enum_equipmentType_wing => '背飞气囊';
 
   @override
@@ -20729,6 +20732,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项已在你的媒体库中：已链接',
+      one: '已在你的媒体库中：已链接',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -26428,6 +26442,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_divePlanListSort => '已保存的计划：排序';
 
   @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      '根据上次潜水建议调节器';
+
+  @override
   String get settings_conflict_field_tripListSort => '旅行：排序';
 
   @override
@@ -27111,6 +27129,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_handSetFields => '手动设置的数值';
+
+  @override
+  String get settings_conflict_field_removedCylinders => '已移除的气瓶';
 
   @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => '媒体时间平移';
@@ -29024,6 +29045,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get documents_detail_owner => '归档于';
+
+  @override
+  String get documents_owners_add => '归档到其他记录';
+
+  @override
+  String get documents_linkedExisting => '已在你的媒体库中：已链接';
 
   @override
   String get documents_owner_pickerTitle => '归档到';
@@ -39975,6 +40002,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tankPresets_showInPickers => '在气瓶选择列表中显示';
 
   @override
+  String get tankPresets_suggestRegulator => '根据上次潜水建议调节器';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      '选择气瓶规格时，填入上次潜水时与其搭配使用的调节器';
+
+  @override
   String get tankPresets_title => '气瓶预设';
 
   @override
@@ -40657,6 +40691,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_cancelling => '正在取消...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '另一项重新解析已在进行中，因此您的请求未启动。请在当前重新解析完成后再次启动。';
+
+  @override
   String get reparseBatch_resultTitle => '重新解析完成';
 
   @override
@@ -40729,6 +40767,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reparseBatch_confirmHandSetKept => '你手动设置的数值会被保留。';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '你在旧版应用中更改的潜水模式、稀释气体、保守程度、底部时间和气瓶数值可能会被替换。';
 
   @override
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
@@ -40957,6 +40999,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       '无法重新同步：原始文件中有多位潜水员的匹配潜水记录，而此潜水记录未保存它来自哪一位';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      '无法重新同步：原始文件中多次包含此潜水记录，而此潜水记录未保存它来自哪一份副本';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -42643,6 +42689,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrLabel_sock_type => '类型';
 
   @override
+  String get attrLabel_shorts_type => '类型';
+
+  @override
   String get attrLabel_buoyancy_kg => '浮力';
 
   @override
@@ -43256,6 +43305,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => '干衣（保暖）';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => '氯丁橡胶';
+
+  @override
+  String get attrChoice_shorts_type_tech => '技术型（带口袋）';
+
+  @override
+  String get attrChoice_shorts_type_board => '沙滩裤（布料）';
 
   @override
   String get attrChoice_dpv_style_tow_behind => '拖曳式';
@@ -55125,6 +55183,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => '减压，无需停留';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value（插值）';
   }
@@ -62437,6 +62498,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_info_editGear => '编辑装备';
 
   @override
+  String get media_info_attachedTo => '附加到';
+
+  @override
+  String get media_info_attachedToAdd => '附加到其他记录';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return '从$name移除';
+  }
+
+  @override
   String media_info_openGear(String name) {
     return '打开$name';
   }
@@ -63490,6 +63562,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_reparse => '已重新解析潜水';
+
+  @override
+  String get changeLog_label_resync => '已根据原始文件重新同步潜水';
 
   @override
   String get changeLog_label_splitDive => '已拆分潜水';
