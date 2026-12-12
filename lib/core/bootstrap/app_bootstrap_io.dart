@@ -13,11 +13,13 @@ import 'package:submersion/core/network/proxy/proxy_refresh_triggers.dart';
 import 'package:submersion/core/network/proxy/proxy_settings_store.dart';
 import 'package:submersion/core/network/proxy/system/system_proxy_resolver.dart';
 import 'package:submersion/core/platform/app_directories.dart';
+import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/global_error_handler.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/windows_app_data_migration.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 
 /// Starts the app on a native platform. The body is startup wiring that
 /// never runs under test, so it is excluded from coverage.
@@ -35,7 +37,10 @@ Future<void> bootstrapApp() async {
   registerBundledLicenses();
 
   // Linux has no video player of its own; media_kit plays there (#5195).
+  // Videos are scanned there through ffmpeg, if it is installed: look now,
+  // without holding up startup.
   registerLinuxVideoPlayer();
+  if (HostPlatform.isLinux) unawaited(refreshLinuxFfmpeg());
 
   // Every HttpClient in the Dart VM (S3 sync, map tiles, NetworkImage,
   // weather, geocoding) goes through one hook. On Windows it supplies a
