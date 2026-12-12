@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
 import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
@@ -175,4 +176,20 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
     );
     return inert();
   }
+}
+
+/// A bulk edit's Undo once after-edit rules ran on it (#4411): the rule run
+/// [runId] first, through [rules], then [undoEdit]. A bulk undo writes back
+/// each record's whole earlier copy, which would also erase what the rules
+/// wrote while the history still called that run undoable; undoing the run
+/// first keeps the two in step. A rule undo that throws stops there and
+/// rethrows, leaving the edit in place rather than half undone. With no
+/// [runId] (the rules changed nothing) only the edit is undone.
+Future<void> undoRulesThenEdit({
+  required RuleUndoService rules,
+  required String? runId,
+  required Future<void> Function() undoEdit,
+}) async {
+  if (runId != null) await rules.undo(runId);
+  await undoEdit();
 }

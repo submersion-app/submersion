@@ -1,0 +1,171 @@
+import 'package:drift/drift.dart' show Variable;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/presentation/pages/bulk_dive_edit_page.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/bulk_field_gate.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
+import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+import '../../../rules/rules_fixture.dart';
+
+/// A bulk dive edit runs the diver's after-edit rules (#4411): one snackbar
+/// says what the edit and the rules did, and its Undo reverses both, the
+/// rule run first.
+void main() {
+  late AppDatabase db;
+  late DiveRepository repository;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    repository = DiveRepository();
+    await seedRuleDivers(db, ['me']);
+    await seedRuleDive(db, 'b1');
+    await seedRuleDive(db, 'b2');
+    await db.customStatement(
+      "INSERT INTO tags (id, name, created_at, updated_at) "
+      "VALUES ('fav', 'Favourite', 0, 0)",
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<void> favouriteRule() => RuleRepository().create(
+    diverId: 'me',
+    subject: RuleSubject.dives,
+    name: 'Tag favourites',
+    triggers: const {RuleTrigger.afterEdit},
+    condition: ConditionNode(
+      FieldPath(['favorite']),
+      QueryOp.eq,
+      const BoolValue(true),
+    ),
+    actions: const [
+      DiveMembershipAction(DiveCollection.tags, MembershipMode.add, ['fav']),
+    ],
+  );
+
+  Future<List<String>> tagsOf(String id) async => [
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT tag_id FROM dive_tags WHERE dive_id = ?',
+              variables: [Variable.withString(id)],
+            )
+            .get())
+      r.read<String>('tag_id'),
+  ];
+
+  Future<bool> favourite(String id) async =>
+      (await db
+              .customSelect(
+                'SELECT is_favorite FROM dives WHERE id = ?',
+                variables: [Variable.withString(id)],
+              )
+              .getSingle())
+          .read<bool>('is_favorite');
+
+  /// Opens the bulk edit on b1 and b2, sets Favorite on, saves and confirms.
+  Future<void> bulkFavourite(WidgetTester tester) async {
+    final router = GoRouter(
+      initialLocation: '/dives',
+      routes: [
+        GoRoute(
+          path: '/dives',
+          builder: (context, state) =>
+              const Scaffold(body: Center(child: Text('Dive List'))),
+          routes: [
+            GoRoute(
+              path: 'bulk-edit',
+              builder: (context, state) =>
+                  const BulkDiveEditPage(diveIds: ['b1', 'b2']),
+            ),
+          ],
+        ),
+      ],
+    );
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          diveRepositoryProvider.overrideWithValue(repository),
+          diveListNotifierProvider.overrideWith(
+            (ref) => DiveListNotifier(repository, ref),
+          ),
+          customTankPresetsProvider.overrideWith((ref) async => []),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+        ].cast(),
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.go('/dives/bulk-edit');
+    await tester.pumpAndSettle();
+    final gate = find.ancestor(
+      of: find.text('Favorite'),
+      matching: find.byType(BulkFieldGate),
+    );
+    await tester.ensureVisible(gate);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: gate, matching: find.byType(Checkbox)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: gate, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await settleRuleWork(tester, andSettle: false);
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('a bulk edit runs the rules and one snackbar names them', (
+    tester,
+  ) async {
+    await tester.runAsync(favouriteRule);
+    await bulkFavourite(tester);
+    expect(await tester.runAsync(() => tagsOf('b1')), ['fav']);
+    expect(await tester.runAsync(() => tagsOf('b2')), ['fav']);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.text('Updated 2 dives\nRules changed these dives: Tag favourites'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Undo reverses the rules, then the edit', (tester) async {
+    await tester.runAsync(favouriteRule);
+    await bulkFavourite(tester);
+    await tester.tap(find.text('Undo'));
+    await settleRuleWork(tester, andSettle: false);
+    expect(await tester.runAsync(() => tagsOf('b1')), isEmpty);
+    expect(await tester.runAsync(() => favourite('b1')), isFalse);
+    final undone = await tester.runAsync(
+      () => db.customSelect('SELECT undone_at FROM rule_runs').getSingle(),
+    );
+    expect(undone!.read<int?>('undone_at'), isNotNull);
+  });
+
+  testWidgets('with no rule change the snackbar is as before', (tester) async {
+    await bulkFavourite(tester);
+    expect(find.text('Updated 2 dives'), findsOneWidget);
+    expect(await tester.runAsync(() => tagsOf('b1')), isEmpty);
+  });
+}

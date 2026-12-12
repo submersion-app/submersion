@@ -439,6 +439,16 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     _update(() => _isSaving = true);
     try {
       final service = ref.read(bulkDiveEditServiceProvider);
+      // Read now: the snackbar's Undo can outlive the page.
+      final ruleUndo = ref.read(ruleUndoServiceProvider);
+      // The diver's after-edit rules (#4411), checked before the write so
+      // they act only on dives the edit makes newly match. Never throws.
+      final rulesAfterEdit = await captureRulesAfterEdit(
+        context,
+        ref,
+        subject: RuleSubject.dives,
+        ids: ids.toSet(),
+      );
       final snapshot = await service.apply(
         BulkEditRequest(
           diveIds: ids,
@@ -448,6 +458,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           visibilityBand: visibilityBand,
         ),
       );
+      // Before the refreshes below, so they see what the rules wrote too.
+      // Its outcome joins this page's own snackbar.
+      final rulesResult = await rulesAfterEdit.run();
       // Queue a data-quality rescan of the edited dives (fire-and-forget).
       scheduleQualityScan(ids);
       scheduleSensorSummaryRefresh(ids);
@@ -473,9 +486,10 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
         snapshot.tripDateStretches,
       );
       final applied = l10n.diveLog_bulkEdit_applied(ids.length);
+      final rulesLine = rulesAfterEdit.bulkLine(rulesResult);
       messenger.showSnackBar(
         SnackBar(
-          content: Text(stretched == null ? applied : '$applied\n$stretched'),
+          content: Text([applied, ?stretched, ?rulesLine].join('\n')),
           duration: const Duration(seconds: 5),
           // A SnackBar with an action defaults to persist: true, which makes the
           // auto-dismiss timer a no-op so the banner never hides on its own.
@@ -485,7 +499,27 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           showCloseIcon: true,
           action: SnackBarAction(
             label: l10n.diveLog_bulkDelete_undo,
-            onPressed: () => service.undo(snapshot),
+            // The rules' run first: the edit's undo writes back each dive's
+            // whole earlier copy, which would erase it out of step with the
+            // rule history (#4411).
+            onPressed: () async {
+              try {
+                await undoRulesThenEdit(
+                  rules: ruleUndo,
+                  runId: rulesResult?.runId,
+                  undoEdit: () => service.undo(snapshot),
+                );
+              } catch (e, stackTrace) {
+                _BulkDiveEditPageState._log.error(
+                  'Undo of bulk dive edit failed',
+                  error: e,
+                  stackTrace: stackTrace,
+                );
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.common_error_tryAgain)),
+                );
+              }
+            },
           ),
         ),
       );

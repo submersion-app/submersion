@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
@@ -184,4 +185,54 @@ void main() {
     expect(quiet, isNull);
     expect(find.byType(SnackBar), findsNothing);
   });
+
+  group('undoRulesThenEdit', () {
+    test('undoes the rule run first, then the edit', () async {
+      final order = <String>[];
+      await undoRulesThenEdit(
+        rules: _SpyUndo(order),
+        runId: 'run-1',
+        undoEdit: () async => order.add('edit'),
+      );
+      expect(order, ['rules:run-1', 'edit']);
+    });
+
+    test('a failing rule undo leaves the edit', () async {
+      final order = <String>[];
+      await expectLater(
+        undoRulesThenEdit(
+          rules: _SpyUndo(order, fail: true),
+          runId: 'run-1',
+          undoEdit: () async => order.add('edit'),
+        ),
+        throwsStateError,
+      );
+      expect(order, ['rules:run-1']);
+    });
+
+    test('with no run it undoes only the edit', () async {
+      final order = <String>[];
+      await undoRulesThenEdit(
+        rules: _SpyUndo(order),
+        runId: null,
+        undoEdit: () async => order.add('edit'),
+      );
+      expect(order, ['edit']);
+    });
+  });
+}
+
+/// Records each run undone, or fails.
+class _SpyUndo extends RuleUndoService {
+  _SpyUndo(this.order, {this.fail = false});
+
+  final List<String> order;
+  final bool fail;
+
+  @override
+  Future<RuleUndoResult> undo(String runId) async {
+    order.add('rules:$runId');
+    if (fail) throw StateError('undo failed');
+    return const RuleUndoResult(restoredTargets: 1);
+  }
 }
