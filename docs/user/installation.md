@@ -122,9 +122,21 @@ app, its desktop entry and its icon, and never touches your dive log. It leaves
 the udev rules in place and prints the commands (run with `sudo`) to remove
 them.
 
+Videos play through libmpv, which the packages and `install.sh` install for
+you (`libmpv2` on Debian and Ubuntu, `mpv-libs` on Fedora). Submersion does not
+start without it, so if you upgrade a tarball install by copying the new files
+over the old ones, install that package first.
+
 > [!TIP]
-> Compressing videos you attach to dives needs `ffmpeg`. It is optional: the
-> packages recommend it but do not require it.
+> Compressing videos you attach to dives, and finding species in them, needs
+> `ffmpeg`. It is optional: the packages recommend it but do not require it,
+> and without it photos are still scanned for species.
+
+> [!NOTE]
+> Fedora's own repositories leave out the H.264 and HEVC decoders most cameras
+> record with, for both libmpv and `ffmpeg`. Enable
+> [RPM Fusion](https://rpmfusion.org/Configuration) and swap in its full
+> `ffmpeg` to play and scan those videos.
 
 Submersion checks GitHub Releases for updates and shows a banner inside the
 app when a new version is available.
