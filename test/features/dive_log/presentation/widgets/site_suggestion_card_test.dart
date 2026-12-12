@@ -363,20 +363,21 @@ void main() {
           suggestionFor(
             service,
             status: ProposalStatus.review,
+            // 40 m and 90 m north of the photo point, as their distances say.
             candidates: const [
               MatchCandidateView(
                 id: 's1',
                 name: 'Blue Hole',
                 isExisting: true,
                 distanceMeters: 40,
-                location: GeoPoint(20.5, -87.25),
+                location: GeoPoint(20.50036, -87.25),
               ),
               MatchCandidateView(
                 id: 's2',
                 name: 'Coral Garden',
                 isExisting: true,
                 distanceMeters: 90,
-                location: GeoPoint(20.5, -87.25),
+                location: GeoPoint(20.50081, -87.25),
               ),
             ],
           ),
