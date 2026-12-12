@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -46,7 +47,12 @@ class DiveSiteRow extends ConsumerWidget {
           label: l10n.diveLog_edit_row_site,
           value: site?.name,
           placeholder: l10n.diveLog_edit_row_addSite,
-          onTap: () => pickSiteForSitting(context, ref, session),
+          onTap: () => pickSiteForSitting(
+            context,
+            ref,
+            session,
+            near: _suggestedPoint(ref, session),
+          ),
           onClear: site == null
               ? null
               : () => readDiveSiteAssigner(context)(session, null),
@@ -56,6 +62,18 @@ class DiveSiteRow extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The point the dive's site suggestion found (its photos' location, say),
+/// when the page already holds that suggestion: the suggestion card watches
+/// it, so the row reads what the card shows and starts no matching of its
+/// own. Null once the diver has turned the suggestion down in the sitting
+/// (issue #5627).
+GeoPoint? _suggestedPoint(WidgetRef ref, EditSession<Dive> session) {
+  if (session.isHeld(siteSuggestionDismissKey)) return null;
+  final suggestion = siteSuggestionForDiveProvider(session.working.id);
+  if (!ref.exists(suggestion)) return null;
+  return ref.read(suggestion).value?.point;
 }
 
 /// Puts a site on the dive of a sitting, with its rules ([assignDiveSite]).
@@ -106,18 +124,26 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 
 const _pickerOpenKey = 'sitePickerOpen';
 
-/// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the sites of its trip (else the device's location), and
-/// puts the site picked or created on the dive. One sheet at a time: a
-/// second tap while the first is opening does nothing.
+/// Opens the site picker for the dive [session] holds, and puts the site
+/// picked or created on the dive. One sheet at a time: a second tap while
+/// the first is opening does nothing.
+///
+/// The picker searches around the dive's own GPS, else around [near] when
+/// given (the point a site suggestion found, such as the location in the
+/// dive's photos), else around the sites of its trip, and only lacking all
+/// of these around the device's location. A measured fix outranks [near],
+/// as it does when the suggestion picks its point. A new site made from the
+/// picker starts at the dive's GPS or [near], whichever the picker used;
+/// with neither, it starts with no location.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
 Future<void> pickSiteForSitting(
   BuildContext context,
   WidgetRef ref,
-  EditSession<Dive> session,
-) async {
+  EditSession<Dive> session, {
+  GeoPoint? near,
+}) async {
   if (session.recall<bool>(_pickerOpenKey) ?? false) return;
   session.remember(_pickerOpenKey, true);
   try {
@@ -125,8 +151,8 @@ Future<void> pickSiteForSitting(
     final assign = readDiveSiteAssigner(context);
     final anchors = ref.read(siteAreaAnchorRepositoryProvider);
     final dive = session.working;
-    final gps = dive.entryLocation ?? dive.exitLocation;
-    // A dive with its own GPS needs no inference.
+    final gps = dive.entryLocation ?? dive.exitLocation ?? near;
+    // A known point needs no inference.
     final area = gps == null ? await _areaOf(ref, anchors, dive) : null;
     // A sitting saved or cancelled while the area loaded opens no picker.
     if (!context.mounted || session.isDisposed || session.isFrozen) return;
