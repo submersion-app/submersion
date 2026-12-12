@@ -11,6 +11,7 @@ import 'package:submersion/core/data/repositories/connected_accounts_repository.
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_credentials_store.dart';
+import 'package:submersion/core/services/accounts/account_identity.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_provider_registry.dart';
 import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
@@ -298,6 +299,53 @@ void main() {
       expect(requests, isEmpty);
     });
 
+    testWidgets('an edit takes the error away and brings the help back', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await fillForm(tester, url: 'ftp://immich.example.test');
+      await tester.tap(_saveButton());
+      await settle(tester);
+      String? urlError() => tester
+          .widget<TextField>(find.byType(TextField).first)
+          .decoration
+          ?.errorText;
+      expect(urlError(), isNotNull);
+
+      await tester.enterText(_field('Server address'), _server);
+      await tester.pump();
+
+      expect(urlError(), isNull);
+      expect(
+        find.text('Enter an address that starts with https:// or http://'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a key that answers clears the failure a check kept', (
+      tester,
+    ) async {
+      // The id the save derives for Ada on this server.
+      final id = accountIdFor(
+        kind: AccountKind.immich,
+        naturalKey: immichNaturalKey(_server, 'u1'),
+      );
+      final state = ImmichConnectorState(prefs: prefs, accountId: id);
+      await tester.runAsync(
+        () => state.setLastError(
+          const ImmichApiException(ImmichErrorKind.keyRejected).toString(),
+        ),
+      );
+      await pumpPage(tester);
+      await fillForm(tester);
+
+      await tester.tap(_saveButton());
+      await settle(tester);
+      await settle(tester);
+
+      expect(await tester.runAsync(state.lastError), isNull);
+    });
+
     testWidgets('a working key saves the account and its key', (tester) async {
       await pumpPage(tester);
       await fillForm(tester, url: '$_server/api/');
@@ -351,7 +399,19 @@ void main() {
         await settle(tester);
 
         expect(find.text(message), findsOneWidget);
-        expect(find.byIcon(Icons.error_outline), findsOneWidget);
+        // Under the field it is about, as a form field's error: a refused
+        // key under the key, the rest under the address.
+        final keyRefused = message == 'The server did not accept the API key';
+        String? errorOf(Finder field) =>
+            tester.widget<TextField>(field).decoration?.errorText;
+        expect(
+          errorOf(find.byType(TextField).first),
+          keyRefused ? isNull : message,
+        );
+        expect(
+          errorOf(find.byType(TextField).last),
+          keyRefused ? message : isNull,
+        );
         // The form stays, enabled again for another try.
         expect(tester.widget<FilledButton>(_saveButton()).onPressed, isNotNull);
         final rows = await tester.runAsync(

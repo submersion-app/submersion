@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_credentials_store.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -190,6 +192,54 @@ void main() {
       final c = container([_account('acc-1'), _account('acc-2')]);
 
       expect(await c.read(immichSignedInIdsProvider.future), {'acc-2'});
+    });
+  });
+
+  group('immichPollProblemsProvider', () {
+    test('names the first refused and the first failing account signed in '
+        'here, and skips the rest', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      ImmichConnectorState state(String id) =>
+          ImmichConnectorState(prefs: prefs, accountId: id);
+      const refused = ImmichApiException(ImmichErrorKind.keyRejected);
+      await state('refused').setLastError(refused.toString());
+      await state('down').setLastError(
+        const ImmichApiException(ImmichErrorKind.unreachable).toString(),
+      );
+      await state('no-key').setLastError(refused.toString());
+      for (final id in ['refused', 'down', 'fine']) {
+        await adapter.saveApiKey(id, _key);
+      }
+      final accounts = _FakeAccounts([
+        _account('refused').copyWith(label: 'a.test'),
+        _account('down').copyWith(label: 'b.test'),
+        _account('fine'),
+        // A refusal kept for an account with no key here is its sign-in's
+        // business, reported as unfinished setup.
+        _account('no-key'),
+      ]);
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          connectedAccountsRepositoryProvider.overrideWithValue(accounts),
+          accountProviderRegistryProvider.overrideWithValue(
+            AccountProviderRegistry([adapter]),
+          ),
+          immichConnectorStateProvider.overrideWith((ref, id) => state(id)),
+        ],
+      );
+      addTearDown(() async {
+        c.dispose();
+        await accounts.changes.close();
+      });
+      final sub = c.listen(immichPollProblemsProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      expect(await c.read(immichPollProblemsProvider.future), (
+        keyRejected: 'a.test',
+        failing: 'b.test',
+      ));
     });
   });
 

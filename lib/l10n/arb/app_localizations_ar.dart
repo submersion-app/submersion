@@ -32533,6 +32533,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'لم يعد خادم Immich $name يقبل مفتاح API لهذا الجهاز';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'تعذّر التحقق من الصور على خادم Immich $name';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

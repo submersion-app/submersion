@@ -148,14 +148,15 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
 /// they belong to: attaching or reconnecting the store and sign-ins for an
 /// account the store uses (even one that sync uses too: its sign-in routes to
 /// the Sync page, yet the uploads stop as well) count as the store; a sign-in
-/// for an account only a connector (Lightroom, Immich) uses counts as
-/// Lightroom. A dismissed prompt does not count: the diver chose not to be
-/// told.
-({int store, int lightroom}) countMediaSetupItems(
+/// for an account only a connector uses counts as that connector's
+/// (Lightroom, Immich). A dismissed prompt does not count: the diver chose
+/// not to be told.
+({int store, int lightroom, int immich}) countMediaSetupItems(
   List<PendingSetupItem> items,
 ) {
   var store = 0;
   var lightroom = 0;
+  var immich = 0;
   for (final i in items) {
     if (i.dismissed) continue;
     switch (i.kind) {
@@ -165,9 +166,11 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
           when i.usages.contains(AccountUsageKind.mediaStorage):
         store++;
       case SetupItemKind.accountSignIn
-          when i.usages.contains(AccountUsageKind.lightroom) ||
-              i.usages.contains(AccountUsageKind.immich):
+          when i.usages.contains(AccountUsageKind.lightroom):
         lightroom++;
+      case SetupItemKind.accountSignIn
+          when i.usages.contains(AccountUsageKind.immich):
+        immich++;
       case SetupItemKind.accountSignIn:
         break;
       // Reported through the subscriptions' own finding, on the Network
@@ -176,7 +179,7 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
         break;
     }
   }
-  return (store: store, lightroom: lightroom);
+  return (store: store, lightroom: lightroom, immich: immich);
 }
 
 /// What the media health rules need about photo subscriptions: how many are
@@ -257,6 +260,13 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
     final subscriptions = await ref.watch(
       mediaSubscriptionHealthProvider.future,
     );
+    // A failed read reads as no problems: it must not hide the rest.
+    ({String? keyRejected, String? failing}) immich;
+    try {
+      immich = await ref.watch(immichPollProblemsProvider.future);
+    } on Object {
+      immich = (keyRejected: null, failing: null);
+    }
     return MediaHealthInputs(
       subscriptionCount: subscriptions.count,
       subscriptionNeedingPassword: subscriptions.needingPassword,
@@ -268,6 +278,9 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
           immichSignedIn.isNotEmpty,
       storeSetupItems: setUp.store,
       photoServiceSetupItems: setUp.lightroom,
+      immichSetupItems: setUp.immich,
+      immichKeyRejected: immich.keyRejected,
+      immichFailing: immich.failing,
       transfersWaitingWithReason:
           summary != null &&
           (summary.waitingReason != null || summary.hold != null),

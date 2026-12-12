@@ -270,7 +270,7 @@ void main() {
           signIn({AccountUsageKind.immich}),
           signIn({AccountUsageKind.databaseSync}),
         ]),
-        (store: 3, lightroom: 2),
+        (store: 3, lightroom: 1, immich: 1),
       );
     });
 
@@ -285,7 +285,7 @@ void main() {
             AccountUsageKind.mediaStorage,
           }, route: '/settings/cloud-sync'),
         ]),
-        (store: 1, lightroom: 0),
+        (store: 1, lightroom: 0, immich: 0),
       );
     });
 
@@ -294,7 +294,7 @@ void main() {
         countMediaSetupItems([
           signIn({AccountUsageKind.mediaStorage}, dismissed: true),
         ]),
-        (store: 0, lightroom: 0),
+        (store: 0, lightroom: 0, immich: 0),
       );
     });
   });
@@ -442,6 +442,7 @@ void main() {
     Future<MediaHealthInputs> inputsFor(
       LightroomDeviceStatus status, {
       Set<String> immichSignedIn = const {},
+      Future<({String? keyRejected, String? failing})> Function()? problems,
     }) async {
       final c = ProviderContainer(
         overrides: [
@@ -452,6 +453,8 @@ void main() {
           pendingSetupItemsProvider.overrideWith((ref) async => const []),
           lightroomDeviceStatusProvider.overrideWith((ref) async => status),
           immichSignedInIdsProvider.overrideWith((ref) async => immichSignedIn),
+          if (problems != null)
+            immichPollProblemsProvider.overrideWith((ref) => problems()),
         ],
       );
       addTearDown(c.dispose);
@@ -468,6 +471,28 @@ void main() {
         )).photoServiceConnected,
         isTrue,
       );
+    });
+
+    test("an Immich server's kept check problems reach the inputs", () async {
+      final i = await inputsFor(
+        LightroomDeviceStatus.needsSignIn,
+        immichSignedIn: {'im1'},
+        problems: () async =>
+            (keyRejected: 'photos.example.test', failing: 'other.test'),
+      );
+      expect(i.immichKeyRejected, 'photos.example.test');
+      expect(i.immichFailing, 'other.test');
+    });
+
+    test('problems that cannot be read hide nothing else', () async {
+      final i = await inputsFor(
+        LightroomDeviceStatus.needsSignIn,
+        immichSignedIn: {'im1'},
+        problems: () async => throw StateError('prefs'),
+      );
+      expect(i.immichKeyRejected, isNull);
+      expect(i.immichFailing, isNull);
+      expect(i.photoServiceConnected, isTrue);
     });
 
     test('only a Lightroom signed in on this device counts', () async {

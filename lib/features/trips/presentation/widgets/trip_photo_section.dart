@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_block.dart';
+import 'package:submersion/features/media/presentation/widgets/media_add_menu.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_more_overlay.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
@@ -99,45 +97,33 @@ class TripPhotoSection extends ConsumerWidget {
                   error: (error, stack) => const SizedBox.shrink(),
                 ),
                 const Spacer(),
-                if (onAddPressed != null)
-                  IconButton(
-                    icon: Icon(
-                      Icons.add_photo_alternate_outlined,
-                      color: colorScheme.primary,
+                // One add control holds the scans too, so the header
+                // stays short on a phone with photo services signed in.
+                MediaAddMenu(
+                  tooltip: context.l10n.trips_photos_addPhotos,
+                  adds: [
+                    if (onAddPressed case final onAdd?)
+                      MediaAddEntry(
+                        label: context.l10n.trips_photos_addPhotos,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        onSelected: onAdd,
+                      ),
+                  ],
+                  scans: [
+                    if (onScanPressed case final onScan?)
+                      MediaAddEntry(
+                        label: context.l10n.trips_photos_tooltip_scan,
+                        icon: const Icon(Icons.image_search),
+                        onSelected: onScan,
+                      ),
+                    ...photoServiceScanEntries(
+                      context,
+                      ref,
+                      onLightroom: onLightroomScanPressed,
+                      onImmich: onImmichScanPressed,
                     ),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.trips_photos_addPhotos,
-                    onPressed: onAddPressed,
-                  ),
-                // Scan icon button (always visible)
-                if (onScanPressed != null)
-                  IconButton(
-                    icon: Icon(Icons.image_search, color: colorScheme.primary),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.trips_photos_tooltip_scan,
-                    onPressed: onScanPressed,
-                  ),
-                // Lightroom scan hidden pending Adobe review
-                // (lightroomUiEnabled).
-                if (lightroomUiEnabled && onLightroomScanPressed != null)
-                  IconButton(
-                    icon: Icon(
-                      Icons.cloud_sync_outlined,
-                      color: colorScheme.primary,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.settings_lightroom_scanNow,
-                    onPressed: onLightroomScanPressed,
-                  ),
-                if (onImmichScanPressed != null &&
-                    (ref.watch(immichSignedInIdsProvider).value?.isNotEmpty ??
-                        false))
-                  IconButton(
-                    icon: const ImmichScanIcon(),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.media_immich_scanTooltip,
-                    onPressed: onImmichScanPressed,
-                  ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: Spacing.s16),

@@ -390,4 +390,23 @@ void main() {
     expect(normalizeImmichBaseUrl('ftp://photos.example.com'), isNull);
     expect(normalizeImmichBaseUrl(''), isNull);
   });
+
+  test('immichKeyRejectedMessage knows a kept refusal from other errors', () {
+    expect(
+      immichKeyRejectedMessage(
+        const ImmichApiException(ImmichErrorKind.keyRejected).toString(),
+      ),
+      isTrue,
+    );
+    expect(
+      immichKeyRejectedMessage(
+        const ImmichApiException(
+          ImmichErrorKind.status,
+          statusCode: 500,
+        ).toString(),
+      ),
+      isFalse,
+    );
+    expect(immichKeyRejectedMessage('SocketException: keyRejected'), isFalse);
+  });
 }

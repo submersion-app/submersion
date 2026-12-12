@@ -9261,6 +9261,8 @@
   "dataHealth_media_transfersPaused": "照片传输已暂停",
   "dataHealth_media_subscriptionPassword": "照片订阅 {name} 需要密码",
   "dataHealth_media_subscriptionFailing": "照片订阅 {name} 无法更新",
+  "dataHealth_media_immichKeyRejected": "Immich 服务器 {name} 不再接受此设备的 API 密钥",
+  "dataHealth_media_immichFailing": "无法检查 Immich 服务器 {name} 上的照片",
   "dataHealth_facts_dives": "{count, plural, other{{count} 次潜水}}",
   "dataHealth_facts_sites": "{count, plural, other{{count} 个潜水点}}",
   "dataHealth_facts_media": "{count, plural, other{{count} 个照片和视频}}",

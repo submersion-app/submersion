@@ -5,10 +5,15 @@ import 'package:submersion/features/settings/domain/data_health/feature_health.d
 /// page's Using row (#4561).
 const mediaSetupStore = 'store';
 
-/// The subject of a finish-setup finding whose item is a photo service's
-/// sign-in (Lightroom, Immich), marked on the Photos page's Photo sources
-/// row (#4561). Named for Lightroom, the first such service.
+/// The subject of a finish-setup finding whose item is a Lightroom
+/// sign-in, marked on the Photos page's Photo sources row (#4561).
 const mediaSetupLightroom = 'lightroom';
+
+/// The subject of a finding about an Immich account: its sign-in on this
+/// device, or its last check here. Marked on the Media sources page's
+/// Immich card and, with [mediaSetupLightroom], on the Photos page's Photo
+/// sources row.
+const mediaSetupImmich = 'immich';
 
 /// The subject of a finding about a photo subscription (a shared album or
 /// photo feed), marked on the Photos page's Network sources row.
@@ -22,6 +27,9 @@ class MediaHealthInputs {
     required this.photoServiceConnected,
     required this.storeSetupItems,
     this.photoServiceSetupItems = 0,
+    this.immichSetupItems = 0,
+    this.immichKeyRejected,
+    this.immichFailing,
     required this.transfersWaitingWithReason,
     this.storeUnreachable = false,
     this.storeLabel,
@@ -56,12 +64,23 @@ class MediaHealthInputs {
   /// sign-ins for the store's account.
   final int storeSetupItems;
 
-  /// Pending sign-ins for an account only a photo service (Lightroom,
-  /// Immich) uses.
+  /// Pending sign-ins for a Lightroom account.
   final int photoServiceSetupItems;
 
+  /// Pending sign-ins for an Immich account (its key not on this device).
+  final int immichSetupItems;
+
+  /// The name of an Immich account signed in here whose last check here
+  /// was refused its key, or null when none was.
+  final String? immichKeyRejected;
+
+  /// The name of an Immich account signed in here whose last check here
+  /// failed for another reason, or null when none did.
+  final String? immichFailing;
+
   /// Every pending media setup item.
-  int get mediaSetupItems => storeSetupItems + photoServiceSetupItems;
+  int get mediaSetupItems =>
+      storeSetupItems + photoServiceSetupItems + immichSetupItems;
 
   /// Transfers are deferred with a recorded failure, or the drain holds.
   final bool transfersWaitingWithReason;
@@ -112,6 +131,26 @@ FeatureHealth evaluateMediaHealth(MediaHealthInputs i) {
         HealthLevel.attention,
         HealthReason.mediaFinishSetup,
         subjectId: mediaSetupLightroom,
+      ),
+    if (i.immichSetupItems > 0)
+      health(
+        HealthLevel.attention,
+        HealthReason.mediaFinishSetup,
+        subjectId: mediaSetupImmich,
+      ),
+    if (i.immichKeyRejected != null)
+      health(
+        HealthLevel.attention,
+        HealthReason.mediaImmichKeyRejected,
+        subjectId: mediaSetupImmich,
+        name: i.immichKeyRejected,
+      ),
+    if (i.immichFailing != null)
+      health(
+        HealthLevel.attention,
+        HealthReason.mediaImmichFailing,
+        subjectId: mediaSetupImmich,
+        name: i.immichFailing,
       ),
     if (i.transfersWaitingWithReason)
       health(HealthLevel.attention, HealthReason.mediaTransfersPaused),

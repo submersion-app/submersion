@@ -32140,6 +32140,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Il server Immich $name non accetta più la chiave API di questo dispositivo';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Impossibile controllare le foto del server Immich $name';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

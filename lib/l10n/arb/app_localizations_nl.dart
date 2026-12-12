@@ -31932,6 +31932,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich-server $name accepteert de API-sleutel van dit apparaat niet meer';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Foto\'s op Immich-server $name konden niet worden gecontroleerd';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

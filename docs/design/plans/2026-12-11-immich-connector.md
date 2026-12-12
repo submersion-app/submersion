@@ -40,6 +40,15 @@ on the account model of `2026-07-12-media-linking-storage-program-design.md`.
   per device, for each account with its key here and auto-poll on (synced
   `immich_<account>_auto_poll`, default on). Its writes are filed under the
   automatic change-log label `connector_poll`.
+- The scans of the dive Media card and the trip Photos card live in the
+  card's add menu (`media_add_menu.dart`), below the adds, so the header keeps
+  one add control however many photo services are signed in.
+- A poll or full scan that fails is kept per device as the account's last
+  error. Data health reports it (`mediaImmichKeyRejected` for a refused key,
+  `mediaImmichFailing` otherwise, subject `immich`), marked on the Immich card
+  of Media sources, the Photos page's Photo sources row and the automatic
+  check row. A key that answers on the settings page, or a full scan that
+  reaches the server, clears it.
 
 ## Media store and display
 

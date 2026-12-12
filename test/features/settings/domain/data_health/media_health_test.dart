@@ -15,6 +15,9 @@ void main() {
     int subscriptionCount = 0,
     String? subscriptionNeedingPassword,
     String? subscriptionFailing,
+    int immichSetupItems = 0,
+    String? immichKeyRejected,
+    String? immichFailing,
   }) => MediaHealthInputs(
     storeAttachedHere: storeAttachedHere,
     storeAnnounced: storeAnnounced,
@@ -27,6 +30,9 @@ void main() {
     subscriptionCount: subscriptionCount,
     subscriptionNeedingPassword: subscriptionNeedingPassword,
     subscriptionFailing: subscriptionFailing,
+    immichSetupItems: immichSetupItems,
+    immichKeyRejected: immichKeyRejected,
+    immichFailing: immichFailing,
   );
 
   void expectHealth(FeatureHealth h, HealthLevel level, HealthReason reason) {
@@ -138,6 +144,54 @@ void main() {
       );
       expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
       expect(h.findings.single.subjectId, mediaSetupLightroom);
+    });
+
+    test('an Immich sign-in is its own finding, apart from Lightroom', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          photoServiceSetupItems: 1,
+          immichSetupItems: 1,
+        ),
+      );
+      expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
+      expect(
+        [for (final f in h.findings) (f.reason, f.subjectId)],
+        [
+          (HealthReason.mediaFinishSetup, mediaSetupLightroom),
+          (HealthReason.mediaFinishSetup, mediaSetupImmich),
+        ],
+      );
+    });
+
+    test("an Immich server's refused key and failed check need attention, "
+        'named', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          photoServiceConnected: true,
+          immichKeyRejected: 'photos.example.test',
+          immichFailing: 'other.test',
+        ),
+      );
+      expectHealth(
+        h,
+        HealthLevel.attention,
+        HealthReason.mediaImmichKeyRejected,
+      );
+      expect(
+        [for (final f in h.findings) (f.reason, f.subjectId, f.name)],
+        [
+          (
+            HealthReason.mediaImmichKeyRejected,
+            mediaSetupImmich,
+            'photos.example.test',
+          ),
+          (HealthReason.mediaImmichFailing, mediaSetupImmich, 'other.test'),
+        ],
+      );
     });
 
     test('an attached store that cannot be opened needs attention', () {

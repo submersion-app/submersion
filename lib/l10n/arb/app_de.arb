@@ -9259,6 +9259,8 @@
   "dataHealth_media_transfersPaused": "Fotoübertragungen sind pausiert",
   "dataHealth_media_subscriptionPassword": "Foto-Abo {name} braucht sein Passwort",
   "dataHealth_media_subscriptionFailing": "Foto-Abo {name} konnte nicht aktualisiert werden",
+  "dataHealth_media_immichKeyRejected": "Der Immich-Server {name} akzeptiert den API-Schlüssel dieses Geräts nicht mehr",
+  "dataHealth_media_immichFailing": "Der Immich-Server {name} konnte nicht auf Fotos geprüft werden",
   "dataHealth_facts_dives": "{count, plural, one{{count} Tauchgang} other{{count} Tauchgänge}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} Tauchplatz} other{{count} Tauchplätze}}",
   "dataHealth_facts_media": "{count, plural, one{{count} Foto oder Video} other{{count} Fotos und Videos}}",

@@ -7,7 +7,10 @@ import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
+import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
+import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The album dialog's width, as Lightroom's.
@@ -61,7 +64,16 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
             final (enabled, error) = snapshot.data ?? (true, null);
             return SwitchListTile(
               secondary: const Icon(Icons.autorenew),
-              title: Text(l10n.settings_immich_autoPoll_title),
+              // Marked while the last check here was refused or failed.
+              title: HealthMarkedTitle(
+                title: Text(l10n.settings_immich_autoPoll_title),
+                feature: DataFeature.media,
+                reasons: const {
+                  HealthReason.mediaImmichKeyRejected,
+                  HealthReason.mediaImmichFailing,
+                },
+                subjectId: mediaSetupImmich,
+              ),
               subtitle: Text(
                 error == null
                     ? l10n.settings_immich_autoPoll_subtitle

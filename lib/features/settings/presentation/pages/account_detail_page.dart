@@ -83,7 +83,7 @@ class _Details extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         ListTile(
-          leading: Icon(accountKindIcon(group.kind)),
+          leading: accountKindMark(group.kind),
           title: Text(accountStateText(l10n, group.status)),
           subtitle: group.identifier == null ? null : Text(group.identifier!),
         ),

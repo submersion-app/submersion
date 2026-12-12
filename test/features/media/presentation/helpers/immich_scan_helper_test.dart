@@ -90,7 +90,14 @@ class _FakeState extends Fake implements ImmichConnectorState {
 
   @override
   Future<bool> includePartners() async => partners;
+
+  @override
+  Future<void> setLastError(String? message) async =>
+      lastErrorsSet.add(message);
 }
+
+/// Every last error a scan wrote, across accounts.
+final List<String?> lastErrorsSet = [];
 
 domain.ConnectedAccount _account(String id) => domain.ConnectedAccount(
   id: id,
@@ -199,10 +206,13 @@ void main() {
       await tester.pump();
       expect(find.text('Scanning Immich...'), findsOneWidget);
 
+      lastErrorsSet.clear();
       service.gate!.complete();
       await tester.pumpAndSettle();
 
       expect(service.scanned.single.account, 'acc-1');
+      // A scan that reached the server clears a kept check failure.
+      expect(lastErrorsSet, [null]);
       expect(service.scanned.single.dives, ['d1', 'd2']);
       expect(
         find.text('3 linked, 1 suggested, 2 already linked'),
@@ -217,6 +227,7 @@ void main() {
         ImmichErrorKind.keyRejected,
       );
 
+      lastErrorsSet.clear();
       await tester.tap(find.text('scan'));
       await tester.pumpAndSettle();
 
@@ -224,6 +235,8 @@ void main() {
         find.text('The server did not accept the API key'),
         findsOneWidget,
       );
+      // A failed scan leaves the kept error to the next check.
+      expect(lastErrorsSet, isEmpty);
     });
 
     testWidgets('words any other failure as a failed scan', (tester) async {

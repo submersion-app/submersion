@@ -30716,6 +30716,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich サーバー$nameがこのデバイスの API キーを受け付けなくなりました';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Immich サーバー$nameの写真を確認できませんでした';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

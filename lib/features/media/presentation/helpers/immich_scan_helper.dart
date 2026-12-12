@@ -41,6 +41,9 @@ Future<void> runImmichScan(
       albumIds: await state.albumIds(),
       includePartners: await state.includePartners(),
     );
+    // A full scan that reached the server clears a kept check failure.
+    await state.setLastError(null);
+    container.invalidate(immichPollProblemsProvider);
     _replaceSnackBar(
       messenger,
       l10n.settings_immich_scan_summary(

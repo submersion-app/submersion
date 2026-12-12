@@ -31963,6 +31963,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'A(z) $name Immich-szerver már nem fogadja el ennek az eszköznek az API-kulcsát';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'A(z) $name Immich-szerveren nem sikerült ellenőrizni a fotókat';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

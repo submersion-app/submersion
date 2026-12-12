@@ -232,7 +232,35 @@ final immichAutoPollProvider = FutureProvider<void>((ref) async {
       ).warning('Immich auto-poll failed: $e', stackTrace: st);
     }
   }
+  ref.invalidate(immichPollProblemsProvider);
 });
+
+/// The first Immich account signed in here whose last check on this
+/// device was refused its key, and the first whose last check failed
+/// otherwise, by name (null when none). Device-local, like the errors.
+/// Whatever changes an account's last error invalidates this.
+final immichPollProblemsProvider =
+    FutureProvider.autoDispose<({String? keyRejected, String? failing})>((
+      ref,
+    ) async {
+      final accounts = await ref.watch(immichAccountsProvider.future);
+      final signedIn = await ref.watch(immichSignedInIdsProvider.future);
+      String? keyRejected;
+      String? failing;
+      for (final account in accounts) {
+        if (!signedIn.contains(account.id)) continue;
+        final error = await ref
+            .read(immichConnectorStateProvider(account.id))
+            .lastError();
+        if (error == null || error.isEmpty) continue;
+        if (immichKeyRejectedMessage(error)) {
+          keyRejected ??= account.displayName;
+        } else {
+          failing ??= account.displayName;
+        }
+      }
+      return (keyRejected: keyRejected, failing: failing);
+    });
 
 final immichScanServiceProvider = Provider<ImmichScanService>((ref) {
   final adapter = ref.watch(immichAccountAdapterProvider);

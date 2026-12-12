@@ -8821,6 +8821,8 @@
   "dataHealth_media_transfersPaused": "Les transferts de photos sont en pause",
   "dataHealth_media_subscriptionPassword": "L'abonnement photo {name} a besoin de son mot de passe",
   "dataHealth_media_subscriptionFailing": "L'abonnement photo {name} n'a pas pu être mis à jour",
+  "dataHealth_media_immichKeyRejected": "Le serveur Immich {name} n'accepte plus la clé API de cet appareil",
+  "dataHealth_media_immichFailing": "Impossible de vérifier les photos du serveur Immich {name}",
   "dataHealth_facts_dives": "{count, plural, one{{count} plongée} other{{count} plongées}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} site} other{{count} sites}}",
   "dataHealth_facts_media": "{count, plural, one{{count} photo ou vidéo} other{{count} photos et vidéos}}",

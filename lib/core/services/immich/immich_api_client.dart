@@ -33,6 +33,12 @@ class ImmichApiException implements Exception {
   String toString() => 'ImmichApiException(${kind.name}, $statusCode)';
 }
 
+/// Whether [message], an exception's text as a scan state keeps it, is an
+/// [ImmichApiException] saying the server refused the key.
+bool immichKeyRejectedMessage(String message) => message.startsWith(
+  'ImmichApiException(${ImmichErrorKind.keyRejected.name},',
+);
+
 /// Trims [raw] and strips trailing slashes and `/api`. Null unless it is an
 /// http or https URL with a host.
 String? normalizeImmichBaseUrl(String raw) {

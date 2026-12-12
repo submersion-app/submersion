@@ -31610,6 +31610,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich server $name no longer accepts this device\'s API key';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Immich server $name could not be checked for photos';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

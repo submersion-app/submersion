@@ -9102,6 +9102,8 @@
   "dataHealth_media_transfersPaused": "Fotooverdrachten zijn gepauzeerd",
   "dataHealth_media_subscriptionPassword": "Foto-abonnement {name} heeft zijn wachtwoord nodig",
   "dataHealth_media_subscriptionFailing": "Foto-abonnement {name} kon niet worden bijgewerkt",
+  "dataHealth_media_immichKeyRejected": "Immich-server {name} accepteert de API-sleutel van dit apparaat niet meer",
+  "dataHealth_media_immichFailing": "Foto's op Immich-server {name} konden niet worden gecontroleerd",
   "dataHealth_facts_dives": "{count, plural, one{{count} duik} other{{count} duiken}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} duikstek} other{{count} duikstekken}}",
   "dataHealth_facts_media": "{count, plural, one{{count} foto of video} other{{count} foto's en video's}}",

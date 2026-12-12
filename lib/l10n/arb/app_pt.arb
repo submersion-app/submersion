@@ -9102,6 +9102,8 @@
   "dataHealth_media_transfersPaused": "As transferências de fotos estão pausadas",
   "dataHealth_media_subscriptionPassword": "A assinatura de fotos {name} precisa da senha",
   "dataHealth_media_subscriptionFailing": "Não foi possível atualizar a assinatura de fotos {name}",
+  "dataHealth_media_immichKeyRejected": "O servidor Immich {name} não aceita mais a chave de API deste dispositivo",
+  "dataHealth_media_immichFailing": "Não foi possível verificar as fotos do servidor Immich {name}",
   "dataHealth_facts_dives": "{count, plural, one{{count} mergulho} other{{count} mergulhos}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} ponto} other{{count} pontos}}",
   "dataHealth_facts_media": "{count, plural, one{{count} foto ou vídeo} other{{count} fotos e vídeos}}",

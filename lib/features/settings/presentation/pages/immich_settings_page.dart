@@ -70,7 +70,11 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
   final _key = TextEditingController();
   bool _busy = false;
   bool _scanning = false;
-  String? _error;
+
+  /// Shown under the field it is about, as a form field's error: a refused
+  /// key under the key, anything else (address, server) under the address.
+  String? _urlError;
+  String? _keyError;
 
   @override
   void initState() {
@@ -94,13 +98,17 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
     final l10n = context.l10n;
     final url = normalizeImmichBaseUrl(_url.text);
     if (url == null) {
-      setState(() => _error = l10n.settings_immich_serverUrlInvalid);
+      setState(() {
+        _urlError = l10n.settings_immich_serverUrlInvalid;
+        _keyError = null;
+      });
       return;
     }
     final apiKey = _key.text.trim();
     setState(() {
       _busy = true;
-      _error = null;
+      _urlError = null;
+      _keyError = null;
     });
     try {
       final user = await ImmichApiClient(
@@ -122,6 +130,12 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       await ref
           .read(immichAccountAdapterProvider)
           .saveApiKey(account.id, apiKey);
+      // The new key answered: a refusal or failure kept from an earlier
+      // check no longer stands, so its health mark goes too.
+      await ref
+          .read(immichConnectorStateProvider(account.id))
+          .setLastError(null);
+      ref.invalidate(immichPollProblemsProvider);
       // A key save changes no account row, so refresh by hand.
       refreshAccountState(ref.invalidate);
       _key.clear();
@@ -133,7 +147,16 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       );
       if (widget.popOnSave) Navigator.of(context).pop(account);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = immichErrorText(l10n, e));
+      if (mounted) {
+        setState(() {
+          final text = immichErrorText(l10n, e);
+          if (e case ImmichApiException(kind: ImmichErrorKind.keyRejected)) {
+            _keyError = text;
+          } else {
+            _urlError = text;
+          }
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -158,7 +181,6 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
 
   Widget _signInBody(AppLocalizations l10n) {
     final plainHttp = _url.text.trim().toLowerCase().startsWith('http://');
-    final error = _error;
     return ListView(
       padding: const EdgeInsets.all(Spacing.s16),
       children: [
@@ -170,12 +192,15 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
           keyboardType: TextInputType.url,
           autocorrect: false,
           enableSuggestions: false,
-          onChanged: (_) => setState(() {}),
+          // An edit answers the error, so the helper comes back.
+          onChanged: (_) => setState(() => _urlError = null),
           decoration: InputDecoration(
             labelText: l10n.settings_immich_serverUrl,
             hintText: 'https://photos.example.com',
             helperText: plainHttp ? l10n.settings_immich_httpWarning : null,
             helperMaxLines: 2,
+            errorText: _urlError,
+            errorMaxLines: 3,
           ),
         ),
         const SizedBox(height: Spacing.s12),
@@ -185,26 +210,15 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
           obscureText: true,
           autocorrect: false,
           enableSuggestions: false,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _keyError = null),
           decoration: InputDecoration(
             labelText: l10n.settings_immich_apiKey,
             helperText: l10n.settings_immich_apiKeyHelp,
             helperMaxLines: 4,
+            errorText: _keyError,
+            errorMaxLines: 3,
           ),
         ),
-        if (error != null) ...[
-          const SizedBox(height: Spacing.s12),
-          Row(
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(width: Spacing.s8),
-              Expanded(child: Text(error)),
-            ],
-          ),
-        ],
         const SizedBox(height: Spacing.s16),
         Align(
           alignment: AlignmentDirectional.centerEnd,

@@ -9106,6 +9106,8 @@
   "dataHealth_media_transfersPaused": "העברות התמונות מושהות",
   "dataHealth_media_subscriptionPassword": "מינוי התמונות {name} צריך את הסיסמה שלו",
   "dataHealth_media_subscriptionFailing": "לא ניתן היה לעדכן את מינוי התמונות {name}",
+  "dataHealth_media_immichKeyRejected": "שרת Immich {name} כבר לא מקבל את מפתח ה-API של מכשיר זה",
+  "dataHealth_media_immichFailing": "לא ניתן היה לבדוק תמונות בשרת Immich {name}",
   "dataHealth_facts_dives": "{count, plural, one{{count} צלילה} other{{count} צלילות}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} אתר} other{{count} אתרים}}",
   "dataHealth_facts_media": "{count, plural, one{{count} תמונה או סרטון} other{{count} תמונות וסרטונים}}",

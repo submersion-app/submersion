@@ -31340,6 +31340,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'שרת Immich $name כבר לא מקבל את מפתח ה-API של מכשיר זה';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'לא ניתן היה לבדוק תמונות בשרת Immich $name';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -9102,6 +9102,8 @@
   "dataHealth_media_transfersPaused": "عمليات نقل الصور متوقفة مؤقتًا",
   "dataHealth_media_subscriptionPassword": "اشتراك الصور {name} يحتاج إلى كلمة المرور",
   "dataHealth_media_subscriptionFailing": "تعذّر تحديث اشتراك الصور {name}",
+  "dataHealth_media_immichKeyRejected": "لم يعد خادم Immich {name} يقبل مفتاح API لهذا الجهاز",
+  "dataHealth_media_immichFailing": "تعذّر التحقق من الصور على خادم Immich {name}",
   "dataHealth_facts_dives": "{count, plural, one{{count} غوصة} two{غوصتان} few{{count} غوصات} many{{count} غوصة} other{{count} غوصة}}",
   "dataHealth_facts_sites": "{count, plural, one{{count} موقع} two{موقعان} few{{count} مواقع} many{{count} موقعًا} other{{count} موقع}}",
   "dataHealth_facts_media": "{count, plural, one{{count} صورة أو فيديو} two{صورتان أو مقطعا فيديو} few{{count} صور ومقاطع فيديو} many{{count} صورة ومقطع فيديو} other{{count} صورة ومقطع فيديو}}",

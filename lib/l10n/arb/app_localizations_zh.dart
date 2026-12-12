@@ -30253,6 +30253,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich 服务器 $name 不再接受此设备的 API 密钥';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return '无法检查 Immich 服务器 $name 上的照片';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

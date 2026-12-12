@@ -40,7 +40,12 @@ void main() {
       extraOverrides: noPhotos,
     );
     await showPhotos(tester);
-    expect(find.byTooltip(l.trips_photos_tooltip_scan), findsOneWidget);
+    // The scan sits in the add menu, under Add photos.
+    await tester.tap(find.byTooltip(l.trips_photos_addPhotos));
+    await tester.pumpAndSettle();
+    expect(find.text(l.trips_photos_tooltip_scan), findsWidgets);
+    await tester.tapAt(const Offset(1, 1));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.lock_outline));
     await tester.pumpAndSettle();

@@ -4,6 +4,7 @@ import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
 import 'package:submersion/core/services/accounts/account_usage_service.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -17,6 +18,15 @@ IconData accountKindIcon(AccountKind kind) => switch (kind) {
   AccountKind.adobeLightroom => Icons.photo_library_outlined,
   AccountKind.immich => Icons.photo_album_outlined,
 };
+
+/// What an account row shows for [kind]: Immich's own logo, as the photo
+/// service it is, and a Material icon for the rest. A disabled row passes
+/// [enabled] false so the logo fades with it.
+Widget accountKindMark(AccountKind kind, {bool enabled = true}) =>
+    switch (kind) {
+      AccountKind.immich => ImmichLogo(enabled: enabled),
+      _ => Icon(accountKindIcon(kind)),
+    };
 
 /// The name a feature that uses an account is shown under, in the words of
 /// spec section 4.
@@ -81,7 +91,7 @@ class AccountGroupTile extends StatelessWidget {
       // the accounts page it still opens, to read why or remove it.
       enabled: !inSheet || group.status != AccountStatus.unavailable,
       selected: selected,
-      leading: Icon(accountKindIcon(group.kind)),
+      leading: accountKindMark(group.kind),
       title: Text(group.label),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

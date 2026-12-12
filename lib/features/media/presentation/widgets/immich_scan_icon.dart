@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:jovial_svg/jovial_svg.dart';
+
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
 
 /// Immich's logo with a magnifier badge: the "scan Immich" action.
 ///
@@ -10,8 +10,6 @@ class ImmichScanIcon extends StatelessWidget {
   const ImmichScanIcon({super.key, this.size});
 
   final double? size;
-
-  static const String asset = 'assets/connectors/immich_logo.svg';
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +23,7 @@ class ImmichScanIcon extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned.fill(
-              child: ScalableImageWidget.fromSISource(
-                si: ScalableImageSource.fromSvg(rootBundle, asset),
-                onLoading: (_) => const SizedBox.shrink(),
-              ),
-            ),
+            Positioned.fill(child: ImmichLogo(size: side)),
             Positioned(
               right: -badge * 0.2,
               bottom: -badge * 0.2,

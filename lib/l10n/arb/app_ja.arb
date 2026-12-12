@@ -9335,6 +9335,8 @@
   "dataHealth_media_transfersPaused": "写真の転送を一時停止中",
   "dataHealth_media_subscriptionPassword": "写真の購読{name}にはパスワードが必要です",
   "dataHealth_media_subscriptionFailing": "写真の購読{name}を更新できませんでした",
+  "dataHealth_media_immichKeyRejected": "Immich サーバー{name}がこのデバイスの API キーを受け付けなくなりました",
+  "dataHealth_media_immichFailing": "Immich サーバー{name}の写真を確認できませんでした",
   "dataHealth_facts_dives": "{count, plural, one{{count}本のダイブ} other{{count}本のダイブ}}",
   "dataHealth_facts_sites": "{count, plural, one{{count}件のサイト} other{{count}件のサイト}}",
   "dataHealth_facts_media": "{count, plural, one{写真または動画{count}件} other{写真と動画{count}件}}",

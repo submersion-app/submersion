@@ -50586,6 +50586,18 @@ abstract class AppLocalizations {
   /// **'Photo subscription {name} could not be updated'**
   String dataHealth_media_subscriptionFailing(String name);
 
+  /// Settings > Data health: an Immich server refused this device's API key on its last check (name is the server)
+  ///
+  /// In en, this message translates to:
+  /// **'Immich server {name} no longer accepts this device\'s API key'**
+  String dataHealth_media_immichKeyRejected(String name);
+
+  /// Settings > Data health: the last check of an Immich server on this device failed for a reason other than the key (name is the server)
+  ///
+  /// In en, this message translates to:
+  /// **'Immich server {name} could not be checked for photos'**
+  String dataHealth_media_immichFailing(String name);
+
   /// No description provided for @dataHealth_facts_dives.
   ///
   /// In en, this message translates to:

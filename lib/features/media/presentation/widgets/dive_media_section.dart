@@ -11,8 +11,7 @@ import 'package:submersion/features/media/presentation/helpers/immich_scan_helpe
 import 'package:submersion/features/media/presentation/helpers/lightroom_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/helpers/media_link_replacer.dart';
-import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
+import 'package:submersion/features/media/presentation/widgets/media_add_menu.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
@@ -560,77 +559,55 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                               ),
                       ) ??
                       const SizedBox.shrink(),
+                  // One add control holds the scans too, so the header
+                  // stays short on a phone with photo services signed in.
                   if (adding != null)
-                    IconButton(
-                      icon: Icon(
-                        Icons.image_search,
-                        color: colorScheme.primary,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.media_diveScan_scanTooltip,
-                      onPressed: () =>
-                          scanGalleryInSitting(context, ref, adding),
-                    ),
-                  // Lightroom scan hidden pending Adobe review
-                  // (lightroomUiEnabled).
-                  if (_canWrite &&
-                      lightroomUiEnabled &&
-                      ref.watch(lightroomAccountProvider).value != null)
-                    IconButton(
-                      icon: Icon(
-                        Icons.cloud_sync_outlined,
-                        color: colorScheme.primary,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.settings_lightroom_scanNow,
-                      onPressed: () => _scanLightroom(context),
-                    ),
-                  if (_canWrite &&
-                      (ref.watch(immichSignedInIdsProvider).value?.isNotEmpty ??
-                          false))
-                    IconButton(
-                      icon: const ImmichScanIcon(),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: context.l10n.media_immich_scanTooltip,
-                      onPressed: () => _scanImmich(context),
-                    ),
-                  if (adding != null)
-                    PopupMenuButton<String>(
-                      icon: Icon(
-                        Icons.add_photo_alternate,
-                        color: colorScheme.primary,
-                      ),
+                    MediaAddMenu(
                       tooltip: context.l10n.media_diveMediaSection_addTooltip,
-                      onSelected: (value) {
-                        if (value == 'photos') {
-                          PhotoImportHelper.importPhotosForDive(
-                            context: context,
-                            ref: ref,
-                            dive: adding.working,
-                            onHold: (adds) => addMediaToSitting(adding, adds),
-                          );
-                        }
-                        if (value == 'document') {
-                          DocumentOpenHelper.pickAndAttach(
+                      adds: [
+                        MediaAddEntry(
+                          label: context.l10n.media_siteMediaSection_addPhotos,
+                          icon: const Icon(Icons.add_photo_alternate_outlined),
+                          onSelected: () =>
+                              PhotoImportHelper.importPhotosForDive(
+                                context: context,
+                                ref: ref,
+                                dive: adding.working,
+                                onHold: (adds) =>
+                                    addMediaToSitting(adding, adds),
+                              ),
+                        ),
+                        MediaAddEntry(
+                          label:
+                              context.l10n.media_siteMediaSection_addDocument,
+                          icon: const Icon(Icons.description_outlined),
+                          onSelected: () => DocumentOpenHelper.pickAndAttach(
                             context: context,
                             ref: ref,
                             diveId: widget.diveId,
                             onHold: (adds) => addMediaToSitting(adding, adds),
-                          );
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'photos',
-                          child: Text(
-                            context.l10n.media_siteMediaSection_addPhotos,
                           ),
                         ),
-                        PopupMenuItem(
-                          value: 'document',
-                          child: Text(
-                            context.l10n.media_siteMediaSection_addDocument,
-                          ),
+                      ],
+                      scans: [
+                        MediaAddEntry(
+                          label: context.l10n.media_diveScan_scanTooltip,
+                          icon: const Icon(Icons.image_search),
+                          onSelected: () =>
+                              scanGalleryInSitting(context, ref, adding),
+                        ),
+                        ...photoServiceScanEntries(
+                          context,
+                          ref,
+                          // Lightroom hidden pending Adobe review
+                          // (lightroomUiEnabled).
+                          onLightroom:
+                              lightroomUiEnabled &&
+                                  ref.watch(lightroomAccountProvider).value !=
+                                      null
+                              ? () => _scanLightroom(context)
+                              : null,
+                          onImmich: () => _scanImmich(context),
                         ),
                       ],
                     ),

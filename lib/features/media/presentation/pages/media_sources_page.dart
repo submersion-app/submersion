@@ -6,6 +6,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
@@ -223,8 +224,17 @@ class MediaSourcesPage extends ConsumerWidget {
           const SizedBox(height: Spacing.s16),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.photo_album_outlined),
-              title: Text(context.l10n.settings_immich_title),
+              leading: const ImmichLogo(),
+              title: HealthMarkedTitle(
+                title: Text(context.l10n.settings_immich_title),
+                feature: DataFeature.media,
+                reasons: const {
+                  HealthReason.mediaFinishSetup,
+                  HealthReason.mediaImmichKeyRejected,
+                  HealthReason.mediaImmichFailing,
+                },
+                subjectId: mediaSetupImmich,
+              ),
               subtitle: Text(context.l10n.settings_immich_subtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.pushSettingsPage('/settings/immich'),

@@ -52,12 +52,17 @@ class PhotosVideosPage extends ConsumerWidget {
           _header(context, l10n.settings_photos_sourcesHeader),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            // Marked while a Lightroom sign-in waits (#4561).
+            // Marked while a photo service's sign-in waits (#4561) or an
+            // Immich server refused or failed its last check here.
             title: HealthMarkedTitle(
               title: Text(l10n.settings_photos_library),
               feature: DataFeature.media,
-              reasons: const {HealthReason.mediaFinishSetup},
-              subjectId: mediaSetupLightroom,
+              reasons: const {
+                HealthReason.mediaFinishSetup,
+                HealthReason.mediaImmichKeyRejected,
+                HealthReason.mediaImmichFailing,
+              },
+              subjectIds: const {mediaSetupLightroom, mediaSetupImmich},
             ),
             subtitle: Text(l10n.settings_photosMedia_photoSources_subtitle),
             trailing: const Icon(Icons.chevron_right),
