@@ -105,6 +105,25 @@ void main() {
         expect(added.startPressure, 210.0);
       },
     );
+
+    test('is still added when the import\'s defaults cannot be read', () async {
+      await DiveReimportService(
+        db: db,
+        tankDefaultsLoader: () async => throw StateError('settings gone'),
+      ).applyReimport(
+        diveId: diveId,
+        diveData: {
+          'tanks': [
+            {'order': 0, 'gasMix': const GasMix(o2: 32)},
+          ],
+        },
+        now: now,
+      );
+
+      final added = (await tanks()).single;
+      expect(added.o2Percent, 32);
+      expect(added.volume, isNull);
+    });
   });
 
   group('a stored cylinder', () {

@@ -86,6 +86,7 @@ void main() {
     required int index,
     String? tankName,
     String? transmitterSerial,
+    String? extraRegulatorIds,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -99,6 +100,7 @@ void main() {
           sourceTankIndex: Value(index),
           tankName: Value(tankName),
           transmitterSerial: Value(transmitterSerial),
+          extraRegulatorIds: Value(extraRegulatorIds),
         ),
       );
 
@@ -187,6 +189,31 @@ void main() {
         expect((await tanks()).single.volume, isNull);
       },
     );
+
+    test('that cannot be read leave the re-parse to the defaults', () async {
+      final service = ReparseService(
+        db: db,
+        ownerSettingsLoader: (_) async => throw StateError('settings gone'),
+      );
+
+      await reparse(service, parsedWith([0]));
+
+      expect(await tanks(), hasLength(1));
+    });
+
+    test('a default tank that cannot be read adds the cylinder without '
+        'one', () async {
+      final service = ReparseService(
+        db: db,
+        ownerSettingsLoader: (_) async => ReparseOwnerSettings(
+          defaultTankPresetLoader: () async => throw StateError('preset gone'),
+        ),
+      );
+
+      await reparse(service, parsedWith([0]));
+
+      expect((await tanks()).single.volume, isNull);
+    });
   });
 
   group('a cylinder the parse no longer reads', () {
@@ -218,6 +245,24 @@ void main() {
         tankName: 'Stage',
         transmitterSerial: '12345',
       );
+
+      await reparse(ReparseService(db: db), parsedWith([0]));
+
+      expect((await tanks()).map((t) => t.id), ['tank-0']);
+    });
+
+    test('is kept when the diver linked an extra regulator to it', () async {
+      await insertTank('tank-0', index: 0);
+      await insertTank('tank-1', index: 1, extraRegulatorIds: '["reg-2"]');
+
+      await reparse(ReparseService(db: db), parsedWith([0]));
+
+      expect((await tanks()).map((t) => t.id), ['tank-0', 'tank-1']);
+    });
+
+    test('is removed when its extra regulator list is empty', () async {
+      await insertTank('tank-0', index: 0);
+      await insertTank('tank-1', index: 1, extraRegulatorIds: '[]');
 
       await reparse(ReparseService(db: db), parsedWith([0]));
 

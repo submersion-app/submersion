@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
@@ -28,14 +29,15 @@ final diveReimportServiceProvider = Provider<DiveReimportService>(
     trimTankPressureAtSurfacing: ref.watch(
       settingsProvider.select((s) => s.trimTankPressureAtSurfacing),
     ),
-    tankDefaultsLoader: () => _importTankDefaults(ref),
+    tankDefaultsLoader: () => loadResyncTankDefaults(ref),
   ),
 );
 
 /// The tank defaults the file import fills cylinders from, read as the
 /// import wizard reads them for the active diver, whose dive a resync runs
 /// on: null when the diver has not opted in to applying them to imports.
-Future<ResyncTankDefaults?> _importTankDefaults(Ref ref) async {
+@visibleForTesting
+Future<ResyncTankDefaults?> loadResyncTankDefaults(Ref ref) async {
   final settings = ref.read(settingsProvider);
   if (!settings.applyDefaultTankToImports) return null;
   final preset =
