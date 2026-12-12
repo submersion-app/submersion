@@ -112281,7 +112281,7 @@ abstract class AppLocalizations {
   /// Subtitle of the albums row: how many albums a scan reads
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 album} other{{count} albums}}'**
+  /// **'{count, plural, =1{{count} album} other{{count} albums}}'**
   String settings_immich_albums_count(int count);
 
   /// Shown in the album chooser when the server lists no albums; Immich is a product name

@@ -20761,7 +20761,7 @@
   "changeLog_label_connectorPoll": "تم ربط صور جديدة من Immich",
   "settings_immich_albums_title": "الألبومات المراد فحصها",
   "settings_immich_albums_all": "مخططك الزمني وكل الألبومات المشتركة",
-  "settings_immich_albums_count": "{count, plural, =1{ألبوم واحد} other{{count} ألبومات}}",
+  "settings_immich_albums_count": "{count, plural, =0{لا ألبومات} one{ألبوم واحد} two{ألبومان} few{{count} ألبومات} many{{count} ألبومًا} other{{count} ألبوم}}",
   "settings_immich_albums_none": "لا يحتوي حساب Immich هذا على أي ألبومات.",
   "settings_immich_autoPoll_title": "البحث عن صور جديدة تلقائيًا",
   "settings_immich_autoPoll_subtitle": "عند بدء التطبيق، يربط الصور الملتقطة خلال غطسات آخر 90 يومًا",

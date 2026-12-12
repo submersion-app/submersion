@@ -71843,7 +71843,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count albums',
-      one: '1 album',
+      one: '$count album',
     );
     return '$_temp0';
   }

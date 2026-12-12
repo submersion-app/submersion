@@ -20886,7 +20886,7 @@
   "changeLog_label_connectorPoll": "Neue Fotos aus Immich verknüpft",
   "settings_immich_albums_title": "Zu durchsuchende Alben",
   "settings_immich_albums_all": "Deine Zeitleiste und alle geteilten Alben",
-  "settings_immich_albums_count": "{count, plural, =1{1 Album} other{{count} Alben}}",
+  "settings_immich_albums_count": "{count, plural, =1{{count} Album} other{{count} Alben}}",
   "settings_immich_albums_none": "Dieses Immich-Konto hat keine Alben.",
   "settings_immich_autoPoll_title": "Automatisch nach neuen Fotos suchen",
   "settings_immich_autoPoll_subtitle": "Verknüpft beim Start der App Fotos von Tauchgängen der letzten 90 Tage",

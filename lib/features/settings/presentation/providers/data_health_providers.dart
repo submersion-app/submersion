@@ -10,6 +10,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_copy_pr
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
 import 'package:submersion/features/media/data/synology/synology_album_source.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -218,6 +219,13 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
   (ref) async {
     final items = await ref.watch(pendingSetupItemsProvider.future);
     final lightroom = await ref.watch(lightroomDeviceStatusProvider.future);
+    // A failed key check reads as none signed in: it must not hide the rest.
+    Set<String> immichSignedIn;
+    try {
+      immichSignedIn = await ref.watch(immichSignedInIdsProvider.future);
+    } on Object {
+      immichSignedIn = const {};
+    }
     final stores = ref.watch(mediaStoresRepositoryProvider);
     ref.invalidateSelfWhen(stores.watchStoresChanges());
     final store = await stores.getActive();
@@ -255,9 +263,11 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
       subscriptionFailing: subscriptions.failing,
       storeAttachedHere: attached,
       storeAnnounced: store != null,
-      lightroomConnected: lightroom == LightroomDeviceStatus.connected,
+      photoServiceConnected:
+          lightroom == LightroomDeviceStatus.connected ||
+          immichSignedIn.isNotEmpty,
       storeSetupItems: setUp.store,
-      lightroomSetupItems: setUp.lightroom,
+      photoServiceSetupItems: setUp.lightroom,
       transfersWaitingWithReason:
           summary != null &&
           (summary.waitingReason != null || summary.hold != null),

@@ -20761,7 +20761,7 @@
   "changeLog_label_connectorPoll": "Nouvelles photos liées depuis Immich",
   "settings_immich_albums_title": "Albums à parcourir",
   "settings_immich_albums_all": "Votre chronologie et tous les albums partagés",
-  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} albums}}",
+  "settings_immich_albums_count": "{count, plural, =1{{count} album} other{{count} albums}}",
   "settings_immich_albums_none": "Ce compte Immich n'a aucun album.",
   "settings_immich_autoPoll_title": "Rechercher automatiquement les nouvelles photos",
   "settings_immich_autoPoll_subtitle": "Au démarrage de l'app, lie les photos prises pendant les plongées des 90 derniers jours",

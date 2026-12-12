@@ -149,7 +149,7 @@ PendingSetupItem _signIn(String key, {bool dismissed = false}) =>
 MediaHealthInputs _inputs({required bool attached}) => MediaHealthInputs(
   storeAttachedHere: attached,
   storeAnnounced: attached,
-  lightroomConnected: false,
+  photoServiceConnected: false,
   storeSetupItems: 0,
   transfersWaitingWithReason: false,
 );

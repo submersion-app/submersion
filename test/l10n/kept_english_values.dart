@@ -232,6 +232,8 @@ const Map<String, String> keptEnglishValues = {
   'safetySettings_noFlyPreset_standard@it': _sameWord,
   'safetySettings_noFlyPreset_strict@fr': _sameWord,
   'settings_cloudSync_provider_googleDrive': _brand,
+  'settings_immich_albums_count@fr': _sameWord,
+  'settings_immich_albums_count@nl': _sameWord,
   'settings_lightroom_title': _brand,
   'settings_manage_preDiveChecklists@nl': _loanword,
   'settings_mediaSources_photoLibrarySubtitle': _brand,

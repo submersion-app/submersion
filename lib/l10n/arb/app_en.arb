@@ -41657,7 +41657,7 @@
   "@settings_immich_albums_title": {"description": "Immich settings row and dialog title: which Immich albums a scan for dive photos reads"},
   "settings_immich_albums_all": "Your timeline and every shared album",
   "@settings_immich_albums_all": {"description": "Subtitle of the albums row when no album is chosen: a scan reads the user's own photos and all shared albums"},
-  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} albums}}",
+  "settings_immich_albums_count": "{count, plural, =1{{count} album} other{{count} albums}}",
   "@settings_immich_albums_count": {"description": "Subtitle of the albums row: how many albums a scan reads", "placeholders": {"count": {"type": "int"}}},
   "settings_immich_albums_none": "This Immich account has no albums.",
   "@settings_immich_albums_none": {"description": "Shown in the album chooser when the server lists no albums; Immich is a product name"},

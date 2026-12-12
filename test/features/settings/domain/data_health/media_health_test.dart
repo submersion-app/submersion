@@ -6,9 +6,9 @@ void main() {
   MediaHealthInputs inputs({
     bool storeAttachedHere = true,
     bool storeAnnounced = true,
-    bool lightroomConnected = false,
+    bool photoServiceConnected = false,
     int mediaSetupItems = 0,
-    int lightroomSetupItems = 0,
+    int photoServiceSetupItems = 0,
     bool transfersWaitingWithReason = false,
     bool storeUnreachable = false,
     String? storeLabel,
@@ -18,9 +18,9 @@ void main() {
   }) => MediaHealthInputs(
     storeAttachedHere: storeAttachedHere,
     storeAnnounced: storeAnnounced,
-    lightroomConnected: lightroomConnected,
+    photoServiceConnected: photoServiceConnected,
     storeSetupItems: mediaSetupItems,
-    lightroomSetupItems: lightroomSetupItems,
+    photoServiceSetupItems: photoServiceSetupItems,
     transfersWaitingWithReason: transfersWaitingWithReason,
     storeUnreachable: storeUnreachable,
     storeLabel: storeLabel,
@@ -66,7 +66,7 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomConnected: false,
+          photoServiceConnected: false,
           mediaSetupItems: 1,
         ),
       ),
@@ -89,7 +89,7 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomConnected: true,
+          photoServiceConnected: true,
         ),
       ),
       HealthLevel.healthy,
@@ -116,7 +116,7 @@ void main() {
   group('findings (#4561)', () {
     test('store and Lightroom setup items each get their own finding', () {
       final h = evaluateMediaHealth(
-        inputs(mediaSetupItems: 1, lightroomSetupItems: 1),
+        inputs(mediaSetupItems: 1, photoServiceSetupItems: 1),
       );
       expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
       expect(
@@ -133,7 +133,7 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomSetupItems: 1,
+          photoServiceSetupItems: 1,
         ),
       );
       expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
@@ -156,7 +156,7 @@ void main() {
       final h = evaluateMediaHealth(
         inputs(
           storeAttachedHere: false,
-          lightroomConnected: true,
+          photoServiceConnected: true,
           storeUnreachable: true,
         ),
       );

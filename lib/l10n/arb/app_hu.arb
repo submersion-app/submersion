@@ -20761,7 +20761,7 @@
   "changeLog_label_connectorPoll": "Új fotók összekapcsolva az Immichből",
   "settings_immich_albums_title": "Átnézendő albumok",
   "settings_immich_albums_all": "Az idővonalad és minden megosztott album",
-  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} album}}",
+  "settings_immich_albums_count": "{count, plural, =1{{count} album} other{{count} album}}",
   "settings_immich_albums_none": "Ennek az Immich-fióknak nincsenek albumai.",
   "settings_immich_autoPoll_title": "Új fotók automatikus keresése",
   "settings_immich_autoPoll_subtitle": "Az alkalmazás indításakor összekapcsolja az elmúlt 90 nap merüléseinek fotóit",

@@ -71831,7 +71831,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count album',
-      one: '1 album',
+      one: '$count album',
     );
     return '$_temp0';
   }

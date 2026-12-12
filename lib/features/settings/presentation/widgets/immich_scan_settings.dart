@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
@@ -107,11 +108,10 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (list.isEmpty) return Text(l10n.settings_immich_albums_none);
-              final sorted = [...list]
-                ..sort(
-                  (a, b) =>
-                      a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-                );
+              final sorted = sortedByText(
+                list,
+                (a) => a.name.isEmpty ? a.id : a.name,
+              );
               return ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxHeight: _albumListMaxHeight,

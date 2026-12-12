@@ -11,6 +11,7 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -438,7 +439,10 @@ void main() {
       DatabaseService.instance.resetForTesting();
     });
 
-    Future<MediaHealthInputs> inputsFor(LightroomDeviceStatus status) async {
+    Future<MediaHealthInputs> inputsFor(
+      LightroomDeviceStatus status, {
+      Set<String> immichSignedIn = const {},
+    }) async {
       final c = ProviderContainer(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
@@ -447,6 +451,7 @@ void main() {
           ),
           pendingSetupItemsProvider.overrideWith((ref) async => const []),
           lightroomDeviceStatusProvider.overrideWith((ref) async => status),
+          immichSignedInIdsProvider.overrideWith((ref) async => immichSignedIn),
         ],
       );
       addTearDown(c.dispose);
@@ -455,13 +460,27 @@ void main() {
       return c.read(mediaHealthInputsProvider.future);
     }
 
+    test('an Immich account with its key here counts', () async {
+      expect(
+        (await inputsFor(
+          LightroomDeviceStatus.needsSignIn,
+          immichSignedIn: {'im1'},
+        )).photoServiceConnected,
+        isTrue,
+      );
+    });
+
     test('only a Lightroom signed in on this device counts', () async {
       expect(
-        (await inputsFor(LightroomDeviceStatus.connected)).lightroomConnected,
+        (await inputsFor(
+          LightroomDeviceStatus.connected,
+        )).photoServiceConnected,
         isTrue,
       );
       expect(
-        (await inputsFor(LightroomDeviceStatus.needsSignIn)).lightroomConnected,
+        (await inputsFor(
+          LightroomDeviceStatus.needsSignIn,
+        )).photoServiceConnected,
         isFalse,
       );
     });

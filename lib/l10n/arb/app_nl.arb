@@ -20761,7 +20761,7 @@
   "changeLog_label_connectorPoll": "Nieuwe foto's gekoppeld uit Immich",
   "settings_immich_albums_title": "Te doorzoeken albums",
   "settings_immich_albums_all": "Je tijdlijn en alle gedeelde albums",
-  "settings_immich_albums_count": "{count, plural, =1{1 album} other{{count} albums}}",
+  "settings_immich_albums_count": "{count, plural, =1{{count} album} other{{count} albums}}",
   "settings_immich_albums_none": "Dit Immich-account heeft geen albums.",
   "settings_immich_autoPoll_title": "Automatisch naar nieuwe foto's zoeken",
   "settings_immich_autoPoll_subtitle": "Koppelt bij het starten van de app foto's van duiken uit de afgelopen 90 dagen",

@@ -72124,7 +72124,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Alben',
-      one: '1 Album',
+      one: '$count Album',
     );
     return '$_temp0';
   }
