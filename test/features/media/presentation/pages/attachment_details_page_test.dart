@@ -41,7 +41,10 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   Future<MediaItem> stored(WidgetTester tester) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById('doc2')))!;
+      (await databaseCall<MediaItem?>(
+        tester,
+        () => MediaRepository().getMediaById('doc2'),
+      ))!;
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -67,7 +70,8 @@ void main() {
 
   Future<void> removeDocument(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.delete(db.media)..where((t) => t.id.equals('doc2'))).go(),
     );
     await settleViewer(tester, rounds: 10);
@@ -269,7 +273,8 @@ void main() {
   /// dive still uses: the row stays, its site link cleared.
   Future<void> unlinkFromSite(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => db.customUpdate(
         // Off the site (issue #5272: a site link is a link row).
         'DELETE FROM media_owner_links '
@@ -307,7 +312,8 @@ void main() {
       find.text('This document was removed. Your changes were not saved.'),
       findsOneWidget,
     );
-    final stored = await tester.runAsync(
+    final stored = await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('doc2'),
     );
     expect(stored!.siteCategory, isNull);
@@ -383,7 +389,8 @@ void main() {
     expect(find.text('Uncategorized'), findsOneWidget);
 
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
         const MediaCompanion(siteCategory: Value('siteMap')),
       ),
