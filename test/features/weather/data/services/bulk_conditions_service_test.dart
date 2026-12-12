@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -412,6 +413,37 @@ void main() {
       expect(result.cancelled, isTrue);
       expect(result.filled, 1);
       expect(requests, hasLength(1));
+    });
+
+    test('fetchEach hands on a request past its timeout as unavailable and '
+        'moves on', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
+      await insertDive('d2', siteId: 's1', at: DateTime.utc(2024, 6, 16, 9));
+
+      // The first day's request never answers, as on a stalled connection.
+      final client = MockClient((request) async {
+        if (request.url.query.contains('2024-06-15')) {
+          return Completer<http.Response>().future;
+        }
+        return http.Response(_payload(), 200);
+      });
+      final service = BulkConditionsService(
+        diveRepository: repository,
+        weatherService: WeatherService(client: client),
+        requestDelay: Duration.zero,
+      );
+
+      final handed = <String, bool>{};
+      final cancelled = await service.fetchEach(
+        await service.candidates(),
+        requestTimeout: const Duration(milliseconds: 20),
+        onEach: (candidate, weather) async =>
+            handed[candidate.id] = weather != null,
+      );
+
+      expect(cancelled, isFalse);
+      expect(handed, {'d1': false, 'd2': true});
     });
 
     test('processed counts every bucket the run filled out', () async {

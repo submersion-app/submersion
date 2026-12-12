@@ -1,23 +1,33 @@
 part of 'dive_repository_impl.dart';
 
+/// The weather columns a conditions fetch is allowed to fill: a dive with
+/// any of them empty is missing conditions. The one list both the queries
+/// here and an agent's fetch (`hasConditionsGap`) test, so the app and an
+/// agent agree on which dives a fill can still help.
+///
+/// `weatherDescription` is deliberately absent: the provider returns no
+/// prose, and the column holds the diver's own words when it holds anything.
+List<GeneratedColumn<Object>> conditionsGapColumns($DivesTable t) => [
+  t.windSpeed,
+  t.windDirection,
+  t.cloudCover,
+  t.precipitation,
+  t.humidity,
+  t.weatherCode,
+  t.airTemp,
+  t.surfacePressure,
+];
+
 /// The shared pieces of the conditions-fetch queries (#4329): which dives
 /// are missing weather, where each one is, and how a selection is bound.
 /// The public queries built on them stay on [DiveRepository] itself, so
 /// generated mocks still see them.
 extension DiveConditionsQueries on DiveRepository {
-  /// The weather columns a conditions fetch is allowed to fill.
-  ///
-  /// `weatherDescription` is deliberately absent: the provider returns no
-  /// prose, and the column holds the diver's own words when it holds anything.
-  static Expression<bool> _hasConditionsGap(Dives t) =>
-      t.windSpeed.isNull() |
-      t.windDirection.isNull() |
-      t.cloudCover.isNull() |
-      t.precipitation.isNull() |
-      t.humidity.isNull() |
-      t.weatherCode.isNull() |
-      t.airTemp.isNull() |
-      t.surfacePressure.isNull();
+  /// Whether any of [conditionsGapColumns] is empty.
+  static Expression<bool> _hasConditionsGap($DivesTable t) =>
+      conditionsGapColumns(
+        t,
+      ).map((column) => column.isNull()).reduce((a, b) => a | b);
 
   /// Whether a dive has somewhere to fetch conditions for: its site's
   /// coordinates, or failing that its own entry or exit GPS fix (#4329). Each
@@ -55,8 +65,9 @@ extension DiveConditionsQueries on DiveRepository {
     return null;
   }
 
-  /// Logged dives with at least one empty weather column, narrowed to
-  /// [diverId] and to [diveIds] when given.
+  /// Logged dives, narrowed to [diverId] and to [diveIds] when given, and
+  /// with [missingOnly] (the default) to those with at least one empty
+  /// weather column.
   ///
   /// Planned dives are left out: one in the future has no archive weather
   /// yet, so it could only ever come back as "no data available".

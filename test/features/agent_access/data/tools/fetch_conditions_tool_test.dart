@@ -33,23 +33,29 @@ class _Allow implements WriteConfirmer {
   Future<bool> confirm(WriteConfirmation request) async => true;
 }
 
-/// An archive day at the test dives' place: the same values every hour.
-String _payload() {
+/// An archive day at the test dives' place: the same values every hour,
+/// limited to the series named in [only] when given.
+String _payload({Set<String>? only}) {
   final times = [
     for (var h = 0; h < 24; h++)
       '2024-06-15T${h.toString().padLeft(2, '0')}:00',
   ];
+  final series = <String, Object>{
+    'temperature_2m': 27.0,
+    'relative_humidity_2m': 70.0,
+    'precipitation': 0.0,
+    'cloud_cover': 10.0,
+    'wind_speed_10m': 18.0,
+    'wind_direction_10m': 90.0,
+    'surface_pressure': 1013.0,
+    'weathercode': 0,
+  };
   return jsonEncode({
     'hourly': {
       'time': times,
-      'temperature_2m': [for (var _ in times) 27.0],
-      'relative_humidity_2m': [for (var _ in times) 70.0],
-      'precipitation': [for (var _ in times) 0.0],
-      'cloud_cover': [for (var _ in times) 10.0],
-      'wind_speed_10m': [for (var _ in times) 18.0],
-      'wind_direction_10m': [for (var _ in times) 90.0],
-      'surface_pressure': [for (var _ in times) 1013.0],
-      'weathercode': [for (var _ in times) 0],
+      for (final MapEntry(:key, :value) in series.entries)
+        if (only == null || only.contains(key))
+          key: [for (var _ in times) value],
     },
   });
 }
@@ -58,10 +64,12 @@ String _payload() {
 /// diver allows and the change log can revert.
 void main() {
   late AppDatabase db;
+  late RecordRepositories repositories;
   late WriteCatalog writes;
   late WritePlanStore store;
   late List<Uri> requests;
   late http.Response Function() respond;
+  late Future<void> Function() duringFetch;
   late FetchConditionsTool tool;
   final fetchedAt = DateTime.utc(2026, 12, 9, 8);
   final diveTime = DateTime.utc(2024, 6, 15, 10).millisecondsSinceEpoch;
@@ -148,6 +156,36 @@ void main() {
   Map<String, Object?> fetchOf(Map<String, Object?> out) =>
       out['fetch']! as Map<String, Object?>;
 
+  /// The tool, fetching for at most [budget].
+  FetchConditionsTool build({Duration budget = kConditionsFetchBudget}) =>
+      FetchConditionsTool(
+        loader: DiverContextLoader(
+          db: () => db,
+          divers: DiverRepository(),
+          settings: DiverSettingsRepository(),
+          localeTag: 'en',
+          activeDiverId: () async => kDiverA,
+        ),
+        planner: WritePlanner(
+          writes: writes,
+          records: RecordCatalog(repositories),
+        ),
+        store: store,
+        conditions: BulkConditionsService(
+          diveRepository: DiveRepository(),
+          weatherService: WeatherService(
+            client: MockClient((request) async {
+              requests.add(request.url);
+              await duringFetch();
+              return respond();
+            }),
+          ),
+          requestDelay: Duration.zero,
+        ),
+        clock: () => fetchedAt,
+        fetchBudget: budget,
+      );
+
   setUp(() async {
     db = await setUpTestDatabase();
     addTearDown(SyncCoordinator.reset);
@@ -155,34 +193,11 @@ void main() {
     await site('s1');
     requests = [];
     respond = () => http.Response(_payload(), 200);
-    final repositories = RecordRepositories();
+    duringFetch = () async {};
+    repositories = RecordRepositories();
     writes = WriteCatalog(repositories);
     store = WritePlanStore();
-    tool = FetchConditionsTool(
-      loader: DiverContextLoader(
-        db: () => db,
-        divers: DiverRepository(),
-        settings: DiverSettingsRepository(),
-        localeTag: 'en',
-        activeDiverId: () async => kDiverA,
-      ),
-      planner: WritePlanner(
-        writes: writes,
-        records: RecordCatalog(repositories),
-      ),
-      store: store,
-      conditions: BulkConditionsService(
-        diveRepository: DiveRepository(),
-        weatherService: WeatherService(
-          client: MockClient((request) async {
-            requests.add(request.url);
-            return respond();
-          }),
-        ),
-        requestDelay: Duration.zero,
-      ),
-      clock: () => fetchedAt,
-    );
+    tool = build();
   });
 
   tearDown(() => tearDownTestDatabase());
@@ -267,7 +282,7 @@ void main() {
     final saved = await row('d1');
     expect(saved.humidity, 70.0);
     expect(saved.weatherCode, 0);
-    expect(saved.windDirection, isNot('north'));
+    expect(saved.windDirection, 'east');
     expect(saved.airTemp, 19.0);
     expect(saved.surfacePressure, 1.0);
     expect(saved.weatherDescription, 'Grey and wet');
@@ -331,6 +346,149 @@ void main() {
       tool.call({
         'label': 'Weather',
         'dive_ids': [for (var i = 0; i <= kMaxConditionsFetchDives; i++) '$i'],
+      }, ctx()),
+      throwsA(
+        isA<AgentToolException>().having(
+          (e) => e.code,
+          'code',
+          AgentToolErrorCode.invalidArgument,
+        ),
+      ),
+    );
+  });
+
+  test('a refetch the archive has none of the replaced values for is '
+      'unavailable, not a clear', () async {
+    await dive('d1', weather: complete);
+    respond = () => http.Response(
+      _payload(only: {'temperature_2m', 'surface_pressure'}),
+      200,
+    );
+
+    final out = await tool.call({
+      'label': 'Weather again',
+      'dive_ids': ['d1'],
+      'refetch': true,
+    }, ctx());
+
+    expect(out['applicable'], isFalse);
+    expect(fetchOf(out)['unavailable'], ['d1']);
+    expect((await row('d1')).windSpeed, 2.0);
+  });
+
+  test(
+    'an answer with nothing for the dive\'s gaps is nothing_to_fill',
+    () async {
+      await dive(
+        'd1',
+        weather: complete.copyWith(weatherCode: const Value(null)),
+      );
+      respond = () => http.Response(
+        _payload(only: {'temperature_2m', 'relative_humidity_2m'}),
+        200,
+      );
+
+      final out = await tool.call({
+        'label': 'Weather',
+        'dive_ids': ['d1'],
+      }, ctx());
+
+      expect(out['applicable'], isFalse);
+      expect(fetchOf(out)['nothing_to_fill'], ['d1']);
+      expect(fetchOf(out)['updated'], isEmpty);
+    },
+  );
+
+  test('keeps a column the diver filled while the archive was asked', () async {
+    await dive('d1');
+    duringFetch = () => (db.update(db.dives)..where((d) => d.id.equals('d1')))
+        .write(const DivesCompanion(windSpeed: Value(3.0)));
+
+    final out = await tool.call({
+      'label': 'Weather',
+      'dive_ids': ['d1'],
+    }, ctx());
+    final fields =
+        ((out['items']! as List).single as Map)['fields']
+            as Map<String, Object?>;
+    expect(fields.keys, isNot(contains('wind_speed_m_s')));
+
+    await apply(out);
+    final saved = await row('d1');
+    expect(saved.windSpeed, 3.0);
+    expect(saved.humidity, 70.0);
+  });
+
+  test(
+    'drops a dive moved to another site while the archive was asked',
+    () async {
+      await db
+          .into(db.diveSites)
+          .insert(
+            DiveSitesCompanion.insert(
+              id: 's3',
+              name: 'Site s3',
+              createdAt: kSeedTime,
+              updatedAt: kSeedTime,
+              diverId: const Value(kDiverA),
+              latitude: const Value(-16.5),
+              longitude: const Value(145.8),
+            ),
+          );
+      await dive('d1');
+      duringFetch = () => (db.update(db.dives)..where((d) => d.id.equals('d1')))
+          .write(const DivesCompanion(siteId: Value('s3')));
+
+      final out = await tool.call({
+        'label': 'Weather',
+        'dive_ids': ['d1'],
+      }, ctx());
+
+      expect(out['applicable'], isFalse);
+      expect(fetchOf(out)['skipped'], [
+        {'id': 'd1', 'reason': 'changed'},
+      ]);
+    },
+  );
+
+  test('a refetch drops a dive whose weather was edited while the archive '
+      'was asked', () async {
+    await dive('d1', weather: complete);
+    duringFetch = () => (db.update(db.dives)..where((d) => d.id.equals('d1')))
+        .write(const DivesCompanion(windSpeed: Value(6.0)));
+
+    final out = await tool.call({
+      'label': 'Weather again',
+      'dive_ids': ['d1'],
+      'refetch': true,
+    }, ctx());
+
+    expect(out['applicable'], isFalse);
+    expect(fetchOf(out)['skipped'], [
+      {'id': 'd1', 'reason': 'changed'},
+    ]);
+    expect((await row('d1')).windSpeed, 6.0);
+  });
+
+  test('dives the time limit leaves unfetched are not_fetched', () async {
+    await dive('d1');
+    tool = build(budget: Duration.zero);
+
+    final out = await tool.call({
+      'label': 'Weather',
+      'dive_ids': ['d1'],
+    }, ctx());
+
+    expect(requests, isEmpty);
+    expect(out['applicable'], isFalse);
+    expect(fetchOf(out)['not_fetched'], ['d1']);
+  });
+
+  test('counts dive_ids as sent, repeats included, against the cap', () async {
+    await expectLater(
+      tool.call({
+        'label': 'Weather',
+        'dive_ids': [for (var i = 0; i <= kMaxConditionsFetchDives; i++) 'd1'],
       }, ctx()),
       throwsA(
         isA<AgentToolException>().having(

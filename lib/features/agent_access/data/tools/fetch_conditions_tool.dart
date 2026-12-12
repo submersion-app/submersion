@@ -10,11 +10,21 @@ import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
     show ConditionsCandidate;
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// The most dives one call fetches for. Each place and day is one archive
-/// request, paced as the app paces them, so a call stays well inside a
-/// client's timeout; an agent sends the rest in further calls.
+/// request, paced as the app paces them; an agent sends the rest in further
+/// calls.
 const kMaxConditionsFetchDives = 50;
+
+/// How long one call spends fetching. Dives not reached by then are reported
+/// as not_fetched for the agent to send again, so a call on 50 different
+/// days still answers inside a client's tool timeout.
+const kConditionsFetchBudget = Duration(seconds: 45);
+
+/// How long one archive request is waited for before its place and day
+/// count as unavailable, so a stalled connection cannot hold the call.
+const kConditionsRequestTimeout = Duration(seconds: 15);
 
 /// Why a dive named in a fetch is left out of its plan.
 enum ConditionsSkip {
@@ -22,7 +32,12 @@ enum ConditionsSkip {
   otherDiver('other_diver'),
   planned('planned'),
   noLocation('no_location'),
-  complete('complete');
+  complete('complete'),
+
+  /// Moved, re-timed or given other weather while the archive was asked:
+  /// the fetch is for where and when it was, or would overwrite the newer
+  /// weather, so it is dropped as the app's own fetch drops it (#5427).
+  changed('changed');
 
   const ConditionsSkip(this.wire);
 
@@ -45,17 +60,20 @@ class FetchConditionsTool implements AgentTool {
     required WritePlanStore store,
     required BulkConditionsService conditions,
     DateTime Function()? clock,
+    Duration fetchBudget = kConditionsFetchBudget,
   }) : _loader = loader,
        _planner = planner,
        _store = store,
        _conditions = conditions,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _fetchBudget = fetchBudget;
 
   final DiverContextLoader _loader;
   final WritePlanner _planner;
   final WritePlanStore _store;
   final BulkConditionsService _conditions;
   final DateTime Function() _clock;
+  final Duration _fetchBudget;
 
   @override
   String get name => 'fetch_conditions';
@@ -77,15 +95,20 @@ class FetchConditionsTool implements AgentTool {
       'With refetch true it replaces the fetched weather (a value the archive '
       'lacks clears the stored one) but still only fills air_temp_c and '
       'surface_pressure_bar, which often come from the dive computer. At '
-      'most $kMaxConditionsFetchDives dives per call; send the rest in '
-      'further calls. To find dives without weather, query dives whose '
-      'weather_fetched_at or weather_code is empty. The result is a '
-      'preview_changes plan with a fetch section: dives updated, dives the '
-      'archive had no data for (unavailable), dives whose gaps the archive '
-      'could not fill (nothing_to_fill), and dives skipped with a reason: '
-      'not_found, other_diver (diver_id given and the dive is another '
-      'profile\'s), planned, no_location, or complete (every column set; '
-      'use refetch to replace it).';
+      'most $kMaxConditionsFetchDives dives per call, fetched for at most '
+      '${kConditionsFetchBudget.inSeconds} seconds; send the rest in further '
+      'calls. To find dives a fill can still help, use sql_query for logged '
+      'dives (is_planned = 0) with any of wind_speed, wind_direction, '
+      'cloud_cover, precipitation, humidity, weather_code, air_temp or '
+      'surface_pressure null. The result is a preview_changes plan with a '
+      'fetch section: dives updated, dives the archive had no data for '
+      '(unavailable), dives whose gaps the archive could not fill '
+      '(nothing_to_fill), dives the time limit left unfetched (not_fetched; '
+      'send them again), and dives skipped with a reason: not_found, '
+      'other_diver (diver_id given and the dive is another profile\'s), '
+      'planned, no_location, complete (every column set; use refetch to '
+      'replace it), or changed (moved, re-timed or its weather edited while '
+      'the archive was asked; fetch it again).';
 
   @override
   Map<String, Object?> get inputSchema => {
@@ -165,7 +188,7 @@ class FetchConditionsTool implements AgentTool {
       final candidate = byId[id];
       if (candidate == null) {
         skipped[id] = ConditionsSkip.noLocation;
-      } else if (!refetch && !hasConditionsGap(rows[id]!)) {
+      } else if (!refetch && !hasConditionsGap(context.db, rows[id]!)) {
         skipped[id] = ConditionsSkip.complete;
       } else {
         toFetch.add(candidate);
@@ -173,37 +196,74 @@ class FetchConditionsTool implements AgentTool {
     }
 
     final fetchedAt = _clock();
+    final deadline = fetchedAt.add(_fetchBudget);
+    final fetched = <String, WeatherData?>{};
+    await _conditions.fetchEach(
+      toFetch,
+      isCancelled: () => !_clock().isBefore(deadline),
+      requestTimeout: kConditionsRequestTimeout,
+      onEach: (candidate, weather) async => fetched[candidate.id] = weather,
+    );
+
+    // The archive took a while, so what to write is decided on the dives as
+    // they are now, as the app decides inside its write (#5427): a column
+    // the diver or a sync filled meanwhile is kept, and a dive that moved or
+    // was re-timed is not given weather for where and when it was.
+    final now = fetched.isEmpty
+        ? const <String, Dive>{}
+        : await _rows(context.db, fetched.keys.toList());
+    final nowLocated = fetched.isEmpty
+        ? const <ConditionsCandidate>[]
+        : await _conditions.candidates(
+            diveIds: fetched.keys.toSet(),
+            missingOnly: false,
+          );
+    final nowById = {for (final c in nowLocated) c.id: c};
+
     final operations = <UpdateOp>[];
     final unavailable = <String>[];
     final nothingToFill = <String>[];
-    await _conditions.fetchEach(
-      toFetch,
-      onEach: (candidate, weather) async {
-        final fields = weather == null
-            ? null
-            : conditionsFetchFields(
-                rows[candidate.id]!,
-                weather,
-                refetch: refetch,
-                fetchedAt: fetchedAt,
-              );
-        if (fields == null) {
-          unavailable.add(candidate.id);
-        } else if (fields.isEmpty) {
-          nothingToFill.add(candidate.id);
-        } else {
-          operations.add(
-            UpdateOp(
-              index: operations.length,
-              entity: 'dives',
-              id: candidate.id,
-              fields: fields,
-              relations: const {},
-            ),
-          );
-        }
-      },
-    );
+    final notFetched = <String>[];
+    for (final candidate in toFetch) {
+      final id = candidate.id;
+      if (!fetched.containsKey(id)) {
+        notFetched.add(id);
+        continue;
+      }
+      final row = now[id];
+      if (row == null) {
+        skipped[id] = ConditionsSkip.notFound;
+        continue;
+      }
+      if (_changed(rows[id]!, row, candidate, nowById[id], refetch: refetch)) {
+        skipped[id] = ConditionsSkip.changed;
+        continue;
+      }
+      final weather = fetched[id];
+      final fields = weather == null
+          ? null
+          : conditionsFetchFields(
+              row,
+              weather,
+              refetch: refetch,
+              fetchedAt: fetchedAt,
+            );
+      if (fields == null) {
+        unavailable.add(id);
+      } else if (fields.isEmpty) {
+        nothingToFill.add(id);
+      } else {
+        operations.add(
+          UpdateOp(
+            index: operations.length,
+            entity: 'dives',
+            id: id,
+            fields: fields,
+            relations: const {},
+          ),
+        );
+      }
+    }
 
     final plan = await _planner.preview(
       context.db,
@@ -219,12 +279,42 @@ class FetchConditionsTool implements AgentTool {
         'updated': [for (final op in operations) op.id],
         'unavailable': unavailable,
         'nothing_to_fill': nothingToFill,
+        'not_fetched': notFetched,
         'skipped': [
           for (final MapEntry(key: id, value: reason) in skipped.entries)
             {'id': id, 'reason': reason.wire},
         ],
       },
     };
+  }
+
+  /// Whether the dive stored as [before] when the fetch began, now [after],
+  /// is no longer the dive [fetchedFor] was fetched for: another diver, site,
+  /// entry time or location ([located], null when it has none any more or is
+  /// now planned). With [refetch], also when the weather a replace would
+  /// overwrite changed, since that edit is the diver's newer word.
+  static bool _changed(
+    Dive before,
+    Dive after,
+    ConditionsCandidate fetchedFor,
+    ConditionsCandidate? located, {
+    required bool refetch,
+  }) {
+    if (located == null ||
+        located.dateTime != fetchedFor.dateTime ||
+        located.latitude != fetchedFor.latitude ||
+        located.longitude != fetchedFor.longitude ||
+        after.diverId != before.diverId ||
+        after.siteId != before.siteId) {
+      return true;
+    }
+    return refetch &&
+        (after.windSpeed != before.windSpeed ||
+            after.windDirection != before.windDirection ||
+            after.cloudCover != before.cloudCover ||
+            after.precipitation != before.precipitation ||
+            after.humidity != before.humidity ||
+            after.weatherCode != before.weatherCode);
   }
 
   Future<Map<String, Dive>> _rows(AppDatabase db, List<String> ids) async {
@@ -260,16 +350,17 @@ class FetchConditionsTool implements AgentTool {
         'dive_ids must be a non-empty list of dive ids.',
       );
     }
-    final ids = {for (final id in raw) id as String}.toList();
-    if (ids.length > kMaxConditionsFetchDives) {
+    // Counted as sent, as the schema's maxItems counts it, so a client that
+    // validates the schema and one that does not are refused alike.
+    if (raw.length > kMaxConditionsFetchDives) {
       throw AgentToolException(
         AgentToolErrorCode.invalidArgument,
         'One call fetches for at most $kMaxConditionsFetchDives dives; send '
         'the rest in another call.',
-        details: {'dive_ids': ids.length},
+        details: {'dive_ids': raw.length},
       );
     }
-    return ids;
+    return {for (final id in raw) id as String}.toList();
   }
 
   static bool _refetch(Object? raw) {

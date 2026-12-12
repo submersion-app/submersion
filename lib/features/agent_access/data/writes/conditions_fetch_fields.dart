@@ -1,6 +1,9 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart' show Dive;
+import 'package:submersion/core/database/database.dart' show AppDatabase, Dive;
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
+    show conditionsGapColumns;
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// The dive fields, by document key, that fetched [weather] gives the dive
@@ -69,14 +72,12 @@ Map<String, Object?>? conditionsFetchFields(
   return {...fields, if (row.weatherSource == null) ...stamp};
 }
 
-/// Whether [row] has a weather column a fill could still set: the columns
-/// the app's fetch treats as its gap.
-bool hasConditionsGap(Dive row) =>
-    row.windSpeed == null ||
-    row.windDirection == null ||
-    row.cloudCover == null ||
-    row.precipitation == null ||
-    row.humidity == null ||
-    row.weatherCode == null ||
-    row.airTemp == null ||
-    row.surfacePressure == null;
+/// Whether [row] has a weather column a fill could still set: one of
+/// [conditionsGapColumns], the list the app's own fetch queries test, so the
+/// agent's `complete` skip and the app's counts never disagree.
+bool hasConditionsGap(AppDatabase db, Dive row) {
+  final values = row.toColumns(false);
+  return conditionsGapColumns(
+    db.dives,
+  ).any((column) => (values[column.name]! as Variable).value == null);
+}

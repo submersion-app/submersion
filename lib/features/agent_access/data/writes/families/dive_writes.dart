@@ -20,7 +20,7 @@ import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/annotation_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
-    show DiveGearPreview;
+    show DiveGearPreview, weatherStamp;
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_dive_edit_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
@@ -490,6 +490,15 @@ class DiveWrites extends WritableEntry {
         waterType: _enum(WaterType.values, v['water_type']),
         altitude: v['altitude_m'] as double?,
         weatherDescription: v['weather_description'] as String?,
+        windSpeed: v['wind_speed_m_s'] as double?,
+        windDirection: _enum(CurrentDirection.values, v['wind_direction']),
+        cloudCover: _enum(CloudCover.values, v['cloud_cover']),
+        precipitation: _enum(Precipitation.values, v['precipitation']),
+        humidity: v['humidity_percent'] as double?,
+        weatherCode: v['weather_code'] as int?,
+        surfacePressure: v['surface_pressure_bar'] as double?,
+        weatherSource: _enum(WeatherSource.values, v['weather_source']),
+        weatherFetchedAt: v['weather_fetched_at'] as DateTime?,
       ),
     );
     return dive.id;

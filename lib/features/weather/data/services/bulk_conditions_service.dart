@@ -205,8 +205,11 @@ class BulkConditionsService {
   /// for its place and day. Writes nothing itself: [run] fills the dives,
   /// and an agent's fetch turns the weather into a plan the diver allows.
   ///
-  /// [isCancelled] is polled before each dive. Returns whether the run was
-  /// cancelled before every dive was handed on.
+  /// [isCancelled] is polled before each dive. With [requestTimeout], an
+  /// archive request still unanswered after it counts as the archive having
+  /// nothing for that place and day, so one stalled connection cannot hold
+  /// the whole run. Returns whether the run was cancelled before every dive
+  /// was handed on.
   Future<bool> fetchEach(
     List<ConditionsCandidate> candidates, {
     required Future<void> Function(
@@ -215,6 +218,7 @@ class BulkConditionsService {
     )
     onEach,
     bool Function()? isCancelled,
+    Duration? requestTimeout,
   }) async {
     // One archive response can serve every dive made at the same place on the
     // same day, which on a two-tank morning or a liveaboard is most of them.
@@ -230,7 +234,10 @@ class BulkConditionsService {
       if (cache.containsKey(key)) {
         hourly = cache[key];
       } else {
-        hourly = await _fetch(candidate);
+        final request = _fetch(candidate);
+        hourly = await (requestTimeout == null
+            ? request
+            : request.timeout(requestTimeout, onTimeout: () => null));
         cache[key] = hourly;
         // The pacing exists to space out the NEXT request. A run cancelled
         // while this one was in flight has no next request, so waiting would

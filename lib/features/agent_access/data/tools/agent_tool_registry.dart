@@ -24,7 +24,6 @@ import 'package:submersion/features/divers/data/repositories/diver_repository.da
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
-import 'package:submersion/features/weather/data/services/weather_service.dart';
 
 /// The tools and resources one MCP session exposes.
 class AgentToolRegistry {
@@ -56,7 +55,9 @@ class AgentToolRegistry {
   /// plan following it does, [planCaveat] is the planner's caveat in the
   /// app's language, [prepareQueryCaches] brings the caches of engine
   /// verdicts a query reads up to date before it runs, and [conditions] is
-  /// the app's conditions fetch, built on [records] when not given.
+  /// the app's conditions fetch. It is required so nothing builds one on a
+  /// live weather client by accident: a test passes one whose client
+  /// answers offline.
   static AgentToolRegistry standard({
     required DiverContextLoader loader,
     required DiverRepository divers,
@@ -68,7 +69,7 @@ class AgentToolRegistry {
     required String Function() planCaveat,
     Future<void> Function(String diverId, Set<String> tables)?
     prepareQueryCaches,
-    BulkConditionsService? conditions,
+    required BulkConditionsService conditions,
   }) {
     final catalog = RecordCatalog(records);
     final planner = WritePlanner(writes: writes.catalog, records: catalog);
@@ -100,12 +101,7 @@ class AgentToolRegistry {
           loader: loader,
           planner: planner,
           store: writes.plans,
-          conditions:
-              conditions ??
-              BulkConditionsService(
-                diveRepository: records.dives,
-                weatherService: WeatherService(),
-              ),
+          conditions: conditions,
         ),
         ApplyChangesTool(store: writes.plans, applier: writes.applier),
         RevertOperationTool(revert: writes.revert, changeLog: writes.changeLog),

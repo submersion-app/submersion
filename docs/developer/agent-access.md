@@ -356,7 +356,16 @@ does: empty columns only, and the source stamped only on a dive with none.
 site: the fetched columns are set and a missing value clears one, air
 temperature and surface pressure are only filled, and a fetch with none of
 the replaced values is reported unavailable rather than clearing the dive.
-`weather_description` is never written. The weather columns are writable
+`weather_description` is never written.
+
+The archive can take a while, so a call fetches for at most
+`kConditionsFetchBudget` (dives it does not reach come back as `not_fetched`)
+and gives up on one request after `kConditionsRequestTimeout`. What to write is
+decided on the rows as they are once the archive has answered: a column
+filled meanwhile is kept, and a dive moved, re-timed or (on a refetch) given
+other weather meanwhile is skipped as `changed`, as the app's own fetch drops
+it (#5427). `conditionsGapColumns` is the one list of gap columns, used by the
+SQL queries and by the tool's `complete` skip. The weather columns are writable
 fields of `dives` for this, so a diver's hand-entered values can be written
 by `preview_changes` too.
 

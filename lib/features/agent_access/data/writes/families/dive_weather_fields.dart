@@ -24,8 +24,3 @@ final Map<String, FieldCodec> weatherFields = {
   'weather_source': FieldCodec.enumName(WeatherSource.values, nullable: true),
   'weather_fetched_at': const FieldCodec.instant(nullable: true),
 };
-
-/// `dives.weather_fetched_at` holds Unix seconds, where most columns hold
-/// milliseconds (issue #4119).
-int? weatherStamp(DateTime? fetchedAt) =>
-    fetchedAt == null ? null : fetchedAt.millisecondsSinceEpoch ~/ 1000;

@@ -537,6 +537,42 @@ void main() {
     expect(doc['dive_number'], isNotNull);
   });
 
+  test(
+    'create writes the weather columns, the fetch time in seconds',
+    () async {
+      final id = await writes.create(kDiverA, {
+        'date_time': DateTime.utc(2025, 1, 2, 8),
+        'wind_speed_m_s': 5.0,
+        'wind_direction': 'east',
+        'cloud_cover': 'clear',
+        'precipitation': 'none',
+        'humidity_percent': 70.0,
+        'weather_code': 0,
+        'surface_pressure_bar': 1.013,
+        'weather_source': 'openMeteo',
+        'weather_fetched_at': DateTime.utc(2026, 12, 9, 8),
+      });
+
+      final doc = (await h.one('dives', id))!;
+      expect(doc['wind_speed_m_s'], 5.0);
+      expect(doc['wind_direction'], 'east');
+      expect(doc['cloud_cover'], 'clear');
+      expect(doc['precipitation'], 'none');
+      expect(doc['humidity_percent'], 70.0);
+      expect(doc['weather_code'], 0);
+      expect(doc['surface_pressure_bar'], 1.013);
+      expect(doc['weather_source'], 'openMeteo');
+      expect(doc['weather_fetched_at'], '2026-12-09T08:00:00.000Z');
+      final row = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals(id))).getSingle();
+      expect(
+        row.weatherFetchedAt,
+        DateTime.utc(2026, 12, 9, 8).millisecondsSinceEpoch ~/ 1000,
+      );
+    },
+  );
+
   test('delete removes the row', () async {
     await writes.delete('d1', kDiverA);
 
