@@ -1,8 +1,10 @@
 # iOS Runner Tests
 #
-# Runs the XCTest target of the iOS app (ios/RunnerTests). They pin how the
-# iPhone Duo's system bar column is measured (systemBarColumnWidth in
-# AppDelegate.swift), which the Flutter shell uses to place its rail.
+# Runs the XCTest target of the iOS app (ios/RunnerTests). They pin the
+# iPhone Duo geometry helpers in AppDelegate.swift: how wide the system bar
+# column is (systemBarColumnWidth), which the Flutter shell uses to place its
+# rail, and whether a window fills its screen (windowFillsScreen), which keeps
+# the portrait lock off Split View windows.
 
 name: iOS Runner Tests
 
@@ -13,6 +15,8 @@ on:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
       - 'ios/Runner.xcodeproj/**'
+      - 'ios/Podfile'
+      - 'ios/Podfile.lock'
       - '.github/flutter-version.txt'
       - '.github/workflows/ios-runner-tests.yml'
       - '.github/actions/setup-flutter/**'
@@ -22,6 +26,8 @@ on:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
       - 'ios/Runner.xcodeproj/**'
+      - 'ios/Podfile'
+      - 'ios/Podfile.lock'
       - '.github/flutter-version.txt'
       - '.github/workflows/ios-runner-tests.yml'
       - '.github/actions/setup-flutter/**'
@@ -68,13 +74,22 @@ jobs:
       - name: Run code generation
         run: dart run build_runner build --delete-conflicting-outputs
 
-      # The tests are hosted in the app, so this builds it first, unsigned,
-      # on the first available iPhone simulator.
+      # The tests are hosted in the app, so this builds it first, unsigned.
+      # The simulator comes from the newest iOS runtime: simctl lists the
+      # oldest first, where the iOS 27.1 code paths are switched off.
       - name: Run RunnerTests (no codesign)
         run: |
           flutter build ios --config-only --simulator --debug --no-codesign
-          UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone [0-9]+/ {print $2; exit}')
-          if [ -z "$UDID" ]; then echo "No iPhone simulator found"; exit 1; fi
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[]
+              | (.key | capture("SimRuntime\\.iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)$")) as $os
+              | .value[] | select(.name | test("^iPhone [0-9]+"))
+              | {udid, name, os: [($os.major | tonumber), ($os.minor | tonumber)]}]
+            | sort_by(.os) | last // empty
+            | "\(.udid) \(.name) (iOS \(.os | map(tostring) | join(".")))"')
+          if [ -z "$DEVICE" ]; then echo "No iPhone simulator found"; exit 1; fi
+          echo "Testing on $DEVICE"
+          UDID=${DEVICE%% *}
           xcodebuild test \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
