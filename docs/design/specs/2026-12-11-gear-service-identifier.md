@@ -66,6 +66,7 @@ the clock they stand for. The panels append it to the label:
 |---|---|---|---|
 | Always add an identifier, or only on a name clash? | Only on a clash (the diver's own Identifier excepted, see below) | Always | Unique names are the common case; a serial on every row is noise and costs width on a phone. |
 | Which identifier first? | The diver's Identifier attribute, then serial, then brand/model, then ordinal | Serial first; tags (as the issue suggests) | The issue's reporter writes their own mark on each cylinder and records it in the Identifier field (PR review); a serial is hard to read off a cylinder. Tags are shared labels and often the same on all namesakes. |
+| Unique per field or across fields? | Across Identifier, serial and make together, and every rendered label is reserved | Counted per field | Per field, an Identifier `P1` and another namesake's serial `P1` both looked unique and rendered the same label (PR review). |
 | Show the Identifier on a unique name too? | Yes | Only on a name clash | The diver set it to tell the item apart, and the gear lists already show it; an alert should name the item the same way. |
 | Clash context | All active gear | Only the rows shown | A single due HP100 among five would otherwise read as plain "HP100". |
 | What if serial and brand/model are both missing or equal? | `#n` by creation order | Item id fragment | A short ordinal is readable; an id fragment is not. Creation order keeps it stable. |

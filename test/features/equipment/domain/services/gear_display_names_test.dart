@@ -66,6 +66,28 @@ void main() {
       expect(names, {'a': 'HP100 · 111', 'b': 'HP100 · 222'});
     });
 
+    test('never gives two namesakes the same mark from different fields', () {
+      final names = gearDisplayNames([
+        _item(
+          'a',
+          'HP100',
+          identifier: 'P1',
+          serial: '111',
+          createdAt: DateTime(2026, 1),
+        ),
+        _item('b', 'HP100', serial: 'p1', createdAt: DateTime(2026, 2)),
+      ]);
+      expect(names, {'a': 'HP100 · 111', 'b': 'HP100 #1'});
+    });
+
+    test('counts a value an item repeats across its own fields once', () {
+      final names = gearDisplayNames([
+        _item('a', 'HP100', identifier: 'P1', serial: 'P1'),
+        _item('b', 'HP100', identifier: 'P2'),
+      ]);
+      expect(names, {'a': 'HP100 · P1', 'b': 'HP100 · P2'});
+    });
+
     test('ignores a blank identifier', () {
       final names = gearDisplayNames([_item('a', 'HP100', identifier: ' ')]);
       expect(names, {'a': 'HP100'});

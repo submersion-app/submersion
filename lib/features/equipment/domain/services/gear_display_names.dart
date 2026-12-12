@@ -37,30 +37,30 @@ Map<String, String> gearDisplayNames(Iterable<EquipmentItem> items) {
       continue;
     }
     final ordered = [...group]..sort(_byCreation);
-    final marks = _counts(ordered.map(_identifier));
-    final serials = _counts(ordered.map(_serial));
-    final makes = _counts(ordered.map(_make));
+    // Counted across all three fields together: an Identifier `P1` on one
+    // namesake and a serial `P1` on another would otherwise both read as
+    // unique and render the same label. A value an item repeats in its own
+    // fields counts once.
+    final counts = _counts(
+      ordered.expand((item) => {for (final m in _marks(item)) _key(m)}),
+    );
     var number = 0;
     for (final item in ordered) {
       final name = item.name.trim();
-      final mark = _identifier(item);
-      final serial = _serial(item);
-      final make = _make(item);
-      if (mark != null && marks[_key(mark)] == 1) {
-        names[item.id] = '$name$gearNameSeparator$mark';
-      } else if (serial != null && serials[_key(serial)] == 1) {
-        names[item.id] = '$name$gearNameSeparator$serial';
-      } else if (make != null && makes[_key(make)] == 1) {
-        names[item.id] = '$name$gearNameSeparator$make';
-      } else {
-        String label;
-        do {
-          number++;
-          label = '$name #$number';
-        } while (taken.contains(_key(label)));
-        taken.add(_key(label));
-        names[item.id] = label;
+      String? label;
+      for (final mark in _marks(item)) {
+        final candidate = '$name$gearNameSeparator$mark';
+        if (counts[_key(mark)] == 1 && !taken.contains(_key(candidate))) {
+          label = candidate;
+          break;
+        }
       }
+      while (label == null || taken.contains(_key(label))) {
+        number++;
+        label = '$name #$number';
+      }
+      taken.add(_key(label));
+      names[item.id] = label;
     }
   }
   return names;
@@ -85,6 +85,13 @@ String? _identifier(EquipmentItem item) {
   return mark == null || mark.isEmpty ? null : mark;
 }
 
+/// [item]'s marks in the order they are tried: Identifier, serial, make.
+List<String> _marks(EquipmentItem item) => [
+  ?_identifier(item),
+  ?_serial(item),
+  ?_make(item),
+];
+
 String? _serial(EquipmentItem item) {
   final serial = item.serialNumber?.trim();
   return serial == null || serial.isEmpty ? null : serial;
@@ -99,11 +106,10 @@ String? _make(EquipmentItem item) {
   return parts.isEmpty ? null : parts.join(' ');
 }
 
-Map<String, int> _counts(Iterable<String?> values) {
+Map<String, int> _counts(Iterable<String> keys) {
   final counts = <String, int>{};
-  for (final value in values) {
-    if (value == null) continue;
-    counts.update(_key(value), (n) => n + 1, ifAbsent: () => 1);
+  for (final key in keys) {
+    counts.update(key, (n) => n + 1, ifAbsent: () => 1);
   }
   return counts;
 }
