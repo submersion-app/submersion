@@ -48343,6 +48343,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Két palack majdnem azonos nyomássorozatot mutat';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Egy nyomássorozat két, eltérő gázú palackra van másolva';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'A források nem egyeznek a maximális mélységben: $primary vs. $source';
   }
@@ -48359,6 +48363,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'A források nem egyeznek a vízhőmérsékletben: $primary vs. $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (elsődleges)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -48577,6 +48591,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Sorozat áthelyezése másik palackra';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Másolat eltávolítása a(z) $gas palackról';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48688,6 +48707,43 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Felesleges fájlforrások eltávolítása';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eltávolít $count felesleges fájlforrást?',
+      one: 'Eltávolít 1 felesleges fájlforrást?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Mindegyik csak ugyanannak a komputernek egy letöltött felvételét ismétli ugyanannál a merülésnél, és nincs saját profilja, palackja vagy eseménye. A csak általa ismert sorozatszám átkerül a letöltött forrásra. A Visszavonás mindent visszaállít.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Eltávolítás';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Itt egyetlen fájlforrás sem távolítható el biztonságosan';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájlforrás eltávolítva',
+      one: '1 fájlforrás eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Az összes látható elvetése ($count)';
   }
@@ -48737,6 +48793,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Beállítás elsődlegesként';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'A merülési idő $duration lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'A maximális mélység $depth lesz.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'A víz hőmérséklete $temperature lesz.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profilok összehasonlítása';

@@ -85,14 +85,14 @@ at 12:31", not "profile problem".
 | Check | Flags |
 |-------|-------|
 | **Gas/MOD inconsistency** | ppO<sub>2</sub> reaching 1.6 bar (warning) or 1.8 bar (critical) and sustained, a hypoxic mix shown in use at the surface, or a gas switch deeper than that gas's MOD |
-| **Wrong cylinder** | A cylinder losing most of its pressure while the gas timeline says it was not in use, or two cylinders carrying a near-identical pressure series |
+| **Wrong cylinder** | A cylinder losing most of its pressure while the gas timeline says it was not in use, or two cylinders carrying a near-identical pressure series. When the two cylinders hold different gases and no shared transmitter explains it, the series was copied onto one of them, and the card says so |
 | **Missing gas switch** | An open-circuit dive with two or more cylinders and no gas switch recorded, where the transmitter pressures show the diver changing cylinders: one starting to be breathed, or, on a two-cylinder dive, one being left for the other. A cylinder whose pressure only falls more slowly at a shallow stop still counts as breathed: the check allows for the diver using less gas when shallower. A change deeper than the gas's MOD is named but never suggested, and a dive whose switch list you emptied yourself in the dive editor is left alone |
 
 ### Multiple sources
 
 | Check | Flags |
 |-------|-------|
-| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it |
+| **Conflicting sources** | Two computers on the same dive disagreeing on max depth, duration, or temperature. Each value is labelled with the source it comes from. When depths differ by a consistent ratio, the finding also points out that a salt/fresh water setting difference would explain it. A recording that covers only part of the dive is compared within its own time window, and an identical copy of a source is not reported |
 
 ### Gear and transmitters
 
@@ -144,9 +144,9 @@ way.
 | Impossible rate | **Smooth impossible rates** |
 | Temperature anomaly | **Smooth temperature**, or **Convert temperature** when a unit bug is the likely cause |
 | Pressure anomaly | **Swap start/end pressure**, or **Use sensor values** for the cylinder record |
-| Wrong cylinder | **Swap cylinder series** or **Move series to another cylinder** |
+| Wrong cylinder | **Swap cylinder series** or **Move series to another cylinder**; for a copied series, **Remove the copy** from the cylinder it does not belong to |
 | Missing gas switch | **Add gas switch** (or **Add N gas switches**), written as if you had typed them in the dive editor. A change deeper than its gas's MOD, or a cylinder breathed again on a dive with more than two cylinders, gets navigation only |
-| Conflicting sources | **Make this source primary**, **Split into separate dives**, or **Compare profiles** |
+| Conflicting sources | **Make this source primary**, **Split into separate dives**, **Remove** the source, or **Compare profiles**. When the source is far shorter than the primary, removing it comes first, and making a source primary says what the dive's value becomes |
 | Shared gear on overlapping dives | **Remove from** one diver's dive |
 | Unassigned transmitter | **Assign transmitter** to a cylinder |
 | Gas/MOD | Navigation only; what to change is your call |
@@ -162,6 +162,18 @@ what your computer recorded. They work like editing a profile by hand: each one
 is saved as a new profile revision labelled **Data quality repair**, and the
 original download is kept as its own revision you can switch back to (see
 [Editing a profile](dive-profiles.md#editing-a-profile)).
+
+### Removing redundant file sources
+
+Dives imported from a file and later downloaded from the same computer can
+carry the file import as a second source. Files exported by older versions
+recorded the bottom time as the dive time, so such a source shows up as
+**Conflicting sources**. Under the **Sources** chip, the toolbar button
+**Remove redundant file sources** removes every such source in one go, but only
+when the same dive keeps a downloaded recording of the same computer model and
+the file source has no profile, cylinder, pressure series, event or gas switch
+of its own. A serial number only the file source knows moves to the downloaded
+source. A dialog states the count first, and one **Undo** puts everything back.
 
 ## Choosing Which Checks Run
 

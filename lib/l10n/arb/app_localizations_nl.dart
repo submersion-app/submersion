@@ -48311,6 +48311,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Twee flessen hebben een vrijwel identieke drukreeks';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Eén drukreeks is gekopieerd naar twee flessen met verschillend gas';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Bronnen zijn het oneens over de maximale diepte: $primary versus $source';
   }
@@ -48327,6 +48331,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Bronnen zijn het oneens over de watertemperatuur: $primary versus $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (primair)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -48544,6 +48558,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Reeks naar een andere fles verplaatsen';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Kopie verwijderen van de $gas-fles';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -48656,6 +48675,43 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Overbodige bestandsbronnen verwijderen';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overbodige bestandsbronnen verwijderen?',
+      one: '1 overbodige bestandsbron verwijderen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Elke bron herhaalt alleen een gedownloade registratie van dezelfde computer bij dezelfde duik en heeft geen eigen profiel, fles of gebeurtenis. Een serienummer dat alleen zij kent, gaat over naar de gedownloade bron. Ongedaan maken zet alles terug.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Verwijderen';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Geen bestandsbron hier kan veilig worden verwijderd';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestandsbronnen verwijderd',
+      one: '1 bestandsbron verwijderd',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Alles wat getoond wordt negeren ($count)';
   }
@@ -48705,6 +48761,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Als primair instellen';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'De duiktijd wordt $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'De maximale diepte wordt $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'De watertemperatuur wordt $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profielen vergelijken';

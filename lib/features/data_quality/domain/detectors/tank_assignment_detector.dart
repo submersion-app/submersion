@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/surfacing_pressure.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
@@ -9,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/services/ccr_bailout_timelin
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 class TankAssignmentDetector extends QualityDetector {
   const TankAssignmentDetector();
@@ -16,8 +19,10 @@ class TankAssignmentDetector extends QualityDetector {
   @override
   String get id => 'tank_assignment';
   // v4: an Avelo Hydrotank's purge is no drop on an inactive tank (#4657).
+  // v5: the idle check starts on the back gas by role (#5607), and a curve
+  // shared by cylinders on different gases is a copied series (#5608).
   @override
-  int get version => 4;
+  int get version => 5;
   @override
   QualityCategory get category => QualityCategory.tank;
 
@@ -53,6 +58,22 @@ class TankAssignmentDetector extends QualityDetector {
             agreement.meanDiffBar < QualityThresholds.twinSeriesMeanDiffBar;
         if (!sameTransmitter && !twinSeries) continue;
 
+        // Two cylinders on different gases are two cylinders: the same curve
+        // on both is one transmitter's series copied onto the other, not a
+        // cylinder listed twice (issue #5608). The one whose recorded start
+        // and end match the series is the one it belongs to.
+        final tankA = tanksById[tankIds[i]]!;
+        final tankB = tanksById[tankIds[j]]!;
+        final copiedSeries =
+            !sameTransmitter && _differentGas(tankA.gasMix, tankB.gasMix);
+        final keepTankId = copiedSeries
+            ? _ownerByRecord(
+                tankA,
+                tankB,
+                ctx.pressuresByTankId[tankIds[i]] ?? const [],
+              )
+            : null;
+
         out.add(
           make(
             ctx,
@@ -63,6 +84,14 @@ class TankAssignmentDetector extends QualityDetector {
               'tankIdB': tankIds[j],
               'meanDiffBar': agreement?.meanDiffBar ?? 0.0,
               'sameTransmitter': sameTransmitter,
+              if (copiedSeries) ...{
+                'copiedSeries': true,
+                'o2PercentA': tankA.gasMix.o2,
+                'hePercentA': tankA.gasMix.he,
+                'o2PercentB': tankB.gasMix.o2,
+                'hePercentB': tankB.gasMix.he,
+              },
+              'keepTankId': ?keepTankId,
             },
           ),
         );
@@ -75,10 +104,15 @@ class TankAssignmentDetector extends QualityDetector {
     final breathing = breathingTanks(ctx.tanks);
     final switches = breathingRawGasSwitches(ctx.gasSwitches, ctx.tanks);
     if (switches.isNotEmpty && breathing.isNotEmpty) {
-      final ordered = [...breathing]
-        ..sort((a, b) => a.order.compareTo(b.order));
+      // The back gas by role starts the timeline, not whichever cylinder
+      // sorts first (issue #5607).
+      final startId = startingTankOf(
+        tanks: breathing,
+        switches: switches,
+        diveStart: ctx.primarySamples.firstOrNull?.t ?? 0,
+      )!.id;
       String activeAt(int t) {
-        var id = ordered.first.id;
+        var id = startId;
         for (final sw in switches) {
           if (sw.timestamp <= t) {
             id = sw.tankId;
@@ -229,6 +263,41 @@ class TankAssignmentDetector extends QualityDetector {
   static String? _serial(DiveTank tank) =>
       normalizeTransmitterSerial(tank.transmitterSerial);
 
+  /// Mixes more than half a percentage point apart in oxygen or helium: two
+  /// fills, so two cylinders.
+  static bool _differentGas(GasMix a, GasMix b) =>
+      (a.o2 - b.o2).abs() > 0.5 || (a.he - b.he).abs() > 0.5;
+
+  /// The cylinder of [a] and [b] whose recorded start and end pressure lie
+  /// closer to [series]' first and last reading, by more than
+  /// [QualityThresholds.copiedSeriesOwnerMarginBar]; null when the records
+  /// do not tell them apart.
+  static String? _ownerByRecord(
+    DiveTank a,
+    DiveTank b,
+    List<QualityPressureSample> series,
+  ) {
+    if (series.isEmpty) return null;
+    final ordered = _inTimeOrder(series);
+    final first = ordered.first.bar;
+    final last = ordered.last.bar;
+    // Only the endpoints both cylinders record are compared: a cylinder
+    // with fewer recorded values must not look closer for that alone.
+    final useStart = a.startPressure != null && b.startPressure != null;
+    final useEnd = a.endPressure != null && b.endPressure != null;
+    if (!useStart && !useEnd) return null;
+    double distance(DiveTank t) =>
+        (useStart ? (t.startPressure! - first).abs() : 0) +
+        (useEnd ? (t.endPressure! - last).abs() : 0);
+
+    final da = distance(a);
+    final db = distance(b);
+    const margin = QualityThresholds.copiedSeriesOwnerMarginBar;
+    if (da + margin < db) return a.id;
+    if (db + margin < da) return b.id;
+    return null;
+  }
+
   /// The series in ascending time order. Stored series already are, so the
   /// common case returns the input itself rather than cloning and sorting
   /// it for every tank pair of every dive in a library scan.
@@ -241,6 +310,23 @@ class TankAssignmentDetector extends QualityDetector {
       }
     }
     return series;
+  }
+
+  /// Whether [series] repeats [other]: the near-identical curve the twin
+  /// check reports, over at least its sample count and over nearly all of
+  /// [series], so a series of the cylinder's own that only starts at the
+  /// same full pressure is no copy. The copied-series repair deletes only
+  /// the series of a cylinder that pass this (issue #5608).
+  static bool isCopyOf(
+    List<QualityPressureSample> series,
+    List<QualityPressureSample> other,
+  ) {
+    final agreement = _seriesAgreement(series, other);
+    if (agreement == null) return false;
+    return agreement.samples >= QualityThresholds.twinSeriesMinSamples &&
+        agreement.samples >=
+            series.length * QualityThresholds.copiedSeriesMinShare &&
+        agreement.meanDiffBar < QualityThresholds.twinSeriesMeanDiffBar;
   }
 
   /// Mean absolute pressure difference between two series at their nearest

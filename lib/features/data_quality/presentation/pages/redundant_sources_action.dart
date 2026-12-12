@@ -1,0 +1,197 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/text/join_sentences.dart';
+import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
+import 'package:submersion/features/data_quality/data/services/redundant_file_source_service.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
+import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The inbox toolbar's "Remove redundant file sources" button (issue #4574).
+const Key removeRedundantSourcesKey = Key('quality-remove-redundant-sources');
+
+/// The service the inbox removes redundant sources through, writing findings
+/// via the page's repository so a test's fake sees the resolutions.
+RedundantFileSourceService redundantFileSourceServiceFor(WidgetRef ref) =>
+    RedundantFileSourceService(
+      findings: ref.read(qualityFindingsRepositoryProvider),
+    );
+
+/// The toolbar button, or null when [shown] holds no Conflicting sources
+/// finding that names a non-primary source.
+Widget? removeRedundantSourcesButton(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<QualityFinding> shown,
+}) {
+  if (RedundantFileSourceService.candidatesIn(shown).isEmpty) return null;
+  return IconButton(
+    key: removeRedundantSourcesKey,
+    icon: const Icon(Icons.layers_clear_outlined),
+    tooltip: context.l10n.dataQuality_redundantSources_button,
+    onPressed: () => runRemoveRedundantSources(context, ref, shown: shown),
+  );
+}
+
+/// Finds the file sources among [shown] that only repeat a downloaded
+/// recording, confirms their count, removes them in one change log
+/// operation and offers one Undo for the whole batch.
+Future<void> runRemoveRedundantSources(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<QualityFinding> shown,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final findings = ref.read(qualityFindingsRepositoryProvider);
+  final service = redundantFileSourceServiceFor(ref);
+  final List<RedundantFileSource> preview;
+  try {
+    preview = await service.previewAll(
+      RedundantFileSourceService.candidatesIn(shown),
+    );
+  } catch (e) {
+    _failed(messenger, l10n, e);
+    return;
+  }
+  if (preview.isEmpty) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.dataQuality_redundantSources_none)),
+    );
+    return;
+  }
+  if (!context.mounted) return;
+  final confirmed = await _confirm(context, preview.length);
+  if (confirmed != true || !context.mounted) return;
+  final progress = ValueNotifier<double?>(null);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      useRootNavigator: true,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: ValueListenableBuilder<double?>(
+            valueListenable: progress,
+            builder: (_, value, _) => LinearProgressIndicator(value: value),
+          ),
+        ),
+      ),
+    ),
+  );
+  final RedundantFileSourceResult result;
+  try {
+    result = await service.removeAll(
+      preview,
+      onProgress: (done, total) =>
+          progress.value = total == 0 ? null : done / total,
+    );
+  } catch (e) {
+    navigator.pop();
+    progress.dispose();
+    _failed(messenger, l10n, e);
+    return;
+  }
+  navigator.pop();
+  progress.dispose();
+  void refresh() {
+    for (final s in result.sources) {
+      refreshAfterSourceRemoval(
+        container,
+        diveId: s.diveId,
+        sourceId: s.sourceId,
+      );
+    }
+  }
+
+  refresh();
+  _showResult(
+    messenger,
+    l10n,
+    result,
+    onUndo: () async {
+      final whole = await undoChangeLogOperation(result.operationId!);
+      try {
+        await findings.reopenAll(result.findingIds);
+      } catch (e) {
+        _failed(messenger, l10n, e);
+      }
+      // The revert brings the rows back; a rescan settles which findings
+      // they raise, and rebuilds the summaries and metrics they feed.
+      rescanDives(result.diveIds);
+      refresh();
+      if (!whole) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.changeLog_undoIncomplete)),
+        );
+      }
+    },
+  );
+}
+
+Future<bool?> _confirm(BuildContext context, int count) {
+  final l10n = context.l10n;
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.dataQuality_redundantSources_title(count)),
+      content: Text(l10n.dataQuality_redundantSources_body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.dataQuality_redundantSources_confirm),
+        ),
+      ],
+    ),
+  );
+}
+
+void _showResult(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  RedundantFileSourceResult result, {
+  required Future<void> Function() onUndo,
+}) {
+  final text = result.removed == 0 && result.failed == 0
+      ? l10n.dataQuality_repair_noChange
+      : joinSentences([
+          l10n.dataQuality_redundantSources_done(result.removed),
+          if (result.failed > 0) l10n.dataQuality_bulk_failed(result.failed),
+        ], l10n.localeName);
+  messenger.showSnackBar(
+    SnackBar(
+      duration: inboxDestructiveUndoWindow,
+      persist: false,
+      content: Text(text),
+      action: result.operationId == null || result.removed == 0
+          ? null
+          : SnackBarAction(
+              label: l10n.dataQuality_action_undo,
+              onPressed: () => unawaited(onUndo()),
+            ),
+    ),
+  );
+}
+
+void _failed(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  Object error,
+) {
+  messenger.showSnackBar(
+    SnackBar(content: Text('${l10n.dataQuality_repair_failed}: $error')),
+  );
+}

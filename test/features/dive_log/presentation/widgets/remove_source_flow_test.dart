@@ -38,6 +38,9 @@ class _FakeRemoval implements DiveSourceRemovalService {
     removed.add(sourceId);
     return const SourceRemoval(operationId: 'op-1');
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// The Remove source flow the dive page and the inbox share (issue #4393).

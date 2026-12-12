@@ -282,6 +282,79 @@ void main() {
       expect(rise.params['durationSeconds'], 600);
     });
 
+    // Issue #5609: rises that are no fault of the series.
+    group('rises that are not anomalies', () {
+      Iterable<QualityFinding> rises(DiveQualityContext ctx) =>
+          det.detect(ctx).where((f) => f.params.containsKey('riseBar'));
+
+      test('a valve opened after a closed-valve reading is no rise', () {
+        // The diluent valve stays shut for the first eight minutes: the
+        // transmitter reads 6 bar, then the full cylinder.
+        final series = [
+          for (var t = 0; t <= 470; t += 10)
+            QualityPressureSample(t: t, bar: 6.0),
+          for (var t = 480; t <= 2400; t += 10)
+            QualityPressureSample(t: t, bar: 186.8 - (t - 480) * 0.03),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(tanks: [tank(start: 187, end: 129)]),
+          samples: flatProfile(depth: 20),
+          pressures: {'t1': series},
+        );
+        expect(rises(ctx), isEmpty);
+      });
+
+      test('a rise after surfacing is no rise', () {
+        // The oxygen cylinder is bled down after the dive, and the
+        // transmitter is then read on another regulator.
+        final samples = [
+          for (var t = 0; t <= 3000; t += 10)
+            QualitySample(t: t, depth: t == 0 || t > 2400 ? 0 : 20),
+        ];
+        final series = [
+          for (var t = 0; t <= 2400; t += 60)
+            QualityPressureSample(t: t, bar: 200 - t * 0.02),
+          const QualityPressureSample(t: 2600, bar: 1.2),
+          const QualityPressureSample(t: 2700, bar: 166.3),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(tanks: [tank(start: 200, end: 152)]),
+          samples: samples,
+          pressures: {'t1': series},
+        );
+        expect(rises(ctx), isEmpty);
+      });
+
+      test('a stale first reading is no rise', () {
+        // The transmitter's first reading is ten bar low, then it settles.
+        final series = [
+          const QualityPressureSample(t: 0, bar: 172.0),
+          for (var t = 20; t <= 2400; t += 10)
+            QualityPressureSample(t: t, bar: 181.7 - (t - 20) * 0.03),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(tanks: [tank(start: 182, end: 110)]),
+          pressures: {'t1': series},
+        );
+        expect(rises(ctx), isEmpty);
+      });
+
+      test('a mid-dive jump is still a rise', () {
+        final series = [
+          for (var t = 0; t <= 1200; t += 10)
+            QualityPressureSample(t: t, bar: 200 - t * 0.03),
+          for (var t = 1210; t <= 2400; t += 10)
+            QualityPressureSample(t: t, bar: 190 - (t - 1210) * 0.03),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(tanks: [tank(start: 200, end: 154)]),
+          samples: flatProfile(depth: 20),
+          pressures: {'t1': series},
+        );
+        expect(rises(ctx), hasLength(1));
+      });
+    });
+
     test('implausible consumption flags SAC', () {
       // 150 bar drop x 12 L over 5 min at avg 10 m (2 atm):
       // 150*12/5/2 = 180 L/min -> flagged.
@@ -514,6 +587,9 @@ void main() {
         );
         expect(dropout.params['dropoutCount'], 3);
         expect(dropout.params['tankId'], 't1');
+        // Issue #5609: the series recovers from each, so it is worth noting,
+        // not a warning.
+        expect(dropout.severity, QualitySeverity.info);
       });
 
       test('a clean series raises no dropout finding', () {

@@ -662,6 +662,41 @@ void main() {
       );
     });
 
+    // Issue #4574: which value belongs to which source.
+    test('names the primary and the disagreeing source by their value', () {
+      final d = buildFindingMessage(
+        l10n,
+        finding('source_conflict', {
+          'primarySeconds': 2880,
+          'sourceSeconds': 480,
+        }),
+        fmt,
+        sourceName: 'Perdix',
+      ).detail;
+      expect(
+        d,
+        'Sources disagree on dive duration: 48 min (primary) vs. '
+        '8 min (Perdix)',
+      );
+    });
+
+    test('making the source primary states the value it brings', () {
+      String? effect(Map<String, Object?> p) =>
+          setPrimarySourceEffect(l10n, finding('source_conflict', p), fmt);
+      expect(
+        effect({'primarySeconds': 2880, 'sourceSeconds': 480}),
+        'The dive time becomes 8 min.',
+      );
+      expect(
+        effect({'primaryMaxDepth': 30.0, 'sourceMaxDepth': 33.0}),
+        contains('D33.0'),
+      );
+      expect(
+        setPrimarySourceEffect(l10n, finding('sample_gap', const {}), fmt),
+        isNull,
+      );
+    });
+
     test('temperature branch shows both temperatures', () {
       final d = detailFor('source_conflict', {
         'primaryTempC': 24.0,

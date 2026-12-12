@@ -46535,6 +46535,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_twinTanks => '2本のタンクの圧力系列がほぼ同じです';
 
   @override
+  String get dataQuality_msg_copiedSeries => '1つの圧力系列が、ガスの異なる2本のタンクにコピーされています';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'ソース間で最大水深が一致しません：$primaryと$source';
   }
@@ -46550,6 +46553,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'ソース間で水温が一致しません：$primaryと$source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value（プライマリ）';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value（$source）';
   }
 
   @override
@@ -46759,6 +46772,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_repairLabel_reassignSeries => '系列を別のタンクに移動';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return '$gasタンクからコピーを削除';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -46867,6 +46885,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '重複したファイルソースを$count件削除しますか？',
+      one: '重複したファイルソースを1件削除しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'いずれも同じダイブで同じコンピューターからダウンロードした記録を繰り返しているだけで、独自のプロファイル、タンク、イベントを持ちません。そのソースだけが持つシリアル番号はダウンロードしたソースに移されます。元に戻すとすべて復元されます。';
+
+  @override
+  String get dataQuality_redundantSources_confirm => '削除';
+
+  @override
+  String get dataQuality_redundantSources_none => '安全に削除できるファイルソースはありません';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ファイルソースを$count件削除しました',
+      one: 'ファイルソースを1件削除しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return '表示中をすべて非表示（$count）';
   }
@@ -46915,6 +46968,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'プライマリーにする';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return '潜水時間は$durationになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return '最大深度は$depthになります。';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return '水温は$temperatureになります。';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'プロファイルを比較';

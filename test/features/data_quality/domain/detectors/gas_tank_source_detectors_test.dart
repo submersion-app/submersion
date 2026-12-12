@@ -19,12 +19,14 @@ domain.DiveTank tank({
   int order = 0,
   double? volume = 12,
   String? transmitterSerial,
+  TankRole role = TankRole.backGas,
 }) => domain.DiveTank(
   id: id,
   volume: volume,
   gasMix: domain.GasMix(o2: o2, he: he),
   order: order,
   transmitterSerial: transmitterSerial,
+  role: role,
 );
 
 GasSwitch sw({
@@ -70,7 +72,7 @@ void main() {
       );
       expect(det.detect(ctx), isEmpty);
       // v5 is the bump that retires the findings such a mix produced.
-      expect(det.version, 5);
+      expect(det.version, greaterThanOrEqualTo(5));
     });
 
     test('a fine back gas is still judged beside an impossible stage', () {
@@ -138,6 +140,51 @@ void main() {
         samples: flatProfile(depth: 35),
       );
       expect(det.detect(ctx), hasLength(1));
+    });
+
+    // Issue #5607: the starting gas is the back gas by role, not whichever
+    // cylinder sorts first. A deco bottle listed first (or tied on order)
+    // must not put the whole bottom on EAN50.
+    test('a deco cylinder sorted first is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, order: 1, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a deco cylinder tied on order is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'o2', o2: 100, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a switch at the first sample still sets the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+            tank(id: 'ean50', o2: 50, order: 1, role: TankRole.deco),
+          ],
+        ),
+        samples: flatProfile(depth: 35),
+        gasSwitches: [sw(id: 's0', t: 0, tankId: 'ean50')],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['o2Percent'], 50.0);
     });
 
     test('air at 30 m is clean (ppO2 0.84)', () {
@@ -449,6 +496,121 @@ void main() {
       expect(out.single.params['meanDiffBar'], 0.0);
     });
 
+    // Issue #5608: an older import attached one transmitter's series to the
+    // diluent and the oxygen cylinder of a CCR dive. Both cylinders are real,
+    // so the finding names a copied series, not a duplicate cylinder.
+    group('copied series across different gases', () {
+      final series = [
+        for (var t = 0; t <= 1200; t += 10)
+          QualityPressureSample(t: t, bar: 200 - t * 0.03),
+      ];
+      final shifted = [
+        for (final s in series) QualityPressureSample(t: s.t + 20, bar: s.bar),
+      ];
+      domain.DiveTank loopTank(
+        String id,
+        double o2,
+        TankRole role, {
+        double? start,
+        double? end,
+      }) => domain.DiveTank(
+        id: id,
+        gasMix: domain.GasMix(o2: o2),
+        role: role,
+        startPressure: start,
+        endPressure: end,
+      );
+
+      test('is reported as copied, with the gases of both cylinders', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent),
+              loopTank('oxy', 100, TankRole.oxygenSupply),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        final f = det.detect(ctx).single;
+        expect(f.params['copiedSeries'], isTrue);
+        expect(f.params['o2PercentA'], 21.0);
+        expect(f.params['o2PercentB'], 100.0);
+        expect(f.params.containsKey('keepTankId'), isFalse);
+      });
+
+      test('names the cylinder whose record matches the series', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent, start: 190, end: 150),
+              loopTank('oxy', 100, TankRole.oxygenSupply, start: 200, end: 164),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        expect(det.detect(ctx).single.params['keepTankId'], 'oxy');
+      });
+
+      test('a cylinder recording fewer values does not look closer for '
+          'it', () {
+        // The series runs 200 to 164. The diluent records only a start of
+        // 200; the oxygen records 206 and 170. Compared on the start alone,
+        // they are 6 bar apart: no owner is named.
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              loopTank('dil', 21, TankRole.diluent, start: 200),
+              loopTank('oxy', 100, TankRole.oxygenSupply, start: 206, end: 170),
+            ],
+          ),
+          pressures: {'dil': series, 'oxy': shifted},
+        );
+        expect(
+          det.detect(ctx).single.params.containsKey('keepTankId'),
+          isFalse,
+        );
+      });
+
+      test('cylinders on the same gas stay a duplicate cylinder', () {
+        final ctx = makeContext(
+          dive: makeTestDive(
+            tanks: [
+              tank(id: 'a'),
+              tank(id: 'b', order: 1),
+            ],
+          ),
+          pressures: {'a': series, 'b': series},
+        );
+        expect(
+          det.detect(ctx).single.params.containsKey('copiedSeries'),
+          isFalse,
+        );
+      });
+    });
+
+    test('the idle check starts on the back gas, not the first by order', () {
+      // Issue #5607: the deco bottle sorts first, the twinset is breathed
+      // from the start and switched off at 1200 s. Its drop before the
+      // switch is consumption, not a drop while idle.
+      final tanks = [
+        tank(id: 'deco', o2: 50, role: TankRole.deco),
+        tank(id: 'twin', order: 1, role: TankRole.twinSet),
+      ];
+      final ctx = makeContext(
+        dive: makeTestDive(tanks: tanks),
+        pressures: {
+          'twin': [
+            const QualityPressureSample(t: 0, bar: 200),
+            const QualityPressureSample(t: 600, bar: 160),
+            const QualityPressureSample(t: 1200, bar: 120),
+            const QualityPressureSample(t: 2400, bar: 120),
+          ],
+        },
+        gasSwitches: [sw(id: 'gs1', t: 1200, tankId: 'deco')],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
     test('single-tank dives are skipped', () {
       final ctx = makeContext(
         dive: makeTestDive(tanks: [tank()]),
@@ -591,6 +753,307 @@ void main() {
         ],
       );
       expect(det.detect(ctx), hasLength(1));
+    });
+
+    // Issue #5610: recordings that cover only part of the primary's window.
+    group('partial recordings', () {
+      // A recording of its own, which shows the source was partial.
+      const ownTrace = [QualitySample(t: 0, depth: 5)];
+
+      DiveDataSource timed({
+        required String id,
+        required int startOffset,
+        int? duration,
+        int? exitOffset,
+        bool primary = false,
+        double? maxDepth,
+        double? waterTemp,
+        String? sourceFormat,
+      }) => DiveDataSource(
+        id: id,
+        diveId: 'd1',
+        isPrimary: primary,
+        sourceFormat: sourceFormat,
+        maxDepth: maxDepth,
+        duration: duration,
+        waterTemp: waterTemp,
+        entryTime: entry.add(Duration(seconds: startOffset)),
+        exitTime: exitOffset == null
+            ? null
+            : entry.add(Duration(seconds: exitOffset)),
+        importedAt: entry,
+        createdAt: entry,
+      );
+
+      test('a recording of unknown length but known times is a fragment', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 34,
+              waterTemp: 7,
+            ),
+            timed(
+              id: 's',
+              startOffset: 600,
+              exitOffset: 626,
+              maxDepth: 1.8,
+              waterTemp: 14,
+            ),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a computer log inside a longer logbook runtime is no conflict', () {
+        // The logbook counts a pre-dip, the pause and the main dive; the
+        // computer recorded only the main dive.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'log',
+              primary: true,
+              startOffset: 0,
+              duration: 3134,
+              maxDepth: 28.8,
+            ),
+            timed(id: 'dc', startOffset: 1620, duration: 1501, maxDepth: 28.8),
+          ],
+          sourceSamples: {'dc': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a downloaded dip inside a long logbook runtime is no conflict '
+          'even without linked samples', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'log', primary: true, startOffset: 0, duration: 10830),
+            timed(
+              id: 'dc',
+              startOffset: 1598,
+              duration: 118,
+              sourceFormat: 'dive_computer',
+            ),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      // Issue #4574: an old UDDF export wrote the bottom time as the dive
+      // time. Such a source starts with the primary but has no recording of
+      // its own to show it was partial, so its length is still judged.
+      test('a source without its own samples is still compared on '
+          'duration', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'p', primary: true, startOffset: 0, duration: 2880),
+            timed(id: 'file', startOffset: 0, duration: 480),
+          ],
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceSeconds'], 480);
+      });
+
+      test('the window depth is read only from the primary\'s own trace', () {
+        // No source is marked primary: the reference is the longest source,
+        // whose times need not match the samples the context holds.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: flatProfile(depth: 10, durationSeconds: 3000),
+          sources: [
+            timed(id: 'a', startOffset: 0, duration: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 29),
+          ],
+          sourceSamples: {'b': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a shallow part of a session without a primary is no depth '
+          'conflict', () {
+        // The longest source reaches 30 m; a second computer recorded only
+        // a shallow part of the session. With no primary, nothing tells the
+        // reference's depth within that part.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'a', startOffset: 0, duration: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 8),
+          ],
+          sourceSamples: {'b': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a short dip is compared with the primary depth in its window', () {
+        final samples = [
+          for (var t = 0; t <= 3000; t += 10)
+            QualitySample(
+              t: t,
+              depth: t < 1800 ? 30 : (t >= 2030 && t <= 2130 ? 3.3 : 1),
+            ),
+        ];
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: samples,
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 30,
+            ),
+            timed(id: 's', startOffset: 2030, duration: 100, maxDepth: 3.4),
+          ],
+          sourceSamples: {'s': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('a partial recording deeper than the primary in its window is '
+          'still a conflict', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          samples: flatProfile(depth: 10, durationSeconds: 3000),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 3000,
+              maxDepth: 10,
+            ),
+            timed(id: 's', startOffset: 600, duration: 1200, maxDepth: 25),
+          ],
+          sourceSamples: {'s': ownTrace},
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceMaxDepth'], 25);
+        expect(out.single.params['primaryMaxDepth'], 10);
+      });
+
+      test('a longer recording is still compared on duration', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'p', primary: true, startOffset: 0, duration: 2400),
+            timed(id: 's', startOffset: 0, duration: 3000),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+
+      test('identical copies of one recording raise one finding', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+            ),
+            timed(id: 'copy1', startOffset: 0, duration: 2400, maxDepth: 24),
+            timed(id: 'copy2', startOffset: 0, duration: 2400, maxDepth: 24),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+
+      test('two sources alike but for the water temperature are no copies', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 7,
+            ),
+            timed(
+              id: 's',
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 14,
+            ),
+          ],
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceTempC'], 14);
+      });
+
+      test('a copy of a source that disagrees on temperature raises one '
+          'finding', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 24,
+            ),
+            for (final id in ['b', 'c'])
+              timed(
+                id: id,
+                startOffset: 0,
+                duration: 2400,
+                maxDepth: 30,
+                waterTemp: 18,
+              ),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+
+      test('a copy without a temperature is still a copy', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 7,
+            ),
+            timed(id: 'copy', startOffset: 0, duration: 2400, maxDepth: 30),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('without a primary the reference is the longest by entry to '
+          'exit too', () {
+        // 'a' knows no duration but runs 50 min from entry to exit; 'b' is
+        // a 20 min recording of a shallow part. 'a' is the reference, so
+        // 'b' is a part of it, not a deeper dive 'a' fails to match.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'a', startOffset: 0, exitOffset: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 8),
+          ],
+          sourceSamples: {'b': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
     });
 
     test('nothing is compared when every recording is a fragment', () {

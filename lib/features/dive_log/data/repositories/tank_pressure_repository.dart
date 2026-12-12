@@ -400,6 +400,56 @@ class TankPressureRepository {
     await _touchDive(diveId, now);
   }
 
+  /// Delete the pressure series of [tankId] on [diveId] that [only]
+  /// accepts (given the dive's series to compare with), every one without
+  /// it, and return the rows deleted for
+  /// [restoreTankSeriesRows] to put back (issue #5608: a series copied onto
+  /// the wrong cylinder, beside which the cylinder may hold series of its
+  /// own). The delete tombstones the rows to every peer. No transaction or
+  /// notify: the repair executor owns them.
+  Future<List<TankPressureSeriesRow>> removeTankSeries(
+    String diveId,
+    String tankId, {
+    bool Function(
+      domain.TankPressureSeries series,
+      List<domain.TankPressureSeries> diveSeries,
+    )?
+    only,
+  }) async {
+    var rows = [
+      for (final r in await _tankSeries.getRowsForDives([diveId]))
+        if (r.tankId == tankId) r,
+    ];
+    if (only != null && rows.isNotEmpty) {
+      final diveSeries = await _tankSeries.getSeriesForDive(diveId);
+      final chosen = {
+        for (final s in diveSeries)
+          if (s.tankId == tankId && only(s, diveSeries)) s.id,
+      };
+      rows = [
+        for (final r in rows)
+          if (chosen.contains(r.id)) r,
+      ];
+    }
+    if (rows.isEmpty) return rows;
+    await _tankSeries.deleteByIds([for (final r in rows) r.id]);
+    await _touchDive(diveId, DateTime.now().millisecondsSinceEpoch);
+    return rows;
+  }
+
+  /// Put back rows [removeTankSeries] returned, clearing their tombstones so
+  /// the restore wins on every peer.
+  Future<void> restoreTankSeriesRows(
+    String diveId,
+    List<TankPressureSeriesRow> rows,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final r in rows) {
+      await _tankSeries.restoreSeriesRow(r, now: now, notify: false);
+    }
+    await _touchDive(diveId, now);
+  }
+
   /// Whether [tankId] on [diveId] carries any pressure series, without
   /// decoding one.
   Future<bool> hasTankSeries(String diveId, String tankId) async {

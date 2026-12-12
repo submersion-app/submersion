@@ -21,10 +21,12 @@ void main() {
 
   test('the gas detector versions moved with their rules', () {
     // v5: the time an impossible mix is breathed is not judged (#4714).
-    expect(const GasModDetector().version, 5);
+    // v6: the starting gas follows the cylinder role (#5607).
+    expect(const GasModDetector().version, 6);
     // v7: the Avelo Hydrotank's pump-ins are no anomaly (#4657).
     // v8: a crossed pair of series is reported as that (#5500).
-    expect(const PressureAnomalyDetector().version, 8);
+    // v9: benign rises and info dropouts (#5609).
+    expect(const PressureAnomalyDetector().version, 9);
   });
 
   group('GasModDetector', () {

@@ -29919,6 +29919,7 @@
     }
   },
   "dataQuality_msg_twinTanks": "Two cylinders carry a near-identical pressure series",
+  "dataQuality_msg_copiedSeries": "One pressure series is copied onto two cylinders with different gases",
   "dataQuality_msg_sourceDepth": "Sources disagree on max depth: {primary} vs {source}",
   "@dataQuality_msg_sourceDepth": {
     "placeholders": {
@@ -29946,6 +29947,27 @@
   "@dataQuality_msg_sourceTemp": {
     "placeholders": {
       "primary": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimary": "{value} (primary)",
+  "@dataQuality_msg_sourceValuePrimary": {
+    "description": "A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValueNamed": "{value} ({source})",
+  "@dataQuality_msg_sourceValueNamed": {
+    "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
+    "placeholders": {
+      "value": {
         "type": "String"
       },
       "source": {
@@ -30150,6 +30172,15 @@
   "dataQuality_repairLabel_swapSeries": "Swap cylinder series",
   "dataQuality_repairLabel_uncrossSeries": "Move each series to its cylinder",
   "dataQuality_repairLabel_reassignSeries": "Move series to another cylinder",
+  "dataQuality_repairLabel_removeCopiedSeries": "Remove the copy from the {gas} cylinder",
+  "@dataQuality_repairLabel_removeCopiedSeries": {
+    "description": "Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Add gas switch} other{Add {count} gas switches}}",
   "@dataQuality_repairLabel_addGasSwitches": {
     "description": "Repair button that writes the suggested gas switches to the dive.",
@@ -30282,6 +30313,40 @@
       }
     }
   },
+  "dataQuality_redundantSources_button": "Remove redundant file sources",
+  "@dataQuality_redundantSources_button": {
+    "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
+  },
+  "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
+  "@dataQuality_redundantSources_title": {
+    "description": "Title of the dialog confirming the removal of redundant file sources.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_redundantSources_body": "Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.",
+  "@dataQuality_redundantSources_body": {
+    "description": "Body of the dialog confirming the removal of redundant file sources."
+  },
+  "dataQuality_redundantSources_confirm": "Remove",
+  "@dataQuality_redundantSources_confirm": {
+    "description": "Confirm button of the dialog that removes redundant file sources."
+  },
+  "dataQuality_redundantSources_none": "No file source here can be removed safely",
+  "@dataQuality_redundantSources_none": {
+    "description": "Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely."
+  },
+  "dataQuality_redundantSources_done": "{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}",
+  "@dataQuality_redundantSources_done": {
+    "description": "Snackbar after redundant file sources were removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_action_dismissAllShown": "Dismiss all shown ({count})",
   "@dataQuality_action_dismissAllShown": {
     "description": "Inbox menu item that dismisses every finding the current filter shows.",
@@ -30335,6 +30400,33 @@
   },
   "dataQuality_setPrimary_bodyUnnamed": "The dive's depth, duration and profile will come from this source. You can change this again under the dive's data sources.",
   "dataQuality_setPrimary_confirm": "Make primary",
+  "dataQuality_setPrimary_effectDuration": "The dive time becomes {duration}.",
+  "@dataQuality_setPrimary_effectDuration": {
+    "description": "Line in the Make primary dialog saying what the dive time becomes.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectDepth": "The max depth becomes {depth}.",
+  "@dataQuality_setPrimary_effectDepth": {
+    "description": "Line in the Make primary dialog saying what the max depth becomes.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectTemp": "The water temperature becomes {temperature}.",
+  "@dataQuality_setPrimary_effectTemp": {
+    "description": "Line in the Make primary dialog saying what the water temperature becomes.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_compare": "Compare profiles",
   "dataQuality_settings_title": "Data quality",
   "dataQuality_settings_subtitle": "Choose which checks run when scanning",
