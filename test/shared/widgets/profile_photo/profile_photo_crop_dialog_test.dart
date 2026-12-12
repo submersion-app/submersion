@@ -33,6 +33,19 @@ Future<void> _settle(WidgetTester tester, {int rounds = 15}) async {
 }
 
 void main() {
+  group('profilePhotoThumbnailSize', () {
+    test('bounds a tall, narrow source on both axes', () {
+      // Bounding only the width would scale 100 x 100,000 UP to about
+      // 128 x 128,000 before the backing analysis reads it back.
+      expect(profilePhotoThumbnailSize(100, 100000), (width: 1, height: 128));
+      expect(profilePhotoThumbnailSize(4000, 3000), (width: 128, height: 96));
+    });
+
+    test('never upscales a small source', () {
+      expect(profilePhotoThumbnailSize(50, 40), (width: 50, height: 40));
+    });
+  });
+
   testWidgets('cancel returns null', (tester) async {
     Uint8List? result;
     var completed = false;

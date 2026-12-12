@@ -24,6 +24,25 @@ const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
 /// context, which addresses the root navigator that `showDialog` already
 /// defaults to, so this is not the pattern that blanked master-detail in
 /// PR #1312.
+/// Longest edge of the thumbnail the crop dialog chooses a backing from.
+const _thumbnailEdge = 128;
+
+/// The target size that fits a [width] x [height] source inside a 128 pixel
+/// box on both axes, never upscaled.
+///
+/// Both dimensions are bounded. Setting only the width would let a tall,
+/// narrow source (100 x 100,000) scale UP to about 128 x 128,000, and reading
+/// that back would allocate the very megabytes the thumbnail exists to avoid.
+@visibleForTesting
+({int width, int height}) profilePhotoThumbnailSize(int width, int height) {
+  final longest = width > height ? width : height;
+  final scale = longest > _thumbnailEdge ? _thumbnailEdge / longest : 1.0;
+  return (
+    width: (width * scale).round().clamp(1, _thumbnailEdge),
+    height: (height * scale).round().clamp(1, _thumbnailEdge),
+  );
+}
+
 Future<Uint8List?> showProfilePhotoCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
@@ -119,10 +138,24 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// would copy tens of megabytes for a phone photo. A failure reports
   /// `ok: false`, which leaves the codec to choose on its own at save time.
   Future<({bool ok, Color? backing})> _chooseBacking() async {
+    ui.ImageDescriptor? descriptor;
     try {
-      final codec = await ui.instantiateImageCodec(
-        widget.sourceBytes,
-        targetWidth: 128,
+      // The descriptor reads the source's own size before anything decodes,
+      // so both target dimensions can be bounded. It stays alive until the
+      // frame is out, then the outer finally releases it.
+      final buffer = await ui.ImmutableBuffer.fromUint8List(widget.sourceBytes);
+      try {
+        descriptor = await ui.ImageDescriptor.encoded(buffer);
+      } finally {
+        buffer.dispose();
+      }
+      final size = profilePhotoThumbnailSize(
+        descriptor.width,
+        descriptor.height,
+      );
+      final codec = await descriptor.instantiateCodec(
+        targetWidth: size.width,
+        targetHeight: size.height,
       );
       final ui.Image thumbnail;
       try {
@@ -148,6 +181,8 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       }
     } on Object {
       return (ok: false, backing: null);
+    } finally {
+      descriptor?.dispose();
     }
   }
 
