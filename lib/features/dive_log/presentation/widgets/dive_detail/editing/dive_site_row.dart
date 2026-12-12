@@ -112,10 +112,11 @@ const _pickerOpenKey = 'sitePickerOpen';
 /// picked or created on the dive. One sheet at a time: a second tap while
 /// the first is opening does nothing.
 ///
-/// The picker searches around [near] when given (the point a site
-/// suggestion found), else around the dive's own GPS, else around where its
-/// photos place it (issue #5627), else around the sites of its trip, and
-/// only lacking all of these around the device's location. The lookups run
+/// The picker searches around the dive's own GPS, else around [near] when
+/// given (the point a site suggestion found, which may be older than the
+/// dive's GPS), else around where its photos place it (issue #5627), else
+/// around the sites of its trip, and only lacking all of these around the
+/// device's location. The lookups run
 /// under the one-sheet guard.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
@@ -134,7 +135,7 @@ Future<void> pickSiteForSitting(
     final anchors = ref.read(siteAreaAnchorRepositoryProvider);
     final media = ref.read(mediaRepositoryProvider);
     final dive = session.working;
-    var gps = near ?? _ownGpsOf(dive);
+    var gps = _ownGpsOf(dive) ?? near;
     if (gps == null) {
       final photo = await _photoPointOf(media, dive.id);
       // GPS that reached the dive during the lookup comes first.

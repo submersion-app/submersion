@@ -382,6 +382,54 @@ void main() {
       expect(gps.asked, 0);
     });
 
+    // Review: the dive's own GPS beats a suggestion point gone stale.
+    testWidgets('choose nearby opens the picker at the dive\'s own GPS when '
+        'it has one', (tester) async {
+      const own = GeoPoint(-8.27, 115.59);
+      session = EditSession(bare.copyWith(entryLocation: own));
+      await tester.pumpWidget(
+        await host(
+          suggestionFor(
+            service,
+            status: ProposalStatus.review,
+            candidates: const [
+              MatchCandidateView(
+                id: 's1',
+                name: 'Blue Hole',
+                isExisting: true,
+                distanceMeters: 40,
+                location: GeoPoint(20.5, -87.25),
+              ),
+              MatchCandidateView(
+                id: 's2',
+                name: 'Coral Garden',
+                isExisting: true,
+                distanceMeters: 90,
+                location: GeoPoint(20.5, -87.25),
+              ),
+            ],
+          ),
+          editing: SiteSuggestionSitting(session),
+          extra: [
+            locationServiceProvider.overrideWithValue(
+              CountingLocationService(),
+            ),
+            sitesProvider.overrideWith((ref) async => const []),
+            siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose nearby site (2)'));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, own);
+    });
+
     testWidgets('add location is held as a change of the header', (
       tester,
     ) async {
