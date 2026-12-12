@@ -133,7 +133,8 @@ const _pickerOpenKey = 'sitePickerOpen';
 /// dive's photos), else around the sites of its trip, and only lacking all
 /// of these around the device's location. A measured fix outranks [near],
 /// as it does when the suggestion picks its point. A new site made from the
-/// picker starts at the same point.
+/// picker starts at the dive's GPS or [near], whichever the picker used;
+/// with neither, it starts with no location.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.

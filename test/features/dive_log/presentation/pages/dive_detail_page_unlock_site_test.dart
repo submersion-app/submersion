@@ -132,6 +132,33 @@ void main() {
       expect(find.byType(SitePickerSheet), findsOneWidget);
       expect(anchors.asked, hasLength(2));
     });
+
+    // The row reads the suggestion the page's card holds, so this goes
+    // through the real page and card, not a stand-in (issue #5627).
+    testWidgets('lacking GPS, opens on the point the suggestion found in '
+        'the photos, with no area looked up', (tester) async {
+      final anchors = _Anchors();
+      await pumpPage(
+        tester,
+        stored: dive.copyWith(diverId: 'diver-1', tripId: 'trip-1'),
+        extra: [
+          siteAreaAnchorRepositoryProvider.overrideWithValue(anchors),
+          siteSuggestionForDiveProvider(
+            dive.id,
+          ).overrideWith((ref) async => suggestionFor(FakeMatchingService())),
+        ],
+      );
+      await unlock(tester);
+      await openHeader(tester);
+
+      await tester.tap(find.text('Add site'));
+      await settle(tester);
+
+      expect(find.byType(SitePickerSheet), findsOneWidget);
+      expect(sheet(tester).diveLocation, const GeoPoint(20.5, -87.25));
+      expect(sheet(tester).areaAnchor, isNull);
+      expect(anchors.asked, isEmpty);
+    });
   });
 
   testWidgets('a location the suggestion adds is written to the site by '
