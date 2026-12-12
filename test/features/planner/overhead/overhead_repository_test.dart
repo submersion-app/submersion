@@ -107,4 +107,22 @@ void main() {
     );
     expect(overheadRouteFor(copy)!.ignoredMarkers, isEmpty);
   });
+
+  test('segments saved under new ids keep their markers', () async {
+    await plans.savePlan(_cavePlan('a'));
+    // Plan b reuses plan a's segment ids, so the save gives them new ones.
+    final reused = withOverheadSegments(_cavePlan('a').copyWith(id: 'b'));
+
+    final stored = await plans.savePlan(reused);
+    final b = (await plans.getPlan('b'))!;
+
+    expect(_own(stored), isNot(contains('a-main')));
+    final ownIds = _own(b).toSet();
+    expect(b.overhead!.markers, hasLength(2));
+    expect(
+      b.overhead!.markers.every((m) => ownIds.contains(m.afterSegmentId)),
+      isTrue,
+    );
+    expect(overheadRouteFor(b)!.ignoredMarkers, isEmpty);
+  });
 }

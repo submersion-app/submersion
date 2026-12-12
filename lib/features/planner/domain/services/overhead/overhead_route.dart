@@ -547,7 +547,10 @@ class OverheadRoute {
         fromNode: currentFrom,
         toNode: toNode,
         legs: List.unmodifiable(currentLegs),
-        info: currentInfo,
+        // A passage with nothing swum in it only joins two nodes: the
+        // current the diver set for it would bar the exit through a place
+        // the team never is.
+        info: currentLegs.isEmpty ? PassageInfo.empty : currentInfo,
       );
       passages.add(passage);
       // The pieces swum in it so far get their passage now.

@@ -252,4 +252,91 @@ void main() {
     notifier.removeSegment('main', alsoRemoveMarkerIds: const {'back'});
     expect(notifier.state.overhead!.markers, isEmpty);
   });
+
+  test('a current on the passage after a final marker keeps the exit', () {
+    // The team pace is 15 m/min; the passage after "back to" is never swum.
+    final outcome = _compute(
+      _plan(
+        segments: _sideSegments,
+        overhead: const PlanOverhead(
+          markers: [
+            RouteMarker(
+              id: 't1',
+              afterSegmentId: 'main',
+              kind: RouteMarkerKind.junction,
+              label: 'T1',
+            ),
+            RouteMarker(
+              id: 'back',
+              afterSegmentId: 'side',
+              kind: RouteMarkerKind.turnBack,
+              label: 'T1',
+              next: PassageInfo(currentMetersPerMinute: 20),
+            ),
+          ],
+        ),
+      ),
+    );
+    final route = outcome.overhead!.route;
+    expect(route.exitSteps, isNotEmpty);
+    expect(route.generatedAfter[''], isNotEmpty);
+    expect(
+      outcome.issues.map((i) => i.type),
+      isNot(contains(PlanIssueType.overheadBlockedByCurrent)),
+    );
+  });
+
+  test('splitting a segment keeps its marker at the end of it', () {
+    final notifier = DivePlanNotifier();
+    addTearDown(notifier.dispose);
+    notifier.loadPlan(
+      stateFromDivePlan(
+        _plan(
+          segments: _sideSegments,
+          overhead: const PlanOverhead(markers: [..._sidePassage]),
+        ),
+      ),
+    );
+    notifier.replaceSegment('main', [
+      _seg('main', 12, 300, 1),
+      _seg('main2', 12, 300, 2),
+    ]);
+    final t1 = notifier.state.overhead!.markers.firstWhere((m) => m.id == 't1');
+    expect(t1.afterSegmentId, 'main2');
+  });
+
+  test('a quick plan takes the markers of the profile it replaces', () {
+    final notifier = DivePlanNotifier();
+    addTearDown(notifier.dispose);
+    notifier.loadPlan(
+      stateFromDivePlan(
+        _plan(
+          segments: _sideSegments,
+          overhead: const PlanOverhead(markers: _sidePassage),
+        ),
+      ),
+    );
+    expect(notifier.state.overheadReturnsInProfile, isTrue);
+    notifier.addSimplePlan(maxDepth: 20, bottomTimeMinutes: 30);
+    expect(notifier.state.overhead!.markers, isEmpty);
+    expect(notifier.state.overheadReturnsInProfile, isFalse);
+  });
+
+  test('a "back to" on no segment puts no returns in the profile', () {
+    final state = stateFromDivePlan(
+      _plan(
+        overhead: const PlanOverhead(
+          markers: [
+            RouteMarker(
+              id: 'gone',
+              afterSegmentId: 'deleted',
+              kind: RouteMarkerKind.turnBack,
+              label: 'T1',
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(state.overheadReturnsInProfile, isFalse);
+  });
 }

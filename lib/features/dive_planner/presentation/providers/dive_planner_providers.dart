@@ -422,8 +422,22 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       ..removeAt(index)
       ..insertAll(index, replacements);
     _updateSegmentOrders(segments);
+    // An overhead marker after the segment stays where the segment ended:
+    // after the last replacement (issue #5534).
+    final overhead = state.overhead;
+    final lastId = replacements.isEmpty ? null : replacements.last.id;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead == null || lastId == null || lastId == id
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.afterSegmentId == id
+                      ? m.copyWith(afterSegmentId: lastId)
+                      : m,
+              ],
+            ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -510,9 +524,12 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     ];
 
     // A quick plan replaces the whole profile, so it also ends a DPV mission
-    // that was generating the old one.
+    // that was generating the old one, and the overhead markers between its
+    // segments go with them (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(markers: const []),
       clearMission: true,
       isDirty: true,
       updatedAt: DateTime.now(),

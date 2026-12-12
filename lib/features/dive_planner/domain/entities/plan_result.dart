@@ -749,12 +749,17 @@ class DivePlanState extends Equatable {
 
   /// Whether the profile has the planner's returns from side passages
   /// between the diver's segments: then the chart's time no longer matches
-  /// [segments], and its waypoints are edited in the segment list only.
+  /// [segments], and its waypoints are edited in the segment list only. A
+  /// "back to" after a segment the plan no longer has puts nothing there.
   bool get overheadReturnsInProfile =>
       (overhead?.enabled ?? false) &&
       mode == PlanMode.oc &&
       mission == null &&
-      overhead!.markers.any((m) => m.kind == RouteMarkerKind.turnBack);
+      overhead!.markers.any(
+        (m) =>
+            m.kind == RouteMarkerKind.turnBack &&
+            segments.any((s) => s.id == m.afterSegmentId),
+      );
 
   /// Notes for the plan.
   final String notes;

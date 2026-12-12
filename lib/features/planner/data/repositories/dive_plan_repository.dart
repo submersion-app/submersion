@@ -383,6 +383,10 @@ class DivePlanRepository {
       'saving them under new ids',
     );
     final tankIdMap = {for (final id in takenTanks) id: _uuid.v4()};
+    final segmentIdMap = {for (final id in takenSegments) id: _uuid.v4()};
+    // An overhead marker names the segment it follows: it moves with it
+    // (issue #5534).
+    final overhead = plan.overhead;
     return plan.copyWith(
       tanks: [
         for (final t in plan.tanks)
@@ -390,11 +394,16 @@ class DivePlanRepository {
       ],
       segments: [
         for (final s in plan.segments)
-          s.copyWith(
-            id: takenSegments.contains(s.id) ? _uuid.v4() : null,
-            tankId: tankIdMap[s.tankId],
-          ),
+          s.copyWith(id: segmentIdMap[s.id], tankId: tankIdMap[s.tankId]),
       ],
+      overhead: overhead == null || segmentIdMap.isEmpty
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
+              ],
+            ),
     );
   }
 
