@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mcp_dart/mcp_dart.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/data/services/weather_service.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/agent_tool_gate.dart';
@@ -87,6 +92,13 @@ void main() {
       ),
       followOf: (_) async => null,
       planCaveat: () => 'Check it.',
+      // A client that never reaches the archive: no test here fetches.
+      conditions: BulkConditionsService(
+        diveRepository: DiveRepository(),
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response('offline', 503)),
+        ),
+      ),
       writes: AgentWriteServices(
         records: RecordRepositories(),
         plans: plans,
@@ -182,6 +194,7 @@ void main() {
           'sql_query',
           'compute_plan',
           'preview_changes',
+          'fetch_conditions',
           'apply_changes',
           'revert_operation',
           // This test's own probe for the client name.
@@ -255,6 +268,13 @@ void main() {
             'operations': [
               {'op': 'delete', 'entity': 'dives', 'id': 'dive-20'},
             ],
+          },
+        ),
+        (
+          'fetch_conditions',
+          <String, dynamic>{
+            'label': 'x',
+            'dive_ids': ['dive-20'],
           },
         ),
         ('apply_changes', <String, dynamic>{'plan_id': 'p'}),

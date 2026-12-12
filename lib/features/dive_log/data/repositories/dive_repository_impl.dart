@@ -171,8 +171,10 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
   weatherCode: dive.weatherCode,
 );
 
-/// A dive that a conditions fetch can still do something for: it has a
-/// location and at least one weather column is empty.
+/// A logged dive a conditions fetch has a location for. From
+/// [DiveRepository.getDivesNeedingConditions] it also has at least one empty
+/// weather column; from [DiveRepository.getConditionsCandidates] with
+/// `missingOnly: false` its weather may already be complete.
 ///
 /// [latitude] and [longitude] are the site's coordinates when it has them,
 /// otherwise the dive's own entry GPS fix, otherwise its exit fix (#4329).
@@ -188,7 +190,8 @@ typedef ConditionsCandidate = ({
 
 /// `dives.weather_fetched_at` holds Unix seconds, where most columns here hold
 /// milliseconds (issue #4119), so every read and write goes through this pair.
-int? _weatherStamp(DateTime? fetchedAt) =>
+/// Public so an agent's dive writes stamp the column the same way.
+int? weatherStamp(DateTime? fetchedAt) =>
     fetchedAt == null ? null : fetchedAt.millisecondsSinceEpoch ~/ 1000;
 
 DateTime? _weatherStampTime(int? stamp) =>
@@ -1472,6 +1475,16 @@ class DiveRepository {
   Future<List<ConditionsCandidate>> getDivesNeedingConditions({
     String? diverId,
     Set<String>? diveIds,
+  }) => getConditionsCandidates(diverId: diverId, diveIds: diveIds);
+
+  /// Logged dives a conditions fetch has a location for, restricted to
+  /// [diveIds] when given, newest first. With [missingOnly], only those with
+  /// an empty weather column, as [getDivesNeedingConditions]; without it,
+  /// complete ones too, for a fetch that replaces their weather.
+  Future<List<ConditionsCandidate>> getConditionsCandidates({
+    String? diverId,
+    Set<String>? diveIds,
+    bool missingOnly = true,
   }) async {
     try {
       final sites = _db.diveSites;
@@ -1492,7 +1505,11 @@ class DiveRepository {
             sites.longitude,
           ])
           ..where(
-            _conditionsScope(diverId: diverId, diveIds: chunk) &
+            _conditionsScope(
+                  diverId: diverId,
+                  diveIds: chunk,
+                  missingOnly: missingOnly,
+                ) &
                 _hasConditionsLocation(sites),
           );
         query.join([leftOuterJoin(sites, sites.id.equalsExp(dives.siteId))]);
@@ -1609,7 +1626,7 @@ class DiveRepository {
                 ? Value(source.name)
                 : const Value.absent(),
             weatherFetchedAt: stampProvenance
-                ? Value(_weatherStamp(fetchedAt))
+                ? Value(weatherStamp(fetchedAt))
                 : const Value.absent(),
             updatedAt: Value(now),
           ),
@@ -1710,7 +1727,7 @@ class DiveRepository {
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
             weatherSource: Value(source.name),
-            weatherFetchedAt: Value(_weatherStamp(fetchedAt)),
+            weatherFetchedAt: Value(weatherStamp(fetchedAt)),
             updatedAt: Value(now),
           ),
         );
@@ -2714,7 +2731,7 @@ class DiveRepository {
                 weatherDescription: Value(dive.weatherDescription),
                 weatherCode: Value(dive.weatherCode),
                 weatherSource: Value(dive.weatherSource?.name),
-                weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+                weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
                 // Surface interval and deco settings
                 surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
                 gradientFactorLow: Value(dive.gradientFactorLow),
@@ -3074,7 +3091,7 @@ class DiveRepository {
             weatherDescription: Value(dive.weatherDescription),
             weatherCode: Value(dive.weatherCode),
             weatherSource: Value(dive.weatherSource?.name),
-            weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+            weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
             // Surface interval and deco settings
             surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
             gradientFactorLow: Value(dive.gradientFactorLow),

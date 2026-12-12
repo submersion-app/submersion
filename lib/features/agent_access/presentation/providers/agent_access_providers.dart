@@ -27,6 +27,7 @@ import 'package:submersion/features/planner/data/services/stored_series_results.
 import 'package:submersion/features/planner/presentation/providers/plan_follow_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -300,6 +301,8 @@ class AgentAccessController {
         // dive list does.
         prepareQueryCaches: (diverId, tables) =>
             prepareQueryCachesFor(_ref, diverId, tables),
+        // The app's own conditions fetch, on its weather client.
+        conditions: _ref.read(bulkConditionsServiceProvider),
         writes: AgentWriteServices(
           records: records,
           plans: _ref.read(agentWritePlanStoreProvider),
