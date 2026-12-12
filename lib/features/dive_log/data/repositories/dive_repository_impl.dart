@@ -7103,22 +7103,16 @@ class DiveRepository {
   /// only timestamps and effective runtime, and this method sits on the
   /// residual-decompression lookback hot path (WS2, large-DB performance).
   ///
-  /// [sameDiverOnly] measures from the dive's own diver's previous dive, as
-  /// [getPreviousDiveTimes] picks it. The lookback passes it: that interval
-  /// off-gasses one person's tissues.
+  /// It measures from the dive's own diver's previous dive, as
+  /// [getPreviousDiveTimes] picks it: the interval off-gasses one person's
+  /// tissues, and a buddy's paired dive is not the diver's previous dive.
   // stats-scope-exempt: physiological interval between real dives, not a statistic
-  Future<Duration?> getSurfaceInterval(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  Future<Duration?> getSurfaceInterval(String diveId) async {
     try {
       final current = await getDiveTimes(diveId);
       if (current == null) return null;
 
-      final previous = await getPreviousDiveTimes(
-        diveId,
-        sameDiverOnly: sameDiverOnly,
-      );
+      final previous = await getPreviousDiveTimes(diveId);
       if (previous == null) return null;
 
       // Calculate interval: from previous dive exit to current dive entry
@@ -7230,8 +7224,8 @@ class DiveRepository {
   /// link meant for the real dive) whose effective start (entryTime,
   /// falling back to the legacy diveDateTime) is at or after [notBefore].
   /// Mirrors [getPreviousDiveTimes]'s predicate and ordering in reverse, with
-  /// an explicit diver filter: [getPreviousDiveTimes] has none by default,
-  /// because the surface interval a shared logbook shows spans every diver.
+  /// an explicit diver filter where [getPreviousDiveTimes] takes the dive's
+  /// own diver.
   ///
   /// Returns only the id, not a hydrated [domain.Dive]: the sole caller,
   /// [ChecklistDiveLinker], only compares identity, and that linker runs
@@ -7279,15 +7273,13 @@ class DiveRepository {
   /// A plan nobody has dived ([diveUndivedSql]) is the previous dive of another
   /// such plan only: a dive that happened looks past it (issue #3924).
   ///
-  /// By default this is any diver's dive: the gap a shared logbook shows. A
-  /// residual load is one person's, so the lookback passes [sameDiverOnly] and
-  /// reads the dive's own diver's dives, whichever diver is active (#3923).
-  /// `IS` matches a null owner: unassigned dives are one implicit diver's, as
-  /// in `quality_prefilters.dart`, and never pair with an assigned diver's.
-  Future<domain.DiveTimes?> getPreviousDiveTimes(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  /// It is the dive's own diver's previous dive, whichever diver is active
+  /// (#3923): a surface interval and a residual load are one person's, and a
+  /// buddy's copy of the same dive, logged a minute earlier, would otherwise
+  /// make the gap zero. `IS` matches a null owner: unassigned dives are one
+  /// implicit diver's, as in `quality_prefilters.dart`, and never pair with an
+  /// assigned diver's.
+  Future<domain.DiveTimes?> getPreviousDiveTimes(String diveId) async {
     final current = await getDiveTimes(diveId);
     if (current == null) return null;
 
@@ -7297,14 +7289,14 @@ class DiveRepository {
           '$_diveTimesSelect '
           'WHERE d.id != ? AND (d.entry_time < ? OR '
           '(d.entry_time IS NULL AND d.dive_date_time < ?)) '
-          '${sameDiverOnly ? 'AND d.diver_id IS ? ' : ''}'
+          'AND d.diver_id IS ? '
           '${current.isUndivedPlan ? '' : 'AND NOT ${diveUndivedSql('d')} '}'
           'ORDER BY d.entry_time DESC, d.dive_date_time DESC LIMIT 1',
           variables: [
             Variable<String>(diveId),
             Variable<int>(cutoff),
             Variable<int>(cutoff),
-            if (sameDiverOnly) Variable<String>(current.diverId),
+            Variable<String>(current.diverId),
           ],
           readsFrom: {_db.dives, _db.diveProfileSeries},
         )
