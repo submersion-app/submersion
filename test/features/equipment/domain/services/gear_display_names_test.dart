@@ -44,24 +44,24 @@ void main() {
 
     test('shows the diver\'s own identifier even on a unique name', () {
       final names = gearDisplayNames([
-        _item('a', 'HP100', identifier: 'JG1', serial: '111'),
+        _item('a', 'HP100', identifier: 'P1', serial: '111'),
         _item('b', 'AL80'),
       ]);
-      expect(names, {'a': 'HP100 · JG1', 'b': 'AL80'});
+      expect(names, {'a': 'HP100 · P1', 'b': 'AL80'});
     });
 
     test('prefers the identifier to the serial number on namesakes', () {
       final names = gearDisplayNames([
-        _item('a', 'HP100', identifier: 'JG1', serial: '111'),
-        _item('b', 'HP100', identifier: 'JG2', serial: '222'),
+        _item('a', 'HP100', identifier: 'P1', serial: '111'),
+        _item('b', 'HP100', identifier: 'P2', serial: '222'),
       ]);
-      expect(names, {'a': 'HP100 · JG1', 'b': 'HP100 · JG2'});
+      expect(names, {'a': 'HP100 · P1', 'b': 'HP100 · P2'});
     });
 
     test('skips an identifier the namesakes share', () {
       final names = gearDisplayNames([
-        _item('a', 'HP100', identifier: 'JG', serial: '111'),
-        _item('b', 'HP100', identifier: 'jg', serial: '222'),
+        _item('a', 'HP100', identifier: 'P', serial: '111'),
+        _item('b', 'HP100', identifier: 'p', serial: '222'),
       ]);
       expect(names, {'a': 'HP100 · 111', 'b': 'HP100 · 222'});
     });
