@@ -230,6 +230,80 @@ void main() {
       expect(stored.scaleFactor, 1);
     });
 
+    // A re-import replaces the route; what the diver set by hand on the
+    // old one must survive it.
+    test('a re-import keeps a rotation and scale set by hand', () async {
+      await _insertDive(db, 'd1');
+      final first = await writer.attach(
+        'd1',
+        _parsed(route: longRoute(), exitFix: exitFix),
+      );
+      await repo.updateCorrection(
+        first!,
+        const NavTrackCorrection(
+          anchor: origin,
+          headingOffsetDeg: 40,
+          scaleFactor: 1.5,
+        ),
+      );
+
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.id, isNot(first));
+      expect(stored.headingOffsetDeg, 40);
+      expect(stored.scaleFactor, 1.5);
+    });
+
+    test('a re-import keeps a start and end moved by hand', () async {
+      await _insertDive(db, 'd1');
+      final first = await writer.attach('d1', _parsed(route: longRoute()));
+      const movedStart = GeoPoint(47.31, -2.91);
+      const end = GeoPoint(47.32, -2.92);
+      await repo.updateCorrection(
+        first!,
+        const NavTrackCorrection(
+          anchor: movedStart,
+          endMode: NavTrackEndMode.point,
+          endPoint: end,
+          trustFraction: 0.3,
+        ),
+      );
+
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.anchor, movedStart);
+      expect(stored.endMode, NavTrackEndMode.point);
+      expect(stored.endPoint, end);
+      expect(stored.trustFraction, 0.3);
+      expect(stored.headingOffsetDeg, 0);
+      expect(stored.scaleFactor, 1);
+    });
+
+    test('a re-import fits a route nobody corrected', () async {
+      // Imported before the fit existed: no exit fix was read then.
+      await _insertDive(db, 'd1');
+      await writer.attach('d1', _parsed(route: longRoute()));
+
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, closeTo(90, 0.01));
+      expect(stored.scaleFactor, closeTo(2.5, 0.001));
+    });
+
+    test('a re-import refits a route left as the fit stored it', () async {
+      await _insertDive(db, 'd1');
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, closeTo(90, 0.01));
+      expect(stored.scaleFactor, closeTo(2.5, 0.001));
+    });
+
     test('leaves a dive that ends near its entry as recorded', () async {
       await _insertDive(db, 'd1');
       await writer.attach(
