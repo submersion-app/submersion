@@ -22294,7 +22294,7 @@ abstract class AppLocalizations {
   /// **'About'**
   String get diveSites_builtInPage_about;
 
-  /// Built-in site page, Nearby card: heading of the diver's own sites
+  /// Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites
   ///
   /// In en, this message translates to:
   /// **'Your sites'**
@@ -40466,6 +40466,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Satellite water conditions at the site'**
   String get siteDetailSection_reefHealth_description;
+
+  /// No description provided for @siteDetailSection_nearby_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other sites and built-in sites close by'**
+  String get siteDetailSection_nearby_description;
 
   /// No description provided for @siteDetailSection_marineLife_description.
   ///

@@ -2434,6 +2434,7 @@
   "siteDetailSection_features_description": "Auf der Tauchplatzkarte markierte Merkmale",
   "siteDetailSection_tide_description": "Gezeitenzyklusdiagramm und Zeiten",
   "siteDetailSection_reefHealth_description": "Satellitengestützte Wasserbedingungen am Tauchplatz",
+  "siteDetailSection_nearby_description": "Deine anderen Tauchplätze und eingebaute Tauchplätze in der Nähe",
   "siteDetailSection_marineLife_description": "An diesem Tauchplatz gesichtete Arten",
   "siteDetailSection_media_description": "Fotos, Videos und Dokumente, die dem Tauchplatz angehängt sind",
   "siteDetailSection_divePhotos_description": "Medien der an diesem Tauchplatz geloggten Tauchgänge",

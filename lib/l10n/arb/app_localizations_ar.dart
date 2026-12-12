@@ -26379,6 +26379,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أحوال المياه عبر الأقمار الصناعية في الموقع';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'مواقعك الأخرى والمواقع المدمجة القريبة';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'الأنواع التي شوهدت في هذا الموقع';
 

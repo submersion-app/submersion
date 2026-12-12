@@ -11490,6 +11490,7 @@
   "siteDetailSection_features_description": "A merülőhely térképén jelölt jellemzők",
   "siteDetailSection_tide_description": "Árapály-ciklus grafikon és időzítés",
   "siteDetailSection_reefHealth_description": "Műholdas vízviszonyok a merülőhelyen",
+  "siteDetailSection_nearby_description": "A többi merülőhelyed és a közeli beépített merülőhelyek",
   "siteDetailSection_marineLife_description": "Ezen a merülőhelyen látott fajok",
   "siteDetailSection_media_description": "A merülőhelyhez csatolt fotók, videók és dokumentumok",
   "siteDetailSection_divePhotos_description": "Az ezen a merülőhelyen naplózott merülések médiafájljai",

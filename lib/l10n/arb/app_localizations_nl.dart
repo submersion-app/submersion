@@ -25745,6 +25745,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Satellietwateromstandigheden bij de duikstek';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Je andere duikstekken en ingebouwde duikstekken in de buurt';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Soorten gezien bij deze duikstek';
 

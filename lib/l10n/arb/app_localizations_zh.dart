@@ -24569,6 +24569,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '潜水点的卫星水况';
 
   @override
+  String get siteDetailSection_nearby_description => '附近您的其他潜水点和内置潜水点';
+
+  @override
   String get siteDetailSection_marineLife_description => '在此潜水点见到的物种';
 
   @override

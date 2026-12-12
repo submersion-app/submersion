@@ -25893,6 +25893,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Condiciones del agua por satélite en el sitio';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Tus otros sitios y sitios integrados cercanos';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Especies vistas en este sitio';
 

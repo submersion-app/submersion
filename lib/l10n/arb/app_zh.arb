@@ -2482,6 +2482,7 @@
   "siteDetailSection_features_description": "在潜水点地图上标记的特征",
   "siteDetailSection_tide_description": "潮汐周期图和时间",
   "siteDetailSection_reefHealth_description": "潜水点的卫星水况",
+  "siteDetailSection_nearby_description": "附近您的其他潜水点和内置潜水点",
   "siteDetailSection_marineLife_description": "在此潜水点见到的物种",
   "siteDetailSection_media_description": "附加到潜水点的照片、视频和文档",
   "siteDetailSection_divePhotos_description": "在此潜水点记录的潜水中拍摄的照片和视频",

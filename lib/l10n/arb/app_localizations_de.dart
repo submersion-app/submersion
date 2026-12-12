@@ -25862,6 +25862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Satellitengestützte Wasserbedingungen am Tauchplatz';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Deine anderen Tauchplätze und eingebaute Tauchplätze in der Nähe';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'An diesem Tauchplatz gesichtete Arten';
 
