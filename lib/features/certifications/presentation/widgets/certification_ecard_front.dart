@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
@@ -22,11 +25,18 @@ class CertificationEcardFront extends StatelessWidget {
   /// The name of the diver holding this certification.
   final String diverName;
 
+  /// Archived or superseded: the card shows that instead of its expiry
+  /// (issue #5601).
+  final CertificationActivity activity;
+
   const CertificationEcardFront({
     super.key,
     required this.certification,
     required this.diverName,
+    this.activity = CertificationActivity.active,
   });
+
+  bool get _inactive => activity != CertificationActivity.active;
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +306,7 @@ class CertificationEcardFront extends StatelessWidget {
   /// because the card sits on an agency gradient, not on a theme surface. The
   /// lighter shades keep the text legible against a dark gradient.
   Color _expiryColor() {
+    if (_inactive) return Colors.white;
     if (certification.isExpired) return Colors.red.shade200;
     if (certification.expiresWithin(90)) return Colors.orange.shade200;
     return Colors.white;
@@ -338,6 +349,11 @@ class CertificationEcardFront extends StatelessWidget {
   /// Returns null rather than an empty box so the photo branch can decide
   /// whether to position anything at all.
   Widget? _buildStatusBadge(BuildContext context) {
+    // Neutral, like the list's badge: an inactive card no longer warns. A
+    // literal for the same reason as the others: it sits on the gradient.
+    final inactive = certificationActivityLabel(context.l10n, activity);
+    if (inactive != null) return _badge(inactive, Colors.blueGrey.shade700);
+
     if (certification.isExpired) {
       return _badge(
         context.l10n.certifications_ecard_statusBadge_expired,

@@ -4847,6 +4847,43 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'غير نشطة';
+
+  @override
+  String get certifications_status_superseded => 'مستبدلة';
+
+  @override
+  String get certifications_status_archived => 'مؤرشفة';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'محفوظة كسجل. لم تعد تنبّه أو تُحتسب.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'استُبدلت بالبطاقة الصادرة في $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'استُبدلت ببطاقة أحدث.';
+
+  @override
+  String get certifications_detail_action_archive => 'أرشفة';
+
+  @override
+  String get certifications_detail_action_restore => 'استعادة';
+
+  @override
+  String get certifications_detail_snackBar_archived => 'تمت أرشفة الشهادة';
+
+  @override
+  String get certifications_detail_snackBar_restored => 'تمت استعادة الشهادة';
+
+  @override
+  String get certifications_summary_stat_inactive => 'غير نشطة';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'خيارات إضافية';
 
   @override

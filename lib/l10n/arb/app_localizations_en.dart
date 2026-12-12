@@ -4662,6 +4662,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get certifications_list_section_inactive => 'Inactive';
+
+  @override
+  String get certifications_status_superseded => 'Superseded';
+
+  @override
+  String get certifications_status_archived => 'Archived';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Kept as a record. It no longer warns or counts.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Replaced by the card issued on $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Replaced by a newer card.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archive';
+
+  @override
+  String get certifications_detail_action_restore => 'Restore';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certification archived';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certification restored';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactive';
+
+  @override
   String get certifications_detail_tooltip_moreOptions => 'More options';
 
   @override

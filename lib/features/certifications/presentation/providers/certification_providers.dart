@@ -11,6 +11,7 @@ import 'package:submersion/features/certifications/data/repositories/certificati
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/domain/constants/certification_field.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
@@ -374,7 +375,33 @@ class CertificationListNotifier
     await _repository.deleteCertification(id);
     await refresh();
   }
+
+  /// Archives [id], or restores it (issue #5601).
+  Future<void> setArchived(String id, {required bool archived}) async {
+    await _repository.setArchived(id, archived: archived);
+    await refresh();
+    _ref.invalidate(certificationByIdProvider(id));
+  }
 }
+
+/// Each of the active diver's superseded certifications mapped to the newest
+/// card that replaces it (issue #5601). Empty until the list loads, so a
+/// card never reads as superseded on a guess.
+final certificationSupersessionProvider = Provider<Map<String, Certification>>(
+  (ref) => supersedingCertifications(
+    ref.watch(certificationListNotifierProvider).value ?? const [],
+  ),
+);
+
+/// [certification]'s activity: archived by hand, superseded by a newer card
+/// of the diver's, or active.
+CertificationActivity watchCertificationActivity(
+  WidgetRef ref,
+  Certification certification,
+) => certificationActivity(
+  certification,
+  ref.watch(certificationSupersessionProvider),
+);
 
 final certificationListNotifierProvider =
     StateNotifierProvider<

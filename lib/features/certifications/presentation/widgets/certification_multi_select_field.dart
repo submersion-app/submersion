@@ -9,6 +9,8 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -291,6 +293,11 @@ class _CertificationMultiPickerSheetState
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _working.contains(cert.id);
     final units = ref.watch(unitFormatterProvider);
+    // An outgrown or renewed card stays choosable: linking a course to the
+    // card it produced is history (issue #5601). It says what it is instead
+    // of warning.
+    final activity = watchCertificationActivity(ref, cert);
+    final inactive = certificationActivityLabel(l10n, activity);
     final title = certificationTitleL10n(cert, l10n, catalog: catalog);
     final credentials = certificationCredentialsLineL10n(
       cert,
@@ -324,7 +331,7 @@ class _CertificationMultiPickerSheetState
         '$name'
         '${cert.issueDate != null ? ', issued ${units.formatDate(cert.issueDate)}' : ''}'
         '${selected ? ', selected' : ''}'
-        '${cert.isExpired ? ', expired' : ''}'
+        '${inactive != null ? ', $inactive' : (cert.isExpired ? ', expired' : '')}'
         '${linked != null ? ', $linked' : ''}';
 
     return Semantics(
@@ -341,7 +348,9 @@ class _CertificationMultiPickerSheetState
         onChanged: (_) => _toggle(cert.id),
         title: Text(title),
         subtitle: Text(linked != null ? '$dated\n$linked' : dated),
-        secondary: cert.isExpired
+        secondary: inactive != null
+            ? CertificationInactiveBadge(activity: activity)
+            : cert.isExpired
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(

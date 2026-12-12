@@ -78,6 +78,55 @@ void main() {
 
       expect(groups.single.certifications.map((c) => c.id), ['b', 'a']);
     });
+
+    test('archived and superseded cards go to Inactive, last (#5601)', () {
+      final archived = cert(
+        'archived',
+        expiryDate: DateTime(2020, 1, 1),
+      ).copyWith(isArchived: true);
+      final superseded = cert('old', expiryDate: DateTime(2021, 1, 1));
+      final renewal = cert(
+        'new',
+        expiryDate: DateTime.now().add(const Duration(days: 400)),
+      );
+
+      final groups = groupCertificationsFor(
+        CertificationGroupBy.status,
+        [archived, superseded, renewal],
+        l10n: l10n,
+        superseding: {'old': renewal},
+      );
+
+      expect(groups.map((g) => g.key), ['valid', 'inactive']);
+      expect(groups.last.certifications.map((c) => c.id), ['archived', 'old']);
+    });
+
+    test('flattening puts the inactive cards last', () {
+      final archived = cert('archived').copyWith(isArchived: true);
+      final valid = cert('valid');
+
+      expect(
+        flattenCertificationGroups(
+          CertificationGroupBy.status,
+          [archived, valid],
+          l10n: l10n,
+        ).map((c) => c.id),
+        ['valid', 'archived'],
+      );
+    });
+
+    test('agency grouping keeps inactive cards in their agency', () {
+      final archived = cert('archived').copyWith(isArchived: true);
+      final groups = groupCertificationsFor(
+        CertificationGroupBy.agency,
+        [archived, cert('active')],
+        l10n: l10n,
+      );
+      expect(groups.single.certifications.map((c) => c.id), [
+        'archived',
+        'active',
+      ]);
+    });
   });
 
   group('groupCertificationsFor agency', () {
