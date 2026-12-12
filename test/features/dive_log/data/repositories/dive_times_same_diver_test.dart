@@ -7,8 +7,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 
 import '../../../../helpers/test_database.dart';
 
-/// Exposure history reads one diver's dives; the logbook's surface interval
-/// still spans them all (#3923).
+/// A surface interval, and the exposure history behind it, reads one diver's
+/// dives (#3923): a buddy's paired dive is not the diver's previous dive.
 void main() {
   late AppDatabase db;
   late DiveRepository repository;
@@ -56,43 +56,21 @@ void main() {
   });
 
   group('getPreviousDiveTimes', () {
-    test('sameDiverOnly walks past another diver\'s later dive', () async {
+    test('walks past another diver\'s later dive', () async {
       await seed('alice-prior', 'alice', nine);
       await seed('bob-prior', 'bob', eleven);
       await seed('alice-current', 'alice', noon);
 
-      final own = await repository.getPreviousDiveTimes(
-        'alice-current',
-        sameDiverOnly: true,
-      );
+      final own = await repository.getPreviousDiveTimes('alice-current');
 
       expect(own?.id, 'alice-prior');
     });
 
-    test(
-      'sameDiverOnly finds nothing when only another diver dived before',
-      () async {
-        await seed('bob-prior', 'bob', eleven);
-        await seed('alice-current', 'alice', noon);
-
-        expect(
-          await repository.getPreviousDiveTimes(
-            'alice-current',
-            sameDiverOnly: true,
-          ),
-          isNull,
-        );
-      },
-    );
-
-    test('by default it is still any diver in the logbook', () async {
-      await seed('alice-prior', 'alice', nine);
+    test('finds nothing when only another diver dived before', () async {
       await seed('bob-prior', 'bob', eleven);
       await seed('alice-current', 'alice', noon);
 
-      final previous = await repository.getPreviousDiveTimes('alice-current');
-
-      expect(previous?.id, 'bob-prior');
+      expect(await repository.getPreviousDiveTimes('alice-current'), isNull);
     });
 
     test('unassigned dives share a history that stays apart from an assigned '
@@ -102,44 +80,67 @@ void main() {
       await seed('solo-current', null, noon);
       await seed('bob-current', 'bob', noon.add(const Duration(hours: 1)));
 
-      final solo = await repository.getPreviousDiveTimes(
-        'solo-current',
-        sameDiverOnly: true,
-      );
-      final bob = await repository.getPreviousDiveTimes(
-        'bob-current',
-        sameDiverOnly: true,
-      );
+      final solo = await repository.getPreviousDiveTimes('solo-current');
+      final bob = await repository.getPreviousDiveTimes('bob-current');
 
       expect(solo?.id, 'solo-prior');
       expect(bob?.id, 'bob-prior');
+
+      // The SQL path pairs NULL owners with IS too: with `=` the unassigned
+      // dive's table and Insights interval would go blank.
+      const soloGap = Duration(hours: 2, minutes: 30);
+      expect((await repository.getSurfaceIntervals())['solo-current'], soloGap);
+      expect(await repository.getSurfaceIntervalsFor(['solo-current']), {
+        'solo-current': soloGap,
+      });
     });
   });
 
   group('getSurfaceInterval', () {
-    test('sameDiverOnly measures from the diver\'s own last dive', () async {
-      await seed('alice-prior', 'alice', nine);
-      await seed('bob-prior', 'bob', eleven);
-      await seed('alice-current', 'alice', noon);
-
-      expect(
-        await repository.getSurfaceInterval(
-          'alice-current',
-          sameDiverOnly: true,
-        ),
-        const Duration(hours: 2, minutes: 30),
-      );
-    });
-
-    test('by default it is still the logbook\'s gap', () async {
+    test('measures from the diver\'s own last dive', () async {
       await seed('alice-prior', 'alice', nine);
       await seed('bob-prior', 'bob', eleven);
       await seed('alice-current', 'alice', noon);
 
       expect(
         await repository.getSurfaceInterval('alice-current'),
-        const Duration(minutes: 30),
+        const Duration(hours: 2, minutes: 30),
       );
+    });
+
+    // Two divers log the same dive; the buddy's copy starts a minute or two
+    // earlier. It must not make the diver's surface interval zero.
+    test(
+      'a buddy\'s paired dive just before is not the previous dive',
+      () async {
+        await seed('alice-prior', 'alice', nine);
+        await seed('bob-paired', 'bob', noon);
+        await seed(
+          'alice-paired',
+          'alice',
+          noon.add(const Duration(minutes: 2)),
+        );
+
+        expect(
+          await repository.getSurfaceInterval('alice-paired'),
+          const Duration(hours: 2, minutes: 32),
+        );
+        expect(
+          (await repository.getSurfaceIntervals())['alice-paired'],
+          const Duration(hours: 2, minutes: 32),
+        );
+        expect((await repository.getSurfaceIntervalsFor(['alice-paired'])), {
+          'alice-paired': const Duration(hours: 2, minutes: 32),
+        });
+      },
+    );
+
+    test('the first dive of a diver has none, whatever others dived', () async {
+      await seed('bob-paired', 'bob', noon);
+      await seed('alice-paired', 'alice', noon.add(const Duration(minutes: 2)));
+
+      expect(await repository.getSurfaceInterval('alice-paired'), isNull);
+      expect((await repository.getSurfaceIntervals())['alice-paired'], isNull);
     });
   });
 

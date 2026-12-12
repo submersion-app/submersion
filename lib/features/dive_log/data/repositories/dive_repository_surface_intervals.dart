@@ -8,7 +8,8 @@ extension DiveSurfaceIntervals on DiveRepository {
   /// A first dive, or an id that names no dive, is left out.
   ///
   /// Only the rows returned are narrowed to [ids]; the previous dive is still
-  /// looked for across the whole log, so the gap matches [getSurfaceIntervals].
+  /// looked for across the same diver's whole log, so the gap matches
+  /// [getSurfaceIntervals].
   // stats-scope-exempt: physiological interval between real dives, not a statistic
   Future<Map<String, Duration>> getSurfaceIntervalsFor(List<String> ids) async {
     final result = <String, Duration>{};

@@ -1895,17 +1895,11 @@ _lookBackPastUnknownDives<T extends Object>(
   Duration? unknownDiveAge;
   T? known;
   while (known == null) {
-    final previousDive = await repository.getPreviousDiveTimes(
-      cursor,
-      sameDiverOnly: true,
-    );
+    final previousDive = await repository.getPreviousDiveTimes(cursor);
     if (previousDive == null) break;
 
     // Null despite a previous dive means its query failed and was logged.
-    final interval = await repository.getSurfaceInterval(
-      cursor,
-      sameDiverOnly: true,
-    );
+    final interval = await repository.getSurfaceInterval(cursor);
     if (interval == null) throw StateError('No surface interval: $cursor');
     surfaceTime += interval;
     if (surfaceTime >= window) break;
