@@ -31806,6 +31806,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sugiere las especies de tus fotos. Funciona en este dispositivo. Tus fotos nunca salen de él.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Instala ffmpeg para identificar también las especies de tus vídeos.';
+
+  @override
   String get settings_speciesId_model => 'Modelo';
 
   @override

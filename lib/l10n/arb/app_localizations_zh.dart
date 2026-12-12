@@ -29943,6 +29943,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+
+  @override
   String get settings_speciesId_model => '模型';
 
   @override

@@ -30397,6 +30397,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真に写っている種を提案します。処理はこのデバイス上で行われ、写真が外部に送信されることはありません。';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
+
+  @override
   String get settings_speciesId_model => 'モデル';
 
   @override

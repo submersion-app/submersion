@@ -31014,6 +31014,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
+
+  @override
   String get settings_speciesId_model => 'מודל';
 
   @override

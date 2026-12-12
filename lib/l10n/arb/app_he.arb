@@ -9034,6 +9034,7 @@
   "speciesId_downloadPrompt_setUp": "הגדרה",
   "settings_speciesId_intro": "מציע את המינים בתמונות ובסרטונים שלך. פועל במכשיר הזה. התמונות והסרטונים שלך לא יוצאים ממנו לעולם.",
   "settings_speciesId_introPhotos": "מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.",
+  "settings_speciesId_linuxFfmpegHint": "התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.",
   "settings_speciesId_model": "מודל",
   "settings_speciesId_modelNotDownloaded": "לא הורד",
   "settings_speciesId_modelNotAvailable": "עדיין לא זמין",

@@ -50106,7 +50106,7 @@ abstract class AppLocalizations {
   /// **'Suggest the species in your photos and videos'**
   String get settings_speciesId_entrySubtitle;
 
-  /// The settings entry subtitle on Linux, where the app has no video player and only photos are looked at.
+  /// The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at.
   ///
   /// In en, this message translates to:
   /// **'Suggest the species in your photos'**
@@ -50153,6 +50153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
+
+  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ffmpeg to identify species in your videos too.'**
+  String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
   ///

@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
+
+void main() {
+  setUp(() => addTearDown(resetLinuxFfmpegFound));
+
+  ProviderContainer container({
+    required bool linux,
+    required void Function() onProbe,
+  }) => ProviderContainer(
+    overrides: [
+      isLinuxPlatformProvider.overrideWithValue(linux),
+      ffmpegProbeProvider.overrideWithValue(() async {
+        onProbe();
+        linuxFfmpegFound = true;
+        return true;
+      }),
+    ],
+  );
+
+  test('on Linux it looks for ffmpeg and reports what it found', () async {
+    var probes = 0;
+    final c = container(linux: true, onProbe: () => probes++);
+    addTearDown(c.dispose);
+    expect(await c.read(linuxFfmpegCheckProvider.future), isTrue);
+    expect(probes, 1);
+  });
+
+  test('it looks again each time a page opens, so a newly installed ffmpeg '
+      'counts', () async {
+    var probes = 0;
+    final c = container(linux: true, onProbe: () => probes++);
+    addTearDown(c.dispose);
+    final first = c.listen(linuxFfmpegCheckProvider, (_, _) {});
+    await c.read(linuxFfmpegCheckProvider.future);
+    first.close();
+    await Future<void>.delayed(Duration.zero);
+    final second = c.listen(linuxFfmpegCheckProvider, (_, _) {});
+    addTearDown(second.close);
+    await c.read(linuxFfmpegCheckProvider.future);
+    expect(probes, 2);
+  });
+
+  test('off Linux it never looks', () async {
+    var probes = 0;
+    final c = container(linux: false, onProbe: () => probes++);
+    addTearDown(c.dispose);
+    expect(await c.read(linuxFfmpegCheckProvider.future), isFalse);
+    expect(probes, 0);
+  });
+}

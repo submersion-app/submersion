@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/species_id/domain/entities/naming_level.dart
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
@@ -145,6 +147,65 @@ void main() {
     expect(find.text('Identify species when I open a photo'), findsOneWidget);
     expect(find.textContaining('photos and videos'), findsNothing);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  group('ffmpeg on Linux (#5195)', () {
+    const hint = 'Install ffmpeg to identify species in your videos too.';
+
+    testWidgets('without ffmpeg the page says how to scan videos', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        extra: [
+          isLinuxPlatformProvider.overrideWithValue(true),
+          linuxFfmpegCheckProvider.overrideWith((ref) async => false),
+        ],
+      );
+      expect(find.text(hint), findsOneWidget);
+      expect(find.textContaining('photos and videos'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('with ffmpeg it speaks of photos and videos, with no hint', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      addTearDown(resetLinuxFfmpegFound);
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        extra: [
+          isLinuxPlatformProvider.overrideWithValue(true),
+          linuxFfmpegCheckProvider.overrideWith((ref) async {
+            linuxFfmpegFound = true;
+            return true;
+          }),
+        ],
+      );
+      expect(find.text(hint), findsNothing);
+      expect(
+        find.text('Identify species when I open a photo or video'),
+        findsOneWidget,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('off Linux there is never a hint', (tester) async {
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        extra: [
+          isLinuxPlatformProvider.overrideWithValue(false),
+          linuxFfmpegCheckProvider.overrideWith((ref) async => false),
+        ],
+      );
+      expect(find.text(hint), findsNothing);
+    });
   });
 
   testWidgets('opening the page checks the model', (tester) async {
