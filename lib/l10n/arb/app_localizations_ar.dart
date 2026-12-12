@@ -24859,6 +24859,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'حل المشكلة';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'فرط ثاني أكسيد الكربون';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'إجهاد';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'تخفيف الضغط';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
+  }
+
+  @override
   String plannerCanvas_scrub_readout(String minutes, String depth) {
     return 'RT $minutes′ · $depth';
   }

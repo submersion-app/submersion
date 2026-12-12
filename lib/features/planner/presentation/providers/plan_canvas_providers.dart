@@ -30,6 +30,7 @@ import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -169,6 +170,10 @@ class PlanCanvasSeries {
   final double maxTimeSeconds;
   final double maxDepth;
 
+  /// The bailout's breathing-rate phases along the time axis (issue #5646).
+  /// Empty on every series but the bailout's.
+  final List<CanvasRmvBand> rmvBands;
+
   const PlanCanvasSeries({
     required this.profile,
     required this.ceiling,
@@ -178,6 +183,7 @@ class PlanCanvasSeries {
     required this.stopLabels,
     required this.maxTimeSeconds,
     required this.maxDepth,
+    this.rmvBands = const [],
   });
 
   bool get isEmpty => profile.length < 2;
@@ -370,6 +376,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
     stopLabels: stopLabels,
     maxTimeSeconds: profile.isEmpty ? 0.0 : profile.last.timeSeconds,
     maxDepth: maxDepth,
+    rmvBands: bailoutRmvBands(worst),
   );
 }
 

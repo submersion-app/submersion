@@ -38,6 +38,13 @@ class PlanChartPalette {
   final Color readoutBorder;
   final Color readoutText;
 
+  /// The bailout's breathing-rate phases along the time axis (issue #5646):
+  /// the problem-solving hold, hypercapnia, stressed and deco.
+  final Color rmvProblemSolving;
+  final Color rmvHypercapnia;
+  final Color rmvStressed;
+  final Color rmvDeco;
+
   const PlanChartPalette({
     required this.backdrop,
     required this.gridLine,
@@ -63,6 +70,10 @@ class PlanChartPalette {
     required this.readoutBackground,
     required this.readoutBorder,
     required this.readoutText,
+    required this.rmvProblemSolving,
+    required this.rmvHypercapnia,
+    required this.rmvStressed,
+    required this.rmvDeco,
   });
 
   factory PlanChartPalette.of(
@@ -104,6 +115,10 @@ class PlanChartPalette {
       readoutBackground: scheme.surfaceContainerHighest.withValues(alpha: 0.95),
       readoutBorder: scheme.outline.withValues(alpha: 0.3),
       readoutText: scheme.onSurface,
+      rmvProblemSolving: scheme.tertiary,
+      rmvHypercapnia: scheme.error,
+      rmvStressed: scheme.secondary,
+      rmvDeco: scheme.primary,
     );
   }
 
@@ -133,7 +148,11 @@ class PlanChartPalette {
       other.scrubCursor == scrubCursor &&
       other.readoutBackground == readoutBackground &&
       other.readoutBorder == readoutBorder &&
-      other.readoutText == readoutText;
+      other.readoutText == readoutText &&
+      other.rmvProblemSolving == rmvProblemSolving &&
+      other.rmvHypercapnia == rmvHypercapnia &&
+      other.rmvStressed == rmvStressed &&
+      other.rmvDeco == rmvDeco;
 
   @override
   int get hashCode => Object.hashAll([
@@ -161,5 +180,9 @@ class PlanChartPalette {
     readoutBackground,
     readoutBorder,
     readoutText,
+    rmvProblemSolving,
+    rmvHypercapnia,
+    rmvStressed,
+    rmvDeco,
   ]);
 }

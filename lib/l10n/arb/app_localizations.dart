@@ -38079,6 +38079,36 @@ abstract class AppLocalizations {
   /// **'TTS {minutes}′'**
   String plannerCanvas_scrub_tts(String minutes);
 
+  /// Bailout chart scrub readout: the problem-solving hold at the failure depth
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solving'**
+  String get plannerCanvas_rmvPhase_problemSolving;
+
+  /// Bailout chart scrub readout: the hypercapnia breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Hypercapnia'**
+  String get plannerCanvas_rmvPhase_hypercapnia;
+
+  /// Bailout chart scrub readout: the stressed breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Stressed'**
+  String get plannerCanvas_rmvPhase_stressed;
+
+  /// Bailout chart scrub readout: the deco breathing-rate phase
+  ///
+  /// In en, this message translates to:
+  /// **'Deco'**
+  String get plannerCanvas_rmvPhase_deco;
+
+  /// Bailout chart scrub readout: breathing-rate phase and its rate
+  ///
+  /// In en, this message translates to:
+  /// **'{phase} {rate}'**
+  String plannerCanvas_scrub_rmv(String phase, String rate);
+
   /// No description provided for @plannerCanvas_scrub_readout.
   ///
   /// In en, this message translates to:

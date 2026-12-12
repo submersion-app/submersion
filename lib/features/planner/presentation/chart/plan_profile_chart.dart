@@ -17,6 +17,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_geomet
 import 'package:submersion/features/planner/presentation/chart/plan_chart_keyboard.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_overlay_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_rmv_band_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_waypoint_actions.dart';
@@ -676,6 +677,19 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                         ),
                       ),
                     ),
+                    if (series.rmvBands.isNotEmpty)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: CustomPaint(
+                            key: const Key('planChartRmvBand'),
+                            painter: PlanRmvBandPainter(
+                              geometry: geometry,
+                              palette: palette,
+                              bands: series.rmvBands,
+                            ),
+                          ),
+                        ),
+                      ),
                     Positioned.fill(
                       child: Consumer(
                         builder: (context, ref, _) {
