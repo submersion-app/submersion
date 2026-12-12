@@ -1280,7 +1280,7 @@
   "certifications_list_section_inactive": "Inaktiv",
   "certifications_status_superseded": "Abgelöst",
   "certifications_status_archived": "Archiviert",
-  "certifications_detail_status_archivedHint": "Als Nachweis aufbewahrt. Sie warnt nicht mehr und zählt nicht mehr mit.",
+  "certifications_detail_status_archivedHint": "Als Nachweis aufbewahrt: warnt nicht mehr und zählt nicht mehr mit.",
   "certifications_detail_status_supersededBy": "Abgelöst durch die Karte vom {date}.",
   "certifications_detail_status_supersededByNewer": "Abgelöst durch eine neuere Karte.",
   "certifications_detail_action_archive": "Archivieren",

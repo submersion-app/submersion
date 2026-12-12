@@ -520,6 +520,8 @@ final covered = <String, String>{
     'createCertification',
     'updateCertification',
     'deleteCertification',
+    // Archive and Restore (issue #5601), through the write family's update.
+    'setArchived',
   ])
     '$certs/certification_repository.dart:$method': 'certifications',
   for (final (method, entity) in const [

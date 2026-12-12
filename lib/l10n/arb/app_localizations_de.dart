@@ -4735,7 +4735,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get certifications_detail_status_archivedHint =>
-      'Als Nachweis aufbewahrt. Sie warnt nicht mehr und zählt nicht mehr mit.';
+      'Als Nachweis aufbewahrt: warnt nicht mehr und zählt nicht mehr mit.';
 
   @override
   String certifications_detail_status_supersededBy(Object date) {
