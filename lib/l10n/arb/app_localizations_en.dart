@@ -63242,6 +63242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_gas => 'Gas mix';
 
   @override
+  String get query_dives_timeOfDay => 'Time of day';
+
+  @override
   String get query_dives_tankConfig => 'Cylinder configuration';
 
   @override

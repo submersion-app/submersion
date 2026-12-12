@@ -60235,6 +60235,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_gas => '气体混合';
 
   @override
+  String get query_dives_timeOfDay => '时段';
+
+  @override
   String get query_dives_tankConfig => '气瓶配置';
 
   @override

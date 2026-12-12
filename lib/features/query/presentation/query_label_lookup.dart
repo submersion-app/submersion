@@ -261,6 +261,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_tankConfig;
     case 'query_dives_tanks':
       return l10n.query_dives_tanks;
+    case 'query_dives_timeOfDay':
+      return l10n.query_dives_timeOfDay;
     case 'query_dives_trip':
       return l10n.query_dives_trip;
     case 'query_dives_types':

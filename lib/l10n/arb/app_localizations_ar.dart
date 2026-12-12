@@ -65219,6 +65219,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_gas => 'خليط الغاز';
 
   @override
+  String get query_dives_timeOfDay => 'وقت اليوم';
+
+  @override
   String get query_dives_tankConfig => 'تكوين الأسطوانات';
 
   @override

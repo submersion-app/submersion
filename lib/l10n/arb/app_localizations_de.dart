@@ -64090,6 +64090,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_gas => 'Gasgemisch';
 
   @override
+  String get query_dives_timeOfDay => 'Tageszeit';
+
+  @override
   String get query_dives_tankConfig => 'Flaschenkonfiguration';
 
   @override

@@ -29,6 +29,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_name_key.dart';
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
+import 'package:submersion/features/insights/data/time_of_day_sql_function.dart';
 
 /// `unicode_lower(text)`: [text] lower-cased by Dart's `toLowerCase`, the
 /// same folding the Dart side of a comparison uses. NULL stays NULL and a
@@ -94,6 +95,7 @@ void registerAppSqlFunctions(CommonDatabase db) {
     deterministic: true,
   );
   registerTankConfigurationFunctions(db);
+  registerTimeOfDayFunction(db);
   db.createFunction(
     functionName: kCatalogueNameKeyFunction,
     function: _catalogueNameKey,

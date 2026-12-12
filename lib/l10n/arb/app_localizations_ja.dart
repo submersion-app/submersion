@@ -61551,6 +61551,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_gas => '混合ガス';
 
   @override
+  String get query_dives_timeOfDay => '時間帯';
+
+  @override
   String get query_dives_tankConfig => 'タンク構成';
 
   @override

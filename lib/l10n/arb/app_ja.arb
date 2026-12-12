@@ -18740,6 +18740,7 @@
   "query_dives_gear": "器材",
   "query_dives_hasProfile": "プロファイルあり",
   "query_dives_gas": "混合ガス",
+  "query_dives_timeOfDay": "時間帯",
   "query_dives_tankConfig": "タンク構成",
   "query_dives_stages": "ステージ",
   "query_dives_decoGas": "減圧ガス",

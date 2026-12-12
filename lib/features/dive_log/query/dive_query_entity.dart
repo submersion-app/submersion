@@ -21,7 +21,9 @@ import 'package:submersion/features/equipment/data/repositories/tank_regulator_s
 import 'package:submersion/features/insights/data/dive_filter_sql.dart';
 import 'package:submersion/features/insights/data/repositories/site_entry_method_sql.dart';
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
+import 'package:submersion/features/insights/data/time_of_day_sql.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
+import 'package:submersion/features/insights/domain/time_of_day_bucket.dart';
 import 'package:submersion/features/marine_life/query/sighting_text_search.dart';
 
 /// Every field and relation a dive query can name (#2365). This file is
@@ -410,6 +412,18 @@ final QueryEntity diveQueryEntity = QueryEntity(
         'saturday': 6,
         'sunday': 0,
       },
+    ),
+    // Dawn, morning, afternoon, dusk or night by sunrise and sunset at the
+    // dive's site (issue #5623), the Time Patterns chart's own buckets, so a
+    // rule can mark the chart's night dives and an agent can find them.
+    QueryField(
+      key: 'timeOfDay',
+      type: FieldType.enumName,
+      sql: diveTimeOfDaySql('{r}'),
+      emptySql: "${diveTimeOfDaySql('{r}')} IS NULL",
+      labelKey: _label('timeOfDay'),
+      enumValues: _names(TimeOfDayBucket.values),
+      tables: kDiveTimeOfDayTables,
     ),
     // Whole minutes, truncated, mirroring Duration.inMinutes in the old
     // apply(); the list path used seconds * 60 and disagreed with the

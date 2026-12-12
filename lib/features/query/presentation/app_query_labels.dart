@@ -87,6 +87,15 @@ class AppQueryLabels implements QueryLabels {
           'trimix' => _l10n.insights_focus_gas_trimix,
           _ => value,
         };
+      case 'query_dives_timeOfDay':
+        return switch (value) {
+          'dawn' => _l10n.insights_timePatterns_timeOfDay_dawn,
+          'morning' => _l10n.insights_timePatterns_timeOfDay_morning,
+          'afternoon' => _l10n.insights_timePatterns_timeOfDay_afternoon,
+          'dusk' => _l10n.insights_timePatterns_timeOfDay_dusk,
+          'night' => _l10n.insights_timePatterns_timeOfDay_night,
+          _ => value,
+        };
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null
