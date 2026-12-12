@@ -2697,6 +2697,7 @@ class DiveRepository {
                 entryMethod: Value(dive.entryMethod?.name),
                 exitMethod: Value(dive.exitMethod?.name),
                 waterType: Value(dive.waterType?.name),
+                exposureProtection: Value(dive.exposureProtection?.name),
                 altitude: Value(dive.altitude),
                 surfacePressure: Value(dive.surfacePressure),
                 // Entry/exit GPS (previously dropped on create, so file-imported
@@ -3063,6 +3064,7 @@ class DiveRepository {
             entryMethod: Value(dive.entryMethod?.name),
             exitMethod: Value(dive.exitMethod?.name),
             waterType: Value(dive.waterType?.name),
+            exposureProtection: Value(dive.exposureProtection?.name),
             altitude: Value(dive.altitude),
             surfacePressure: Value(dive.surfacePressure),
             // Weather conditions
@@ -5528,6 +5530,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null
@@ -5992,6 +5996,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null

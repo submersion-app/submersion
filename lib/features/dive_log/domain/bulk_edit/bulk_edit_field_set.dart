@@ -54,6 +54,10 @@ enum BulkField {
   scrubberType,
   scrubberDuration,
 
+  /// What the diver wore, for a suit that is not in their gear (#5144).
+  /// Lives with the equipment in the form, as on a single dive.
+  exposureProtection,
+
   /// The active diver's own roles on the dive. Lives in the Buddies group of
   /// the form, because that is where the single-dive editor puts it (#1220).
   /// Applied by DiverRolesOp rather than as a scalar column (#1221).
@@ -121,6 +125,7 @@ class BulkScalarInputs {
     this.diluentHe,
     this.scrubberType,
     this.scrubberDuration,
+    this.exposureProtection,
     this.notes,
   });
 
@@ -182,6 +187,7 @@ class BulkScalarInputs {
   final double? diluentHe;
   final String? scrubberType;
   final int? scrubberDuration;
+  final String? exposureProtection; // .name
 
   final String? notes;
 }
@@ -298,6 +304,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.scrubberType => c.copyWith(scrubberType: Value(i.scrubberType)),
       BulkField.scrubberDuration => c.copyWith(
         scrubberDurationMinutes: Value(i.scrubberDuration),
+      ),
+      BulkField.exposureProtection => c.copyWith(
+        exposureProtection: Value(i.exposureProtection),
       ),
       // Rides DiverRolesOp: a role set lives in dive_diver_roles (#1221).
       BulkField.diverRole => c,

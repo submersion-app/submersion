@@ -447,6 +447,7 @@ class DiveMergeBuilder {
       entryMethod: _firstNonNull(sorted, (d) => d.entryMethod),
       exitMethod: _firstNonNull(sorted, (d) => d.exitMethod),
       waterType: _firstNonNull(sorted, (d) => d.waterType),
+      exposureProtection: _firstNonNull(sorted, (d) => d.exposureProtection),
       altitude: _firstNonNull(sorted, (d) => d.altitude),
       surfacePressure: _firstNonNull(sorted, (d) => d.surfacePressure),
       gradientFactorLow: _firstNonNull(sorted, (d) => d.gradientFactorLow),

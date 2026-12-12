@@ -13,12 +13,15 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_environment_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_environment_fields.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
@@ -112,6 +115,7 @@ void main() {
     surfaceConditions: 'Calm',
     entryMethod: EntryMethod.shore,
     exitMethod: EntryMethod.boat,
+    exposureProtection: ExposureProtection.wetsuit,
   );
 
   group('the editor', () {
@@ -216,6 +220,7 @@ void main() {
         l10n.diveLog_edit_label_surfaceConditions,
         l10n.diveLog_edit_label_entryMethod,
         l10n.diveLog_edit_label_exitMethod,
+        l10n.diveLog_edit_label_exposureProtection,
       ];
       final tops = [
         for (final label in labels) tester.getTopLeft(find.text(label)).dy,
@@ -597,6 +602,92 @@ void main() {
 
       expect(controller.session!.working.entryMethod, EntryMethod.shore);
       expect(controller.session!.working.exitMethod, EntryMethod.ladder);
+    });
+
+    testWidgets('exposure protection is picked on the card (issue #5144)', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, bare);
+      final l10n = l10nOf(tester);
+      expect(
+        find.text(l10n.diveLog_edit_exposureProtectionCaption),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(l10n.diveLog_edit_label_exposureProtection));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.enum_exposureProtection_semiDry).last);
+      await tester.pumpAndSettle();
+
+      final session = controller.session!;
+      expect(session.working.exposureProtection, ExposureProtection.semiDry);
+      expect(session.changedCardIds, {_cardId});
+
+      // Not specified clears it again.
+      await tester.tap(find.text(l10n.diveLog_edit_label_exposureProtection));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.diveLog_edit_notSpecified).last);
+      await tester.pumpAndSettle();
+      expect(session.working.exposureProtection, isNull);
+    });
+
+    testWidgets('a suit in the gear sets exposure protection and locks it', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(
+        tester,
+        bare.copyWith(
+          exposureProtection: ExposureProtection.shorty,
+          gear: looseGear(const [
+            EquipmentItem(
+              id: 'w',
+              name: 'Full 5mm',
+              type: EquipmentType.wetsuit,
+            ),
+            EquipmentItem(
+              id: 'd',
+              name: 'Dry One',
+              type: EquipmentType.drysuit,
+            ),
+          ]),
+        ),
+      );
+      final l10n = l10nOf(tester);
+
+      expect(find.byType(EnumPickerRow<ExposureProtection>), findsNothing);
+      final row = find.widgetWithText(
+        FormRow,
+        l10n.diveLog_edit_label_exposureProtection,
+      );
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.link)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text(l10n.enum_exposureProtection_drysuit),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.diveLog_edit_exposureProtectionFromGear('Dry One')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.diveLog_edit_exposureProtectionCaption),
+        findsNothing,
+      );
+
+      // Tapping the row picks nothing: the dive's own pick is kept.
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        controller.session!.working.exposureProtection,
+        ExposureProtection.shorty,
+      );
     });
 
     group('Fetch', () {

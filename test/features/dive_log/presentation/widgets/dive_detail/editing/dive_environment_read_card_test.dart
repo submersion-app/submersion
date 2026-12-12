@@ -6,6 +6,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_environment_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edit_cards.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
@@ -35,6 +37,7 @@ void main() {
     surfaceConditions: 'Calm',
     entryMethod: EntryMethod.shore,
     exitMethod: EntryMethod.boat,
+    exposureProtection: ExposureProtection.drysuit,
   );
 
   group('the read card', () {
@@ -44,8 +47,9 @@ void main() {
     Future<void> pumpCard(
       WidgetTester tester, {
       RecordEditController<Dive>? controller,
+      Dive? dive,
     }) async {
-      final card = DiveEnvironmentSection(dive: full);
+      final card = DiveEnvironmentSection(dive: dive ?? full);
       await tester.pumpWidget(
         ProviderScope(
           overrides: await getBaseOverrides(),
@@ -72,6 +76,22 @@ void main() {
       await tester.pump();
     }
 
+    testWidgets('a suit in the gear shows over the dive\'s own pick', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        dive: full.copyWith(
+          exposureProtection: ExposureProtection.shorty,
+          gear: looseGear(const [
+            EquipmentItem(id: 'ds', name: 'Dry', type: EquipmentType.drysuit),
+          ]),
+        ),
+      );
+      expect(find.text('Drysuit'), findsOneWidget);
+      expect(find.text('Shorty'), findsNothing);
+    });
+
     testWidgets('its title is the shared header', (tester) async {
       await pumpCard(tester);
 
@@ -95,6 +115,34 @@ void main() {
       await pumpCard(tester, controller: controller);
 
       expect(find.byTooltip('Edit Environment'), findsOneWidget);
+    });
+
+    testWidgets('it shows the recorded exposure protection (issue #5144)', (
+      tester,
+    ) async {
+      await pumpCard(tester);
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+      final label = find.text(l10n.diveLog_detail_label_exposureProtection);
+      expect(label, findsOneWidget);
+      expect(find.text(l10n.enum_exposureProtection_drysuit), findsOneWidget);
+      // With the dive conditions, below the exit method.
+      expect(
+        tester.getTopLeft(label).dy,
+        greaterThan(
+          tester.getTopLeft(find.text(l10n.diveLog_detail_label_exitMethod)).dy,
+        ),
+      );
+    });
+
+    test('a recorded protection alone keeps the card', () {
+      final card = diveEditCards[DiveDetailSectionId.environment]!;
+      expect(card.isEmpty(bare), isTrue);
+      expect(
+        card.isEmpty(
+          bare.copyWith(exposureProtection: ExposureProtection.none),
+        ),
+        isFalse,
+      );
     });
   });
 }

@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart'
-    show EquipmentType, WaterType, WeightType;
+    show EquipmentType, ExposureProtection, WaterType, WeightType;
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -561,4 +561,71 @@ void main() {
       );
     },
   );
+
+  test('the exposure protection column writes and clears the suit', () async {
+    await seed('d1');
+    await seed('d2');
+    final e = await entity();
+    final column = e.columnFor(DiveField.exposureProtection)!;
+    const units = UnitFormatter(AppSettings());
+    final l10n = AppLocalizationsEn();
+    expect(column.kind, CellEditorKind.choice);
+    expect(
+      (column.parse('Drysuit', units, l10n) as CellParsed).value,
+      'drysuit',
+    );
+
+    await e.save({
+      'd1': [draft('d1', DiveField.exposureProtection, null, 'drysuit')],
+    }, await rows());
+    var after = await rows();
+    expect(after['d1']!.exposureProtection, ExposureProtection.drysuit);
+    expect(after['d2']!.exposureProtection, isNull);
+
+    await e.save({
+      'd1': [draft('d1', DiveField.exposureProtection, 'drysuit', null)],
+    }, after);
+    after = await rows();
+    expect(after['d1']!.exposureProtection, isNull);
+
+    // The cell reads the stored name, and the pulldown offers every suit by
+    // its label.
+    expect(
+      column.valueOf(
+        after['d1']!.copyWith(exposureProtection: ExposureProtection.shorty),
+      ),
+      'shorty',
+    );
+    expect(column.valueOf(after['d1']!), isNull);
+    expect(column.choices(l10n).map((o) => o.label), [
+      'None',
+      'Shorty',
+      'Wetsuit',
+      'Semi-dry',
+      'Drysuit',
+    ]);
+  });
+
+  test('a suit in the gear sets the cell and locks it', () async {
+    await seed('d1');
+    final e = await entity();
+    final column = e.columnFor(DiveField.exposureProtection)!;
+    final l10n = AppLocalizationsEn();
+    final d1 = (await rows())['d1']!;
+    final suited = d1.copyWith(
+      exposureProtection: ExposureProtection.shorty,
+      gear: looseGear(const [
+        EquipmentItem(id: 'ds', name: 'Dry One', type: EquipmentType.drysuit),
+      ]),
+    );
+
+    expect(column.valueOf(suited), 'drysuit');
+    expect(column.isEditable(suited), isFalse);
+    expect(
+      column.readOnlyReason(suited, l10n),
+      "Set by Dry One in this dive's gear.",
+    );
+    expect(column.isEditable(d1), isTrue);
+    expect(column.readOnlyReason(d1, l10n), isNull);
+  });
 }

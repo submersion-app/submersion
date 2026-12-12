@@ -139,6 +139,7 @@ void main() {
         airTemp: const Value(30),
         maxDepth: const Value(31.2),
         currentStrength: const Value('moderate'),
+        exposureProtection: const Value('semiDry'),
         entryMethod: const Value('boat'),
         diveCenterId: const Value('center-1'),
         tripId: const Value('trip-1'),
@@ -155,6 +156,7 @@ void main() {
       expect(filled(fill, 'air_temp'), 30);
       expect(filled(fill, 'max_depth'), 31.2);
       expect(filled(fill, 'current_strength'), 'moderate');
+      expect(filled(fill, 'exposure_protection'), 'semiDry');
       expect(filled(fill, 'entry_method'), 'boat');
       expect(filled(fill, 'dive_center_id'), 'center-1');
       expect(filled(fill, 'trip_id'), 'trip-1');

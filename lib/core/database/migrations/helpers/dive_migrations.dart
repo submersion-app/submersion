@@ -774,6 +774,11 @@ extension DiveMigrations on AppDatabase {
     ''');
   }
 
+  /// v437: dives.exposure_protection (issue #5144). Idempotent, so the
+  /// ladder and the beforeOpen backstop can both call it.
+  Future<void> _assertDiveExposureProtectionColumn() =>
+      _addColumnIfMissing('dives', 'exposure_protection', 'TEXT');
+
   /// v337: [repairWeatherFetchedAtSeconds] (issue #4119). Guarded on the column,
   /// as the other helpers are, for migration fixtures that build only part of
   /// the schema.

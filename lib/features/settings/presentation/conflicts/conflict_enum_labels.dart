@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_l
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/features/marine_life/presentation/sighting_abundance_display.dart';
@@ -77,6 +78,11 @@ final ConflictEnumLabeler currentDirectionLabeler = enumLabeler(
 
 final ConflictEnumLabeler currentStrengthLabeler = enumLabeler(
   CurrentStrength.values,
+  (l, v) => v.localizedName(l),
+);
+
+final ConflictEnumLabeler exposureProtectionLabeler = enumLabeler(
+  ExposureProtection.values,
   (l, v) => v.localizedName(l),
 );
 

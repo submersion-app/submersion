@@ -181,6 +181,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_excludedFromStats;
     case 'query_dives_exitMethod':
       return l10n.query_dives_exitMethod;
+    case 'query_dives_exposureProtection':
+      return l10n.query_dives_exposureProtection;
     case 'query_dives_favorite':
       return l10n.query_dives_favorite;
     case 'query_dives_finalStop':

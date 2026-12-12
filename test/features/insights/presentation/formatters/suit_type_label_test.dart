@@ -13,6 +13,10 @@ void main() {
       expect(suitTypeLabel(const SuitType.drysuit(), en), 'Drysuit');
     });
 
+    test('no suit reads No suit (issue #5144)', () {
+      expect(suitTypeLabel(const SuitType.none(), en), 'No suit');
+    });
+
     test('a wetsuit names itself, then its thickness and style', () {
       expect(
         suitTypeLabel(const SuitType.wetsuit(mm: 5, style: 'full'), en),
