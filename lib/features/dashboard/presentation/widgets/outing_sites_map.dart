@@ -25,7 +25,11 @@ class OutingSitesMap extends StatefulWidget {
   /// At least one site.
   final List<OutingSite> sites;
 
-  const OutingSitesMap({required this.sites, super.key});
+  /// Drawn over the tiles and pins but under the tile credits, taking no
+  /// pointers: a card's fade, which must not hide the credits.
+  final Widget? overlay;
+
+  const OutingSitesMap({required this.sites, this.overlay, super.key});
 
   /// The zoom for a single site, the dive details header's.
   static const double singleSiteZoom = 12;
@@ -185,22 +189,6 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
     canRequestFocus: false,
   );
 
-  /// Held, not built per frame: the rotation options hold a new closure on
-  /// every call, so options built in [build] would never compare equal and
-  /// flutter_map would refresh its controller on every rebuild.
-  late final InteractionOptions _interaction = InteractionOptions(
-    flags: InteractiveFlag.none,
-    // flutter_map's defaults take focus and pan with the arrow keys
-    // whatever the flags say, which would move the camera.
-    keyboardOptions: KeyboardOptions(
-      enableArrowKeysPanning: false,
-      autofocus: false,
-      focusNode: _focus,
-    ),
-    // So does a click or drag with a Control key held: it turns the map.
-    cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
-  );
-
   @override
   void dispose() {
     _focus.dispose();
@@ -255,7 +243,20 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
               initialCenter: camera.center,
               initialZoom: camera.zoom,
               backgroundColor: scheme.primaryContainer,
-              interactionOptions: _interaction,
+              interactionOptions: InteractionOptions(
+                flags: InteractiveFlag.none,
+                // flutter_map's defaults take focus and pan with the arrow
+                // keys whatever the flags say, which would move the camera.
+                keyboardOptions: KeyboardOptions(
+                  enableArrowKeysPanning: false,
+                  autofocus: false,
+                  focusNode: _focus,
+                ),
+                // So does a click or drag with a Control key held: it turns
+                // the map.
+                cursorKeyboardRotationOptions:
+                    CursorKeyboardRotationOptions.disabled(),
+              ),
             ),
             children: [
               // The camera never moves (see [OutingSitesMap.cameraFor]),
@@ -279,8 +280,11 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
                     ),
                 ],
               ),
+              if (widget.overlay case final overlay?)
+                Positioned.fill(child: IgnorePointer(child: overlay)),
               // Each tile source requires visible credit, folded here into
-              // an info button that has to stay tappable.
+              // an info button that has to stay tappable, so it comes last
+              // and nothing is drawn over it.
               const _Credits(
                 child: MapAttribution(overlays: MapOverlayScope.none),
               ),

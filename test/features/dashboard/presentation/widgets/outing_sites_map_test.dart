@@ -192,6 +192,19 @@ void main() {
     }
   });
 
+  // Built afresh on each build, the options must still compare equal, or
+  // flutter_map would take every rebuild for an options change.
+  testWidgets('the map options compare equal from one build to the next', (
+    tester,
+  ) async {
+    await _pumpMap(tester, lakeSites);
+    final before = tester.widget<FlutterMap>(find.byType(FlutterMap)).options;
+    await _pumpMap(tester, lakeSites);
+    final after = tester.widget<FlutterMap>(find.byType(FlutterMap)).options;
+    expect(identical(before, after), isFalse);
+    expect(after, before);
+  });
+
   // flutter_map turns the map to the cursor on a click or drag while a
   // Control key is down, whatever the interaction flags say.
   testWidgets('a click with Control held neither turns the map nor stops '

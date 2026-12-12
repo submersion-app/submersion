@@ -62,7 +62,9 @@ click or drag with a Control key held.
   the new framing. A narrowed window therefore refits in a few steps, not
   on every frame. Sites the map cannot frame even at zoom 0 leave pins
   outside the margin of every camera, so the framing for the size always
-  counts as framing them, or every rebuild would place a new map. Two other ways were rejected:
+  counts as framing them, or every rebuild would place a new map.
+
+  Two other ways to follow a size change were rejected:
   - Moving the camera through a `MapController` on a size change brings
     the race back: the tiles of the new view may come straight from the
     image cache and be pruned against the old camera.
@@ -79,7 +81,9 @@ click or drag with a Control key held.
   than the world.
 - **Only the credits take pointers.** The card used to wrap its whole
   cover in an `IgnorePointer`, which left the map's folded tile credits
-  unopenable. The map is now hit only where a pointer lands on its credits;
+  unopenable, and drew its fade over them. The fade is now drawn inside the
+  map, under the credits, and the map is hit only where a pointer lands on
+  its credits;
   elsewhere it behaves as under the `IgnorePointer`. Letting the whole map
   take pointers, as the Recent sites panel does, was rejected: flutter_map
   registers tap, long-press and scale recognizers whatever its flags say,

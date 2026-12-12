@@ -27,9 +27,6 @@ void main() {
   const allowed = <String, String>{
     'lib/features/gps_log/presentation/widgets/gps_track_empty_map.dart':
         'empty-state backdrop with nothing to look at',
-    'lib/features/dashboard/presentation/widgets/outing_sites_map.dart':
-        'always locked; its options are a field, as they hold a focus node '
-        'the state owns, so the inline pattern cannot see it',
   };
 
   /// The file's code with `//` comments removed.

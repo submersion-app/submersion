@@ -113,8 +113,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                       // or tiles it never shows.
                       if (cover == null || _coverFailed || !_coverReady)
                         if (outing.sites.isNotEmpty)
-                          _MapCover(
-                            fadeColor: fill,
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: _MapFade.inset,
+                            ),
                             // A trackpad scroll that starts on the credits
                             // still scrolls the page. A new key frames the
                             // map afresh when the sites change.
@@ -122,6 +124,7 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               child: OutingSitesMap(
                                 key: ValueKey(Object.hashAll(outing.sites)),
                                 sites: outing.sites,
+                                overlay: _MapFade(color: fill),
                               ),
                             ),
                           )
@@ -201,52 +204,35 @@ class _OutingCardState extends ConsumerState<OutingCard> {
   }
 }
 
-/// A map cover that fades into the card's text strip below it. Lighter than
-/// the dive details header's fade, whose text sits on the map: here only
-/// the bottom edge needs to meet the strip. The map stops [_inset] short of
-/// the bottom, under a band the fade has made solid, so a sub-pixel offset
-/// during an overscroll cannot show its edge as a bright line (the header
-/// backdrop's reason for the same inset).
-class _MapCover extends StatelessWidget {
-  final Color fadeColor;
-  final Widget child;
+/// The fade of a map cover into the card's text strip below it, drawn
+/// inside the map so its tile credits stay on top. Lighter than the dive
+/// details header's fade, whose text sits on the map: here only the bottom
+/// edge needs to meet the strip. The map stops [inset] short of the bottom
+/// of the cover, over the card's own colour, and the fade is solid at the
+/// map's bottom edge and moves with it, so a sub-pixel offset during an
+/// overscroll cannot show that edge as a bright line (the header backdrop's
+/// reason for the same inset).
+class _MapFade extends StatelessWidget {
+  final Color color;
 
-  const _MapCover({required this.fadeColor, required this.child});
+  const _MapFade({required this.color});
 
-  static const double _inset = 6;
+  static const double inset = 6;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final h = box.maxHeight;
-      final solid = h > _inset ? (h - _inset) / h : 0.0;
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: _inset),
-            child: child,
-          ),
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, 0.55 * solid, solid, 1],
-                  colors: [
-                    fadeColor.withValues(alpha: 0),
-                    fadeColor.withValues(alpha: 0.15),
-                    fadeColor,
-                    fadeColor,
-                  ],
-                ),
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0, 0.55, 1],
+        colors: [
+          color.withValues(alpha: 0),
+          color.withValues(alpha: 0.15),
+          color,
         ],
-      );
-    },
+      ),
+    ),
   );
 }
 

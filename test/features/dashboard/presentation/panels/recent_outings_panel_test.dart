@@ -625,6 +625,45 @@ void main() {
       expect(find.textContaining('OpenStreetMap'), findsWidgets);
     });
 
+    // The fade turns solid at the bottom, where the credits button sits: a
+    // button drawn under it is a tap target the diver cannot see.
+    testWidgets('the map\'s tile credits are drawn above the cover\'s fade', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        outings: () async => [HomeOuting(outing: sited('pr'))],
+      );
+      final fade = find.descendant(
+        of: find.byType(OutingCard),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).gradient is LinearGradient,
+        ),
+      );
+      expect(fade, findsOneWidget);
+      final credits = find.descendant(
+        of: find.byType(OutingSitesMap),
+        matching: find.byIcon(Icons.info_outlined),
+      );
+
+      // A stack paints its children in order, so a depth-first walk of the
+      // card's render tree is the order they are drawn in.
+      final drawn = <RenderObject>[];
+      void walk(RenderObject r) {
+        drawn.add(r);
+        r.visitChildren(walk);
+      }
+
+      walk(tester.renderObject(find.byType(OutingCard)));
+      expect(
+        drawn.indexOf(tester.renderObject(credits)),
+        greaterThan(drawn.indexOf(tester.renderObject(fade))),
+      );
+    });
+
     testWidgets('is the skyline when no site has a position', (tester) async {
       await _pump(tester, outings: () async => _many(1));
       expect(find.byType(OutingSitesMap), findsNothing);
