@@ -611,9 +611,9 @@ To find dives missing something, write `trip:none` or `trip is blank`, and `trip
 opposite. In the rule builder, choose a field such as Trip, then **Trip is not set** at the top of the list.
 `timeOfDay = night` finds dives by sunrise and sunset at their site, the way
 **Insights > Time Patterns** sorts them into Dawn, Morning, Afternoon, Dusk and
-Night. In a rule, **Time of day** is one of Dusk or Night with the action adding
-the **Night** dive type marks those dives after every import, or across your
-whole log when you run the rule.
+Night. A rule with the condition **Time of day is one of Dusk, Night** and an
+action that adds the **Night** dive type marks those dives after every import,
+or across your whole log when you run the rule.
 You can also ask a question in plain words. The search can run **Within filters**
 or across **All dives**, **Refine** adds conditions to it, and your recent and
 saved searches are offered when you open it again. While you type, **Jump to dive**
