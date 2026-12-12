@@ -35482,7 +35482,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'يحتسب غاز تخفيف الضغط الغوصات التي حملت أسطوانة دورها تخفيف ضغط. ويحتسب غازات متعددة الغوصات التي تُنفّس فيها خليطان مختلفان: في الغوصة المنزّلة تُحتسب الأسطوانة عندما يذكرها تبديل غاز أو ينخفض ضغطها.';
+      'يحتسب غاز تخفيف الضغط الغوصات التي حملت أسطوانة دورها تخفيف ضغط. ويحتسب غازات متعددة الغوصات التي تُنفّس فيها خليطان مختلفان: تُحتسب الأسطوانة عندما يذكرها تبديل غاز أو ينخفض ضغطها، والغوصة التي ليس لها ملف غطسة ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -70716,7 +70716,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'كيف رُكّبت الأسطوانات في كل غطسة، محسوبة من الأدوار المسجلة للأسطوانات.';
+      'كيف رُكّبت الأسطوانات في كل غطسة. يُحتسب كل صف من الأدوار المسجلة للأسطوانات، باستثناء غازات متعددة الذي يحتسب الخلائط التي تُنفّست.';
 
   @override
   String get info_insights_sacRecords_summary =>

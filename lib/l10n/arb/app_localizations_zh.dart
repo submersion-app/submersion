@@ -32989,7 +32989,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      '减压气统计携带了角色为减压的气瓶的潜水。多种气体统计呼吸了两种不同混合气的潜水：对于下载的潜水，当某次换气指向某个气瓶或其压力下降时，该气瓶才计入。';
+      '减压气统计携带了角色为减压的气瓶的潜水。多种气体统计呼吸了两种不同混合气的潜水：当某次换气指向某个气瓶或其压力下降时，该气瓶才计入；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -65295,7 +65295,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_gasMix_summary => '以每种混合气作为底部气体的潜水次数。';
 
   @override
-  String get info_insights_tankConfig_summary => '每次潜水的气瓶配置，依据记录的气瓶用途统计。';
+  String get info_insights_tankConfig_summary =>
+      '每次潜水的气瓶配置。除多种气体外，每一行都依据记录的气瓶用途统计；多种气体依据实际呼吸的混合气统计。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';

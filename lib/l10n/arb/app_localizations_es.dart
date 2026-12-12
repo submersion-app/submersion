@@ -35102,7 +35102,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'Gas de deco cuenta las inmersiones que llevaban una botella con el rol Deco. Varios gases cuenta las inmersiones en las que se respiraron dos mezclas distintas: en una inmersión descargada, una botella cuenta cuando un cambio de gas la nombra o su presión baja.';
+      'Gas de deco cuenta las inmersiones que llevaban una botella con el rol Deco. Varios gases cuenta las inmersiones en las que se respiraron dos mezclas distintas: una botella cuenta cuando un cambio de gas la nombra o su presión baja, y una inmersión sin perfil, cambio de gas ni bajada de presión cuenta todas las botellas.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -69641,7 +69641,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Cómo se configuraron las botellas en cada inmersión, contado a partir de las funciones registradas.';
+      'Cómo se configuraron las botellas en cada inmersión. Cada fila se cuenta a partir de las funciones registradas, salvo Varios gases, que cuenta las mezclas respiradas.';
 
   @override
   String get info_insights_sacRecords_summary =>

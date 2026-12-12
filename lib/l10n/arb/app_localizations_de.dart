@@ -35008,7 +35008,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'Dekogas zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten. Mehrere Gase zählt Tauchgänge, bei denen zwei verschiedene Gemische geatmet wurden: Bei einem heruntergeladenen Tauchgang zählt eine Flasche, sobald ein Gaswechsel sie nennt oder ihr Druck sinkt.';
+      'Dekogas zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten. Mehrere Gase zählt Tauchgänge, bei denen zwei verschiedene Gemische geatmet wurden: Eine Flasche zählt, sobald ein Gaswechsel sie nennt oder ihr Druck sinkt, und ein Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -69453,7 +69453,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Wie die Flaschen je Tauchgang konfiguriert waren, gezählt nach den geloggten Flaschenrollen.';
+      'Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, außer Mehrere Gase, das die geatmeten Gemische zählt.';
 
   @override
   String get info_insights_sacRecords_summary =>

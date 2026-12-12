@@ -34908,7 +34908,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'A Dekó gáz azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack. A Több gáz azokat, amelyeken két különböző keveréket lélegeztek: letöltött merülésnél egy palack akkor számít, ha egy gázváltás megnevezi, vagy csökken a nyomása.';
+      'A Dekó gáz azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack. A Több gáz azokat, amelyeken két különböző keveréket lélegeztek: egy palack akkor számít, ha egy gázváltás megnevezi, vagy csökken a nyomása, és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -69185,7 +69185,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hogyan voltak a palackok összeállítva az egyes merüléseken, a naplózott szerepeik alapján.';
+      'Hogyan voltak a palackok összeállítva az egyes merüléseken. Minden sor a naplózott szerepek alapján számol, kivéve a Több gázt, amely a belélegzett keverékeket számolja.';
 
   @override
   String get info_insights_sacRecords_summary =>

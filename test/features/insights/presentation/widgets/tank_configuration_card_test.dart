@@ -155,6 +155,22 @@ void main() {
     expect(find.textContaining('Deco gas counts dives'), findsNothing);
   });
 
+  testWidgets('leaves out the extras explanation when only stages show', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.sidemount: 10},
+        extraCounts: {TankConfigurationExtra.stages: 3},
+      ),
+    );
+
+    expect(find.text('Stage(s)'), findsOneWidget);
+    expect(find.textContaining('Deco gas counts dives'), findsNothing);
+  });
+
   testWidgets(
     'shows the twin set note above the explanation when there are candidates',
     (tester) async {

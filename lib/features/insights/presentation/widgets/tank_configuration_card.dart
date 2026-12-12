@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
@@ -117,7 +118,7 @@ class TankConfigurationCard extends ConsumerWidget {
     }
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: Spacing.s4),
       child: Text(
         text,
         style: theme.textTheme.labelMedium?.copyWith(
@@ -134,6 +135,12 @@ class TankConfigurationCard extends ConsumerWidget {
     );
 
     final showExtras = stats.extraCounts.values.any((n) => n > 0);
+    // Deco gas reads roles, Multi-gas reads what was breathed, so the two
+    // counts can differ on the same dives; the note explains only those two.
+    final explainGasExtras = [
+      TankConfigurationExtra.decoGas,
+      TankConfigurationExtra.multiGas,
+    ].any((e) => (stats.extraCounts[e] ?? 0) > 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +153,7 @@ class TankConfigurationCard extends ConsumerWidget {
           tankConfigDivesFilter,
         ),
         if (showExtras) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: Spacing.s12),
           heading(l10n.insights_gas_tankConfig_extrasHeading),
           bars(
             stats.extraCounts,
@@ -155,13 +162,11 @@ class TankConfigurationCard extends ConsumerWidget {
             tankExtraDivesFilter,
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         const TwinSetReviewNote(),
         note(l10n.insights_gas_tankConfig_note),
-        // Deco gas reads roles, Multi-gas reads what was breathed, so the
-        // two counts can differ on the same dives.
-        if (showExtras) ...[
-          const SizedBox(height: 4),
+        if (explainGasExtras) ...[
+          const SizedBox(height: Spacing.s4),
           note(l10n.insights_gas_tankConfig_extrasNote),
         ],
       ],
