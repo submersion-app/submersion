@@ -6983,9 +6983,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Registrar Mergulho';
 
   @override
-  String get dashboard_quickActions_planDive => 'Planejar Mergulho';
-
-  @override
   String get dashboard_recentDives_empty => 'Nenhum mergulho registrado ainda';
 
   @override
@@ -9892,7 +9889,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Registrar mergulho manualmente';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Planejar um mergulho';
+  String get diveLog_listPage_bottomSheet_planDive =>
+      'Registrar com antecedência';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -38769,7 +38767,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Selecionar Viagem';
 
   @override
-  String get trips_detail_dives_planDive => 'Planejar mergulho';
+  String get trips_detail_dives_planDive =>
+      'Registrar mergulho com antecedência';
 
   @override
   String get trips_picker_section_diveDate => 'Na data deste mergulho';
@@ -71320,7 +71319,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opções do ponto';
 
   @override
-  String get trips_siteWishes_planDive => 'Planear um mergulho aqui';
+  String get trips_siteWishes_planDive =>
+      'Registrar um mergulho aqui com antecedência';
 
   @override
   String get trips_siteWishes_openDive => 'Abrir mergulho';

@@ -6992,9 +6992,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Enregistrer';
 
   @override
-  String get dashboard_quickActions_planDive => 'Planifier';
-
-  @override
   String get dashboard_recentDives_empty => 'Aucune plongée enregistrée';
 
   @override
@@ -9918,7 +9915,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistrer manuellement';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Planifier une plongée';
+  String get diveLog_listPage_bottomSheet_planDive => 'Enregistrer à l\'avance';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -38889,7 +38886,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Sélectionner un voyage';
 
   @override
-  String get trips_detail_dives_planDive => 'Planifier une plongée';
+  String get trips_detail_dives_planDive =>
+      'Enregistrer une plongée à l\'avance';
 
   @override
   String get trips_picker_section_diveDate => 'À la date de cette plongée';
@@ -71483,7 +71481,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Options du site';
 
   @override
-  String get trips_siteWishes_planDive => 'Planifier une plongée ici';
+  String get trips_siteWishes_planDive =>
+      'Enregistrer une plongée ici à l\'avance';
 
   @override
   String get trips_siteWishes_openDive => 'Ouvrir la plongée';

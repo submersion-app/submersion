@@ -6607,9 +6607,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_quickActions_logDive => '记录潜水';
 
   @override
-  String get dashboard_quickActions_planDive => '计划潜水';
-
-  @override
   String get dashboard_recentDives_empty => '尚未记录潜水';
 
   @override
@@ -9377,7 +9374,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => '手动记录潜水';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => '计划一次潜水';
+  String get diveLog_listPage_bottomSheet_planDive => '提前记录';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -36464,7 +36461,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_picker_sheetTitle => '选择旅行';
 
   @override
-  String get trips_detail_dives_planDive => '计划潜水';
+  String get trips_detail_dives_planDive => '提前记录潜水';
 
   @override
   String get trips_picker_section_diveDate => '在此潜水日期';
@@ -66879,7 +66876,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => '潜点选项';
 
   @override
-  String get trips_siteWishes_planDive => '在此计划潜水';
+  String get trips_siteWishes_planDive => '在此提前记录潜水';
 
   @override
   String get trips_siteWishes_openDive => '打开潜水';

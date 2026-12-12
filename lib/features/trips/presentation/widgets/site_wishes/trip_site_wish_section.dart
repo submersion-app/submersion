@@ -26,8 +26,8 @@ const _uuid = Uuid();
 /// The trip's site wish list, at the head of its Dives tab: the sites the
 /// diver hopes to dive there, each marked wished, planned, dived or ticked
 /// off. On a trip page that edits in place, adding, ticking off and
-/// removing a site unlock a locked page and wait for Save; Plan a dive
-/// makes a dive of its own and needs no unlock. Elsewhere it only reads.
+/// removing a site unlock a locked page and wait for Save; Log a dive here
+/// in advance makes a dive of its own and needs no unlock. Elsewhere it only reads.
 class TripSiteWishSection extends ConsumerWidget {
   const TripSiteWishSection({super.key, required this.tripId});
 

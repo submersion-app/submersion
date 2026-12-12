@@ -6983,9 +6983,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Registra immersione';
 
   @override
-  String get dashboard_quickActions_planDive => 'Pianifica immersione';
-
-  @override
   String get dashboard_recentDives_empty => 'Nessuna immersione registrata';
 
   @override
@@ -9894,8 +9891,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Registra immersione manualmente';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive =>
-      'Pianifica un\'immersione';
+  String get diveLog_listPage_bottomSheet_planDive => 'Registra in anticipo';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -38800,7 +38796,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Seleziona viaggio';
 
   @override
-  String get trips_detail_dives_planDive => 'Pianifica immersione';
+  String get trips_detail_dives_planDive =>
+      'Registra un\'immersione in anticipo';
 
   @override
   String get trips_picker_section_diveDate => 'Nella data di questa immersione';
@@ -71356,7 +71353,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opzioni del sito';
 
   @override
-  String get trips_siteWishes_planDive => 'Pianifica un\'immersione qui';
+  String get trips_siteWishes_planDive =>
+      'Registra un\'immersione qui in anticipo';
 
   @override
   String get trips_siteWishes_openDive => 'Apri immersione';

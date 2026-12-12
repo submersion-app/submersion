@@ -10825,12 +10825,6 @@ abstract class AppLocalizations {
   /// **'Log Dive'**
   String get dashboard_quickActions_logDive;
 
-  /// No description provided for @dashboard_quickActions_planDive.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan Dive'**
-  String get dashboard_quickActions_planDive;
-
   /// No description provided for @dashboard_recentDives_empty.
   ///
   /// In en, this message translates to:
@@ -15503,7 +15497,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_listPage_bottomSheet_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive'**
+  /// **'Log in advance'**
   String get diveLog_listPage_bottomSheet_planDive;
 
   /// No description provided for @diveLog_listPage_bottomSheet_planDiveSubtitle.
@@ -60756,7 +60750,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_detail_dives_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan dive'**
+  /// **'Log a dive in advance'**
   String get trips_detail_dives_planDive;
 
   /// No description provided for @trips_picker_section_diveDate.
@@ -111009,7 +111003,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive here'**
+  /// **'Log a dive here in advance'**
   String get trips_siteWishes_planDive;
 
   /// No description provided for @trips_siteWishes_openDive.

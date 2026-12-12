@@ -26,7 +26,7 @@ import 'package:submersion/core/theme/spacing.dart';
 /// it offers Scan for dives, which unlocks a locked page first, and lists
 /// the dives the scan added in the sitting, marked and with Take out.
 ///
-/// On every trip page it offers Plan dive, a new planned dive already on
+/// On every trip page it offers Log a dive in advance, a new planned dive already on
 /// the trip (issue #5245).
 class TripDivesTab extends ConsumerWidget {
   final Trip trip;
@@ -80,8 +80,9 @@ class TripDivesTab extends ConsumerWidget {
             label: Text(context.l10n.trips_diveScan_findButton),
             onPressed: scan,
           );
-    // Plan dive, and Scan for dives where the page edits in place. With no
-    // dives yet Plan dive is the way in, so it is the filled button there.
+    // Log a dive in advance, and Scan for dives where the page edits in
+    // place. With no dives yet it is the way in, so it is the filled button
+    // there.
     Widget actions({required bool empty}) {
       const icon = Icon(Icons.edit_calendar_outlined);
       final label = Text(context.l10n.trips_detail_dives_planDive);
