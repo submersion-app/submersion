@@ -64,6 +64,8 @@ Open **Transfer > Cloud > Suunto** again. You are still signed in. The dives you
 
 **"dives could not be converted and were skipped".** Some dives could not be read. Tap **Try Again** to retry just those.
 
+**The underwater track is turned or the wrong size on the map.** The Suunto app works the route out from the watch's motion sensors after the dive, so it can drift in direction and size. When the dive has an exit GPS fix at least 40 m from the entry, Submersion turns and resizes the route so it ends at that fix. A dive that ends near where it started has nothing to correct it by: open the track's **Align on map** page and set **Rotation** and **Scale** by hand. The correction is kept with the route.
+
 ## Coming from Suunto DM5
 
 Submersion cannot read DM5's own files yet. Export from DM5 as UDDF instead:

@@ -10,21 +10,28 @@ import 'package:submersion/features/import_wizard/data/adapters/suunto_route_wri
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
+import 'package:submersion/features/nav_track/domain/nav_track_corrector.dart';
+import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 
 import '../../../../helpers/test_database.dart';
 
-SuuntoParsedDive _parsed({SuuntoDiveRoute? route, String? serial = 'NS-1'}) =>
-    SuuntoParsedDive(
-      dive: DownloadedDive(
-        startTime: DateTime.utc(2026, 4, 19, 13, 44, 40),
-        durationSeconds: 1800,
-        maxDepth: 12,
-        profile: const [],
-      ),
-      deviceName: 'Suunto Nautic S',
-      serialNumber: serial,
-      route: route,
-    );
+SuuntoParsedDive _parsed({
+  SuuntoDiveRoute? route,
+  String? serial = 'NS-1',
+  GeoPoint? exitFix,
+}) => SuuntoParsedDive(
+  dive: DownloadedDive(
+    startTime: DateTime.utc(2026, 4, 19, 13, 44, 40),
+    durationSeconds: 1800,
+    maxDepth: 12,
+    exitLatitude: exitFix?.latitude,
+    exitLongitude: exitFix?.longitude,
+    profile: const [],
+  ),
+  deviceName: 'Suunto Nautic S',
+  serialNumber: serial,
+  route: route,
+);
 
 SuuntoDiveRoute _route({
   double? lat = 47.3,
@@ -165,6 +172,78 @@ void main() {
     final routes = {for (final r in await repo.getForDive('d1')) r.id: r};
     expect(routes[seacraft]!.isPrimary, isTrue);
     expect(routes[suunto]!.isPrimary, isFalse);
+  });
+
+  // The reckoned route turns and shrinks differently on every dive; the
+  // exit fix pins both down (#4235).
+  group('fits the route to the exit fix', () {
+    // Recorded 80 m due north of the origin; the diver really surfaced
+    // 200 m due east of it.
+    const recordedEnd = 80.0;
+    const origin = GeoPoint(47.3, -2.9);
+    SuuntoDiveRoute longRoute({GeoPoint? at = origin}) => SuuntoDiveRoute(
+      points: [
+        for (var i = 0; i <= 8; i++)
+          NavTrackPoint(
+            timestamp: 1776606280 + i,
+            north: recordedEnd * i / 8,
+            east: 0,
+            depth: 10,
+          ),
+      ],
+      originLatitude: at?.latitude,
+      originLongitude: at?.longitude,
+    );
+    final exitFix = offsetToGeoPoint(origin, east: 200, north: 0);
+
+    test('stores the rotation and scale that end it there', () async {
+      await _insertDive(db, 'd1');
+      await writer.attach('d1', _parsed(route: longRoute(), exitFix: exitFix));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, closeTo(90, 0.01));
+      expect(stored.scaleFactor, closeTo(2.5, 0.001));
+      // A rotation and scale only: no drift correction bends the path.
+      expect(stored.endMode, NavTrackEndMode.none);
+    });
+
+    test('leaves the route as recorded without an exit fix', () async {
+      await _insertDive(db, 'd1');
+      await writer.attach('d1', _parsed(route: longRoute()));
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, 0);
+      expect(stored.scaleFactor, 1);
+    });
+
+    test('leaves the route as recorded without its own origin', () async {
+      // The anchor then falls back to the dive's entry, which is not the
+      // point the route's metres are measured from.
+      await _insertDive(db, 'd1', lat: 47.3, lon: -2.9);
+      await writer.attach(
+        'd1',
+        _parsed(route: longRoute(at: null), exitFix: exitFix),
+      );
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, 0);
+      expect(stored.scaleFactor, 1);
+    });
+
+    test('leaves a dive that ends near its entry as recorded', () async {
+      await _insertDive(db, 'd1');
+      await writer.attach(
+        'd1',
+        _parsed(
+          route: longRoute(),
+          exitFix: offsetToGeoPoint(origin, east: 10, north: 5),
+        ),
+      );
+
+      final stored = (await repo.getForDive('d1')).single;
+      expect(stored.headingOffsetDeg, 0);
+      expect(stored.scaleFactor, 1);
+    });
   });
 
   test('a failed write is logged and returns null, never throws', () async {
