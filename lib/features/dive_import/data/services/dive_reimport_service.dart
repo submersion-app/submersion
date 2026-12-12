@@ -39,6 +39,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/features/universal_import/data/services/import_tank_defaults.dart';
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
+import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
 
 /// Outcome of one [DiveReimportService.applyReimport] call.
 class DiveReimportResult {
@@ -56,16 +57,36 @@ class DiveReimportResult {
   /// importer kept every computer gains them on its first resync.
   final int computersAdded;
 
+  /// True when nothing was written because the dive's start or primary
+  /// source changed after the file was matched to it: the lookup is stale,
+  /// and a fresh one may succeed.
+  final bool stale;
+
   const DiveReimportResult.updated({
     this.profilePreserved = false,
     this.computersAdded = 0,
   }) : updated = true,
-       skippedReason = null;
+       skippedReason = null,
+       stale = false;
 
   const DiveReimportResult.skipped(this.skippedReason)
     : updated = false,
       profilePreserved = false,
-      computersAdded = 0;
+      computersAdded = 0,
+      stale = false;
+
+  const DiveReimportResult.stale()
+    : updated = false,
+      skippedReason = DiveResyncFailure.unexpectedError,
+      profilePreserved = false,
+      computersAdded = 0,
+      stale = true;
+}
+
+/// Thrown inside a resync's write when its lookup's [ResyncBasis] no longer
+/// holds, to roll the write back.
+class _StaleLookup implements Exception {
+  const _StaleLookup();
 }
 
 /// Writes a freshly re-parsed file-import payload back onto an EXISTING
@@ -138,12 +159,18 @@ class DiveReimportService {
   /// With [startSetByHand] the dive's start counts as set by hand though no
   /// mark says so: the diver moved it before marks were stored, and this
   /// write stores the mark (issue #5523).
+  ///
+  /// With [basis], what the lookup that found [diveData] was made from, the
+  /// write goes ahead only while it still holds; otherwise it writes nothing
+  /// and returns [DiveReimportResult.stale], since the file was matched to a
+  /// start or a source that has changed since.
   Future<DiveReimportResult> applyReimport({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
     Iterable<HandSetReviewChange> replaceHandSet = const [],
     bool startSetByHand = false,
+    ResyncBasis? basis,
   }) async {
     final diveRow = await (db.select(
       db.dives,
@@ -156,6 +183,10 @@ class DiveReimportService {
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
     Future<void> rewrite() async {
+      if (basis != null &&
+          await StoredSourceDiveFinder.basisNow(db, diveId) != basis) {
+        throw const _StaleLookup();
+      }
       final sourceRows = await (db.select(
         db.diveDataSources,
       )..where((t) => t.diveId.equals(diveId))).get();
@@ -274,16 +305,21 @@ class DiveReimportService {
     // does (issue #4848). The change log's context is database-wide, so it
     // is installed and restored inside the write transaction: no other
     // writer can join the entry.
-    final operationId = await db.transaction(
-      () => ChangeLogScope.bulk(
-        db,
-        label: ChangeLogLabels.resync,
-        body: () async {
-          await rewrite();
-          return ChangeLogScope.currentOperationId;
-        },
-      ),
-    );
+    final String? operationId;
+    try {
+      operationId = await db.transaction(
+        () => ChangeLogScope.bulk(
+          db,
+          label: ChangeLogLabels.resync,
+          body: () async {
+            await rewrite();
+            return ChangeLogScope.currentOperationId;
+          },
+        ),
+      );
+    } on _StaleLookup {
+      return const DiveReimportResult.stale();
+    }
 
     final computersAdded = await _inResyncEntry(
       diveId: diveId,

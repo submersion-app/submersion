@@ -506,6 +506,58 @@ void main() {
       // a: samples 0/900/1800 at depths 0/10/0, threshold 6 m.
       expect(kept.maxDepth, 10);
       expect(kept.bottomTime, 900);
+      // Neither row carries an average, so each is its own samples' mean,
+      // never the combined dive's.
+      expect(restored.avgDepth, closeTo(20 / 3, 0.001));
+      expect(kept.avgDepth, closeTo(10 / 3, 0.001));
+    });
+
+    test('a restored dive keeps a glitched temperature off and takes its '
+        'computer\'s deco settings as one set', () async {
+      await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+      await seedDive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+        depth: 20,
+        runtimeMin: 20,
+      );
+      // b's sensor glitched and b reported only a low factor.
+      await (db.update(
+        db.diveDataSources,
+      )..where((t) => t.id.equals('src-b'))).write(
+        const DiveDataSourcesCompanion(
+          waterTemp: Value(85.0),
+          gradientFactorLow: Value(40),
+        ),
+      );
+      final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+      // The combined dive shows a's recording, Buhlmann 30/70 with a
+      // conservatism.
+      await (db.update(db.dives)..where((t) => t.id.equals(mergedId))).write(
+        const DivesCompanion(
+          waterTemp: Value(24.0),
+          decoAlgorithm: Value('Buhlmann ZHL-16C'),
+          gradientFactorLow: Value(30),
+          gradientFactorHigh: Value(70),
+          decoConservatism: Value(2),
+        ),
+      );
+
+      final restoredId = (await service.separate(diveId: mergedId)).single;
+
+      final dives = await db.select(db.dives).get();
+      final restored = dives.firstWhere((d) => d.id == restoredId);
+      expect(restored.waterTemp, 24.0);
+      expect(restored.decoAlgorithm, isNull);
+      expect(restored.gradientFactorLow, 40);
+      expect(restored.gradientFactorHigh, isNull);
+      expect(restored.decoConservatism, isNull);
+      // a reported no deco settings, so the kept dive keeps its set whole.
+      final kept = dives.firstWhere((d) => d.id == mergedId);
+      expect(kept.decoAlgorithm, 'Buhlmann ZHL-16C');
+      expect(kept.gradientFactorLow, 30);
+      expect(kept.gradientFactorHigh, 70);
+      expect(kept.decoConservatism, 2);
     });
 
     test('refuses a dive whose series cannot be decoded', () async {

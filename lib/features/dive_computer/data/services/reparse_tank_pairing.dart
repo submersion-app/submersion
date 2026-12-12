@@ -46,12 +46,16 @@ typedef ReparsedTank = ({
 ///    fallback never reaches them and each would otherwise be added again.
 ///
 /// Every other pairing (a source index, or an order no other order-only row
-/// shares) stays as [matchStoredTanks] made it.
+/// shares) stays as [matchStoredTanks] made it, except that a cylinder at
+/// one of [removedIndexes], one the diver removed (issue #5520), never takes
+/// a row by its order alone: the row at that order now is one the diver
+/// added in its place, and only the evidence above may pair it.
 Map<int, DiveTank> pairReparsedTanks({
   required List<DiveTank> stored,
   required List<ReparsedTank> parsed,
   required String? computerId,
   required Map<String, double?> seriesStarts,
+  Set<int> removedIndexes = const {},
 }) {
   final seriesTankIds = seriesStarts.keys.toSet();
   bool orderOnly(DiveTank row) => isOrderOnlyTank(row, computerId: computerId);
@@ -95,7 +99,9 @@ Map<int, DiveTank> pairReparsedTanks({
   }
   final fixed = {
     for (final MapEntry(key: index, value: row) in matches.entries)
-      if (!ambiguous(row)) index: row,
+      if (!ambiguous(row) &&
+          !(removedIndexes.contains(index) && orderOnly(row)))
+        index: row,
   };
   final open = [
     for (final tank in parsed)

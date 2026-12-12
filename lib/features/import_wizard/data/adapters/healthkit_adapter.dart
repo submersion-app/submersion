@@ -7,7 +7,6 @@ import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart'
     show ImportTripResolver;
 import 'package:submersion/features/dive_computer/domain/services/fill_target_matcher.dart';
@@ -17,9 +16,7 @@ import 'package:submersion/features/dive_import/data/services/health_fill_servic
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart'
     show DiveComputerRepository;
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_start_time_index.dart';
@@ -38,6 +35,7 @@ import 'package:submersion/features/import_wizard/domain/models/unified_import_r
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/healthkit_adapter_steps.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
 /// Import source adapter for Apple HealthKit dives (Apple Watch).
 ///
@@ -576,9 +574,10 @@ class HealthKitAdapter implements ImportSourceAdapter {
     }
 
     // Queue a data-quality scan of the imported dives (fire-and-forget).
-    scheduleQualityScan(importedDiveIds);
-    scheduleSensorSummaryRefresh(importedDiveIds);
-    scheduleDerivedMetricsRefresh(importedDiveIds);
+    scheduleImportRefresh(
+      importedIds: importedDiveIds,
+      updatedExistingIds: correctedDiveIds,
+    );
 
     final numberConflict = await diveNumberConflictNotice(
       retainSourceDiveNumbers: retainSourceDiveNumbers,

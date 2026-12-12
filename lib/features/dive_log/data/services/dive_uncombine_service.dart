@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/data/services/data_source_strand.da
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/merge_gap_fill.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
@@ -329,6 +330,7 @@ class DiveUncombineService {
         for (final p in gaps.trim(s.samples)) p.shiftedBy(offset),
     ];
     final ownSummary = _summaryOf(movingSamples);
+    final leadDeco = carriedDecoSettings(lead, diveRow);
 
     // 1. The restored dive. Attribution and summary come from the segment's
     // lead provenance row, which holds what the computer or file reported
@@ -417,25 +419,22 @@ class DiveUncombineService {
                 maxDepth: Value(
                   lead.maxDepth ?? ownSummary?.maxDepth ?? diveRow.maxDepth,
                 ),
-                avgDepth: Value(lead.avgDepth ?? diveRow.avgDepth),
+                avgDepth: Value(
+                  lead.avgDepth ?? ownSummary?.avgDepth ?? diveRow.avgDepth,
+                ),
                 // Bottom time is derived, never measured: the provenance
                 // row's duration is the runtime its computer recorded, so it
                 // is not a candidate here (issue #2421).
                 bottomTime: Value(ownSummary?.bottomTime ?? diveRow.bottomTime),
-                waterTemp: Value(lead.waterTemp ?? diveRow.waterTemp),
+                waterTemp: Value(carriedWaterTemp(lead, diveRow)),
                 surfaceIntervalSeconds: Value(
                   lead.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                 ),
                 cnsEnd: Value(lead.cns ?? diveRow.cnsEnd),
-                decoAlgorithm: Value(
-                  lead.decoAlgorithm ?? diveRow.decoAlgorithm,
-                ),
-                gradientFactorLow: Value(
-                  lead.gradientFactorLow ?? diveRow.gradientFactorLow,
-                ),
-                gradientFactorHigh: Value(
-                  lead.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-                ),
+                decoAlgorithm: leadDeco.algorithm,
+                gradientFactorLow: leadDeco.gfLow,
+                gradientFactorHigh: leadDeco.gfHigh,
+                decoConservatism: leadDeco.conservatism,
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -762,6 +761,7 @@ class DiveUncombineService {
   }) async {
     var update = DivesCompanion(updatedAt: Value(now));
     if (keptLead != null) {
+      final keptDeco = carriedDecoSettings(keptLead, diveRow);
       update = update.copyWith(
         computerId: Value(keptLead.computerId),
         diveComputerModel: Value(keptLead.computerModel),
@@ -769,11 +769,13 @@ class DiveUncombineService {
         maxDepth: Value(
           keptLead.maxDepth ?? keptSummary?.maxDepth ?? diveRow.maxDepth,
         ),
-        avgDepth: Value(keptLead.avgDepth ?? diveRow.avgDepth),
+        avgDepth: Value(
+          keptLead.avgDepth ?? keptSummary?.avgDepth ?? diveRow.avgDepth,
+        ),
         // Derived from the kept segment's samples; keptLead.duration is a
         // runtime, never a bottom time (issue #2421).
         bottomTime: Value(keptSummary?.bottomTime ?? diveRow.bottomTime),
-        waterTemp: Value(keptLead.waterTemp ?? diveRow.waterTemp),
+        waterTemp: Value(carriedWaterTemp(keptLead, diveRow)),
         // Both fall back to where the kept segment actually ends, never to
         // the combined dive's own end. Falling back to diveRow.exitTime left
         // a dive claiming an exit an hour after a runtime that had already
@@ -792,13 +794,10 @@ class DiveUncombineService {
               : keptSegment.endSeconds - keptSegment.startSeconds,
         ),
         cnsEnd: Value(keptLead.cns ?? diveRow.cnsEnd),
-        decoAlgorithm: Value(keptLead.decoAlgorithm ?? diveRow.decoAlgorithm),
-        gradientFactorLow: Value(
-          keptLead.gradientFactorLow ?? diveRow.gradientFactorLow,
-        ),
-        gradientFactorHigh: Value(
-          keptLead.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-        ),
+        decoAlgorithm: keptDeco.algorithm,
+        gradientFactorLow: keptDeco.gfLow,
+        gradientFactorHigh: keptDeco.gfHigh,
+        decoConservatism: keptDeco.conservatism,
       );
     }
     await (_db.update(
@@ -1044,11 +1043,14 @@ class DiveUncombineService {
   _ProfileSummary? _summaryOf(List<ProfileSample> samples) {
     if (samples.isEmpty) return null;
     var maxDepth = 0.0;
+    var depthSum = 0.0;
     for (final sample in samples) {
       if (sample.depth > maxDepth) maxDepth = sample.depth;
+      depthSum += sample.depth;
     }
     return _ProfileSummary(
       maxDepth: maxDepth > 0 ? maxDepth : null,
+      avgDepth: depthSum / samples.length,
       bottomTime: BottomTimeCalculator.secondsFromSamples([
         for (final sample in samples)
           (timestamp: sample.timestamp, depth: sample.depth),
@@ -1063,8 +1065,16 @@ class DiveUncombineService {
 /// The summary scalars a set of samples can answer for on its own, used only
 /// where a provenance row carries none.
 class _ProfileSummary {
-  const _ProfileSummary({required this.maxDepth, required this.bottomTime});
+  const _ProfileSummary({
+    required this.maxDepth,
+    required this.avgDepth,
+    required this.bottomTime,
+  });
 
   final double? maxDepth;
+
+  /// The plain mean of the samples, as a dive whose samples speak for it
+  /// stores (see `profileDepthSummary`).
+  final double avgDepth;
   final int? bottomTime;
 }

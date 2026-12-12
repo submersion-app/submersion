@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/data/services/quality_scan_serv
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -35,6 +36,14 @@ void main() {
     applyGlobalTestDefaults();
     return tearDownTestDatabase();
   });
+
+  Future<Set<String>> tankMarks(String tankId) async {
+    final db = DatabaseService.instance.database;
+    final row = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals(tankId))).getSingle();
+    return HandSetMarks.decode(row.handSetFields);
+  }
 
   Future<QualityFinding> seedFindingForDive(String diveId) async {
     final finding = QualityFinding(
@@ -418,6 +427,9 @@ void main() {
       expect(tank.startPressure, 200);
       expect(tank.endPressure, 50);
       expect(await statusOf('d1'), QualityStatus.resolved);
+      // The diver chose the repair, so a re-parse or resync keeps it rather
+      // than writing the source's swapped values back (issue #5057).
+      expect(await tankMarks('t1'), {'startPressure', 'endPressure'});
 
       await result.undo!();
       tank = (await diveRepo.getDiveById('d1'))!.tanks.single;
@@ -470,6 +482,7 @@ void main() {
       expect(tank.startPressure, 210);
       expect(tank.endPressure, 200, reason: 'end untouched');
       expect(await statusOf('d1'), QualityStatus.resolved);
+      expect(await tankMarks('t1'), {'startPressure'});
 
       await result.undo!();
       tank = (await diveRepo.getDiveById('d1'))!.tanks.single;

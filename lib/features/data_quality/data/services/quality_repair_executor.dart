@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart'
     show BooleanExpressionOperators, Value, Variable;
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
     show SwitchToAdd;
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/source_clock_repository.dart';
 import 'package:submersion/features/dive_log/data/services/source_timeline_shift.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -407,29 +409,52 @@ class QualityRepairExecutor {
     required double newEndBar,
     required String findingId,
   }) async {
-    await _db.transaction(
-      () => _diveRepo.updateTankRecordPressures(
-        diveId: diveId,
-        tankId: tankId,
-        startPressure: newStartBar,
-        endPressure: newEndBar,
-      ),
+    await _writeTankPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: newStartBar,
+      endPressure: newEndBar,
     );
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);
     return RepairResult.applied(() async {
-      await _db.transaction(
-        () => _diveRepo.updateTankRecordPressures(
-          diveId: diveId,
-          tankId: tankId,
-          startPressure: newEndBar,
-          endPressure: newStartBar,
-        ),
+      await _writeTankPressures(
+        diveId: diveId,
+        tankId: tankId,
+        startPressure: newEndBar,
+        endPressure: newStartBar,
       );
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
     });
   }
+
+  /// Writes a tank record's pressures as a repair the diver chose, marking
+  /// the values it changes as set by hand: a re-parse or resync then keeps
+  /// them rather than writing back the source values the repair corrected
+  /// (issue #5057). The mark is in the write's transaction, as the dive
+  /// page's Save puts it.
+  Future<void> _writeTankPressures({
+    required String diveId,
+    required String tankId,
+    double? startPressure,
+    double? endPressure,
+  }) => _db.transaction(() async {
+    final before = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.id.equals(tankId))).get();
+    await _diveRepo.updateTankRecordPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: startPressure,
+      endPressure: endPressure,
+    );
+    await markCylinderHandSetChanges(
+      _db,
+      before,
+      issueRowClock: SyncRepository().issueRowClock,
+    );
+  });
 
   /// Set ONE endpoint of a tank record from its sensor series (the
   /// endpoint-mismatch repair). Never touches the other endpoint.
@@ -444,13 +469,11 @@ class QualityRepairExecutor {
     final tank = dive?.tanks.where((t) => t.id == tankId).firstOrNull;
     if (tank == null) return const RepairResult.noChange();
     final prior = endpoint == 'start' ? tank.startPressure : tank.endPressure;
-    Future<void> write(double? value) => _db.transaction(
-      () => _diveRepo.updateTankRecordPressures(
-        diveId: diveId,
-        tankId: tankId,
-        startPressure: endpoint == 'start' ? value : null,
-        endPressure: endpoint == 'end' ? value : null,
-      ),
+    Future<void> write(double? value) => _writeTankPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: endpoint == 'start' ? value : null,
+      endPressure: endpoint == 'end' ? value : null,
     );
     await write(bar);
     SyncEventBus.notifyLocalChange();

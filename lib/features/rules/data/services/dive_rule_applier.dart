@@ -7,6 +7,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
@@ -95,7 +96,15 @@ class DiveRuleApplier {
     ];
     if (changed.isEmpty) return AppliedAction.none;
     for (final chunk in ruleIdChunks(changed)) {
+      // A rule is the diver's own choice, written as a bulk edit writes it:
+      // a computer-written value it changes is theirs from now on, kept by a
+      // re-parse or resync (issue #4909). Inside the engine's transaction,
+      // so the mark reverts with the change.
+      final rowsBefore = await (_db.select(
+        _db.dives,
+      )..where((t) => t.id.isIn(chunk))).get();
       await _dives.bulkUpdateFields(chunk, companion);
+      await markHandSetChanges(_db, rowsBefore);
     }
     // A dive a rule puts on a trip stretches it, the same as by hand (#3351).
     // Rule undo tracks dives and sites, so the Change Log is what reverts this.

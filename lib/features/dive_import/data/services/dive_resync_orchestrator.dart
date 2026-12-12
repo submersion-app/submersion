@@ -90,24 +90,39 @@ class DiveResyncOrchestrator {
     Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.diveComputerDownload);
-    final lookup = await _finder.find(diveId);
-    // On the dive's clock, so a whole-hour clock repair stays (issue #5523).
-    final best = lookup.parsedDiveOnDiveClock;
-    if (best == null) return DiveResyncOutcome.failure(lookup.failure);
+    // The file is parsed outside the write, so the write checks the lookup
+    // still holds: a clock repair or source change landing meanwhile (a
+    // sync, another screen) makes it stale, and the dive is looked up again
+    // rather than overwritten by a match to what came before.
+    for (var attempt = 0; ; attempt++) {
+      final lookup = await _finder.find(diveId);
+      // On the dive's clock, so a whole-hour clock repair stays (#5523).
+      final best = lookup.parsedDiveOnDiveClock;
+      if (best == null) return DiveResyncOutcome.failure(lookup.failure);
 
-    final result = await _writer.applyReimport(
-      diveId: diveId,
-      diveData: best,
-      now: DateTime.now(),
-      replaceHandSet: replaceHandSet,
-      startSetByHand: lookup.startSetByHand,
-    );
-    if (!result.updated) {
-      return DiveResyncOutcome.failure(result.skippedReason);
+      final result = await _writer.applyReimport(
+        diveId: diveId,
+        diveData: best,
+        now: DateTime.now(),
+        replaceHandSet: replaceHandSet,
+        startSetByHand: lookup.startSetByHand,
+        basis: lookup.basis,
+      );
+      if (result.stale && attempt < _staleLookupRetries) continue;
+      if (!result.updated) {
+        return DiveResyncOutcome.failure(result.skippedReason);
+      }
+      _scheduleRefresh([diveId]);
+      return DiveResyncOutcome.success(
+        profilePreserved: result.profilePreserved,
+      );
     }
-    _scheduleRefresh([diveId]);
-    return DiveResyncOutcome.success(profilePreserved: result.profilePreserved);
   }
+
+  /// How many times a resync looks the dive up again after its lookup went
+  /// stale before it gives up: a dive changing under every parse is still
+  /// being edited, and is left to the diver to resync once it settles.
+  static const _staleLookupRetries = 1;
 
   /// The values the diver set by hand that [resync] would replace, each with
   /// the file's value: the dive's (issue #4909), then its cylinders' (issue

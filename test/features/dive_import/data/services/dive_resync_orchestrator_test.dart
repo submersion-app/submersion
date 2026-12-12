@@ -39,6 +39,22 @@ class _FakeParser implements ImportParser {
   }) async => payload;
 }
 
+/// A parser that runs [duringParse] before it answers, standing in for a
+/// write that lands while the file is parsed.
+class _RacingParser extends _FakeParser {
+  final Future<void> Function() duringParse;
+  _RacingParser(super.payload, {required this.duringParse});
+
+  @override
+  Future<ImportPayload> parse(
+    Uint8List fileBytes, {
+    ImportOptions? options,
+  }) async {
+    await duringParse();
+    return payload;
+  }
+}
+
 void main() {
   late AppDatabase db;
 
@@ -917,6 +933,103 @@ void main() {
       );
       expect((await source()).entryTime, corrected);
       expect(dive.handSetFields, isNull);
+    });
+
+    test('a clock repair a sync lands while the file is parsed is kept, '
+        'not undone by a lookup made before it', () async {
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: fileStart,
+      );
+      final corrected = fileStart.add(const Duration(hours: 2));
+      var parses = 0;
+      final racing = DiveResyncOrchestrator(
+        db: db,
+        importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+        parserFor: (_) => _RacingParser(
+          ImportPayload(
+            entities: {
+              ImportEntityType.dives: [
+                {
+                  'dateTime': fileStart,
+                  'maxDepth': 18.2,
+                  'duration': const Duration(minutes: 41),
+                },
+              ],
+            },
+          ),
+          duringParse: () async {
+            // Another device's "Fix dive times" arrives by sync during the
+            // first parse: the dive and its source move together.
+            if (parses++ > 0) return;
+            await (db.update(
+              db.dives,
+            )..where((t) => t.id.equals('dive-1'))).write(
+              DivesCompanion(
+                diveDateTime: Value(corrected.millisecondsSinceEpoch),
+              ),
+            );
+            await (db.update(db.diveDataSources)
+                  ..where((t) => t.id.equals('src-1')))
+                .write(DiveDataSourcesCompanion(entryTime: Value(corrected)));
+          },
+        ),
+      );
+
+      final outcome = await racing.resync('dive-1');
+
+      expect(outcome.succeeded, isTrue);
+      final dive = await stored();
+      expect(dive.diveDateTime, corrected.millisecondsSinceEpoch);
+      expect(dive.maxDepth, 18.2);
+      expect((await source()).entryTime, corrected);
+    });
+
+    test('a dive that changes under every parse is left unwritten', () async {
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+      );
+      var hours = 0;
+      final racing = DiveResyncOrchestrator(
+        db: db,
+        importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+        parserFor: (_) => _RacingParser(
+          ImportPayload(
+            entities: {
+              ImportEntityType.dives: [
+                {
+                  'dateTime': fileStart,
+                  'maxDepth': 18.2,
+                  'duration': const Duration(minutes: 41),
+                },
+              ],
+            },
+          ),
+          duringParse: () =>
+              (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+                DivesCompanion(
+                  diveDateTime: Value(
+                    fileStart
+                        .add(Duration(hours: ++hours))
+                        .millisecondsSinceEpoch,
+                  ),
+                ),
+              ),
+        ),
+      );
+
+      final outcome = await racing.resync('dive-1');
+
+      expect(outcome.succeeded, isFalse);
+      expect(outcome.failureReason, DiveResyncFailure.unexpectedError);
+      expect(hours, 2, reason: 'looked up again once');
+      expect((await stored()).maxDepth, 18.0, reason: 'nothing written');
     });
 
     DiveResyncOrchestrator neverParses() => DiveResyncOrchestrator(

@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fie
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
@@ -135,6 +136,7 @@ class DiveSplitService {
       // 1. New dive: copy the original row, attribute it to the source's
       // computer, override summary fields with the source's snapshot, and
       // leave the logbook entry (site, notes, number) behind.
+      final deco = carriedDecoSettings(source, diveRow);
       final newDiveTiming = snapshotSourceTiming(
         [source],
         source,
@@ -171,7 +173,15 @@ class DiveSplitService {
                   diveComputerModel: Value(source.computerModel),
                   diveComputerSerial: Value(source.computerSerial),
                   maxDepth: Value(source.maxDepth ?? diveRow.maxDepth),
-                  avgDepth: Value(source.avgDepth ?? diveRow.avgDepth),
+                  avgDepth: Value(
+                    source.avgDepth ??
+                        sourceAvgDepth(
+                          movingProfiles,
+                          sourceId: source.id,
+                          computerId: source.computerId,
+                        ) ??
+                        diveRow.avgDepth,
+                  ),
                   // Derived from the series that move with the source; its
                   // duration is the runtime it measured, never a bottom time.
                   bottomTime: Value(
@@ -188,22 +198,17 @@ class DiveSplitService {
                   runtime: Value(
                     newDiveTiming.runtimeSeconds ?? diveRow.runtime,
                   ),
-                  waterTemp: Value(source.waterTemp ?? diveRow.waterTemp),
+                  waterTemp: Value(carriedWaterTemp(source, diveRow)),
                   entryTime: Value(newDiveTiming.entryMs),
                   exitTime: Value(newDiveTiming.exitMs),
                   surfaceIntervalSeconds: Value(
                     source.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                   ),
                   cnsEnd: Value(source.cns ?? diveRow.cnsEnd),
-                  decoAlgorithm: Value(
-                    source.decoAlgorithm ?? diveRow.decoAlgorithm,
-                  ),
-                  gradientFactorLow: Value(
-                    source.gradientFactorLow ?? diveRow.gradientFactorLow,
-                  ),
-                  gradientFactorHigh: Value(
-                    source.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-                  ),
+                  decoAlgorithm: deco.algorithm,
+                  gradientFactorLow: deco.gfLow,
+                  gradientFactorHigh: deco.gfHigh,
+                  decoConservatism: deco.conservatism,
                   createdAt: Value(now),
                   updatedAt: Value(now),
                 ),

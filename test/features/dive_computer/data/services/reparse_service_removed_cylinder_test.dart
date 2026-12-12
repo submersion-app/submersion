@@ -149,6 +149,82 @@ void main() {
     expect((await rows()).map((t) => t.id), ['tank-back']);
   });
 
+  test('a cylinder the diver added where they removed one is not taken '
+      'over by the removed one', () async {
+    // The diver removed the EAN50 cylinder and added a stage of their own,
+    // which the editor numbers 2, at the removed one's order. Only its order
+    // would pair it with the computer's cylinder 2, the removed one.
+    await storeBackGas();
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-stage'),
+            diveId: Value('dive-1'),
+            o2Percent: Value(32.0),
+            volume: Value(11.1),
+            startPressure: Value(200.0),
+            tankOrder: Value(1),
+          ),
+        );
+    await record(
+      accounted.withRemoved([
+        const RemovedCylinder(
+          tankOrder: 1,
+          sourceTankIndex: 1,
+          computerId: 'comp-1',
+          o2Percent: 50,
+        ),
+      ]),
+    );
+
+    await reparse();
+
+    final all = await rows();
+    expect(all.map((t) => t.id), unorderedEquals(['tank-back', 'tank-stage']));
+    final stage = all.singleWhere((t) => t.id == 'tank-stage');
+    expect(stage.o2Percent, 32.0);
+    expect(stage.volume, 11.1);
+    expect(stage.startPressure, 200.0);
+    expect(stage.computerId, isNull);
+    expect(stage.sourceTankIndex, isNull);
+  });
+
+  test('the review offers no change to a cylinder the diver added where '
+      'they removed one', () async {
+    await storeBackGas();
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-stage'),
+            diveId: Value('dive-1'),
+            o2Percent: Value(32.0),
+            tankOrder: Value(1),
+            handSetFields: Value('["gasMix"]'),
+          ),
+        );
+    await record(
+      accounted.withRemoved([
+        const RemovedCylinder(
+          tankOrder: 1,
+          sourceTankIndex: 1,
+          computerId: 'comp-1',
+          o2Percent: 50,
+        ),
+      ]),
+    );
+
+    final changes = await ReparseService(db: db).previewHandSetChanges(
+      diveId: 'dive-1',
+      sourceRowId: 'src-1',
+      parsed: parse(),
+      descriptorVendor: 'Shearwater',
+    );
+
+    expect(changes, isEmpty);
+  });
+
   test('a cylinder the parse gained is added once the dive is accounted '
       'for', () async {
     await storeBackGas();

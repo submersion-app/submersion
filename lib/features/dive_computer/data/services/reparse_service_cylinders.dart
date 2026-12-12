@@ -1,5 +1,20 @@
 part of 'reparse_service.dart';
 
+/// The indexes of [parsedTanks] that [record] says the diver removed from
+/// [computerId]'s reading (issue #5520). The re-parse and its review pair
+/// cylinders with the same set, so the review lists only what is written.
+Set<int> _removedIndexes(
+  RemovedCylinders record,
+  Iterable<TankData> parsedTanks, {
+  required String? computerId,
+}) => {
+  for (final tank in parsedTanks)
+    if (record.removed.any(
+      (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+    ))
+      tank.index,
+};
+
 /// The cylinder side of a re-parse that the diver's hand-set marks shape
 /// (issue #5057): the review's preview, the dive page's cylinder numbers
 /// and the pressures the samples fill. Kept beside the service so its main
@@ -66,6 +81,11 @@ extension _ReparseCylinders on ReparseService {
       seriesStarts: await _seriesStartsOf(
         diveId,
         sourceId: sourceRow.id,
+        computerId: computerId,
+      ),
+      removedIndexes: _removedIndexes(
+        await RemovedCylinders.read(db, diveId),
+        parsedTanks,
         computerId: computerId,
       ),
     );

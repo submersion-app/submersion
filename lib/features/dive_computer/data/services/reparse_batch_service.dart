@@ -128,6 +128,10 @@ class ReparseBatchService {
 
   AppDatabase get _db => _reparse.db;
 
+  /// The version a run records on the sources it rewrites, read once.
+  late final Future<String?> _libdcVersion = _reparse
+      .currentLibdivecomputerVersion();
+
   /// Every dive with raw data, oldest first, for [diverId] (every diver when
   /// null).
   Future<List<String>> diveIdsWithRawData({required String? diverId}) async {
@@ -365,6 +369,9 @@ class ReparseBatchService {
       computerId,
     );
     if (stop != null) return stop;
+    // Read before the write: the build's parser, not the one that parsed
+    // the bytes when they were downloaded.
+    final libdcVersion = await _libdcVersion;
 
     // The context used by SQLite's change-log triggers is database-wide.
     // Install and restore it inside the write transaction so another writer
@@ -405,7 +412,8 @@ class ReparseBatchService {
                   descriptorVendor: source.descriptorVendor,
                   descriptorProduct: source.descriptorProduct,
                   descriptorModel: source.descriptorModel,
-                  libdivecomputerVersion: source.libdivecomputerVersion,
+                  libdivecomputerVersion:
+                      libdcVersion ?? source.libdivecomputerVersion,
                   replaceHandSet: replaceHandSet,
                   registerTransmitters: false,
                 );

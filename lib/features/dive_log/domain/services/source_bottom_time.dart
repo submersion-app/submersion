@@ -19,6 +19,45 @@ int? sourceBottomTimeSeconds(
   required String? computerId,
   required int? runtimeSeconds,
 }) {
+  final chosen = _sourceSeries(
+    series,
+    sourceId: sourceId,
+    computerId: computerId,
+  );
+  if (chosen == null) return null;
+  return BottomTimeCalculator.secondsFromSamples([
+    for (final sample in chosen.samples)
+      (timestamp: sample.timestamp, depth: sample.depth),
+  ], totalDurationSeconds: runtimeSeconds);
+}
+
+/// The average depth one data source's own profile yields: the plain mean
+/// of its samples, as a dive whose samples speak for it stores (see
+/// `profileDepthSummary`). The series is chosen as for
+/// [sourceBottomTimeSeconds]; null when there is none or it has no samples.
+/// A dive rebuilt from a source whose row reports no average takes this,
+/// never the average of the recording that left.
+double? sourceAvgDepth(
+  Iterable<ProfileSeries> series, {
+  required String sourceId,
+  required String? computerId,
+}) {
+  final samples = _sourceSeries(
+    series,
+    sourceId: sourceId,
+    computerId: computerId,
+  )?.samples;
+  if (samples == null || samples.isEmpty) return null;
+  return samples.fold<double>(0, (sum, s) => sum + s.depth) / samples.length;
+}
+
+/// The series [sourceId] owns, or that predates the owning-source column and
+/// shares [computerId]; the primary one among several, else the first.
+ProfileSeries? _sourceSeries(
+  Iterable<ProfileSeries> series, {
+  required String sourceId,
+  required String? computerId,
+}) {
   final owned = [
     for (final s in series)
       if (s.sourceId == sourceId ||
@@ -28,12 +67,5 @@ int? sourceBottomTimeSeconds(
         s,
   ];
   if (owned.isEmpty) return null;
-  final chosen = owned.firstWhere(
-    (s) => s.isPrimary,
-    orElse: () => owned.first,
-  );
-  return BottomTimeCalculator.secondsFromSamples([
-    for (final sample in chosen.samples)
-      (timestamp: sample.timestamp, depth: sample.depth),
-  ], totalDurationSeconds: runtimeSeconds);
+  return owned.firstWhere((s) => s.isPrimary, orElse: () => owned.first);
 }

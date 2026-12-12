@@ -103,6 +103,11 @@ class ReparseService {
   /// download fills one. Set only through [_ownerSettingsLoader].
   final Future<TankPresetEntity?> Function()? _defaultTankPresetLoader;
 
+  /// The libdivecomputer version this build parses with, recorded on each
+  /// source a re-parse rewrites, as a download records it. Null keeps the
+  /// version the source has.
+  final Future<String?> Function()? _libdivecomputerVersionLoader;
+
   ReparseService({
     required this.db,
     this.trimTankPressureAtSurfacing = true,
@@ -110,9 +115,11 @@ class ReparseService {
     Future<TankPresetEntity?> Function()? cleanupTankPresetLoader,
     TransmitterMatcherLoader? transmitterMatcherLoader,
     ReparseOwnerSettingsLoader? ownerSettingsLoader,
+    Future<String?> Function()? libdivecomputerVersionLoader,
     ProfileSeriesRepository? profileSeries,
     TankPressureSeriesRepository? tankSeries,
   }) : _transmitterMatcherLoader = transmitterMatcherLoader,
+       _libdivecomputerVersionLoader = libdivecomputerVersionLoader,
        _cleanupTankPresetLoader = cleanupTankPresetLoader,
        _ownerSettingsLoader = ownerSettingsLoader,
        _defaultTankPresetLoader = null,
@@ -139,6 +146,7 @@ class ReparseService {
       _transmitterMatcherLoader = settings.transmitterMatcherLoader,
       _defaultTankPresetLoader = settings.defaultTankPresetLoader,
       _ownerSettingsLoader = null,
+      _libdivecomputerVersionLoader = base._libdivecomputerVersionLoader,
       _sync = base._sync,
       _profileSeries = base._profileSeries,
       _tankSeries = base._tankSeries;
@@ -146,6 +154,25 @@ class ReparseService {
   final SyncRepository _sync;
   final ProfileSeriesRepository _profileSeries;
   final TankPressureSeriesRepository _tankSeries;
+
+  /// The libdivecomputer version a re-parse records on each source it
+  /// rewrites: this build's, the one that parsed the bytes. Null when no
+  /// loader is set or it fails, and the source then keeps its own, so a
+  /// source never claims a version that did not parse it.
+  Future<String?> currentLibdivecomputerVersion() async {
+    final loader = _libdivecomputerVersionLoader;
+    if (loader == null) return null;
+    try {
+      return await loader();
+    } catch (e, st) {
+      _log.warning(
+        'Could not read the libdivecomputer version',
+        error: e,
+        stackTrace: st,
+      );
+      return null;
+    }
+  }
 
   /// This service as it applies to [diveId]: configured with the settings of
   /// the diver who owns the dive when [_ownerSettingsLoader] is set, as a
@@ -343,16 +370,8 @@ class ReparseService {
         sources,
       );
       final beneathEdit = sourceRow.isPrimary && keptEdits.anyLive;
-      // Another computer's series counts as a source too, as the download
-      // counts it: a profile attached before #2002 left that computer no
-      // source row, and its events and pressures no raw data to rebuild.
       final computerId = sourceRow.computerId;
-      final isMultiSource =
-          sourceRows.length > 1 ||
-          (computerId != null &&
-              series.any(
-                (s) => s.computerId != null && s.computerId != computerId,
-              ));
+      final isMultiSource = _isMultiSource(sourceRow, sourceRows, series);
       final ownsStrand = sourceOwnsProfileStrand(sourceRow, sourceRows);
 
       // A switch list the diver edited is theirs (issue #32): the re-parse
@@ -744,7 +763,11 @@ class ReparseService {
         parsed,
         descriptorVendor,
       ),
-      if (sourceRows.length == 1 &&
+      if (!_isMultiSource(
+            sourceRow,
+            sourceRows,
+            await _profileSeries.getIdentitiesForDive(diveId),
+          ) &&
           sourceOwnsProfileStrand(sourceRow, sourceRows))
         ...await _previewCylinderChanges(
           diveId,
@@ -753,6 +776,24 @@ class ReparseService {
           descriptorVendor,
         ),
     ];
+  }
+
+  /// Whether a computer besides [sourceRow]'s recorded the dive. Another
+  /// computer's series counts as a source too, as the download counts it:
+  /// a profile attached before #2002 left that computer no source row, and
+  /// its events and pressures no raw data to rebuild. The apply and its
+  /// preview both ask this, so the review offers only what the apply does.
+  static bool _isMultiSource(
+    DiveDataSourcesData sourceRow,
+    List<DiveDataSourcesData> sourceRows,
+    List<ProfileSeriesIdentity> series,
+  ) {
+    final computerId = sourceRow.computerId;
+    return sourceRows.length > 1 ||
+        (computerId != null &&
+            series.any(
+              (s) => s.computerId != null && s.computerId != computerId,
+            ));
   }
 
   Future<List<HandSetChange>> _previewDiveChanges(
@@ -1624,6 +1665,9 @@ class ReparseService {
     // fallback to its order, corrected by the series this source wrote and
     // then by start pressure where the order is ambiguous (issue #5151).
     final sampled = _sampledTankIndices(parsed);
+    // The cylinders the diver removed stay removed (issue #5520), and the
+    // one the diver added at a removed one's order stays theirs.
+    final removedRecord = await RemovedCylinders.read(db, diveId);
     final matches = pairReparsedTanks(
       stored: existingTanks,
       parsed: [
@@ -1641,6 +1685,11 @@ class ReparseService {
       ],
       computerId: computerId,
       seriesStarts: seriesStarts,
+      removedIndexes: _removedIndexes(
+        removedRecord,
+        parsedTanks,
+        computerId: computerId,
+      ),
     );
     final matchedIds = {for (final row in matches.values) row.id};
 
@@ -1800,8 +1849,6 @@ class ReparseService {
           )
         : (tanks: claim.tanks, dropped: const <int>{});
 
-    // The cylinders the diver removed stay removed (issue #5520).
-    final removedRecord = await RemovedCylinders.read(db, diveId);
     final accounted = removedRecord.isReconciled(sourceId);
     final newlyRemoved = <RemovedCylinder>[];
     final allStoredMatched = existingTanks.every(
