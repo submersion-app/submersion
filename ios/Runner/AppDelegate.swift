@@ -103,7 +103,7 @@ import workmanager_apple
     _ application: UIApplication,
     supportedInterfaceOrientationsFor window: UIWindow?
   ) -> UIInterfaceOrientationMask {
-    if let traits = window?.traitCollection, prefersPortraitOnCompactDisplay(traits) {
+    if let window, prefersPortraitOnCompactDisplay(window) {
       return .portrait
     }
     return super.application(application, supportedInterfaceOrientationsFor: window)
@@ -193,14 +193,14 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     guard let window, let root = superview else { return }
     // The window can unfold before Flutter subscribes on first launch.
     // Track orientation using the same traits as the app delegate.
-    let lockPortrait = prefersPortraitOnCompactDisplay(window.traitCollection)
+    let lockPortrait = prefersPortraitOnCompactDisplay(window)
     if portraitLocked != lockPortrait {
       portraitLocked = lockPortrait
       DispatchQueue.main.async { [weak self, weak window] in
         guard let window, self?.window === window else { return }
         window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         // A queued outer-display request may now refer to the inner display.
-        if lockPortrait && prefersPortraitOnCompactDisplay(window.traitCollection) {
+        if lockPortrait && prefersPortraitOnCompactDisplay(window) {
           window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
         }
       }
@@ -253,13 +253,23 @@ func systemBarColumnWidth(
 }
 
 /// The compact, vertical-bar phone environment is the Duo's outer display.
-/// Inner-display windows remain resizable; UIKit does not apply orientation
-/// restrictions there, including in Split View.
-private func prefersPortraitOnCompactDisplay(_ traits: UITraitCollection) -> Bool {
-  if #available(iOS 27.1, *) {
-    return traits.userInterfaceIdiom == .phone
-      && traits.horizontalSizeClass == .compact
-      && traits.verticalBarEdge != .unspecified
-  }
-  return false
+/// A Split View pane on the inner display can share those traits, so the
+/// window must also fill its screen; inner-display windows stay rotatable.
+private func prefersPortraitOnCompactDisplay(_ window: UIWindow) -> Bool {
+  guard #available(iOS 27.1, *) else { return false }
+  let traits = window.traitCollection
+  guard traits.userInterfaceIdiom == .phone,
+    traits.horizontalSizeClass == .compact,
+    traits.verticalBarEdge != .unspecified,
+    let screen = window.windowScene?.screen
+  else { return false }
+  return windowFillsScreen(window.bounds.size, screen: screen.bounds.size)
+}
+
+/// Whether a window covers its whole screen, in either orientation. A Split
+/// View or Slide Over window is narrower than the screen it sits on.
+func windowFillsScreen(_ window: CGSize, screen: CGSize) -> Bool {
+  func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 1 }
+  return (near(window.width, screen.width) && near(window.height, screen.height))
+    || (near(window.width, screen.height) && near(window.height, screen.width))
 }

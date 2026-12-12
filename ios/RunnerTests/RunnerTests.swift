@@ -18,4 +18,14 @@ class RunnerTests: XCTestCase {
       XCTAssertEqual(systemBarColumnWidth(in: bounds, left: !left, inset: 0, statusFrame: frame), 44)
     }
   }
+
+  func testOnlyAFullScreenWindowCountsAsTheOuterDisplay() {
+    let screen = CGSize(width: 466, height: 678)
+    XCTAssertTrue(windowFillsScreen(screen, screen: screen))
+    XCTAssertTrue(windowFillsScreen(CGSize(width: 678, height: 466), screen: screen))
+    // Split View panes on the unfolded inner display, in both orientations.
+    let inner = CGSize(width: 951, height: 669)
+    XCTAssertFalse(windowFillsScreen(CGSize(width: 470, height: 669), screen: inner))
+    XCTAssertFalse(windowFillsScreen(CGSize(width: 669, height: 470), screen: inner))
+  }
 }
