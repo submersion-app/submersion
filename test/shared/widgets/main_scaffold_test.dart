@@ -387,9 +387,7 @@ void main() {
           await _buildTestApp(
             extraOverrides: [
               systemBarLayoutProvider.overrideWith(
-                (ref) => Stream.value(
-                  SystemBarLayout(edge: edge, top: 136, bottom: 34),
-                ),
+                (ref) => Stream.value(SystemBarLayout(edge: edge, top: 136)),
               ),
               currentDiverIdProvider.overrideWith((ref) => diver),
               gpsRecorderStateProvider.overrideWith((ref) => recording.stream),

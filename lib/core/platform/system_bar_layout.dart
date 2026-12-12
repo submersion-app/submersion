@@ -8,7 +8,6 @@ class SystemBarLayout {
   const SystemBarLayout({
     required this.edge,
     this.top = 0,
-    this.bottom = 0,
     this.width = defaultWidth,
   });
 
@@ -17,7 +16,6 @@ class SystemBarLayout {
   /// Physical edge, so language direction does not move the controls.
   final String edge;
   final double top;
-  final double bottom;
   final double width;
   bool get isVertical => edge == 'left' || edge == 'right';
 
@@ -25,7 +23,6 @@ class SystemBarLayout {
       SystemBarLayout(
         edge: value['edge'] as String,
         top: (value['top'] as num).toDouble(),
-        bottom: (value['bottom'] as num).toDouble(),
         width: (value['width'] as num).toDouble(),
       );
 }

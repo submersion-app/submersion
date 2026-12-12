@@ -21,7 +21,8 @@ class NavCustomizationTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Preview the surface MainScaffold shows at the current window size.
+    // Preview the surface MainScaffold shows, with the same rail decision:
+    // the window width, or a vertical system bar such as the folded Duo's.
     //
     // Written as if/else rather than a ternary over a wrapped call so each
     // branch is a single, independently-attributable statement -- a

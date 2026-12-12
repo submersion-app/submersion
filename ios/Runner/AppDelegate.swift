@@ -143,7 +143,9 @@ import workmanager_apple
 /// Observes the Flutter window, including folding, rotation and Split View.
 private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
   private var sink: FlutterEventSink?
-  private var previous: NSDictionary?
+  /// The last value sent, with NSNull for "no bar layout" so that state is
+  /// sent once rather than on every layout pass.
+  private var previous: NSObject?
   private var portraitLocked: Bool?
 
   override init(frame: CGRect) {
@@ -187,7 +189,7 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
 
   private func publishLayout() {
     guard #available(iOS 27.1, *), traitCollection.userInterfaceIdiom == .phone else {
-      sink?(nil)
+      send(NSNull())
       return
     }
     guard let window, let root = superview else { return }
@@ -205,7 +207,7 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
         }
       }
     }
-    guard let sink else { return }
+    guard sink != nil else { return }
     let edge = traitCollection.verticalBarEdge
     // The system edge is hardware-aligned; it is not the app's text direction.
     let left = edge == .leading
@@ -231,9 +233,14 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     }
     let value: NSDictionary = [
       "edge": vertical ? (left ? "left" : "right") : "horizontal",
-      "top": min(top, bounds.height), "bottom": insets.bottom, "width": width,
+      "top": min(top, bounds.height), "width": width,
     ]
-    guard previous != value else { return }
+    send(value)
+  }
+
+  /// The standard codec delivers NSNull to Dart as null.
+  private func send(_ value: NSObject) {
+    guard let sink, previous != value else { return }
     previous = value
     sink(value)
   }

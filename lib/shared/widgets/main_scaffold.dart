@@ -336,6 +336,11 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       // override that for the rest of this session.
       final isCollapsed = _isCollapsedOverride ?? alwaysHideLabels;
       final showExtended = !vertical && isDesktopExtended && !isCollapsed;
+      // Collapsed-rail tooltips open away from the rail, so beside a right
+      // rail they open to its left.
+      final tooltipsTowardsLeft = vertical
+          ? systemBar!.edge == 'right'
+          : Directionality.of(context) == TextDirection.rtl;
       final recording =
           vertical &&
           ref.watch(
@@ -434,6 +439,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                                         ),
                                         label: destination.label(context.l10n),
                                         labelsHidden: !showExtended,
+                                        towardsLeft: tooltipsTowardsLeft,
                                       ),
                                       selectedIcon: _railIcon(
                                         Icon(
@@ -444,6 +450,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                                         ),
                                         label: destination.label(context.l10n),
                                         labelsHidden: !showExtended,
+                                        towardsLeft: tooltipsTowardsLeft,
                                       ),
                                       label: Text(
                                         destination.label(context.l10n),
@@ -532,12 +539,9 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     Icon icon, {
     required String label,
     required bool labelsHidden,
+    required bool towardsLeft,
   }) {
     if (!labelsHidden) return icon;
-    final systemBar = ref.read(systemBarLayoutProvider).value;
-    final towardsLeft = systemBar?.isVertical == true
-        ? systemBar!.edge == 'right'
-        : Directionality.of(context) == TextDirection.rtl;
     return Tooltip(
       message: label,
       excludeFromSemantics: true,

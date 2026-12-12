@@ -87,10 +87,20 @@ jobs:
         # from the demo-data release.
         run: python3 scripts/demo_data/fetch_demo_db.py demo_package
 
+      # The Pro Max comes from the newest iOS runtime: simctl lists the
+      # oldest first, which would show an older status bar and size.
       - name: Capture iPhone Pro Max screenshots
         run: |
-          UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone [0-9]+ Pro Max / {print $2; exit}')
-          if [ -z "$UDID" ]; then echo "No iPhone Pro Max simulator found"; exit 1; fi
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[]
+              | (.key | capture("SimRuntime\\.iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)$")) as $os
+              | .value[] | select(.name | test("^iPhone [0-9]+ Pro Max$"))
+              | {udid, name, os: [($os.major | tonumber), ($os.minor | tonumber)]}]
+            | sort_by(.os) | last // empty
+            | "\(.udid) \(.name) (iOS \(.os | map(tostring) | join(".")))"')
+          if [ -z "$DEVICE" ]; then echo "No iPhone Pro Max simulator found"; exit 1; fi
+          echo "Capturing on $DEVICE"
+          UDID=${DEVICE%% *}
 
           xcrun simctl boot "$UDID" 2>/dev/null || true
           sleep 3
