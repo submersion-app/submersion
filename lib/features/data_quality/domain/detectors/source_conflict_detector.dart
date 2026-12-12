@@ -202,7 +202,7 @@ class SourceConflictDetector extends QualityDetector {
   /// downloads under different model names) is one recording (#5610). The
   /// primary, when it is among a group, is the one kept.
   static List<DiveDataSource> _withoutCopies(List<DiveDataSource> sources) {
-    final seen = <(int?, int?, int?)>{};
+    final keptByKey = <(int, int, int), List<DiveDataSource>>{};
     final ordered = [
       ...sources.where((s) => s.isPrimary),
       ...sources.where((s) => !s.isPrimary),
@@ -210,25 +210,40 @@ class SourceConflictDetector extends QualityDetector {
     final kept = <DiveDataSource>[];
     for (final s in ordered) {
       final entry = s.entryTime;
-      final key = (
-        entry == null ? null : entry.millisecondsSinceEpoch ~/ 1000,
-        _lengthOf(s),
-        s.maxDepth == null ? null : (s.maxDepth! * 10).round(),
-      );
-      // Only a recording known by all three can be told to be a copy.
-      if (key.$1 != null && key.$2 != null && key.$3 != null) {
-        if (!seen.add(key)) continue;
+      final length = _lengthOf(s);
+      final depth = s.maxDepth;
+      // Only a recording known by entry, length and depth can be told to
+      // be a copy.
+      if (entry != null && length != null && depth != null) {
+        final key = (
+          entry.millisecondsSinceEpoch ~/ 1000,
+          length,
+          (depth * 10).round(),
+        );
+        final alike = keptByKey.putIfAbsent(key, () => []);
+        // A copy reads the same water too: two sources that disagree on it
+        // are two recordings, and their temperatures are compared below.
+        if (alike.any((k) => !_tempsDisagree(k, s))) continue;
+        alike.add(s);
       }
       kept.add(s);
     }
     return kept;
   }
 
+  static bool _tempsDisagree(DiveDataSource a, DiveDataSource b) {
+    final ta = a.waterTemp;
+    final tb = b.waterTemp;
+    return ta != null &&
+        tb != null &&
+        (ta - tb).abs() > QualityThresholds.sourceTempDiffC;
+  }
+
   /// With no source marked primary, the longest recording is the reference,
   /// and the deeper one when two are equally long.
   static DiveDataSource _longest(List<DiveDataSource> sources) {
     return sources.reduce((best, s) {
-      final byLength = (s.duration ?? 0).compareTo(best.duration ?? 0);
+      final byLength = (_lengthOf(s) ?? 0).compareTo(_lengthOf(best) ?? 0);
       if (byLength != 0) return byLength > 0 ? s : best;
       return (s.maxDepth ?? 0) > (best.maxDepth ?? 0) ? s : best;
     });

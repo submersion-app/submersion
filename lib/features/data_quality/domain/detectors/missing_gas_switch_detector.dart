@@ -3,6 +3,7 @@ import 'package:submersion/features/data_quality/domain/detectors/quality_detect
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 /// Gas switches the cylinder pressures show on an open-circuit dive that
 /// logged none (issue #165): a diver who changes regulators without telling
@@ -45,10 +46,32 @@ class MissingGasSwitchDetector extends QualityDetector {
     }
     // Switches between cylinders on one gas are real, but change neither
     // deco nor MOD: worth adding, not worth a warning (issue #5611).
-    // Mixes within half a point are one gas, as a copied series' are.
-    final mixes = [for (final t in breathingTanks(ctx.tanks)) t.gasMix];
+    // Mixes within half a point are one gas, as a copied series' are. Only
+    // the cylinders the switches leave and reach count: a stage carried
+    // but never breathed changes nothing.
+    final tanksById = {for (final t in breathingTanks(ctx.tanks)) t.id: t};
+    final timelineStart = ctx.primarySamples.isEmpty
+        ? null
+        : startingTankOf(
+            tanks: ctx.tanks,
+            switches: ctx.gasSwitches,
+            diveStart: ctx.primarySamples.first.t,
+          )?.id;
+    final involved = {
+      ?timelineStart,
+      ?missed.startingTankId,
+      for (final m in missed.addable) m.tankId,
+      ?missed.unplaced?.tankId,
+    };
+    final mixes = [
+      for (final id in involved)
+        if (tanksById[id] case final tank?) tank.gasMix,
+    ];
+    // A restart after a pause hides the cylinder breathed in between, whose
+    // gas is unknown, so it is never one gas.
     final oneGas =
         missed.deep.isEmpty &&
+        missed.unplaced == null &&
         mixes.every(
           (m) =>
               (m.o2 - mixes.first.o2).abs() <= 0.5 &&

@@ -135,6 +135,7 @@ void main() {
               diveId: const Value('dive-1'),
               isPrimary: Value(primary),
               computerModel: const Value('Perdix'),
+              sourceFileFormat: Value(primary ? null : 'uddf'),
               rawData: Value(primary ? Uint8List.fromList([1, 2, 3]) : null),
               importedAt: Value(DateTime.utc(2026)),
               createdAt: Value(DateTime.utc(2026)),

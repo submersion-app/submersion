@@ -43,6 +43,8 @@ void main() {
     String? serial,
     String? computerId,
     int createdDay = 1,
+    String? fileFormat = 'uddf',
+    String? sourceFormat,
   }) => db
       .into(db.diveDataSources)
       .insert(
@@ -53,6 +55,8 @@ void main() {
           computerModel: Value(model),
           computerSerial: Value(serial),
           computerId: Value(computerId),
+          sourceFileFormat: Value(raw ? null : fileFormat),
+          sourceFormat: Value(sourceFormat),
           rawData: Value(raw ? Uint8List.fromList([1, 2, 3]) : null),
           importedAt: Value(DateTime.utc(2026, 1, createdDay)),
           createdAt: Value(DateTime.utc(2026, 1, createdDay)),
@@ -260,6 +264,46 @@ void main() {
         r.id: r.computerSerial,
     };
     expect(rows, {'dl-a': null, 'dl-b': '22222222'});
+  });
+
+  test('a manual or HealthKit source is no file source', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('manual', fileFormat: null);
+    await insertSource('health', fileFormat: 'healthkit', createdDay: 2);
+    expect(
+      await preview([await seedFinding('manual'), await seedFinding('health')]),
+      isEmpty,
+    );
+  });
+
+  test('a download restored without its raw data is no file source', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('restored', sourceFormat: 'dive_computer');
+    expect(await preview([await seedFinding('restored')]), isEmpty);
+  });
+
+  test('a vendor of two words may lead the download\'s model', () async {
+    await insertSource(
+      'dl',
+      isPrimary: true,
+      raw: true,
+      model: 'Heinrichs Weikamp OSTC 3',
+    );
+    await insertProfile('dl');
+    await insertSource('file', model: 'OSTC 3');
+    expect(await preview([await seedFinding('file')]), hasLength(1));
+  });
+
+  test('a file serial no download carries stays when another unit was '
+      'downloaded', () async {
+    await insertSource('dl-b', isPrimary: true, raw: true, serial: '22222222');
+    await insertProfile('dl-b');
+    await insertSource('dl-blank', raw: true, createdDay: 2);
+    await insertProfile('dl-blank');
+    await insertSource('file', serial: '11111111', createdDay: 3);
+    expect(await preview([await seedFinding('file')]), isEmpty);
   });
 
   test('a source that gained rows since the preview is not removed', () async {

@@ -263,17 +263,20 @@ class ReassignPressureSeriesRepair extends QualityRepairAction {
   final String fromTankId;
 }
 
-/// Delete the pressure series of [tankId], a copy of another cylinder's
-/// (issue #5608). [o2Percent] and [hePercent] name the cylinder by its gas.
+/// Delete the pressure series of [tankId] that copy [copyOfTankId]'s
+/// (issue #5608); a series of its own on [tankId] stays. [o2Percent] and
+/// [hePercent] name the cylinder by its gas.
 class RemoveCopiedPressureSeriesRepair extends QualityRepairAction {
   const RemoveCopiedPressureSeriesRepair({
     required this.diveId,
     required this.tankId,
+    required this.copyOfTankId,
     required this.o2Percent,
     required this.hePercent,
   });
   final String diveId;
   final String tankId;
+  final String copyOfTankId;
   final double o2Percent;
   final double hePercent;
 }
@@ -605,17 +608,21 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
         // are real, so neither is removed and exchanging identical series
         // changes nothing. The copy comes off the cylinder it does not
         // belong to; when the records do not say which, the diver picks.
-        RemoveCopiedPressureSeriesRepair removeFrom(String tankId, String s) =>
-            RemoveCopiedPressureSeriesRepair(
-              diveId: diveId,
-              tankId: tankId,
-              o2Percent: (p['o2Percent$s'] as num?)?.toDouble() ?? 0,
-              hePercent: (p['hePercent$s'] as num?)?.toDouble() ?? 0,
-            );
+        RemoveCopiedPressureSeriesRepair removeFrom(
+          String tankId,
+          String s,
+          String other,
+        ) => RemoveCopiedPressureSeriesRepair(
+          diveId: diveId,
+          tankId: tankId,
+          copyOfTankId: other,
+          o2Percent: (p['o2Percent$s'] as num?)?.toDouble() ?? 0,
+          hePercent: (p['hePercent$s'] as num?)?.toDouble() ?? 0,
+        );
         final keep = p['keepTankId'] as String?;
         return [
-          if (keep != b) removeFrom(b, 'B'),
-          if (keep != a) removeFrom(a, 'A'),
+          if (keep != b) removeFrom(b, 'B', a),
+          if (keep != a) removeFrom(a, 'A', b),
           GoToDiveRepair(diveId),
         ];
       }

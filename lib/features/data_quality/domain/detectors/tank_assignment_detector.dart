@@ -312,6 +312,23 @@ class TankAssignmentDetector extends QualityDetector {
     return series;
   }
 
+  /// Whether [series] repeats [other]: the near-identical curve the twin
+  /// check reports, over at least its sample count and over nearly all of
+  /// [series], so a series of the cylinder's own that only starts at the
+  /// same full pressure is no copy. The copied-series repair deletes only
+  /// the series of a cylinder that pass this (issue #5608).
+  static bool isCopyOf(
+    List<QualityPressureSample> series,
+    List<QualityPressureSample> other,
+  ) {
+    final agreement = _seriesAgreement(series, other);
+    if (agreement == null) return false;
+    return agreement.samples >= QualityThresholds.twinSeriesMinSamples &&
+        agreement.samples >=
+            series.length * QualityThresholds.copiedSeriesMinShare &&
+        agreement.meanDiffBar < QualityThresholds.twinSeriesMeanDiffBar;
+  }
+
   /// Mean absolute pressure difference between two series at their nearest
   /// samples, or null when they never come within the gap tolerance of each
   /// other. Both series are compared in time order with a single walk.

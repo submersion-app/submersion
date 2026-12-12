@@ -11,6 +11,8 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/hundredfold_gas_mix_repair.dart';
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart'
@@ -635,16 +637,55 @@ class QualityRepairExecutor {
     });
   }
 
-  /// Delete the series copied onto [tankId] (issue #5608). Undo restores
-  /// the exact rows. No change when the cylinder has no series any more.
+  /// Delete the series on [tankId] that copy [copyOfTankId]'s (issue
+  /// #5608), by the twin check's rule; a series of its own on [tankId]
+  /// stays. Undo restores the exact rows. No change when no series on the
+  /// cylinder is a copy any more.
   Future<RepairResult> removeCopiedPressureSeries({
     required String diveId,
     required String tankId,
+    required String copyOfTankId,
     required String findingId,
   }) async {
-    final removed = await _db.transaction(
-      () => _tankRepo.removeTankSeries(diveId, tankId),
-    );
+    // Readings the scan reads, so the repair agrees with the finding: a
+    // non-finite one is dropped there too.
+    List<QualityPressureSample> readings(
+      Iterable<({int timestamp, double pressure})> points,
+    ) => [
+      for (final p in points)
+        if (p.pressure.isFinite)
+          QualityPressureSample(t: p.timestamp, bar: p.pressure),
+    ];
+    final removed = await _db.transaction(() async {
+      // The source cylinder as the scan merged it, and each of its series
+      // on its own: the copy may repeat a source the merge passed over.
+      final merged = readings([
+        for (final p in await _tankRepo.getPressuresForTank(
+          diveId,
+          copyOfTankId,
+        ))
+          (timestamp: p.timestamp, pressure: p.pressure),
+      ]);
+      return _tankRepo.removeTankSeries(
+        diveId,
+        tankId,
+        only: (series, diveSeries) {
+          final candidate = readings([
+            for (final s in series.samples)
+              (timestamp: s.timestamp, pressure: s.pressure),
+          ]);
+          return [
+            merged,
+            for (final other in diveSeries)
+              if (other.tankId == copyOfTankId)
+                readings([
+                  for (final s in other.samples)
+                    (timestamp: s.timestamp, pressure: s.pressure),
+                ]),
+          ].any((o) => TankAssignmentDetector.isCopyOf(candidate, o));
+        },
+      );
+    });
     if (removed.isEmpty) return const RepairResult.noChange();
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);

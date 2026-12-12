@@ -353,6 +353,40 @@ void main() {
     );
   });
 
+  test('an unused stage of another gas keeps one-gas switches info', () {
+    // Two air sidemount cylinders breathed in turn and an EAN50 stage
+    // carried but never breathed: the switches change no gas.
+    bool onLeft(int t) => t <= 600 || (t > 1200 && t <= 1800);
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'left', order: 0, role: TankRole.sidemountLeft),
+          tank(id: 'right', order: 1, role: TankRole.sidemountRight),
+          tank(id: 'stage', order: 2, role: TankRole.stage, o2: 50),
+        ],
+      ),
+      samples: profile(2400, (_) => 18),
+      pressures: {
+        'left': pressure(end: 2400, startBar: 200, falling: onLeft),
+        'right': pressure(
+          end: 2400,
+          startBar: 200,
+          falling: (t) => t > 0 && !onLeft(t),
+        ),
+        'stage': pressure(end: 2400, startBar: 200, falling: (_) => false),
+      },
+    );
+    final finding = missingSwitchFinding(det.detect(ctx))!;
+    expect(
+      {
+        for (final s in finding.params['missingSwitches'] as List)
+          (s as Map)['tankId'],
+      },
+      {'left', 'right'},
+    );
+    expect(finding.severity, QualitySeverity.info);
+  });
+
   test('a switch is never placed at the surface between two descents', () {
     // Issue #5611: an entry that joins two descents. The second cylinder's
     // pressure starts falling during the surface interval, as the diver
@@ -676,6 +710,28 @@ void main() {
     expect(restart['tankId'], 'deco');
     expect(restart['tankPosition'], 1);
     expect(restart['t'] as int, closeTo(1800, 30));
+  });
+
+  test('a restart on back gas stays a warning: the gas between is unknown', () {
+    // Back gas is breathed again at 30:00 after a pause; one of the two
+    // cylinders without a transmitter, the twin or the EAN50, was breathed
+    // in between, and the pressures cannot say which.
+    bool onBack(int t) => t <= 1200 || t > 1800;
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'back', order: 0),
+          tank(id: 'twin', order: 1),
+          tank(id: 'deco', order: 2, o2: 50, role: TankRole.deco),
+        ],
+      ),
+      samples: profile(3000, (_) => 6),
+      pressures: {'back': pressure(end: 3000, startBar: 200, falling: onBack)},
+    );
+
+    final finding = missingSwitchFinding(det.detect(ctx))!;
+    expect((finding.params['unplacedRestart'] as Map)['tankId'], 'back');
+    expect(finding.severity, QualitySeverity.warning);
   });
 
   test('a too-deep start after an unplaced restart is still named', () {

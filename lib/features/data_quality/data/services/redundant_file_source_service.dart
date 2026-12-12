@@ -247,24 +247,36 @@ class _DiveRows {
   static String _model(String? model) =>
       (model ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
-  /// Whether [a] and [b] name one model: alike, or one adds a one-word
-  /// vendor to the other, as a download's "Shearwater Perdix 2" beside a
-  /// file's "Perdix 2". The bare name must hold a letter, so a lone "2"
-  /// matches nothing.
+  /// Whether [a] and [b] name one model: alike, or one adds a vendor to the
+  /// other, as a download's "Shearwater Perdix 2" or "Heinrichs Weikamp
+  /// OSTC 3" beside a file's "Perdix 2" or "OSTC 3". The bare name must hold
+  /// a letter, so a lone "2" matches nothing.
   static bool _sameModel(String a, String b) {
     if (a == b) return true;
     final (bare, full) = a.length < b.length ? (a, b) : (b, a);
-    if (!RegExp('[a-z]').hasMatch(bare) || !full.endsWith(' $bare')) {
-      return false;
-    }
-    return !full.substring(0, full.length - bare.length - 1).contains(' ');
+    return RegExp('[a-z]').hasMatch(bare) && full.endsWith(' $bare');
+  }
+
+  /// Whether [s] came from an imported logbook file: a manual entry, a
+  /// HealthKit sample set or a download restored from a backup without its
+  /// raw data is not one.
+  static bool _fromFile(DiveDataSourcesData s) {
+    if (s.sourceFormat == 'dive_computer') return false;
+    if (s.importedFileId != null || !_blank(s.sourceFileName)) return true;
+    final format = s.sourceFileFormat;
+    return format != null && format != 'healthkit';
   }
 
   static bool _blank(String? s) => s == null || s.trim().isEmpty;
 
   RedundantFileSource? redundant(String sourceId, List<String> findingIds) {
     final file = sources.where((s) => s.id == sourceId).firstOrNull;
-    if (file == null || file.isPrimary || file.rawData != null) return null;
+    if (file == null ||
+        file.isPrimary ||
+        file.rawData != null ||
+        !_fromFile(file)) {
+      return null;
+    }
     final model = _model(file.computerModel);
     if (model.isEmpty) return null;
     if (profileSourceIds.contains(file.id) ||
@@ -293,13 +305,22 @@ class _DiveRows {
               s.id != file.id &&
               s.rawData != null &&
               _sameModel(_model(s.computerModel), model) &&
-              profileSourceIds.contains(s.id) &&
-              (serial == null || _blank(s.computerSerial) || sameSerial(s)),
+              profileSourceIds.contains(s.id),
         )
         .toList();
-    final kept =
-        downloads.firstWhereOrNull((s) => serial != null && sameSerial(s)) ??
-        downloads.firstOrNull;
+    final DiveDataSourcesData? kept;
+    if (serial == null) {
+      kept = downloads.firstOrNull;
+    } else if (downloads.firstWhereOrNull(sameSerial) case final own?) {
+      kept = own;
+    } else if (downloads.any((s) => !_blank(s.computerSerial))) {
+      // Another unit of the model was downloaded and the file's own was
+      // not: a download without a serial may be either, so the file's
+      // serial cannot be carried to it and the file stays.
+      kept = null;
+    } else {
+      kept = downloads.firstOrNull;
+    }
     if (kept == null) return null;
     final computerId = file.computerId;
     if (computerId != null &&

@@ -678,6 +678,7 @@ void main() {
           f(detectorId: 'tank_assignment', params: params()),
         ).whereType<RemoveCopiedPressureSeriesRepair>().toList();
         expect(removes.map((r) => r.tankId), ['b', 'a']);
+        expect(removes.map((r) => r.copyOfTankId), ['a', 'b']);
         expect(removes.first.o2Percent, 100.0);
         expect(removes.last.o2Percent, 21.0);
       });

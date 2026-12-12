@@ -969,6 +969,91 @@ void main() {
         );
         expect(det.detect(ctx), hasLength(1));
       });
+
+      test('two sources alike but for the water temperature are no copies', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 7,
+            ),
+            timed(
+              id: 's',
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 14,
+            ),
+          ],
+        );
+        final out = det.detect(ctx);
+        expect(out.single.params['sourceTempC'], 14);
+      });
+
+      test('a copy of a source that disagrees on temperature raises one '
+          'finding', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 24,
+            ),
+            for (final id in ['b', 'c'])
+              timed(
+                id: id,
+                startOffset: 0,
+                duration: 2400,
+                maxDepth: 30,
+                waterTemp: 18,
+              ),
+          ],
+        );
+        expect(det.detect(ctx), hasLength(1));
+      });
+
+      test('a copy without a temperature is still a copy', () {
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(
+              id: 'p',
+              primary: true,
+              startOffset: 0,
+              duration: 2400,
+              maxDepth: 30,
+              waterTemp: 7,
+            ),
+            timed(id: 'copy', startOffset: 0, duration: 2400, maxDepth: 30),
+          ],
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
+
+      test('without a primary the reference is the longest by entry to '
+          'exit too', () {
+        // 'a' knows no duration but runs 50 min from entry to exit; 'b' is
+        // a 20 min recording of a shallow part. 'a' is the reference, so
+        // 'b' is a part of it, not a deeper dive 'a' fails to match.
+        final ctx = makeContext(
+          dive: makeTestDive(),
+          sources: [
+            timed(id: 'a', startOffset: 0, exitOffset: 3000, maxDepth: 30),
+            timed(id: 'b', startOffset: 600, duration: 1200, maxDepth: 8),
+          ],
+          sourceSamples: {'b': ownTrace},
+        );
+        expect(det.detect(ctx), isEmpty);
+      });
     });
 
     test('nothing is compared when every recording is a fragment', () {

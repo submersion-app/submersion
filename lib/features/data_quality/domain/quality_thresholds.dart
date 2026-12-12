@@ -117,6 +117,12 @@ abstract final class QualityThresholds {
   static const double wrongTankMinTotalDropBar = 20.0;
   static const double twinSeriesMeanDiffBar = 2.0;
   static const int twinSeriesMinSamples = 10;
+
+  /// Share of a cylinder's series that must match the other cylinder's for
+  /// the copied-series repair to delete it (issue #5608): a series of the
+  /// cylinder's own that shares only its first minutes at full pressure is
+  /// no copy.
+  static const double copiedSeriesMinShare = 0.9;
   // Two computers rarely sample on the same second, so twin series are
   // compared at their nearest samples within this gap rather than at
   // identical timestamps.
