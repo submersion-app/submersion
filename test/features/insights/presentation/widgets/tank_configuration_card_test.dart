@@ -224,6 +224,59 @@ void main() {
     expect(find.textContaining(multiBody), findsNothing);
   });
 
+  testWidgets('the info sheet drops the gas extras while the rows reload', (
+    tester,
+  ) async {
+    // A filter change re-runs the stats; until they arrive the card shows a
+    // spinner and no rows, so the sheet must not describe the old ones.
+    final reload = Completer<TankConfigurationStats>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tankConfigurationStatsProvider.overrideWith((ref) async {
+            if (ref.watch(_generationProvider) == 0) {
+              return const TankConfigurationStats(
+                totalDives: 10,
+                baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+                extraCounts: {
+                  TankConfigurationExtra.decoGas: 9,
+                  TankConfigurationExtra.multiGas: 8,
+                },
+              );
+            }
+            return reload.future;
+          }),
+          twinSetCandidatesProvider.overrideWith((ref) async => noCandidates),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(child: TankConfigurationCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Deco gas'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TankConfigurationCard)),
+    );
+    container.read(_generationProvider.notifier).bump();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    // The spinner never settles, so pump the sheet's animation by hand.
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
+  });
+
   testWidgets(
     'shows the twin set note above the explanation when there are candidates',
     (tester) async {
@@ -454,4 +507,14 @@ void main() {
       expect(container.read(diveFilterProvider).diveIds, ['d1']);
     });
   });
+}
+
+/// Stands in for an Insights filter change: bumping it re-runs the stats.
+final _generationProvider = NotifierProvider<_Generation, int>(_Generation.new);
+
+class _Generation extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state = state + 1;
 }

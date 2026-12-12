@@ -37,8 +37,12 @@ class TankConfigurationCard extends ConsumerWidget {
     final statsAsync = ref.watch(tankConfigurationStatsProvider);
     return StatSectionCard(
       title: l10n.insights_gas_tankConfig_title,
-      info: (context) =>
-          _info(context, statsAsync.value?.extraCounts ?? const {}),
+      // whenOrNull matches the child's when, so a reload or an error (which
+      // keep the old value) shows no rows and the sheet describes none.
+      info: (context) => _info(
+        context,
+        statsAsync.whenOrNull(data: (stats) => stats.extraCounts) ?? const {},
+      ),
       subtitle: l10n.insights_gas_tankConfig_subtitle,
       child: statsAsync.when(
         // The re-role note reads the whole logbook, not the Insights
