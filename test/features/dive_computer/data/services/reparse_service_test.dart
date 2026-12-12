@@ -4210,6 +4210,31 @@ void main() {
       expect(sources.first.id, 'src-1');
     });
 
+    test('returns the primary source first, so a value only one source may '
+        'fill (surface pressure) is the primary\'s, as on download', () async {
+      await insertDive('dive-1');
+      await insertComputer('comp-1');
+      final now = DateTime.fromMillisecondsSinceEpoch(nowMs);
+      for (final (id, primary) in [('secondary', false), ('primary', true)]) {
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion(
+                id: Value(id),
+                diveId: const Value('dive-1'),
+                computerId: const Value('comp-1'),
+                isPrimary: Value(primary),
+                rawData: Value(Uint8List.fromList([1, 2, 3])),
+                importedAt: Value(now),
+                createdAt: Value(now),
+              ),
+            );
+      }
+
+      final sources = await service.getSourcesForDiveReparse('dive-1');
+      expect(sources.map((s) => s.id), ['primary', 'secondary']);
+    });
+
     test('returns empty list when no sources have raw data', () async {
       await insertDive('dive-1');
       await insertComputer('comp-1');

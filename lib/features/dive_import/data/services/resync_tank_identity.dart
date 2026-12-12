@@ -2,6 +2,10 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
+    show GasMix;
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
 
@@ -76,11 +80,20 @@ double? _bar(Object? value) => value is num ? value.toDouble() : null;
 /// with none the file gives. A side with no serial or no start pressure is
 /// no evidence either way, so a file without pressures contradicts no
 /// pressure the diver typed in.
+///
+/// A [gas] the stored mix differs from contradicts it too, whatever the
+/// serials say: the order a file gives shifts after the diver removes a
+/// cylinder, and cylinders filled to one pressure are told apart by nothing
+/// else, so without it a resync wrote each file gas onto its neighbour. A mix
+/// the diver marked as set by hand is the exception, since it was corrected
+/// to differ (see [gasContradictsStoredCylinder]).
 bool contradictsStoredCylinder(
   DiveTank row,
   String? serial,
-  List<double?> starts,
-) {
+  List<double?> starts, {
+  GasMix? gas,
+}) {
+  if (gasContradictsStoredCylinder(row, gas)) return true;
   final stored = normalizeTransmitterSerial(row.transmitterSerial);
   if (stored != null && serial != null) return stored != serial;
   final bar = row.startPressure;
@@ -89,6 +102,44 @@ bool contradictsStoredCylinder(
       fileStarts.isNotEmpty &&
       !fileStarts.any((p) => sameCylinderStartPressure(bar, p));
 }
+
+/// Whether the file's [gas] says stored [row] is another cylinder: its O2 or
+/// helium differs by more than an analyser's half percent, and the diver did
+/// not mark the stored mix as set by hand. No [gas] is no evidence.
+bool gasContradictsStoredCylinder(DiveTank row, GasMix? gas) {
+  if (gas == null) return false;
+  final marks = cylinderHandSetFieldsOf(HandSetMarks.decode(row.handSetFields));
+  if (marks.contains(CylinderHandSetField.gasMix)) return false;
+  return (row.o2Percent - gas.o2).abs() > 0.5 ||
+      (row.hePercent - gas.he).abs() > 0.5;
+}
+
+/// [fileGases] when they can tell the file's cylinders from [rows], the
+/// stored and removed ones; otherwise none, as before gas counted.
+///
+/// They can when every row's mix (bar one the diver set by hand) is one the
+/// file lists: a row then lined up with a tank breathing another gas is a
+/// position that shifted, as one does after the diver removes or reorders a
+/// cylinder. A row whose mix the file no longer lists is a gas a parser fix
+/// corrected, and its position is still the best evidence there is.
+List<GasMix?> gasesTellCylindersApart(
+  List<GasMix?> fileGases,
+  List<DiveTank> rows,
+) {
+  final known = fileGases.whereType<GasMix>().toList();
+  final tellApart =
+      known.isNotEmpty &&
+      rows.every(
+        (row) => known.any((gas) => !gasContradictsStoredCylinder(row, gas)),
+      );
+  return tellApart ? fileGases : const [];
+}
+
+/// The gas each of the file's [tanksData] names, null where it names none.
+List<GasMix?> fileTankGases(List<Map<String, dynamic>> tanksData) => [
+  for (final t in tanksData)
+    if (t['gasMix'] case final GasMix gas) gas else null,
+];
 
 /// Whether something positively says stored [row] is the file tank with
 /// [serial] and start pressure [starts] (issue #4665): the transmitter
@@ -123,12 +174,21 @@ bool identifiesStoredCylinder(
 /// them. Otherwise a tank pairs with the one row whose start pressure agrees
 /// and whose serial does not contradict it, and only when no other tank
 /// points at that row too. Anything less certain stays unplaced.
+///
+/// The tank's gas ([gases], empty or short for none) weighs only against
+/// position: lining up in order never pairs a row breathing another gas (see
+/// [contradictsStoredCylinder]), while a start pressure that names one row
+/// pairs it whatever the gas, so a parser fix to a mix still reaches the
+/// cylinder. Where the start pressure names several rows, the one whose gas
+/// agrees is the tank's.
 Map<int, DiveTank> pairUnorderedTanks({
   required List<int> fileIndexes,
   required List<DiveTank> rows,
   required List<String?> serials,
   required List<List<double?>> starts,
+  List<GasMix?> gases = const [],
 }) {
+  GasMix? gasOf(int i) => i < gases.length ? gases[i] : null;
   String? storedSerial(DiveTank row) =>
       normalizeTransmitterSerial(row.transmitterSerial);
   bool sameSerial(DiveTank row, int i) {
@@ -179,6 +239,7 @@ Map<int, DiveTank> pairUnorderedTanks({
           pair.$1,
           serials[pair.$2],
           starts[pair.$2],
+          gas: gasOf(pair.$2),
         ),
       );
   if (inOrder) {
@@ -188,12 +249,19 @@ Map<int, DiveTank> pairUnorderedTanks({
     };
   }
 
+  List<DiveTank> narrowedByGas(List<DiveTank> rows, int i) =>
+      rows.length < 2 || gasOf(i) == null
+      ? rows
+      : [
+          for (final row in rows)
+            if (!gasContradictsStoredCylinder(row, gasOf(i))) row,
+        ];
   final candidates = {
     for (final i in restIndexes)
-      i: [
+      i: narrowedByGas([
         for (final row in restRows)
           if (!serialsConflict(row, i) && pressureAgrees(row, i)) row,
-      ],
+      ], i),
   };
   return {
     ...bySerial,
@@ -289,6 +357,10 @@ Future<ResyncTankPairing> pairResyncTanks(
     rawDiveData: rawDiveData,
     tanksData: tanksData,
   );
+  final gases = gasesTellCylindersApart(fileTankGases(tanksData), [
+    ...existing,
+    ...removed,
+  ]);
 
   final allIndexes = [for (var i = 0; i < tanksData.length; i++) i];
   final stored = _pairWith(
@@ -297,6 +369,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     tanksData: tanksData,
     serials: serials,
     starts: starts,
+    gases: gases,
   );
   final removedPass = _pairWith(
     removed,
@@ -307,6 +380,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     tanksData: tanksData,
     serials: serials,
     starts: starts,
+    gases: gases,
   );
   return ResyncTankPairing(
     matched: [for (final i in allIndexes) stored.placed[i]],
@@ -333,7 +407,9 @@ Future<ResyncTankPairing> pairResyncTanks(
   required List<Map<String, dynamic>> tanksData,
   required List<String?> serials,
   required List<List<double?>> starts,
+  required List<GasMix?> gases,
 }) {
+  GasMix? gasOf(int i) => i < gases.length ? gases[i] : null;
   final byOrder = <int, DiveTank>{};
   for (final i in fileIndexes) {
     final order = tanksData[i]['order'];
@@ -346,7 +422,14 @@ Future<ResyncTankPairing> pairResyncTanks(
       // Subsurface and MacDive number tanks by file position, and the
       // editor renumbers cylinders when one is removed: an order is taken
       // only where nothing says the row is another cylinder (#4665).
-      if (contradictsStoredCylinder(row, serials[i], starts[i])) break;
+      if (contradictsStoredCylinder(
+        row,
+        serials[i],
+        starts[i],
+        gas: gasOf(i),
+      )) {
+        break;
+      }
       byOrder[i] = row;
       break;
     }
@@ -364,6 +447,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     rows: unclaimed,
     serials: serials,
     starts: starts,
+    gases: gases,
   );
   return (
     placed: {...byOrder, ...byIdentity},

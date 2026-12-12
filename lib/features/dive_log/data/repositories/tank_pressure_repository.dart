@@ -182,8 +182,9 @@ class TankPressureRepository {
         List<({int timestamp, double pressure})> samples,
       })
     >
-    series,
-  ) async {
+    series, {
+    bool touchDive = true,
+  }) async {
     if (series.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     // One transaction for the whole pressure set. Each insertSeries commits
@@ -211,15 +212,9 @@ class TankPressureRepository {
           now: now,
         );
       }
-      // Only mark parent dive as pending - child data syncs with it
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(updatedAt: Value(now)),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'dives',
-        recordId: diveId,
-        localUpdatedAt: now,
-      );
+      // Each series marks itself pending above; the dive is stamped too
+      // unless the caller stamps it only for a value it changed.
+      if (touchDive) await _touchDive(diveId, now);
     });
     SyncEventBus.notifyLocalChange();
   }
@@ -260,6 +255,11 @@ class TankPressureRepository {
   /// (#276: the cascade makes a wrong delete unrecoverable), so the pressure
   /// series recorded against that tank has to be kept with it. The dive-wide
   /// [replaceTankPressures] deletes it and tombstones it to every peer.
+  ///
+  /// [touchDive] off leaves the dive row unstamped: the series sync as rows
+  /// of their own, and a writer that stamps the dive only when it changed a
+  /// value on it (a resync, #5529) must not have a fresh clock beat another
+  /// device's newer edit of the dive.
   Future<void> replaceTankSeriesForTanks(
     String diveId,
     List<
@@ -270,15 +270,16 @@ class TankPressureRepository {
         List<({int timestamp, double pressure})> samples,
       })
     >
-    series,
-  ) async {
+    series, {
+    bool touchDive = true,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       for (final tankId in {for (final s in series) s.tankId}) {
         await _tankSeries.deleteForTank(diveId, tankId);
       }
-      await insertTankSeries(diveId, series);
-      await _touchDive(diveId, now);
+      await insertTankSeries(diveId, series, touchDive: touchDive);
+      if (touchDive) await _touchDive(diveId, now);
     });
     SyncEventBus.notifyLocalChange();
   }

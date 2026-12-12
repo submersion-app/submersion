@@ -63,8 +63,22 @@ Future<int> fillDiveWaterTempsFromSources(
 
 const _idChunk = 500;
 
+/// The coldest water temperature, in °C, worth copying onto a dive: below it
+/// a reading is a sensor glitch and stays on the source row only.
+const double kMinPlausibleWaterTempC = -3;
+
+/// The warmest water temperature, in °C, worth copying onto a dive.
+const double kMaxPlausibleWaterTempC = 45;
+
+/// Whether [celsius] is a water temperature worth copying onto a dive, the
+/// window this fill applies. A re-parse writing the dive's column applies it
+/// too, so it never puts there a glitch a download kept off.
+bool isPlausibleWaterTemp(double celsius) =>
+    celsius >= kMinPlausibleWaterTempC && celsius <= kMaxPlausibleWaterTempC;
+
 /// A source temperature worth copying onto its dive.
-const _plausible = 's.water_temp BETWEEN -3 AND 45';
+const _plausible =
+    's.water_temp BETWEEN $kMinPlausibleWaterTempC AND $kMaxPlausibleWaterTempC';
 
 /// Fills the empty dives among [ids], or every one when null.
 Future<int> _fill(DatabaseConnectionUser db, List<String>? ids) {

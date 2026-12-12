@@ -27,6 +27,9 @@ final reparseServiceProvider = Provider<ReparseService>((ref) {
     ),
     cleanupTankPresetLoader: () => loadDefaultTankPresetForCleanup(ref),
     transmitterMatcherLoader: () => loadTransmitterMatcher(ref),
+    // Each dive takes its owner's settings, as its download did: a computer's
+    // page re-parses every dive it recorded, whoever logged it.
+    ownerSettingsLoader: (diverId) => loadReparseOwnerSettings(ref, diverId),
   );
 });
 
