@@ -297,7 +297,9 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
     ];
   }
 
-  /// Favourite, and the planned switch where the dive can take it.
+  /// Favourite, and the planned switch: one the diver can move where the
+  /// dive can take it, and on a stored plan one that is on and cannot be
+  /// moved here.
   List<Widget> _flags(AppLocalizations l10n, bool? hasPrimarySource) {
     final session = widget.session;
     final planned = session.valueOf(divePlannedField);
