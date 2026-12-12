@@ -65174,6 +65174,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Dopo aver creato un sito a mano';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Dopo aver modificato un\'immersione';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Dopo aver modificato un sito';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Solo quando la esegui';
 
   @override
@@ -65466,6 +65473,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Puoi sempre eseguire una regola da solo, dalla pagina Regole o sugli elementi selezionati.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione. Aggiungi una condizione perché venga eseguita dopo le modifiche.';
+
+  @override
   String get rules_edit_if => 'Se';
 
   @override
@@ -65739,6 +65750,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Creato a mano';
+
+  @override
+  String get rules_history_triggerEdited => 'Modificato a mano';
 
   @override
   String get rules_history_triggerOnDemandAll => 'Eseguita a mano su tutto';

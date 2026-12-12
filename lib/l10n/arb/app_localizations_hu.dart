@@ -64805,6 +64805,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Helyszín kézi létrehozása után';
 
   @override
+  String get rules_trigger_afterEditDive => 'Merülés szerkesztése után';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Helyszín szerkesztése után';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Csak ha te futtatod';
 
   @override
@@ -65095,6 +65101,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szabályt bármikor magad is futtathatod a Szabályok oldalon vagy a kijelölt elemeken.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét. Adj meg feltételt, hogy szerkesztések után fusson.';
+
+  @override
   String get rules_edit_if => 'Ha';
 
   @override
@@ -65366,6 +65376,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Kézzel létrehozva';
+
+  @override
+  String get rules_history_triggerEdited => 'Kézzel szerkesztve';
 
   @override
   String get rules_history_triggerOnDemandAll => 'Kézzel futtatva mindenre';

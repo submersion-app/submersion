@@ -63810,6 +63810,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'אחרי יצירת אתר ידנית';
 
   @override
+  String get rules_trigger_afterEditDive => 'אחרי עריכת צלילה';
+
+  @override
+  String get rules_trigger_afterEditSite => 'אחרי עריכת אתר';
+
+  @override
   String get rules_trigger_onDemandOnly => 'רק כשאתה מריץ אותו';
 
   @override
@@ -64099,6 +64105,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
+
+  @override
   String get rules_edit_if => 'אם';
 
   @override
@@ -64366,6 +64376,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'נוצר ידנית';
+
+  @override
+  String get rules_history_triggerEdited => 'נערך ידנית';
 
   @override
   String get rules_history_triggerOnDemandAll => 'הורץ ידנית על הכול';

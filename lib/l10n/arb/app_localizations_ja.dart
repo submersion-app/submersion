@@ -62480,6 +62480,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'サイトを手動で作成した後';
 
   @override
+  String get rules_trigger_afterEditDive => 'ダイブを編集した後';
+
+  @override
+  String get rules_trigger_afterEditSite => 'サイトを編集した後';
+
+  @override
   String get rules_trigger_onDemandOnly => '手動で実行したときのみ';
 
   @override
@@ -62765,6 +62771,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_edit_runNote => 'ルールはいつでも、ルールページから、または選択した項目に対して手動で実行できます。';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      '編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。';
+
+  @override
   String get rules_edit_if => '条件';
 
   @override
@@ -63030,6 +63040,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => '手動で作成';
+
+  @override
+  String get rules_history_triggerEdited => '手動で編集';
 
   @override
   String get rules_history_triggerOnDemandAll => 'すべてに手動で実行';

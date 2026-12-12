@@ -422,4 +422,62 @@ void main() {
     expect(row!.read<String>('name'), 'Renamed');
     expect(row.read<String>('condition_json'), stored);
   });
+
+  testWidgets('the edit trigger box stores and reloads (#4411)', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.enterText(find.byKey(const ValueKey('rule_name')), 'Wreck');
+    await tester.ensureVisible(find.text('After editing a dive'));
+    await tester.tap(find.text('After editing a dive'));
+    await tester.pumpAndSettle();
+    await addAction(tester, 'Add dive types');
+    await tester.tap(find.text('Deep'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    final rules = await tester.runAsync(saved);
+    expect(rules!.single.triggers, {
+      RuleTrigger.afterImport,
+      RuleTrigger.afterEdit,
+    });
+    await pumpEditor(tester, ruleId: rules.single.id);
+    final box = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, 'After editing a dive'),
+    );
+    expect(box.value, isTrue);
+  });
+
+  testWidgets('a new site rule offers After editing a site (#4411)', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.text('Sites'));
+    await tester.pumpAndSettle();
+    expect(find.text('After editing a site'), findsOneWidget);
+    expect(find.text('After editing a dive'), findsNothing);
+  });
+
+  testWidgets(
+    'the no-condition note shows only with the edit trigger (#4411)',
+    (tester) async {
+      const note =
+          'On an edit, a rule runs only when the save makes its condition '
+          'true. Add a condition for it to run after edits.';
+      await pumpEditor(tester);
+      expect(find.text(note), findsNothing);
+      await tester.ensureVisible(find.text('After editing a dive'));
+      await tester.tap(find.text('After editing a dive'));
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsOneWidget);
+      final field = find.descendant(
+        of: find.byKey(const ValueKey('rule_condition_dives')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, 'depth > 30');
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsNothing);
+    },
+  );
 }

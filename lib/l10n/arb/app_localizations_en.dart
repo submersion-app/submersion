@@ -64174,6 +64174,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'After creating a site by hand';
 
   @override
+  String get rules_trigger_afterEditDive => 'After editing a dive';
+
+  @override
+  String get rules_trigger_afterEditSite => 'After editing a site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Only when you run it';
 
   @override
@@ -64463,6 +64469,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can always run a rule yourself, from the Rules page or on selected items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.';
+
+  @override
   String get rules_edit_if => 'If';
 
   @override
@@ -64734,6 +64744,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Created by hand';
+
+  @override
+  String get rules_history_triggerEdited => 'Edited by hand';
 
   @override
   String get rules_history_triggerOnDemandAll => 'Run by hand on everything';

@@ -66151,6 +66151,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'بعد إنشاء موقع يدويًا';
 
   @override
+  String get rules_trigger_afterEditDive => 'بعد تعديل غطسة';
+
+  @override
+  String get rules_trigger_afterEditSite => 'بعد تعديل موقع';
+
+  @override
   String get rules_trigger_onDemandOnly => 'فقط عندما تشغّلها';
 
   @override
@@ -66438,6 +66444,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'يمكنك دائمًا تشغيل القاعدة بنفسك، من صفحة القواعد أو على عناصر محددة.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا. أضف شرطًا لتعمل بعد التعديلات.';
 
   @override
   String get rules_edit_if => 'إذا';
@@ -66742,6 +66752,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'أُنشئ يدويًا';
+
+  @override
+  String get rules_history_triggerEdited => 'عُدّل يدويًا';
 
   @override
   String get rules_history_triggerOnDemandAll => 'تشغيل يدوي على الكل';

@@ -61162,6 +61162,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_trigger_afterManualSite => '手动创建潜点后';
 
   @override
+  String get rules_trigger_afterEditDive => '编辑潜水后';
+
+  @override
+  String get rules_trigger_afterEditSite => '编辑潜点后';
+
+  @override
   String get rules_trigger_onDemandOnly => '仅在你手动运行时';
 
   @override
@@ -61444,6 +61450,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_edit_runNote => '你随时可以在规则页面或对所选项目手动运行规则。';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      '编辑时，只有保存使条件成立时规则才会运行。添加条件即可在编辑后运行。';
+
+  @override
   String get rules_edit_if => '如果';
 
   @override
@@ -61695,6 +61705,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => '手动创建';
+
+  @override
+  String get rules_history_triggerEdited => '手动编辑';
 
   @override
   String get rules_history_triggerOnDemandAll => '手动对全部运行';

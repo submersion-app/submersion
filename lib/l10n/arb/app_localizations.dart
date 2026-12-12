@@ -101899,6 +101899,18 @@ abstract class AppLocalizations {
   /// **'After creating a site by hand'**
   String get rules_trigger_afterManualSite;
 
+  /// Rule trigger: runs when a saved edit makes a dive newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a dive'**
+  String get rules_trigger_afterEditDive;
+
+  /// Rule trigger: runs when a saved edit makes a site newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a site'**
+  String get rules_trigger_afterEditSite;
+
   /// Shown for a rule with no automatic trigger
   ///
   /// In en, this message translates to:
@@ -102439,6 +102451,12 @@ abstract class AppLocalizations {
   /// **'You can always run a rule yourself, from the Rules page or on selected items.'**
   String get rules_edit_runNote;
 
+  /// Note under a rule's trigger checkboxes when it runs after edits but has no condition
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.'**
+  String get rules_edit_afterEditNoCondition;
+
   /// Header above a rule's condition
   ///
   /// In en, this message translates to:
@@ -102755,6 +102773,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created by hand'**
   String get rules_history_triggerCreatedByHand;
+
+  /// History: a run started by saving an edit to a dive or site
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by hand'**
+  String get rules_history_triggerEdited;
 
   /// History: a run started from the Rules page
   ///

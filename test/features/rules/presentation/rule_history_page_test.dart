@@ -42,6 +42,7 @@ void main() {
         triggers: const {
           RuleTrigger.afterImport,
           RuleTrigger.afterManualCreate,
+          RuleTrigger.afterEdit,
         },
         condition: depthOver(30),
         actions: const [
@@ -247,5 +248,13 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Clear history'));
     await settleRuleWork(tester);
     expect(find.textContaining('Each time your rules change'), findsOneWidget);
+  });
+
+  testWidgets('an edited run is labelled Edited by hand (#4411)', (
+    tester,
+  ) async {
+    await tester.runAsync(() => runSalt(RuleRunTrigger.edited));
+    await pumpHistory(tester);
+    expect(find.text('Edited by hand'), findsOneWidget);
   });
 }

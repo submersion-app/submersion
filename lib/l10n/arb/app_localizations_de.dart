@@ -65027,6 +65027,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach manuellem Anlegen eines Tauchplatzes';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Nach dem Bearbeiten eines Tauchgangs';
+
+  @override
+  String get rules_trigger_afterEditSite =>
+      'Nach dem Bearbeiten eines Tauchplatzes';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Nur wenn du sie ausführst';
 
   @override
@@ -65318,6 +65326,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du kannst eine Regel jederzeit selbst ausführen, auf der Regelseite oder für ausgewählte Einträge.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.';
+
+  @override
   String get rules_edit_if => 'Wenn';
 
   @override
@@ -65591,6 +65603,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Manuell angelegt';
+
+  @override
+  String get rules_history_triggerEdited => 'Manuell bearbeitet';
 
   @override
   String get rules_history_triggerOnDemandAll => 'Manuell auf alles angewendet';

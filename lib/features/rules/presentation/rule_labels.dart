@@ -313,6 +313,10 @@ String ruleTriggersLabel(AppLocalizations l, Rule rule) {
       rule.subject == RuleSubject.dives
           ? l.rules_trigger_afterManualDive
           : l.rules_trigger_afterManualSite,
+    if (rule.triggers.contains(RuleTrigger.afterEdit))
+      rule.subject == RuleSubject.dives
+          ? l.rules_trigger_afterEditDive
+          : l.rules_trigger_afterEditSite,
   ];
   return parts.isEmpty ? l.rules_trigger_onDemandOnly : parts.join(', ');
 }

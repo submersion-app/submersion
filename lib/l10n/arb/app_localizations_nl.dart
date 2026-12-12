@@ -64768,6 +64768,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Na het handmatig aanmaken van een duikstek';
 
   @override
+  String get rules_trigger_afterEditDive => 'Na het bewerken van een duik';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Na het bewerken van een duikstek';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Alleen als je hem uitvoert';
 
   @override
@@ -65060,6 +65066,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je kunt een regel altijd zelf uitvoeren, via de pagina Regels of op geselecteerde items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.';
+
+  @override
   String get rules_edit_if => 'Als';
 
   @override
@@ -65332,6 +65342,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Handmatig aangemaakt';
+
+  @override
+  String get rules_history_triggerEdited => 'Handmatig bewerkt';
 
   @override
   String get rules_history_triggerOnDemandAll =>

@@ -8,6 +8,10 @@ import 'package:submersion/features/rules/presentation/rule_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
+import '../rules_fixture.dart';
+import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+
 /// Rule values read like the rest of the app (#3513): in the diver's
 /// units and with the locale's digits.
 void main() {
@@ -52,5 +56,31 @@ void main() {
       'Exposure protection',
     );
     expect(ruleEnumValueLabel(l, 'exposureProtection', 'semiDry'), 'Semi-dry');
+  });
+
+  test('ruleTriggersLabel lists the edit trigger (#4411)', () {
+    final l = AppLocalizationsEn();
+    const all = {
+      RuleTrigger.afterImport,
+      RuleTrigger.afterManualCreate,
+      RuleTrigger.afterEdit,
+    };
+    expect(
+      ruleTriggersLabel(
+        l,
+        ruleOf(RuleSubject.dives, kAddDeepType).copyWith(triggers: all),
+      ),
+      'After import, After logging a dive by hand, After editing a dive',
+    );
+    expect(
+      ruleTriggersLabel(
+        l,
+        ruleOf(
+          RuleSubject.sites,
+          const AppendSiteDescriptionAction('x'),
+        ).copyWith(triggers: {RuleTrigger.afterEdit}),
+      ),
+      'After editing a site',
+    );
   });
 }

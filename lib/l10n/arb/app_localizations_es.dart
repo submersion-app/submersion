@@ -65218,6 +65218,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de crear un sitio a mano';
 
   @override
+  String get rules_trigger_afterEditDive => 'Después de editar una inmersión';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Después de editar un sitio';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Solo cuando la ejecutes';
 
   @override
@@ -65510,6 +65516,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Siempre puedes ejecutar una regla manualmente, desde la página de reglas o sobre elementos seleccionados.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla. Añade una condición para que se ejecute tras las ediciones.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override
@@ -65783,6 +65793,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rules_history_triggerCreatedByHand => 'Creado a mano';
+
+  @override
+  String get rules_history_triggerEdited => 'Editado a mano';
 
   @override
   String get rules_history_triggerOnDemandAll => 'Ejecutada a mano sobre todo';
