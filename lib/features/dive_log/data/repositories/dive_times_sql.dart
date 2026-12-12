@@ -333,9 +333,8 @@ const kSurfaceIntervalPreviousAlias = 'si_prev';
 /// no `entry_time` whose `dive_date_time` is before it. That ranking is
 /// spelled as two subqueries so each is an index range seek, on
 /// `idx_dives_diver_entrytime` and `idx_dives_diver_datetime`, rather than a
-/// scan of `dives` per row. A plan
-/// nobody has dived ([diveUndivedSql]) is skipped unless this dive is one too
-/// (issue #3924).
+/// scan of `dives` per row. A plan nobody has dived ([diveUndivedSql]) is
+/// skipped unless this dive is one too (issue #3924).
 ///
 /// The previous dive's exit is its `exit_time`, else its start plus
 /// [effectiveRuntimeSecondsSql]. A negative gap (overlapping dives) is
