@@ -69769,7 +69769,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Comment les blocs étaient configurés à chaque plongée, d\'après les rôles enregistrés des blocs.';
+      'Comment les blocs étaient configurés à chaque plongée. Chaque ligne est comptée d\'après les rôles enregistrés des blocs, sauf que Recycleur compte aussi les plongées dont le mode de plongée est un recycleur et que Multigaz compte les mélanges respirés.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Compte les plongées qui emportaient un bloc avec le rôle Déco, qu\'il ait été respiré ou non.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne ou si sa pression baisse, et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
 
   @override
   String get info_insights_sacRecords_summary =>

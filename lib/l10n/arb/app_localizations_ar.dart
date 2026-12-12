@@ -70754,7 +70754,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'كيف رُكّبت الأسطوانات في كل غطسة، محسوبة من الأدوار المسجلة للأسطوانات.';
+      'كيف رُكّبت الأسطوانات في كل غطسة. يُحتسب كل صف من الأدوار المسجلة للأسطوانات، إلا أن جهاز إعادة تنفس يحتسب أيضًا الغطسات التي وضع الغوص فيها جهاز إعادة تنفس، ويحتسب غازات متعددة الخلائط التي تُنفّست.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'يحتسب الغوصات التي حملت أسطوانة دورها تخفيف ضغط، سواء تُنفّس منها أم لا.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
 
   @override
   String get info_insights_sacRecords_summary =>

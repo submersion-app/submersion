@@ -69217,7 +69217,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hoe de flessen per duik waren opgesteld, geteld uit de gelogde flesrollen.';
+      'Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve dat de rij Rebreather ook duiken telt met een rebreather als duikmodus en de rij Meerdere gassen de ingeademde mengsels telt.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Telt duiken die een fles met de rol Deco meenamen, of die nu is ingeademd of niet.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt of zijn druk daalt, en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>

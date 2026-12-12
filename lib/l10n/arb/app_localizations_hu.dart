@@ -69223,7 +69223,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hogyan voltak a palackok összeállítva az egyes merüléseken, a naplózott szerepeik alapján.';
+      'Hogyan voltak a palackok összeállítva az egyes merüléseken. Minden sor a naplózott szerepek alapján számol, kivéve, hogy a Visszalélegeztető azokat a merüléseket is számolja, amelyek merülési módja visszalélegeztető, a Több gáz pedig a belélegzett keverékeket számolja.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack, akár lélegeztek belőle, akár nem.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Azokat a merüléseket számolja, amelyeken két különböző nyílt körű keveréket lélegeztek. Egy palack belélegzettnek számít, ha a merülés vele kezdődik, egy gázváltás megnevezi, vagy csökken a nyomása, és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
 
   @override
   String get info_insights_sacRecords_summary =>

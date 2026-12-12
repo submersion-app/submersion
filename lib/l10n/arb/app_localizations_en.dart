@@ -68573,7 +68573,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'How the cylinders were set up on each dive, counted from the cylinders\' logged roles.';
+      'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
 
   @override
   String get info_insights_sacRecords_summary =>

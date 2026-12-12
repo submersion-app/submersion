@@ -66771,7 +66771,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      '各ダイブでのタンクの構成で、記録されたタンクの役割から数えます。';
+      '各ダイブでのタンクの構成です。各行は記録されたタンクの役割から数えますが、リブリーザーはダイブモードがリブリーザーのダイブも数え、マルチガスは呼吸した混合ガスから数えます。';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      '役割が「減圧」のタンクを携行したダイブを、呼吸したかどうかに関係なく数えます。';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンクを呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
 
   @override
   String get info_insights_sacRecords_summary =>
