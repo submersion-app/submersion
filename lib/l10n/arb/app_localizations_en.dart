@@ -8078,6 +8078,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Current Strength';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Exposure protection';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Dive Computer';
 
   @override
@@ -8513,6 +8516,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Set by $suit in this dive\'s gear.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Error loading dive types: $error';
   }
@@ -8619,6 +8631,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Current Strength';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Exposure protection';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Dive Types';
@@ -14980,6 +14995,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Strong';
+
+  @override
+  String get enum_exposureProtection_none => 'None';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Wetsuit';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-dry';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Drysuit';
 
   @override
   String get enum_diveMode_ccr => 'Closed Circuit Rebreather';
@@ -45523,6 +45553,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semi-dry';
 
   @override
+  String get insights_suitType_none => 'No suit';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Suit thickness (mm)';
 
   @override
@@ -49227,6 +49260,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Scrubber Min';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Exposure Protection';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Suit';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Weather';
@@ -63225,6 +63264,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Exit method';
+
+  @override
+  String get query_dives_exposureProtection => 'Exposure protection';
 
   @override
   String get query_dives_favorite => 'Favorite';

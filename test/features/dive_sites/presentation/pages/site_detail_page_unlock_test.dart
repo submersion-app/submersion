@@ -20,6 +20,7 @@ import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_editing_page_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
@@ -92,6 +94,28 @@ void main() {
     await tester.tap(find.text(l.forms_cancel));
     await tester.pumpAndSettle();
     expect(told()?.session, isNull);
+  });
+
+  // A second drop, with the card brought in by the first still open, must
+  // still bring it into view: the diver may have scrolled away from it.
+  testWidgets('showing the Media card again asks for it to be shown again', (
+    tester,
+  ) async {
+    final page = await pumpSitePage(tester);
+    await unlock(tester);
+    final open = page.container.read(siteEditingPageProvider)!;
+    open.showMediaCard();
+    await tester.pumpAndSettle();
+    final edit = tester
+        .widget<RecordEditScope<DiveSite>>(
+          find.byType(RecordEditScope<DiveSite>),
+        )
+        .notifier!;
+    expect(edit.revealRequest, isNull, reason: 'the first was answered');
+
+    open.showMediaCard();
+
+    expect(edit.revealRequest?.cardId, SiteDetailSectionId.media.name);
   });
 
   // The old edit address opens the page unlocked (issue #4527, phase 2).

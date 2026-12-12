@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -48,7 +49,12 @@ class DiveSiteRow extends ConsumerWidget {
           label: l10n.diveLog_edit_row_site,
           value: site?.name,
           placeholder: l10n.diveLog_edit_row_addSite,
-          onTap: () => pickSiteForSitting(context, ref, session),
+          onTap: () => pickSiteForSitting(
+            context,
+            ref,
+            session,
+            near: _suggestedPoint(ref, session),
+          ),
           onClear: site == null
               ? null
               : () => readDiveSiteAssigner(context)(session, null),
@@ -58,6 +64,18 @@ class DiveSiteRow extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The point the dive's site suggestion found (its photos' location, say),
+/// when the page already holds that suggestion: the suggestion card watches
+/// it, so the row reads what the card shows and starts no matching of its
+/// own. Null once the diver has turned the suggestion down in the sitting
+/// (issue #5627).
+GeoPoint? _suggestedPoint(WidgetRef ref, EditSession<Dive> session) {
+  if (session.isHeld(siteSuggestionDismissKey)) return null;
+  final suggestion = siteSuggestionForDiveProvider(session.working.id);
+  if (!ref.exists(suggestion)) return null;
+  return ref.read(suggestion).value?.point;
 }
 
 /// Puts a site on the dive of a sitting, with its rules ([assignDiveSite]).
@@ -116,8 +134,10 @@ const _pickerOpenKey = 'sitePickerOpen';
 /// given (the point a site suggestion found, which may be older than the
 /// dive's GPS), else around where its photos place it (issue #5627), else
 /// around the sites of its trip, and only lacking all of these around the
-/// device's location. The lookups run
-/// under the one-sheet guard.
+/// device's location. A measured fix outranks [near], as it does when the
+/// suggestion picks its point. A new site made from the picker starts at
+/// the point the picker used; with none, it starts with no location. The
+/// lookups run under the one-sheet guard.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
