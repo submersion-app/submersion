@@ -1184,8 +1184,9 @@ jobs:
           IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-version)
           echo "Detected iOS SDK: ${IOS_SDK}"
 
-          if [[ "$IOS_SDK" != 27.1 && "$IOS_SDK" != 27.1.* ]]; then
-            echo "Error: The iOS 27.1 SDK is required for this build."
+          # 27.1 or later: sort -V puts the lower version first.
+          if [ -z "$IOS_SDK" ] || [ "$(printf '%s\n' 27.1 "$IOS_SDK" | sort -V | head -n1)" != 27.1 ]; then
+            echo "Error: iOS SDK 27.1 or later is required for this build."
             exit 1
           fi
 

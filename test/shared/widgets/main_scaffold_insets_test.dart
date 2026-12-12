@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
@@ -239,7 +239,27 @@ void main() {
     }
 
     testWidgets(
-      'system horizontal layout overrides wide-phone rail heuristic',
+      'an iPad mini uses the 800 breakpoint in portrait and Split View',
+      (tester) async {
+        await _pumpShell(tester, const _Page(), size: const Size(756, 1158));
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+
+        tester.view.physicalSize = const Size(800, 756);
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+
+        tester.view.physicalSize = const Size(694, 756);
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+    );
+
+    testWidgets(
+      'system horizontal layout keeps the bottom bar on the inner display',
       (tester) async {
         await _pumpShell(
           tester,

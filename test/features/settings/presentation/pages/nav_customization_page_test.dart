@@ -200,10 +200,11 @@ void main() {
       );
     });
 
-    testWidgets('falls back to window width when iOS has no bar layout', (
+    testWidgets('falls back to the 800 breakpoint when iOS has no bar layout', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(669, 951);
+      // The iPad mini in portrait uses the phone layout below 800 wide.
+      tester.view.physicalSize = const Size(756, 1158);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
@@ -218,7 +219,7 @@ void main() {
       final selector = tester.widget<SegmentedButton<NavOrderScope>>(
         find.byKey(const ValueKey('navScopeSegments')),
       );
-      expect(selector.selected, {NavOrderScope.desktop});
+      expect(selector.selected, {NavOrderScope.phone});
     }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
     testWidgets('follows the system bar until the diver chooses a scope', (
