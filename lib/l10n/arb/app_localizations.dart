@@ -13696,6 +13696,24 @@ abstract class AppLocalizations {
   /// **'Precise'**
   String get diveLog_edit_visibility_modePrecise;
 
+  /// Line under the dive form visibility input naming the visibility scale in use when the dive's trip sets it; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from trip)'**
+  String diveLog_visibility_scaleFromTrip(String scale);
+
+  /// Line under the dive form visibility input when the dive is on a side trip that takes its visibility scale from the larger trip named {trip}; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from {trip})'**
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip);
+
+  /// Line under the dive form visibility input naming the diver's own visibility scale in use, when no trip sets one; {scale} is a scale name such as Cold water
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale'**
+  String diveLog_visibility_scaleOwn(String scale);
+
   /// No description provided for @diveLog_edit_label_waterTemp.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_details_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
@@ -120,11 +122,22 @@ class DiveDetailsSection extends ConsumerWidget {
                     meters: dive.visibilityMeters,
                     range: dive.visibilityRange,
                     legacy: dive.visibility,
-                    scale: ref
-                        .watch(
-                          settingsProvider.select((s) => s.visibilityScales),
-                        )
-                        .forWaterType(dive.effectiveWaterType),
+                    // The trip's scale (issue #5543), else the one for the
+                    // dive's water type (issue #5212).
+                    scale: effectiveVisibilityScale(
+                      diverScales: ref.watch(
+                        settingsProvider.select((s) => s.visibilityScales),
+                      ),
+                      waterType: dive.effectiveWaterType,
+                      tripScale: switch (dive.tripId) {
+                        final id? =>
+                          ref
+                              .watch(tripScaleResolutionProvider(id))
+                              .value
+                              ?.scale,
+                        null => null,
+                      },
+                    ),
                     l10n: context.l10n,
                     units: units,
                   )
