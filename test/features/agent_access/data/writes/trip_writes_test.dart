@@ -154,6 +154,38 @@ void main() {
     expect(plan.items.single.alsoChanges['dive_tanks'], 1);
   });
 
+  // A trip's own visibility scale (issue #5543).
+  test('a visibility scale is read, set, cleared and checked', () async {
+    final id = await created({
+      'visibility_scale': 'custom',
+      'visibility_excellent_m': 8.0,
+      'visibility_good_m': 4.0,
+      'visibility_moderate_m': 1.5,
+    });
+    var doc = (await h.one('trips', id))!;
+    expect(doc['visibility_scale'], 'custom');
+    expect(doc['visibility_excellent_m'], 8.0);
+    expect(doc['visibility_moderate_m'], 1.5);
+
+    await h.run([
+      updateOp('trips', id, {'visibility_scale': 'tropical'}),
+    ]);
+    doc = (await h.one('trips', id))!;
+    expect(doc['visibility_scale'], 'tropical');
+    // The Custom thresholds are kept for a switch back.
+    expect(doc['visibility_good_m'], 4.0);
+
+    await h.run([
+      updateOp('trips', id, {'visibility_scale': null}),
+    ]);
+    expect((await h.one('trips', id))!['visibility_scale'], isNull);
+
+    final plan = await h.preview([
+      updateOp('trips', id, {'visibility_scale': 'abyssal'}),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test('an end before the start is refused', () async {
     final plan = await h.preview([
       createOp('trips', trip({'end_date': '2024-03-01'})),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -84,6 +85,34 @@ void main() {
         expect(csvOutput, isNot(contains('**')));
       },
     );
+
+    test('exportTripsToCsv writes the trip visibility scale (#5543)', () async {
+      final now = DateTime.now();
+      Trip trip(String id, VisibilityScalePreset? preset) => Trip(
+        id: id,
+        name: id,
+        startDate: DateTime(2024, 1, 1),
+        endDate: DateTime(2024, 1, 7),
+        visibilityScalePreset: preset,
+        visibilityExcellentM: 8,
+        visibilityGoodM: 4,
+        visibilityModerateM: 1.5,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final csvOutput = await readCsvFromPath(
+        await exportService.exportTripsToCsv([
+          trip('Red Sea', VisibilityScalePreset.tropical),
+          trip('Puget', VisibilityScalePreset.custom),
+          trip('Home', null),
+        ]),
+      );
+      final lines = csvOutput.trim().split(RegExp(r'\r?\n'));
+      expect(lines.first, endsWith('Visibility Scale'));
+      expect(lines[1], endsWith(',tropical'));
+      expect(lines[2], endsWith(',custom 8/4/1.5 m'));
+      expect(lines[3], endsWith(','));
+    });
 
     test('exportTripsToCsv sanitizes formula injection in trip name', () async {
       // Create a trip with a malicious name starting with '='

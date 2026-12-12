@@ -1796,7 +1796,9 @@ class UddfExportBuilders {
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1826,6 +1828,23 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );

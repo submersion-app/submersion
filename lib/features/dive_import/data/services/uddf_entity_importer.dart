@@ -104,6 +104,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_cancellat
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/imported_dive_trip.dart';
@@ -1084,6 +1085,12 @@ class UddfEntityImporter {
             ? TripType.fromName(tripTypeStr)
             : TripType.shore,
         notes: tripData['notes'] as String? ?? '',
+        visibilityScalePreset: tripVisibilityPresetFrom(
+          tripData['visibilityScale'] as String?,
+        ),
+        visibilityExcellentM: tripData['visibilityExcellentM'] as double?,
+        visibilityGoodM: tripData['visibilityGoodM'] as double?,
+        visibilityModerateM: tripData['visibilityModerateM'] as double?,
         createdAt: now,
         updatedAt: now,
       );
