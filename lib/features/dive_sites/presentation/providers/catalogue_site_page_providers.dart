@@ -2,13 +2,16 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_sea_name.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_visibility.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// What a built-in record's page needs beyond the record itself.
+/// What a built-in record's page needs beyond the record itself, and the
+/// Nearby card the diver's own site page shares with it.
 
 /// The id of the diver's site that stands for the catalogue record
 /// [catalogueId], or null when the record is not theirs.
@@ -49,27 +52,60 @@ final catalogueNearbyProvider = FutureProvider.autoDispose
       if (record == null || origin == null) return CatalogueNearby.empty;
       final catalogue = ref.watch(siteCatalogueProvider);
       final userSites = await ref.watch(sitesWithCountsProvider.future);
-      // The nearest of each kind, read apart: the page lists dive sites
-      // before charted wrecks and reefs, and off Florida or the Solent a
-      // single nearest-first read would be hundreds of wrecks before the
-      // first dive site. Each read takes more than the page lists, since
-      // the rule then leaves out the diver's own.
-      Future<List<CatalogueSite>> nearest(CatalogueKind kind) => catalogue.near(
-        origin,
-        radiusMeters: kCatalogueNearbyRadiusMeters,
-        limit: _nearbyReadLimit,
-        kind: kind,
-      );
-      final (sites, registers) = await (
-        nearest(CatalogueKind.site),
-        nearest(CatalogueKind.register),
-      ).wait;
       return catalogueNearby(
         record: record,
-        candidates: [...sites, ...registers],
+        candidates: await _nearbyCandidates(catalogue, origin),
         userSites: userSites,
       );
     });
+
+/// What lies near the diver's own site [siteId], for its Nearby card
+/// (issue #5159): their other sites and the built-in records they do not
+/// have, as a built-in record's page lists them. Empty for a site without
+/// coordinates, or one the diver does not have, and nothing is read then.
+// no-tick: derived from sitesWithCountsProvider, which carries the tick;
+// the catalogue is local cache data with no change tick, as for
+// catalogueNearbyProvider.
+final siteNearbyProvider = FutureProvider.autoDispose
+    .family<CatalogueNearby, String>((ref, siteId) async {
+      final userSites = await ref.watch(sitesWithCountsProvider.future);
+      final site = userSites
+          .map((entry) => entry.site)
+          .where((site) => site.id == siteId)
+          .firstOrNull;
+      final origin = site?.location;
+      if (site == null || origin == null) return CatalogueNearby.empty;
+      final catalogue = ref.watch(siteCatalogueProvider);
+      return siteNearby(
+        site: site,
+        candidates: await _nearbyCandidates(catalogue, origin),
+        userSites: userSites,
+      );
+    });
+
+/// The catalogue records a Nearby card picks from around [origin].
+///
+/// The nearest of each kind, read apart: the card lists dive sites before
+/// charted wrecks and reefs, and off Florida or the Solent a single
+/// nearest-first read would be hundreds of wrecks before the first dive
+/// site. Each read takes more than the card lists, since the rule then
+/// leaves out the diver's own.
+Future<List<CatalogueSite>> _nearbyCandidates(
+  SiteCatalogue catalogue,
+  GeoPoint origin,
+) async {
+  Future<List<CatalogueSite>> nearest(CatalogueKind kind) => catalogue.near(
+    origin,
+    radiusMeters: kCatalogueNearbyRadiusMeters,
+    limit: _nearbyReadLimit,
+    kind: kind,
+  );
+  final (sites, registers) = await (
+    nearest(CatalogueKind.site),
+    nearest(CatalogueKind.register),
+  ).wait;
+  return [...sites, ...registers];
+}
 
 /// The sea of the catalogue record [catalogueId] as its page names it: in
 /// the diver's place-name language, as the adopted site's would be, else

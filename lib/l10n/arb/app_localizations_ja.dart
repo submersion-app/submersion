@@ -24925,6 +24925,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '衛星データによるサイトの水況';
 
   @override
+  String get siteDetailSection_nearby_description => '近くにあるあなたの他のサイトと組み込みサイト';
+
+  @override
   String get siteDetailSection_marineLife_description => 'このサイトで見られた種';
 
   @override

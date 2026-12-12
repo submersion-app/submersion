@@ -25528,6 +25528,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Satellite water conditions at the site';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Your other sites and built-in sites close by';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Species seen at this site';
 

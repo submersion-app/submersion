@@ -25794,6 +25794,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Műholdas vízviszonyok a merülőhelyen';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'A többi merülőhelyed és a közeli beépített merülőhelyek';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Ezen a merülőhelyen látott fajok';
 

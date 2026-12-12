@@ -7441,6 +7441,7 @@
   "siteDetailSection_features_description": "サイトマップに記された地形や目印",
   "siteDetailSection_tide_description": "潮汐サイクルのグラフと時刻",
   "siteDetailSection_reefHealth_description": "衛星データによるサイトの水況",
+  "siteDetailSection_nearby_description": "近くにあるあなたの他のサイトと組み込みサイト",
   "siteDetailSection_marineLife_description": "このサイトで見られた種",
   "siteDetailSection_media_description": "サイトに添付された写真、動画、ドキュメント",
   "siteDetailSection_divePhotos_description": "このサイトで記録したダイブのメディア",

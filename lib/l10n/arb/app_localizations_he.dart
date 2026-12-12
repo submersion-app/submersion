@@ -25347,6 +25347,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'תנאי מים לווייניים באתר';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'האתרים האחרים שלך ואתרים מובנים בקרבת מקום';
+
+  @override
   String get siteDetailSection_marineLife_description => 'מינים שנצפו באתר זה';
 
   @override

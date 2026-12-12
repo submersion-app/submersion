@@ -186,6 +186,92 @@ void main() {
     });
   });
 
+  // Issue #5159: the diver's own site page lists what lies near it, as the
+  // built-in page did before the site was added.
+  group('siteNearbyProvider', () {
+    test('reads the records around the site and the diver\'s other sites, '
+        'leaving out the record it was added from', () async {
+      final catalogue = FakeSiteCatalogue(const [
+        _here,
+        CatalogueSite(
+          id: 'neighbour',
+          name: 'Inganess Bay',
+          location: GeoPoint(58.91, -3.1),
+          source: 'osm',
+        ),
+      ]);
+      final container = _container(
+        catalogue,
+        mine: [
+          _mine('added', catalogueId: 'here', location: _here.location),
+          _mine('barriers', location: const GeoPoint(58.89, -3.1), dives: 3),
+        ],
+      );
+
+      final nearby = await container.read(siteNearbyProvider('added').future);
+
+      expect(nearby.builtIn.map((r) => r.record.id), ['neighbour']);
+      expect(nearby.yours.map((s) => s.site.id), ['barriers']);
+      expect(nearby.yours.single.diveCount, 3);
+      expect(catalogue.nearCalls, 2);
+    });
+
+    test('follows the site when it moves', () async {
+      final catalogue = FakeSiteCatalogue(const [
+        CatalogueSite(
+          id: 'north',
+          name: 'North',
+          location: GeoPoint(58.91, -3.1),
+          source: 'osm',
+        ),
+        CatalogueSite(
+          id: 'south',
+          name: 'South',
+          location: GeoPoint(51.11, 1.4),
+          source: 'osm',
+        ),
+      ]);
+      final container = _container(
+        catalogue,
+        mine: [_mine('mine', location: const GeoPoint(58.9, -3.1))],
+      );
+      container.listen(siteNearbyProvider('mine'), (_, _) {});
+      expect(
+        (await container.read(
+          siteNearbyProvider('mine').future,
+        )).builtIn.map((r) => r.record.id),
+        ['north'],
+      );
+
+      container.read(_mineProvider.notifier).state = [
+        _mine('mine', location: const GeoPoint(51.1, 1.4)),
+      ];
+
+      expect(
+        (await container.read(
+          siteNearbyProvider('mine').future,
+        )).builtIn.map((r) => r.record.id),
+        ['south'],
+      );
+    });
+
+    test('empty, and nothing read, for a site without coordinates or '
+        'one the diver does not have', () async {
+      final catalogue = FakeSiteCatalogue(const [_here]);
+      final container = _container(catalogue, mine: [_mine('nowhere')]);
+
+      expect(
+        (await container.read(siteNearbyProvider('nowhere').future)).isEmpty,
+        isTrue,
+      );
+      expect(
+        (await container.read(siteNearbyProvider('gone').future)).isEmpty,
+        isTrue,
+      );
+      expect(catalogue.nearCalls, 0);
+    });
+  });
+
   group('catalogueSeaNameProvider', () {
     test('in English the catalogue\'s own name stands', () async {
       final container = _container(FakeSiteCatalogue(const [_here]));

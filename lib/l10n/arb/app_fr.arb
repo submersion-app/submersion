@@ -11491,6 +11491,7 @@
   "siteDetailSection_features_description": "Éléments marqués sur la carte du site",
   "siteDetailSection_tide_description": "Graphique du cycle de marée et horaires",
   "siteDetailSection_reefHealth_description": "Conditions de l'eau par satellite sur le site",
+  "siteDetailSection_nearby_description": "Vos autres sites et les sites intégrés à proximité",
   "siteDetailSection_marineLife_description": "Espèces observées sur ce site",
   "siteDetailSection_media_description": "Photos, vidéos et documents joints au site",
   "siteDetailSection_divePhotos_description": "Médias des plongées enregistrées sur ce site",

@@ -2409,6 +2409,7 @@
   "siteDetailSection_features_description": "Características marcadas en el mapa del sitio",
   "siteDetailSection_tide_description": "Gráfico del ciclo de mareas y horarios",
   "siteDetailSection_reefHealth_description": "Condiciones del agua por satélite en el sitio",
+  "siteDetailSection_nearby_description": "Tus otros sitios y sitios integrados cercanos",
   "siteDetailSection_marineLife_description": "Especies vistas en este sitio",
   "siteDetailSection_media_description": "Fotos, vídeos y documentos adjuntos al sitio",
   "siteDetailSection_divePhotos_description": "Medios de las inmersiones registradas en este sitio",

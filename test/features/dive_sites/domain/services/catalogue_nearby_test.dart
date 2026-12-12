@@ -265,4 +265,71 @@ void main() {
       isFalse,
     );
   });
+
+  // Issue #5159: a site the diver added from the catalogue keeps the
+  // Nearby list its built-in page had, and so does any site of theirs.
+  group('near one of your own sites', () {
+    test('lists your other sites, never the site itself', () {
+      final mine = _mine('mine', 0, catalogueId: 'here');
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: const [],
+        userSites: [mine, _mine('other', 900, dives: 2)],
+      );
+
+      expect(nearby.yours.map((s) => s.site.id), ['other']);
+      expect(nearby.yours.single.diveCount, 2);
+    });
+
+    test('lists built-in records, but not the one it was added from', () {
+      final mine = _mine('mine', 0, catalogueId: 'here');
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: [
+          _here,
+          _record('wreck', 1600, kind: CatalogueKind.register),
+          _record('reef', 2200),
+          _record('outside', 10100),
+        ],
+        userSites: [mine],
+      );
+
+      expect(nearby.builtIn.map((r) => r.record.id), ['reef', 'wreck']);
+      expect(nearby.builtIn.last.meters, closeTo(1600, 5));
+    });
+
+    test('a site made by hand leaves out the record it sits on', () {
+      final mine = _mine('mine', 0);
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: [_record('same place', 20), _record('reef', 2200)],
+        userSites: [mine],
+      );
+
+      expect(nearby.builtIn.map((r) => r.record.id), ['reef']);
+    });
+
+    test('names nothing as the same place', () {
+      final mine = _mine('mine', 0);
+      final nearby = siteNearby(
+        site: mine.site,
+        candidates: const [],
+        userSites: [mine, _mine('twin', 10)],
+      );
+
+      expect(nearby.yours.map((s) => s.site.id), ['twin']);
+      expect(nearby.here, isNull);
+    });
+
+    test('is empty for a site without coordinates', () {
+      const site = DiveSite(id: 'nowhere', name: 'x');
+      final nearby = siteNearby(
+        site: site,
+        candidates: [_record('a', 100)],
+        userSites: [_mine('b', 100)],
+      );
+
+      expect(nearby.isEmpty, isTrue);
+    });
+  });
 }

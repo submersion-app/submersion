@@ -2409,6 +2409,7 @@
   "siteDetailSection_features_description": "Elementos marcados no mapa do ponto",
   "siteDetailSection_tide_description": "Gráfico do ciclo de maré e horários",
   "siteDetailSection_reefHealth_description": "Condições da água por satélite no ponto",
+  "siteDetailSection_nearby_description": "Seus outros pontos e pontos integrados por perto",
   "siteDetailSection_marineLife_description": "Espécies vistas neste ponto",
   "siteDetailSection_media_description": "Fotos, vídeos e documentos anexados ao ponto",
   "siteDetailSection_divePhotos_description": "Mídia dos mergulhos registados neste ponto",

@@ -16462,6 +16462,7 @@
   "siteDetailSection_features_description": "Features marked on the site map",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
+  "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
   "siteDetailSection_marineLife_description": "Species seen at this site",
   "siteDetailSection_media_description": "Photos, videos and documents attached to the site",
   "siteDetailSection_divePhotos_description": "Media from the dives logged at this site",
