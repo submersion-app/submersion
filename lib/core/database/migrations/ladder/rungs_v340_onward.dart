@@ -683,5 +683,12 @@ extension RungsFromV340 on AppDatabase {
     // 436: open work claims 431 (#5419) and 435 (#5536).
     if (from < 436) await removeRedundantStartingGasSwitches(this);
     if (from < 436) await reportProgress();
+
+    // v437 (issue #5581): diver_settings.dive_role_order, each diver's own
+    // order of dive roles. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 437: open work claims
+    // 431 (#5419) and 435 (#5536).
+    if (from < 437) await _assertDiveRoleOrderColumn();
+    if (from < 437) await reportProgress();
   }
 }

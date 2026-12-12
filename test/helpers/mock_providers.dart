@@ -272,6 +272,14 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(clearDiveTypeOrder: true);
 
   @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
+
+  @override
   Future<void> setApplyDefaultTankToImports(bool value) async =>
       state = state.copyWith(applyDefaultTankToImports: value);
   @override

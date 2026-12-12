@@ -546,6 +546,9 @@ class DiverSettings extends Table {
   // v420: this diver's own order of dive types, a JSON list of ids (issue
   // #5418). Null means alphabetical by the name shown on screen.
   TextColumn get diveTypeOrder => text().nullable()();
+  // v437: this diver's own order of dive roles, a JSON list of ids (issue
+  // #5581). Null means the default order: built-ins, then custom roles.
+  TextColumn get diveRoleOrder => text().nullable()();
   // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
   // profile chart at all (issue #731). Defaults to true, preserving the
   // behavior estimates shipped with. Ignored for coverage for the reason

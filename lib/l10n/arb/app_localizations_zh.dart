@@ -9525,6 +9525,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveRole_builtin_supportDiver => '支援潜水员';
 
   @override
+  String get diveRoles_builtIn => '内置';
+
+  @override
+  String get diveRoles_custom => '自定义';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return '调整$name的顺序';
+  }
+
+  @override
+  String get diveRoles_order_reset => '恢复默认顺序';
+
+  @override
+  String get diveRoles_order_resetDone => '潜水角色已恢复默认顺序';
+
+  @override
+  String get diveRoles_order_undo => '撤销';
+
+  @override
   String get diveRoles_addDialog_addButton => '添加';
 
   @override
@@ -9544,12 +9564,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => '潜水角色';
-
-  @override
-  String get diveRoles_builtInHeader => '内置潜水角色';
-
-  @override
-  String get diveRoles_customHeader => '自定义潜水角色';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -34386,6 +34400,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_social_soloVsBuddy_withBuddy => '与潜伴';
+
+  @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+      one: '1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty => '这些潜水中没有其他人';
+
+  @override
+  String get insights_social_othersRoles_error => '无法加载角色数据';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle => '同伴担任各角色的潜水次数';
+
+  @override
+  String get insights_social_othersRoles_title => '他人的角色';
 
   @override
   String get insights_social_myRole_title => '我的角色';
@@ -62018,6 +62065,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_favouriteDiveTypeIds => '收藏的潜水类型';
+
+  @override
+  String get settings_conflict_field_diveRoleOrder => '潜水角色顺序';
 
   @override
   String get settings_conflict_field_diveTypeOrder => '潜水类型顺序';

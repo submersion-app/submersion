@@ -15692,6 +15692,42 @@ abstract class AppLocalizations {
   /// **'Support Diver'**
   String get diveRole_builtin_supportDiver;
 
+  /// Dive Roles page: subtitle of a built-in role
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get diveRoles_builtIn;
+
+  /// Dive Roles page: subtitle of a role the diver created
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get diveRoles_custom;
+
+  /// Dive Roles page: screen reader label of a row's drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String diveRoles_order_dragHandle(String name);
+
+  /// Dive Roles page: app bar button that returns the dive roles to their default order
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default order'**
+  String get diveRoles_order_reset;
+
+  /// Dive Roles page: snack bar shown after the dive roles return to their default order
+  ///
+  /// In en, this message translates to:
+  /// **'Dive roles back in their default order'**
+  String get diveRoles_order_resetDone;
+
+  /// Dive Roles page: snack bar action that restores the order a reset replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveRoles_order_undo;
+
   /// No description provided for @diveRoles_addDialog_addButton.
   ///
   /// In en, this message translates to:
@@ -15733,18 +15769,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive Roles'**
   String get diveRoles_appBar_title;
-
-  /// No description provided for @diveRoles_builtInHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in Dive Roles'**
-  String get diveRoles_builtInHeader;
-
-  /// No description provided for @diveRoles_customHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Dive Roles'**
-  String get diveRoles_customHeader;
 
   /// No description provided for @diveRoles_deleteDialog_content.
   ///
@@ -57572,6 +57596,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With Buddy'**
   String get insights_social_soloVsBuddy_withBuddy;
+
+  /// Insights Social: dives a person held a role on, in the people sheet of the roles of others card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String insights_social_othersRoles_dives(int count);
+
+  /// Insights Social: roles of others card when no one else was on the dives in scope
+  ///
+  /// In en, this message translates to:
+  /// **'No one else was on these dives'**
+  String get insights_social_othersRoles_empty;
+
+  /// Insights Social: roles of others card when loading fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load role data'**
+  String get insights_social_othersRoles_error;
+
+  /// Insights Social: how many different people held a role, under its bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} person} other{{count} people}}'**
+  String insights_social_othersRoles_people(int count);
+
+  /// Insights Social: subtitle of the roles of others card
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on which someone you dived with held each role'**
+  String get insights_social_othersRoles_subtitle;
+
+  /// Insights Social: title of the card counting the roles the other people on a dive held
+  ///
+  /// In en, this message translates to:
+  /// **'Roles of others'**
+  String get insights_social_othersRoles_title;
 
   /// Title of the Insights card breaking dives down by the diver's own role
   ///
@@ -103202,6 +103262,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
+
+  /// Sync conflict dialog label for the diver's own order of dive roles
+  ///
+  /// In en, this message translates to:
+  /// **'Dive role order'**
+  String get settings_conflict_field_diveRoleOrder;
 
   /// Sync conflict dialog label for the diver's own order of dive types
   ///

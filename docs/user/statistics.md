@@ -134,7 +134,7 @@ rolling average and an overall trend line, and let you choose the range shown.
 | **Progression** | Maximum depth and bottom time over time, dives per year, dives by suit thickness, and your cumulative dive count |
 | **Dive focus** | A chosen group of dives and what they have in common (see below) |
 | **Conditions** | Visibility, water type, site types, entry method, and water temperature over time, by month and by band |
-| **Social** | Solo versus buddy dives, your top buddies, and your top dive centers |
+| **Social** | Solo versus buddy dives, your own role, the roles of the people you dived with, your top buddies, and your top dive centers |
 | **Geographic** | Dives by country, by region and by trip |
 | **Species** | Species spotted, your most common sightings, and the sites with the most variety |
 | **Time Patterns** | Dives by day of week, time of day and month, the calendar days you have dived on, and your surface intervals |
@@ -195,6 +195,18 @@ The dive planner's "from your log" breathing rate is your **Bottom gas**
 average from this card.
 
 <!-- screenshot: images/statistics/gas-sac.png: air consumption dashboard -->
+
+### Roles of others
+
+On the **Social** dashboard, **My role** counts your dives by the role you held,
+and **Roles of others** does the same for the people you dived with. Each bar
+is a role: how many dives someone held it on, and how many different people
+did. A dive with three students counts once under Student, and someone who was
+both divemaster and dive guide counts under both. The bars follow your own
+order of dive roles (see
+[Buddies](buddies-and-dive-centers.md#assigning-a-buddy-to-a-dive)). Tap a bar
+to list the people who held that role, most dives first; tap a name to open
+that buddy.
 
 ### Connections
 

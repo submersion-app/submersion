@@ -479,6 +479,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_diveTypeOrder,
     FieldKind.opaque,
   ),
+  'diveRoleOrder': ConflictField(
+    (l) => l.settings_conflict_field_diveRoleOrder,
+    FieldKind.opaque,
+  ),
   'hiddenBuiltInIds': ConflictField(
     (l) => l.settings_conflict_field_hiddenBuiltInIds,
     FieldKind.opaque,
