@@ -57,6 +57,7 @@ String? buildLocalizedWeatherDescription({
   double? windSpeedMs,
   CurrentDirection? windDirection,
   Precipitation? precipitation,
+  Set<WeatherCondition> conditions = const {},
   String? storedDescription,
 }) {
   if (storedDescription != null && storedDescription.isNotEmpty) {
@@ -71,6 +72,12 @@ String? buildLocalizedWeatherDescription({
     parts.add(coded);
   } else if (cloudCover != null) {
     parts.add(cloudCover.localizedName(l10n));
+  }
+
+  // A coded label already says Fog or Thunderstorm; without one, the
+  // diver's conditions follow the sky (issue #5578).
+  if (coded == null && conditions.isNotEmpty) {
+    parts.add(localizedWeatherConditions(l10n, conditions));
   }
 
   if (airTempCelsius != null) {
