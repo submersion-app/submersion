@@ -129,6 +129,9 @@ given order" instead of alphabetical.
 - `AppSettings.diveRoleOrder` (`List<String>?`), encoded and decoded in
   `DiverSettingsRepository` beside `diveTypeOrder` (shared encode/decode).
 - Conflict catalogue entry with a localized label.
+- The column is in the `listArrangement` sync fact group: a reorder stamps
+  only `list_arrangement_hlc`, never the row clock, so a device holding stale
+  settings cannot republish them over a peer's newer change by dragging a role.
 - The agent-access SQL column notes gain the column.
 - Strings through the ARB files in every locale.
 
@@ -145,6 +148,7 @@ given order" instead of alphabetical.
 | Role resolution for Insights | Dart over `resolveBuddy` | new SQL rule | one spelling of the read rule; a SQL twin of `resolveBuddy` would be a second |
 | Drill-in | people sheet | filtered dive list | no query relation exists for others' roles; a new one is out of scope |
 | Buddies excluded from rankings | counted | left out of people | the card summarises roles, not a buddy ranking; leaving them out would show bars with no people |
+| Sync clock of a reorder | `listArrangement` group clock | settings row clock | a reorder is an arrangement like a sort; the row clock would republish stale settings |
 | Shared ordering code | generic `id_order.dart` | copy for roles | one rule for both catalogues |
 
 ## Cross-examination

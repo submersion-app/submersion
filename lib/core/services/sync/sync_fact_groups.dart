@@ -104,6 +104,9 @@ abstract final class SyncFactGroups {
       'certificationListViewMode': 'certification_list_view_mode',
       'courseListViewMode': 'course_list_view_mode',
       'groupTripsInDiveList': 'group_trips_in_dive_list',
+      // The diver's order of dive roles (issue #5581): dragged as often as
+      // a sort is tapped while a diver arranges the list.
+      'diveRoleOrder': 'dive_role_order',
     },
     nullClockIsUnset: true,
   );
