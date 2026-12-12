@@ -35061,10 +35061,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um mergulho conta como bicilindro quando um cilindro tem o papel Bi-cilindro, e como sidemount quando seus cilindros são Sidemount Esquerdo e Sidemount Direito.';
 
   @override
-  String get insights_gas_tankConfig_extrasNote =>
-      'Gás de deco conta os mergulhos que levavam um cilindro com o papel Deco. Vários gases conta os mergulhos em que duas misturas diferentes foram respiradas em circuito aberto. O cilindro com que um mergulho começa conta sempre como respirado, e outro conta quando uma troca de gás o indica ou sua pressão cai; um mergulho sem perfil, troca de gás ou queda de pressão conta todos os cilindros.';
-
-  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69567,6 +69563,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_insights_tankConfig_summary =>
       'Como os cilindros estavam configurados em cada mergulho. Cada linha é contada a partir dos papéis registados dos cilindros, exceto que Rebreather também conta mergulhos com um rebreather como modo de mergulho e Vários gases conta as misturas respiradas.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Conta os mergulhos que levavam um cilindro com o papel Deco, respirado ou não.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Conta os mergulhos em que duas misturas diferentes foram respiradas em circuito aberto. Um cilindro conta como respirado se o mergulho começa com ele, se uma troca de gás o indica ou se sua pressão cai, e num mergulho sem perfil, troca de gás ou queda de pressão contam todos os cilindros.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -35101,10 +35101,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una inmersión cuenta como bibotella cuando una botella tiene el rol Bibotella, y como sidemount cuando sus botellas son Sidemount izquierdo y Sidemount derecho.';
 
   @override
-  String get insights_gas_tankConfig_extrasNote =>
-      'Gas de deco cuenta las inmersiones que llevaban una botella con el rol Deco. Varios gases cuenta las inmersiones en las que se respiraron dos mezclas distintas en circuito abierto. La botella con la que empieza una inmersión siempre cuenta como respirada, y otra cuenta cuando un cambio de gas la nombra o su presión baja; una inmersión sin perfil, cambio de gas ni bajada de presión cuenta todas las botellas.';
-
-  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69642,6 +69638,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_insights_tankConfig_summary =>
       'Cómo se configuraron las botellas en cada inmersión. Cada fila se cuenta a partir de los roles registrados de las botellas, salvo que Rebreather también cuenta las inmersiones con un rebreather como modo de buceo y Varios gases cuenta las mezclas respiradas.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Cuenta las inmersiones que llevaban una botella con el rol Deco, se respirara o no.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Cuenta las inmersiones en las que se respiraron dos mezclas distintas en circuito abierto. Una botella cuenta como respirada si la inmersión empieza con ella, un cambio de gas la nombra o su presión baja, y en una inmersión sin perfil, cambio de gas ni bajada de presión cuentan todas las botellas.';
 
   @override
   String get info_insights_sacRecords_summary =>

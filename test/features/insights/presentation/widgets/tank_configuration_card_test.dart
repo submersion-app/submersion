@@ -128,7 +128,17 @@ void main() {
     expect(find.textContaining('Twin Set'), findsOneWidget);
   });
 
-  testWidgets('explains deco gas and multi-gas when extras show', (
+  // The counting rules for the gas extras live in the info sheet, each only
+  // while its row is on the card.
+  const decoBody = 'Counts dives that carried a cylinder with the Deco role';
+  const multiBody = 'Counts dives that breathed two different open-circuit';
+
+  Future<void> openInfo(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('explains the gas extras in the info sheet, not on the card', (
     tester,
   ) async {
     await pumpCard(
@@ -143,11 +153,16 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('Deco gas counts dives'), findsOneWidget);
-    expect(find.textContaining('Multi-gas counts dives'), findsOneWidget);
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
+
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsOneWidget);
+    expect(find.textContaining(multiBody), findsOneWidget);
   });
 
-  testWidgets('explains the gas extras when only multi-gas shows', (
+  testWidgets('the info sheet explains only multi-gas when only it shows', (
     tester,
   ) async {
     await pumpCard(
@@ -158,11 +173,13 @@ void main() {
         extraCounts: {TankConfigurationExtra.multiGas: 4},
       ),
     );
+    await openInfo(tester);
 
-    expect(find.textContaining('Multi-gas counts dives'), findsOneWidget);
+    expect(find.textContaining(multiBody), findsOneWidget);
+    expect(find.textContaining(decoBody), findsNothing);
   });
 
-  testWidgets('explains the gas extras when only deco gas shows', (
+  testWidgets('the info sheet explains only deco gas when only it shows', (
     tester,
   ) async {
     await pumpCard(
@@ -173,19 +190,23 @@ void main() {
         extraCounts: {TankConfigurationExtra.decoGas: 4},
       ),
     );
+    await openInfo(tester);
 
-    expect(find.textContaining('Deco gas counts dives'), findsOneWidget);
+    expect(find.textContaining(decoBody), findsOneWidget);
+    expect(find.textContaining(multiBody), findsNothing);
   });
 
-  testWidgets('leaves out the extras explanation with no extras', (
+  testWidgets('the info sheet leaves out the gas extras with no extras', (
     tester,
   ) async {
     await pumpCard(tester, tenDives);
+    await openInfo(tester);
 
-    expect(find.textContaining('Deco gas counts dives'), findsNothing);
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
   });
 
-  testWidgets('leaves out the extras explanation when only stages show', (
+  testWidgets('the info sheet leaves out the gas extras with only stages', (
     tester,
   ) async {
     await pumpCard(
@@ -196,9 +217,11 @@ void main() {
         extraCounts: {TankConfigurationExtra.stages: 3},
       ),
     );
-
     expect(find.text('Stage(s)'), findsOneWidget);
-    expect(find.textContaining('Deco gas counts dives'), findsNothing);
+    await openInfo(tester);
+
+    expect(find.textContaining(decoBody), findsNothing);
+    expect(find.textContaining(multiBody), findsNothing);
   });
 
   testWidgets(

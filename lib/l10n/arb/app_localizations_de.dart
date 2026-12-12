@@ -35007,10 +35007,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang zählt als Doppelgerät, wenn eine Flasche die Rolle Doppelgerät hat, und als Sidemount, wenn seine Flaschen Sidemount Links und Sidemount Rechts sind.';
 
   @override
-  String get insights_gas_tankConfig_extrasNote =>
-      'Dekogas zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten. Mehrere Gase zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Die Flasche, mit der ein Tauchgang beginnt, zählt immer als geatmet, eine andere, sobald ein Gaswechsel sie nennt oder ihr Druck sinkt; ein Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
-
-  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69454,6 +69450,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_summary =>
       'Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus und Mehrere Gase die geatmeten Gemische.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten, ob sie geatmet wurde oder nicht.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt oder ihr Druck sinkt, und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
 
   @override
   String get info_insights_sacRecords_summary =>

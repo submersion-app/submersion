@@ -34907,10 +34907,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Egy merülés ikerpalackosnak számít, ha egy palack szerepe Ikerpalack, és sidemountnak, ha palackjai Sidemount bal és Sidemount jobb.';
 
   @override
-  String get insights_gas_tankConfig_extrasNote =>
-      'A Dekó gáz azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack. A Több gáz azokat, amelyeken két különböző nyílt körű keveréket lélegeztek. A palack, amellyel a merülés kezdődik, mindig belélegzettnek számít, egy másik pedig akkor, ha egy gázváltás megnevezi, vagy csökken a nyomása; egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
-
-  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69186,6 +69182,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_insights_tankConfig_summary =>
       'Hogyan voltak a palackok összeállítva az egyes merüléseken. Minden sor a naplózott szerepek alapján számol, kivéve, hogy a Visszalélegeztető azokat a merüléseket is számolja, amelyek merülési módja visszalélegeztető, a Több gáz pedig a belélegzett keverékeket számolja.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack, akár lélegeztek belőle, akár nem.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Azokat a merüléseket számolja, amelyeken két különböző nyílt körű keveréket lélegeztek. Egy palack belélegzettnek számít, ha a merülés vele kezdődik, egy gázváltás megnevezi, vagy csökken a nyomása, és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
 
   @override
   String get info_insights_sacRecords_summary =>

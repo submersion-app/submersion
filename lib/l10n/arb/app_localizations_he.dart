@@ -34203,10 +34203,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'צלילה נספרת כצמד בלונים על הגב כשתפקיד של בלון הוא צמד בלונים, וכסיידמאונט כשהבלונים שלה הם סיידמאונט שמאל וסיידמאונט ימין.';
 
   @override
-  String get insights_gas_tankConfig_extrasNote =>
-      'גז דקו סופר צלילות שנשאו בלון בתפקיד דקו. ריבוי גזים סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. הבלון שבו הצלילה מתחילה תמיד נספר כבלון שנשמו ממנו, ובלון אחר נספר כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד; צלילה בלי פרופיל, החלפת גז או ירידת לחץ סופרת את כל הבלונים.';
-
-  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -68163,6 +68159,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_summary =>
       'איך הוגדרו הבלונים בכל צלילה. כל שורה נספרת לפי התפקידים שנרשמו לבלונים, אלא שריברידר סופר גם צלילות שמצב הצלילה שלהן הוא ריברידר, וריבוי גזים סופר את התערובות שנשמו.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'סופר צלילות שנשאו בלון בתפקיד דקו, בין אם נשמו ממנו ובין אם לא.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד, ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
 
   @override
   String get info_insights_sacRecords_summary =>

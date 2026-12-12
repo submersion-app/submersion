@@ -55390,12 +55390,6 @@ abstract class AppLocalizations {
   /// **'A dive counts as twin backmount when a cylinder\'s role is Twin Set, and as sidemount when its cylinders are Sidemount Left and Right.'**
   String get insights_gas_tankConfig_note;
 
-  /// No description provided for @insights_gas_tankConfig_extrasNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different open-circuit mixes. The cylinder a dive starts on always counts as breathed, and another counts once a gas switch names it or its pressure drops; a dive with no profile, gas switch or pressure drop counts every cylinder.'**
-  String get insights_gas_tankConfig_extrasNote;
-
   /// How many dives carry a Back Gas cylinder the retired twin set guess would have counted
   ///
   /// In en, this message translates to:
@@ -108379,6 +108373,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.'**
   String get info_insights_tankConfig_summary;
+
+  /// No description provided for @info_insights_tankConfig_decoGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.'**
+  String get info_insights_tankConfig_decoGasBody;
+
+  /// No description provided for @info_insights_tankConfig_multiGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
+  String get info_insights_tankConfig_multiGasBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
   ///

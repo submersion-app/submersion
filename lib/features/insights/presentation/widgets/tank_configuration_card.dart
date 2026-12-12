@@ -15,6 +15,7 @@ import 'package:submersion/features/insights/presentation/widgets/stat_section_c
 import 'package:submersion/features/insights/presentation/widgets/twin_set_review_note.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
 /// Dives by how their tanks were carried, on the Gas page (issue #3421).
@@ -36,17 +37,8 @@ class TankConfigurationCard extends ConsumerWidget {
     final statsAsync = ref.watch(tankConfigurationStatsProvider);
     return StatSectionCard(
       title: l10n.insights_gas_tankConfig_title,
-      info: (context) => termsInfo(
-        context.l10n,
-        infoUnits(context),
-        title: context.l10n.insights_gas_tankConfig_title,
-        summary: context.l10n.info_insights_tankConfig_summary,
-        terms: const [
-          DiveTerm.twinBackmount,
-          DiveTerm.sidemount,
-          DiveTerm.stage,
-        ],
-      ),
+      info: (context) =>
+          _info(context, statsAsync.value?.extraCounts ?? const {}),
       subtitle: l10n.insights_gas_tankConfig_subtitle,
       child: statsAsync.when(
         // The re-role note reads the whole logbook, not the Insights
@@ -72,6 +64,38 @@ class TankConfigurationCard extends ConsumerWidget {
           message: l10n.insights_gas_tankConfig_error,
         ),
       ),
+    );
+  }
+
+  /// The sheet's terms, plus how Deco gas and Multi-gas are counted while
+  /// either row is on the card: one reads roles and the other what was
+  /// breathed, so their counts can differ on the same dives.
+  static InfoContent _info(
+    BuildContext context,
+    Map<TankConfigurationExtra, int> extraCounts,
+  ) {
+    final l10n = context.l10n;
+    bool shows(TankConfigurationExtra extra) => (extraCounts[extra] ?? 0) > 0;
+    return InfoContent(
+      title: l10n.insights_gas_tankConfig_title,
+      summary: l10n.info_insights_tankConfig_summary,
+      terms: [
+        ...diveTermEntries(l10n, infoUnits(context), const [
+          DiveTerm.twinBackmount,
+          DiveTerm.sidemount,
+          DiveTerm.stage,
+        ]),
+        if (shows(TankConfigurationExtra.decoGas))
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_decoGas,
+            body: l10n.info_insights_tankConfig_decoGasBody,
+          ),
+        if (shows(TankConfigurationExtra.multiGas))
+          InfoEntry(
+            term: l10n.insights_gas_tankConfig_multiGas,
+            body: l10n.info_insights_tankConfig_multiGasBody,
+          ),
+      ],
     );
   }
 
@@ -127,20 +151,7 @@ class TankConfigurationCard extends ConsumerWidget {
       ),
     );
 
-    Widget note(String text) => Text(
-      text,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-
     final showExtras = stats.extraCounts.values.any((n) => n > 0);
-    // Deco gas reads roles, Multi-gas reads what was breathed, so the two
-    // counts can differ on the same dives; the note explains only those two.
-    final explainGasExtras = [
-      TankConfigurationExtra.decoGas,
-      TankConfigurationExtra.multiGas,
-    ].any((e) => (stats.extraCounts[e] ?? 0) > 0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,11 +175,12 @@ class TankConfigurationCard extends ConsumerWidget {
         ],
         const SizedBox(height: Spacing.s12),
         const TwinSetReviewNote(),
-        note(l10n.insights_gas_tankConfig_note),
-        if (explainGasExtras) ...[
-          const SizedBox(height: Spacing.s4),
-          note(l10n.insights_gas_tankConfig_extrasNote),
-        ],
+        Text(
+          l10n.insights_gas_tankConfig_note,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
