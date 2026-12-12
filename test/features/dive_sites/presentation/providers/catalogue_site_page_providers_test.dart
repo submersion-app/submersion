@@ -189,17 +189,16 @@ void main() {
   // Issue #5159: the diver's own site page lists what lies near it, as the
   // built-in page did before the site was added.
   group('siteNearbyProvider', () {
+    const neighbour = CatalogueSite(
+      id: 'neighbour',
+      name: 'Inganess Bay',
+      location: GeoPoint(58.91, -3.1),
+      source: 'osm',
+    );
+
     test('reads the records around the site and the diver\'s other sites, '
         'leaving out the record it was added from', () async {
-      final catalogue = FakeSiteCatalogue(const [
-        _here,
-        CatalogueSite(
-          id: 'neighbour',
-          name: 'Inganess Bay',
-          location: GeoPoint(58.91, -3.1),
-          source: 'osm',
-        ),
-      ]);
+      final catalogue = FakeSiteCatalogue(const [_here, neighbour]);
       final container = _container(
         catalogue,
         mine: [
@@ -208,7 +207,9 @@ void main() {
         ],
       );
 
-      final nearby = await container.read(siteNearbyProvider('added').future);
+      final nearby = await container.read(
+        siteNearbyProvider((siteId: 'added', location: _here.location!)).future,
+      );
 
       expect(nearby.builtIn.map((r) => r.record.id), ['neighbour']);
       expect(nearby.yours.map((s) => s.site.id), ['barriers']);
@@ -216,59 +217,43 @@ void main() {
       expect(catalogue.nearCalls, 2);
     });
 
-    test('follows the site when it moves', () async {
-      final catalogue = FakeSiteCatalogue(const [
-        CatalogueSite(
-          id: 'north',
-          name: 'North',
-          location: GeoPoint(58.91, -3.1),
-          source: 'osm',
-        ),
-        CatalogueSite(
-          id: 'south',
-          name: 'South',
-          location: GeoPoint(51.11, 1.4),
-          source: 'osm',
-        ),
-      ]);
-      final container = _container(
-        catalogue,
-        mine: [_mine('mine', location: const GeoPoint(58.9, -3.1))],
-      );
-      container.listen(siteNearbyProvider('mine'), (_, _) {});
-      expect(
-        (await container.read(
-          siteNearbyProvider('mine').future,
-        )).builtIn.map((r) => r.record.id),
-        ['north'],
-      );
-
-      container.read(_mineProvider.notifier).state = [
-        _mine('mine', location: const GeoPoint(51.1, 1.4)),
-      ];
+    test('a site the diver\'s list leaves out still has its neighbours', () {
+      final catalogue = FakeSiteCatalogue(const [neighbour]);
+      final container = _container(catalogue);
 
       expect(
-        (await container.read(
-          siteNearbyProvider('mine').future,
-        )).builtIn.map((r) => r.record.id),
-        ['south'],
+        container
+            .read(
+              siteNearbyProvider((
+                siteId: 'not-listed',
+                location: const GeoPoint(58.9, -3.1),
+              )).future,
+            )
+            .then((nearby) => nearby.builtIn.map((r) => r.record.id)),
+        completion(['neighbour']),
       );
     });
 
-    test('empty, and nothing read, for a site without coordinates or '
-        'one the diver does not have', () async {
-      final catalogue = FakeSiteCatalogue(const [_here]);
-      final container = _container(catalogue, mine: [_mine('nowhere')]);
+    test('follows the diver\'s other sites as they change', () async {
+      final container = _container(FakeSiteCatalogue());
+      const key = (siteId: 'mine', location: GeoPoint(58.9, -3.1));
+      container.listen(siteNearbyProvider(key), (_, _) {});
+      expect(
+        (await container.read(siteNearbyProvider(key).future)).yours,
+        isEmpty,
+      );
+
+      container.read(_mineProvider.notifier).state = [
+        _mine('added', location: const GeoPoint(58.89, -3.1)),
+      ];
+      await container.read(sitesWithCountsProvider.future);
 
       expect(
-        (await container.read(siteNearbyProvider('nowhere').future)).isEmpty,
-        isTrue,
+        (await container.read(
+          siteNearbyProvider(key).future,
+        )).yours.map((s) => s.site.id),
+        ['added'],
       );
-      expect(
-        (await container.read(siteNearbyProvider('gone').future)).isEmpty,
-        isTrue,
-      );
-      expect(catalogue.nearCalls, 0);
     });
   });
 

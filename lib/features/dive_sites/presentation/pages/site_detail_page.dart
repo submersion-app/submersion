@@ -38,9 +38,7 @@ import 'package:submersion/features/dive_types/presentation/dive_type_display.da
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
-import 'package:submersion/features/dive_sites/presentation/providers/catalogue_site_page_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_page/catalogue_nearby_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_nearby_card.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
@@ -607,27 +605,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? (_) =>
                 ReefSection(location: site.location!, waterType: site.waterType)
           : null,
-      // The diver's other sites and the built-in sites close by, as the
-      // built-in page lists them, so a site added from the catalogue keeps
-      // that list (issue #5159). Decided from whether there is anything to
-      // list, so a site with nothing near leaves no gap or folded header.
-      SiteDetailSectionId.nearby: () {
-        if (!site.hasCoordinates) return null;
-        final empty = ref.watch(
-          siteNearbyProvider(
-            site.id,
-          ).select((nearby) => nearby.value?.isEmpty ?? true),
-        );
-        return empty
-            ? null
-            : watching(
-                (context, ref) => CatalogueNearbyCard(
-                  nearby:
-                      ref.watch(siteNearbyProvider(site.id)).value ??
-                      CatalogueNearby.empty,
-                ),
-              );
-      },
+      // What lies near: left out when nothing is (issue #5159).
+      SiteDetailSectionId.nearby: () => siteNearbyCardBuilder(ref, site),
       SiteDetailSectionId.marineLife: () =>
           (_) => SiteMarineLifeSection(
             siteId: site.id,

@@ -59,26 +59,30 @@ final catalogueNearbyProvider = FutureProvider.autoDispose
       );
     });
 
-/// What lies near the diver's own site [siteId], for its Nearby card
-/// (issue #5159): their other sites and the built-in records they do not
-/// have, as a built-in record's page lists them. Empty for a site without
-/// coordinates, or one the diver does not have, and nothing is read then.
-// no-tick: derived from sitesWithCountsProvider, which carries the tick;
-// the catalogue is local cache data with no change tick, as for
-// catalogueNearbyProvider.
+/// Which site a Nearby card is for, and where its page has it.
+typedef SiteNearbyKey = ({String siteId, GeoPoint location});
+
+/// What lies near the diver's own site at the position its page shows,
+/// for its Nearby card (issue #5159): their other sites and the built-in
+/// records they do not have, as a built-in record's page lists them.
+///
+/// Keyed by the page's own position, not looked up in the diver's site
+/// list: the page may show a site that list leaves out, or a position the
+/// list has not reloaded yet.
+// no-tick: the diver's other sites come from sitesWithCountsProvider,
+// which carries the tick; the catalogue is local cache data with no
+// change tick, as for catalogueNearbyProvider.
 final siteNearbyProvider = FutureProvider.autoDispose
-    .family<CatalogueNearby, String>((ref, siteId) async {
-      final userSites = await ref.watch(sitesWithCountsProvider.future);
-      final site = userSites
-          .map((entry) => entry.site)
-          .where((site) => site.id == siteId)
-          .firstOrNull;
-      final origin = site?.location;
-      if (site == null || origin == null) return CatalogueNearby.empty;
+    .family<CatalogueNearby, SiteNearbyKey>((ref, key) async {
       final catalogue = ref.watch(siteCatalogueProvider);
+      final (candidates, userSites) = await (
+        _nearbyCandidates(catalogue, key.location),
+        ref.watch(sitesWithCountsProvider.future),
+      ).wait;
       return siteNearby(
-        site: site,
-        candidates: await _nearbyCandidates(catalogue, origin),
+        siteId: key.siteId,
+        location: key.location,
+        candidates: candidates,
         userSites: userSites,
       );
     });

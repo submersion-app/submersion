@@ -272,7 +272,8 @@ void main() {
     test('lists your other sites, never the site itself', () {
       final mine = _mine('mine', 0, catalogueId: 'here');
       final nearby = siteNearby(
-        site: mine.site,
+        siteId: mine.site.id,
+        location: mine.site.location,
         candidates: const [],
         userSites: [mine, _mine('other', 900, dives: 2)],
       );
@@ -284,7 +285,8 @@ void main() {
     test('lists built-in records, but not the one it was added from', () {
       final mine = _mine('mine', 0, catalogueId: 'here');
       final nearby = siteNearby(
-        site: mine.site,
+        siteId: mine.site.id,
+        location: mine.site.location,
         candidates: [
           _here,
           _record('wreck', 1600, kind: CatalogueKind.register),
@@ -301,7 +303,8 @@ void main() {
     test('a site made by hand leaves out the record it sits on', () {
       final mine = _mine('mine', 0);
       final nearby = siteNearby(
-        site: mine.site,
+        siteId: mine.site.id,
+        location: mine.site.location,
         candidates: [_record('same place', 20), _record('reef', 2200)],
         userSites: [mine],
       );
@@ -312,7 +315,8 @@ void main() {
     test('names nothing as the same place', () {
       final mine = _mine('mine', 0);
       final nearby = siteNearby(
-        site: mine.site,
+        siteId: mine.site.id,
+        location: mine.site.location,
         candidates: const [],
         userSites: [mine, _mine('twin', 10)],
       );
@@ -321,10 +325,27 @@ void main() {
       expect(nearby.here, isNull);
     });
 
-    test('is empty for a site without coordinates', () {
-      const site = DiveSite(id: 'nowhere', name: 'x');
+    test('measures from the position given, not the one stored', () {
+      // The page's site has moved 5 km north; the list still has it here.
+      final stored = _mine('mine', 0);
       final nearby = siteNearby(
-        site: site,
+        siteId: 'mine',
+        location: _north(5000),
+        candidates: [_record('reef', 5300)],
+        userSites: [stored, _mine('other', 0)],
+      );
+
+      expect(nearby.builtIn.single.meters, closeTo(300, 5));
+      expect(nearby.yours.single.site.id, 'other');
+      // The helper's metres per degree is an approximation: a few metres
+      // off over 5 km.
+      expect(nearby.yours.single.meters, closeTo(5000, 20));
+    });
+
+    test('is empty for a site without coordinates', () {
+      final nearby = siteNearby(
+        siteId: 'nowhere',
+        location: null,
         candidates: [_record('a', 100)],
         userSites: [_mine('b', 100)],
       );

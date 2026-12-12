@@ -105,7 +105,10 @@ void main() {
           ...overrides,
           siteProvider(site.id).overrideWith((ref) async => site),
           siteLogbookDiveCountProvider(site.id).overrideWith((ref) async => 0),
-          siteNearbyProvider(site.id).overrideWith((ref) async {
+          siteNearbyProvider((
+            siteId: site.id,
+            location: site.location!,
+          )).overrideWith((ref) async {
             nearbyReads++;
             return nearby;
           }),
