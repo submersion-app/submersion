@@ -6,7 +6,6 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -17,21 +16,22 @@ import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
-import 'package:submersion/features/dive_sites/data/services/site_matching_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/services/photo_gps_point_selector.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../../../../helpers/counting_location_service.dart';
 import '../../../../../../helpers/fake_site_catalogue.dart';
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
-import '../../../support/fake_matching_service.dart';
 
 /// The header block's editor: its rows, the number rows' rule that the
 /// number on show stands for the stored value, the linked times, the
@@ -570,158 +570,158 @@ void main() {
   group('the picker opens where the dive was (issue #5627)', () {
     const photo = GeoPoint(20.5, -87.25);
 
-    /// What the site picker needs, with the dive's suggestion found at
-    /// [photo] in its photos and a device GPS that counts its asks.
+    /// What the site picker needs, with the dive's photos placed by
+    /// [photos] and a device GPS that counts its asks.
     List<Override> pickerOverrides(
-      Dive dive,
-      _CountingLocationService gps, {
-      Future<void>? found,
-      PointSource source = PointSource.photo,
-    }) => [
-      siteSuggestionForDiveProvider(dive.id).overrideWith((ref) async {
-        await found;
-        return SiteSuggestion(
-          proposal: MatchProposal(
-            dive: dive,
-            status: ProposalStatus.none,
-            point: photo,
-            pointSource: source,
-          ),
-          service: FakeMatchingService(),
-        );
-      }),
+      CountingLocationService gps,
+      _PhotoFixes photos,
+    ) => [
+      mediaRepositoryProvider.overrideWithValue(photos),
       locationServiceProvider.overrideWithValue(gps),
       sitesProvider.overrideWith((ref) async => const []),
       siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
     ];
 
+    SitePickerSheet sheetOf(WidgetTester tester) =>
+        tester.widget<SitePickerSheet>(find.byType(SitePickerSheet));
+
     testWidgets('a dive with no GPS of its own opens at its photos\' '
         'location, not the device\'s', (tester) async {
-      final gps = _CountingLocationService();
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
       final dive = full.copyWith(clearSite: true);
-      await pumpEditor(tester, dive, extra: pickerOverrides(dive, gps));
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
 
       await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, photo);
+      expect(sheetOf(tester).diveLocation, photo);
       expect(gps.asked, 0);
     });
 
-    // Review: a tap before the suggestion's first answer still waits for it.
-    testWidgets('a tap while the suggestion loads waits for its point', (
+    // Review: the photos count whatever the dive's site suggestion says; a
+    // dive with a located site (or a dismissed suggestion) has none.
+    testWidgets('a dive with a located site still opens at its photos\' '
+        'location', (tester) async {
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
+      final dive = full.copyWith(
+        site: const DiveSite(
+          id: 'wall',
+          name: 'North Wall',
+          location: GeoPoint(-8.27, 115.59),
+        ),
+      );
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      await tester.tap(find.text('North Wall'));
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    testWidgets('a tap while the photos are looked up waits for them', (
       tester,
     ) async {
-      final found = Completer<void>();
-      final gps = _CountingLocationService();
+      final found = Completer<GeoPoint?>();
+      final gps = CountingLocationService();
       final dive = full.copyWith(clearSite: true);
       await pumpEditor(
         tester,
         dive,
-        extra: pickerOverrides(dive, gps, found: found.future),
+        extra: pickerOverrides(gps, _PhotoFixes(() => found.future)),
       );
 
       await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
       await tester.pump();
       expect(find.byType(SitePickerSheet), findsNothing);
-      found.complete();
+      found.complete(photo);
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, photo);
+      expect(sheetOf(tester).diveLocation, photo);
       expect(gps.asked, 0);
     });
 
     // Review: GPS that reaches the dive while the tap waits comes first.
-    testWidgets('GPS arriving while the suggestion loads comes first', (
+    testWidgets('GPS arriving while the photos are looked up comes first', (
       tester,
     ) async {
       const own = GeoPoint(-8.27, 115.59);
-      final found = Completer<void>();
-      final gps = _CountingLocationService();
+      final found = Completer<GeoPoint?>();
+      final gps = CountingLocationService();
       final dive = full.copyWith(clearSite: true);
       final controller = await pumpEditor(
         tester,
         dive,
-        extra: pickerOverrides(dive, gps, found: found.future),
+        extra: pickerOverrides(gps, _PhotoFixes(() => found.future)),
       );
 
       await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
       await tester.pump();
       controller.storedChanged(dive.copyWith(entryLocation: own));
-      found.complete();
+      found.complete(photo);
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, own);
+      expect(sheetOf(tester).diveLocation, own);
     });
 
-    // Review: a suggestion that never answers does not leave the row dead.
-    testWidgets('a suggestion that does not answer in time is not waited for', (
+    // Review: the lookup runs under the one-sheet guard, so a second tap
+    // while it runs does nothing, even once the first sheet has closed.
+    testWidgets('a second tap while the photos are looked up does nothing', (
       tester,
     ) async {
-      final gps = _CountingLocationService();
+      final answers = [Completer<GeoPoint?>(), Completer<GeoPoint?>()];
+      var call = 0;
+      final photos = _PhotoFixes(() => answers[call++].future);
+      final gps = CountingLocationService();
       final dive = full.copyWith(clearSite: true);
-      await pumpEditor(
-        tester,
-        dive,
-        extra: pickerOverrides(dive, gps, found: Completer<void>().future),
-      );
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
 
-      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
-      await tester.pump(const Duration(seconds: 3));
+      final row = find.text(l10nOf(tester).diveLog_edit_row_addSite);
+      await tester.tap(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+      expect(photos.asked, 1);
+
+      answers[0].complete(photo);
+      await tester.pumpAndSettle();
+      expect(find.byType(SitePickerSheet), findsOneWidget);
+      Navigator.of(tester.element(find.byType(SitePickerSheet))).pop();
+      await tester.pumpAndSettle();
+      if (!answers[1].isCompleted) answers[1].complete(photo);
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, isNull);
+      expect(find.byType(SitePickerSheet), findsNothing);
     });
 
-    // Review: a dive computer's point is the dive's own GPS, which the row
-    // reads from the dive; only a photo point is taken from the suggestion.
-    testWidgets('a dive computer\'s point is not taken from the suggestion', (
-      tester,
-    ) async {
-      final gps = _CountingLocationService();
+    testWidgets('a failed lookup still opens the picker', (tester) async {
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => throw StateError('no media'));
       final dive = full.copyWith(clearSite: true);
-      await pumpEditor(
-        tester,
-        dive,
-        extra: pickerOverrides(dive, gps, source: PointSource.diveComputer),
-      );
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
 
       await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, isNull);
+      expect(sheetOf(tester).diveLocation, isNull);
     });
 
     testWidgets('the dive\'s own GPS comes before its photos\' location', (
       tester,
     ) async {
       const own = GeoPoint(-8.27, 115.59);
-      final gps = _CountingLocationService();
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
       final dive = full.copyWith(clearSite: true, entryLocation: own);
-      await pumpEditor(tester, dive, extra: pickerOverrides(dive, gps));
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
 
       await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
       await tester.pumpAndSettle();
 
-      final sheet = tester.widget<SitePickerSheet>(
-        find.byType(SitePickerSheet),
-      );
-      expect(sheet.diveLocation, own);
+      expect(sheetOf(tester).diveLocation, own);
+      expect(photos.asked, 0);
       expect(gps.asked, 0);
     });
   });
@@ -782,20 +782,23 @@ class _HeldAnchors extends SiteAreaAnchorRepository {
   }) => answer.future;
 }
 
-/// Device GPS that counts how often it is asked and never has a fix.
-class _CountingLocationService implements LocationService {
+/// Photo fixes from [answer], counting the lookups.
+class _PhotoFixes extends MediaRepository {
+  _PhotoFixes(this.answer);
+
+  final Future<GeoPoint?> Function() answer;
   int asked = 0;
 
   @override
-  Future<LocationResult?> getCurrentLocation({
-    bool includeGeocoding = true,
-    Duration timeout = const Duration(seconds: 15),
-    String languageCode = LocationService.defaultLanguageCode,
-  }) async {
+  Future<Map<String, PhotoGpsPoint>> getBestPhotoGpsForDives(
+    List<String> diveIds,
+  ) async {
     asked++;
-    return null;
+    final point = await answer();
+    if (point == null) return const {};
+    return {
+      for (final id in diveIds)
+        id: (mediaId: 'photo', location: point, takenAt: DateTime.utc(2026)),
+    };
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
