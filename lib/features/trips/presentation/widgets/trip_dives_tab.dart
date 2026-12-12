@@ -26,8 +26,8 @@ import 'package:submersion/core/theme/spacing.dart';
 /// it offers Scan for dives, which unlocks a locked page first, and lists
 /// the dives the scan added in the sitting, marked and with Take out.
 ///
-/// On every trip page it offers Log a dive in advance, a new planned dive already on
-/// the trip (issue #5245).
+/// On every trip page it offers Log a dive in advance, a new planned dive
+/// already on the trip (issue #5245).
 class TripDivesTab extends ConsumerWidget {
   final Trip trip;
 
