@@ -319,9 +319,15 @@ void main() {
           '${site['id']}: ${site['region']}',
     ];
     expect(found, isEmpty);
+    final regions = {for (final site in sites) site['region']};
     expect(
-      sites.where((s) => s['region'] == 'Pyrénées-Atlantiques'),
-      isNotEmpty,
+      regions,
+      containsAll(const [
+        'Pyrénées-Atlantiques',
+        'San Andrés and Providencia',
+        'Plzeň',
+        'Bocas del Toro',
+      ]),
     );
   });
 
