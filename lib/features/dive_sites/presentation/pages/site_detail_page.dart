@@ -606,7 +606,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                 ReefSection(location: site.location!, waterType: site.waterType)
           : null,
       // What lies near: left out when nothing is (issue #5159).
-      SiteDetailSectionId.nearby: () => siteNearbyCardBuilder(ref, site),
+      SiteDetailSectionId.nearby: () => siteNearbyCardBuilder(ref, site.id),
       SiteDetailSectionId.marineLife: () =>
           (_) => SiteMarineLifeSection(
             siteId: site.id,

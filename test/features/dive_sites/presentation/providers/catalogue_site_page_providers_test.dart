@@ -40,6 +40,9 @@ SiteWithDiveCount _mine(
 
 final _mineProvider = StateProvider<List<SiteWithDiveCount>>((ref) => const []);
 
+/// The sites as their own pages read them, by id.
+final _shownProvider = StateProvider<Map<String, DiveSite>>((ref) => const {});
+
 ProviderContainer _container(
   FakeSiteCatalogue catalogue, {
   List<SiteWithDiveCount> mine = const [],
@@ -48,6 +51,12 @@ ProviderContainer _container(
     overrides: [
       siteCatalogueProvider.overrideWithValue(catalogue),
       _mineProvider.overrideWith((ref) => mine),
+      _shownProvider.overrideWith(
+        (ref) => {for (final entry in mine) entry.site.id: entry.site},
+      ),
+      siteProvider.overrideWith(
+        (ref, id) async => ref.watch(_shownProvider)[id],
+      ),
       sitesWithCountsProvider.overrideWith(
         (ref) async => ref.watch(_mineProvider),
       ),
@@ -207,9 +216,7 @@ void main() {
         ],
       );
 
-      final nearby = await container.read(
-        siteNearbyProvider((siteId: 'added', location: _here.location!)).future,
-      );
+      final nearby = await container.read(siteNearbyProvider('added').future);
 
       expect(nearby.builtIn.map((r) => r.record.id), ['neighbour']);
       expect(nearby.yours.map((s) => s.site.id), ['barriers']);
@@ -217,43 +224,91 @@ void main() {
       expect(catalogue.nearCalls, 2);
     });
 
-    test('a site the diver\'s list leaves out still has its neighbours', () {
-      final catalogue = FakeSiteCatalogue(const [neighbour]);
-      final container = _container(catalogue);
+    test(
+      'a site the diver\'s list leaves out still has its neighbours',
+      () async {
+        final catalogue = FakeSiteCatalogue(const [neighbour]);
+        final container = _container(catalogue);
+        container.read(_shownProvider.notifier).state = {
+          'not-listed': const DiveSite(
+            id: 'not-listed',
+            name: 'Elsewhere',
+            location: GeoPoint(58.9, -3.1),
+          ),
+        };
+
+        final nearby = await container.read(
+          siteNearbyProvider('not-listed').future,
+        );
+
+        expect(nearby.builtIn.map((r) => r.record.id), ['neighbour']);
+      },
+    );
+
+    test(
+      'follows the site when it moves, keeping its rows meanwhile',
+      () async {
+        final catalogue = FakeSiteCatalogue(const [
+          neighbour,
+          CatalogueSite(
+            id: 'south',
+            name: 'South',
+            location: GeoPoint(51.11, 1.4),
+            source: 'osm',
+          ),
+        ]);
+        final container = _container(
+          catalogue,
+          mine: [_mine('mine', location: const GeoPoint(58.9, -3.1))],
+        );
+        container.listen(siteNearbyProvider('mine'), (_, _) {});
+        expect(
+          (await container.read(
+            siteNearbyProvider('mine').future,
+          )).builtIn.map((r) => r.record.id),
+          ['neighbour'],
+        );
+
+        container.read(_shownProvider.notifier).state = {
+          'mine': const DiveSite(
+            id: 'mine',
+            name: 'mine',
+            location: GeoPoint(51.1, 1.4),
+          ),
+        };
+        // Reloading: the rows it had are still there.
+        expect(
+          container
+              .read(siteNearbyProvider('mine'))
+              .value
+              ?.builtIn
+              .map((r) => r.record.id),
+          ['neighbour'],
+        );
+
+        expect(
+          (await container.read(
+            siteNearbyProvider('mine').future,
+          )).builtIn.map((r) => r.record.id),
+          ['south'],
+        );
+      },
+    );
+
+    test('empty, and nothing read, for a site without coordinates or one '
+        'that is not there', () async {
+      final catalogue = FakeSiteCatalogue(const [_here]);
+      final container = _container(catalogue, mine: [_mine('nowhere')]);
 
       expect(
-        container
-            .read(
-              siteNearbyProvider((
-                siteId: 'not-listed',
-                location: const GeoPoint(58.9, -3.1),
-              )).future,
-            )
-            .then((nearby) => nearby.builtIn.map((r) => r.record.id)),
-        completion(['neighbour']),
+        (await container.read(siteNearbyProvider('nowhere').future)).isEmpty,
+        isTrue,
       );
-    });
-
-    test('follows the diver\'s other sites as they change', () async {
-      final container = _container(FakeSiteCatalogue());
-      const key = (siteId: 'mine', location: GeoPoint(58.9, -3.1));
-      container.listen(siteNearbyProvider(key), (_, _) {});
       expect(
-        (await container.read(siteNearbyProvider(key).future)).yours,
-        isEmpty,
+        (await container.read(siteNearbyProvider('gone').future)).isEmpty,
+        isTrue,
       );
-
-      container.read(_mineProvider.notifier).state = [
-        _mine('added', location: const GeoPoint(58.89, -3.1)),
-      ];
-      await container.read(sitesWithCountsProvider.future);
-
-      expect(
-        (await container.read(
-          siteNearbyProvider(key).future,
-        )).yours.map((s) => s.site.id),
-        ['added'],
-      );
+      expect(catalogue.nearCalls, 0);
     });
   });
 

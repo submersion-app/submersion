@@ -99,9 +99,9 @@ CatalogueNearby catalogueNearby({
 /// records they do not have, by the same rules and limits as a built-in
 /// record's page.
 ///
-/// [location] is the site's position as its page shows it, which need not
-/// be the one in [userSites]. [userSites] may include the site itself,
-/// which is never listed. Nothing is named as the same place
+/// [location] is the site's position as its page reads it, which need not
+/// be the one in [userSites] while that list reloads. [userSites] may
+/// include the site itself, which is never listed. Nothing is named as the same place
 /// ([CatalogueNearby.here] stays null): that is for a record's page, to
 /// point at the site that stands for it.
 CatalogueNearby siteNearby({

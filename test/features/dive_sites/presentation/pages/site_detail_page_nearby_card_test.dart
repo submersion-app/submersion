@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -59,9 +61,13 @@ void main() {
   late List<String> pushed;
   late int nearbyReads;
 
+  /// When set, the next read waits on it: a reload in flight.
+  Completer<CatalogueNearby>? pendingNearby;
+
   setUp(() {
     pushed = [];
     nearbyReads = 0;
+    pendingNearby = null;
   });
 
   Future<void> pumpPage(
@@ -105,12 +111,9 @@ void main() {
           ...overrides,
           siteProvider(site.id).overrideWith((ref) async => site),
           siteLogbookDiveCountProvider(site.id).overrideWith((ref) async => 0),
-          siteNearbyProvider((
-            siteId: site.id,
-            location: site.location!,
-          )).overrideWith((ref) async {
+          siteNearbyProvider(site.id).overrideWith((ref) async {
             nearbyReads++;
-            return nearby;
+            return pendingNearby?.future ?? nearby;
           }),
         ],
         child: MaterialApp.router(
@@ -182,5 +185,24 @@ void main() {
     expect(find.text('Notes'), findsOneWidget);
     expect(find.byType(CatalogueNearbyCard), findsNothing);
     expect(nearbyReads, 0);
+  });
+
+  // A new position for the site, or any change to the diver's sites,
+  // reads again; the card keeps its rows meanwhile, so the cards below it
+  // do not jump.
+  testWidgets('stays up while it reads again', (tester) async {
+    await pumpPage(tester);
+    expect(find.text('HMS Gracie'), findsOneWidget);
+
+    pendingNearby = Completer<CatalogueNearby>();
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteDetailPage)),
+    ).invalidate(siteNearbyProvider(site.id));
+    await tester.pump();
+    expect(find.text('HMS Gracie'), findsOneWidget);
+
+    pendingNearby!.complete(CatalogueNearby.empty);
+    await tester.pumpAndSettle();
+    expect(find.byType(CatalogueNearbyCard), findsNothing);
   });
 }

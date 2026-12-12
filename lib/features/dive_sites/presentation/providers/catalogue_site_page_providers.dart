@@ -59,29 +59,31 @@ final catalogueNearbyProvider = FutureProvider.autoDispose
       );
     });
 
-/// Which site a Nearby card is for, and where its page has it.
-typedef SiteNearbyKey = ({String siteId, GeoPoint location});
-
-/// What lies near the diver's own site at the position its page shows,
-/// for its Nearby card (issue #5159): their other sites and the built-in
-/// records they do not have, as a built-in record's page lists them.
+/// What lies near the diver's own site [siteId], for its Nearby card
+/// (issue #5159): their other sites and the built-in records they do not
+/// have, as a built-in record's page lists them. Empty, with nothing read,
+/// for a site without coordinates or one that is not there.
 ///
-/// Keyed by the page's own position, not looked up in the diver's site
-/// list: the page may show a site that list leaves out, or a position the
-/// list has not reloaded yet.
-// no-tick: the diver's other sites come from sitesWithCountsProvider,
-// which carries the tick; the catalogue is local cache data with no
-// change tick, as for catalogueNearbyProvider.
+/// The site's position is read as its page reads the site, not looked up
+/// in the diver's site list, which may leave the site out. Keyed by the id
+/// alone, so a new position reloads the card in place: it keeps its rows
+/// meanwhile rather than leaving the page and coming back.
+// no-tick: siteProvider and sitesWithCountsProvider carry the ticks; the
+// catalogue is local cache data with no change tick, as for
+// catalogueNearbyProvider.
 final siteNearbyProvider = FutureProvider.autoDispose
-    .family<CatalogueNearby, SiteNearbyKey>((ref, key) async {
+    .family<CatalogueNearby, String>((ref, siteId) async {
+      final site = await ref.watch(siteProvider(siteId).future);
+      final origin = site?.location;
+      if (origin == null) return CatalogueNearby.empty;
       final catalogue = ref.watch(siteCatalogueProvider);
       final (candidates, userSites) = await (
-        _nearbyCandidates(catalogue, key.location),
+        _nearbyCandidates(catalogue, origin),
         ref.watch(sitesWithCountsProvider.future),
       ).wait;
       return siteNearby(
-        siteId: key.siteId,
-        location: key.location,
+        siteId: siteId,
+        location: origin,
         candidates: candidates,
         userSites: userSites,
       );
