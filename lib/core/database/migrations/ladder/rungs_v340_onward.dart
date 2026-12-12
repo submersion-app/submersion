@@ -689,5 +689,12 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 437: main holds 436 and open work (#5536) claims 435.
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
+
+    // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
+    // and three custom thresholds. Columns only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 440: open work claims
+    // 438 (#5647) and 439 (#5653).
+    if (from < 440) await _assertTripVisibilityScaleColumns();
+    if (from < 440) await reportProgress();
   }
 }

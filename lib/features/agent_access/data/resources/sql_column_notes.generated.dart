@@ -926,6 +926,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'parent_trip_id': 'the larger trip this one is a side trip of',
     'return_flight_at': 'Return flight departure, wall-clock-as-UTC epoch ms',
     'start_date': 'Unix timestamp',
+    'visibility_excellent_m': 'the trip\'s Custom thresholds in metres, read only while visibilityScale is `custom` and kept when it moves off, as the diver\'s custom thresholds are',
+    'visibility_scale': 'the trip\'s own visibility scale, a `VisibilityScalePreset` name',
   },
   'weight_preset_entries': {
     'label': 'The diver\'s own name for this entry, copied to and from a dive\'s weights',
