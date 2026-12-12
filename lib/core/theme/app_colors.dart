@@ -35,6 +35,10 @@ class AppColors {
   /// (Colors.red.shade400).
   static const Color favorite = Color(0xFFEF5350);
 
+  /// The star beside a rating on list rows (Colors.amber.shade700), the hue
+  /// the dive center rows already used.
+  static const Color rating = Color(0xFFFFA000);
+
   // Chart colors
   static const Color chartDepth = Color(0xFF0077B6);
   static const Color chartTemperature = Color(0xFFF59E0B);

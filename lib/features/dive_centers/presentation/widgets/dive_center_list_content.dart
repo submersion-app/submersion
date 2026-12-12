@@ -28,12 +28,9 @@ import 'package:submersion/shared/widgets/master_detail/remembered_selection.dar
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
-import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -48,9 +45,7 @@ import 'package:submersion/features/query/presentation/widgets/query_filter_shee
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_list_count_provider.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_tile.dart';
-
-export 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 
 /// Content widget for the dive center list, used in master-detail layout.
 class DiveCenterListContent extends ConsumerStatefulWidget {
@@ -747,21 +742,10 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             final isChecked = _selectedIds.contains(center.id);
             void onCheckChanged(bool _) => _selection.toggle(center.id);
             final tile = switch (viewMode) {
-              ListViewMode.detailed => DiveCenterListTile(
+              ListViewMode.detailed ||
+              ListViewMode.compact => DiveCenterListItem(
                 center: center,
-                isSelected: isSelected,
-                onTap: () => _handleRowTap(center),
-                isSelectionMode: _isSelectionMode,
-                isChecked: isChecked,
-                onCheckChanged: onCheckChanged,
-              ),
-              ListViewMode.compact => CompactDiveCenterListTile(
-                center: center,
-                diveCount: diveCount,
-                singleDivePrice: singleDivePriceLabel(
-                  ref.watch(singleDivePricesProvider).value?[center.id],
-                  ref.watch(defaultCurrencyProvider),
-                ),
+                mode: viewMode,
                 isSelected: isSelected,
                 onTap: () => _handleRowTap(center),
                 isSelectionMode: _isSelectionMode,

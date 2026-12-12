@@ -12,7 +12,7 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certifications/presentation/widgets/certification_list_content.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_item.dart';
@@ -453,16 +453,16 @@ class _DiveCenterRow extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      CompactDiveCenterListTile(
-        center: center,
-        diveCount:
-            ref
-                .watch(globalSearchDiveCenterCountsProvider(idsKey))
-                .value?[center.id] ??
-            0,
-        onTap: onTap,
-      );
+  Widget build(BuildContext context, WidgetRef ref) => DiveCenterListItem(
+    center: center,
+    mode: ListViewMode.compact,
+    diveCount:
+        ref
+            .watch(globalSearchDiveCenterCountsProvider(idsKey))
+            .value?[center.id] ??
+        0,
+    onTap: onTap,
+  );
 }
 
 /// A species the diver has logged reads as the logbook does, with its

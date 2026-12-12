@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_detail_page.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -39,8 +40,8 @@ final _pin = find.byIcon(Icons.location_on_outlined);
 
 void main() {
   final rows = <String, Widget Function(DiveCenter)>{
-    'detailed': (c) => DiveCenterListTile(center: c),
-    'compact': (c) => CompactDiveCenterListTile(center: c, diveCount: 3),
+    'detailed': (c) => DiveCenterListItem(center: c),
+    'compact': (c) => DiveCenterListItem(center: c, mode: ListViewMode.compact),
     'dense': (c) => DenseDiveCenterListTile(center: c, diveCount: 3),
   };
 

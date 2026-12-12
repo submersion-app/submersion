@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -34,8 +37,8 @@ Finder _greyed() => find.ancestor(
 
 void main() {
   final tiles = <String, Widget Function(DiveCenter)>{
-    'detailed': (c) => DiveCenterListTile(center: c),
-    'compact': (c) => CompactDiveCenterListTile(center: c, diveCount: 3),
+    'detailed': (c) => DiveCenterListItem(center: c),
+    'compact': (c) => DiveCenterListItem(center: c, mode: ListViewMode.compact),
     'dense': (c) => DenseDiveCenterListTile(center: c, diveCount: 3),
   };
 
@@ -108,8 +111,8 @@ void main() {
   // Every density puts its chevron one padding from the end, the same place
   // as in the other lists (#4639).
   const chevronPadding = {
-    'detailed': kRecordCardDetailedPadding,
-    'compact': kRecordCardCompactPadding,
+    'detailed': Spacing.s16,
+    'compact': Spacing.s16,
     'dense': kRecordRowDenseHorizontalPadding,
   };
 
@@ -129,7 +132,7 @@ void main() {
         tester,
         bounds: entry.key == 'dense'
             ? tester.getRect(find.byType(DenseDiveCenterListTile))
-            : recordCardBounds(tester),
+            : tester.getRect(find.byType(EntityListItem)),
         padding: chevronPadding[entry.key]!,
       );
     });

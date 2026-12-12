@@ -20,7 +20,7 @@ import 'package:submersion/features/courses/presentation/providers/course_provid
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
@@ -297,7 +297,7 @@ void main() {
     GlobalSearchKind.equipment: EquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
     GlobalSearchKind.buddies: CompactBuddyListTile,
-    GlobalSearchKind.diveCenters: CompactDiveCenterListTile,
+    GlobalSearchKind.diveCenters: DiveCenterListItem,
     GlobalSearchKind.certifications: CertificationListTile,
     GlobalSearchKind.courses: CourseCard,
     GlobalSearchKind.species: SpeciesCatalogTile,
@@ -392,7 +392,7 @@ void main() {
   // sightings and cover, a document's tags) is read with the records, and a
   // row waits for it, so it is drawn once rather than redrawn as it arrives.
   for (final MapEntry(key: kind, value: tile) in {
-    GlobalSearchKind.diveCenters: CompactDiveCenterListTile,
+    GlobalSearchKind.diveCenters: DiveCenterListItem,
     GlobalSearchKind.species: SeenSpeciesTile,
     GlobalSearchKind.documents: DocumentTile,
   }.entries) {
