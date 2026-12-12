@@ -120,7 +120,7 @@ void main() {
     expect(records.warmestDive, isNull);
   });
 
-  test('the dashboard picks the same warmest dive', () async {
+  test('getPersonalRecordIds picks the same warmest dive', () async {
     await insertDive('lake', date: DateTime(2026, 3, 1), waterTemp: 29);
     await insertInWaterTemp('lake', 35);
     await insertDive('reef', date: DateTime(2026, 4, 1), waterTemp: 30);

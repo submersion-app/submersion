@@ -5138,11 +5138,14 @@ class DiveRepository {
       // temperature is the coldest reading, which for a dive that warms
       // with depth is the moment at the surface (issue #5579). A dive with
       // no profile, or not yet swept, keeps its stored temperature.
+      // The metrics row is joined once rather than looked up per reference:
+      // the alias below is evaluated again by the WHERE and the ORDER BY.
       final warmestResult = await _db.customSelect('''
       SELECT d.*, s.name as site_name,
-        $_warmestTempSql as warmest_temp
+        ${_warmestTempOf('wdm.in_water_temp_c')} as warmest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
+      LEFT JOIN dive_derived_metrics wdm ON wdm.dive_id = d.id
       WHERE warmest_temp IS NOT NULL $diverFilter $filterClause
       ORDER BY warmest_temp DESC
       LIMIT 1
@@ -5234,17 +5237,15 @@ class DiveRepository {
   }
 
   /// The temperature the Warmest dive record ranks the `dives` row aliased
-  /// `d` by: the water its profile says the dive was spent in, or its stored
-  /// water temperature when that is warmer (a hand-entered value, or a
-  /// computer's own summary), so the record never reads colder than the
-  /// dive's page. Either alone when the other is missing (issue #5579).
-  static const _warmestTempSql =
-      '(MAX(COALESCE($_inWaterTempSql, d.water_temp), '
-      'COALESCE(d.water_temp, $_inWaterTempSql)))';
-
-  static const _inWaterTempSql =
-      '(SELECT m.in_water_temp_c FROM dive_derived_metrics m '
-      'WHERE m.dive_id = d.id)';
+  /// `d` by, given [inWater], an SQL expression for its
+  /// `dive_derived_metrics.in_water_temp_c`: the water its profile says the
+  /// dive was spent in, or its stored water temperature when that is warmer
+  /// (a hand-entered value, or a computer's own summary), so the record
+  /// never reads colder than the dive's page. Either alone when the other is
+  /// missing (issue #5579).
+  static String _warmestTempOf(String inWater) =>
+      '(MAX(COALESCE($inWater, d.water_temp), '
+      'COALESCE(d.water_temp, $inWater)))';
 
   /// Number of dives strictly after [since] (dashboard month / year-to-date
   /// counters): one COUNT statement instead of hydrating every dive.
@@ -5383,9 +5384,14 @@ class DiveRepository {
       'd.water_temp IS NOT NULL',
       'd.water_temp ASC, $_recencyTieBreak',
     );
+    // The winner statement has no join, so the metrics row is looked up.
+    final warmestTemp = _warmestTempOf(
+      '(SELECT m.in_water_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)',
+    );
     final warmestId = await winner(
-      '$_warmestTempSql IS NOT NULL',
-      '$_warmestTempSql DESC, $_recencyTieBreak',
+      '$warmestTemp IS NOT NULL',
+      '$warmestTemp DESC, $_recencyTieBreak',
     );
 
     // On a count tie, keep the site whose most recent dive is latest -- the
