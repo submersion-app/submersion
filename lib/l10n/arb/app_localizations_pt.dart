@@ -8200,6 +8200,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Força da Corrente';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Proteção térmica';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Computador de Mergulho';
 
   @override
@@ -8641,6 +8644,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'O equipamento que você usou, para a contagem de mergulhos e o histórico de manutenção. Um cilindro listado aqui não fornece dados de gás; adicione-o também em Cilindros.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'O que você usou. Para uma roupa que não está no seu equipamento, como uma alugada; as estatísticas de roupas usam primeiro uma roupa do seu equipamento.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Definido por $suit no equipamento deste mergulho.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Erro ao carregar tipos de mergulho: $error';
   }
@@ -8747,6 +8759,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Força da Corrente';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Proteção térmica';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Tipos de mergulho';
@@ -15198,6 +15213,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Forte';
+
+  @override
+  String get enum_exposureProtection_none => 'Nenhuma';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Roupa de Neoprene';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semisseca';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Roupa Seca';
 
   @override
   String get enum_diveMode_ccr => 'Rebreather de Circuito Fechado';
@@ -46243,6 +46273,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semisseca';
 
   @override
+  String get insights_suitType_none => 'Sem roupa de mergulho';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Espessura da roupa (mm)';
 
   @override
@@ -49991,6 +50024,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Min scrubber';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Proteção térmica';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Roupa';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Clima';
@@ -64190,6 +64229,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Método de saída';
+
+  @override
+  String get query_dives_exposureProtection => 'Proteção térmica';
 
   @override
   String get query_dives_favorite => 'Favorito';

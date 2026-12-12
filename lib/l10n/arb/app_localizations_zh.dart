@@ -7771,6 +7771,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => '水流强度';
 
   @override
+  String get diveLog_detail_label_exposureProtection => '保暖防护';
+
+  @override
   String get diveLog_detail_label_diveComputer => '潜水电脑';
 
   @override
@@ -8193,6 +8196,15 @@ class AppLocalizationsZh extends AppLocalizations {
       '你使用的装备，用于统计其潜水次数和保养记录。列在这里的气瓶不提供气体数据；请同时在气瓶中添加它。';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      '你穿的潜水服。用于不在装备中的潜水服，例如租用的；潜水服统计优先使用装备中的潜水服。';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return '由本次潜水装备中的$suit决定。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return '加载潜水类型出错：$error';
   }
@@ -8297,6 +8309,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => '水流强度';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => '保暖防护';
 
   @override
   String get diveLog_edit_label_diveTypes => '潜水类型';
@@ -14440,6 +14455,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => '强';
+
+  @override
+  String get enum_exposureProtection_none => '无';
+
+  @override
+  String get enum_exposureProtection_shorty => '短款湿衣';
+
+  @override
+  String get enum_exposureProtection_wetsuit => '湿衣';
+
+  @override
+  String get enum_exposureProtection_semiDry => '半干衣';
+
+  @override
+  String get enum_exposureProtection_drysuit => '干衣';
 
   @override
   String get enum_diveMode_ccr => '密闭循环呼吸器';
@@ -43503,6 +43533,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_suitType_style_semiDry => '半干式';
 
   @override
+  String get insights_suitType_none => '无潜水服';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => '潜水服厚度（毫米）';
 
   @override
@@ -47075,6 +47108,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => '吸收罐分钟';
+
+  @override
+  String get enum_diveField_exposureProtection => '保暖防护';
+
+  @override
+  String get enum_diveField_exposureProtection_short => '防寒服';
 
   @override
   String get enum_diveField_weatherDescription_short => '天气';
@@ -60218,6 +60257,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => '出水方式';
+
+  @override
+  String get query_dives_exposureProtection => '保暖防护';
 
   @override
   String get query_dives_favorite => '收藏';

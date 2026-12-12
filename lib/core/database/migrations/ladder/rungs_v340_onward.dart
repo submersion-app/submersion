@@ -683,5 +683,11 @@ extension RungsFromV340 on AppDatabase {
     // 436: open work claims 431 (#5419) and 435 (#5536).
     if (from < 436) await removeRedundantStartingGasSwitches(this);
     if (from < 436) await reportProgress();
+
+    // v437: dives.exposure_protection (issue #5144). Column only, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 437: main holds 436 and open work (#5536) claims 435.
+    if (from < 437) await _assertDiveExposureProtectionColumn();
+    if (from < 437) await reportProgress();
   }
 }

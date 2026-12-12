@@ -88,6 +88,10 @@ void main() {
     expect(labels.enumValue(dives.field('weekday')!, 'monday'), 'Mon');
     expect(labels.enumValue(dives.field('sacTrend')!, 'rising'), 'Rising');
     expect(labels.enumValue(dives.field('finalStop')!, 'noStop'), 'No stop');
+    final suit = dives.field('exposureProtection')!;
+    expect(labels.field(suit), 'Exposure protection');
+    expect(labels.enumValue(suit, 'semiDry'), 'Semi-dry');
+    expect(labels.enumValue(suit, 'kilt'), 'kilt');
     final rule = appQueryRegistry
         .entityFor(QuerySubject.findings)
         .field('rule')!;

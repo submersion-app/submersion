@@ -241,6 +241,7 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
       diluentHe: gas?.he,
       scrubberType: v[DiveField.scrubberType] as String?,
       scrubberDuration: v[DiveField.scrubberDuration] as int?,
+      exposureProtection: v[DiveField.exposureProtection] as String?,
       notes: v[DiveField.notes] as String?,
     );
     return BulkEditRequest(
@@ -292,5 +293,6 @@ const Map<DiveField, BulkField> _bulkFieldOf = {
   DiveField.diluentGas: BulkField.diluentGas,
   DiveField.scrubberType: BulkField.scrubberType,
   DiveField.scrubberDuration: BulkField.scrubberDuration,
+  DiveField.exposureProtection: BulkField.exposureProtection,
   DiveField.notes: BulkField.notes,
 };
