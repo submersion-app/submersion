@@ -273,7 +273,14 @@ class PlanResultsSheet extends ConsumerWidget {
               ],
             ),
           ),
-          if (!collapsed) PlanRuntimeTable(outcome: outcome, units: units),
+          // A contingency's times are another plan's: it stays out of the
+          // editor's shared hover (#5540).
+          if (!collapsed)
+            PlanRuntimeTable(
+              outcome: outcome,
+              units: units,
+              sharesHover: false,
+            ),
         ],
       );
     }

@@ -8,11 +8,14 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_file_mission_codec.dart';
+import 'package:submersion/features/planner/data/services/plan_file_overhead_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
@@ -157,9 +160,15 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         'diveModeOverride': segment.diveModeOverride?.name,
         'splitAtConfiguredRate': segment.splitAtConfiguredRate,
         'order': segment.order,
+        if (isOverheadGeneratedSegment(segment))
+          overheadGeneratedSegmentKey: true,
       },
   ],
   if (plan.mission != null) 'mission': missionToFileMap(plan.mission!),
+  // Overhead settings (issue #5534). Optional: an app that predates them
+  // ignores the key and imports the generated segments as its own.
+  if (plan.overhead != null)
+    'overhead': overheadToFileMap(plan.overhead!, plan.segments),
   // Profile notes (issue #3533). Optional: an app that predates them ignores
   // the key, so the file version does not move.
   if (plan.annotations.isNotEmpty)
@@ -363,6 +372,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   final segments = <PlanSegment>[];
   for (final (index, raw) in (plan['segments'] as List? ?? const []).indexed) {
     final segment = raw as Map<String, dynamic>;
+    // The planner generates an overhead plan's exit again (issue #5534).
+    if (segment[overheadGeneratedSegmentKey] == true) continue;
     // A segment must reference a tank the file actually carries; an unknown
     // or missing key would build an unusable plan, so reject the file.
     final tankId = tankIdByKey[segment['tankKey']];
@@ -404,89 +415,104 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   // left out (issue #4243).
   final breathing = breathingPlanParts(tanks, segments);
 
-  return domain.DivePlan(
-    id: _uuid.v4(),
-    name: plan['name'] as String? ?? 'Imported plan',
-    notes: plan['notes'] as String? ?? '',
-    startDateTime: switch (plan['startDateTime']) {
-      final String raw => parseExternalDateAsWallClockUtc(raw),
-      _ => null,
-    },
-    createdAt: timestamp,
-    updatedAt: timestamp,
-    mode:
-        domain.PlanMode.values.asNameMap()[plan['mode']] ?? domain.PlanMode.oc,
-    altitude: (plan['altitude'] as num?)?.toDouble(),
-    waterType: WaterType.values.asNameMap()[plan['waterType']],
-    salinityPpt: (plan['salinityPpt'] as num?)?.toDouble(),
-    gfLow: (plan['gfLow'] as num?)?.toInt(),
-    gfHigh: (plan['gfHigh'] as num?)?.toInt(),
-    // Unset here means "follow Settings" (issue #3552); coercing an absent
-    // field to a hardcoded constant would create a per-plan override on
-    // import instead of letting it resolve through PlanEngineConfig.
-    descentRate: (plan['descentRate'] as num?)?.toDouble(),
-    ascentRate: (plan['ascentRate'] as num?)?.toDouble(),
-    intermediateAscentRate: (plan['intermediateAscentRate'] as num?)
-        ?.toDouble(),
-    shallowAscentRate: (plan['shallowAscentRate'] as num?)?.toDouble(),
-    finalAscentRate: (plan['finalAscentRate'] as num?)?.toDouble(),
-    lastStopDepth: (plan['lastStopDepth'] as num?)?.toDouble(),
-    gasSwitchStopSeconds: (plan['gasSwitchStopSeconds'] as num?)?.toInt(),
-    airBreaks: airBreaks is Map<String, dynamic>
-        ? AirBreakPolicy(
-            o2Seconds: (airBreaks['o2Seconds'] as num).toInt(),
-            breakSeconds: (airBreaks['breakSeconds'] as num).toInt(),
-          )
-        : null,
-    airBreaksExplicitlyOff: plan['airBreaksExplicitlyOff'] as bool? ?? false,
-    // The pSCR loop divides by the bottom RMV (issue #4660), so like a loop
-    // flow it must be positive; the UI and agent writes refuse anything else.
-    sacBottom: _positive(plan['sacBottom']),
-    sacDeco: _positive(plan['sacDeco']),
-    sacStressed: (plan['sacStressed'] as num?)?.toDouble(),
-    ppO2DecoBand1: (plan['ppO2DecoBand1'] as num?)?.toDouble(),
-    ppO2DecoBand2: (plan['ppO2DecoBand2'] as num?)?.toDouble(),
-    ppO2DecoBand3: (plan['ppO2DecoBand3'] as num?)?.toDouble(),
-    ppO2DecoBandsExplicitlyOff:
-        plan['ppO2DecoBandsExplicitlyOff'] as bool? ?? false,
-    maxO2DepthMeters: (plan['maxO2DepthMeters'] as num?)?.toDouble(),
-    maxO2DepthExplicitlyOff: plan['maxO2DepthExplicitlyOff'] as bool? ?? false,
-    hypercapniaAmv: (plan['hypercapniaAmv'] as num?)?.toDouble(),
-    hypercapniaMinutes: (plan['hypercapniaMinutes'] as num?)?.toInt(),
-    hypercapniaExplicitlyOff:
-        plan['hypercapniaExplicitlyOff'] as bool? ?? false,
-    reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
-    setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
-    setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),
-    setpointSwitchDepth: (plan['setpointSwitchDepth'] as num?)?.toDouble(),
-    // Tolerant read: anything but a literal true (a hand-edited 1 or
-    // "true") is the default, never a failed import.
-    setpointSwitchOff: plan['setpointSwitchOff'] == true,
-    scrInjectionRate: _positive(plan['scrInjectionRate']),
-    scrVo2: _positive(plan['scrVo2']),
-    pscrVo2: _positive(plan['pscrVo2']),
-    deviationDepthDelta: (plan['deviationDepthDelta'] as num?)?.toDouble(),
-    deviationTimeMinutes: (plan['deviationTimeMinutes'] as num?)?.toInt(),
-    turnPressureRule: domain.TurnPressureRule.values
-        .asNameMap()[plan['turnPressureRule']],
-    turnPressureFraction: (plan['turnPressureFraction'] as num?)?.toDouble(),
-    tanks: breathing.tanks,
-    segments: breathing.segments,
-    // Only an absent or null block means no mission. A present block of the
-    // wrong type fails the cast, which the caller turns into a
-    // FormatException rather than importing the plan without it.
-    mission: plan['mission'] == null
-        ? null
-        : missionFromFileMap(plan['mission'] as Map<String, dynamic>, _uuid.v4),
-    // Fresh ids, as every imported record gets, so a hand-written entry needs
-    // none of its own; an entry this build cannot read is skipped rather
-    // than failing the import (issue #3533).
-    annotations: sortedAnnotations([
-      if (plan['annotations'] case final List<Object?> entries)
-        for (final entry in entries)
-          if (entry case final Map<Object?, Object?> fields)
-            ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
-    ]),
+  // The returns and the exit of an overhead plan are generated again here,
+  // as every save does, so the stored plan carries the whole dive (issue
+  // #5534).
+  return withOverheadSegments(
+    domain.DivePlan(
+      id: _uuid.v4(),
+      name: plan['name'] as String? ?? 'Imported plan',
+      notes: plan['notes'] as String? ?? '',
+      startDateTime: switch (plan['startDateTime']) {
+        final String raw => parseExternalDateAsWallClockUtc(raw),
+        _ => null,
+      },
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      mode:
+          domain.PlanMode.values.asNameMap()[plan['mode']] ??
+          domain.PlanMode.oc,
+      altitude: (plan['altitude'] as num?)?.toDouble(),
+      waterType: WaterType.values.asNameMap()[plan['waterType']],
+      salinityPpt: (plan['salinityPpt'] as num?)?.toDouble(),
+      gfLow: (plan['gfLow'] as num?)?.toInt(),
+      gfHigh: (plan['gfHigh'] as num?)?.toInt(),
+      // Unset here means "follow Settings" (issue #3552); coercing an absent
+      // field to a hardcoded constant would create a per-plan override on
+      // import instead of letting it resolve through PlanEngineConfig.
+      descentRate: (plan['descentRate'] as num?)?.toDouble(),
+      ascentRate: (plan['ascentRate'] as num?)?.toDouble(),
+      intermediateAscentRate: (plan['intermediateAscentRate'] as num?)
+          ?.toDouble(),
+      shallowAscentRate: (plan['shallowAscentRate'] as num?)?.toDouble(),
+      finalAscentRate: (plan['finalAscentRate'] as num?)?.toDouble(),
+      lastStopDepth: (plan['lastStopDepth'] as num?)?.toDouble(),
+      gasSwitchStopSeconds: (plan['gasSwitchStopSeconds'] as num?)?.toInt(),
+      airBreaks: airBreaks is Map<String, dynamic>
+          ? AirBreakPolicy(
+              o2Seconds: (airBreaks['o2Seconds'] as num).toInt(),
+              breakSeconds: (airBreaks['breakSeconds'] as num).toInt(),
+            )
+          : null,
+      airBreaksExplicitlyOff: plan['airBreaksExplicitlyOff'] as bool? ?? false,
+      // The pSCR loop divides by the bottom RMV (issue #4660), so like a loop
+      // flow it must be positive; the UI and agent writes refuse anything else.
+      sacBottom: _positive(plan['sacBottom']),
+      sacDeco: _positive(plan['sacDeco']),
+      sacStressed: (plan['sacStressed'] as num?)?.toDouble(),
+      ppO2DecoBand1: (plan['ppO2DecoBand1'] as num?)?.toDouble(),
+      ppO2DecoBand2: (plan['ppO2DecoBand2'] as num?)?.toDouble(),
+      ppO2DecoBand3: (plan['ppO2DecoBand3'] as num?)?.toDouble(),
+      ppO2DecoBandsExplicitlyOff:
+          plan['ppO2DecoBandsExplicitlyOff'] as bool? ?? false,
+      maxO2DepthMeters: (plan['maxO2DepthMeters'] as num?)?.toDouble(),
+      maxO2DepthExplicitlyOff:
+          plan['maxO2DepthExplicitlyOff'] as bool? ?? false,
+      hypercapniaAmv: (plan['hypercapniaAmv'] as num?)?.toDouble(),
+      hypercapniaMinutes: (plan['hypercapniaMinutes'] as num?)?.toInt(),
+      hypercapniaExplicitlyOff:
+          plan['hypercapniaExplicitlyOff'] as bool? ?? false,
+      reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
+      setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
+      setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),
+      setpointSwitchDepth: (plan['setpointSwitchDepth'] as num?)?.toDouble(),
+      // Tolerant read: anything but a literal true (a hand-edited 1 or
+      // "true") is the default, never a failed import.
+      setpointSwitchOff: plan['setpointSwitchOff'] == true,
+      scrInjectionRate: _positive(plan['scrInjectionRate']),
+      scrVo2: _positive(plan['scrVo2']),
+      pscrVo2: _positive(plan['pscrVo2']),
+      deviationDepthDelta: (plan['deviationDepthDelta'] as num?)?.toDouble(),
+      deviationTimeMinutes: (plan['deviationTimeMinutes'] as num?)?.toInt(),
+      turnPressureRule: domain.TurnPressureRule.values
+          .asNameMap()[plan['turnPressureRule']],
+      turnPressureFraction: (plan['turnPressureFraction'] as num?)?.toDouble(),
+      tanks: breathing.tanks,
+      segments: breathing.segments,
+      // Only an absent or null block means no mission. A present block of the
+      // wrong type fails the cast, which the caller turns into a
+      // FormatException rather than importing the plan without it.
+      mission: plan['mission'] == null
+          ? null
+          : missionFromFileMap(
+              plan['mission'] as Map<String, dynamic>,
+              _uuid.v4,
+            ),
+      // Fresh ids, as every imported record gets, so a hand-written entry needs
+      // none of its own; an entry this build cannot read is skipped rather
+      // than failing the import (issue #3533).
+      annotations: sortedAnnotations([
+        if (plan['annotations'] case final List<Object?> entries)
+          for (final entry in entries)
+            if (entry case final Map<Object?, Object?> fields)
+              ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
+      ]),
+      overhead: overheadFromFileMap(
+        plan['overhead'],
+        withoutOverheadSegments(breathing.segments),
+        _uuid.v4,
+      ),
+    ),
   );
 }
 

@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode, TurnPressureRule;
 
@@ -741,6 +742,25 @@ class DivePlanState extends Equatable {
   /// turning the mission off clears it on save.
   final DpvMission? mission;
 
+  /// The overhead (cave) settings, or null (issue #5534). [segments] holds
+  /// only the diver's segments; the planner's returns and the exit are
+  /// generated from these settings when the plan is built.
+  final PlanOverhead? overhead;
+
+  /// Whether the profile has the planner's returns from side passages
+  /// between the diver's segments: then the chart's time no longer matches
+  /// [segments], and its waypoints are edited in the segment list only. A
+  /// "back to" after a segment the plan no longer has puts nothing there.
+  bool get overheadReturnsInProfile =>
+      (overhead?.enabled ?? false) &&
+      mode == PlanMode.oc &&
+      mission == null &&
+      overhead!.markers.any(
+        (m) =>
+            m.kind == RouteMarkerKind.turnBack &&
+            segments.any((s) => s.id == m.afterSegmentId),
+      );
+
   /// Notes for the plan.
   final String notes;
 
@@ -824,6 +844,7 @@ class DivePlanState extends Equatable {
     this.plannedWeightKg,
     this.plannedWeightPlacement,
     this.mission,
+    this.overhead,
     this.notes = '',
     this.isDirty = false,
     required this.createdAt,
@@ -969,6 +990,8 @@ class DivePlanState extends Equatable {
     bool clearPlannedWeight = false,
     DpvMission? mission,
     bool clearMission = false,
+    PlanOverhead? overhead,
+    bool clearOverhead = false,
     String? notes,
     bool? isDirty,
     DateTime? createdAt,
@@ -1127,6 +1150,7 @@ class DivePlanState extends Equatable {
           ? null
           : (plannedWeightPlacement ?? this.plannedWeightPlacement),
       mission: clearMission ? null : (mission ?? this.mission),
+      overhead: clearOverhead ? null : (overhead ?? this.overhead),
       notes: notes ?? this.notes,
       isDirty: isDirty ?? this.isDirty,
       createdAt: createdAt ?? this.createdAt,
@@ -1207,6 +1231,7 @@ class DivePlanState extends Equatable {
     plannedWeightKg,
     plannedWeightPlacement,
     mission,
+    overhead,
     notes,
     isDirty,
     createdAt,

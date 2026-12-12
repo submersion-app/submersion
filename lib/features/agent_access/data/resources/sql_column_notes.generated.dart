@@ -221,6 +221,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'max_o2_depth_explicitly_off': 'True = this plan never uses an explicit MOD for 100% O2, regardless of the diver\'s Settings toggle',
     'max_o2_depth_meters': 'Explicit MOD for 100% O2 for this plan',
     'mode': 'PlanMode enum name: \'oc\' | \'ccr\' | \'scr\' | \'pscr\'',
+    'overhead_json': 'The overhead (cave) settings of an open-circuit plan',
     'planned_weight_kg': 'Accepted weight prediction snapshot',
     'pp_o2_deco_band1': 'Per-O2-band deco ppO2 ceilings for this plan',
     'pp_o2_deco_bands_explicitly_off': 'True = this plan never uses per-band deco ppO2 limits, regardless of the diver\'s Settings band toggle',

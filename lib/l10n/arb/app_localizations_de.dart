@@ -1333,6 +1333,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profilnotizen';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Overhead-Planung';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluent auch Bailout';
 
@@ -72016,4 +72019,412 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Plant einen Höhlen- oder Overhead-Tauchgang im offenen System nach der Umkehrregel des Teams. Jede Zahl und jede Formel dahinter wird angezeigt.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'Umkehrregel, Stressfaktor und Zeit zur Problemlösung stammen aus den Eventualplänen und Gaseinstellungen des Plans. Füge deine Partner unter Team hinzu. Markiere Abzweigungen zwischen den Abschnitten, um Seitengänge und Schleifen zu planen. Gib einem Gang einen Kurs oder eine Strömung an, wenn du sie kennst.';
+
+  @override
+  String get plannerOverhead_enable => 'Als Overhead-Tauchgang planen';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'Overhead-Planung gilt nur für das offene System ohne DPV-Mission';
+
+  @override
+  String get plannerOverhead_section_title => 'Overhead';
+
+  @override
+  String get plannerOverhead_team_title => 'Team';
+
+  @override
+  String get plannerOverhead_team_you => 'Du';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · Rückengas $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder ab $start, Reserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Taucher hinzufügen';
+
+  @override
+  String get plannerOverhead_team_remove => 'Taucher entfernen';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Taucher $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Keine Partner: als Solo-Tauchgang geplant.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Taucher';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Name';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'AMV bei Belastung';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Startdruck';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Rückengas';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Doppelgeräte und Sidemount: Gib die Summe beider Flaschen ein.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Gang ab dem Eingang';
+
+  @override
+  String get plannerOverhead_heading => 'Kompasskurs';
+
+  @override
+  String get plannerOverhead_current => 'Strömung';
+
+  @override
+  String get plannerOverhead_currentOut => 'Fließt hinaus';
+
+  @override
+  String get plannerOverhead_currentIn => 'Fließt hinein';
+
+  @override
+  String get plannerOverhead_pace => 'Team-Tempo';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'Die Schwimmgeschwindigkeit des langsamsten Tauchers. Wird nur bei Gängen mit Strömung verwendet.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Abzweigung oder Umkehr hinzufügen';
+
+  @override
+  String get plannerOverhead_marker_title => 'Routenmarkierung';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Abzweigung';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Zurück zu';
+
+  @override
+  String get plannerOverhead_marker_label => 'Name der Abzweigung';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Ein neuer Name markiert eine neue Abzweigung. Ein bereits verwendeter Name bedeutet, dass du über einen anderen Gang wieder an dieser Abzweigung bist.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'Der Planer schwimmt die Gänge seit dieser Abzweigung auf demselben Weg zurück.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage =>
+      'Gang nach dieser Markierung';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Markierung entfernen';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'Bei $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Zurück zu $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Knick';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'Der Gang ändert hier die Richtung, ohne Abzweigung. Kurs und Strömung unten gelten ab hier.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Knick, Kompasskurs $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Diese Abzweigung wird vor diesem Punkt nicht erreicht, die Markierung wird ignoriert';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markierungen führen zu $label zurück';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Markierungen führen zu $label zurück. Ohne diese Abzweigung finden sie keinen Weg mehr dorthin und werden ignoriert.',
+      one:
+          'Eine Markierung führt zu $label zurück. Ohne diese Abzweigung findet sie keinen Weg mehr dorthin und wird ignoriert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Mit entfernen';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Behalten';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'Das Team kehrt nach $minutes min um';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Umkehrregel nicht erreicht: Das Team kehrt am Ende des Hinwegs um, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Keine Umkehrregel gesetzt: Die Prüfung läuft bis zum Ende des Hinwegs';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Wegen Strömung angepasst: $fraction des nutzbaren Gases für den Hinweg';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich und einen Partner unter Stress hinauszubringen.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich selbst unter Stress hinauszubringen.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Annahmen und Formeln';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Gib einer Rückengas-Flasche eine Größe und einen Startdruck an';
+
+  @override
+  String get plannerOverhead_col_diver => 'Taucher';
+
+  @override
+  String get plannerOverhead_col_start => 'Start';
+
+  @override
+  String get plannerOverhead_col_turn => 'Umkehr';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Bei Umkehr';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Schlimmster Fall';
+
+  @override
+  String get plannerOverhead_status_ok => 'Gedeckt';
+
+  @override
+  String get plannerOverhead_status_short => 'Zu knapp';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Eingaben';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Umkehrregel: $fraction des nutzbaren Gases für den Hinweg (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Umkehrregel: keine, also kein Umkehrdruck nach Regel';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Strömung: Der Rückweg dauert $factor-mal so lang wie ohne sie (k), also bekommt der Hinweg $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Stressfaktor: $factor (AMV unter Stress / AMV bei Belastung, aus den Gaseinstellungen des Plans)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Zeit zur Problemlösung: $minutes min auf der Tiefe jedes Punkts';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Untergrenze: die Reserve, $pressure. Kein Mindestgas: Im Overhead gibt es keinen direkten Aufstieg.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Team-Tempo: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Taucher';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: Start $start, Untergrenze $floor, nutzbar U $usable, Anteil A $share, AMV unter Stress $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formeln';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Nutzbares Gas: U = V × (P Start − P Untergrenze)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Anteil für den Hinweg: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Umkehrdruck nach Regel: P Start − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'Der erste Taucher, der seinen Anteil verbraucht, lässt das Team umkehren.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Schlimmster Fall, an jedem Punkt bis zur Umkehr: Gas über der Untergrenze ≥ Gas für den Rückweg von Spender und bedürftigstem Partner, bei AMV × Stressfaktor, plus Zeit zur Problemlösung.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Rückweg: der zeitlich kürzeste Weg durch Gänge, die in diesem Tauchgang betaucht werden.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Mit Strömung c und Tempo v: Strecke = Zeit hinein × (v − c), Zeit hinaus = Strecke / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Grenzen';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Ideales Gas: Liter = Volumen × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Keine Stage-Drops, Leinen oder Lampen.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Gasteilung im selben Tempo wie der Hinweg; der Stressfaktor deckt langsameres Schwimmen ab.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'Aufstieg und Deko nach dem Ausstieg werden wie bei jedem Plan berechnet und gehören nicht zur Regel.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'Der Planer empfiehlt keine Regel und ändert nichts am Plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Routenskizze';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Eingang';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Hinweg';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Ausgang';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Umkehr';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schema. Gib jedem Gang einen Kurs an, um ihn maßstäblich zu zeichnen.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'Das Kreuz markiert die Umkehr: Dort kehrt das Team um, spätestens wo die Umkehrregel gerade noch genug Gas lässt, damit alle hinausfinden.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Dieser Plan führt über die Umkehr hinaus. Nach der Umkehrregel muss das Team beim Kreuz umkehren.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Regel $rule, Stressfaktor $stress, Problemlösung $minutes min, ideales Gas';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'keine';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Aus den angezeigten Eingaben berechnet. Prüfe jede Zahl vor dem Tauchgang; der Planer gibt keine Ratschläge.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Schlimmster Fall bei Minute $minute: $have über der Reserve, $need nötig für den Rückweg unter Stress';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'Der Plan geht über den Umkehrpunkt hinaus ($wayIn von $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Eine Strömung ist so schnell wie das Team-Tempo oder schneller: Das Team kommt nicht voran';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'Im schlimmsten Fall bleiben $left Rückengas für einen Aufstieg, der $need braucht';
+  }
 }

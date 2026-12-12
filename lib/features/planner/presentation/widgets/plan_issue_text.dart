@@ -166,6 +166,24 @@ String planIssueMessage(
       return l10n.plannerCanvas_issue_ceilingViolated(
         units.formatDepth(issue.value ?? 0, decimals: 1),
       );
+    case PlanIssueType.overheadShortfall:
+      return l10n.plannerOverhead_issue_shortfall(
+        units.formatVolume(issue.value ?? 0),
+        units.formatVolume(issue.threshold ?? 0),
+        ((issue.atRuntime ?? 0) / 60).floor().toString(),
+      );
+    case PlanIssueType.overheadPastTurn:
+      return l10n.plannerOverhead_issue_pastTurn(
+        (issue.threshold ?? 0).floor().toString(),
+        (issue.value ?? 0).ceil().toString(),
+      );
+    case PlanIssueType.overheadBlockedByCurrent:
+      return l10n.plannerOverhead_issue_blocked;
+    case PlanIssueType.overheadAscentNotCovered:
+      return l10n.plannerOverhead_issue_ascent(
+        units.formatVolume(issue.value ?? 0),
+        units.formatVolume(issue.threshold ?? 0),
+      );
   }
 }
 

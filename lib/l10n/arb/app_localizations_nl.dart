@@ -1329,6 +1329,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profielnotities';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Overheadplan';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluent ook bailout';
 
@@ -71735,4 +71738,409 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Plant een grot- of overheadduik met open circuit volgens de keerregel van het team. Elk getal en elke formule erachter wordt getoond.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'De keerregel, de stressfactor en de tijd voor probleemoplossing komen uit de noodplannen en gasinstellingen van het plan. Voeg je buddies toe onder Team. Markeer splitsingen tussen de segmenten om zijgangen en lussen te plannen. Voeg een koers of een stroming toe aan een gang waar je die kent.';
+
+  @override
+  String get plannerOverhead_enable => 'Plannen als overheadduik';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'Overheadplanning is voor open circuit zonder DPV-missie';
+
+  @override
+  String get plannerOverhead_section_title => 'Overhead';
+
+  @override
+  String get plannerOverhead_team_title => 'Team';
+
+  @override
+  String get plannerOverhead_team_you => 'Jij';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · hoofdgas $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder vanaf $start, reserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Duiker toevoegen';
+
+  @override
+  String get plannerOverhead_team_remove => 'Duiker verwijderen';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Duiker $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'Geen buddies: gepland als soloduik.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Duiker';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Naam';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV bij inspanning';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Startdruk';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Hoofdgas';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Dubbelset en sidemount: voer het totaal van beide flessen in.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Gang vanaf de ingang';
+
+  @override
+  String get plannerOverhead_heading => 'Kompaskoers';
+
+  @override
+  String get plannerOverhead_current => 'Stroming';
+
+  @override
+  String get plannerOverhead_currentOut => 'Stroomt naar buiten';
+
+  @override
+  String get plannerOverhead_currentIn => 'Stroomt naar binnen';
+
+  @override
+  String get plannerOverhead_pace => 'Teamtempo';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'De zwemsnelheid van de langzaamste duiker. Alleen gebruikt waar een gang stroming heeft.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Splitsing of keerpunt toevoegen';
+
+  @override
+  String get plannerOverhead_marker_title => 'Routemarkering';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Splitsing';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Terug naar';
+
+  @override
+  String get plannerOverhead_marker_label => 'Naam van de splitsing';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Een nieuwe naam markeert een nieuwe splitsing. Een al gebruikte naam betekent dat je via een andere gang terug bent bij die splitsing.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'De planner zwemt de gangen sinds die splitsing langs dezelfde weg terug.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Gang na deze markering';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Markering verwijderen';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'Bij $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Terug naar $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Bocht';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'De gang verandert hier van richting, zonder splitsing. Koers en stroming hieronder gelden vanaf hier.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Bocht, kompaskoers $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markeringen leiden terug naar $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count markeringen leiden terug naar $label. Zonder deze splitsing vinden ze geen weg meer en worden ze genegeerd.',
+      one:
+          'Eén markering leidt terug naar $label. Zonder deze splitsing vindt ze geen weg meer en wordt ze genegeerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Ook verwijderen';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Behouden';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'Het team keert om na $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Keerregel niet bereikt: het team keert om aan het einde van de heenweg, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Geen keerregel ingesteld: de controle loopt tot het einde van de heenweg';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Aangepast voor stroming: $fraction van het bruikbare gas voor de heenweg';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf en een partner onder stress naar buiten te brengen.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf onder stress naar buiten te brengen.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Aannames en formules';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Geef een hoofdgasfles een inhoud en een startdruk';
+
+  @override
+  String get plannerOverhead_col_diver => 'Duiker';
+
+  @override
+  String get plannerOverhead_col_start => 'Start';
+
+  @override
+  String get plannerOverhead_col_turn => 'Keer';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Bij keer';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Worstcasescenario';
+
+  @override
+  String get plannerOverhead_status_ok => 'Gedekt';
+
+  @override
+  String get plannerOverhead_status_short => 'Te krap';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Invoer';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Keerregel: $fraction van het bruikbare gas voor de heenweg (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Keerregel: geen, dus geen keerdruk volgens de regel';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Stroming: de uitgang duurt $factor keer zo lang als zonder (k), dus de heenweg krijgt $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Stressfactor: $factor (RMV onder stress / RMV bij inspanning, uit de gasinstellingen van het plan)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Tijd voor probleemoplossing: $minutes min op de diepte van elk punt';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Ondergrens: de reserve, $pressure. Geen minimumgas: bij overhead is er geen directe opstijging.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Teamtempo: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Duikers';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: start $start, ondergrens $floor, bruikbaar U $usable, aandeel A $share, RMV onder stress $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formules';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Bruikbaar gas: U = V × (P start − P ondergrens)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Aandeel voor de heenweg: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Keerdruk volgens de regel: P start − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'De eerste duiker die zijn aandeel opgebruikt, laat het team omkeren.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Worstcasescenario, op elk punt tot het keerpunt: gas boven de ondergrens ≥ uitgangsgas voor de donor en de behoeftigste partner, bij RMV × stressfactor, plus de tijd voor probleemoplossing.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Uitgang: de qua tijd kortste weg door gangen die tijdens deze duik worden bedoken.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Met stroming c en tempo v: afstand = tijd naar binnen × (v − c), tijd naar buiten = afstand / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Grenzen';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Ideaal gas: liters = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 => 'Geen stagefles, lijnen of lampen.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Delen in hetzelfde tempo als de heenweg; de stressfactor dekt langzamer zwemmen.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'Opstijging en deco na de uitgang worden berekend als bij elk plan en horen niet bij de regel.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'De planner beveelt geen regel aan en verandert niets aan het plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Routeschets';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Ingang';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Heenweg';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Uitgang';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Keer';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schematisch. Geef elke gang een koers om hem op schaal te tekenen.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'Het kruis markeert het keerpunt: waar het team omkeert, uiterlijk waar de keerregel net genoeg gas overlaat om iedereen eruit te krijgen.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Dit plan gaat voorbij het keerpunt. Volgens de keerregel moet het team bij het kruis omkeren.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Regel $rule, stressfactor $stress, probleemoplossing $minutes min, ideaal gas';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'geen';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Berekend uit de getoonde invoer. Controleer elk getal vóór de duik; de planner geeft geen advies.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Worstcasescenario op minuut $minute: $have boven de reserve, $need nodig voor de uitweg onder stress';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'Het plan gaat voorbij het keerpunt ($wayIn van $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Een stroming is even snel als het teamtempo of sneller: het team kan niet vooruit komen';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'Het worstcasescenario laat $left hoofdgas over voor een opstijging die $need nodig heeft';
+  }
 }

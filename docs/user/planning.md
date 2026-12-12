@@ -146,6 +146,59 @@ the logbook and the dive tables count it, so it is at least the descent plus a
 minute at depth. **Plan as DPV mission** instead builds
 the profile from a scooter route.
 
+### Cave and overhead dives
+
+On open circuit, **Plan as overhead dive** plans a cave or overhead dive with
+the team's turn rule. The segments you enter are the way in; the planner adds
+the exit back to the entrance, then the ascent and its stops as for any plan.
+Where the way in slopes down from the entrance, the exit swims that slope back
+up as long as it took on the way in, never faster than the ascent rate. When
+the ascent owes a stop, the exit follows the slope only down to the deepest
+stop, and the ascent with its stops continues from there.
+It is not offered on a rebreather or together with a DPV mission.
+
+The **Overhead** section holds the rest:
+
+- **Team**: you, with your back gas, and any buddies you add, each with an RMV
+  at work, a back-gas size (doubles and sidemount: the total of both
+  cylinders), a start pressure and a reserve. Enter your own doubles or
+  sidemount pair the same way, as one cylinder with the total volume.
+  Without buddies the dive is planned solo.
+- **Passage from the entrance** and **Team pace**: a heading and a current for
+  the first passage, and the slowest diver's swim speed, which only counts
+  where a passage has a current.
+- **Junctions**: the pin button on a segment adds a marker after it. A new
+  name marks a junction; a name already used means you are back at that
+  junction by another passage (a loop). **Back to** swims the passages since
+  that junction back the same way, to plan a side passage. Removing a
+  junction, or making it a bend, asks first when a **Back to** leads to it:
+  remove those markers too, or keep them, flagged, to point at a junction
+  you name again later. **Bend** marks a
+  change of direction or current with no junction: it needs no name, and the
+  heading and current you give it apply to the passage from there on. The
+  exit runs straight back through it. The exit is the
+  shortest way by time through the passages dived on this dive. Once a plan
+  has a **Back to** marker, its waypoints are edited in the segment list; the
+  chart then only shows the profile.
+
+The result shows when the team turns, each diver's pressure at the start, the
+turn and the worst case: the gas above the reserve against the gas needed to
+get yourself and a partner out under stress, from every point up to the turn.
+The turn rule comes from **Contingencies**; the stress factor (stressed RMV
+over RMV at work) and the problem-solving time from **Gas options**. Back gas
+in an overhead has no minimum gas, since there is no direct ascent; its turn
+pressure is the team's. A current that is as fast as the team pace, a plan
+that goes past the turn point, or a worst case that falls short is flagged in
+red. **Assumptions & formulas** shows every input and formula used. A route
+sketch draws the passages, to scale when every passage has a heading, and the
+slate PDF carries the team table, the sketch and the assumptions. The cross
+in the sketch is the turn: where the team turns back, at the latest where the
+turn rule leaves just enough gas to get everyone out. A line under the sketch
+says so, and says in red when the plan goes on past it. The decompression
+schedule marks the same points in time: a short line with its runtime under
+the schedule line it falls in, for every junction and bend the team passes on
+the way in and on the way out, and for the turn.
+
 ### Plan settings
 
 **Plan Settings** (the **Setup** tab on a phone) holds the settings for the whole
@@ -188,6 +241,17 @@ as chips under the chart. The chart draws the ceiling, gas switches and stops,
 and the deco zone when **Deco zone** is switched on under **Settings >
 Appearance > Default Visible Metrics**, or in the chart
 options on a dive's own page in the dive log.
+
+With a mouse, the views of a plan point at the same moment: hovering a segment
+or a line of the decompression schedule shades its stretch on the chart and
+lights the rows it overlaps; hovering the chart lights the segment and the
+schedule line it falls in; and on a cave plan, a passage in the route sketch
+lights while its time is hovered, and hovering it shades when it is swum. On
+a cave plan, a segment or a "back to" chip stands for every time the team is
+in its passage: hovering it also shades the way back and the exit through
+that passage, and hovering those lights it. On a touch screen, tap a segment, a schedule line or a passage to hold that
+moment across the views, also on the other tabs of a phone; tap it again, or
+an empty spot of the sketch, to let go.
 
 - **Decompression Schedule** lists each stop's depth, duration, runtime and gas,
   or "No decompression required". Tap a stop to set a minimum time for it.

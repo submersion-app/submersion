@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -14,14 +15,50 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show OverheadRouteTimes, overheadReturnMarkerId;
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_marker_chips.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
-    show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
+    show
+        planEngineConfigProvider,
+        planOutcomeProvider,
+        resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Room the segment title leaves on its right for the edit and delete
+/// buttons that float over the tile.
+const double _titleInset = 64;
+
+/// The same room with the overhead plan's add-marker button beside them.
+const double _titleInsetWithMarker = 92;
+
+/// Whether a long press anywhere on a segment starts a reorder: on the
+/// platforms where Flutter's own reorderable list does so.
+bool get _reorderOnLongPress => switch (defaultTargetPlatform) {
+  TargetPlatform.android ||
+  TargetPlatform.iOS ||
+  TargetPlatform.fuchsia => true,
+  _ => false,
+};
+
+/// The plan's legs by segment id, chained with the side-passage returns an
+/// overhead plan swims between the diver's segments, so a segment after a
+/// "back to" starts at that junction's depth rather than where the segment
+/// before it ended (#5540). [segments] are a plan's, returns included.
+Map<String, ResolvedLeg> _legsWithReturns(List<PlanSegment> segments) => {
+  for (final leg in const SegmentChain().resolve(
+    List<PlanSegment>.from(segments)
+      ..sort((a, b) => a.order.compareTo(b.order)),
+  ))
+    leg.segment.id: leg,
+};
 
 /// Widget for displaying and managing plan segments.
 ///
@@ -41,7 +78,7 @@ class SegmentList extends ConsumerWidget {
     // Resolved once per build, not once per row. The state's list order is
     // the authoring order (stateFromDivePlan sorts, and the notifier keeps
     // `order` in step with the list), which is what SegmentChain chains.
-    final legs = const SegmentChain().resolve(planState.segments);
+    final authoredLegs = const SegmentChain().resolve(planState.segments);
 
     // The configured gas-switch stop time (#3263) inserts a flat stop leg
     // of its own wherever the dive switches diluent, and
@@ -59,13 +96,37 @@ class SegmentList extends ConsumerWidget {
     // with the diver's own typed duration unless a rate-split leg's travel
     // outlasts it (below), since edit/delete/reorder key off
     // that same one-row-per-segment correspondence to [planState.segments].
-    final resolvedPlan = const TankRoleResolver().apply(
+    final statePlan = const TankRoleResolver().apply(
       divePlanFromState(planState),
     );
     // A plan shown read-only resolves its own settings, not the editor's.
     final config = readOnly
-        ? ref.watch(planEngineConfigProvider).resolvedFor(resolvedPlan)
+        ? ref.watch(planEngineConfigProvider).resolvedFor(statePlan)
         : ref.watch(resolvedPlanEngineConfigProvider);
+    // An overhead plan's returns and exit at the rates the engine flies, so
+    // the times below match the computed schedule (issue #5534).
+    final resolvedPlan = withOverheadSegments(
+      statePlan,
+      descentRate: config.descentRate,
+      ascentRate: config.ascentRate,
+    );
+    // A segment after a "back to" starts at that junction's depth: its start
+    // and phase come from the chain with the returns, everything else stays
+    // the diver's own.
+    final withReturns = _legsWithReturns(resolvedPlan.segments);
+    final legs = [
+      for (final leg in authoredLegs)
+        if (withReturns[leg.segment.id] case final placed?
+            when placed.startDepth != leg.startDepth)
+          ResolvedLeg(
+            segment: leg.segment,
+            startDepth: placed.startDepth,
+            phase: placed.phase,
+            runtimeSeconds: leg.runtimeSeconds,
+          )
+        else
+          leg,
+    ];
     // How long each authored segment is flown: a rate-split leg whose
     // travel outlasts its time is stretched to the travel (#5183).
     final flownSeconds = <String, int>{};
@@ -110,6 +171,40 @@ class SegmentList extends ConsumerWidget {
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // Each segment's stretch of run time, for the shared hover (#5540).
+    final spans = <String, (int, int)>{
+      for (final leg in adjustedLegs)
+        leg.segment.id: (leg.startRuntimeSeconds, leg.runtimeSeconds),
+    };
+    // Each "back to" marker's return, from its first generated leg to its
+    // last, so its chip joins the shared hover too.
+    final returnSpans = <String, PlanHoverRange>{};
+    for (final leg in adjustedLegs) {
+      final markerId = overheadReturnMarkerId(leg.segment, resolvedPlan.id);
+      if (markerId == null) continue;
+      final before = returnSpans[markerId];
+      returnSpans[markerId] = (
+        start: before?.start ?? leg.startRuntimeSeconds,
+        end: leg.runtimeSeconds,
+      );
+    }
+    // Every time the team is in each passage of an overhead plan, so a
+    // segment also lights the way back and the exit through its passage.
+    final passageSpans = !readOnly && overheadEditing(planState)
+        ? ref.watch(planOutcomeProvider).overhead?.route.passageSpans ??
+              const <int, List<PlanHoverRange>>{}
+        : const <int, List<PlanHoverRange>>{};
+    Widget hoverable(String segmentId, Widget Function(bool) tile) {
+      final span = spans[segmentId];
+      if (span == null) return tile(false);
+      return PlanHoverTarget(
+        start: span.$1,
+        end: span.$2,
+        related: planPassageMoments(passageSpans, span.$1, span.$2),
+        builder: (_, hovered) => tile(hovered),
+      );
+    }
+
     int flownSecondsFor(PlanSegment segment) =>
         flownSeconds[segment.id] ?? segment.durationSeconds;
     // A rate-split descent from the surface that still holds at its target
@@ -151,17 +246,23 @@ class SegmentList extends ConsumerWidget {
 
             if (readOnly)
               for (final (index, leg) in legs.indexed)
-                _SegmentTile(
+                KeyedSubtree(
                   key: ValueKey(leg.segment.id),
-                  leg: leg,
-                  runtimeMinutes: runtimeMinutesFor(leg.segment.id),
-                  flownSeconds: flownSecondsFor(leg.segment),
-                  bottomWithDescent: holdsAtDepth(leg),
-                  switchedGas:
-                      index > 0 && legs[index - 1].tankId != leg.tankId,
-                  units: units,
-                  index: index,
-                  selected: false,
+                  child: hoverable(
+                    leg.segment.id,
+                    (hovered) => _SegmentTile(
+                      leg: leg,
+                      runtimeMinutes: runtimeMinutesFor(leg.segment.id),
+                      flownSeconds: flownSecondsFor(leg.segment),
+                      bottomWithDescent: holdsAtDepth(leg),
+                      switchedGas:
+                          index > 0 && legs[index - 1].tankId != leg.tankId,
+                      units: units,
+                      index: index,
+                      selected: false,
+                      hovered: hovered,
+                    ),
+                  ),
                 )
             else if (planState.segments.isEmpty)
               _EmptyState(
@@ -172,6 +273,9 @@ class SegmentList extends ConsumerWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: planState.segments.length,
+                // The list's own handles sit at the middle of each item, which
+                // is off the tile's handle once marker chips sit under it.
+                buildDefaultDragHandles: false,
                 onReorderItem: (oldIndex, newIndex) {
                   ref
                       .read(divePlanNotifierProvider.notifier)
@@ -180,28 +284,66 @@ class SegmentList extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final leg = legs[index];
                   final segment = leg.segment;
-                  return _SegmentTile(
-                    key: ValueKey(segment.id),
-                    leg: leg,
-                    runtimeMinutes: runtimeMinutesFor(segment.id),
-                    flownSeconds: flownSecondsFor(segment),
-                    bottomWithDescent: holdsAtDepth(leg),
-                    // A gas switch is not a segment: it is this leg
-                    // breathing a different tank than the one before it.
-                    switchedGas:
-                        index > 0 && legs[index - 1].tankId != leg.tankId,
-                    units: units,
-                    index: index,
-                    selected:
-                        ref.watch(selectedSegmentIdProvider) == segment.id,
-                    onSelect: () =>
-                        ref.read(selectedSegmentIdProvider.notifier).state =
-                            segment.id,
-                    onEdit: () => _showEditSegmentDialog(context, ref, segment),
-                    onDelete: () => ref
-                        .read(divePlanNotifierProvider.notifier)
-                        .removeSegment(segment.id),
+                  // Overhead plans carry route markers between segments
+                  // (issue #5534): at most one after each.
+                  final overhead = overheadEditing(planState);
+                  final canAddMarker =
+                      overhead &&
+                      !planState.overhead!.markers.any(
+                        (m) => m.afterSegmentId == segment.id,
+                      );
+                  final tile = hoverable(
+                    segment.id,
+                    (hovered) => _SegmentTile(
+                      hovered: hovered,
+                      leg: leg,
+                      runtimeMinutes: runtimeMinutesFor(segment.id),
+                      flownSeconds: flownSecondsFor(segment),
+                      bottomWithDescent: holdsAtDepth(leg),
+                      // A gas switch is not a segment: it is this leg
+                      // breathing a different tank than the one before it.
+                      switchedGas:
+                          index > 0 && legs[index - 1].tankId != leg.tankId,
+                      units: units,
+                      index: index,
+                      selected:
+                          ref.watch(selectedSegmentIdProvider) == segment.id,
+                      onSelect: () =>
+                          ref.read(selectedSegmentIdProvider.notifier).state =
+                              segment.id,
+                      onEdit: () =>
+                          _showEditSegmentDialog(context, ref, segment),
+                      // A junction on it may strand "back to" markers:
+                      // asked first, as its chip asks (issue #5534).
+                      onDelete: () =>
+                          removeOverheadSegment(context, ref, segment.id),
+                      onAddMarker: canAddMarker
+                          ? () => addOverheadMarker(context, ref, segment.id)
+                          : null,
+                    ),
                   );
+                  final item = Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      tile,
+                      if (overhead)
+                        OverheadMarkerChips(
+                          segmentId: segment.id,
+                          returnSpans: returnSpans,
+                          passageSpans: passageSpans,
+                        ),
+                    ],
+                  );
+                  // The tile's own handle drags on every platform; a phone
+                  // also drags on a long press, as the list's default did.
+                  return _reorderOnLongPress
+                      ? ReorderableDelayedDragStartListener(
+                          key: ValueKey(segment.id),
+                          index: index,
+                          child: item,
+                        )
+                      : KeyedSubtree(key: ValueKey(segment.id), child: item);
                 },
               ),
           ],
@@ -268,9 +410,11 @@ class SegmentList extends ConsumerWidget {
     // The edit dialog needs the same resolved start depth the profile gives
     // this segment; the old code passed none, so editing showed 0 m.
     final index = planState.segments.indexWhere((s) => s.id == segment.id);
-    final startDepth = index > 0
-        ? planState.segments[index - 1].targetDepth
-        : 0.0;
+    final startDepth =
+        _legsWithReturns(
+          divePlanFromState(planState).segments,
+        )[segment.id]?.startDepth ??
+        (index > 0 ? planState.segments[index - 1].targetDepth : 0.0);
 
     final tanks = _breathableTanks(planState, segment: segment);
     final config = ref.read(resolvedPlanEngineConfigProvider);
@@ -322,14 +466,20 @@ class _SegmentTile extends StatelessWidget {
   final int index;
   final bool selected;
 
+  /// Whether another view points at this segment's run time (#5540).
+  final bool hovered;
+
   /// All three null show the segment read-only: no selecting, editing,
   /// deleting or dragging.
   final VoidCallback? onSelect;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  /// Adds a route marker after this segment on an overhead plan; null hides
+  /// the action.
+  final VoidCallback? onAddMarker;
+
   const _SegmentTile({
-    super.key,
     required this.leg,
     required this.runtimeMinutes,
     required this.flownSeconds,
@@ -338,9 +488,11 @@ class _SegmentTile extends StatelessWidget {
     required this.units,
     required this.index,
     required this.selected,
+    this.hovered = false,
     this.onSelect,
     this.onEdit,
     this.onDelete,
+    this.onAddMarker,
   });
 
   bool get _readOnly => onEdit == null;
@@ -362,6 +514,16 @@ class _SegmentTile extends StatelessWidget {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onAddMarker != null)
+          IconButton(
+            key: Key('overheadAddMarker-${segment.id}'),
+            icon: const Icon(Icons.add_location_alt_outlined, size: 16),
+            padding: EdgeInsets.zero,
+            constraints: compactButton,
+            visualDensity: VisualDensity.compact,
+            tooltip: context.l10n.plannerOverhead_marker_add,
+            onPressed: onAddMarker,
+          ),
         IconButton(
           icon: const Icon(Icons.edit, size: 16),
           padding: EdgeInsets.zero,
@@ -390,6 +552,7 @@ class _SegmentTile extends StatelessWidget {
           selectedTileColor: theme.colorScheme.primaryContainer.withValues(
             alpha: 0.35,
           ),
+          tileColor: hovered ? planHoverFill(theme) : null,
           onTap: onSelect,
           leading: _SegmentIcon(
             phase: bottomWithDescent ? SegmentPhase.level : leg.phase,
@@ -401,7 +564,11 @@ class _SegmentTile extends StatelessWidget {
                   child: const Icon(Icons.drag_handle, size: 18),
                 ),
           title: Padding(
-            padding: EdgeInsets.only(right: _readOnly ? 0 : 64),
+            padding: EdgeInsets.only(
+              right: _readOnly
+                  ? 0
+                  : (onAddMarker != null ? _titleInsetWithMarker : _titleInset),
+            ),
             child: Text(
               _formatDescription(context.l10n),
               maxLines: 3,

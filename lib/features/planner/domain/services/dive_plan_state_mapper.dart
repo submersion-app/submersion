@@ -1,9 +1,9 @@
 import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
-import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 /// Maps between the planner UI state ([DivePlanState]) and the persisted
@@ -15,6 +15,13 @@ import 'package:submersion/features/planner/domain/services/plan_breathing_tanks
 /// contingency config, water type, dive links, air breaks, and the DPV
 /// mission travel WITH the state.
 domain.DivePlan divePlanFromState(
+  DivePlanState state, {
+  domain.DivePlan? existing,
+}) {
+  return withOverheadSegments(_divePlanFromState(state, existing: existing));
+}
+
+domain.DivePlan _divePlanFromState(
   DivePlanState state, {
   domain.DivePlan? existing,
 }) {
@@ -145,6 +152,8 @@ domain.DivePlan divePlanFromState(
     clearPlannedWeight: state.plannedWeightKg == null,
     mission: state.mission,
     clearMission: state.mission == null,
+    overhead: state.overhead,
+    clearOverhead: state.overhead == null,
     createdAt: state.createdAt,
     updatedAt: state.updatedAt,
   );
@@ -191,10 +200,11 @@ final _epoch = DateTime.utc(2000);
 /// carried pressures, the plan vs actual overlay) hands the state straight
 /// to the engine.
 DivePlanState stateFromDivePlan(domain.DivePlan plan) {
+  // The segments an overhead plan generated are a cache of its route
+  // (issue #5534): the editor holds only the diver's own.
   final gas = breathingPlanParts(
     plan.tanks,
-    List<PlanSegment>.from(plan.segments)
-      ..sort((a, b) => a.order.compareTo(b.order)),
+    withoutOverheadSegments(plan.segments),
   );
   return DivePlanState(
     id: plan.id,
@@ -259,6 +269,7 @@ DivePlanState stateFromDivePlan(domain.DivePlan plan) {
     plannedWeightKg: plan.plannedWeightKg,
     plannedWeightPlacement: plan.plannedWeightPlacement,
     mission: plan.mission,
+    overhead: plan.overhead,
     isDirty: false,
     createdAt: plan.createdAt,
     updatedAt: plan.updatedAt,

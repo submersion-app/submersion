@@ -1331,6 +1331,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Notas do perfil';
 
   @override
+  String get settings_conflict_field_overheadJson =>
+      'Plano em ambiente fechado';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluente também bailout';
 
@@ -72132,4 +72136,413 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Planeja um mergulho em caverna ou em ambiente fechado em circuito aberto com a regra de retorno da equipe. Cada número e cada fórmula por trás dela é mostrado.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'A regra de retorno, o fator de estresse e o tempo de resolução do problema vêm das contingências e das configurações de gás do plano. Adicione seus parceiros em Equipe. Marque junções entre os trechos para planejar galerias laterais e circuitos. Adicione um rumo ou uma corrente a uma passagem quando os conhecer.';
+
+  @override
+  String get plannerOverhead_enable =>
+      'Planejar como mergulho em ambiente fechado';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'O planejamento em ambiente fechado é para circuito aberto sem missão com DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'Ambiente fechado';
+
+  @override
+  String get plannerOverhead_team_title => 'Equipe';
+
+  @override
+  String get plannerOverhead_team_you => 'Você';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · gás principal $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder a partir de $start, reserva $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Adicionar mergulhador';
+
+  @override
+  String get plannerOverhead_team_remove => 'Remover mergulhador';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Mergulhador $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Sem parceiros: planejado como mergulho solo.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Mergulhador';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Nome';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV em esforço';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Pressão inicial';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Gás principal';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Cilindro duplo e sidemount: insira o total dos dois cilindros.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserva';
+
+  @override
+  String get plannerOverhead_entrance => 'Passagem desde a entrada';
+
+  @override
+  String get plannerOverhead_heading => 'Rumo da bússola';
+
+  @override
+  String get plannerOverhead_current => 'Corrente';
+
+  @override
+  String get plannerOverhead_currentOut => 'Sai';
+
+  @override
+  String get plannerOverhead_currentIn => 'Entra';
+
+  @override
+  String get plannerOverhead_pace => 'Ritmo da equipe';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'A velocidade de nado do mergulhador mais lento. Usada apenas onde uma passagem tem corrente.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Adicionar junção ou retorno';
+
+  @override
+  String get plannerOverhead_marker_title => 'Marcador de rota';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Junção';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Voltar para';
+
+  @override
+  String get plannerOverhead_marker_label => 'Nome da junção';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Um nome novo marca uma nova junção. Um nome já usado significa que você voltou a essa junção por outra passagem.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'O planejador nada de volta, pelo mesmo caminho, as passagens desde essa junção.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage =>
+      'Passagem depois deste marcador';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Remover marcador';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'Em $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Voltar para $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Curva';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'A galeria muda de direção aqui, sem bifurcação. O rumo e a corrente abaixo valem a partir daqui.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Curva, rumo da bússola $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Esta junção não é alcançada antes deste ponto, por isso o marcador é ignorado';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Há marcadores que voltam para $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count marcadores voltam para $label. Sem esta junção não encontram caminho e são ignorados.',
+      one:
+          'Um marcador volta para $label. Sem esta junção não encontra caminho e é ignorado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Remover também';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Manter';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'A equipe retorna aos $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Regra de retorno não alcançada: a equipe retorna no fim da ida, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Nenhuma regra de retorno definida: a verificação vai até o fim da ida';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Ajustado pela corrente: $fraction do gás utilizável para a ida';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Pior caso: gás acima da reserva / gás necessário para tirar a si mesmo e um parceiro sob estresse.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Pior caso: gás acima da reserva / gás necessário para tirar a si mesmo sob estresse.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Premissas e fórmulas';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Informe o tamanho e a pressão inicial de um cilindro de gás principal';
+
+  @override
+  String get plannerOverhead_col_diver => 'Mergulhador';
+
+  @override
+  String get plannerOverhead_col_start => 'Início';
+
+  @override
+  String get plannerOverhead_col_turn => 'Retorno';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'No retorno';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Pior caso';
+
+  @override
+  String get plannerOverhead_status_ok => 'Coberto';
+
+  @override
+  String get plannerOverhead_status_short => 'Insuficiente';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Entradas';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Regra de retorno: $fraction do gás utilizável para a ida (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Regra de retorno: nenhuma, portanto sem pressão de retorno por regra';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Corrente: a saída leva $factor vezes mais tempo do que sem ela (k), então a ida recebe $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Fator de estresse: $factor (RMV sob estresse / RMV em esforço, das configurações de gás do plano)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Tempo de resolução do problema: $minutes min na profundidade de cada ponto';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Piso: a reserva, $pressure. Sem gás mínimo: em ambiente fechado não há subida direta.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Ritmo da equipe: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Mergulhadores';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: início $start, piso $floor, utilizável U $usable, parte A $share, RMV sob estresse $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Fórmulas';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Gás utilizável: U = V × (P início − P piso)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Parte para a ida: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Pressão de retorno por regra: P início − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'O primeiro mergulhador a usar a sua parte faz a equipe retornar.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Pior caso, em cada ponto até o retorno: gás acima do piso ≥ gás de saída do doador e do parceiro mais necessitado, com RMV × fator de estresse, mais o tempo de resolução do problema.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Saída: o caminho mais curto em tempo por passagens percorridas neste mergulho.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Com corrente c e ritmo v: distância = tempo de ida × (v − c), tempo de saída = distância / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Limites';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Gás ideal: litros = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Sem cilindros de estágio, linhas ou lanternas.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Divisão no mesmo ritmo da ida; o fator de estresse cobre o nado mais lento.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'A subida e a descompressão após a saída são calculadas como em qualquer plano e não fazem parte da regra.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'O planejador não recomenda nenhuma regra e não altera nada no plano.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Esboço da rota';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Entrada';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Ida';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Saída';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Retorno';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Esquemático. Adicione um rumo a cada passagem para desenhá-la em escala.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'A cruz marca o retorno: onde a equipa volta para trás, no máximo onde a regra de retorno deixa apenas o gás para todos saírem.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Este plano vai além do retorno. Pela regra de retorno, a equipa deve voltar para trás na cruz.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Regra $rule, fator de estresse $stress, resolução do problema $minutes min, gás ideal';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'nenhuma';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Calculado a partir das entradas mostradas. Confira cada número antes do mergulho; o planejador não dá conselhos.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Pior caso no minuto $minute: $have acima da reserva, $need necessários para a saída sob estresse';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'O plano passa do ponto de retorno ($wayIn de $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Uma corrente é tão rápida quanto o ritmo da equipe ou mais: a equipe não consegue avançar';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'O pior caso deixa $left de gás principal para uma subida que precisa de $need';
+  }
 }

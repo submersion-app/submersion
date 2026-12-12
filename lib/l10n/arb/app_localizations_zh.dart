@@ -1272,6 +1272,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => '剖面备注';
 
   @override
+  String get settings_conflict_field_overheadJson => '封闭环境计划';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
 
   @override
@@ -67635,4 +67638,388 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      '按团队的折返规则，为开放式循环的洞穴或头顶环境潜水制定计划。其背后的每个数字和公式都会显示。';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      '折返规则、压力系数和问题处理时间来自计划的应急计划和气体设置。在团队中添加你的潜伴。在各段之间标记岔口，以规划支洞和环路。已知某条通道的航向或水流时，可为其添加。';
+
+  @override
+  String get plannerOverhead_enable => '按头顶环境潜水规划';
+
+  @override
+  String get plannerOverhead_unavailable => '头顶环境规划适用于没有 DPV 任务的开放式循环';
+
+  @override
+  String get plannerOverhead_section_title => '头顶环境';
+
+  @override
+  String get plannerOverhead_team_title => '团队';
+
+  @override
+  String get plannerOverhead_team_you => '你';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · 背部气体 $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder，起始 $start，储备 $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => '添加潜水员';
+
+  @override
+  String get plannerOverhead_team_remove => '移除潜水员';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return '潜水员 $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => '没有潜伴：按单人潜水规划。';
+
+  @override
+  String get plannerOverhead_buddy_title => '潜水员';
+
+  @override
+  String get plannerOverhead_buddy_name => '名称';
+
+  @override
+  String get plannerOverhead_buddy_sac => '作业 RMV';
+
+  @override
+  String get plannerOverhead_buddy_start => '起始压力';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => '背部气体';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint => '双瓶和侧挂：输入两个气瓶的总量。';
+
+  @override
+  String get plannerOverhead_buddy_reserve => '储备';
+
+  @override
+  String get plannerOverhead_entrance => '入口起的通道';
+
+  @override
+  String get plannerOverhead_heading => '罗盘航向';
+
+  @override
+  String get plannerOverhead_current => '水流';
+
+  @override
+  String get plannerOverhead_currentOut => '向外流';
+
+  @override
+  String get plannerOverhead_currentIn => '向内流';
+
+  @override
+  String get plannerOverhead_pace => '团队速度';
+
+  @override
+  String get plannerOverhead_paceHelp => '最慢潜水员的游速。仅用于有水流的通道。';
+
+  @override
+  String get plannerOverhead_marker_add => '添加岔口或折返';
+
+  @override
+  String get plannerOverhead_marker_title => '路线标记';
+
+  @override
+  String get plannerOverhead_marker_junction => '岔口';
+
+  @override
+  String get plannerOverhead_marker_turnBack => '返回至';
+
+  @override
+  String get plannerOverhead_marker_label => '岔口名称';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      '新名称表示新岔口。已使用的名称表示你经由另一条通道回到了该岔口。';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp => '规划器按原路游回自该岔口起的各条通道。';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => '此标记之后的通道';
+
+  @override
+  String get plannerOverhead_marker_delete => '移除标记';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return '在 $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return '返回至 $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => '转弯';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      '通道在此改变方向，没有岔路。下方的航向和水流从此处开始适用。';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return '转弯，罗盘航向 $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored => '在此点之前不会到达这个岔口，因此该标记被忽略';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return '有标记返回至 $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个标记返回至 $label。没有这个岔口，它们无法到达那里，将被忽略。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => '一并删除';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => '保留';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return '团队在 $minutes 分钟折返';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return '未达到折返规则：团队在进入路程结束时折返，$minutes 分钟';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule => '未设置折返规则：检查一直进行到进入路程结束';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return '已按水流调整：进入路程使用可用气体的 $fraction';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      '最坏情况：储备之上的气体 / 在压力下带自己和一名潜伴脱出所需的气体。';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      '最坏情况：储备之上的气体 / 在压力下自己脱出所需的气体。';
+
+  @override
+  String get plannerOverhead_result_assumptions => '假设与公式';
+
+  @override
+  String get plannerOverhead_result_noGas => '请为背部气体气瓶设置容积和起始压力';
+
+  @override
+  String get plannerOverhead_col_diver => '潜水员';
+
+  @override
+  String get plannerOverhead_col_start => '起始';
+
+  @override
+  String get plannerOverhead_col_turn => '折返';
+
+  @override
+  String get plannerOverhead_col_atTurn => '折返时';
+
+  @override
+  String get plannerOverhead_col_worstCase => '最坏情况';
+
+  @override
+  String get plannerOverhead_status_ok => '充足';
+
+  @override
+  String get plannerOverhead_status_short => '不足';
+
+  @override
+  String get plannerOverhead_sheet_inputs => '输入';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return '折返规则：进入路程使用可用气体的 $fraction (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule => '折返规则：无，因此没有按规则计算的折返压力';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return '水流：脱出所需时间是无水流时的 $factor 倍 (k)，因此进入路程得到 $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return '压力系数：$factor（压力 RMV / 作业 RMV，来自计划的气体设置）';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return '问题处理时间：在每个点的深度停留 $minutes 分钟';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return '下限：储备，$pressure。无最低气量：头顶环境无法直接上升。';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return '团队速度：$speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => '潜水员';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name：起始 $start，下限 $floor，可用 U $usable，份额 A $share，压力 RMV $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => '公式';
+
+  @override
+  String get plannerOverhead_sheet_f1 => '可用气体：U = V × (P 起始 − P 下限)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => '进入路程份额：A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 => '按规则的折返压力：P 起始 − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 => '第一个用完自己份额的潜水员使团队折返。';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      '最坏情况，折返前的每个点：下限之上的气体 ≥ 供气者和最需要的潜伴的脱出气体，按 RMV × 压力系数计算，再加问题处理时间。';
+
+  @override
+  String get plannerOverhead_sheet_f6 => '脱出：经由本次潜水所走通道的耗时最短路径。';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      '有水流 c 和速度 v 时：距离 = 进入时间 × (v − c)，脱出时间 = 距离 / (v + c)。';
+
+  @override
+  String get plannerOverhead_sheet_limits => '限制';
+
+  @override
+  String get plannerOverhead_sheet_l1 => '理想气体：升 = 容积 × bar。';
+
+  @override
+  String get plannerOverhead_sheet_l2 => '不含中途放置的气瓶、导线或灯。';
+
+  @override
+  String get plannerOverhead_sheet_l3 => '按与进入路程相同的速度共享；压力系数涵盖较慢的游速。';
+
+  @override
+  String get plannerOverhead_sheet_l4 => '脱出后的上升和减压与任何计划一样计算，不属于该规则。';
+
+  @override
+  String get plannerOverhead_sheet_l5 => '规划器不推荐任何规则，也不会更改计划中的任何内容。';
+
+  @override
+  String get plannerOverhead_sketch_title => '路线草图';
+
+  @override
+  String get plannerOverhead_sketch_entrance => '入口';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => '进入路程';
+
+  @override
+  String get plannerOverhead_sketch_exit => '出口';
+
+  @override
+  String get plannerOverhead_sketch_turn => '折返';
+
+  @override
+  String get plannerOverhead_sketch_schematic => '示意图。为每条通道添加航向即可按比例绘制。';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      '叉号标记折返点：团队在此返回，最迟在折返规则刚好留足让所有人出去的气体之处。';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn => '此计划超出了折返点。按折返规则，团队必须在叉号处返回。';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return '规则 $rule，压力系数 $stress，问题处理 $minutes 分钟，理想气体';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => '无';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      '根据所示输入计算。潜水前请核对每个数字；规划器不提供建议。';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return '第 $minute 分钟的最坏情况：储备之上有 $have，压力下脱出需要 $need';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return '计划超过了折返点（$turn 分钟中的 $wayIn）';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked => '水流的速度达到或超过团队速度：团队无法前进';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return '最坏情况下，背部气体只剩 $left，而上升需要 $need';
+  }
 }

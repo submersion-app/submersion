@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_result_card.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Every input, intermediate value and formula behind an overhead plan's
+/// numbers, and the limits of the method (issue #5534). Shows no advice and
+/// no limiting fraction (D7).
+Future<void> showOverheadAssumptionsSheet(
+  BuildContext context, {
+  required OverheadOutcome outcome,
+  required OverheadUnits units,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (context) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.7,
+    maxChildSize: 0.95,
+    builder: (context, controller) => _AssumptionsSheet(
+      outcome: outcome,
+      units: units,
+      controller: controller,
+    ),
+  ),
+);
+
+class _AssumptionsSheet extends StatelessWidget {
+  const _AssumptionsSheet({
+    required this.outcome,
+    required this.units,
+    required this.controller,
+  });
+
+  final OverheadOutcome outcome;
+  final OverheadUnits units;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final o = outcome;
+    final names = overheadDiverNames(context, [
+      for (final d in o.divers) d.diver,
+    ]);
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(top: Spacing.s16, bottom: Spacing.s4),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+    Widget line(String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s2),
+      child: Text(text, style: theme.textTheme.bodyMedium),
+    );
+
+    return ListView(
+      key: const Key('overheadAssumptionsSheet'),
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s16,
+        0,
+        Spacing.s16,
+        Spacing.s24,
+      ),
+      children: [
+        Text(
+          l10n.plannerOverhead_result_assumptions,
+          style: theme.textTheme.titleLarge,
+        ),
+        heading(l10n.plannerOverhead_sheet_inputs),
+        line(
+          o.fraction == null
+              ? l10n.plannerOverhead_sheet_noRule
+              : l10n.plannerOverhead_sheet_rule(units.percent(o.fraction!)),
+        ),
+        if (o.fraction != null && o.currentFactor > 1)
+          line(
+            l10n.plannerOverhead_sheet_current(
+              units.factor(o.currentFactor),
+              units.percent(o.adjustedFraction!),
+            ),
+          ),
+        line(l10n.plannerOverhead_sheet_stress(units.factor(o.stressFactor))),
+        line(
+          l10n.plannerOverhead_sheet_problemSolving(
+            o.problemSolvingMinutes.round().toString(),
+          ),
+        ),
+        line(l10n.plannerOverhead_sheet_reserve(units.pressure(o.reserveBar))),
+        if (o.route.passages.any(
+          (p) => (p.info.currentMetersPerMinute ?? 0) != 0,
+        ))
+          line(l10n.plannerOverhead_sheet_pace(units.speed(o.route.paceMpm))),
+        heading(l10n.plannerOverhead_sheet_divers),
+        for (final (i, d) in o.divers.indexed)
+          line(
+            l10n.plannerOverhead_sheet_diver(
+              names[i],
+              units.volume(d.diver.startLiters),
+              units.volume(d.diver.floorLiters),
+              units.volume(d.diver.usableLiters),
+              d.shareLiters == null ? '--' : units.volume(d.shareLiters!),
+              units.sac(d.diver.stressedSacLitersPerMinute),
+            ),
+          ),
+        heading(l10n.plannerOverhead_sheet_formulas),
+        line(l10n.plannerOverhead_sheet_f1),
+        line(l10n.plannerOverhead_sheet_f2),
+        line(l10n.plannerOverhead_sheet_f3),
+        line(l10n.plannerOverhead_sheet_f4),
+        line(l10n.plannerOverhead_sheet_f5),
+        line(l10n.plannerOverhead_sheet_f6),
+        line(l10n.plannerOverhead_sheet_f7),
+        heading(l10n.plannerOverhead_sheet_limits),
+        line(l10n.plannerOverhead_sheet_l1),
+        line(l10n.plannerOverhead_sheet_l2),
+        line(l10n.plannerOverhead_sheet_l3),
+        line(l10n.plannerOverhead_sheet_l4),
+        line(l10n.plannerOverhead_sheet_l5),
+      ],
+    );
+  }
+}

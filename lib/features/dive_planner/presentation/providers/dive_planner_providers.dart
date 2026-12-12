@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
@@ -421,19 +422,47 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       ..removeAt(index)
       ..insertAll(index, replacements);
     _updateSegmentOrders(segments);
+    // An overhead marker after the segment stays where the segment ended:
+    // after the last replacement (issue #5534).
+    final overhead = state.overhead;
+    final lastId = replacements.isEmpty ? null : replacements.last.id;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead == null || lastId == null || lastId == id
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.afterSegmentId == id
+                      ? m.copyWith(afterSegmentId: lastId)
+                      : m,
+              ],
+            ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
   /// Remove a segment from the plan.
-  void removeSegment(String id) {
+  ///
+  /// [alsoRemoveMarkerIds] names overhead markers to remove with it: the
+  /// "back to" markers that led to a junction on the segment, when the diver
+  /// chose to remove them too (issue #5534).
+  void removeSegment(String id, {Set<String> alsoRemoveMarkerIds = const {}}) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
+    // An overhead marker on the segment goes with it: nothing could show or
+    // remove it afterwards (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(
+        markers: [
+          for (final m in overhead.markers)
+            if (m.afterSegmentId != id && !alsoRemoveMarkerIds.contains(m.id))
+              m,
+        ],
+      ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -495,9 +524,12 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     ];
 
     // A quick plan replaces the whole profile, so it also ends a DPV mission
-    // that was generating the old one.
+    // that was generating the old one, and the overhead markers between its
+    // segments go with them (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(markers: const []),
       clearMission: true,
       isDirty: true,
       updatedAt: DateTime.now(),
@@ -1109,6 +1141,36 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       turnPressureRule: turnRule,
       turnPressureFraction: turnFraction,
       clearTurnPressureRule: clearTurnRule,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Overhead (issue #5534)
+  // --------------------------------------------------------------------------
+
+  /// Switches overhead planning on or off. Switching off keeps the team and
+  /// the markers, so switching on again restores them.
+  void setOverheadEnabled(bool enabled) {
+    final current = state.overhead;
+    if ((current?.enabled ?? false) == enabled) return;
+    _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
+  }
+
+  /// Applies [edit] to the overhead settings as they are now. Does nothing
+  /// when the plan has none, or when the edit changes nothing.
+  void editOverhead(PlanOverhead Function(PlanOverhead current) edit) {
+    final current = state.overhead;
+    if (current == null) return;
+    final next = edit(current);
+    if (next == current) return;
+    _setOverhead(next);
+  }
+
+  void _setOverhead(PlanOverhead overhead) {
+    state = state.copyWith(
+      overhead: overhead,
       isDirty: true,
       updatedAt: DateTime.now(),
     );

@@ -7,6 +7,9 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show isOverheadGeneratedSegment;
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
@@ -302,7 +305,12 @@ domain.DivePlan deviatePlan(
   double depthDelta = 0,
   int timeDeltaMinutes = 0,
 }) {
-  var segments = plan.segments;
+  // An overhead plan deviates its way in only; its exit is generated from
+  // that afterwards, so the deviation never lands on the exit (issue #5534).
+  final hasGenerated = plan.segments.any(isOverheadGeneratedSegment);
+  var segments = hasGenerated
+      ? withoutOverheadSegments(plan.segments)
+      : plan.segments;
 
   if (depthDelta != 0) {
     final maxDepth = plan.maxDepth;
@@ -346,5 +354,8 @@ domain.DivePlan deviatePlan(
     }
   }
 
-  return plan.copyWith(segments: segments);
+  final deviated = plan.copyWith(segments: segments);
+  return hasGenerated
+      ? withOverheadSegments(deviated, descentRate: descentRate)
+      : deviated;
 }

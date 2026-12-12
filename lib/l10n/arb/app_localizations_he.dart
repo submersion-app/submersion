@@ -1311,6 +1311,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'הערות פרופיל';
 
   @override
+  String get settings_conflict_field_overheadJson => 'תכנון סביבה סגורה';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'דילואנט גם בייל-אאוט';
 
@@ -70688,4 +70691,407 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'מתכנן צלילת מערות או צלילה בסביבה סגורה במעגל פתוח לפי כלל הפנייה של הצוות. כל מספר וכל נוסחה שמאחוריו מוצגים.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'כלל הפנייה, מקדם הלחץ וזמן פתרון התקלה לקוחים מתוכניות החירום ומהגדרות הגז של התוכנית. הוסף את בני הזוג שלך תחת צוות. סמן צמתים בין הקטעים כדי לתכנן מעברים צדדיים ולולאות. הוסף כיוון או זרם למעבר שבו אתה מכיר אותם.';
+
+  @override
+  String get plannerOverhead_enable => 'תכנון כצלילה בסביבה סגורה';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'תכנון סביבה סגורה מיועד למעגל פתוח ללא משימת DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'סביבה סגורה';
+
+  @override
+  String get plannerOverhead_team_title => 'צוות';
+
+  @override
+  String get plannerOverhead_team_you => 'אתה';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · גז ראשי $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder מ-$start, עתודה $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'הוספת צולל';
+
+  @override
+  String get plannerOverhead_team_remove => 'הסרת צולל';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'צולל $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'אין בני זוג: מתוכנן כצלילת יחיד.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'צולל';
+
+  @override
+  String get plannerOverhead_buddy_name => 'שם';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV בזמן מאמץ';
+
+  @override
+  String get plannerOverhead_buddy_start => 'לחץ התחלתי';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'גז ראשי';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'מיכל כפול וסיידמאונט: הזן את הסכום של שני המיכלים.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'עתודה';
+
+  @override
+  String get plannerOverhead_entrance => 'מעבר מהכניסה';
+
+  @override
+  String get plannerOverhead_heading => 'כיוון מצפן';
+
+  @override
+  String get plannerOverhead_current => 'זרם';
+
+  @override
+  String get plannerOverhead_currentOut => 'זורם החוצה';
+
+  @override
+  String get plannerOverhead_currentIn => 'זורם פנימה';
+
+  @override
+  String get plannerOverhead_pace => 'קצב הצוות';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'מהירות השחייה של הצולל האיטי ביותר. משמשת רק במעבר שיש בו זרם.';
+
+  @override
+  String get plannerOverhead_marker_add => 'הוספת צומת או פנייה';
+
+  @override
+  String get plannerOverhead_marker_title => 'סימון מסלול';
+
+  @override
+  String get plannerOverhead_marker_junction => 'צומת';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'חזרה אל';
+
+  @override
+  String get plannerOverhead_marker_label => 'שם הצומת';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'שם חדש מסמן צומת חדש. שם שכבר נמצא בשימוש אומר שחזרת לאותו צומת דרך מעבר אחר.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'המתכנן שוחה חזרה את המעברים מאז אותו צומת באותה דרך.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'מעבר אחרי הסימון הזה';
+
+  @override
+  String get plannerOverhead_marker_delete => 'הסרת סימון';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'ב$label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'חזרה אל $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'פנייה';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'המעבר משנה כאן כיוון, ללא הסתעפות. הכיוון והזרם שלמטה חלים מכאן והלאה.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'פנייה, כיוון מצפן $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'הצומת הזה לא מושג לפני הנקודה הזו, ולכן מתעלמים מהסימון';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'סימונים מובילים חזרה אל $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן מתעלמים מהם.',
+      one:
+          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן מתעלמים ממנו.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'להסיר גם אותם';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'להשאיר אותם';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'הצוות פונה בדקה $minutes';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'כלל הפנייה לא הושג: הצוות פונה בסוף דרך הכניסה, $minutes דקות';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'לא הוגדר כלל פנייה: הבדיקה נמשכת עד סוף דרך הכניסה';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'מותאם לזרם: $fraction מהגז הניתן לשימוש לדרך הכניסה';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך ובן זוג בלחץ.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך בלחץ.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'הנחות ונוסחאות';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'הגדר למיכל הגז הראשי נפח ולחץ התחלתי';
+
+  @override
+  String get plannerOverhead_col_diver => 'צולל';
+
+  @override
+  String get plannerOverhead_col_start => 'התחלה';
+
+  @override
+  String get plannerOverhead_col_turn => 'פנייה';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'בפנייה';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'המקרה הגרוע ביותר';
+
+  @override
+  String get plannerOverhead_status_ok => 'מכוסה';
+
+  @override
+  String get plannerOverhead_status_short => 'חסר';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'קלט';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'כלל פנייה: $fraction מהגז הניתן לשימוש לדרך הכניסה (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'כלל פנייה: אין, ולכן אין לחץ פנייה לפי כלל';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'זרם: היציאה אורכת פי $factor מאשר בלעדיו (k), ולכן דרך הכניסה מקבלת $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'מקדם לחץ: $factor (RMV בלחץ / RMV בזמן מאמץ, מהגדרות הגז של התוכנית)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'זמן פתרון תקלה: $minutes דקות בעומק של כל נקודה';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'רצפה: העתודה, $pressure. אין גז מינימלי: בסביבה סגורה אין עלייה ישירה.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'קצב הצוות: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'צוללים';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: התחלה $start, רצפה $floor, שמיש U $usable, חלק A $share, RMV בלחץ $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'נוסחאות';
+
+  @override
+  String get plannerOverhead_sheet_f1 => 'גז שמיש: U = V × (P התחלה − P רצפה)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'חלק לדרך הכניסה: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 => 'לחץ פנייה לפי כלל: P התחלה − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'הצולל הראשון שמנצל את חלקו גורם לצוות לפנות.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'המקרה הגרוע ביותר, בכל נקודה עד הפנייה: גז מעל הרצפה ≥ גז יציאה לתורם ולבן הזוג הנזקק ביותר, ב-RMV × מקדם לחץ, ועוד זמן פתרון התקלה.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'יציאה: הדרך הקצרה ביותר בזמן דרך מעברים שנצללו בצלילה הזו.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'עם זרם c וקצב v: מרחק = זמן כניסה × (v − c), זמן יציאה = מרחק / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'מגבלות';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'גז אידיאלי: ליטרים = נפח × בר.';
+
+  @override
+  String get plannerOverhead_sheet_l2 => 'בלי מיכלי שלב, חבלים או פנסים.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'חלוקה באותו קצב כמו דרך הכניסה; מקדם הלחץ מכסה שחייה איטית יותר.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'העלייה והדקומפרסיה אחרי היציאה מחושבות כמו בכל תוכנית ואינן חלק מהכלל.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'המתכנן לא ממליץ על כלל ולא משנה דבר בתוכנית.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'סקיצת מסלול';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'כניסה';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'דרך הכניסה';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'יציאה';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'פנייה';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'סכמטי. הוסף כיוון לכל מעבר כדי לצייר אותו בקנה מידה.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'הצלב מסמן את נקודת הפנייה: שם הצוות חוזר, לכל המאוחר היכן שכלל הפנייה משאיר בדיוק מספיק גז כדי שכולם ייצאו.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'התוכנית ממשיכה מעבר לנקודת הפנייה. לפי כלל הפנייה הצוות חייב לחזור בצלב.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'כלל $rule, מקדם לחץ $stress, פתרון תקלה $minutes דקות, גז אידיאלי';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'אין';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'מחושב מהקלט המוצג. בדוק כל מספר לפני הצלילה; המתכנן לא נותן עצות.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'המקרה הגרוע ביותר בדקה $minute: $have מעל העתודה, נדרש $need ליציאה בלחץ';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'התוכנית חורגת מנקודת הפנייה ($wayIn מתוך $turn דקות)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'זרם מהיר כמו קצב הצוות או מהיר ממנו: הצוות לא יכול להתקדם';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'במקרה הגרוע ביותר נשאר $left גז ראשי לעלייה שדורשת $need';
+  }
 }

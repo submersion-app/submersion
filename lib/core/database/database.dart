@@ -2076,6 +2076,11 @@ class AppDatabase extends _$AppDatabase {
     // Defaulted on, no backfill; the floor does not move. Numbered 434: open
     // work claims 431 (#5419, #5536) and 433 (#5570).
     434,
+    // v435: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Numbered 435: main holds 434, and 431 stays
+    // with #5419, which claimed it too.
+    435,
     // v436: the switches that only declare the gas a dive starts on, which
     // a file import stored at the first sample, are removed (issue #5582).
     // Data only, so the floor does not move. Numbered 436: open work claims

@@ -4,8 +4,12 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_list.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/presentation/mission/mission_leg_list.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_section.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
 import 'package:submersion/features/planner/presentation/providers/planner_layout_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
@@ -59,6 +63,12 @@ class _PlanEditorPaneState extends ConsumerState<PlanEditorPane> {
     final missionOn = ref.watch(
       divePlanNotifierProvider.select((s) => s.mission != null),
     );
+    // Only open circuit plans an overhead dive (D13).
+    final overheadOn = ref.watch(
+      divePlanNotifierProvider.select(
+        (s) => (s.overhead?.enabled ?? false) && s.mode == PlanMode.oc,
+      ),
+    );
 
     // A logged dive, followed or a dived dive of the series: its details and
     // tanks read-only (issue #3565). What happened has no segments; a plan's
@@ -98,7 +108,11 @@ class _PlanEditorPaneState extends ConsumerState<PlanEditorPane> {
         const PlanDiveDetailsCard(),
         IgnorePointer(ignoring: locked, child: const PlanTankList()),
         const SizedBox(height: 12),
-        if (!locked) const MissionToggleRow(),
+        // A DPV mission and an overhead plan exclude each other (D14).
+        if (!locked && !overheadOn) const MissionToggleRow(),
+        if (!locked && !missionOn) const OverheadToggleRow(),
+        if (overheadOn && !missionOn)
+          IgnorePointer(ignoring: locked, child: const OverheadSection()),
         if (missionOn)
           IgnorePointer(ignoring: locked, child: const MissionLegList())
         else if (locked)

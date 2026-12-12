@@ -108,6 +108,7 @@ part 'helpers/dive_migrations.dart';
 part 'helpers/dive_plan_annotations_migrations.dart';
 part 'helpers/dive_plan_diluent_bailout_migrations.dart';
 part 'helpers/dive_plan_migrations.dart';
+part 'helpers/dive_plan_overhead_migrations.dart';
 part 'helpers/dive_plan_series_migrations.dart';
 part 'helpers/dive_profile_migrations.dart';
 part 'helpers/dive_lab_migrations.dart';

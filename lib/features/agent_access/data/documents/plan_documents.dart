@@ -6,6 +6,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_log_state.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 
 /// The agent-facing document for a saved repetitive series (issue #3565):
 /// its dives in order, each a dive plan read on its own, with its own name
@@ -105,7 +106,12 @@ Map<String, Object?> divePlanDocument(
   'planned_weight_placement_kg': p.plannedWeightPlacement,
   'equipment_ids': p.equipmentIds,
   'tanks': [for (final t in p.tanks) diveTankDocument(t)],
-  'segments': [for (final s in p.segments) _segmentDocument(s)],
+  // The diver's own segments only: an overhead plan's returns and exit are a
+  // cache the planner regenerates, and a write that echoed them back would
+  // make them part of the way in (issue #5534).
+  'segments': [
+    for (final s in withoutOverheadSegments(p.segments)) _segmentDocument(s),
+  ],
   'mission': p.mission == null ? null : _missionDocument(p.mission!),
 };
 
