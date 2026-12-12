@@ -364,12 +364,11 @@ class _SignaturePainter extends CustomPainter {
     canvas.drawPath(path, paint);
   }
 
+  // Always: the stroke lists are the state's own, grown in place as the
+  // finger moves, so an identity comparison sees no change mid-stroke. A
+  // painter is only built when setState rebuilds the pad.
   @override
-  bool shouldRepaint(_SignaturePainter oldDelegate) {
-    return strokes != oldDelegate.strokes ||
-        currentStroke != oldDelegate.currentStroke ||
-        strokeColor != oldDelegate.strokeColor;
-  }
+  bool shouldRepaint(_SignaturePainter oldDelegate) => true;
 }
 
 /// Shows the buddy signature request sheet
