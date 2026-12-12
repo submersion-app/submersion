@@ -97,8 +97,10 @@ abstract final class ProfileWaterTemperature {
     if (secondsAt.isEmpty) return null;
     final total = secondsAt.values.fold(0, (a, b) => a + b);
     final temps = secondsAt.keys.toList()..sort();
+    // The running total reaches the whole by the last reading, so the walk
+    // stops at the latest there and that one needs no check of its own.
     var running = 0;
-    for (final t in temps) {
+    for (final t in temps.take(temps.length - 1)) {
       running += secondsAt[t]!;
       if (running * 2 >= total) return t;
     }
