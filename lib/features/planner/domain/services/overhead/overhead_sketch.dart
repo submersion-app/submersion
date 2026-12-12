@@ -210,9 +210,13 @@ class OverheadSketch {
       nodes: nodes,
       passages: drawn,
       turnPoint: _pointAt(route, drawn, turnSeconds ?? route.wayInSeconds),
+      // A passage with nothing swum in it, between two markers after one
+      // segment, has no heading to give and no length to draw.
       toScale:
-          route.passages.isNotEmpty &&
-          route.passages.every((p) => p.info.headingDeg != null),
+          route.passages.any((p) => p.legs.isNotEmpty) &&
+          route.passages.every(
+            (p) => p.legs.isEmpty || p.info.headingDeg != null,
+          ),
     );
   }
 

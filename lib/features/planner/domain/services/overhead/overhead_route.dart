@@ -346,8 +346,40 @@ class OverheadRoute {
 
   /// The shortest exit, by time, from [seconds] into the way in, through the
   /// passages dived by then, as the legs swum in order; null when current
-  /// cuts the team off.
+  /// cuts the team off. The final climb to the entrance rises no faster
+  /// than [ascentRate], as the profile flies it (D25).
   List<RouteLeg>? exitLegsAt(int seconds, {bool withCurrent = true}) {
+    final legs = _exitLegsAt(seconds, withCurrent: withCurrent);
+    return legs == null ? null : _climbingAtRate(legs);
+  }
+
+  /// [legs] with their final climb to the surface, the rising legs at the
+  /// end, stretched to take at least as long as [ascentRate] allows.
+  List<RouteLeg> _climbingAtRate(List<RouteLeg> legs) {
+    if (legs.isEmpty || legs.last.endDepth > 0 || ascentRate <= 0) {
+      return legs;
+    }
+    var start = legs.length;
+    while (start > 0 && legs[start - 1].endDepth < legs[start - 1].startDepth) {
+      start--;
+    }
+    return [
+      ...legs.sublist(0, start),
+      for (final leg in legs.sublist(start))
+        RouteLeg(
+          startDepth: leg.startDepth,
+          endDepth: leg.endDepth,
+          durationSeconds: math.max(
+            leg.durationSeconds,
+            ((leg.startDepth - leg.endDepth) / ascentRate * 60).ceil(),
+          ),
+          tankId: leg.tankId,
+          gasMix: leg.gasMix,
+        ),
+    ];
+  }
+
+  List<RouteLeg>? _exitLegsAt(int seconds, {required bool withCurrent}) {
     if (wayIn.isEmpty) return const [];
     final clamped = seconds.clamp(0, wayInSeconds);
     var index = wayIn.indexWhere((p) => clamped < p.endSeconds);

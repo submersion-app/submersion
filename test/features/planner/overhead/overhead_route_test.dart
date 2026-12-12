@@ -197,7 +197,9 @@ void main() {
 
     test('halfway in, the exit is the way back from there', () {
       final legs = _route(segments).exitLegsAt(120 + 600)!;
-      expect(_seconds(legs), 720);
+      // 600 s back along the passage, then the climb from 21 m at the
+      // 9 m/min ascent rate: 140 s, not the 120 s the descent took.
+      expect(_seconds(legs), 600 + 140);
       expect(legs.first.startDepth, 21);
       expect(legs.last.endDepth, 0);
     });

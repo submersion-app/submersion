@@ -397,4 +397,44 @@ void main() {
 
     expect(used(12), closeTo(used(20), 1e-6));
   });
+
+  test('the worst case climbs out no faster than the ascent rate', () {
+    // In at 18 m/min, out at the plan's 9 m/min: the climb takes 200 s.
+    final route = overheadRouteFor(
+      _plan(segments: [_seg('down', 30, 100, 0), _seg('in', 30, 15 * 60, 1)]),
+    )!;
+    final legs = route.exitLegsAt(route.wayInSeconds)!;
+    expect(legs.last.endDepth, 0);
+    expect(legs.last.durationSeconds, greaterThanOrEqualTo(200));
+    // The level part of the exit keeps its time.
+    expect(legs.first.durationSeconds, 15 * 60);
+  });
+
+  test('an unswum passage between two markers keeps the sketch to scale', () {
+    final route = overheadRouteFor(
+      _plan(
+        overhead: const PlanOverhead(
+          entrancePassage: PassageInfo(headingDeg: 0),
+          markers: [
+            RouteMarker(
+              id: 'j',
+              afterSegmentId: 'down',
+              kind: RouteMarkerKind.junction,
+              label: 'T1',
+              next: PassageInfo(headingDeg: 90),
+            ),
+            RouteMarker(
+              id: 'b',
+              afterSegmentId: 'down',
+              kind: RouteMarkerKind.bend,
+              label: '',
+              next: PassageInfo(headingDeg: 180),
+            ),
+          ],
+        ),
+      ),
+    )!;
+    expect(route.passages.any((p) => p.legs.isEmpty), isTrue);
+    expect(OverheadSketch.layout(route).toScale, isTrue);
+  });
 }
