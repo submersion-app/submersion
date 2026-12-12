@@ -238,6 +238,64 @@ void main() {
     expect(dive.maxDepth, 18.2); // matched index 1, not index 0
   });
 
+  group('after a resync', () {
+    test('the data computed from the dive is queued for the dive it '
+        'rewrote', () async {
+      final dateTime = DateTime(2026, 9, 1, 9);
+      final diveId = await seedDiveWithSource(
+        dateTime: dateTime,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+      );
+      final refreshed = <String>[];
+      final orchestrator = DiveResyncOrchestrator(
+        db: db,
+        importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+        parserFor: (_) => _FakeParser(
+          ImportPayload(
+            entities: {
+              ImportEntityType.dives: [
+                {
+                  'dateTime': dateTime,
+                  'maxDepth': 18.2,
+                  'duration': const Duration(minutes: 41),
+                },
+              ],
+            },
+          ),
+        ),
+        scheduleRefresh: refreshed.addAll,
+      );
+
+      expect((await orchestrator.resync(diveId)).succeeded, isTrue);
+      expect(refreshed, [diveId]);
+    });
+
+    test('nothing is queued when the resync wrote nothing', () async {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: 'dive-none',
+              diveDateTime: 0,
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      final refreshed = <String>[];
+      final orchestrator = DiveResyncOrchestrator(
+        db: db,
+        importedFiles: _FakeImportedFiles(const {}),
+        parserFor: (_) => throw StateError('must not be called'),
+        scheduleRefresh: refreshed.addAll,
+      );
+
+      expect((await orchestrator.resync('dive-none')).succeeded, isFalse);
+      expect(refreshed, isEmpty);
+    });
+  });
+
   // Values the diver set by hand (issue #4909): the diver corrected the
   // file's 18.2 m to 19 m.
   group('values set by hand', () {

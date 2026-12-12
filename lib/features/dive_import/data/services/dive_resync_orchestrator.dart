@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
@@ -51,9 +54,22 @@ class DiveResyncOrchestrator {
     ImportedFileRepository? importedFiles,
     ImportParser Function(ImportFormat)? parserFor,
     DiveReimportService? writer,
+    void Function(List<String> diveIds)? scheduleRefresh,
   }) : importedFiles = importedFiles ?? ImportedFileRepository(),
        parserFor = parserFor ?? parserForFormat,
-       _writer = writer ?? DiveReimportService(db: db);
+       _writer = writer ?? DiveReimportService(db: db),
+       _scheduleRefresh = scheduleRefresh ?? _scheduleDerivedRefresh;
+
+  /// Queues what is computed from a dive for the dive a resync rewrote, as
+  /// every other rewrite does: its quality findings, sensor summaries and
+  /// derived metrics. Injected in tests.
+  final void Function(List<String> diveIds) _scheduleRefresh;
+
+  static void _scheduleDerivedRefresh(List<String> diveIds) {
+    scheduleQualityScan(diveIds);
+    scheduleSensorSummaryRefresh(diveIds);
+    scheduleDerivedMetricsRefresh(diveIds);
+  }
 
   /// The service [resync] writes through, so a test can check which one the
   /// provider handed in.
@@ -89,6 +105,7 @@ class DiveResyncOrchestrator {
     if (!result.updated) {
       return DiveResyncOutcome.failure(result.skippedReason);
     }
+    _scheduleRefresh([diveId]);
     return DiveResyncOutcome.success(profilePreserved: result.profilePreserved);
   }
 

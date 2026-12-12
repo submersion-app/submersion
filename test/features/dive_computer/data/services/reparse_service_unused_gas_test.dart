@@ -432,21 +432,24 @@ void main() {
   });
 
   group('with a registered bailout transmitter (#3307)', () {
+    Future<TransmitterMatcher> bailoutEntry() async =>
+        TransmitterMatcher.fromEntries([
+          Transmitter(
+            id: 'e1',
+            transmitterSerial: '555',
+            label: 'Bailout',
+            role: TankRole.bailout,
+            createdAt: DateTime.utc(2026, 9, 1),
+            updatedAt: DateTime.utc(2026, 9, 1),
+          ),
+        ]);
+
     ReparseService withBailoutEntry({TankPresetEntity? preset}) =>
         ReparseService(
           db: db,
           omitUnusedOcGases: true,
           cleanupTankPresetLoader: () async => preset,
-          transmitterMatcherLoader: () async => TransmitterMatcher.fromEntries([
-            Transmitter(
-              id: 'e1',
-              transmitterSerial: '555',
-              label: 'Bailout',
-              role: TankRole.bailout,
-              createdAt: DateTime.utc(2026, 9, 1),
-              updatedAt: DateTime.utc(2026, 9, 1),
-            ),
-          ]),
+          transmitterMatcherLoader: bailoutEntry,
         );
 
     final withBailoutTransmitter = reporterParse(
@@ -581,6 +584,36 @@ void main() {
       await reparse(withBailoutEntry(), parsed: withBailoutTransmitter);
 
       expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+    });
+
+    group('with the unused-gas switch off', () {
+      ReparseService claimOnly() =>
+          ReparseService(db: db, transmitterMatcherLoader: bailoutEntry);
+
+      test('a plain Air row is claimed by the transmitter', () async {
+        await storeEarlierDownload(airRole: 'bailout');
+
+        await reparse(claimOnly(), parsed: withBailoutTransmitter);
+
+        expect(await storedIds(), isNot(contains('gas-air')));
+      });
+
+      test('an Air row the diver linked a regulator to is never claimed, '
+          'so the link stays', () async {
+        await storeEarlierDownload(airRole: 'bailout');
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals('gas-air'))).write(
+          const DiveTanksCompanion(extraRegulatorIds: Value('["reg-1"]')),
+        );
+
+        await reparse(claimOnly(), parsed: withBailoutTransmitter);
+
+        final air = await (db.select(
+          db.diveTanks,
+        )..where((t) => t.id.equals('gas-air'))).getSingle();
+        expect(air.extraRegulatorIds, '["reg-1"]');
+      });
     });
   });
 

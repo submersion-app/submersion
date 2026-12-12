@@ -343,7 +343,16 @@ class ReparseService {
         sources,
       );
       final beneathEdit = sourceRow.isPrimary && keptEdits.anyLive;
-      final isMultiSource = sourceRows.length > 1;
+      // Another computer's series counts as a source too, as the download
+      // counts it: a profile attached before #2002 left that computer no
+      // source row, and its events and pressures no raw data to rebuild.
+      final computerId = sourceRow.computerId;
+      final isMultiSource =
+          sourceRows.length > 1 ||
+          (computerId != null &&
+              series.any(
+                (s) => s.computerId != null && s.computerId != computerId,
+              ));
       final ownsStrand = sourceOwnsProfileStrand(sourceRow, sourceRows);
 
       // A switch list the diver edited is theirs (issue #32): the re-parse
@@ -368,7 +377,6 @@ class ReparseService {
       //    (#4367), but only when this source actually authored that strand
       //    in its own parse frame (#1164).
       // ------------------------------------------------------------------
-      final computerId = sourceRow.computerId;
       // A replay is checked wherever it writes depths onto the dive: the
       // strand's owner, and the primary source, which writes the dive's
       // summary even where another archived source on its computer, or a
@@ -900,13 +908,20 @@ class ReparseService {
     return (result.data['cnt'] as int) > 0;
   }
 
-  /// Get all DiveDataSources rows with raw data for a given dive.
+  /// Get all DiveDataSources rows with raw data for a given dive, the
+  /// primary first: a value only a dive without one takes (surface pressure,
+  /// #4208) is then the primary's, as when the primary's download created
+  /// the dive.
   Future<List<DiveDataSourcesData>> getSourcesForDiveReparse(
     String diveId,
   ) async {
-    return (db.select(
-      db.diveDataSources,
-    )..where((t) => t.diveId.equals(diveId) & t.rawData.isNotNull())).get();
+    return (db.select(db.diveDataSources)
+          ..where((t) => t.diveId.equals(diveId) & t.rawData.isNotNull())
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.isPrimary),
+            (t) => OrderingTerm.asc(t.createdAt),
+          ]))
+        .get();
   }
 
   /// Re-parse all sources with raw data for a single dive.
@@ -1232,7 +1247,17 @@ class ReparseService {
         if (s.isPrimary && parentRecordings.contains(s.id)) s.id,
     };
     final wasLive = liveParents.isNotEmpty || replaced.any((s) => s.isPrimary);
-    final insertLive = (isPrimary || wasLive) && !liveEditKept;
+    // A live series this replace leaves alone is one the diver chose:
+    // another source's, or a computer's with no source row. The primary's
+    // fresh parse lands beneath it, or the dive would carry two live
+    // profiles, as nothing below demotes a series this source does not own.
+    final otherLive = series.any(
+      (s) =>
+          s.isPrimary &&
+          !replacedIds.contains(s.id) &&
+          !liveParents.contains(s.id),
+    );
+    final insertLive = (wasLive || (isPrimary && !otherLive)) && !liveEditKept;
     final samples = [
       for (final s in parsed.samples) _sampleFromParsed(s, timeOffset),
     ];
@@ -1751,7 +1776,9 @@ class ReparseService {
       keep: {
         for (final tank in parsedTanks)
           if (matches[tank.index] case final row?)
-            if (_isDiverEdited(row, tank) &&
+            // A regulator, trip cylinder or passport link is the diver's
+            // too, whether or not the unused-gas switch below looks at it.
+            if ((_isDiverEdited(row, tank) || _carriesDiverOnlyData(row)) &&
                 !unusedRows.importers.contains(tank.index))
               tank.index,
         // The wider unused-gas test: a hand-entered pressure, regulator, trip

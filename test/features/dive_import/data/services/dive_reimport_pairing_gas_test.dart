@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
@@ -160,4 +161,46 @@ void main() {
       expect(corrected.endPressure, 70);
     },
   );
+
+  test('the preview pairs the cylinders as the resync does, so a value the '
+      'diver chose to replace is replaced', () async {
+    // A removed cylinder whose gas the file does not list turns the gas
+    // evidence off for the resync; a preview that left the removed
+    // cylinders out would pair by gas and offer another cylinder's value.
+    await seed('tank-32', 0, 32, handSetFields: '["endPressure"]');
+    await seed('tank-50', 1, 50);
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tank-32'))).write(
+      const DiveTanksCompanion(endPressure: Value(99)),
+    );
+    await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
+      DivesCompanion(
+        removedCylinders: Value(
+          const RemovedCylinders(reconciled: {''}).withRemoved([
+            const RemovedCylinder(tankOrder: 2, startPressure: 200),
+          ]).encode(),
+        ),
+      ),
+    );
+    final swapped = {
+      'tanks': [fileTank(0, 50, 120), fileTank(1, 32, 70)],
+    };
+    final service = DiveReimportService(db: db);
+
+    final changes = await service.previewHandSetChanges(
+      diveId: diveId,
+      diveData: swapped,
+    );
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: swapped,
+      now: DateTime(2026, 12, 12),
+      replaceHandSet: changes,
+    );
+
+    final marked = changes.whereType<CylinderHandSetChange>().toList();
+    expect(marked, hasLength(1));
+    final replaced = await row(marked.single.tankId);
+    expect(replaced.handSetFields, anyOf(isNull, '[]'));
+    expect(replaced.endPressure, isNot(99));
+  });
 }

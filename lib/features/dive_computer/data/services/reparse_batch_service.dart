@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
@@ -110,7 +111,9 @@ class ReparseBatchService {
   final ReparseService _reparse;
 
   /// Queues the data computed from a dive's profile strands for the dives a
-  /// run rewrote. Injected in tests.
+  /// run rewrote, and a quality scan, as every other rewrite queues one: a
+  /// finding the fix removed, or a source conflict over the values it
+  /// changed, would otherwise stay open. Injected in tests.
   final void Function(List<String> diveIds) _scheduleRefresh;
 
   /// Gives a serial a re-parse read its Transmitter item (#3676). Injected
@@ -118,6 +121,7 @@ class ReparseBatchService {
   final Future<void> Function(List<String> diveIds) _registerTransmitters;
 
   static void _scheduleDerivedRefresh(List<String> diveIds) {
+    scheduleQualityScan(diveIds);
     scheduleSensorSummaryRefresh(diveIds);
     scheduleDerivedMetricsRefresh(diveIds);
   }

@@ -667,11 +667,14 @@ class DiveReimportService {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
     final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
+    // With the cylinders the diver removed, as [_carryOverTanks] pairs: they
+    // decide whether gas tells the cylinders apart.
     final pairing = await pairResyncTanks(
       db,
       diveId: diveId,
       tanksData: tanksData,
       rawDiveData: diveData,
+      removed: _removedRows(await RemovedCylinders.read(db, diveId), diveId),
     );
     return [
       for (var i = 0; i < tanksData.length; i++)
@@ -683,6 +686,14 @@ class DiveReimportService {
           ).kept,
     ];
   }
+
+  /// The cylinders [record] says the diver removed, as rows the pairing can
+  /// weigh beside the stored ones.
+  static List<DiveTank> _removedRows(RemovedCylinders record, String diveId) =>
+      [
+        for (var k = 0; k < record.removed.length; k++)
+          record.removed[k].asRow(id: 'removed:$k', diveId: diveId),
+      ];
 
   /// Whether the file's source owns the whole dive: its profile, events,
   /// gas switches and cylinders. Same ownership rule as `ReparseService`
@@ -768,8 +779,12 @@ class DiveReimportService {
       // came from a download, a cloud sync or the first import, and a file
       // silent on it is no reason to drop it to 0 (issue #5528).
       cnsStart: Value.absentIfNull(_asDouble(diveData['cnsStart'])),
-      cnsEnd: Value(_asDouble(diveData['cnsEnd'])),
-      otu: Value(_asDouble(diveData['otu'])),
+      // The end CNS, OTU and tissue snapshot follow the same rule, as a
+      // computer re-parse does (#5527): the stored ones may come from a
+      // download, a promoted source or a repair. The source row below still
+      // records the file's own answer.
+      cnsEnd: Value.absentIfNull(_asDouble(diveData['cnsEnd'])),
+      otu: Value.absentIfNull(_asDouble(diveData['otu'])),
       diluentO2: reportsDiluent
           ? Value(diluentO2 ?? 21.0)
           : const Value.absent(),
@@ -780,7 +795,7 @@ class DiveReimportService {
       // Outside the set: no file format a resync reads carries it, so only
       // a file that does could replace the stored value.
       decoConservatism: Value.absentIfNull(decoConservatism),
-      computerTissueJson: Value(computerTissue?.encode()),
+      computerTissueJson: Value.absentIfNull(computerTissue?.encode()),
       gradientFactorLow: decoSetting(gfLow),
       gradientFactorHigh: decoSetting(gfHigh),
       entryLatitude: entryLatitude != null
@@ -846,10 +861,7 @@ class DiveReimportService {
       diveId: diveId,
       tanksData: tanksData,
       rawDiveData: rawDiveData,
-      removed: [
-        for (var k = 0; k < record.removed.length; k++)
-          record.removed[k].asRow(id: 'removed:$k', diveId: diveId),
-      ],
+      removed: _removedRows(record, diveId),
     );
     final newlyRemoved = <RemovedCylinder>[];
     // A file cylinder left unplaced because a stored or removed cylinder
@@ -1171,6 +1183,7 @@ class DiveReimportService {
           ];
     if (fresh.isEmpty) return;
 
+    // The dive row is stamped only when a value on it changed (#5529).
     await _tankPressureRepository.replaceTankSeriesForTanks(diveId, [
       for (final (tankId, samples) in fresh)
         (
@@ -1179,7 +1192,7 @@ class DiveReimportService {
           computerId: null,
           samples: samples,
         ),
-    ]);
+    ], touchDive: false);
   }
 
   /// The per-tank readings in `diveData['profile']`'s `allTankPressures`
@@ -1308,11 +1321,18 @@ class DiveReimportService {
         now: now.millisecondsSinceEpoch,
       );
     }
-    final keptIds = {
-      for (final row in await (db.select(
-        db.diveProfileEvents,
-      )..where((t) => t.diveId.equals(diveId))).get())
-        row.id,
+    final kept = await (db.select(
+      db.diveProfileEvents,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    final keptIds = {for (final row in kept) row.id};
+    // The diver's own events this dive keeps, by what they say. A backup
+    // restored beside the dive it came from had each of them re-ided on
+    // import with no record of the original id, which the file still
+    // carries: matched by id alone, each resync would add one more copy.
+    final keptUserEvents = {
+      for (final row in kept)
+        if (row.source == EventSource.user.name)
+          (row.eventType, row.timestamp, row.description),
     };
 
     final parsed = profileEventsFromParsed(
@@ -1331,7 +1351,13 @@ class DiveReimportService {
     ], exceptDiveId: diveId);
     final events = [
       for (final e in parsed)
-        if (!keptIds.contains(e.id))
+        if (!keptIds.contains(e.id) &&
+            !(e.source == EventSource.user &&
+                keptUserEvents.contains((
+                  e.eventType.name,
+                  e.timestamp,
+                  e.description,
+                ))))
           if (!takenElsewhere.contains(e.id))
             e
           else if (!e.isAnnotation)

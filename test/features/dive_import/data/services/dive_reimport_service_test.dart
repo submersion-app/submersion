@@ -1378,13 +1378,11 @@ void main() {
       expect(dive.diveMode, 'ccr');
     });
 
-    test('clears a summary value the fixed parse no longer reports', () async {
-      // The same rule a computer re-parse applies: these columns belong to the
-      // parse, so a parser fix that stops emitting one clears the stale value
-      // instead of leaving it to contradict the rest of the dive. The deco
-      // settings are the exception both paths make: a parse reporting none of
-      // them leaves them, since the stored ones may be the diver's or a
-      // plan's.
+    test('keeps the summary values a file does not report', () async {
+      // The same rule a computer re-parse applies (#5527): the dive's end CNS,
+      // OTU and deco settings may have come from a download, a promoted source
+      // or a plan, so a file silent on them is no reason to drop them. The
+      // source row still records the file's own answer.
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1411,8 +1409,8 @@ void main() {
       expect(dive.gradientFactorLow, 30);
       expect(dive.gradientFactorHigh, 70);
       expect(dive.decoConservatism, 2);
-      expect(dive.cnsEnd, isNull);
-      expect(dive.otu, isNull);
+      expect(dive.cnsEnd, 44.0);
+      expect(dive.otu, 30.0);
     });
 
     test('writes the O2 exposure the file parse carries', () async {
@@ -1466,7 +1464,7 @@ void main() {
     });
 
     test('writes the computer tissue snapshot the file parse carries, and '
-        'clears one it no longer reports', () async {
+        'keeps it when the file reports none', () async {
       const tissue = ComputerTissueSnapshot(
         start: ComputerTissueState(n2LoadPercent: 0),
         end: ComputerTissueState(n2LoadPercent: 86),
@@ -1488,14 +1486,14 @@ void main() {
       );
       expect(ComputerTissueSnapshot.decode(await stored()), tissue);
 
-      // Like the summary columns beside it, the snapshot belongs to the
-      // parse: a fixed parser that stops emitting one clears it.
+      // Like the end CNS beside it, the snapshot may have come from another
+      // source, so a file silent on it leaves it.
       await service.applyReimport(
         diveId: diveId,
         diveData: {'dateTime': DateTime(2026, 9, 1, 9)},
         now: DateTime(2026, 9, 4),
       );
-      expect(await stored(), isNull);
+      expect(ComputerTissueSnapshot.decode(await stored()), tissue);
     });
 
     test('rewrites the dive mode the parse reports', () async {
@@ -1856,6 +1854,99 @@ void main() {
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(diveId))).get();
       expect(mine, isEmpty);
+    });
+
+    group('a restored backup dive, whose import gave the diver\'s events '
+        'fresh ids', () {
+      // A backup restored beside the dive it came from: the import gave each
+      // diver-authored event whose id the log held a fresh id, and kept no
+      // record of the original. The file still carries the original.
+      Future<String> seedRestored({required String keptId}) async {
+        final diveId = await seedDive(notes: '', buddy: '');
+        await seedSource(diveId, id: 'src-file');
+        await db
+            .into(db.diveProfileEvents)
+            .insert(
+              DiveProfileEventsCompanion.insert(
+                id: keptId,
+                diveId: diveId,
+                timestamp: 30,
+                eventType: 'bookmark',
+                source: const Value('user'),
+                description: const Value('buoy'),
+                createdAt: 0,
+              ),
+            );
+        return diveId;
+      }
+
+      Map<String, dynamic> fileWith(String eventId) => {
+        'dateTime': DateTime(2026, 9, 1, 9),
+        'events': [
+          {
+            'eventType': 'bookmark',
+            'id': eventId,
+            'source': 'user',
+            'timestamp': 30,
+            'description': 'buoy',
+          },
+        ],
+      };
+
+      Future<List<DiveProfileEvent>> eventsOf(String diveId) => (db.select(
+        db.diveProfileEvents,
+      )..where((t) => t.diveId.equals(diveId))).get();
+
+      test('does not add a copy of a bookmark on each resync', () async {
+        final diveId = await seedRestored(keptId: 'ev-copy');
+        await db
+            .into(db.dives)
+            .insert(
+              DivesCompanion(
+                id: const Value('original-dive'),
+                diveDateTime: Value(
+                  DateTime(2026, 8, 1).millisecondsSinceEpoch,
+                ),
+                createdAt: const Value(1),
+                updatedAt: const Value(1),
+              ),
+            );
+        await db
+            .into(db.diveProfileEvents)
+            .insert(
+              DiveProfileEventsCompanion.insert(
+                id: 'ev-original',
+                diveId: 'original-dive',
+                timestamp: 30,
+                eventType: 'bookmark',
+                source: const Value('user'),
+                description: const Value('buoy'),
+                createdAt: 0,
+              ),
+            );
+
+        for (final day in [3, 4]) {
+          await service.applyReimport(
+            diveId: diveId,
+            diveData: fileWith('ev-original'),
+            now: DateTime(2026, 9, day),
+          );
+        }
+
+        expect((await eventsOf(diveId)).map((e) => e.id), ['ev-copy']);
+      });
+
+      test('does not add a copy once the original dive is gone', () async {
+        final diveId = await seedRestored(keptId: 'ev-copy');
+
+        await service.applyReimport(
+          diveId: diveId,
+          diveData: fileWith('ev-original'),
+          now: DateTime(2026, 9, 3),
+        );
+
+        expect((await eventsOf(diveId)).map((e) => e.id), ['ev-copy']);
+      });
     });
 
     test('leaves the events of a multi-source dive alone', () async {
