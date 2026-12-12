@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/query/names/name_index.dart';
-import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
@@ -32,6 +31,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
 import '../support/fake_matching_service.dart';
 import '../../../../helpers/fake_hosts.dart';
+import '../../../../helpers/counting_location_service.dart';
 import '../../../../helpers/fake_site_catalogue.dart';
 
 /// Notes when the logbook rules run, and changes nothing.
@@ -71,24 +71,6 @@ class _RecordingSites extends SiteRepository {
   @override
   Future<DiveSite?> getSiteById(String id) async =>
       DiveSite(id: id, name: id, location: _stored[id]);
-}
-
-/// Device GPS that counts how often it is asked and never has a fix.
-class _CountingLocationService implements LocationService {
-  int asked = 0;
-
-  @override
-  Future<LocationResult?> getCurrentLocation({
-    bool includeGeocoding = true,
-    Duration timeout = const Duration(seconds: 15),
-    String languageCode = LocationService.defaultLanguageCode,
-  }) async {
-    asked++;
-    return null;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _StubDiveRepository implements DiveRepository {
@@ -357,7 +339,7 @@ void main() {
 
     testWidgets('choose nearby opens the picker at the photo location, '
         'not the device location', (tester) async {
-      final gps = _CountingLocationService();
+      final gps = CountingLocationService();
       await tester.pumpWidget(
         await host(
           suggestionFor(
@@ -399,6 +381,54 @@ void main() {
       );
       expect(sheet.diveLocation, const GeoPoint(20.5, -87.25));
       expect(gps.asked, 0);
+    });
+
+    // Review: the dive's own GPS beats a suggestion point gone stale.
+    testWidgets('choose nearby opens the picker at the dive\'s own GPS when '
+        'it has one', (tester) async {
+      const own = GeoPoint(-8.27, 115.59);
+      session = EditSession(bare.copyWith(entryLocation: own));
+      await tester.pumpWidget(
+        await host(
+          suggestionFor(
+            service,
+            status: ProposalStatus.review,
+            candidates: const [
+              MatchCandidateView(
+                id: 's1',
+                name: 'Blue Hole',
+                isExisting: true,
+                distanceMeters: 40,
+                location: GeoPoint(20.50036, -87.25),
+              ),
+              MatchCandidateView(
+                id: 's2',
+                name: 'Coral Garden',
+                isExisting: true,
+                distanceMeters: 90,
+                location: GeoPoint(20.50081, -87.25),
+              ),
+            ],
+          ),
+          editing: SiteSuggestionSitting(session),
+          extra: [
+            locationServiceProvider.overrideWithValue(
+              CountingLocationService(),
+            ),
+            sitesProvider.overrideWith((ref) async => const []),
+            siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose nearby site (2)'));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<SitePickerSheet>(
+        find.byType(SitePickerSheet),
+      );
+      expect(sheet.diveLocation, own);
     });
 
     testWidgets('add location is held as a change of the header', (
