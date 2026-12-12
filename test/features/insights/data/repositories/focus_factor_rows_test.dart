@@ -235,6 +235,9 @@ void main() {
     await dive('two', 5, [shorty3, full5]);
     await dive('half', 6, [half]);
     await dive('styleOnly', 7, [styleOnly, bare]);
+    // The warmest kind names it before thickness: a semi-dry beats a
+    // thicker full suit.
+    await dive('warmest', 8, [full5, styleOnly]);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
         visibilityScales: const VisibilityScales.uniform(scale),
@@ -248,6 +251,7 @@ void main() {
     expect(byId['two']!.suitKey, 'wetsuit:5:full');
     expect(byId['half']!.suitKey, 'wetsuit:6.5:');
     expect(byId['styleOnly']!.suitKey, 'wetsuit::semi_dry');
+    expect(byId['warmest']!.suitKey, 'wetsuit::semi_dry');
   });
 
   test(

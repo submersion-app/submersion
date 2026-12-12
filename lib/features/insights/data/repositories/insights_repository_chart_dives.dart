@@ -6,15 +6,16 @@ String _gasTypeSql(String dive) =>
     "CASE ${diveGasClassSql(dive)} WHEN 'air' THEN 'Air' "
     "WHEN 'nitrox' THEN 'Nitrox' WHEN 'trimix' THEN 'Trimix' END";
 
-/// A dive's exposure suits as `su` (`is_none`, `is_drysuit`, `mm`, `style`),
-/// for the Suit Type chart (#4490): each suit in its gear with the curated
-/// thickness and style, else the exposure protection recorded on the dive
-/// itself (issue #5144). The gear's attribute joins are LEFT JOINs limited
-/// to wetsuits, so a suit missing either still reaches a bucket and a
-/// drysuit reads neither. The style is read as `TRIM(es.value_text)`, so a
-/// padded value from a sync or an import lands in the same bucket as the
-/// catalog key.
-const _suitJoinsSql =
+/// A dive's exposure suit as `su` (`is_none`, `is_drysuit`, `mm`, `style`),
+/// for the Suit Type chart (#4490): the warmest suit in its gear (see
+/// [_warmestSuitOrderSql]) with the curated thickness and style, else the
+/// exposure protection recorded on the dive itself (issue #5144). One row
+/// per dive, so a dive with several suits counts once. The gear's attribute
+/// joins are LEFT JOINs limited to wetsuits, so a suit missing either still
+/// reaches a bucket and a drysuit reads neither. The style is read as
+/// `TRIM(es.value_text)`, so a padded value from a sync or an import lands
+/// in the same bucket as the catalog key.
+final _suitJoinsSql =
     '''
   JOIN (
     SELECT de.dive_id AS dive_id,
@@ -26,6 +27,13 @@ const _suitJoinsSql =
     JOIN equipment e ON e.id = de.equipment_id
       AND e.type IN ('wetsuit', 'drysuit')
     $_suitAttributeJoinsSql
+    WHERE e.id = (SELECT we.id FROM dive_equipment wde
+      JOIN equipment we ON we.id = wde.equipment_id
+        AND we.type IN ('wetsuit', 'drysuit')
+      ${_suitAttributeJoins('we', 'wea', 'wes')}
+      WHERE wde.dive_id = de.dive_id
+      ${_warmestSuitOrderSql('we', 'wea', 'wes')}
+      LIMIT 1)
     UNION ALL
     SELECT ld.id,
       ld.exposure_protection = 'none',
@@ -68,17 +76,38 @@ const _loggedSuitKeySql = '''
   END
 ''';
 
-const _suitAttributeJoinsSql = '''
-  LEFT JOIN equipment_attributes ea ON ea.equipment_id = e.id
-    AND e.type = 'wetsuit'
-    AND ea.attr_key = 'thickness_mm'
-    AND ea.is_custom = 0
-    AND ea.value_num IS NOT NULL
-  LEFT JOIN equipment_attributes es ON es.equipment_id = e.id
-    AND e.type = 'wetsuit'
-    AND es.attr_key = 'suit_style'
-    AND es.is_custom = 0
-    AND TRIM(es.value_text) <> ''
+/// The curated thickness (as [ea]) and style (as [es]) of the suit aliased
+/// [e], joined for wetsuits only.
+String _suitAttributeJoins(String e, String ea, String es) =>
+    '''
+  LEFT JOIN equipment_attributes $ea ON $ea.equipment_id = $e.id
+    AND $e.type = 'wetsuit'
+    AND $ea.attr_key = 'thickness_mm'
+    AND $ea.is_custom = 0
+    AND $ea.value_num IS NOT NULL
+  LEFT JOIN equipment_attributes $es ON $es.equipment_id = $e.id
+    AND $e.type = 'wetsuit'
+    AND $es.attr_key = 'suit_style'
+    AND $es.is_custom = 0
+    AND TRIM($es.value_text) <> ''
+''';
+
+final _suitAttributeJoinsSql = _suitAttributeJoins('e', 'ea', 'es');
+
+/// Orders a dive's suits warmest first, the rule that picks the one suit a
+/// dive counts under (issue #5144) and that `Dive.exposureSuit` applies: a
+/// drysuit, then a semi-dry, then any other wetsuit, then a shorty; within
+/// a kind, the thickest, then one that records its style, then by style
+/// and id so the pick is stable.
+String _warmestSuitOrderSql(String e, String ea, String es) =>
+    '''
+  ORDER BY CASE
+      WHEN $e.type = 'drysuit' THEN 4
+      WHEN TRIM($es.value_text) = 'semi_dry' THEN 3
+      WHEN TRIM($es.value_text) = 'shorty' THEN 1
+      ELSE 2 END DESC,
+    $ea.value_num IS NULL, $ea.value_num DESC,
+    $es.value_text IS NULL, TRIM($es.value_text), $e.id
 ''';
 
 /// What `_focusBuddyKey` reads from a dive. Binds [DiveRole.soloId] first.

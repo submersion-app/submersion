@@ -11,12 +11,20 @@ EquipmentItem _suit(
   String id,
   EquipmentType type, {
   String? style,
+  double? mm,
   bool custom = false,
 }) => EquipmentItem(
   id: id,
   name: 'Suit $id',
   type: type,
   attributes: [
+    if (mm != null)
+      EquipmentAttribute(
+        id: '$id-mm',
+        equipmentId: id,
+        key: EquipmentAttrKeys.thicknessMm,
+        valueNum: mm,
+      ),
     if (style != null)
       EquipmentAttribute(
         id: '$id-style',
@@ -79,6 +87,12 @@ void main() {
       expect(wearing([shorty, dry, full]).exposureSuit, dry);
       expect(wearing([full, semi, shorty]).exposureSuit, semi);
       expect(wearing([shorty, full]).exposureSuit, full);
+      // Of two suits of one kind, the thicker, as the Insights chart picks.
+      final full3 = _suit('w3', EquipmentType.wetsuit, style: 'full', mm: 3);
+      final full7 = _suit('w7', EquipmentType.wetsuit, style: 'full', mm: 7);
+      expect(wearing([full3, full7]).exposureSuit, full7);
+      expect(wearing([full7, full3]).exposureSuit, full7);
+      expect(wearing([full, full3]).exposureSuit, full3);
       expect(
         wearing([semi, dry]).gearExposureProtection,
         ExposureProtection.drysuit,

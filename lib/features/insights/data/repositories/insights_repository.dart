@@ -1081,8 +1081,8 @@ class InsightsRepository with InsightsChartDives {
   /// #1824, #4490): a bucket per wetsuit thickness and style pair, either
   /// of which may be missing, and one for every drysuit. A dive with no suit
   /// in its gear counts under the protection recorded on it, if any, with a
-  /// bucket for no suit (issue #5144). COUNT(DISTINCT) so a dive with two
-  /// suits of the same type counts once there.
+  /// bucket for no suit (issue #5144). A dive with several suits counts
+  /// once, under the warmest.
   Future<SuitTypeStats> getDivesBySuitType({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),

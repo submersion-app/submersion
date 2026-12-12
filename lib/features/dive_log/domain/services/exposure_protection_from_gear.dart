@@ -31,15 +31,23 @@ ExposureProtection? exposureProtectionOfSuit(EquipmentItem item) =>
 /// `diveEffectiveExposureProtectionSql` is the SQL twin.
 extension DiveExposureProtectionFromGear on Dive {
   /// The suit in this dive's gear that decides its protection, or null when
-  /// the gear holds no suit. Of two equally warm suits, the first listed.
+  /// the gear holds no suit. Of two equally warm suits, the thicker (one
+  /// with no curated thickness counts as thinnest), then the first listed:
+  /// the order the Insights suit chart picks a dive's suit by.
   EquipmentItem? get exposureSuit {
     EquipmentItem? best;
     var bestRank = -1;
+    var bestMm = double.negativeInfinity;
     for (final item in equipment) {
-      final rank = exposureProtectionOfSuit(item)?.index ?? -1;
-      if (rank > bestRank) {
+      final rank = exposureProtectionOfSuit(item)?.index;
+      if (rank == null) continue;
+      final mm =
+          item.attrNum(EquipmentAttrKeys.thicknessMm) ??
+          double.negativeInfinity;
+      if (rank > bestRank || (rank == bestRank && mm > bestMm)) {
         best = item;
         bestRank = rank;
+        bestMm = mm;
       }
     }
     return best;

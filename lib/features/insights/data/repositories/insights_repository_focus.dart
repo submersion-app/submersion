@@ -67,11 +67,9 @@ extension InsightsRepositoryFocus on InsightsRepository {
               AND e.type IN ('wetsuit', 'drysuit')
             $_suitAttributeJoinsSql
             WHERE de.dive_id = d.id
-            -- One suit names the dive: a drysuit, else the thickest wetsuit,
-            -- preferring one that records its style.
-            ORDER BY e.type = 'drysuit' DESC,
-              ea.value_num IS NULL, ea.value_num DESC,
-              es.value_text IS NULL, TRIM(es.value_text)
+            -- One suit names the dive: the warmest, as the Suit Type chart
+            -- counts it.
+            ${_warmestSuitOrderSql('e', 'ea', 'es')}
             LIMIT 1),
             -- No suit in the gear: the protection recorded on the dive.
             $_loggedSuitKeySql) AS suit_key,
