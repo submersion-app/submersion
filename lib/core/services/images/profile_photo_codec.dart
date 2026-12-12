@@ -186,9 +186,9 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
       : cropped;
 
   // JPEG has no alpha, and the encoder blends transparency onto
-  // image.backgroundColor, white when unset. `resized` is a buffer this
-  // function made (crop and resize both copy), so setting it touches nothing
-  // the caller holds.
+  // image.backgroundColor, white when unset. `resized` descends from the
+  // image this function decoded, so setting it touches nothing the caller
+  // holds.
   if (resized.hasAlpha) {
     final backing =
         request.transparentBacking ??

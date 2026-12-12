@@ -9,6 +9,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geometry.dart';
 
+/// The backing drawn behind a photo with transparency, present only when one
+/// is.
+@visibleForTesting
+const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
+
 /// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
 /// or null if the user cancelled.
 ///
@@ -19,11 +24,6 @@ import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geome
 /// context, which addresses the root navigator that `showDialog` already
 /// defaults to, so this is not the pattern that blanked master-detail in
 /// PR #1312.
-/// The backing drawn behind a photo with transparency, present only when one
-/// is.
-@visibleForTesting
-const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
-
 Future<Uint8List?> showProfilePhotoCropDialog({
   required BuildContext context,
   required Uint8List sourceBytes,
@@ -56,6 +56,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// What a source with transparency is previewed and stored on, or null for
   /// an opaque one. Chosen once per source, so panning never changes it.
   Color? _backing;
+
+  /// Whether the thumbnail analysis ran. When it did, its answer decides the
+  /// stored backing, including "opaque, no backing"; only when it failed does
+  /// the codec choose on its own.
+  bool _backingAnalysed = false;
   bool _busy = false;
   bool _centered = false;
   bool _decodeFailed = false;
@@ -91,23 +96,24 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     // Before the first frame shows the photo, so a transparent logo never
     // flashes over the bare dialog background and then jumps onto its
     // backing.
-    final backing = await _chooseBacking();
+    final analysis = await _chooseBacking();
     if (!mounted) {
       frame.image.dispose();
       return;
     }
     setState(() {
       _decoded = frame.image;
-      _backing = backing;
+      _backing = analysis.backing;
+      _backingAnalysed = analysis.ok;
     });
   }
 
   /// Picks the backing from a small thumbnail of the source.
   ///
   /// Colour statistics need few pixels, and reading back the full-size frame
-  /// would copy tens of megabytes for a phone photo. Any failure falls back to
-  /// null, which leaves the codec to choose on its own at save time.
-  Future<Color?> _chooseBacking() async {
+  /// would copy tens of megabytes for a phone photo. A failure reports
+  /// `ok: false`, which leaves the codec to choose on its own at save time.
+  Future<({bool ok, Color? backing})> _chooseBacking() async {
     try {
       final codec = await ui.instantiateImageCodec(
         widget.sourceBytes,
@@ -123,17 +129,20 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
         final data = await thumbnail.toByteData(
           format: ui.ImageByteFormat.rawStraightRgba,
         );
-        if (data == null) return null;
-        return backingForRgba(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          thumbnail.width,
-          thumbnail.height,
+        if (data == null) return (ok: false, backing: null);
+        return (
+          ok: true,
+          backing: backingForRgba(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+            thumbnail.width,
+            thumbnail.height,
+          ),
         );
       } finally {
         thumbnail.dispose();
       }
     } on Object {
-      return null;
+      return (ok: false, backing: null);
     }
   }
 
@@ -186,7 +195,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
           spec: ImageEncodeSpec.avatar,
           cropRect: rect,
           declaredName: widget.declaredName,
-          transparentBacking: _backing,
+          // An image the preview judged opaque is stored on the encoder's own
+          // white, so translucency the thumbnail averaged away cannot pick a
+          // backing the diver never saw.
+          transparentBacking:
+              _backing ?? (_backingAnalysed ? lightAvatarBacking : null),
         ),
       );
     } on Object {

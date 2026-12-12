@@ -54,7 +54,17 @@ void main() {
     test('a single translucent pixel is enough to need a backing', () {
       final bytes = _rgba(8, 8, [200, 200, 200, 255]);
       bytes.setRange(0, 4, [200, 200, 200, 128]);
-      expect(backingForRgba(bytes, 8, 8), darkAvatarBacking);
+      expect(backingForRgba(bytes, 8, 8), isNotNull);
+    });
+
+    test('a light logo with only small transparent corners stays on white', () {
+      // A white card with transparent rounded corners: the backing only
+      // shows in the corners, and white keeps them seamless as before.
+      final bytes = _rgba(10, 10, [255, 255, 255, 255]);
+      for (final corner in [0, 9, 90, 99]) {
+        bytes.setRange(corner * 4, corner * 4 + 4, [0, 0, 0, 0]);
+      }
+      expect(backingForRgba(bytes, 10, 10), lightAvatarBacking);
     });
   });
 }

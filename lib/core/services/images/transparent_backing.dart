@@ -12,6 +12,11 @@ const darkAvatarBacking = Color(0xFF121212);
 /// Mean luma of the visible pixels above which the content counts as light.
 const _lightContentThreshold = 0.6;
 
+/// Share of the image that must be transparent before the backing can turn
+/// dark. Below it the backing only shows in slivers, such as a white card's
+/// rounded corners, and white keeps those seamless as it always did.
+const _darkBackingMinCoverage = 0.15;
+
 /// Pixels sampled per axis at most. Colour statistics need no more, and it
 /// keeps the scan cheap for a full-size photo.
 const _maxSamplesPerAxis = 128;
@@ -23,9 +28,10 @@ const _maxSamplesPerAxis = 128;
 ///
 /// Returns null when no sampled pixel is translucent: an opaque image needs
 /// no backing. Otherwise returns [darkAvatarBacking] when the visible
-/// content is mostly light and [lightAvatarBacking] when it is mostly dark,
-/// with each pixel's vote weighted by its alpha so the colour an exporter
-/// left under fully transparent pixels does not count.
+/// content is mostly light and at least [_darkBackingMinCoverage] of the
+/// image is transparent, and [lightAvatarBacking] otherwise. Each pixel's
+/// vote is weighted by its alpha, so the colour an exporter left under fully
+/// transparent pixels does not count.
 ///
 /// [rgba] is straight (non-premultiplied) RGBA, 4 bytes a pixel, row-major.
 Color? backingForRgba(Uint8List rgba, int width, int height) {
@@ -67,8 +73,10 @@ class _LumaTally {
   bool _translucent = false;
   double _weightedLuma = 0;
   double _weight = 0;
+  int _count = 0;
 
   void add(num r, num g, num b, num a) {
+    _count++;
     if (a < 1) _translucent = true;
     // Rec. 709 luma on the stored values: a cheap brightness measure that is
     // plenty to tell a white logo from a navy one.
@@ -79,7 +87,10 @@ class _LumaTally {
   Color? get backing {
     if (!_translucent) return null;
     if (_weight == 0) return lightAvatarBacking;
-    return _weightedLuma / _weight > _lightContentThreshold
+    // _weight sums alpha, so what is left of _count is the transparent share.
+    final coverage = 1 - _weight / _count;
+    return coverage >= _darkBackingMinCoverage &&
+            _weightedLuma / _weight > _lightContentThreshold
         ? darkAvatarBacking
         : lightAvatarBacking;
   }
