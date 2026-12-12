@@ -153,9 +153,23 @@ void main() {
     });
 
     test('a dive shorter than the settle window still has a temperature', () {
+      // Three minutes underwater: two at 26 C, one at 25 C.
       final profile = [d(0, 0, 27), d(1, 6, 26), d(3, 6, 25), d(4, 0, 26)];
 
-      expect(ProfileWaterTemperature.inWaterOf(profile), isNotNull);
+      expect(ProfileWaterTemperature.inWaterOf(profile), 26);
+    });
+
+    test('a few seconds after the settle window do not stand for the dive', () {
+      // Six minutes at 18 C, then the last 30 s of the ascent in a 24 C
+      // surface layer, just past the window. Too little to read alone.
+      final profile = [
+        const DiveProfilePoint(timestamp: 0, depth: 0, temperature: 24),
+        const DiveProfilePoint(timestamp: 30, depth: 8, temperature: 18),
+        const DiveProfilePoint(timestamp: 300, depth: 6, temperature: 24),
+        const DiveProfilePoint(timestamp: 360, depth: 0),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 18);
     });
 
     test('sentinel and implausible readings are left out', () {

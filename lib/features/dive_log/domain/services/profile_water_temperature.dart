@@ -42,7 +42,8 @@ abstract final class ProfileWaterTemperature {
   ///
   /// A computer logs temperature only now and then, so each reading holds
   /// until the next. The settle window is dropped for a dive too short to
-  /// have anything after it.
+  /// spend at least as long again underwater after it, so a few seconds of
+  /// ascent never stand for the whole dive.
   ///
   /// It ranks the Warmest dive record: [minimumOf] is the right figure for
   /// the coldest, but where the water warms with depth (a hot layer, a
@@ -56,16 +57,21 @@ abstract final class ProfileWaterTemperature {
         .firstOrNull;
     if (firstUnderwater == null) return null;
 
-    final settled = _weightedMedian(
+    final settled = _secondsAtEachReading(
       ordered,
       from: firstUnderwater.timestamp + settleSeconds,
     );
-    return settled ?? _weightedMedian(ordered, from: firstUnderwater.timestamp);
+    final settledSeconds = settled.values.fold(0, (a, b) => a + b);
+    return _median(
+      settledSeconds >= settleSeconds
+          ? settled
+          : _secondsAtEachReading(ordered, from: firstUnderwater.timestamp),
+    );
   }
 
-  /// The median of the held readings over the underwater intervals of
-  /// [ordered] that lie after [from], each weighted by its seconds.
-  static double? _weightedMedian(
+  /// The seconds spent underwater at each held reading over the intervals of
+  /// [ordered] that lie after [from].
+  static Map<double, int> _secondsAtEachReading(
     List<DiveProfilePoint> ordered, {
     required int from,
   }) {
@@ -80,8 +86,12 @@ abstract final class ProfileWaterTemperature {
       if (p.depth <= kGasUseSurfaceDepthM) continue;
       secondsAt[held] = (secondsAt[held] ?? 0) + seconds;
     }
-    if (secondsAt.isEmpty) return null;
+    return secondsAt;
+  }
 
+  /// The time-weighted median of [secondsAt], or null when it is empty.
+  static double? _median(Map<double, int> secondsAt) {
+    if (secondsAt.isEmpty) return null;
     final total = secondsAt.values.fold(0, (a, b) => a + b);
     final temps = secondsAt.keys.toList()..sort();
     var running = 0;
