@@ -113,12 +113,22 @@ Eric chose 1, and chose multi-select over a single value.
 
 ### Filters, rules, Insights
 
-- `DiveField.weatherConditions` for the dive list column and column filter;
-  the filter offers the four values and matches a dive that has **any** of
-  the chosen ones (`EXISTS (SELECT 1 FROM json_each(weather_conditions)
-  WHERE value IN (...))`).
-- Rules: condition "Conditions has any of ...", and the bulk-field action
-  above.
+- Planning found that cloud cover and precipitation are not filterable
+  today (their dive list column headers offer only Hide, and the query
+  language has no weather fields). Eric chose to make Conditions filterable
+  anyway, the first weather field that is.
+- A query field `weatherConditions` (enum values: the four names) on the
+  dive entity. `weatherConditions = fog` matches a dive whose set holds fog
+  (`EXISTS (SELECT 1 FROM json_each(weather_conditions) WHERE value = ?)`),
+  `!=` is its negation over dives that have a set, `in (...)` matches any
+  of the values, and `:none` / `:any` test for an empty set. This needs a
+  set-membership option on `QueryField` that the compiler honours. Because
+  the query language drives them, column filters, rule conditions and saved
+  queries all get it.
+- `DiveField.weatherConditions` for the dive list column. Its cell menu
+  offers "with" and "without" for each condition the dive holds, like tags.
+- Rules: the bulk-field action above, plus conditions through the query
+  field.
 - Insights surface weather group: a new `ConditionsCategoryCard` for
   Conditions after Precipitation. A dive counts once under each of its
   conditions, so the bars can total more than the dive count; the subtitle
