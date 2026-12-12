@@ -415,21 +415,28 @@ void main() {
       expect(requests, hasLength(1));
     });
 
-    test('fetchEach gives up a request past its timeout, hands none of its '
+    test('fetchEach cancels a request past its timeout, hands none of its '
         'dives on, and moves on', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
       await insertDive('d3', siteId: 's1', at: DateTime.utc(2024, 6, 15, 14));
       await insertDive('d2', siteId: 's1', at: DateTime.utc(2024, 6, 16, 9));
 
-      // The first day's request never answers, as on a stalled connection.
+      // The first day's request never answers, as on a stalled connection,
+      // until the fetch cancels it.
       final requests = <Uri>[];
-      final client = MockClient((request) async {
+      var aborted = false;
+      final client = MockClient.streaming((request, _) async {
         requests.add(request.url);
         if (request.url.query.contains('2024-06-15')) {
-          return Completer<http.Response>().future;
+          await (request as http.Abortable).abortTrigger;
+          aborted = true;
+          throw http.RequestAbortedException(request.url);
         }
-        return http.Response(_payload(), 200);
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(_payload())),
+          200,
+        );
       });
       final service = BulkConditionsService(
         diveRepository: repository,
@@ -450,6 +457,10 @@ void main() {
       // stalled day is handed on, and that day is asked only once.
       expect(handed, {'d2': true});
       expect(requests, hasLength(2));
+      // The stalled request was cancelled, not left in flight. The run does
+      // not wait for the cancelled request to unwind, so let it.
+      await pumpEventQueue();
+      expect(aborted, isTrue);
     });
 
     test('processed counts every bucket the run filled out', () async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -206,8 +208,8 @@ class BulkConditionsService {
   /// and an agent's fetch turns the weather into a plan the diver allows.
   ///
   /// [isCancelled] is polled before each dive. With [requestTimeout], an
-  /// archive request still unanswered after it is given up, so one stalled
-  /// connection cannot hold the whole run: the dives at that place and day
+  /// archive request still unanswered after it is cancelled, so one stalled
+  /// connection cannot hold the whole run or stay open behind it: the dives at that place and day
   /// are not handed on at all, which tells a stall (worth asking again) from
   /// a day the archive has nothing for. Returns whether the run was cancelled
   /// before every dive was reached.
@@ -241,13 +243,17 @@ class BulkConditionsService {
         hourly = cache[key];
       } else {
         var timedOut = false;
-        final request = _fetch(candidate);
+        // Completed on a timeout so the stalled request is cancelled, not
+        // left holding a connection while the run moves on.
+        final abort = requestTimeout == null ? null : Completer<void>();
+        final request = _fetch(candidate, abortTrigger: abort?.future);
         final answer = await (requestTimeout == null
             ? request
             : request.timeout(
                 requestTimeout,
                 onTimeout: () {
                   timedOut = true;
+                  abort!.complete();
                   return null;
                 },
               ));
@@ -290,12 +296,16 @@ class BulkConditionsService {
   /// is reported as unavailable rather than stranding the rest of the logbook.
   /// No second catch here: it would be unreachable, and swallowing a genuinely
   /// unexpected error would only hide it.
-  Future<Map<String, dynamic>?> _fetch(ConditionsCandidate candidate) {
+  Future<Map<String, dynamic>?> _fetch(
+    ConditionsCandidate candidate, {
+    Future<void>? abortTrigger,
+  }) {
     final wallClock = candidate.dateTime;
     return _weatherService.fetchHourly(
       latitude: candidate.latitude,
       longitude: candidate.longitude,
       date: DateTime(wallClock.year, wallClock.month, wallClock.day),
+      abortTrigger: abortTrigger,
     );
   }
 }

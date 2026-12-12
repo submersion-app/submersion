@@ -111,7 +111,8 @@ class FetchConditionsTool implements AgentTool {
       '(unavailable), dives whose gaps the archive could not fill '
       '(nothing_to_fill), dives the time limit or a stalled archive request '
       'left unfetched (not_fetched; send them again), and dives skipped '
-      'with a reason: not_found, other_diver (diver_id given and the dive is another profile\'s), '
+      'with a reason: not_found, other_diver (diver_id given and the dive '
+      'is another profile\'s; the entry carries that profile\'s diver_id), '
       'planned, no_location, complete (every column set; use refetch to '
       'replace it), or changed (moved, re-timed or its weather edited while '
       'the archive was asked; fetch it again).';
@@ -288,7 +289,13 @@ class FetchConditionsTool implements AgentTool {
         'not_fetched': notFetched,
         'skipped': [
           for (final MapEntry(key: id, value: reason) in skipped.entries)
-            {'id': id, 'reason': reason.wire},
+            {
+              'id': id,
+              'reason': reason.wire,
+              // The profile the dive belongs to, for a follow-up call.
+              if (reason == ConditionsSkip.otherDiver)
+                'diver_id': rows[id]!.diverId,
+            },
         ],
       },
     };

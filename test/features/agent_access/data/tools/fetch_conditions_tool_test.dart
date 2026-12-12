@@ -323,7 +323,7 @@ void main() {
     expect(fetch['skipped'], [
       {'id': 'gone', 'reason': 'not_found'},
       {'id': 'planned', 'reason': 'planned'},
-      {'id': 'theirs', 'reason': 'other_diver'},
+      {'id': 'theirs', 'reason': 'other_diver', 'diver_id': kDiverB},
       {'id': 'nowhere', 'reason': 'no_location'},
     ]);
     expect(out['applicable'], isTrue);
