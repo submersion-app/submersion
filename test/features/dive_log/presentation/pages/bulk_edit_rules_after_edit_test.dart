@@ -11,6 +11,10 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_field_gate.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
+import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
@@ -76,7 +80,10 @@ void main() {
           .read<bool>('is_favorite');
 
   /// Opens the bulk edit on b1 and b2, sets Favorite on, saves and confirms.
-  Future<void> bulkFavourite(WidgetTester tester) async {
+  Future<void> bulkFavourite(
+    WidgetTester tester, {
+    List<dynamic> extra = const [],
+  }) async {
     final router = GoRouter(
       initialLocation: '/dives',
       routes: [
@@ -105,6 +112,7 @@ void main() {
           ),
           customTankPresetsProvider.overrideWith((ref) async => []),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+          ...extra,
         ].cast(),
         child: MaterialApp.router(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -168,4 +176,55 @@ void main() {
     expect(find.text('Updated 2 dives'), findsOneWidget);
     expect(await tester.runAsync(() => tagsOf('b1')), isEmpty);
   });
+
+  testWidgets('rules that fail are said in the same snackbar', (tester) async {
+    await tester.runAsync(favouriteRule);
+    var calls = 0;
+    await bulkFavourite(
+      tester,
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(
+            names: (_) async {
+              // The before check resolves names once; the run fails.
+              if (++calls > 1) throw StateError('names failed');
+              return NameIndex(const []);
+            },
+            deviceLabel: () async => 'Test device',
+          ),
+        ),
+      ],
+    );
+    expect(
+      find.text('Updated 2 dives\nSaved, but your rules could not run.'),
+      findsOneWidget,
+    );
+    expect(await tester.runAsync(() => favourite('b1')), isTrue);
+  });
+
+  testWidgets('a rule undo that fails leaves the edit', (tester) async {
+    await tester.runAsync(favouriteRule);
+    await bulkFavourite(
+      tester,
+      extra: [ruleUndoServiceProvider.overrideWithValue(_FailingUndo())],
+    );
+    await tester.tap(find.text('Undo'));
+    await settleRuleWork(tester, andSettle: false);
+    expect(await tester.runAsync(() => favourite('b1')), isTrue);
+    expect(await tester.runAsync(() => tagsOf('b1')), ['fav']);
+    // The failure waits for the Undo snackbar to finish leaving.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+  });
+}
+
+/// A rule undo that always fails.
+class _FailingUndo extends RuleUndoService {
+  @override
+  Future<RuleUndoResult> undo(String runId) async =>
+      throw StateError('undo failed');
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
 import 'package:submersion/features/rules/domain/entities/rule_run.dart';
@@ -11,22 +12,35 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_unlock_harness.dart';
 
+/// Counts reloads of the dive list's loaded pages.
+class ReloadSpyList extends PaginatedDiveListNotifier {
+  ReloadSpyList(super.repository, super.ref);
+
+  int reloads = 0;
+
+  @override
+  Future<void> reloadLoadedPages() async => reloads++;
+}
+
 /// Stands in for the rule engine: records the before check and the edit
 /// run, and when each came against the fake save's write count.
 class SpyEngine extends RuleEngine {
-  SpyEngine(this.save, {this.changes = false})
+  SpyEngine(this.save, {this.changes = false, this.fails = false})
     : super(names: (_) async => NameIndex(const []));
 
   /// Read lazily: the page's save service is made after the engine.
   FakeSave Function() save;
   final bool changes;
+
+  /// Whether a run throws, as rules that fail do.
+  final bool fails;
   int? savesAtBefore;
   int? savesAtRun;
   ({RuleSubject subject, Set<String> ids})? before;
   RuleRunRequest? ran;
 
   @override
-  Future<Map<String, Set<String>>> matchesBeforeEdit({
+  Future<Map<String, Set<String>>?> matchesBeforeEdit({
     required String diverId,
     required RuleSubject subject,
     required Set<String> ids,
@@ -42,6 +56,7 @@ class SpyEngine extends RuleEngine {
   Future<RuleRunResult> run(RuleRunRequest request) async {
     savesAtRun = save().calls.length;
     ran = request;
+    if (fails) throw StateError('rules failed');
     if (!changes) return RuleRunResult.noRules;
     return const RuleRunResult(
       runId: 'run-1',
@@ -73,17 +88,26 @@ void main() {
   Future<({SpyEngine engine, FakeSave save})> editNotesAndSave(
     WidgetTester tester, {
     bool changes = false,
+    bool fails = false,
+    Object? saveFails,
+    void Function(ReloadSpyList list)? onList,
   }) async {
     late FakeSave save;
-    final engine = SpyEngine(() => save, changes: changes);
+    final engine = SpyEngine(() => save, changes: changes, fails: fails);
     final page = await pumpPage(
       tester,
       extra: [
         ruleEngineProvider.overrideWithValue(engine),
+        if (onList != null)
+          paginatedDiveListProvider.overrideWith((ref) {
+            final list = ReloadSpyList(ref.watch(diveRepositoryProvider), ref);
+            onList(list);
+            return list;
+          }),
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
       ],
     );
-    save = page.save;
+    save = page.save..failWith = saveFails;
     await unlock(tester);
     await openNotes(tester);
     await tester.enterText(
@@ -123,5 +147,34 @@ void main() {
   ) async {
     await editNotesAndSave(tester, changes: true);
     expect(find.text('Rules changed this dive: Wreck'), findsOneWidget);
+  });
+
+  testWidgets('rules that changed the dive reload the list rows', (
+    tester,
+  ) async {
+    ReloadSpyList? list;
+    await editNotesAndSave(tester, changes: true, onList: (l) => list = l);
+    expect(list!.reloads, 1);
+  });
+
+  testWidgets('no rule change leaves the list rows alone', (tester) async {
+    ReloadSpyList? list;
+    await editNotesAndSave(tester, onList: (l) => list = l);
+    expect(list!.reloads, 0);
+  });
+
+  testWidgets('a save that fails runs no rules', (tester) async {
+    final r = await editNotesAndSave(
+      tester,
+      saveFails: StateError('write failed'),
+    );
+    expect(r.engine.before, isNotNull);
+    expect(r.engine.ran, isNull);
+  });
+
+  testWidgets('rules that fail leave the save standing', (tester) async {
+    final r = await editNotesAndSave(tester, fails: true);
+    expect(r.save.calls, hasLength(1));
+    expect(find.text('Saved, but your rules could not run.'), findsOneWidget);
   });
 }

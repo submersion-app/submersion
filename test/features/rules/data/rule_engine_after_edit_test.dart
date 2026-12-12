@@ -92,7 +92,7 @@ void main() {
     ['cold'],
   );
 
-  Future<Map<String, Set<String>>> before(
+  Future<Map<String, Set<String>>?> before(
     Set<String> ids, {
     RuleSubject subject = RuleSubject.dives,
     RuleEngine? using,
@@ -116,7 +116,7 @@ void main() {
   test('newly matching after an edit fires', () async {
     await rule('Cold when deep', depthOver(30), tagCold);
     final was = await before({'d20'});
-    expect(was.values.expand((s) => s), isEmpty);
+    expect(was!.values.expand((s) => s), isEmpty);
     await setDepth('d20', 40);
     final r = await engine.run(edited({'d20'}, was));
     expect(await tagsOf('d20'), ['cold']);
@@ -126,7 +126,7 @@ void main() {
   test('matched before the save is left alone', () async {
     final id = await rule('Cold when deep', depthOver(30), tagCold);
     final was = await before({'d35'});
-    expect(was[id], {'d35'});
+    expect(was![id], {'d35'});
     // The diver's save left the dive deep and without the tag.
     final r = await engine.run(edited({'d35'}, was));
     expect(await tagsOf('d35'), isEmpty);
@@ -168,7 +168,8 @@ void main() {
       triggers: {RuleTrigger.afterImport, RuleTrigger.afterManualCreate},
     );
     final was = await before({'d20'});
-    expect(was.containsKey(id), isFalse);
+    expect(was, isNull);
+    expect(id, isNotEmpty);
     await setDepth('d20', 40);
     await engine.run(edited({'d20'}, was));
     expect(await tagsOf('d20'), isEmpty);
@@ -208,7 +209,8 @@ void main() {
       },
       deviceLabel: () async => 'Test device',
     );
-    expect(await before({'d20', 'd35'}, using: quiet), isEmpty);
+    // Null, not empty: nothing would run, so the save runs nothing after.
+    expect(await before({'d20', 'd35'}, using: quiet), isNull);
     expect(asked, 0);
   });
 

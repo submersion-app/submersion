@@ -9,6 +9,7 @@ import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
 import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -40,7 +41,7 @@ class RulesAfterEdit {
   final ScaffoldMessengerState? _messenger;
   final GoRouter? _router;
 
-  /// Null when the before check failed or nothing could run: [run] then
+  /// Null when the before check failed or found no rule to run: [run] then
   /// does nothing.
   final RuleEngine? _engine;
   final String? _diverId;
@@ -48,9 +49,12 @@ class RulesAfterEdit {
   final Set<String> _ids;
   final Map<String, Set<String>> _matchedBefore;
 
+  /// Whether the last [run] threw (logged), for [bulkLine] to say so.
+  bool _failed = false;
+
   /// Runs the edit rules on the saved records, leaving each rule's records
   /// that matched before the save alone. Null when nothing could run; a
-  /// failure is thrown, for [run] to log and [runAndReport] to report.
+  /// failure is thrown, for [run] to log and record.
   Future<RuleRunResult?> _runOrThrow() async {
     final engine = _engine;
     final diverId = _diverId;
@@ -66,11 +70,14 @@ class RulesAfterEdit {
   }
 
   /// Runs the edit rules after the write has committed. Null when nothing
-  /// ran or the run failed (logged): the save stands either way.
+  /// ran or the run failed (logged, and said by [bulkLine]): the save stands
+  /// either way.
   Future<RuleRunResult?> run() async {
     try {
+      _failed = false;
       return await _runOrThrow();
     } catch (e, st) {
+      _failed = true;
       _log.error('Rules could not run after an edit', error: e, stackTrace: st);
       return null;
     }
@@ -79,43 +86,34 @@ class RulesAfterEdit {
   /// [run], then tells the diver as the after-create run does: nothing when
   /// nothing changed (skipped rules are not reported after an edit, which
   /// is frequent), else the rules by name with Details opening the run, or
-  /// that the save stands when the rules failed.
-  Future<void> runAndReport() async {
-    final RuleRunResult? result;
-    try {
-      result = await _runOrThrow();
-    } catch (e, st) {
-      _log.error('Rules could not run after an edit', error: e, stackTrace: st);
+  /// that the save stands when the rules failed. Returns what [run] did, so
+  /// the page can read the rules' writes back.
+  Future<RuleRunResult?> runAndReport() async {
+    final result = await run();
+    if (_failed) {
       _messenger?.showSnackBar(
         SnackBar(content: Text(_l10n.rules_create_failed)),
       );
-      return;
+      return null;
     }
-    if (result == null || !result.changedAnything) return;
-    final rules = result.changedCountByRule.keys.join(', ');
-    final runId = result.runId!;
-    final router = _router;
+    if (result == null || !result.changedAnything) return result;
     _messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          subject == RuleSubject.dives
-              ? _l10n.rules_create_changedDive(rules)
-              : _l10n.rules_create_changedSite(rules),
-        ),
-        persist: false,
-        action: router == null
-            ? null
-            : SnackBarAction(
-                label: _l10n.rules_create_details,
-                onPressed: () => router.push('/rules/history/$runId'),
-              ),
+      ruleChangesSnackBar(
+        _l10n,
+        _router,
+        result,
+        subject: subject,
+        single: true,
       ),
     );
+    return result;
   }
 
   /// The line a bulk edit's own snackbar adds for [result]: the rules that
-  /// changed records, or null when they changed nothing.
+  /// changed records, that the rules failed (the edit stands), or null when
+  /// they changed nothing.
   String? bulkLine(RuleRunResult? result) {
+    if (_failed) return _l10n.rules_create_failed;
     if (result == null || !result.changedAnything) return null;
     final rules = result.changedCountByRule.keys.join(', ');
     return subject == RuleSubject.dives
@@ -128,7 +126,8 @@ class RulesAfterEdit {
 /// takes the before check on [ids] of [subject]: call it just before the
 /// save writes, and run the result once the write has committed. Never
 /// throws: a failed before check is logged and yields a [RulesAfterEdit]
-/// that runs nothing, so the save goes ahead as if there were no rules.
+/// that runs nothing, so the save goes ahead as if there were no rules. So
+/// does a check that finds no after-edit rule to run.
 Future<RulesAfterEdit> captureRulesAfterEdit(
   BuildContext context,
   WidgetRef ref, {
@@ -158,6 +157,7 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
       subject: subject,
       ids: ids,
     );
+    if (matchedBefore == null) return inert();
     return RulesAfterEdit._(
       l10n: l10n,
       messenger: messenger,

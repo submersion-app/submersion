@@ -169,11 +169,13 @@ class RuleEngine {
   /// The before half of an edit run (#4411): for each enabled, runnable
   /// after-edit rule of [subject], the ids among [ids] it matches now, taken
   /// just before a hand save writes them. The edit run after the save
-  /// leaves these alone. Answers an empty map from the stored rows alone
-  /// when no rule would run, so a diver without edit rules pays one small
-  /// query per save. Reads only; derived fields and caches are brought up
-  /// to date first, as a run does, so both halves judge the same data.
-  Future<Map<String, Set<String>>> matchesBeforeEdit({
+  /// leaves these alone. Answers null from the stored rows alone when no
+  /// rule would run: the save then runs nothing after it, so a diver
+  /// without edit rules pays one small query per save, and a rule made
+  /// between the check and the write cannot fire with nothing left out.
+  /// Reads only; derived fields and caches are brought up to date first, as
+  /// a run does, so both halves judge the same data.
+  Future<Map<String, Set<String>>?> matchesBeforeEdit({
     required String diverId,
     required RuleSubject subject,
     required Set<String> ids,
@@ -183,7 +185,7 @@ class RuleEngine {
       trigger: RuleRunTrigger.edited,
       targets: {subject: ids},
     );
-    if (ids.isEmpty || !await _anySelected(request)) return const {};
+    if (ids.isEmpty || !await _anySelected(request)) return null;
     final names = await _names(diverId);
     final rules = await _load(request, names);
     await _prepareDerived(request, rules);

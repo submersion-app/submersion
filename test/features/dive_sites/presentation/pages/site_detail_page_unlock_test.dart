@@ -47,7 +47,7 @@ class _RecordingRules extends Fake implements RuleEngine {
   final befores = <Set<String>>[];
 
   @override
-  Future<Map<String, Set<String>>> matchesBeforeEdit({
+  Future<Map<String, Set<String>>?> matchesBeforeEdit({
     required String diverId,
     required RuleSubject subject,
     required Set<String> ids,
@@ -406,6 +406,42 @@ void main() {
       RuleSubject.sites: {'s1'},
     });
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a site save that fails runs no rules (#4411)', (tester) async {
+    final rules = _RecordingRules(result: RuleRunResult.noRules);
+    final page = await pumpSitePage(
+      tester,
+      extra: [ruleEngineProvider.overrideWithValue(rules)],
+    );
+    page.save.failWith = StateError('the save failed');
+    await unlock(tester);
+    await openNotes(tester);
+    await typeNotes(tester, 'Choppy');
+
+    await save(tester);
+
+    expect(rules.befores, hasLength(1));
+    expect(rules.requests, isEmpty);
+  });
+
+  testWidgets('rules that fail leave the site save standing (#4411)', (
+    tester,
+  ) async {
+    // A null result makes the recording engine throw, as failing rules do.
+    final rules = _RecordingRules();
+    final page = await pumpSitePage(
+      tester,
+      extra: [ruleEngineProvider.overrideWithValue(rules)],
+    );
+    await unlock(tester);
+    await openNotes(tester);
+    await typeNotes(tester, 'Choppy');
+
+    await save(tester);
+
+    expect(page.save.calls, hasLength(1));
+    expect(find.text('Saved, but your rules could not run.'), findsOneWidget);
   });
 
   testWidgets('rules that changed a saved site are named (#4411)', (

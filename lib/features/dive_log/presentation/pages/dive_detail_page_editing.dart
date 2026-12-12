@@ -209,12 +209,17 @@ mixin _DiveDetailPageEditing
     if (result.after.id == diveId) justSavedRecord = result.after;
     // Before the refreshes, so they read what the rules wrote too. Reports
     // its own outcome and never fails the save.
-    await rulesAfterEdit.runAndReport();
+    final rulesResult = await rulesAfterEdit.runAndReport();
     // The write is committed. A refresh that fails from here on must not
     // read as a save that failed: the diver would be told nothing was
     // changed and handed the sitting to save a second time.
     try {
       await list.refreshAfterWrite(before: result.before, after: result.after);
+      // The refresh swaps the dive's row for the sitting's copy, which does
+      // not hold what the rules wrote; read the rows back when they wrote.
+      if (rulesResult?.changedAnything ?? false) {
+        await list.reloadLoadedPages();
+      }
     } catch (error, stackTrace) {
       _log.error(
         'Refresh after saving dive ${result.after.id} failed',

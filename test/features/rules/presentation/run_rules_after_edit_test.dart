@@ -186,6 +186,46 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('bulkLine reports a run that failed', (tester) async {
+    await tester.runAsync(() => rule());
+    var calls = 0;
+    String? line;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: deepen,
+      after: (r) async => line = r.bulkLine(await r.run()),
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(
+            names: (_) async {
+              if (++calls > 1) throw StateError('names failed');
+              return NameIndex(const []);
+            },
+            deviceLabel: () async => 'Test device',
+          ),
+        ),
+      ],
+    );
+    expect(line, 'Saved, but your rules could not run.');
+  });
+
+  testWidgets('a rule made between the check and the run does not fire', (
+    tester,
+  ) async {
+    // No after-edit rule at the check: the save runs nothing after it.
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: () async {
+        await rule();
+        await deepen();
+      },
+    );
+    expect(await tester.runAsync(() => ruleDiveTypes(db, 'd20')), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   group('undoRulesThenEdit', () {
     test('undoes the rule run first, then the edit', () async {
       final order = <String>[];

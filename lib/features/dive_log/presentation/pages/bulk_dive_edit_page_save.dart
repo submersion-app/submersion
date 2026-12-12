@@ -439,8 +439,10 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     _update(() => _isSaving = true);
     try {
       final service = ref.read(bulkDiveEditServiceProvider);
-      // Read now: the snackbar's Undo can outlive the page.
+      // Read now: the snackbar and its Undo can outlive the page, which may
+      // be gone by the time the edit and its rules have run.
       final ruleUndo = ref.read(ruleUndoServiceProvider);
+      final messenger = ScaffoldMessenger.of(context);
       // The diver's after-edit rules (#4411), checked before the write so
       // they act only on dives the edit makes newly match. Never throws.
       final rulesAfterEdit = await captureRulesAfterEdit(
@@ -471,14 +473,16 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       if (_bulkEnabled.contains(BulkField.swellHeight)) {
         _rememberSwellMode(_bulkSwell(units));
       }
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      if (widget.embedded) {
-        widget.onSaved?.call(ids.first);
-      } else if (widget.popOnSave) {
-        context.pop();
-      } else {
-        context.go('/dives');
+      // Leaving needs the page; saying what was saved does not, as the
+      // rules may have run on after the diver left (#4411).
+      if (mounted) {
+        if (widget.embedded) {
+          widget.onSaved?.call(ids.first);
+        } else if (widget.popOnSave) {
+          context.pop();
+        } else {
+          context.go('/dives');
+        }
       }
       final stretched = tripDateStretchMessage(
         l10n,
