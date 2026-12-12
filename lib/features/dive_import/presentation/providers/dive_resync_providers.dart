@@ -6,7 +6,10 @@ import 'package:submersion/features/dive_import/data/repositories/imported_file_
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 import 'package:submersion/features/dive_import/data/services/dive_resync_orchestrator.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
+import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 
 /// Shared [ImportedFileRepository]; overridable so tests can point it at their
 /// own database.
@@ -25,8 +28,25 @@ final diveReimportServiceProvider = Provider<DiveReimportService>(
     trimTankPressureAtSurfacing: ref.watch(
       settingsProvider.select((s) => s.trimTankPressureAtSurfacing),
     ),
+    tankDefaultsLoader: () => _importTankDefaults(ref),
   ),
 );
+
+/// The tank defaults the file import fills cylinders from, read as the
+/// import wizard reads them for the active diver, whose dive a resync runs
+/// on: null when the diver has not opted in to applying them to imports.
+Future<ResyncTankDefaults?> _importTankDefaults(Ref ref) async {
+  final settings = ref.read(settingsProvider);
+  if (!settings.applyDefaultTankToImports) return null;
+  final preset =
+      await DefaultTankPresetResolver(
+        repository: ref.read(tankPresetRepositoryProvider),
+      ).resolve(
+        settings.defaultTankPreset,
+        diverId: await ref.read(validatedCurrentDiverIdProvider.future),
+      );
+  return (preset: preset, startPressure: settings.defaultStartPressure);
+}
 
 /// Provider for the [DiveResyncOrchestrator] singleton.
 final diveResyncOrchestratorProvider = Provider<DiveResyncOrchestrator>((ref) {

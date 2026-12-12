@@ -1334,8 +1334,10 @@ void main() {
       );
     });
 
-    test('falls back to runtime for bottom time, as the importer '
-        'does', () async {
+    test('leaves bottom time empty when only a runtime is given, as the '
+        'importer does', () async {
+      // The runtime counts the ascent and stops, which bottom time leaves
+      // out, so neither path takes one for the other (issue #5184).
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
 
@@ -1351,7 +1353,7 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.bottomTime, 50 * 60);
+      expect(dive.bottomTime, isNull);
     });
 
     test('leaves the dive mode alone when the parse states none', () async {
@@ -1379,7 +1381,10 @@ void main() {
     test('clears a summary value the fixed parse no longer reports', () async {
       // The same rule a computer re-parse applies: these columns belong to the
       // parse, so a parser fix that stops emitting one clears the stale value
-      // instead of leaving it to contradict the rest of the dive.
+      // instead of leaving it to contradict the rest of the dive. The deco
+      // settings are the exception both paths make: a parse reporting none of
+      // them leaves them, since the stored ones may be the diver's or a
+      // plan's.
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1402,10 +1407,10 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.decoAlgorithm, isNull);
-      expect(dive.gradientFactorLow, isNull);
-      expect(dive.gradientFactorHigh, isNull);
-      expect(dive.decoConservatism, isNull);
+      expect(dive.decoAlgorithm, 'buhlmann');
+      expect(dive.gradientFactorLow, 30);
+      expect(dive.gradientFactorHigh, 70);
+      expect(dive.decoConservatism, 2);
       expect(dive.cnsEnd, isNull);
       expect(dive.otu, isNull);
     });
