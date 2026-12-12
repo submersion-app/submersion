@@ -6,6 +6,8 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
@@ -28,6 +30,9 @@ class TripPhotoSection extends ConsumerWidget {
   final VoidCallback? onScanPressed;
   final VoidCallback? onLightroomScanPressed;
 
+  /// Shown only where an Immich account has its key.
+  final VoidCallback? onImmichScanPressed;
+
   /// Opens the picker to add photos to the trip itself (issue #1746).
   final VoidCallback? onAddPressed;
 
@@ -41,6 +46,7 @@ class TripPhotoSection extends ConsumerWidget {
     required this.tripId,
     this.onScanPressed,
     this.onLightroomScanPressed,
+    this.onImmichScanPressed,
     this.onAddPressed,
     this.onOpenGallery,
   });
@@ -122,6 +128,15 @@ class TripPhotoSection extends ConsumerWidget {
                     visualDensity: VisualDensity.compact,
                     tooltip: context.l10n.settings_lightroom_scanNow,
                     onPressed: onLightroomScanPressed,
+                  ),
+                if (onImmichScanPressed != null &&
+                    (ref.watch(immichSignedInIdsProvider).value?.isNotEmpty ??
+                        false))
+                  IconButton(
+                    icon: const ImmichScanIcon(),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: context.l10n.media_immich_scanTooltip,
+                    onPressed: onImmichScanPressed,
                   ),
               ],
             ),

@@ -198,6 +198,7 @@ class MediaViewerToolbar extends ConsumerWidget {
     required this.perdixEnabled,
     required this.onTogglePerdix,
     this.onOpenInLightroom,
+    this.onOpenInImmich,
     this.onGoToDive,
     this.onReupload,
     this.onAdjustColor,
@@ -247,6 +248,9 @@ class MediaViewerToolbar extends ConsumerWidget {
 
   /// Non-null only for Lightroom-linked items on the connected device.
   final VoidCallback? onOpenInLightroom;
+
+  /// Non-null only for Immich items.
+  final VoidCallback? onOpenInImmich;
 
   /// Non-null when the viewer is cross-dive and the item has a dive link.
   final VoidCallback? onGoToDive;
@@ -355,6 +359,14 @@ class MediaViewerToolbar extends ConsumerWidget {
           label: l10n.media_lightroom_openInLightroom,
           priority: 8,
           onPressed: (_) => onOpenInLightroom!(),
+        ),
+      if (onOpenInImmich != null)
+        MediaViewerAction(
+          id: 'immich',
+          icon: Icons.open_in_new,
+          label: l10n.media_immich_openInImmich,
+          priority: 8,
+          onPressed: (_) => onOpenInImmich!(),
         ),
       if (writes)
         MediaViewerAction(

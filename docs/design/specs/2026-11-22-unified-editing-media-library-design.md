@@ -329,11 +329,10 @@ behaviour.
 
 ## Left for later
 
-- **Lightroom suggestions on a dive page.** Accept and Dismiss
-  (`widgets/lightroom_suggestions_row.dart:20-39`) write at once and ignore
-  the dive's sitting. They are behind `lightroomUiEnabled` (off). Before that
-  flag is turned on, they must be held in the dive's Media card and hidden
-  while the dive is locked. A one-line note on the flag says so.
+- **Lightroom suggestions on a dive page.** Done with the Immich connector
+  (PR #5618): the row is `widgets/connector_suggestions_row.dart`, shown only
+  while the dive is unlocked; Accept holds the row in the Media card and
+  Dismiss is a held change, both written at Save.
 - **A subscription's rows after it is deleted** keep a subscription id that
   no longer exists (`media.subscription_id` has no foreign key) and are never
   polled again. Deleting already says the rows are kept. Not an editing

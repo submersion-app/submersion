@@ -54,6 +54,27 @@ void main() {
       );
     });
 
+    test('a connector photo of an account that is not Lightroom\'s is '
+        'backed up by its thumb stamp alone', () {
+      final photo = item(
+        sourceType: MediaSourceType.serviceConnector,
+        remoteThumbUploadedAt: stamp,
+      );
+      // Immich, or an account since removed: thumb-only.
+      final immich = photo.copyWith(connectorAccountId: 'immich1');
+      expect(isThumbOnlyMedia(immich, lightroomAccountIds: {'lr1'}), isTrue);
+      expect(isBackedUp(immich, lightroomAccountIds: {'lr1'}), isTrue);
+      // A Lightroom photo of the same shape still needs its original.
+      final lightroom = photo.copyWith(connectorAccountId: 'lr1');
+      expect(
+        isThumbOnlyMedia(lightroom, lightroomAccountIds: {'lr1'}),
+        isFalse,
+      );
+      expect(isBackedUp(lightroom, lightroomAccountIds: {'lr1'}), isFalse);
+      // So does a photo from before accounts.
+      expect(isThumbOnlyMedia(photo), isFalse);
+    });
+
     test('a connector video with no thumb stamp is not backed up', () {
       expect(
         isBackedUp(

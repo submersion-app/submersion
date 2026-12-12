@@ -145,6 +145,33 @@ void main() {
       expect(owners.idsOf(MediaOwnerKind.dive).toSet(), {'d1', 'd2'});
     });
 
+    test('a connector photo a scan attached while a sitting held it is '
+        'the same row at the sitting\'s Save', () async {
+      await insertTestMedia(id: 'scanned');
+      await db.customStatement(
+        "UPDATE media SET source_type = 'serviceConnector', "
+        "connector_account_id = 'immich1', remote_asset_id = 'a1' "
+        "WHERE id = 'scanned'",
+      );
+      await on('scanned', 'd1');
+      final held = onto(
+        'd1',
+      ).copyWith(connectorAccountId: 'immich1', remoteAssetId: 'a1');
+
+      expect(await ExistingMediaLinker(db).linkExisting(held), 'scanned');
+      final owners = await MediaOwnerLinkRepository().ownersOf('scanned');
+      expect(owners.idsOf(MediaOwnerKind.dive), ['d1']);
+      // The same asset id under another account is another asset.
+      expect(
+        await matcher.match(
+          connectorAccountId: 'lr1',
+          remoteAssetId: 'a1',
+          diverId: 'me',
+        ),
+        isNull,
+      );
+    });
+
     test('nothing to match: no link, the caller creates the row', () async {
       expect(
         await ExistingMediaLinker(

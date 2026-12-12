@@ -20,7 +20,7 @@ import 'package:submersion/core/services/lightroom/lightroom_embedded_credential
 import 'package:submersion/core/services/lightroom/lightroom_redirect_capture.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/lightroom_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';

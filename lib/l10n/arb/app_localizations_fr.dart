@@ -67922,6 +67922,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos liées aux copies dans le cloud';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Nouvelles photos liées depuis Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Fichiers inutilisés nettoyés';
 
   @override
@@ -72300,4 +72304,131 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Associer les photos et vidéos de votre serveur Immich aux plongées';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion associe les photos et vidéos de votre serveur Immich prises pendant vos plongées. L\'adresse du serveur est synchronisée avec vos autres appareils. La clé API reste sur cet appareil.';
+
+  @override
+  String get settings_immich_serverUrl => 'Adresse du serveur';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Saisissez une adresse commençant par https:// ou http://';
+
+  @override
+  String get settings_immich_apiKey => 'Clé API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Créez une clé dans Immich sous Paramètres du compte > Clés API avec ces autorisations : asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Sans https, la clé API circule en clair';
+
+  @override
+  String get settings_immich_save => 'Tester et enregistrer';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Connecté à Immich en tant que $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'Impossible de joindre le serveur';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'Le serveur a refusé la clé API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Cette version d\'Immich est trop ancienne pour Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'L\'adresse ne répond pas comme un serveur Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'Le serveur a répondu avec l\'erreur $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Analyser toutes les plongées';
+
+  @override
+  String get settings_immich_scan_running => 'Analyse d\'Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached liées, $suggested suggérées, $skipped déjà liées';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'La dernière analyse a échoué';
+
+  @override
+  String get media_immich_scanTooltip => 'Rechercher des photos dans Immich';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggérées depuis Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums à parcourir';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Votre chronologie et tous les albums partagés';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Ce compte Immich n\'a aucun album.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Rechercher automatiquement les nouvelles photos';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Au démarrage de l\'app, lie les photos prises pendant les plongées des 90 derniers jours';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'La dernière recherche automatique a échoué';
+
+  @override
+  String get media_immich_openInImmich => 'Ouvrir dans Immich';
 }

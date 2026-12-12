@@ -7,9 +7,12 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/lightroom_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/helpers/media_link_replacer.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
@@ -19,7 +22,7 @@ import 'package:submersion/shared/utils/file_reveal.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
-import 'package:submersion/features/media/presentation/widgets/lightroom_suggestions_row.dart';
+import 'package:submersion/features/media/presentation/widgets/connector_suggestions_row.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_hover_region.dart';
@@ -231,6 +234,12 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     final editing = widget.editing;
     if (editing == null) return;
     await runLightroomScanInSitting(context, ref, editing);
+  }
+
+  Future<void> _scanImmich(BuildContext context) async {
+    final editing = widget.editing;
+    if (editing == null) return;
+    await runImmichScanInSitting(context, ref, editing);
   }
 
   // coverage:ignore-start
@@ -576,6 +585,15 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       tooltip: context.l10n.settings_lightroom_scanNow,
                       onPressed: () => _scanLightroom(context),
                     ),
+                  if (_canWrite &&
+                      (ref.watch(immichSignedInIdsProvider).value?.isNotEmpty ??
+                          false))
+                    IconButton(
+                      icon: const ImmichScanIcon(),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: context.l10n.media_immich_scanTooltip,
+                      onPressed: () => _scanImmich(context),
+                    ),
                   if (adding != null)
                     PopupMenuButton<String>(
                       icon: Icon(
@@ -664,10 +682,13 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                       ),
                     ),
             ),
-            // Lightroom suggestions hidden pending Adobe review
-            // (lightroomUiEnabled).
-            if (lightroomUiEnabled)
-              LightroomSuggestionsRow(diveId: widget.diveId),
+            // Held in the sitting, so shown only while the dive is
+            // unlocked (issue #4527).
+            if (_canWrite)
+              ConnectorSuggestionsRow(
+                diveId: widget.diveId,
+                session: widget.editing!,
+              ),
           ],
         ),
       ),

@@ -111,7 +111,7 @@ class _AccountChooserState extends ConsumerState<AccountChooser> {
   }
 
   bool _allowed(AccountKind kind) =>
-      widget.allowedKinds?.contains(kind) ?? kind != AccountKind.adobeLightroom;
+      widget.allowedKinds?.contains(kind) ?? !kind.isMediaConnector;
 
   /// The offers while a check is still running, when this chooser could not
   /// show the kind it checks anyway (an own-server-only library chooser and

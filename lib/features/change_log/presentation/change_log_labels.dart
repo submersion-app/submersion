@@ -76,6 +76,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.gearFileConversion =>
         l.changeLog_label_gearFileConversion,
       ChangeLogLabels.galleryBackfill => l.changeLog_label_galleryBackfill,
+      ChangeLogLabels.connectorPoll => l.changeLog_label_connectorPoll,
       ChangeLogLabels.mediaCleanup => l.changeLog_label_mediaCleanup,
       ChangeLogLabels.accountMigration => l.changeLog_label_accountMigration,
       ChangeLogLabels.tableEditor => l.changeLog_label_tableEditor,

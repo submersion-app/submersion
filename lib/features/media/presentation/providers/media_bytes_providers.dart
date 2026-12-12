@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -96,6 +99,61 @@ final mediaBytesProvider =
       return const ResolvedAssetResult(status: ResolutionStatus.unavailable);
     }, isAutoDispose: true);
 
+/// The original of [item] for sharing and export, where its resolver can
+/// fetch one ([OriginalBytesResolver]: an Immich photo); otherwise, or
+/// when the original cannot be had (offline, no key here), the same bytes
+/// as [mediaBytesProvider].
+final mediaOriginalBytesProvider =
+    FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
+      retainFor(ref, fullResolutionRetention);
+      MediaSourceResolver? resolver;
+      try {
+        resolver = ref
+            .read(mediaSourceResolverRegistryProvider)
+            .resolverFor(item.sourceType);
+      } on Object catch (e, st) {
+        _log.warning(
+          'No resolver for media ${item.id}',
+          error: e,
+          stackTrace: st,
+        );
+      }
+      if (resolver is OriginalBytesResolver) {
+        final original = await (resolver as OriginalBytesResolver)
+            .resolveOriginal(item);
+        final bytes = await _bytesOf(original, item);
+        if (bytes != null) {
+          return ResolvedAssetResult(
+            bytes: bytes,
+            status: ResolutionStatus.resolved,
+          );
+        }
+      }
+      return ref.read(mediaBytesProvider(item).future);
+    }, isAutoDispose: true);
+
+/// Full-resolution bytes of a photo to share or export: a connector row's
+/// original ([mediaOriginalBytesProvider]); any other row's through the
+/// photo library, as before.
+final exportBytesProvider =
+    FutureProvider.family<ResolvedAssetResult, MediaItem>(
+      (ref, item) => item.sourceType == MediaSourceType.serviceConnector
+          ? ref.watch(mediaOriginalBytesProvider(item).future)
+          : ref.watch(resolvedFullResolutionProvider(item).future),
+      isAutoDispose: true,
+    );
+
+/// A photo's bytes for an on-screen export preview, drawn at about 1200 px:
+/// a connector row's rendition, which is plenty and costs no original;
+/// any other row's through the photo library, as before.
+final exportPreviewBytesProvider =
+    FutureProvider.family<ResolvedAssetResult, MediaItem>(
+      (ref, item) => item.sourceType == MediaSourceType.serviceConnector
+          ? ref.watch(mediaBytesProvider(item).future)
+          : ref.watch(resolvedFullResolutionProvider(item).future),
+      isAutoDispose: true,
+    );
+
 /// Resolves [item] through its registered source resolver.
 ///
 /// An unregistered source type makes the registry throw [UnsupportedError] —
@@ -117,14 +175,16 @@ Future<MediaSourceData> _resolveNative(Ref ref, MediaItem item) async {
 }
 
 Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
+  // A thumb-only row's thumbnail stands in for the full size.
+  final thumbnail = storeAsksThumbnail(item, thumbnail: false);
   try {
     // This device's offline copy first (issue #5443): it needs no store.
     final kept = await ref
         .read(keptCopiesLookupProvider)
-        .find(item, thumbnail: false);
+        .find(item, thumbnail: thumbnail);
     if (kept != null) return kept;
     final runtime = await ref.read(mediaStoreRuntimeProvider.future);
-    return await runtime?.resolver.tryResolveRemote(item, thumbnail: false);
+    return await runtime?.resolver.tryResolveRemote(item, thumbnail: thumbnail);
   } on Object catch (e, st) {
     _log.warning(
       'Media store fallback failed for media ${item.id}',

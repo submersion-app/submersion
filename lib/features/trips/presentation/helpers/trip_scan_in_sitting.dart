@@ -6,6 +6,7 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/lightroom_scan_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
@@ -131,4 +132,24 @@ Future<void> scanLightroomForTripInSitting(
     return;
   }
   await runLightroomScanForDivesInSitting(context, ref, session, dives);
+}
+
+/// The Photos card's Immich scan: as [scanLightroomForTripInSitting], over
+/// every signed-in Immich account.
+Future<void> scanImmichForTripInSitting(
+  BuildContext context,
+  WidgetRef ref,
+  EditSession<Trip> session,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final dives = await _sittingDives(ref, session);
+  if (!context.mounted) return;
+  if (dives.isEmpty) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.trips_detail_scan_addDivesFirst)),
+    );
+    return;
+  }
+  await runImmichScanForDivesInSitting(context, ref, session, dives);
 }

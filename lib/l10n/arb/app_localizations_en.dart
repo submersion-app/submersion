@@ -66749,6 +66749,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_galleryBackfill => 'Linked photos to cloud copies';
 
   @override
+  String get changeLog_label_connectorPoll => 'Linked new photos from Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Cleaned up unused files';
 
   @override
@@ -71072,4 +71075,131 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Link photos and videos from your Immich server to dives';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.';
+
+  @override
+  String get settings_immich_serverUrl => 'Server address';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Enter an address that starts with https:// or http://';
+
+  @override
+  String get settings_immich_apiKey => 'API key';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Without https, the API key travels unencrypted';
+
+  @override
+  String get settings_immich_save => 'Test and save';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Connected to Immich as $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'The server could not be reached';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'The server did not accept the API key';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'This Immich version is too old for Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'The address does not answer like an Immich server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'The server answered with error $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Scan all dives';
+
+  @override
+  String get settings_immich_scan_running => 'Scanning Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached linked, $suggested suggested, $skipped already linked';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'The last scan failed';
+
+  @override
+  String get media_immich_scanTooltip => 'Scan Immich for photos';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggested from Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums to scan';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Your timeline and every shared album';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'This Immich account has no albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Check for new photos automatically';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'When the app starts, links photos taken on dives of the last 90 days';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'The last automatic check failed';
+
+  @override
+  String get media_immich_openInImmich => 'Open in Immich';
 }

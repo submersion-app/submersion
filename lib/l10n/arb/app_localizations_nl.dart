@@ -67382,6 +67382,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Foto\'s gekoppeld aan cloudkopieën';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Nieuwe foto\'s gekoppeld uit Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Ongebruikte bestanden opgeruimd';
 
   @override
@@ -71735,4 +71739,131 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Koppel foto\'s en video\'s van je Immich-server aan duiken';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion koppelt de foto\'s en video\'s op je Immich-server die tijdens je duiken zijn gemaakt. Het serveradres wordt gesynchroniseerd met je andere apparaten. De API-sleutel blijft op dit apparaat.';
+
+  @override
+  String get settings_immich_serverUrl => 'Serveradres';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Voer een adres in dat begint met https:// of http://';
+
+  @override
+  String get settings_immich_apiKey => 'API-sleutel';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Zonder https gaat de API-sleutel onversleuteld over het netwerk';
+
+  @override
+  String get settings_immich_save => 'Testen en opslaan';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Verbonden met Immich als $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Aangemeld als $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'De server is niet bereikbaar';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'De server heeft de API-sleutel niet geaccepteerd';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Deze Immich-versie is te oud voor Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'Het adres antwoordt niet als een Immich-server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'De server antwoordde met fout $code';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Alle duiken scannen';
+
+  @override
+  String get settings_immich_scan_running => 'Immich wordt gescand...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached gekoppeld, $suggested voorgesteld, $skipped al gekoppeld';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'De laatste scan is mislukt';
+
+  @override
+  String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
+
+  @override
+  String get media_immich_suggestions_title => 'Voorgesteld uit Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Te doorzoeken albums';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Je tijdlijn en alle gedeelde albums';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Dit Immich-account heeft geen albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Automatisch naar nieuwe foto\'s zoeken';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Koppelt bij het starten van de app foto\'s van duiken uit de afgelopen 90 dagen';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'De laatste automatische zoekactie is mislukt';
+
+  @override
+  String get media_immich_openInImmich => 'Openen in Immich';
 }

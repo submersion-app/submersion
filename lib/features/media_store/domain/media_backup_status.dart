@@ -11,11 +11,23 @@ const Set<MediaSourceType> kUploadableSources = {
 };
 
 /// Connector videos never download their original in v1 (Lightroom spec:
-/// match + thumbnail only), so the store carries only their thumb and
-/// their backed-up signal is the thumb stamp rather than the original.
-bool isThumbOnlyMedia(MediaItem item) =>
-    item.sourceType == MediaSourceType.serviceConnector &&
-    item.mediaType == MediaType.video;
+/// match + thumbnail only), and other connectors (Immich) keep all
+/// originals, so the store carries only their thumb and the thumb stamp
+/// marks them backed up.
+///
+/// A connector photo of no account (from before accounts) or of a
+/// [lightroomAccountIds] account needs its original; one of any other
+/// account, even a removed one, is thumb-only. SQL twin:
+/// MediaRepository._uploadDone.
+bool isThumbOnlyMedia(
+  MediaItem item, {
+  Set<String> lightroomAccountIds = const {},
+}) {
+  if (item.sourceType != MediaSourceType.serviceConnector) return false;
+  if (item.mediaType == MediaType.video) return true;
+  final accountId = item.connectorAccountId;
+  return accountId != null && !lightroomAccountIds.contains(accountId);
+}
 
 /// Whether [item]'s stamps were made in a store other than [storeId]
 /// (issue #3569): it names another store and still carries a stamp. With
@@ -57,9 +69,13 @@ MediaItem stampsInStore(MediaItem item, String? storeId) {
 /// when known. Mirrors the pipeline's own dedup check so a tile never
 /// reports "not backed up" for an item the pipeline would skip as already
 /// uploaded.
-bool isBackedUp(MediaItem item, {String? storeId}) {
+bool isBackedUp(
+  MediaItem item, {
+  String? storeId,
+  Set<String> lightroomAccountIds = const {},
+}) {
   final seen = stampsInStore(item, storeId);
-  return isThumbOnlyMedia(seen)
+  return isThumbOnlyMedia(seen, lightroomAccountIds: lightroomAccountIds)
       ? seen.remoteThumbUploadedAt != null
       : seen.remoteUploadedAt != null ||
             seen.remoteCompressedUploadedAt != null;

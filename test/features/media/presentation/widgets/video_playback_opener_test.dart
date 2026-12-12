@@ -157,12 +157,14 @@ void main() {
   late _FakePlatform platform;
   late List<Future<void>> releasing;
   late List<VideoPlayerController> created;
+  final sentHeaders = <Map<String, String>>[];
 
   setUp(() {
     final original = VideoPlayerPlatform.instance;
     addTearDown(() => VideoPlayerPlatform.instance = original);
     platform = _FakePlatform();
     VideoPlayerPlatform.instance = platform;
+    sentHeaders.clear();
     // Runs before the restore above: a release still running after it
     // would reach the real platform.
     releasing = [];
@@ -176,7 +178,8 @@ void main() {
     });
   });
 
-  VideoPlayerController network(Uri url) {
+  VideoPlayerController network(Uri url, Map<String, String> headers) {
+    sentHeaders.add(headers);
     final controller = VideoPlayerController.networkUrl(url);
     created.add(controller);
     return controller;
@@ -668,5 +671,25 @@ void main() {
     gate.complete();
     await expectLater(opening, throwsA(isA<StateError>()));
     expect(closed, [Uri.parse('https://store.test/late')]);
+  });
+
+  test("a stream sends its candidate's headers", () async {
+    final opener = VideoPlaybackOpener(
+      StreamPlayback([
+        StreamCandidate(
+          tier: ServedTier.original,
+          open: () async => Uri.parse('https://media.test/a/video/playback'),
+          close: (_) {},
+          headers: const {'x-api-key': 'REPLACE_ME'},
+        ),
+      ]),
+      release: release,
+      network: network,
+      file: file,
+    );
+    await opener.open();
+    expect(sentHeaders, [
+      {'x-api-key': 'REPLACE_ME'},
+    ]);
   });
 }

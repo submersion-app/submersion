@@ -1,0 +1,337 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:submersion/core/services/immich/immich_api_client.dart';
+import 'package:submersion/core/services/immich/immich_models.dart';
+
+void main() {
+  const baseUrl = 'https://photos.example.com';
+  const apiKey = 'REPLACE_ME';
+
+  http.Response json(Object body) => http.Response(jsonEncode(body), 200);
+
+  Map<String, Object?> asset(String id, {String type = 'IMAGE'}) => {
+    'id': id,
+    'type': type,
+    'originalFileName': '$id.jpg',
+    'localDateTime': '2026-05-01T10:00:00.000Z',
+  };
+
+  ImmichApiClient client(MockClientHandler handler) =>
+      ImmichApiClient(baseUrl, apiKey, client: MockClient(handler));
+
+  Matcher throwsKind(ImmichErrorKind kind) =>
+      throwsA(isA<ImmichApiException>().having((e) => e.kind, 'kind', kind));
+
+  group('me', () {
+    test('sends the key in x-api-key and reads the user', () async {
+      late http.Request sent;
+      final user = await client((request) async {
+        sent = request;
+        return json({'id': 'u1', 'name': 'Ada', 'email': 'ada@example.com'});
+      }).me();
+
+      expect(sent.method, 'GET');
+      expect(sent.url.toString(), '$baseUrl/api/users/me');
+      expect(sent.headers['x-api-key'], apiKey);
+      expect(user.id, 'u1');
+      expect(user.displayName, 'Ada');
+    });
+
+    test('falls back to the email when the name is blank', () async {
+      final user = await client(
+        (_) async => json({'id': 'u1', 'name': ' ', 'email': 'a@example.com'}),
+      ).me();
+      expect(user.displayName, 'a@example.com');
+    });
+  });
+
+  group('searchByTakenRange', () {
+    test('pages through nextPage and sends the range', () async {
+      final bodies = <Map<String, Object?>>[];
+      final assets = await client((request) async {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        bodies.add(body);
+        final page = body['page'];
+        return json({
+          'assets': {
+            'items': [asset('a$page')],
+            'nextPage': page == 1 ? '2' : null,
+          },
+        });
+      }).searchByTakenRange(DateTime.utc(2026, 5, 1), DateTime.utc(2026, 5, 2));
+
+      expect(assets.map((a) => a.id), ['a1', 'a2']);
+      expect(bodies, hasLength(2));
+      expect(bodies.first, {
+        'takenAfter': '2026-05-01T00:00:00.000Z',
+        'takenBefore': '2026-05-02T00:00:00.000Z',
+        'withExif': true,
+        'size': 1000,
+        'page': 1,
+      });
+      expect(bodies.last['page'], 2);
+    });
+
+    test('stops after 50 pages', () async {
+      var calls = 0;
+      await client((_) async {
+        calls++;
+        return json({
+          'assets': {'items': [], 'nextPage': '${calls + 1}'},
+        });
+      }).searchByTakenRange(DateTime.utc(2026), DateTime.utc(2027));
+
+      expect(calls, 50);
+    });
+
+    test('drops assets of other types', () async {
+      final assets = await client(
+        (_) async => json({
+          'assets': {
+            'items': [asset('photo'), asset('sound', type: 'AUDIO')],
+            'nextPage': null,
+          },
+        }),
+      ).searchByTakenRange(DateTime.utc(2026), DateTime.utc(2027));
+
+      expect(assets.map((a) => a.id), ['photo']);
+    });
+  });
+
+  test('albums reads the albums shared with the user', () async {
+    final queries = <String>[];
+    final albums = await client((request) async {
+      queries.add(request.url.query);
+      return json([
+        {'id': 'b', 'albumName': 'Both', 'ownerId': 'u1'},
+        {'id': 'c', 'albumName': 'Club', 'ownerId': 'u2'},
+      ]);
+    }).albums();
+
+    expect(queries, ['shared=true']);
+    expect(albums.map((a) => (a.id, a.ownerId)), [('b', 'u1'), ('c', 'u2')]);
+  });
+
+  test('albumAssets searches by album, since albums list none', () async {
+    final assets =
+        await client((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.path, '/api/search/metadata');
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          expect(body['albumIds'], ['x1']);
+          expect(body['takenAfter'], '2026-07-01T00:00:00.000Z');
+          expect(body['takenBefore'], '2026-07-02T00:00:00.000Z');
+          return json({
+            'assets': {
+              'items': [asset('a'), asset('v', type: 'VIDEO')],
+              'nextPage': null,
+            },
+          });
+        }).albumAssets(
+          'x1',
+          after: DateTime.utc(2026, 7, 1),
+          before: DateTime.utc(2026, 7, 2),
+        );
+
+    expect(assets.map((a) => (a.id, a.isVideo)), [('a', false), ('v', true)]);
+  });
+
+  test('allAlbums lists every album, without the shared filter', () async {
+    final queries = <String>[];
+    final albums = await client((request) async {
+      expect(request.url.path, '/api/albums');
+      queries.add(request.url.query);
+      return json([
+        {'id': 'a', 'albumName': 'Mine', 'ownerId': 'u1'},
+        {'id': 'b', 'ownerId': 'u2'},
+      ]);
+    }).allAlbums();
+
+    expect(queries, ['']);
+    expect(albums.map((a) => (a.id, a.name)), [('a', 'Mine'), ('b', '')]);
+  });
+
+  test('asset reads one asset, null when the server has none', () async {
+    final api = client((request) async {
+      expect(request.method, 'GET');
+      return request.url.path == '/api/assets/v1'
+          ? json(asset('v1', type: 'VIDEO'))
+          : http.Response('', 400);
+    });
+
+    expect((await api.asset('v1'))!.isVideo, isTrue);
+    expect(await api.asset('gone'), isNull);
+  });
+
+  test('asset lets a rejected key through', () async {
+    final api = client((_) async => http.Response('', 401));
+
+    await expectLater(
+      api.asset('v1'),
+      throwsA(
+        isA<ImmichApiException>().having(
+          (e) => e.kind,
+          'kind',
+          ImmichErrorKind.keyRejected,
+        ),
+      ),
+    );
+  });
+
+  test('original reads the file as uploaded', () async {
+    final bytes = await client((request) async {
+      expect(request.url.path, '/api/assets/x1/original');
+      expect(request.headers['x-api-key'], isNotEmpty);
+      return http.Response.bytes([1, 2, 3], 200);
+    }).original('x1');
+
+    expect(bytes, [1, 2, 3]);
+  });
+
+  test('thumbnails return bytes from their endpoint', () async {
+    final urls = <String>[];
+    final api = client((request) async {
+      urls.add(request.url.toString());
+      expect(request.headers['x-api-key'], apiKey);
+      return http.Response.bytes([1, 2, 3], 200);
+    });
+
+    expect(await api.thumbnail('a'), [1, 2, 3]);
+    expect(await api.thumbnail('a', preview: true), [1, 2, 3]);
+    expect(urls, [
+      '$baseUrl/api/assets/a/thumbnail?size=thumbnail',
+      '$baseUrl/api/assets/a/thumbnail?size=preview',
+    ]);
+    expect(
+      api.playbackUri('a').toString(),
+      '$baseUrl/api/assets/a/video/playback',
+    );
+    expect(api.headers, {'x-api-key': apiKey});
+  });
+
+  group('errors', () {
+    test('401 and 403 read as keyRejected', () async {
+      for (final status in [401, 403]) {
+        expect(
+          client((_) async => http.Response('', status)).me(),
+          throwsKind(ImmichErrorKind.keyRejected),
+        );
+      }
+    });
+
+    test('400 and 404 read as tooOld', () async {
+      for (final status in [400, 404]) {
+        expect(
+          client((_) async => http.Response('', status)).me(),
+          throwsKind(ImmichErrorKind.tooOld),
+        );
+      }
+    });
+
+    test('another status keeps its code', () async {
+      expect(
+        client((_) async => http.Response('', 502)).me(),
+        throwsA(
+          isA<ImmichApiException>()
+              .having((e) => e.kind, 'kind', ImmichErrorKind.status)
+              .having((e) => e.statusCode, 'statusCode', 502),
+        ),
+      );
+    });
+
+    test('a login page in front of the server reads as badAnswer', () async {
+      expect(
+        client((_) async => http.Response('<html>Sign in</html>', 200)).me(),
+        throwsKind(ImmichErrorKind.badAnswer),
+      );
+    });
+
+    test('no connection reads as unreachable', () async {
+      expect(
+        client((_) async => throw http.ClientException('refused')).me(),
+        throwsKind(ImmichErrorKind.unreachable),
+      );
+    });
+  });
+
+  group('ImmichAsset.fromJson', () {
+    test('reads localDateTime as wall clock and the exif details', () {
+      final a = ImmichAsset.fromJson({
+        'id': 'v1',
+        'type': 'VIDEO',
+        'originalFileName': 'GOPR0001.MP4',
+        'fileCreatedAt': '2026-05-01T08:00:00.000Z',
+        'localDateTime': '2026-05-01T10:00:00.000Z',
+        'duration': '0:01:02.500000',
+        'exifInfo': {
+          'exifImageWidth': 3840,
+          'exifImageHeight': 2160,
+          'latitude': 27.9,
+          'longitude': 34.3,
+        },
+      })!;
+
+      expect(a.takenAt, DateTime.utc(2026, 5, 1, 10));
+      expect(a.isVideo, isTrue);
+      expect(a.originalFileName, 'GOPR0001.MP4');
+      expect((a.width, a.height), (3840, 2160));
+      expect((a.latitude, a.longitude), (27.9, 34.3));
+      expect(
+        a.duration,
+        const Duration(minutes: 1, seconds: 2, milliseconds: 500),
+      );
+    });
+
+    test('an offset-less localDateTime keeps its digits', () {
+      final a = ImmichAsset.fromJson({
+        'id': 'p1',
+        'type': 'IMAGE',
+        'localDateTime': '2026-05-01T10:00:00',
+      })!;
+      expect(a.takenAt, DateTime.utc(2026, 5, 1, 10));
+      expect(a.duration, isNull);
+      expect(a.width, isNull);
+    });
+
+    test('rejects assets without a readable capture time', () {
+      expect(
+        ImmichAsset.fromJson({
+          'id': 'x',
+          'type': 'IMAGE',
+          'localDateTime': 'no',
+        }),
+        isNull,
+      );
+      expect(ImmichAsset.fromJson({'id': 'x', 'type': 'IMAGE'}), isNull);
+    });
+  });
+
+  test('parseImmichDuration', () {
+    expect(parseImmichDuration('1:00:00.000'), const Duration(hours: 1));
+    expect(parseImmichDuration('0:00:00.00000'), isNull);
+    expect(parseImmichDuration('soon'), isNull);
+    expect(parseImmichDuration(null), isNull);
+  });
+
+  test('normalizeImmichBaseUrl', () {
+    expect(
+      normalizeImmichBaseUrl(' https://photos.example.com/api/ '),
+      'https://photos.example.com',
+    );
+    expect(
+      normalizeImmichBaseUrl('http://192.168.1.5:2283//'),
+      'http://192.168.1.5:2283',
+    );
+    expect(
+      normalizeImmichBaseUrl('https://example.com/immich'),
+      'https://example.com/immich',
+    );
+    expect(normalizeImmichBaseUrl('photos.example.com'), isNull);
+    expect(normalizeImmichBaseUrl('ftp://photos.example.com'), isNull);
+    expect(normalizeImmichBaseUrl(''), isNull);
+  });
+}

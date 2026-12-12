@@ -8,7 +8,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 
-/// Lightroom connector scan state, keyed by connector account id.
+/// A media-source connector's scan state, keyed by connector account id
+/// under the connector's key prefix (`lightroom_`, `immich_`).
 ///
 /// Two storage tiers on purpose (program spec section 6):
 /// - Scan CONFIGURATION (album filter, auto-poll) lives in the synced
@@ -18,17 +19,20 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 /// - Poll STATE (cursor, last error) stays in SharedPreferences: each
 ///   connected device polls independently, and a device that never
 ///   connected has no state at all (media store attach-state precedent).
-class LightroomConnectorState {
-  LightroomConnectorState({
+class ConnectorScanState {
+  ConnectorScanState({
+    required String keyPrefix,
     required SharedPreferences prefs,
     required String accountId,
     AppDatabase? database,
     SyncRepository? syncRepository,
-  }) : _prefs = prefs,
+  }) : _keyPrefix = keyPrefix,
+       _prefs = prefs,
        _accountId = accountId,
        _database = database,
        _syncRepository = syncRepository ?? SyncRepository();
 
+  final String _keyPrefix;
   final SharedPreferences _prefs;
   final String _accountId;
   final AppDatabase? _database;
@@ -36,10 +40,10 @@ class LightroomConnectorState {
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
-  String get _lastPollKey => 'lightroom_${_accountId}_last_poll_at';
-  String get _albumIdsKey => 'lightroom_${_accountId}_album_ids';
-  String get _autoPollKey => 'lightroom_${_accountId}_auto_poll';
-  String get _lastErrorKey => 'lightroom_${_accountId}_last_error';
+  String get _lastPollKey => '${_keyPrefix}_${_accountId}_last_poll_at';
+  String get _albumIdsKey => '${_keyPrefix}_${_accountId}_album_ids';
+  String get _autoPollKey => '${_keyPrefix}_${_accountId}_auto_poll';
+  String get _lastErrorKey => '${_keyPrefix}_${_accountId}_last_error';
 
   /// Synced settings-table keys (same names as the legacy prefs keys; the
   /// namespaces are distinct stores).
@@ -96,7 +100,9 @@ class LightroomConnectorState {
   Future<void> setLastPollAt(DateTime t) =>
       _prefs.setInt(_lastPollKey, t.millisecondsSinceEpoch);
 
-  /// Album ids to scan; empty means the whole catalog. Synced.
+  /// Album ids to scan; empty means the connector's default (Lightroom:
+  /// the whole catalog; Immich: the timeline and every shared album).
+  /// Synced.
   Future<List<String>> albumIds() async {
     final raw = await _readSetting(_albumIdsSettingKey);
     if (raw != null) {
@@ -157,4 +163,24 @@ class LightroomConnectorState {
     }
     SyncEventBus.notifyLocalChange();
   }
+}
+
+/// Lightroom's [ConnectorScanState]: keys `lightroom_<account>_*`.
+class LightroomConnectorState extends ConnectorScanState {
+  LightroomConnectorState({
+    required super.prefs,
+    required super.accountId,
+    super.database,
+    super.syncRepository,
+  }) : super(keyPrefix: 'lightroom');
+}
+
+/// Immich's [ConnectorScanState]: keys `immich_<account>_*`.
+class ImmichConnectorState extends ConnectorScanState {
+  ImmichConnectorState({
+    required super.prefs,
+    required super.accountId,
+    super.database,
+    super.syncRepository,
+  }) : super(keyPrefix: 'immich');
 }

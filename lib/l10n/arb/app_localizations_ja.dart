@@ -64989,6 +64989,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_galleryBackfill => '写真をクラウドのコピーにリンク';
 
   @override
+  String get changeLog_label_connectorPoll => 'Immich から新しい写真をリンクしました';
+
+  @override
   String get changeLog_label_mediaCleanup => '未使用のファイルを整理';
 
   @override
@@ -69178,4 +69181,121 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle => 'Immich サーバーの写真と動画をダイビングにリンクします';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion は、ダイビング中に撮影された Immich サーバー上の写真と動画をリンクします。サーバーアドレスは他のデバイスと同期されます。API キーはこのデバイスにのみ保存されます。';
+
+  @override
+  String get settings_immich_serverUrl => 'サーバーアドレス';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'https:// または http:// で始まるアドレスを入力してください';
+
+  @override
+  String get settings_immich_apiKey => 'API キー';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。';
+
+  @override
+  String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';
+
+  @override
+  String get settings_immich_save => 'テストして保存';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return '$name として Immich に接続しました';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return '$nameでサインイン中';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'サーバーに接続できません';
+
+  @override
+  String get settings_immich_error_keyRejected => 'サーバーが API キーを受け付けませんでした';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'この Immich のバージョンは Submersion には古すぎます';
+
+  @override
+  String get settings_immich_error_badAnswer => 'このアドレスは Immich サーバーとして応答しません';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'サーバーがエラー $code を返しました';
+  }
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'すべてのダイブをスキャン';
+
+  @override
+  String get settings_immich_scan_running => 'Immichをスキャンしています…';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return 'リンク$attached件、候補$suggested件、リンク済み$skipped件';
+  }
+
+  @override
+  String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
+
+  @override
+  String get media_immich_scanTooltip => 'Immichから写真をスキャン';
+
+  @override
+  String get media_immich_suggestions_title => 'Immich からの候補';
+
+  @override
+  String get settings_immich_albums_title => 'スキャンするアルバム';
+
+  @override
+  String get settings_immich_albums_all => 'タイムラインと共有アルバムすべて';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のアルバム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none => 'この Immich アカウントにはアルバムがありません。';
+
+  @override
+  String get settings_immich_autoPoll_title => '新しい写真を自動で確認';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'アプリの起動時に、過去 90 日間のダイブで撮影された写真をリンクします';
+
+  @override
+  String get settings_immich_autoPoll_failed => '前回の自動確認に失敗しました';
+
+  @override
+  String get media_immich_openInImmich => 'Immichで開く';
 }

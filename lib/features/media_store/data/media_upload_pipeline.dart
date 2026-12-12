@@ -52,8 +52,10 @@ class MediaUploadPipeline {
     VideoTranscoder? videoTranscoder,
     String? storeId,
     Future<bool> Function()? takesOver,
+    Future<Set<String>> Function()? lightroomAccountIds,
     DateTime Function()? now,
   }) : _mediaRepository = mediaRepository,
+       _lightroomAccountIds = lightroomAccountIds,
        _storeId = storeId,
        _takesOver = takesOver,
        _queue = queue,
@@ -101,12 +103,19 @@ class MediaUploadPipeline {
     category: LogCategory.media,
   );
 
+  /// Asked per item: connector rows of other accounts are thumb-only.
+  final Future<Set<String>> Function()? _lightroomAccountIds;
+
   /// Connector videos never download their original in v1 (Lightroom spec:
-  /// match + thumbnail only). The store carries just the thumb, derived
-  /// from the poster rendition the resolver materializes, and
-  /// remoteUploadedAt stays null so a future playback phase can tell a
-  /// poster frame from a playable original.
-  bool _isThumbOnly(MediaItem item) => isThumbOnlyMedia(item);
+  /// match + thumbnail only), and Immich rows keep theirs on the server.
+  /// The store carries just the thumb, derived from the rendition the
+  /// resolver materializes (for Immich the preview, whose hash is the row's
+  /// contentHash), and remoteUploadedAt stays null so a future playback
+  /// phase can tell a poster frame from a playable original.
+  Future<bool> _isThumbOnly(MediaItem item) async => isThumbOnlyMedia(
+    item,
+    lightroomAccountIds: await _lightroomAccountIds?.call() ?? const {},
+  );
 
   /// Abandons the provider-side sessions of resumable uploads whose queue
   /// rows were dropped (a re-upload override or a Transfers delete), so
@@ -143,13 +152,12 @@ class MediaUploadPipeline {
       return UploadOutcome.skippedIneligible;
     }
     final isOverride = entry.overrideLevel != null;
+    final thumbOnly = await _isThumbOnly(item);
     if (!isOverride) {
       final alreadyUploaded =
           item.remoteUploadedAt != null ||
           item.remoteCompressedUploadedAt != null;
-      if (_isThumbOnly(item)
-          ? item.remoteThumbUploadedAt != null
-          : alreadyUploaded) {
+      if (thumbOnly ? item.remoteThumbUploadedAt != null : alreadyUploaded) {
         await _queue.markDone(entry.id);
         return UploadOutcome.deduplicated;
       }
@@ -241,7 +249,7 @@ class MediaUploadPipeline {
         return await _leaveToAnotherStore(entry, item, digest.hash);
       }
 
-      if (_isThumbOnly(item)) {
+      if (thumbOnly) {
         await _queue.markDone(entry.id);
         return UploadOutcome.uploaded;
       }

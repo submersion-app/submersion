@@ -134,6 +134,11 @@ void main() {
         'video in Latin America, vídeo in Spain',
         keys: {'diveDetailSection_media_description'},
       ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
+      ),
     },
     'pt': {
       'a': _Homograph('the article a, and the contraction à'),
@@ -215,6 +220,11 @@ void main() {
       'so': _Homograph(
         'so in an untranslated sentence, and só meaning only',
         keys: {'diveLog_whatIf_engineNote'},
+      ),
+      'album': _Homograph(
+        'album.read, an Immich permission name kept verbatim, and the noun '
+        'álbum',
+        keys: {'settings_immich_apiKeyHelp'},
       ),
     },
   };

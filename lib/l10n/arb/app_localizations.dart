@@ -105528,6 +105528,12 @@ abstract class AppLocalizations {
   /// **'Linked photos to cloud copies'**
   String get changeLog_label_galleryBackfill;
 
+  /// No description provided for @changeLog_label_connectorPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked new photos from Immich'**
+  String get changeLog_label_connectorPoll;
+
   /// No description provided for @changeLog_label_mediaCleanup.
   ///
   /// In en, this message translates to:
@@ -112121,6 +112127,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Settings page and Media Sources row title for the Immich photo server connection; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_immich_title;
+
+  /// Media Sources row subtitle for the Immich connection
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos and videos from your Immich server to dives'**
+  String get settings_immich_subtitle;
+
+  /// Explanation at the top of the Immich settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.'**
+  String get settings_immich_description;
+
+  /// Immich settings: label of the server URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get settings_immich_serverUrl;
+
+  /// Immich settings: error under the server URL field when it is not an http or https address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with https:// or http://'**
+  String get settings_immich_serverUrlInvalid;
+
+  /// Immich settings: label of the API key field
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settings_immich_apiKey;
+
+  /// Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.'**
+  String get settings_immich_apiKeyHelp;
+
+  /// Warning under the Immich server address when it starts with http://
+  ///
+  /// In en, this message translates to:
+  /// **'Without https, the API key travels unencrypted'**
+  String get settings_immich_httpWarning;
+
+  /// Immich settings: button that tests the connection and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Test and save'**
+  String get settings_immich_save;
+
+  /// Immich settings: snackbar after a successful connection test
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Immich as {name}'**
+  String settings_immich_connectedAs(String name);
+
+  /// Immich settings: subtitle under the server address once connected; name is the Immich user name or email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String settings_immich_signedInAs(String name);
+
+  /// Immich error: no connection to the server
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached'**
+  String get settings_immich_error_unreachable;
+
+  /// Immich error: the server answered 401 or 403
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept the API key'**
+  String get settings_immich_error_keyRejected;
+
+  /// Immich error: the server does not know an endpoint Submersion uses
+  ///
+  /// In en, this message translates to:
+  /// **'This Immich version is too old for Submersion'**
+  String get settings_immich_error_tooOld;
+
+  /// Immich error: the answer was not the expected JSON, e.g. a login page in front of the server
+  ///
+  /// In en, this message translates to:
+  /// **'The address does not answer like an Immich server'**
+  String get settings_immich_error_badAnswer;
+
+  /// Immich error: any other HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with error {code}'**
+  String settings_immich_error_status(int code);
+
+  /// What an Immich account is used for on the Connected accounts page; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_connectedAccounts_usage_immich;
+
+  /// Immich settings: action that scans the Immich server for photos and videos taken during every dive
+  ///
+  /// In en, this message translates to:
+  /// **'Scan all dives'**
+  String get settings_immich_scanAll;
+
+  /// Snackbar while an Immich scan runs; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Immich...'**
+  String get settings_immich_scan_running;
+
+  /// Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked
+  ///
+  /// In en, this message translates to:
+  /// **'{attached} linked, {suggested} suggested, {skipped} already linked'**
+  String settings_immich_scan_summary(int attached, int suggested, int skipped);
+
+  /// Snackbar after an Immich scan that failed for a reason other than a server error
+  ///
+  /// In en, this message translates to:
+  /// **'The last scan failed'**
+  String get settings_immich_scan_failed;
+
+  /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Immich for photos'**
+  String get media_immich_scanTooltip;
+
+  /// Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from Immich'**
+  String get media_immich_suggestions_title;
+
+  /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
+  ///
+  /// In en, this message translates to:
+  /// **'Albums to scan'**
+  String get settings_immich_albums_title;
+
+  /// Subtitle of the albums row when no album is chosen: a scan reads the user's own photos and all shared albums
+  ///
+  /// In en, this message translates to:
+  /// **'Your timeline and every shared album'**
+  String get settings_immich_albums_all;
+
+  /// Subtitle of the albums row: how many albums a scan reads
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} album} other{{count} albums}}'**
+  String settings_immich_albums_count(int count);
+
+  /// Shown in the album chooser when the server lists no albums; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'This Immich account has no albums.'**
+  String get settings_immich_albums_none;
+
+  /// Immich settings switch: scan for new dive photos when the app starts
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new photos automatically'**
+  String get settings_immich_autoPoll_title;
+
+  /// Explains the automatic check: at app start, photos taken during dives of the last 90 days are linked
+  ///
+  /// In en, this message translates to:
+  /// **'When the app starts, links photos taken on dives of the last 90 days'**
+  String get settings_immich_autoPoll_subtitle;
+
+  /// Subtitle of the automatic check switch when its last run failed
+  ///
+  /// In en, this message translates to:
+  /// **'The last automatic check failed'**
+  String get settings_immich_autoPoll_failed;
+
+  /// Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Immich'**
+  String get media_immich_openInImmich;
 }
 
 class _AppLocalizationsDelegate

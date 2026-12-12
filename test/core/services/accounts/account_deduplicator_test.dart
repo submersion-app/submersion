@@ -209,6 +209,32 @@ void main() {
     expect(await deletionCount(), 0);
   });
 
+  test('leaves Immich rows untouched, even with a random id', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    const url = 'https://photos.example.com';
+    final deterministic = await accounts.ensureById(
+      id: accountIdFor(
+        kind: AccountKind.immich,
+        naturalKey: immichNaturalKey(url, 'user-1'),
+      ),
+      kind: AccountKind.immich,
+      label: 'photos.example.com',
+      accountIdentifier: url,
+    );
+    final random = await accounts.create(
+      kind: AccountKind.immich,
+      label: 'photos.example.com',
+      accountIdentifier: url,
+    );
+
+    await (await dedup(prefs)).run();
+
+    final ids = (await accounts.getAll()).map((a) => a.id).toSet();
+    expect(ids, containsAll([deterministic.id, random.id]));
+    expect(await deletionCount(), 0);
+  });
+
   test(
     'keeps an anchor whose S3 config is unreadable, drops inert rows',
     () async {

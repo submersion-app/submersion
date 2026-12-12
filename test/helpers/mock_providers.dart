@@ -45,6 +45,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -1216,5 +1217,8 @@ Future<List<Override>> getBaseOverrides({
     // presets (issue #1335 follow-up); without this it reaches the real
     // repository and a database widget tests do not have.
     tankPresetsProvider.overrideWith((ref) async => tankPresets ?? const []),
+    // The dive Media card reads the Immich accounts; without this it
+    // reaches a database widget tests do not have.
+    immichAccountsProvider.overrideWith((ref) async => const []),
   ];
 }

@@ -145,7 +145,8 @@ extension _ViewerActions on _MediaViewerPageState {
     // button and the video-poster overlay, which are gated on this URL.
     if (!lightroomUiEnabled) return null;
     if (item.sourceType != MediaSourceType.serviceConnector ||
-        item.remoteAssetId == null) {
+        item.remoteAssetId == null ||
+        ref.watch(immichAccountIdsProvider).contains(item.connectorAccountId)) {
       return null;
     }
     final catalogId = ref
@@ -155,6 +156,10 @@ extension _ViewerActions on _MediaViewerPageState {
     if (catalogId == null) return null;
     return LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!);
   }
+
+  /// Offered on every device: the browser signs in itself.
+  String? _immichWebUrl(MediaItem item) =>
+      immichWebUrlOf(ref.watch(immichAccountsProvider).value, item);
 
   Future<void> _shareCurrentPhoto(MediaItem item, Rect? anchor) async {
     // Shared resolve-and-share flow (also used by the library selection bar).

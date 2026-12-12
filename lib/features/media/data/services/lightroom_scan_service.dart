@@ -1,45 +1,24 @@
-import 'package:uuid/uuid.dart';
-
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/lightroom/lightroom_models.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
-import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
-import 'package:submersion/features/media/domain/entities/media_source_type.dart';
-import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
-/// Counters describing one scan run, for the summary snackbar and the
-/// settings status line.
-class LightroomScanSummary {
-  int examined = 0;
-  int attached = 0;
-  int suggested = 0;
-  int skippedExisting = 0;
-  int skippedNoCaptureTime = 0;
-}
+/// Counters describing one Lightroom scan run.
+typedef LightroomScanSummary = ConnectorScanSummary;
 
-/// A dive's profile and the clock its media is placed against.
-typedef _DivePlacement = ({
-  List<DiveProfilePoint> profile,
-  DiveMediaClock clock,
-});
-
-/// Matches Lightroom catalog assets to dives by capture time.
-///
-/// Confident matches become `serviceConnector` media rows (enriched from
-/// the dive profile, then enqueued into the media store transfer queue);
-/// ambiguous matches become pending suggestions, one row per candidate
-/// dive. Dedup happens BEFORE row creation against remote asset ids on
-/// synced media rows, which is what makes re-scans and second-device
-/// scans idempotent.
+/// Matches Lightroom catalog assets to dives by capture time. Fetching is
+/// Lightroom's; matching, dedup and the rows a match becomes are the
+/// [ConnectorScanCore]'s.
 class LightroomScanService {
   LightroomScanService({
     required LightroomApiClient api,
@@ -50,12 +29,16 @@ class LightroomScanService {
     DivePhotoMatcher matcher = const DivePhotoMatcher(),
     DateTime Function()? now,
   }) : _api = api,
-       _mediaRepository = mediaRepository,
        _diveRepository = diveRepository,
-       _enqueueUpload = enqueueUpload,
-       _enrichmentService = enrichmentService,
-       _matcher = matcher,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _core = ConnectorScanCore(
+         mediaRepository: mediaRepository,
+         diveRepository: diveRepository,
+         enqueueUpload: enqueueUpload,
+         enrichmentService: enrichmentService,
+         matcher: matcher,
+         now: now,
+       );
 
   /// How far back [poll] looks for dives whose windows may have gained
   /// new Lightroom uploads. Old photos uploaded later than this are
@@ -63,44 +46,14 @@ class LightroomScanService {
   static const Duration pollLookback = Duration(days: 90);
 
   final LightroomApiClient _api;
-  final MediaRepository _mediaRepository;
   final DiveRepository _diveRepository;
-  final void Function(String mediaId) _enqueueUpload;
-  final EnrichmentService _enrichmentService;
-  final DivePhotoMatcher _matcher;
   final DateTime Function() _now;
+  final ConnectorScanCore _core;
   final _log = LoggerService.forClass(LightroomScanService);
 
-  /// Merged capture-time query spans from dive windows (entry - preBuffer
-  /// to exit + postBuffer), so a day of repetitive dives is one API query
-  /// instead of one per dive.
-  static List<({DateTime start, DateTime end})> mergeWindows(
-    List<DiveBounds> bounds,
-  ) {
-    if (bounds.isEmpty) return const [];
-    final windows =
-        bounds
-            .map(
-              (b) => (
-                start: b.entryTime.subtract(DivePhotoMatcher.preBuffer),
-                end: b.exitTime.add(DivePhotoMatcher.postBuffer),
-              ),
-            )
-            .toList()
-          ..sort((a, b) => a.start.compareTo(b.start));
-    final merged = [windows.first];
-    for (final w in windows.skip(1)) {
-      final last = merged.last;
-      if (!w.start.isAfter(last.end)) {
-        if (w.end.isAfter(last.end)) {
-          merged[merged.length - 1] = (start: last.start, end: w.end);
-        }
-      } else {
-        merged.add(w);
-      }
-    }
-    return merged;
-  }
+  /// See [ConnectorScanCore.mergeWindows].
+  static List<ConnectorScanSpan> mergeWindows(List<DiveBounds> bounds) =>
+      ConnectorScanCore.mergeWindows(bounds);
 
   /// Scans the catalog for assets matching [dives] and attaches or
   /// suggests them. Assets already linked or suggested (on any device;
@@ -111,45 +64,13 @@ class LightroomScanService {
     required LightroomConnectorState state,
   }) async {
     final summary = LightroomScanSummary();
-    final bounds = [for (final dive in dives) _boundsFor(dive)];
     final matched = await _matched(
       account: account,
-      bounds: bounds,
+      bounds: [for (final dive in dives) ConnectorScanCore.boundsFor(dive)],
       state: state,
       summary: summary,
     );
-    // A card of photos lands on a handful of dives. Each dive is read once
-    // for the scan, not once per photo placed on it.
-    final placements = <String, Future<_DivePlacement?>>{};
-    for (final (asset, match) in matched) {
-      switch (match.kind) {
-        case TimestampMatchKind.none:
-          break;
-        case TimestampMatchKind.confident:
-          await _attach(
-            asset,
-            diveId: match.diveId!,
-            account: account,
-            placements: placements,
-          );
-          summary.attached++;
-        case TimestampMatchKind.ambiguous:
-          for (final diveId in match.candidateDiveIds) {
-            await _mediaRepository.createPendingSuggestion(
-              domain.PendingPhotoSuggestion(
-                id: '',
-                diveId: diveId,
-                platformAssetId: asset.id,
-                takenAt: asset.captureDate!,
-                createdAt: _now(),
-                connectorAccountId: account.id,
-                remoteAssetId: asset.id,
-              ),
-            );
-          }
-          summary.suggested++;
-      }
-    }
+    await _core.apply(matched, account: account, summary: summary);
     _log.info(
       'Lightroom scan: ${summary.examined} examined, '
       '${summary.attached} attached, ${summary.suggested} suggested, '
@@ -172,27 +93,16 @@ class LightroomScanService {
     final summary = LightroomScanSummary();
     final matched = await _matched(
       account: account,
-      bounds: [_boundsFor(dive)],
+      bounds: [ConnectorScanCore.boundsFor(dive)],
       state: state,
       summary: summary,
+      skipSuggested: false,
     );
-    // Read only when there is something to place.
-    final placement = dive.profile.isEmpty || matched.isEmpty
-        ? null
-        : (
-            profile: dive.profile,
-            clock: DiveMediaClock.forDive(
-              dive,
-              primarySourceEntry: await _diveRepository.getPrimarySourceEntry(
-                dive.id,
-              ),
-            ),
-          );
-    final rows = [
-      for (final (asset, match) in matched)
-        if (match.kind == TimestampMatchKind.confident)
-          _prepare(asset, diveId: dive.id, account: account, at: placement),
-    ];
+    final rows = await _core.prepareForDive(
+      matched,
+      dive: dive,
+      account: account,
+    );
     summary.attached = rows.length;
     return (rows: rows, summary: summary);
   }
@@ -201,45 +111,39 @@ class LightroomScanService {
   /// their windows (or from the chosen albums), once each, skipping those
   /// with no capture time and those already linked or suggested (on any
   /// device; media rows sync). [summary] counts what was skipped.
-  Future<List<(LightroomAsset, TimestampMatch)>> _matched({
+  Future<List<(ConnectorAsset, TimestampMatch)>> _matched({
     required ConnectedAccount account,
     required List<DiveBounds> bounds,
     required LightroomConnectorState state,
     required LightroomScanSummary summary,
+    bool skipSuggested = true,
   }) async {
     final catalogId = account.accountIdentifier;
     if (catalogId == null || bounds.isEmpty) return const [];
     final spans = mergeWindows(bounds);
-
-    final existing = await _mediaRepository.getConnectorRemoteAssetIds();
-    final suggested = await _mediaRepository
-        .getPendingSuggestionRemoteAssetIds();
     final albumIds = await state.albumIds();
 
     final assets = albumIds.isEmpty
         ? await _fetchCatalogAssets(catalogId, spans)
         : await _fetchAlbumAssets(catalogId, albumIds);
-
-    final seenThisScan = <String>{};
-    final matched = <(LightroomAsset, TimestampMatch)>[];
-    for (final asset in assets) {
-      if (!seenThisScan.add(asset.id)) continue;
-      summary.examined++;
-      if (asset.captureDate == null) {
-        summary.skippedNoCaptureTime++;
-        continue;
-      }
-      if (existing.contains(asset.id) || suggested.contains(asset.id)) {
-        summary.skippedExisting++;
-        continue;
-      }
-      matched.add((
-        asset,
-        _matcher.matchTimestamp(takenAt: asset.captureDate!, dives: bounds),
-      ));
-    }
-    return matched;
+    return _core.match(
+      assets.map(_toConnectorAsset),
+      bounds: bounds,
+      summary: summary,
+      skipSuggested: skipSuggested,
+    );
   }
+
+  static ConnectorAsset _toConnectorAsset(LightroomAsset asset) =>
+      ConnectorAsset(
+        id: asset.id,
+        isVideo: asset.isVideo,
+        takenAt: asset.captureDate,
+        fileName: asset.fileName,
+        latitude: asset.latitude,
+        longitude: asset.longitude,
+        durationSeconds: asset.videoDurationSeconds,
+      );
 
   /// Scans dives from the last [pollLookback] and stamps the poll time.
   /// Runs the same pipeline as a manual scan, so a failure mid-way leaves
@@ -262,27 +166,17 @@ class LightroomScanService {
     return summary;
   }
 
-  /// Confirms an ambiguous suggestion: creates the media row for the
-  /// suggestion's dive and removes every candidate row for the asset.
-  /// Filename/GPS/duration are not stored on suggestions; the row carries
-  /// the identity fields, and the store pipeline supplies display bytes.
+  /// See [ConnectorScanCore.prepareSuggestion].
+  Future<PreparedMedia?> prepareSuggestion({
+    required ConnectedAccount account,
+    required domain.PendingPhotoSuggestion suggestion,
+  }) => _core.prepareSuggestion(suggestion, account: account);
+
+  /// See [ConnectorScanCore.confirmSuggestion].
   Future<void> confirmSuggestion({
     required ConnectedAccount account,
     required domain.PendingPhotoSuggestion suggestion,
-  }) async {
-    final remoteAssetId = suggestion.remoteAssetId;
-    if (remoteAssetId == null) return;
-    await _attach(
-      LightroomAsset(
-        id: remoteAssetId,
-        subtype: 'image',
-        captureDate: suggestion.takenAt,
-      ),
-      diveId: suggestion.diveId,
-      account: account,
-    );
-    await _mediaRepository.deleteSuggestionsForRemoteAsset(remoteAssetId);
-  }
+  }) => _core.confirmSuggestion(account: account, suggestion: suggestion);
 
   Future<List<LightroomAsset>> _fetchCatalogAssets(
     String catalogId,
@@ -375,118 +269,5 @@ class LightroomScanService {
       } while (next != null);
     }
     return assets;
-  }
-
-  /// What placing media on a dive needs: its profile and its media clock.
-  /// Null when the dive is gone or has no profile to place anything on.
-  Future<_DivePlacement?> _placementFor(String diveId) async {
-    final dive = await _diveRepository.getDiveById(diveId);
-    if (dive == null || dive.profile.isEmpty) return null;
-    return (
-      profile: dive.profile,
-      clock: DiveMediaClock.forDive(
-        dive,
-        primarySourceEntry: await _diveRepository.getPrimarySourceEntry(diveId),
-      ),
-    );
-  }
-
-  /// Creates the media row for [asset] on [diveId] and places it.
-  ///
-  /// [placements] is a scan's per-dive cache of [_placementFor]; without one
-  /// (a single confirmed suggestion) the dive is read for this asset alone.
-  Future<void> _attach(
-    LightroomAsset asset, {
-    required String diveId,
-    required ConnectedAccount account,
-    Map<String, Future<_DivePlacement?>>? placements,
-  }) async {
-    final placement = await (placements == null
-        ? _placementFor(diveId)
-        : placements.putIfAbsent(diveId, () => _placementFor(diveId)));
-    final row = _prepare(
-      asset,
-      diveId: diveId,
-      account: account,
-      at: placement,
-    );
-    final saved = await _mediaRepository.createMedia(row.item);
-    final enrichment = row.enrichment;
-    if (enrichment != null) {
-      await _mediaRepository.saveEnrichment(enrichment);
-    }
-    _enqueueUpload(saved.id);
-  }
-
-  /// The media row [asset] becomes on [diveId], under a fresh id of its
-  /// own, with its place in the dive when [at] gives one.
-  PreparedMedia _prepare(
-    LightroomAsset asset, {
-    required String diveId,
-    required ConnectedAccount account,
-    required _DivePlacement? at,
-  }) {
-    final now = _now();
-    final item = domain.MediaItem(
-      id: const Uuid().v4(),
-      diveId: diveId,
-      mediaType: asset.isVideo
-          ? domain.MediaType.video
-          : domain.MediaType.photo,
-      takenAt: asset.captureDate!,
-      originalFilename: asset.fileName,
-      latitude: asset.latitude,
-      longitude: asset.longitude,
-      durationSeconds: asset.videoDurationSeconds,
-      sourceType: MediaSourceType.serviceConnector,
-      connectorAccountId: account.id,
-      remoteAssetId: asset.id,
-      createdAt: now,
-      updatedAt: now,
-    );
-    if (at == null) return (item: item, enrichment: null);
-    final result = _enrichmentService.calculateEnrichment(
-      profile: at.profile,
-      diveStartTime: at.clock.countsFrom,
-      photoTime: asset.captureDate!,
-    );
-    if (result.depthMeters == null &&
-        result.matchConfidence == domain.MatchConfidence.noProfile) {
-      return (item: item, enrichment: null);
-    }
-    return (
-      item: item,
-      enrichment: domain.MediaEnrichment(
-        id: '',
-        mediaId: item.id,
-        diveId: diveId,
-        depthMeters: result.depthMeters,
-        temperatureCelsius: result.temperatureCelsius,
-        elapsedSeconds: result.elapsedSeconds,
-        matchConfidence: result.matchConfidence,
-        timestampOffsetSeconds: result.timestampOffsetSeconds,
-        createdAt: now,
-      ),
-    );
-  }
-
-  /// Dive time bounds with the gallery scanner's fallbacks: entry falls
-  /// back to the dive's dateTime; exit to entry + runtime, or one hour.
-  ///
-  /// The window is the dive's as its camera reads it, so an asset is
-  /// matched, and fetched, on the clock [_placementFor] then places it by
-  /// (issue #4539).
-  DiveBounds _boundsFor(Dive dive) {
-    final entry = dive.entryTime ?? dive.dateTime;
-    final exit =
-        dive.exitTime ??
-        (dive.effectiveRuntime != null
-            ? entry.add(dive.effectiveRuntime!)
-            : entry.add(const Duration(minutes: 60)));
-    return DiveBounds(
-      diveId: dive.id,
-      entryTime: DiveMediaClock.onCameraClock(dive, entry),
-      exitTime: DiveMediaClock.onCameraClock(dive, exit),
-    );
   }
 }

@@ -89,5 +89,5 @@ CloudStorageProvider? accountSyncProvider(
   ).syncProvider(accountRowReference(accountId, kind)),
   AccountKind.googledrive || AccountKind.icloud =>
     (instanceFor ?? cloudProviderInstanceFor)(kind.cloudProviderType!),
-  AccountKind.adobeLightroom => null,
+  AccountKind.adobeLightroom || AccountKind.immich => null,
 };

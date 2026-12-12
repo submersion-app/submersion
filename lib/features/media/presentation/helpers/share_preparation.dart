@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/share_color_matrix.dart';
@@ -222,7 +223,7 @@ Future<void> deleteShareCopies(List<File> copies) async {
 }
 
 Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
-  final resolved = await ref.read(resolvedFullResolutionProvider(item).future);
+  final resolved = await ref.read(exportBytesProvider(item).future);
   if (resolved.isUnavailable || resolved.bytes == null) return null;
   return writeShareFileFor(ref, item, resolved.bytes!);
 }

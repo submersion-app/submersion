@@ -9,6 +9,7 @@ import 'package:submersion/core/services/accounts/adapters/dropbox_account_adapt
 import 'package:submersion/core/services/accounts/adapters/git_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/google_drive_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/icloud_account_adapter.dart';
+import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/lightroom_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/s3_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/webdav_account_adapter.dart';
@@ -72,9 +73,10 @@ final gitCredentialsStoreProvider = Provider<GitCredentialsStore>(
 /// One adapter instance per kind for the process lifetime (token caches and
 /// single-flight refresh live inside adapters).
 ///
-/// S3AccountAdapter is wired to [accountCredentialsStoreProvider] so a test
-/// override of that provider (in-memory keychain) reaches the adapter's
-/// credential reads/writes. Dropbox and Lightroom adapters use their own
+/// The S3, WebDAV, Git and Immich adapters are wired to
+/// [accountCredentialsStoreProvider] so a test override of that provider
+/// (in-memory keychain) reaches the adapter's credential reads/writes.
+/// Dropbox and Lightroom adapters use their own
 /// auth stores (DropboxAuthStore / LightroomAuthStore), overridden
 /// separately via their store factories when a test needs to.
 final accountProviderRegistryProvider = Provider<AccountProviderRegistry>(
@@ -96,5 +98,8 @@ final accountProviderRegistryProvider = Provider<AccountProviderRegistry>(
     GoogleDriveAccountAdapter(),
     ICloudAccountAdapter(),
     LightroomAccountAdapter(),
+    ImmichAccountAdapter(
+      credentials: ref.watch(accountCredentialsStoreProvider),
+    ),
   ]),
 );

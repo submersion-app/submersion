@@ -1,0 +1,365 @@
+import 'package:uuid/uuid.dart';
+
+import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/enrichment_service.dart';
+import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart'
+    as domain;
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
+import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
+
+/// Counters for one connector scan run.
+class ConnectorScanSummary {
+  int examined = 0;
+  int attached = 0;
+  int suggested = 0;
+  int skippedExisting = 0;
+  int skippedNoCaptureTime = 0;
+}
+
+/// A remote photo or video, whatever service it comes from.
+class ConnectorAsset {
+  const ConnectorAsset({
+    required this.id,
+    required this.isVideo,
+    required this.takenAt,
+    this.fileName,
+    this.width,
+    this.height,
+    this.latitude,
+    this.longitude,
+    this.durationSeconds,
+  });
+
+  /// Stored as the row's `remoteAssetId`.
+  final String id;
+  final bool isVideo;
+
+  /// Wall-clock capture time stored as UTC; null when the service has none.
+  final DateTime? takenAt;
+  final String? fileName;
+  final int? width;
+  final int? height;
+  final double? latitude;
+  final double? longitude;
+  final int? durationSeconds;
+}
+
+/// A dive's profile and the clock its media is placed against.
+typedef ConnectorDivePlacement = ({
+  List<DiveProfilePoint> profile,
+  DiveMediaClock clock,
+});
+
+/// A capture-time query span.
+typedef ConnectorScanSpan = ({DateTime start, DateTime end});
+
+/// The source-independent half of a connector scan: dive windows,
+/// matching, dedup, and the rows and suggestions a match becomes.
+///
+/// Dedup runs before row creation against remote asset ids on synced
+/// media rows, so re-scans and second-device scans are idempotent.
+class ConnectorScanCore {
+  ConnectorScanCore({
+    required MediaRepository mediaRepository,
+    required DiveRepository diveRepository,
+    required void Function(String mediaId) enqueueUpload,
+    EnrichmentService enrichmentService = const EnrichmentService(),
+    DivePhotoMatcher matcher = const DivePhotoMatcher(),
+    DateTime Function()? now,
+  }) : _mediaRepository = mediaRepository,
+       _diveRepository = diveRepository,
+       _enqueueUpload = enqueueUpload,
+       _enrichmentService = enrichmentService,
+       _matcher = matcher,
+       _now = now ?? DateTime.now;
+
+  final MediaRepository _mediaRepository;
+  final DiveRepository _diveRepository;
+  final void Function(String mediaId) _enqueueUpload;
+  final EnrichmentService _enrichmentService;
+  final DivePhotoMatcher _matcher;
+  final DateTime Function() _now;
+
+  /// Merged query spans (entry - preBuffer to exit + postBuffer), so a day
+  /// of repetitive dives is one API query, not one per dive.
+  static List<ConnectorScanSpan> mergeWindows(List<DiveBounds> bounds) {
+    if (bounds.isEmpty) return const [];
+    final windows =
+        bounds
+            .map(
+              (b) => (
+                start: b.entryTime.subtract(DivePhotoMatcher.preBuffer),
+                end: b.exitTime.add(DivePhotoMatcher.postBuffer),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    final merged = [windows.first];
+    for (final w in windows.skip(1)) {
+      final last = merged.last;
+      if (!w.start.isAfter(last.end)) {
+        if (w.end.isAfter(last.end)) {
+          merged[merged.length - 1] = (start: last.start, end: w.end);
+        }
+      } else {
+        merged.add(w);
+      }
+    }
+    return merged;
+  }
+
+  /// Dive bounds with the gallery scanner's fallbacks: entry falls back to
+  /// dateTime; exit to entry + runtime, or one hour. The bounds are on the
+  /// camera's clock, the one [placementFor] places by (issue #4539).
+  static DiveBounds boundsFor(Dive dive) {
+    final entry = dive.entryTime ?? dive.dateTime;
+    final exit =
+        dive.exitTime ??
+        (dive.effectiveRuntime != null
+            ? entry.add(dive.effectiveRuntime!)
+            : entry.add(const Duration(minutes: 60)));
+    return DiveBounds(
+      diveId: dive.id,
+      entryTime: DiveMediaClock.onCameraClock(dive, entry),
+      exitTime: DiveMediaClock.onCameraClock(dive, exit),
+    );
+  }
+
+  /// Matches each asset once against [bounds]. Skips assets without a
+  /// capture time and those already linked on any device, and, with
+  /// [skipSuggested], those already suggested: a scan of many dives would
+  /// suggest them again, but a scan of one dive must still find them, or a
+  /// photo once suggested could never be added by scanning its dive.
+  Future<List<(ConnectorAsset, TimestampMatch)>> match(
+    Iterable<ConnectorAsset> assets, {
+    required List<DiveBounds> bounds,
+    required ConnectorScanSummary summary,
+    bool skipSuggested = true,
+  }) async {
+    final existing = await _mediaRepository.getConnectorRemoteAssetIds();
+    final suggested = skipSuggested
+        ? await _mediaRepository.getPendingSuggestionRemoteAssetIds()
+        : const <String>{};
+    final seenThisScan = <String>{};
+    final matched = <(ConnectorAsset, TimestampMatch)>[];
+    for (final asset in assets) {
+      if (!seenThisScan.add(asset.id)) continue;
+      summary.examined++;
+      final takenAt = asset.takenAt;
+      if (takenAt == null) {
+        summary.skippedNoCaptureTime++;
+        continue;
+      }
+      if (existing.contains(asset.id) || suggested.contains(asset.id)) {
+        summary.skippedExisting++;
+        continue;
+      }
+      matched.add((
+        asset,
+        _matcher.matchTimestamp(takenAt: takenAt, dives: bounds),
+      ));
+    }
+    return matched;
+  }
+
+  /// Attaches the confident matches of [matched] and suggests the ambiguous
+  /// ones, counting both in [summary].
+  Future<void> apply(
+    List<(ConnectorAsset, TimestampMatch)> matched, {
+    required ConnectedAccount account,
+    required ConnectorScanSummary summary,
+  }) async {
+    // Read each dive once per scan, not once per photo.
+    final placements = <String, Future<ConnectorDivePlacement?>>{};
+    for (final (asset, match) in matched) {
+      switch (match.kind) {
+        case TimestampMatchKind.none:
+          break;
+        case TimestampMatchKind.confident:
+          await attach(
+            asset,
+            diveId: match.diveId!,
+            account: account,
+            placements: placements,
+          );
+          summary.attached++;
+        case TimestampMatchKind.ambiguous:
+          for (final diveId in match.candidateDiveIds) {
+            await _mediaRepository.createPendingSuggestion(
+              domain.PendingPhotoSuggestion(
+                id: '',
+                diveId: diveId,
+                platformAssetId: asset.id,
+                takenAt: asset.takenAt!,
+                createdAt: _now(),
+                connectorAccountId: account.id,
+                remoteAssetId: asset.id,
+              ),
+            );
+          }
+          summary.suggested++;
+      }
+    }
+  }
+
+  /// The rows [matched] would attach to [dive], placed but not written: the
+  /// sitting holds them until Save (issue #4527). A one-dive scan never
+  /// suggests.
+  Future<List<PreparedMedia>> prepareForDive(
+    List<(ConnectorAsset, TimestampMatch)> matched, {
+    required Dive dive,
+    required ConnectedAccount account,
+  }) async {
+    final placement = matched.isEmpty ? null : await _placementIn(dive);
+    return [
+      for (final (asset, match) in matched)
+        if (match.kind == TimestampMatchKind.confident)
+          prepare(asset, diveId: dive.id, account: account, at: placement),
+    ];
+  }
+
+  /// Null when [dive] has no profile.
+  Future<ConnectorDivePlacement?> _placementIn(Dive dive) async =>
+      dive.profile.isEmpty
+      ? null
+      : (
+          profile: dive.profile,
+          clock: DiveMediaClock.forDive(
+            dive,
+            primarySourceEntry: await _diveRepository.getPrimarySourceEntry(
+              dive.id,
+            ),
+          ),
+        );
+
+  /// The row accepting [suggestion] would write, placed on its dive but
+  /// not written: the dive's sitting holds it until Save (issue #4527).
+  /// A suggestion keeps no filename, GPS, duration or media type, so a
+  /// connector that can read the asset passes it as [asset]; without it
+  /// the row is a photo with only a capture time.
+  Future<PreparedMedia?> prepareSuggestion(
+    domain.PendingPhotoSuggestion suggestion, {
+    required ConnectedAccount account,
+    ConnectorAsset? asset,
+  }) async {
+    final remoteAssetId = suggestion.remoteAssetId;
+    if (remoteAssetId == null) return null;
+    return prepare(
+      asset ??
+          ConnectorAsset(
+            id: remoteAssetId,
+            isVideo: false,
+            takenAt: suggestion.takenAt,
+          ),
+      diveId: suggestion.diveId,
+      account: account,
+      at: await placementFor(suggestion.diveId),
+    );
+  }
+
+  /// Attaches the asset to the suggestion's dive and removes every
+  /// candidate row for it. Suggestions store no filename, GPS or duration.
+  Future<void> confirmSuggestion({
+    required ConnectedAccount account,
+    required domain.PendingPhotoSuggestion suggestion,
+  }) async {
+    final remoteAssetId = suggestion.remoteAssetId;
+    if (remoteAssetId == null) return;
+    await attach(
+      ConnectorAsset(
+        id: remoteAssetId,
+        isVideo: false,
+        takenAt: suggestion.takenAt,
+      ),
+      diveId: suggestion.diveId,
+      account: account,
+      placements: {},
+    );
+    await _mediaRepository.deleteSuggestionsForRemoteAsset(remoteAssetId);
+  }
+
+  /// Null when the dive is gone or has no profile.
+  Future<ConnectorDivePlacement?> placementFor(String diveId) async {
+    final dive = await _diveRepository.getDiveById(diveId);
+    return dive == null ? null : _placementIn(dive);
+  }
+
+  /// [placements] caches [placementFor] per dive for one scan.
+  Future<void> attach(
+    ConnectorAsset asset, {
+    required String diveId,
+    required ConnectedAccount account,
+    required Map<String, Future<ConnectorDivePlacement?>> placements,
+  }) async {
+    final placement = await placements.putIfAbsent(
+      diveId,
+      () => placementFor(diveId),
+    );
+    final row = prepare(asset, diveId: diveId, account: account, at: placement);
+    final saved = await _mediaRepository.createMedia(row.item);
+    final enrichment = row.enrichment;
+    if (enrichment != null) {
+      await _mediaRepository.saveEnrichment(enrichment);
+    }
+    _enqueueUpload(saved.id);
+  }
+
+  /// The row [asset] becomes on [diveId], placed when [at] is given.
+  PreparedMedia prepare(
+    ConnectorAsset asset, {
+    required String diveId,
+    required ConnectedAccount account,
+    required ConnectorDivePlacement? at,
+  }) {
+    final now = _now();
+    final takenAt = asset.takenAt!;
+    final item = domain.MediaItem(
+      id: const Uuid().v4(),
+      diveId: diveId,
+      mediaType: asset.isVideo
+          ? domain.MediaType.video
+          : domain.MediaType.photo,
+      takenAt: takenAt,
+      originalFilename: asset.fileName,
+      latitude: asset.latitude,
+      longitude: asset.longitude,
+      width: asset.width,
+      height: asset.height,
+      durationSeconds: asset.durationSeconds,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: account.id,
+      remoteAssetId: asset.id,
+      createdAt: now,
+      updatedAt: now,
+    );
+    if (at == null) return (item: item, enrichment: null);
+    final result = _enrichmentService.calculateEnrichment(
+      profile: at.profile,
+      diveStartTime: at.clock.countsFrom,
+      photoTime: takenAt,
+    );
+    if (result.depthMeters == null &&
+        result.matchConfidence == domain.MatchConfidence.noProfile) {
+      return (item: item, enrichment: null);
+    }
+    return (
+      item: item,
+      enrichment: domain.MediaEnrichment(
+        id: '',
+        mediaId: item.id,
+        diveId: diveId,
+        depthMeters: result.depthMeters,
+        temperatureCelsius: result.temperatureCelsius,
+        elapsedSeconds: result.elapsedSeconds,
+        matchConfidence: result.matchConfidence,
+        timestampOffsetSeconds: result.timestampOffsetSeconds,
+        createdAt: now,
+      ),
+    );
+  }
+}
