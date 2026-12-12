@@ -7,6 +7,8 @@ import 'package:submersion/features/agent_access/data/writes/write_plan.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -315,6 +317,44 @@ void main() {
         db.diveTanks,
       )..where((r) => r.id.equals('t1'))).getSingle();
       expect(row.o2Percent, 29.0);
+    });
+
+    // A value the diver asks an agent to set is the diver's, as one typed on
+    // the dive page is, so a re-parse keeps it (issue #5057).
+    test('an update marks the cylinder values it changes', () async {
+      await h.run([
+        update('t1', {
+          'o2_fraction': 0.32,
+          'start_pressure_bar': 200.0,
+          'end_pressure_bar': 70.0,
+        }),
+      ]);
+
+      final row = await (db.select(
+        db.diveTanks,
+      )..where((r) => r.id.equals('t1'))).getSingle();
+      expect(HandSetMarks.decode(row.handSetFields), {
+        CylinderHandSetField.gasMix.name,
+        CylinderHandSetField.endPressure.name,
+      });
+    });
+
+    test('a revert takes the marks back with the values', () async {
+      final result = await h.run([
+        update('t1', {'volume_l': 12.0}),
+      ]);
+      Future<DiveTank> stored() => (db.select(
+        db.diveTanks,
+      )..where((r) => r.id.equals('t1'))).getSingle();
+      expect(HandSetMarks.decode((await stored()).handSetFields), {
+        CylinderHandSetField.volume.name,
+      });
+
+      await h.revert(result);
+
+      final row = await stored();
+      expect(row.volume, isNull);
+      expect(HandSetMarks.decode(row.handSetFields), isEmpty);
     });
 
     test('a tank changed alone after the preview is stale', () async {

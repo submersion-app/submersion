@@ -9,7 +9,6 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/missing_computer_attacher.dart';
@@ -1349,25 +1348,17 @@ class DiveReimportService {
     if (eventsRaw is! List) return;
 
     // The diver's own events (annotations, hand-added bookmarks) are not
-    // the file's to replace (#4109).
-    final deleted = await (db.delete(
-      db.diveProfileEvents,
-    )..where((t) => t.diveId.equals(diveId) & nonUserEvent(t))).go();
-    // One tombstone for the dive's events, not one per event (#1926). Logged
-    // before the fresh events are staged below, so their clocks are newer
-    // and a peer applying the scope keeps them. The kept user events are
-    // re-stamped for the same reason.
-    if (deleted > 0) {
-      await _syncRepository.logScopedDeletion(
-        EventScopeTombstone(diveId: diveId),
-      );
-      await restampUserEvents(
-        db: db,
-        sync: _syncRepository,
-        diveId: diveId,
-        now: now.millisecondsSinceEpoch,
-      );
-    }
+    // the file's to replace (#4109), and keep their clocks. A file's events
+    // carry no computer, so each deleted one is tombstoned by its own id: a
+    // dive-wide scope also took, on a peer, the events of a computer another
+    // device combined into this dive before the two synced. Logged before
+    // the fresh events are staged below, so their clocks are newer.
+    await deleteReplacedEvents(
+      db: db,
+      sync: _syncRepository,
+      diveId: diveId,
+      computerId: null,
+    );
     final kept = await (db.select(
       db.diveProfileEvents,
     )..where((t) => t.diveId.equals(diveId))).get();

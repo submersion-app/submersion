@@ -1537,37 +1537,21 @@ class DiveComputerRepository {
                 .getSingleOrNull() !=
             null;
 
-    // One tombstone for the cleared events (#1926), scoped like the delete
-    // and written in its transaction. Without one, peers kept the old events
-    // beside the re-imported ones. importProfile stamps the fresh events
-    // after this, so their clocks are newer and peers keep them.
-    await _db.transaction(() async {
-      // The diver's own events are not the download's to replace (#4109).
-      final deletedEvents =
-          await (_db.delete(_db.diveProfileEvents)..where(
-                (t) =>
-                    t.diveId.equals(diveId) &
-                    nonUserEvent(t) &
-                    (sharedDive
-                        ? t.computerId.equals(computerId)
-                        : const Constant(true)),
-              ))
-              .go();
-      if (deletedEvents > 0) {
-        await _syncRepository.logScopedDeletion(
-          EventScopeTombstone(
-            diveId: diveId,
-            computerId: sharedDive ? computerId : null,
-          ),
-        );
-        await restampUserEvents(
-          db: _db,
-          sync: _syncRepository,
-          diveId: diveId,
-          now: DateTime.now().millisecondsSinceEpoch,
-        );
-      }
-    });
+    // The cleared events' tombstones (#1926), written in the delete's
+    // transaction: one scope for this computer's events, and one per row of
+    // another computer or none, never a dive-wide scope, which would also
+    // take a computer a peer combined into the dive before the two synced.
+    // importProfile stamps the fresh events after this, so their clocks are
+    // newer and peers keep them. The diver's own events stay (#4109).
+    await _db.transaction(
+      () => deleteReplacedEvents(
+        db: _db,
+        sync: _syncRepository,
+        diveId: diveId,
+        computerId: computerId,
+        onlyComputer: sharedDive,
+      ),
+    );
     if (sharedDive) {
       await _tankSeries.deleteOwnedByComputer(diveId, computerId);
     } else {
@@ -2376,11 +2360,30 @@ class DiveComputerRepository {
             slotMatched.addAll(missing.map((t) => t.index));
           }
         } else {
+          // A row that names this computer's index takes that index (a
+          // planned dive's fill records it, issue #2002): the plan's order
+          // is the diver's, so the computer's cylinder 1 can sit at order 0
+          // with its unused cylinder 0 appended after it. Such a row takes
+          // nothing by its order, or the index at its order would reach the
+          // wrong cylinder. Every other row keeps the order match.
+          final indexedRows = <String>{};
+          for (final tank in existingTanks) {
+            final index = tank.sourceTankIndex;
+            if (tank.computerId != computerId || index == null) continue;
+            indexedRows.add(tank.id);
+            if (index < 0 || tankIdsByIndex.containsKey(index)) continue;
+            tankIdsByIndex[index] = tank.id;
+            slotMatched.add(index);
+          }
           for (final tank in existingTanks) {
             tankIdByGas.putIfAbsent((
               tank.o2Percent,
               tank.hePercent,
             ), () => tank.id);
+            if (indexedRows.contains(tank.id) ||
+                slotMatched.contains(tank.tankOrder)) {
+              continue;
+            }
             tankIdsByIndex[tank.tankOrder] = tank.id;
           }
         }

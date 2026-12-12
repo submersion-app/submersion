@@ -2503,6 +2503,17 @@ class UddfFullImportService {
         tankInfo['transmitterSerial'] = transmitterSerial;
       }
 
+      // The computer's index of this cylinder (app-specific, written by our
+      // own export), so a re-parse of the restored dive pairs it as the
+      // original was paired. -1 is a row that takes no computer cylinder.
+      final sourceTankIndex = int.tryParse(
+        UddfImportParsers.getElementText(tankDataElement, 'sourcetankindex') ??
+            '',
+      );
+      if (sourceTankIndex != null && sourceTankIndex >= -1) {
+        tankInfo['sourceTankIndex'] = sourceTankIndex;
+      }
+
       // The values the diver set by hand (app-specific, issue #5057)
       final handSetFields = UddfImportParsers.getElementText(
         tankDataElement,

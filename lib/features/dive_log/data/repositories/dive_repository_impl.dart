@@ -10110,6 +10110,7 @@ class DiveRepository {
                 isPrimary: s.isPrimary,
                 sourceId: s.sourceId,
                 computerId: s.computerId,
+                isEdit: s.isEdit == true,
               ),
           ];
         }
@@ -10533,6 +10534,36 @@ class DiveRepository {
     >
     series,
   ) async {
+    await restoreProfileSeries(diveId, [
+      for (final s in series)
+        (
+          sourceId: s.sourceId,
+          computerId: s.computerId,
+          isPrimary: s.isPrimary,
+          isEdit: null,
+          samples: s.samples,
+        ),
+    ]);
+  }
+
+  /// [restoreSourceProfiles] with each series' edit mark, as the backup
+  /// recorded it: a dive whose live profile was the diver's edit comes back
+  /// with that edit marked, so a re-parse keeps it rather than replacing it
+  /// as the computer's recording. A null mark leaves the series' kind to its
+  /// shape, as for a series written before the mark existed (issue #4386).
+  Future<void> restoreProfileSeries(
+    String diveId,
+    List<
+      ({
+        String? sourceId,
+        String? computerId,
+        bool isPrimary,
+        bool? isEdit,
+        List<ProfileSample> samples,
+      })
+    >
+    series,
+  ) async {
     if (series.isEmpty) return;
     try {
       await _db.transaction(() async {
@@ -10542,6 +10573,7 @@ class DiveRepository {
             computerId: s.computerId,
             sourceId: s.sourceId,
             isPrimary: s.isPrimary,
+            isEdit: s.isEdit,
             samples: s.samples,
           );
         }

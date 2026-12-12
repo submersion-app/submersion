@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
     show TankPressureSample;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -326,7 +327,9 @@ class TankPressureRepository {
   /// [includePressures] false leaves the start and end pressures with their
   /// rows: an editing sitting writes those with the cylinders it already
   /// swapped them on, and exchanges only what the cylinder write leaves
-  /// alone (issue #4527).
+  /// alone (issue #4527). When the pressures move, their hand-set marks move
+  /// with them, so a pressure the diver set stays theirs on its new row and
+  /// the computer's reading left behind is not kept (issue #5057).
   Future<void> exchangeTankSources({
     required String diveId,
     required String tankIdA,
@@ -370,6 +373,9 @@ class TankPressureRepository {
         endPressure: includePressures
             ? Value(b.endPressure)
             : const Value.absent(),
+        handSetFields: includePressures
+            ? Value(exchangedPressureMarks(a, b))
+            : const Value.absent(),
       ),
     );
     await (_db.update(
@@ -384,6 +390,9 @@ class TankPressureRepository {
             : const Value.absent(),
         endPressure: includePressures
             ? Value(a.endPressure)
+            : const Value.absent(),
+        handSetFields: includePressures
+            ? Value(exchangedPressureMarks(b, a))
             : const Value.absent(),
       ),
     );

@@ -25,7 +25,7 @@ import 'package:submersion/features/dive_computer/data/services/reparse_owner_se
 import 'package:submersion/core/profile/surfacing_pressure.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
+import 'package:submersion/core/services/sync/rewrite_row_ids.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/data/services/bailout_gas_claim.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_dive_mode.dart';
@@ -518,10 +518,14 @@ class ReparseService {
         // The diver's own events are not the parse's to replace (#4109).
         // A re-parse replaces the computer's events, switches and pressure
         // series outright, so a parser fix can also remove a false record.
-        await _deleteAndTombstone(
-          'diveProfileEvents',
-          await nonUserEventIds(db, diveId),
+        // The scope names this source's computer, never the whole dive: a
+        // peer may hold another computer's events on it that this device
+        // has not seen yet, and this parse replaces none of them.
+        await deleteReplacedEvents(
+          db: db,
+          sync: _sync,
           diveId: diveId,
+          computerId: computerId,
         );
         if (rewritesSwitches) {
           await _deleteAndTombstone(
@@ -671,10 +675,10 @@ class ReparseService {
 
       if (sourceChanged) await stage('diveDataSources', [sourceRowId]);
       if (rewritesEvents) {
-        await stage(
-          'diveProfileEvents',
-          await _idsOf(db.diveProfileEvents, diveId),
-        );
+        // Only the events this parse inserted. The diver's own were left as
+        // they were, and a fresh stamp on one would let this device's copy
+        // beat a move or delete of it made on another device.
+        await stage('diveProfileEvents', await nonUserEventIds(db, diveId));
       }
       if (cylindersWritten.isNotEmpty) {
         // A written cylinder a later step merged away is tombstoned instead.
@@ -875,8 +879,8 @@ class ReparseService {
   }
 
   /// Deletes the [entityType] rows [ids], every one of them on [diveId], and
-  /// tombstones them: events with one scope tombstone for the dive (#1926),
-  /// anything else with one tombstone per row, written in one batch.
+  /// tombstones them, one tombstone per row, written in one batch. Events go
+  /// through [deleteReplacedEvents] instead.
   Future<void> _deleteAndTombstone(
     String entityType,
     List<String> ids, {
@@ -884,7 +888,6 @@ class ReparseService {
   }) async {
     if (ids.isEmpty) return;
     final table = switch (entityType) {
-      'diveProfileEvents' => 'dive_profile_events',
       'gasSwitches' => 'gas_switches',
       TankPressureSeriesRepository.entityType => 'tank_pressure_series',
       _ => throw ArgumentError.value(entityType, 'entityType'),
@@ -898,22 +901,7 @@ class ReparseService {
         chunk,
       );
     }
-    if (entityType == 'diveProfileEvents') {
-      // The ids are every event on the dive but the diver's own, which is
-      // exactly what the dive scope covers on a peer. The re-inserted events
-      // are staged after this, so their clocks are newer and the scope keeps
-      // them.
-      await _sync.logScopedDeletion(EventScopeTombstone(diveId: diveId));
-      // The user events kept above must outlive that scope on peers too.
-      await restampUserEvents(
-        db: db,
-        sync: _sync,
-        diveId: diveId,
-        now: DateTime.now().millisecondsSinceEpoch,
-      );
-    } else {
-      await _sync.logDeletions(entityType: entityType, recordIds: ids);
-    }
+    await _sync.logDeletions(entityType: entityType, recordIds: ids);
   }
 
   /// Count how many sources for a given computer have raw data vs not.
@@ -1011,6 +999,10 @@ class ReparseService {
   static DateTime? _parsedEntryTime(pigeon.ParsedDive parsed) =>
       parsedDiveStartTime(parsed);
 
+  /// The source columns a re-parse records about itself rather than about
+  /// the dive: a change to only these is not one a peer must take.
+  static const _bookkeepingSourceColumns = {'libdivecomputer_version'};
+
   /// Writes this parse's snapshot over [prior], returning whether any value
   /// changed. A parse that changes nothing leaves the row alone, its clock
   /// and [DiveDataSourcesData.lastParsedAt] included (issue #5529).
@@ -1078,7 +1070,24 @@ class ReparseService {
           ? Value(rawFingerprint)
           : const Value.absent(),
     );
-    if (changedColumns(values, prior).isEmpty) return false;
+    final changed = changedColumns(values, prior);
+    if (changed.isEmpty) return false;
+    if (changed.difference(_bookkeepingSourceColumns).isEmpty) {
+      // Only the version of the library that parsed the bytes moved, as it
+      // does on every dive after an app update. The row resolves whole-row by
+      // clock, so a fresh stamp here would let this device's stale copy undo
+      // a primary switch, split or removal made on another device. Written
+      // without a clock or a stage: it rides with the row's next real change.
+      await (db.update(
+        db.diveDataSources,
+      )..where((t) => t.id.equals(prior.id))).write(
+        DiveDataSourcesCompanion(
+          libdivecomputerVersion: values.libdivecomputerVersion,
+          lastParsedAt: Value(now),
+        ),
+      );
+      return false;
+    }
     await (db.update(
       db.diveDataSources,
     )..where((t) => t.id.equals(prior.id))).write(
@@ -1317,6 +1326,13 @@ class ReparseService {
     if (await _profileSeries.anySeriesMatches(matchingParents, samples)) return;
     if (insertLive) await _profileSeries.demoteSeries(liveParents);
     await _profileSeries.insertSeries(
+      // The same id another device re-parsing this source writes, so the
+      // two fresh series merge into one (see RewriteRowIds).
+      id: await RewriteRowIds(db).next(
+        entityType: ProfileSeriesRepository.entityType,
+        table: 'dive_profile_series',
+        seed: '$diveId:$sourceId',
+      ),
       diveId: diveId,
       computerId: computerId,
       sourceId: sourceId,
@@ -1537,14 +1553,28 @@ class ReparseService {
     if (switches.isEmpty) return const [];
 
     final nowMs = now.millisecondsSinceEpoch;
+    // Minted before the batch, which takes no awaits: each switch the same
+    // id another device re-parsing this computer writes (see RewriteRowIds).
+    final rowIds = RewriteRowIds(db);
+    final minted = <(GasSwitchEvent, String, String)>[];
+    for (final sw in switches) {
+      final tankId = tankIdsByIndex[sw.toTankIndex];
+      if (tankId == null) continue;
+      if (held.contains((tankId, sw.timeSeconds))) continue;
+      minted.add((
+        sw,
+        tankId,
+        await rowIds.next(
+          entityType: 'gasSwitches',
+          table: 'gas_switches',
+          seed: '$diveId:${computerId ?? ''}:$tankId:${sw.timeSeconds}',
+        ),
+      ));
+    }
     final ids = <String>[];
 
     await db.batch((batch) {
-      for (final sw in switches) {
-        final tankId = tankIdsByIndex[sw.toTankIndex];
-        if (tankId == null) continue;
-        if (held.contains((tankId, sw.timeSeconds))) continue;
-        final id = _uuid.v4();
+      for (final (sw, tankId, id) in minted) {
         ids.add(id);
         batch.insert(
           db.gasSwitches,
@@ -1935,7 +1965,13 @@ class ReparseService {
         final added = defaultPreset == null
             ? tank
             : applyDefaultPresetToTanks([tank], defaultPreset).single;
-        final newTankId = _uuid.v4();
+        // The same id another device re-parsing this source gives the
+        // cylinder, so the two merge into one (see RewriteRowIds).
+        final newTankId = await RewriteRowIds(db).next(
+          entityType: 'diveTanks',
+          table: 'dive_tanks',
+          seed: '$diveId:$sourceId:${added.index}',
+        );
         tankIdsByIndex[added.index] = newTankId;
         written.add(newTankId);
         await db
@@ -2112,6 +2148,13 @@ class ReparseService {
       final tankId = tankIdsByIndex[entry.key];
       if (tankId == null || entry.value.isEmpty) continue;
       await _tankSeries.insertSeries(
+        // The same id another device re-parsing this source writes, so the
+        // two fresh series merge into one (see RewriteRowIds).
+        id: await RewriteRowIds(db).next(
+          entityType: TankPressureSeriesRepository.entityType,
+          table: 'tank_pressure_series',
+          seed: '$diveId:$sourceId:$tankId',
+        ),
         diveId: diveId,
         tankId: tankId,
         computerId: computerId,

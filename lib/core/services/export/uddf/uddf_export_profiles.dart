@@ -1,5 +1,7 @@
 import 'package:submersion/core/services/export/uddf/uddf_dive_chunk.dart';
+import 'package:submersion/core/services/export/uddf/uddf_edited_profiles.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_sightings_hydration.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_source_export.dart';
@@ -24,12 +26,17 @@ const int kUddfProfileChunkSize = 50;
 /// The backup asks for one run at a time and lets it go once written, so
 /// neither the reads nor the export hold more than one run's recordings
 /// (issue #4249). A dive with no recorded samples keeps its empty profile.
+///
+/// A dive with one source whose live profile is the diver's edit also
+/// carries that edit and the recording beneath it ([loadEditedProfiles]),
+/// so a restore keeps the edit an edit.
 UddfDiveChunkLoader databaseUddfDiveChunks({
   required DiveRepository diveRepository,
   required TankPressureRepository tankPressureRepository,
   required Future<List<DiveSourceExport>> Function(List<String> diveIds)
   fetchSources,
   SpeciesRepository? speciesRepository,
+  ProfileSeriesRepository? profileSeriesRepository,
 }) => (dives) async {
   final ids = [for (final dive in dives) dive.id];
   final profiles = await diveRepository.getMergedProfilesForDives(ids);
@@ -40,6 +47,7 @@ UddfDiveChunkLoader databaseUddfDiveChunks({
     speciesRepository ?? SpeciesRepository(),
     ids,
   );
+  final sources = await fetchSources(ids);
   return UddfDiveChunk(
     dives: [
       for (final dive in dives)
@@ -51,6 +59,10 @@ UddfDiveChunkLoader databaseUddfDiveChunks({
         ),
     ],
     tankPressures: pressures,
-    sources: await fetchSources(ids),
+    sources: sources,
+    editedProfiles: await loadEditedProfiles(
+      profileSeriesRepository ?? ProfileSeriesRepository(),
+      sources,
+    ),
   );
 };

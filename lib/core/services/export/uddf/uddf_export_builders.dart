@@ -2164,6 +2164,15 @@ class UddfExportBuilders {
           if (includeIdentity && transmitterSerial != null) {
             builder.element('transmitterserial', nest: transmitterSerial);
           }
+          // The computer's index of this cylinder (app-specific): once the
+          // diver removes or reorders a cylinder its order no longer says
+          // which cylinder of the computer's it is, and a restore without
+          // this pairs the next re-parse by order, writing the computer's
+          // other cylinder over this one. Absent means "same as order".
+          final sourceTankIndex = tank.sourceTankIndex;
+          if (sourceTankIndex != null) {
+            builder.element('sourcetankindex', nest: '$sourceTankIndex');
+          }
           // The values the diver set by hand (app-specific, issue #5057):
           // without them a restored dive's next re-parse or resync would
           // overwrite those values.

@@ -1666,8 +1666,9 @@ void main() {
       });
     });
 
-    test('keeps a user-authored annotation and re-stamps it newer than the '
-        'scope tombstone', () async {
+    test('keeps a user-authored annotation without re-stamping it', () async {
+      // No scope reaches a user event on a peer inside the compatibility
+      // floor, and a fresh stamp would let this copy beat a peer's move.
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await seedEvent(diveId, id: 'ev-old');
@@ -1697,13 +1698,10 @@ void main() {
       expect(events.map((e) => e.id), isNot(contains('ev-old')));
       final kept = events.singleWhere((e) => e.id == 'ann-1');
       expect(kept.description, 'felt sick');
-      final scope = (await db.select(db.deletionLog).get()).singleWhere(
-        (d) => d.entityType == EventScopeTombstone.entityType,
-      );
+      expect(kept.hlc, isNull, reason: 'left as it was');
       expect(
-        Hlc.parse(kept.hlc!).compareTo(Hlc.parse(scope.originHlc!)),
-        greaterThan(0),
-        reason: 'a peer applying the scope must keep the annotation',
+        (await db.select(db.syncRecords).get()).map((r) => r.recordId),
+        isNot(contains('ann-1')),
       );
     });
 
@@ -2004,16 +2002,23 @@ void main() {
         now: DateTime(2026, 9, 3),
       );
 
-      // One tombstone for the dive's events, not one per event (#1926).
+      // A file's events carry no computer, so each deleted one has its own
+      // tombstone: a dive-wide scope would also take, on a peer, the events
+      // of a computer another device combined into the dive.
       final tombstones = await db.select(db.deletionLog).get();
       expect(
-        tombstones.where((r) => r.entityType == 'diveProfileEvents'),
+        tombstones
+            .where((r) => r.entityType == 'diveProfileEvents')
+            .map((r) => r.recordId),
+        ['ev-old'],
+      );
+      expect(
+        tombstones.where((r) => r.entityType == EventScopeTombstone.entityType),
         isEmpty,
       );
-      final scope = tombstones.singleWhere(
-        (r) => r.entityType == EventScopeTombstone.entityType,
+      final tombstone = tombstones.singleWhere(
+        (r) => r.entityType == 'diveProfileEvents',
       );
-      expect(scope.recordId, diveId);
 
       final pending = await syncRepository.getPendingRecords();
       final pendingEvents = [
@@ -2024,9 +2029,8 @@ void main() {
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(diveId))).get();
       expect(pendingEvents, unorderedEquals(fresh.map((e) => e.id)));
-      // A peer deletes only events that predate the scope; the fresh ones
-      // must be newer or they would go too.
-      final scopeClock = Hlc.parse(scope.originHlc!);
+      // The fresh events are newer than the delete, whatever their ids.
+      final scopeClock = Hlc.parse(tombstone.originHlc!);
       for (final e in fresh) {
         expect(Hlc.parse(e.hlc!).compareTo(scopeClock), greaterThan(0));
       }

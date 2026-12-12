@@ -3718,18 +3718,34 @@ class UddfEntityImporter {
               ),
           ]);
         }
-        // Each depth series under its source, as the tank series above.
+        // Each depth series under its source, as the tank series above. A
+        // diver's edit stays an edit, so a re-parse keeps it rather than
+        // replacing it as the computer's recording; a file that marks none
+        // restores as it always has.
         if (perSourceProfiles.isNotEmpty) {
           try {
-            await repos.diveRepository.restoreSourceProfiles(diveId, [
-              for (final s in perSourceProfiles)
-                (
-                  sourceId: sourceIdByOrdinal[s.sourceOrdinal],
-                  computerId: computerIdByOrdinal[s.computerOrdinal],
-                  isPrimary: s.isPrimary,
-                  samples: s.samples,
-                ),
-            ]);
+            if (perSourceProfiles.any((s) => s.isEdit != null)) {
+              await repos.diveRepository.restoreProfileSeries(diveId, [
+                for (final s in perSourceProfiles)
+                  (
+                    sourceId: sourceIdByOrdinal[s.sourceOrdinal],
+                    computerId: computerIdByOrdinal[s.computerOrdinal],
+                    isPrimary: s.isPrimary,
+                    isEdit: s.isEdit,
+                    samples: s.samples,
+                  ),
+              ]);
+            } else {
+              await repos.diveRepository.restoreSourceProfiles(diveId, [
+                for (final s in perSourceProfiles)
+                  (
+                    sourceId: sourceIdByOrdinal[s.sourceOrdinal],
+                    computerId: computerIdByOrdinal[s.computerOrdinal],
+                    isPrimary: s.isPrimary,
+                    samples: s.samples,
+                  ),
+              ]);
+            }
           } catch (e, stackTrace) {
             _log.error(
               'Failed to restore the source profiles of dive $diveId; '
@@ -3970,6 +3986,9 @@ class UddfEntityImporter {
           // (issue #4347): every cylinder at 0 left their order arbitrary.
           order: t['order'] as int? ?? index,
           transmitterSerial: t['transmitterSerial'] as String?,
+          // Which of its computer's cylinders this is, as the backup wrote
+          // it; the computer itself is restored with the source rows.
+          sourceTankIndex: t['sourceTankIndex'] as int?,
           // How long the source log says the tank was breathed (MacDive,
           // issue #1496).
           usageDuration: t['usageDuration'] as Duration?,
