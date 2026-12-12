@@ -60393,6 +60393,47 @@ abstract class AppLocalizations {
   /// **'Your scales from Settings, by water type'**
   String get trips_visibilityScale_useDefaultSubtitle;
 
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate visibility?'**
+  String get trips_visibilityReRate_title;
+
+  /// Body of the dialog offered after a trip's visibility scale changes
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  String get trips_visibilityReRate_body;
+
+  /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})'**
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  );
+
+  /// Button of the re-rate dialog that rewrites the dives' visibility ranges on the trip's new scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate dives'**
+  String get trips_visibilityReRate_apply;
+
+  /// Button of the re-rate dialog that leaves the dives' stored visibility as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as logged'**
+  String get trips_visibilityReRate_keep;
+
+  /// Snackbar after dives were re-rated on a trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Re-rated {count} dive} other{Re-rated {count} dives}}'**
+  String trips_visibilityReRate_done(int count);
+
   /// No description provided for @trips_edit_hint_location.
   ///
   /// In en, this message translates to:
