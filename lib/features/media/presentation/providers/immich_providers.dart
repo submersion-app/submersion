@@ -162,7 +162,8 @@ String? immichWebUrlOf(
 }
 
 /// An Immich video streamed from the server with the account's key; null
-/// for anything else, or without the key here.
+/// for anything else, without the key here, or in a browser, whose player
+/// sends no request headers and so no key.
 Future<StreamPlayback?> immichStreamPlayback(
   Ref ref,
   media.MediaItem item,
@@ -170,7 +171,8 @@ Future<StreamPlayback?> immichStreamPlayback(
   final assetId = item.remoteAssetId;
   if (!item.isVideo ||
       item.sourceType != MediaSourceType.serviceConnector ||
-      assetId == null) {
+      assetId == null ||
+      ref.read(deviceCapabilitiesProvider).isBrowser) {
     return null;
   }
   final account = immichAccountOf(

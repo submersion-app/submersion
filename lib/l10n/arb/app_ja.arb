@@ -20757,6 +20757,7 @@
   "settings_immich_scan_summary": "リンク{attached}件、候補{suggested}件、リンク済み{skipped}件",
   "settings_immich_scan_failed": "前回のスキャンに失敗しました",
   "media_immich_scanTooltip": "Immichから写真をスキャン",
+  "media_scanMenu_tooltip": "写真を探す",
   "media_immich_openInImmich": "Immichで開く",
   "media_immich_suggestions_title": "Immich からの候補",
   "changeLog_label_connectorPoll": "Immich から新しい写真をリンクしました",

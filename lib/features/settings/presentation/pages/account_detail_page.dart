@@ -8,6 +8,7 @@ import 'package:submersion/core/services/accounts/account_provider_adapter.dart'
 import 'package:submersion/core/services/accounts/account_usage_service.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_rules.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
@@ -246,8 +247,19 @@ class _Details extends ConsumerWidget {
     }
     await _dropExtraCopies(container);
     await service.remove(group);
+    await _clearConnectorState(container);
     _refreshWith(container);
     navigator.maybePop();
+  }
+
+  /// An Immich account's scan choices (albums, automatic check, partners)
+  /// and this device's poll state go with it, as Lightroom's do when it is
+  /// disconnected: nothing else would ever read or remove them.
+  Future<void> _clearConnectorState(ProviderContainer container) async {
+    if (group.kind != AccountKind.immich) return;
+    for (final row in group.rows) {
+      await container.read(immichConnectorStateProvider(row.id)).clear();
+    }
   }
 
   /// An account backups are also copied to (issue #3782) stops getting

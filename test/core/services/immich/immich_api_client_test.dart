@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -309,6 +310,34 @@ void main() {
   });
 
   group('ImmichAsset.fromJson', () {
+    test('a field of an unexpected type reads as missing, never throws', () {
+      final a = ImmichAsset.fromJson({
+        'id': 'p1',
+        'type': 'IMAGE',
+        'originalFileName': 7,
+        'ownerId': 3,
+        'localDateTime': '2026-05-01T10:00:00.000Z',
+        'exifInfo': {
+          'exifImageWidth': '4032',
+          'latitude': '27.9',
+          'longitude': true,
+        },
+      })!;
+
+      expect(a.originalFileName, '');
+      expect(a.ownerId, isNull);
+      expect(a.width, isNull);
+      expect(a.latitude, isNull);
+      expect(a.longitude, isNull);
+      expect(ImmichUser.fromJson({'id': 'u1', 'name': 5})!.name, '');
+      expect(
+        ImmichAlbum.fromJson({'id': 'al1', 'albumName': 1, 'ownerId': 2}),
+        isA<ImmichAlbum>()
+            .having((a) => a.name, 'name', '')
+            .having((a) => a.ownerId, 'ownerId', isNull),
+      );
+    });
+
     test('reads localDateTime as wall clock and the exif details', () {
       final a = ImmichAsset.fromJson({
         'id': 'v1',
@@ -389,6 +418,24 @@ void main() {
     expect(normalizeImmichBaseUrl('photos.example.com'), isNull);
     expect(normalizeImmichBaseUrl('ftp://photos.example.com'), isNull);
     expect(normalizeImmichBaseUrl(''), isNull);
+    // The /api paths would land in the query or fragment.
+    expect(normalizeImmichBaseUrl('https://photos.example.com/?tab=1'), isNull);
+    expect(normalizeImmichBaseUrl('https://photos.example.com/#/'), isNull);
+  });
+
+  test('a server that never answers reads as unreachable, in time', () async {
+    final hung = Completer<http.StreamedResponse>();
+    final api = ImmichApiClient(
+      baseUrl,
+      apiKey,
+      client: _HangingClient(hung.future),
+      responseTimeout: const Duration(milliseconds: 20),
+    );
+    await expectLater(api.me(), throwsKind(ImmichErrorKind.unreachable));
+    await expectLater(
+      api.originalStream('a1'),
+      throwsKind(ImmichErrorKind.unreachable),
+    );
   });
 
   test('immichKeyRejectedMessage knows a kept refusal from other errors', () {
@@ -409,4 +456,14 @@ void main() {
     );
     expect(immichKeyRejectedMessage('SocketException: keyRejected'), isFalse);
   });
+}
+
+/// A client whose requests wait on [response], which never completes.
+class _HangingClient extends http.BaseClient {
+  _HangingClient(this.response);
+
+  final Future<http.StreamedResponse> response;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => response;
 }

@@ -112272,6 +112272,12 @@ abstract class AppLocalizations {
   /// **'Scan Immich for photos'**
   String get media_immich_scanTooltip;
 
+  /// Tooltip of a photos card's menu that holds only scans for photos (device gallery, photo services), when nothing can be added by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for photos'**
+  String get media_scanMenu_tooltip;
+
   /// Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name
   ///
   /// In en, this message translates to:

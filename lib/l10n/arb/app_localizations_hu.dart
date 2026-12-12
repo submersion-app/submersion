@@ -71826,6 +71826,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
 
   @override
+  String get media_scanMenu_tooltip => 'Fotók keresése';
+
+  @override
   String get media_immich_suggestions_title => 'Javaslatok az Immichből';
 
   @override

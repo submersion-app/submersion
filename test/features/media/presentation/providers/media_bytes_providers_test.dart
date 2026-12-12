@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Size;
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,8 @@ import 'package:submersion/features/media/data/resolvers/media_store_resolver.da
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -187,4 +190,105 @@ void main() {
     expect(result.isAvailable, isTrue);
     expect(result.bytes, equals(Uint8List.fromList(bytes)));
   });
+
+  group('originals', () {
+    final rendition = Uint8List.fromList([1, 1, 1]);
+    final full = Uint8List.fromList([2, 2, 2, 2]);
+    final photo = MediaItem(
+      id: 'm-1',
+      diveId: 'd-1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: 'immich1',
+      remoteAssetId: 'a-1',
+      takenAt: DateTime(2026, 8, 12),
+      createdAt: DateTime(2026, 8, 12),
+      updatedAt: DateTime(2026, 8, 12),
+    );
+
+    ProviderContainer withOriginal(MediaSourceData? original) {
+      final c = ProviderContainer(
+        overrides: [
+          mediaSourceResolverRegistryProvider.overrideWithValue(
+            MediaSourceResolverRegistry({
+              MediaSourceType.serviceConnector: _OriginalResolver(
+                rendition: BytesData(bytes: rendition),
+                original: original,
+              ),
+            }),
+          ),
+          mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('both serve the original when the resolver has it', () async {
+      final c = withOriginal(BytesData(bytes: full));
+      expect(
+        (await c.read(mediaOriginalOnlyBytesProvider(photo).future)).bytes,
+        full,
+      );
+      expect(
+        (await c.read(mediaOriginalBytesProvider(photo).future)).bytes,
+        full,
+      );
+    });
+
+    test('with no original to be had, the zoom gets nothing and sharing '
+        'gets the rendition', () async {
+      final c = withOriginal(
+        const UnavailableData(kind: UnavailableKind.signInRequired),
+      );
+      final only = await c.read(mediaOriginalOnlyBytesProvider(photo).future);
+      expect(only.isUnavailable, isTrue);
+      expect(only.bytes, isNull);
+      expect(
+        (await c.read(mediaOriginalBytesProvider(photo).future)).bytes,
+        rendition,
+      );
+    });
+
+    test('a resolver without originals gives the zoom nothing', () async {
+      final c = withOriginal(null);
+      expect(
+        (await c.read(
+          mediaOriginalOnlyBytesProvider(photo).future,
+        )).isUnavailable,
+        isTrue,
+      );
+    });
+  });
+}
+
+/// A connector resolver serving [rendition], and [original] as its original
+/// (none at all when null: it then is no [OriginalBytesResolver] in effect).
+class _OriginalResolver implements MediaSourceResolver, OriginalBytesResolver {
+  _OriginalResolver({required this.rendition, this.original});
+
+  final MediaSourceData rendition;
+  final MediaSourceData? original;
+
+  @override
+  MediaSourceType get sourceType => MediaSourceType.serviceConnector;
+
+  @override
+  bool canResolveOnThisDevice(MediaItem item) => true;
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) async => rendition;
+
+  @override
+  Future<MediaSourceData> resolveThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) async => rendition;
+
+  @override
+  Future<MediaSourceData> resolveOriginal(MediaItem item) async =>
+      original ?? const UnavailableData(kind: UnavailableKind.notFound);
+
+  @override
+  Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
 }

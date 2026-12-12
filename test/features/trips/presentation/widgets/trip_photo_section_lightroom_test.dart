@@ -49,8 +49,8 @@ void main() {
     var taps = 0;
     await pump(tester, onLightroomScanPressed: () => taps++);
 
-    // The scans sit in the add menu, under the device scan.
-    await tester.tap(find.byTooltip('Add photos'));
+    // The scans sit in one menu; with nothing to add it is named for them.
+    await tester.tap(find.byTooltip('Scan for photos'));
     await tester.pumpAndSettle();
     final item = find.text('Scan Lightroom');
     expect(item, findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
     await pump(tester);
     // The device scan alone: a plain button, with no menu to hold Lightroom.
     expect(find.byTooltip('Scan device gallery'), findsOneWidget);
-    expect(find.byTooltip('Add photos'), findsNothing);
+    expect(find.byTooltip('Scan for photos'), findsNothing);
     expect(find.text('Scan Lightroom'), findsNothing);
   });
 
@@ -73,7 +73,7 @@ void main() {
       'false even with a handler (pending Adobe review)', (tester) async {
     lightroomUiEnabled = false;
     await pump(tester, onLightroomScanPressed: () {});
-    expect(find.byTooltip('Add photos'), findsNothing);
+    expect(find.byTooltip('Scan for photos'), findsNothing);
     expect(find.text('Scan Lightroom'), findsNothing);
   });
 }

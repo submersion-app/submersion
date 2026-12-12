@@ -20758,6 +20758,7 @@
   "settings_immich_scan_summary": "{attached} összekapcsolva, {suggested} javasolva, {skipped} már összekapcsolva",
   "settings_immich_scan_failed": "Az utolsó vizsgálat sikertelen volt",
   "media_immich_scanTooltip": "Fotók keresése az Immichben",
+  "media_scanMenu_tooltip": "Fotók keresése",
   "media_immich_openInImmich": "Megnyitás az Immichben",
   "media_immich_suggestions_title": "Javaslatok az Immichből",
   "changeLog_label_connectorPoll": "Új fotók összekapcsolva az Immichből",

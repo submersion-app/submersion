@@ -49,15 +49,26 @@ String? normalizeImmichBaseUrl(String raw) {
   final uri = Uri.tryParse(url);
   if (uri == null || uri.host.isEmpty) return null;
   if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+  // The /api paths go after the address: a query or fragment would take
+  // them in, and every request would reach the server's home page.
+  if (uri.hasQuery || uri.hasFragment) return null;
   return url;
 }
 
 /// Read-only Immich client. The API key travels in the `x-api-key` header
 /// and is never logged.
 class ImmichApiClient {
-  ImmichApiClient(this.baseUrl, String apiKey, {http.Client? client})
-    : _client = client ?? http.Client(),
-      headers = Map.unmodifiable({'x-api-key': apiKey});
+  ImmichApiClient(
+    this.baseUrl,
+    String apiKey, {
+    http.Client? client,
+    this.responseTimeout = defaultResponseTimeout,
+  }) : _client = client ?? http.Client(),
+       headers = Map.unmodifiable({'x-api-key': apiKey});
+
+  /// How long a request waits for the server to start answering. A body
+  /// may take longer (a video's original streams for as long as it needs).
+  static const Duration defaultResponseTimeout = Duration(seconds: 30);
 
   /// Normalized, see [normalizeImmichBaseUrl].
   final String baseUrl;
@@ -66,6 +77,11 @@ class ImmichApiClient {
   final Map<String, String> headers;
 
   final http.Client _client;
+
+  /// See [defaultResponseTimeout]. A server that accepts the connection and
+  /// never answers would otherwise hold a scan, and every later scan of the
+  /// account waiting behind it, for good.
+  final Duration responseTimeout;
 
   static const _pageSize = 1000;
 
@@ -195,7 +211,7 @@ class ImmichApiClient {
     final request = _get(_uri('/assets/$id/original'))..headers.addAll(headers);
     final http.StreamedResponse response;
     try {
-      response = await _client.send(request);
+      response = await _client.send(request).timeout(responseTimeout);
     } on Object {
       throw const ImmichApiException(ImmichErrorKind.unreachable);
     }
@@ -230,7 +246,9 @@ class ImmichApiClient {
     request.headers.addAll(headers);
     final http.Response response;
     try {
-      response = await http.Response.fromStream(await _client.send(request));
+      response = await http.Response.fromStream(
+        await _client.send(request).timeout(responseTimeout),
+      );
     } on Object {
       throw const ImmichApiException(ImmichErrorKind.unreachable);
     }

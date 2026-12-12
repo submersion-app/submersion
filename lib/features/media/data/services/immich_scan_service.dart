@@ -233,11 +233,8 @@ class ImmichScanService {
     final ownerId = readTimeline && !includePartners
         ? (await api.me()).id
         : null;
-    for (final span in readTimeline ? spans : const <ConnectorScanSpan>[]) {
-      final found = await api.searchByTakenRange(
-        span.start.subtract(utcOffsetMargin),
-        span.end.add(utcOffsetMargin),
-      );
+    for (final span in readTimeline ? _widened(spans) : const []) {
+      final found = await api.searchByTakenRange(span.start, span.end);
       addAll([
         for (final asset in found)
           if (ownerId == null || (asset.ownerId ?? ownerId) == ownerId) asset,
@@ -259,6 +256,26 @@ class ImmichScanService {
       }
     }
     return byId.values;
+  }
+
+  /// [spans] each widened by [utcOffsetMargin], then merged: dives on
+  /// consecutive days overlap once widened, and one search reads them all
+  /// instead of each reading its neighbour's hours again.
+  static List<ConnectorScanSpan> _widened(List<ConnectorScanSpan> spans) {
+    final merged = <ConnectorScanSpan>[];
+    for (final span in spans) {
+      final start = span.start.subtract(utcOffsetMargin);
+      final end = span.end.add(utcOffsetMargin);
+      final last = merged.isEmpty ? null : merged.last;
+      if (last != null && !start.isAfter(last.end)) {
+        if (end.isAfter(last.end)) {
+          merged[merged.length - 1] = (start: last.start, end: end);
+        }
+      } else {
+        merged.add((start: start, end: end));
+      }
+    }
+    return merged;
   }
 
   static ConnectorAsset _toConnectorAsset(ImmichAsset asset) => ConnectorAsset(

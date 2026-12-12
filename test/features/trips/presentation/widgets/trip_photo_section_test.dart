@@ -203,9 +203,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Alone in the add control, it is a plain button, not a menu.
+      // Alone in the add control, it is a plain button with its own icon.
       expect(find.byTooltip('Add photos'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.add_photo_alternate));
+      await tester.tap(find.byIcon(Icons.add_photo_alternate_outlined));
       expect(addPressed, isTrue);
     });
 

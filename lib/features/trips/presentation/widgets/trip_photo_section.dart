@@ -100,7 +100,10 @@ class TripPhotoSection extends ConsumerWidget {
                 // One add control holds the scans too, so the header
                 // stays short on a phone with photo services signed in.
                 MediaAddMenu(
-                  tooltip: context.l10n.trips_photos_addPhotos,
+                  // A menu of scans alone is not named for adding.
+                  tooltip: onAddPressed == null
+                      ? context.l10n.media_scanMenu_tooltip
+                      : context.l10n.trips_photos_addPhotos,
                   adds: [
                     if (onAddPressed case final onAdd?)
                       MediaAddEntry(

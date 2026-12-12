@@ -192,6 +192,16 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
       return;
     }
     addMediaToSitting(session, [HeldMediaRow(prepared)]);
+    // Keyed by the held row, whose account may name what an older
+    // suggestion left out.
+    final assetId = prepared.item.remoteAssetId;
+    if (assetId == null) return;
+    clearAcceptedSuggestionsAtSave(
+      session,
+      connectorAccountId: prepared.item.connectorAccountId,
+      remoteAssetId: assetId,
+      clear: ref.read(mediaRepositoryProvider).deleteSuggestionsForRemoteAsset,
+    );
   }
 
   void _dismiss(WidgetRef ref, domain.PendingPhotoSuggestion suggestion) {

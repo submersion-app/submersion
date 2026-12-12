@@ -109,6 +109,12 @@ class _Repository extends MediaRepository {
 
   @override
   Future<void> dismissPendingSuggestion(String id) async => dismissed.add(id);
+
+  final cleared = <String>[];
+
+  @override
+  Future<void> deleteSuggestionsForRemoteAsset(String remoteAssetId) async =>
+      cleared.add(remoteAssetId);
 }
 
 accounts.ConnectedAccount _account(String id, AccountKind kind) =>
@@ -291,6 +297,42 @@ void main() {
     // The held card is gone; the other stays.
     expect(find.byTooltip('Add to this dive'), findsOneWidget);
     expect(repository.dismissed, isEmpty);
+  });
+
+  testWidgets("an accepted asset's suggestions go at Save, on every dive", (
+    tester,
+  ) async {
+    final session = openSitting();
+    final (_, _, repository) = await pump(
+      tester,
+      session,
+      suggestions: [_suggestion('s1', 'im1')],
+    );
+
+    await tester.tap(find.byTooltip('Add to this dive'));
+    await tester.pumpAndSettle();
+    expect(repository.cleared, isEmpty);
+
+    await session.runHeldWrites();
+
+    // Gone with it, they cannot come back once the photo is unlinked.
+    expect(repository.cleared, ['asset-s1']);
+  });
+
+  test('a row taken out before Save keeps its suggestions', () async {
+    final session = openSitting();
+    final cleared = <String>[];
+    clearAcceptedSuggestionsAtSave(
+      session,
+      connectorAccountId: 'im1',
+      remoteAssetId: 'asset-s1',
+      clear: (id) async => cleared.add(id),
+    );
+
+    // No row for asset-s1 is held in the sitting.
+    await session.runHeldWrites();
+
+    expect(cleared, isEmpty);
   });
 
   testWidgets('accepting an asset the server lost dismisses it instead', (

@@ -73437,6 +73437,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_immich_scanTooltip => 'فحص Immich بحثا عن الصور';
 
   @override
+  String get media_scanMenu_tooltip => 'البحث عن الصور';
+
+  @override
   String get media_immich_suggestions_title => 'مقترحة من Immich';
 
   @override

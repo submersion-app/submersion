@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
@@ -14,6 +15,14 @@ const _log = LoggerService('connectorVideoShare');
 /// what the app stores for it is a poster frame, never the video.
 bool isConnectorVideo(MediaItem item) =>
     item.isVideo && item.sourceType == MediaSourceType.serviceConnector;
+
+/// Where in the item's share folder its downloaded original goes: a folder
+/// of its own, keeping the file's name. The corrected copy is written beside
+/// it in the share folder under the same name with `.mp4`, which for an
+/// `.mp4` original (or `.MP4` on a disk that ignores case) would otherwise
+/// be the very file the encoder reads.
+String connectorVideoShareName(MediaItem item) =>
+    p.join('original', item.shareFilename);
 
 /// Fetches the file a shared connector video goes out as.
 typedef ConnectorVideoShare = Future<File?> Function(MediaItem item);
@@ -42,9 +51,14 @@ Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
       .read(immichAccountAdapterProvider)
       .clientFor(account);
   if (client == null) return null;
-  final target = await shareTempFileFor(item, filename: item.shareFilename);
+  final target = await shareTempFileFor(
+    item,
+    filename: connectorVideoShareName(item),
+  );
   if (await target.exists() && await target.length() > 0) return target;
-  final part = File('${target.path}.part');
+  final part = File(
+    p.join(p.dirname(target.path), '${p.basename(target.path)}.part'),
+  );
   try {
     final sink = part.openWrite();
     try {

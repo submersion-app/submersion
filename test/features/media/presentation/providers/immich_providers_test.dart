@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_credentials_store.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -130,6 +131,7 @@ void main() {
   ProviderContainer container(
     List<domain.ConnectedAccount> rows, {
     AccountProviderAdapter? registered,
+    bool browser = false,
   }) {
     final accounts = _FakeAccounts(rows);
     final c = ProviderContainer(
@@ -141,6 +143,8 @@ void main() {
           AccountProviderRegistry([registered ?? adapter]),
         ),
         mediaStoreEnqueueProvider.overrideWithValue((_) {}),
+        if (browser)
+          deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
       ],
     );
     addTearDown(() async {
@@ -416,6 +420,13 @@ void main() {
         '$_server/api/assets/asset-1/video/playback',
       );
       expect(candidate.headers, {'x-api-key': _key});
+    });
+
+    test('is null in a browser, whose player sends no key', () async {
+      await adapter.saveApiKey('acc-1', _key);
+      final c = container([_account('acc-1')], browser: true);
+
+      expect(await c.read(_videoProbe(video).future), isNull);
     });
   });
 

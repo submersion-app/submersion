@@ -64,16 +64,20 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
             final (enabled, error) = snapshot.data ?? (true, null);
             return SwitchListTile(
               secondary: const Icon(Icons.autorenew),
-              // Marked while the last check here was refused or failed.
-              title: HealthMarkedTitle(
-                title: Text(l10n.settings_immich_autoPoll_title),
-                feature: DataFeature.media,
-                reasons: const {
-                  HealthReason.mediaImmichKeyRejected,
-                  HealthReason.mediaImmichFailing,
-                },
-                subjectId: mediaSetupImmich,
-              ),
+              // Marked while this account's last check here was refused or
+              // failed. The finding names one account of all, so the row's
+              // own error decides: another account's leaves this one alone.
+              title: error == null
+                  ? Text(l10n.settings_immich_autoPoll_title)
+                  : HealthMarkedTitle(
+                      title: Text(l10n.settings_immich_autoPoll_title),
+                      feature: DataFeature.media,
+                      reasons: const {
+                        HealthReason.mediaImmichKeyRejected,
+                        HealthReason.mediaImmichFailing,
+                      },
+                      subjectId: mediaSetupImmich,
+                    ),
               subtitle: Text(
                 error == null
                     ? l10n.settings_immich_autoPoll_subtitle

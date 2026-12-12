@@ -51,7 +51,8 @@ List<MediaAddEntry> photoServiceScanEntries(
 
 /// A photos card's one add control: what adds files ([adds]), then, below
 /// a divider, what scans for photos ([scans]). One entry in all is a plain
-/// button; none is nothing.
+/// button drawn with that entry's own icon, so a scan never shows as an
+/// add; none is nothing.
 ///
 /// The scans live here rather than as icons of their own so the header of
 /// a dive or trip card stays at a few controls on a phone, however many
@@ -73,18 +74,20 @@ class MediaAddMenu extends StatelessWidget {
     final entries = [...adds, ...scans];
     if (entries.isEmpty) return const SizedBox.shrink();
     final color = Theme.of(context).colorScheme.primary;
-    final icon = Icon(Icons.add_photo_alternate, color: color);
     if (entries.length == 1) {
       final only = entries.single;
       return IconButton(
-        icon: icon,
+        icon: IconTheme.merge(
+          data: IconThemeData(color: color),
+          child: only.icon,
+        ),
         visualDensity: VisualDensity.compact,
         tooltip: only.label,
         onPressed: only.onSelected,
       );
     }
     return PopupMenuButton<int>(
-      icon: icon,
+      icon: Icon(Icons.add_photo_alternate, color: color),
       tooltip: tooltip,
       onSelected: (index) => entries[index].onSelected(),
       itemBuilder: (context) => [

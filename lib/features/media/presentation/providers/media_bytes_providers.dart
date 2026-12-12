@@ -99,11 +99,12 @@ final mediaBytesProvider =
       return const ResolvedAssetResult(status: ResolutionStatus.unavailable);
     }, isAutoDispose: true);
 
-/// The original of [item] for sharing and export, where its resolver can
-/// fetch one ([OriginalBytesResolver]: an Immich photo); otherwise, or
-/// when the original cannot be had (offline, no key here), the same bytes
-/// as [mediaBytesProvider].
-final mediaOriginalBytesProvider =
+/// The original of [item] where its resolver can fetch one
+/// ([OriginalBytesResolver]: an Immich photo); unavailable otherwise, or
+/// when the original cannot be had (offline, no key here, a key without
+/// `asset.download`). For the viewer's zoom, which has the rendition
+/// already and wants nothing in its place.
+final mediaOriginalOnlyBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
       retainFor(ref, fullResolutionRetention);
       MediaSourceResolver? resolver;
@@ -129,6 +130,18 @@ final mediaOriginalBytesProvider =
           );
         }
       }
+      return const ResolvedAssetResult(status: ResolutionStatus.unavailable);
+    }, isAutoDispose: true);
+
+/// The original of [item] for sharing and export
+/// ([mediaOriginalOnlyBytesProvider]); where there is none to be had, the
+/// same bytes as [mediaBytesProvider].
+final mediaOriginalBytesProvider =
+    FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
+      final original = await ref.watch(
+        mediaOriginalOnlyBytesProvider(item).future,
+      );
+      if (!original.isUnavailable && original.bytes != null) return original;
       return ref.read(mediaBytesProvider(item).future);
     }, isAutoDispose: true);
 

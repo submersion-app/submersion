@@ -70787,6 +70787,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_immich_scanTooltip => 'סרוק את Immich לחיפוש תמונות';
 
   @override
+  String get media_scanMenu_tooltip => 'חיפוש תמונות';
+
+  @override
   String get media_immich_suggestions_title => 'מוצעות מ-Immich';
 
   @override

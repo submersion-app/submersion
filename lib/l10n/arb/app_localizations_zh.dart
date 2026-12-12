@@ -67731,6 +67731,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_immich_scanTooltip => '在 Immich 中扫描照片';
 
   @override
+  String get media_scanMenu_tooltip => '查找照片';
+
+  @override
   String get media_immich_suggestions_title => '来自 Immich 的建议';
 
   @override

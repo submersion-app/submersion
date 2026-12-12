@@ -23,6 +23,8 @@ import 'package:submersion/core/services/media_store/media_store_attach_state.da
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/accounts/account_location.dart';
+import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
@@ -97,6 +99,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     List<Override> overrides = const [],
+    List<AccountProviderAdapter> extraAdapters = const [],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -107,7 +110,7 @@ void main() {
             AccountCredentialsStore(storage: InMemoryKeychain()),
           ),
           accountProviderRegistryProvider.overrideWithValue(
-            AccountProviderRegistry([dropbox, s3]),
+            AccountProviderRegistry([dropbox, s3, ...extraAdapters]),
           ),
           // The real iCloud check answers on the real event loop, never on the
           // test's fake clock, and the add list waits for it (issue #4612).
@@ -456,6 +459,43 @@ void main() {
 
     expect(sync.signOutsBeforeDisconnect, [true]);
     expect(dropbox.disconnected, [account.id]);
+  });
+
+  testWidgets("removing an Immich account clears its scan choices and this "
+      "device's poll state", (tester) async {
+    late domain.ConnectedAccount account;
+    late ImmichConnectorState state;
+    await tester.runAsync(() async {
+      account = await accounts.create(
+        kind: AccountKind.immich,
+        label: 'immich.example.test',
+        accountIdentifier: 'https://immich.example.test',
+      );
+      state = ImmichConnectorState(prefs: prefs, accountId: account.id);
+      await state.setAlbumIds(['al1']);
+      await state.setAutoPollEnabled(false);
+      await state.setLastError('ImmichApiException(keyRejected, null)');
+    });
+    final keys = AccountCredentialsStore(storage: InMemoryKeychain());
+    await pumpPage(
+      tester,
+      extraAdapters: [ImmichAccountAdapter(credentials: keys)],
+    );
+
+    await openMenu(tester, 'Remove from all devices');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Remove from all devices'),
+      ),
+    );
+    await settle(tester);
+
+    await tester.runAsync(() async {
+      expect(await state.albumIds(), isEmpty);
+      expect(await state.autoPollEnabled(), isTrue);
+      expect(await state.lastError(), isNull);
+    });
   });
 
   testWidgets('signing out an account sync does not use leaves sync', (

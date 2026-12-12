@@ -20758,6 +20758,7 @@
   "settings_immich_scan_summary": "{attached} gekoppeld, {suggested} voorgesteld, {skipped} al gekoppeld",
   "settings_immich_scan_failed": "De laatste scan is mislukt",
   "media_immich_scanTooltip": "Immich doorzoeken naar foto's",
+  "media_scanMenu_tooltip": "Foto's zoeken",
   "media_immich_openInImmich": "Openen in Immich",
   "media_immich_suggestions_title": "Voorgesteld uit Immich",
   "changeLog_label_connectorPoll": "Nieuwe foto's gekoppeld uit Immich",

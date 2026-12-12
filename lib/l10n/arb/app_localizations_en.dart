@@ -71174,6 +71174,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_immich_scanTooltip => 'Scan Immich for photos';
 
   @override
+  String get media_scanMenu_tooltip => 'Scan for photos';
+
+  @override
   String get media_immich_suggestions_title => 'Suggested from Immich';
 
   @override

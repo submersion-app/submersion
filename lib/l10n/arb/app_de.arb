@@ -20883,6 +20883,7 @@
   "settings_immich_scan_summary": "{attached} verknüpft, {suggested} vorgeschlagen, {skipped} bereits verknüpft",
   "settings_immich_scan_failed": "Die letzte Suche ist fehlgeschlagen",
   "media_immich_scanTooltip": "Immich nach Fotos durchsuchen",
+  "media_scanMenu_tooltip": "Nach Fotos suchen",
   "media_immich_openInImmich": "In Immich öffnen",
   "media_immich_suggestions_title": "Vorgeschlagen aus Immich",
   "changeLog_label_connectorPoll": "Neue Fotos aus Immich verknüpft",

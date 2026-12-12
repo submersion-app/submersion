@@ -89,7 +89,7 @@ class _ConnectorOriginalLayerState
   Widget build(BuildContext context) {
     if (!_wanted || !_canLoad) return const SizedBox.shrink();
     final item = widget.item;
-    final resolved = ref.watch(mediaOriginalBytesProvider(item)).value;
+    final resolved = ref.watch(mediaOriginalOnlyBytesProvider(item)).value;
     final bytes = resolved?.bytes;
     if (resolved == null || resolved.isUnavailable || bytes == null) {
       return const SizedBox.shrink();

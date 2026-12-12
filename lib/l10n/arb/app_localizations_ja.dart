@@ -69275,6 +69275,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_immich_scanTooltip => 'Immichから写真をスキャン';
 
   @override
+  String get media_scanMenu_tooltip => '写真を探す';
+
+  @override
   String get media_immich_suggestions_title => 'Immich からの候補';
 
   @override

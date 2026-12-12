@@ -121,7 +121,11 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
   Widget build(BuildContext context) {
     final mediaList = widget.mediaList;
     final people = widget.people;
-    final immichSignedIn = ref.watch(immichSignedInIdsProvider).value;
+    // A browser's player sends no request headers, so no API key: there an
+    // Immich video opens in Immich instead.
+    final immichSignedIn = ref.watch(deviceCapabilitiesProvider).isBrowser
+        ? null
+        : ref.watch(immichSignedInIdsProvider).value;
     final gallery = PhotoViewGallery.builder(
       // Tag mode holds the page still, so dragging a box never swipes.
       scrollPhysics: people.active || widget.pagingLocked
@@ -146,7 +150,7 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // downloaded), so show the poster with an Open-in-Lightroom play
           // affordance instead of the local player, which would otherwise
           // fail with "video file not found". An Immich video streams its
-          // original on a device with the account's key.
+          // original on a device with the account's key, outside a browser.
           final immichPlays =
               immichSignedIn?.contains(item.connectorAccountId) ?? false;
           if (item.sourceType == MediaSourceType.serviceConnector &&

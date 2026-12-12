@@ -88,6 +88,27 @@ void main() {
       expect(taps, ['Add photos']);
     });
 
+    testWidgets('one scan alone shows as that scan, never as an add', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        (_, _) => const MediaAddMenu(
+          tooltip: 'Add',
+          scans: [
+            MediaAddEntry(
+              label: 'Scan gallery',
+              icon: Icon(Icons.image_search),
+              onSelected: _noop,
+            ),
+          ],
+        ),
+      );
+      expect(find.byIcon(Icons.image_search), findsOneWidget);
+      expect(find.byIcon(Icons.add_photo_alternate), findsNothing);
+      expect(find.byTooltip('Scan gallery'), findsOneWidget);
+    });
+
     testWidgets('no entry is nothing', (tester) async {
       await pump(tester, (_, _) => const MediaAddMenu(tooltip: 'Add'));
       expect(find.byType(IconButton), findsNothing);
@@ -143,3 +164,5 @@ void main() {
     });
   });
 }
+
+void _noop() {}

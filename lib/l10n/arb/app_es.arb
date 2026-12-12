@@ -20758,6 +20758,7 @@
   "settings_immich_scan_summary": "{attached} vinculadas, {suggested} sugeridas, {skipped} ya vinculadas",
   "settings_immich_scan_failed": "El último escaneo falló",
   "media_immich_scanTooltip": "Buscar fotos en Immich",
+  "media_scanMenu_tooltip": "Buscar fotos",
   "media_immich_openInImmich": "Abrir en Immich",
   "media_immich_suggestions_title": "Sugeridas desde Immich",
   "changeLog_label_connectorPoll": "Fotos nuevas vinculadas desde Immich",

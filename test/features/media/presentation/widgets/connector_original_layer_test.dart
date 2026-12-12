@@ -41,9 +41,13 @@ void main() {
   late ValueNotifier<PhotoZoom> zoom;
   late List<String> fetched;
 
+  /// What the original-only provider answers; null is no original to be had.
+  Uint8List? original;
+
   setUp(() {
     zoom = ValueNotifier((scale: 1.0, position: Offset.zero));
     fetched = [];
+    original = _png;
   });
 
   tearDown(() => zoom.dispose());
@@ -53,12 +57,17 @@ void main() {
       ProviderScope(
         overrides: [
           immichSignedInIdsProvider.overrideWith((ref) async => {'immich1'}),
-          mediaOriginalBytesProvider.overrideWith((ref, item) async {
+          mediaOriginalOnlyBytesProvider.overrideWith((ref, item) async {
             fetched.add(item.id);
-            return ResolvedAssetResult(
-              bytes: _png,
-              status: ResolutionStatus.resolved,
-            );
+            final bytes = original;
+            return bytes == null
+                ? const ResolvedAssetResult(
+                    status: ResolutionStatus.unavailable,
+                  )
+                : ResolvedAssetResult(
+                    bytes: bytes,
+                    status: ResolutionStatus.resolved,
+                  );
           }),
           diverAutoColorCorrectionProvider.overrideWithValue(false),
           colorEnrichmentProvider.overrideWith((ref, id) async => null),
@@ -99,6 +108,19 @@ void main() {
     await zoomTo(tester, 1);
     expect(find.byType(Image), findsOneWidget);
     expect(fetched, ['m1']);
+  });
+
+  testWidgets('with no original to be had, draws nothing over the preview', (
+    tester,
+  ) async {
+    // A key without asset.download, or offline: the preview must not be
+    // decoded a second time and drawn over itself.
+    original = null;
+    await pump(tester, _item());
+    await zoomTo(tester, 2);
+
+    expect(fetched, ['m1']);
+    expect(find.byType(Image), findsNothing);
   });
 
   testWidgets('a video never fetches its original', (tester) async {

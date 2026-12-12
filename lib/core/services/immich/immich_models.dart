@@ -1,5 +1,15 @@
 import 'package:submersion/core/util/wall_clock_utc.dart';
 
+// The parsers read each field by type and treat one of another type as
+// missing: a cast would throw a TypeError, which callers catching
+// exceptions do not catch, from one odd field of a server's answer.
+
+String? _string(Object? value) => value is String ? value : null;
+
+double? _double(Object? value) => value is num ? value.toDouble() : null;
+
+int? _int(Object? value) => value is num ? value.toInt() : null;
+
 /// The Immich user an API key belongs to.
 class ImmichUser {
   const ImmichUser({required this.id, required this.name, required this.email});
@@ -13,8 +23,8 @@ class ImmichUser {
   static ImmichUser? fromJson(Object? json) => switch (json) {
     {'id': final String id} => ImmichUser(
       id: id,
-      name: json['name'] as String? ?? '',
-      email: json['email'] as String? ?? '',
+      name: _string(json['name']) ?? '',
+      email: _string(json['email']) ?? '',
     ),
     _ => null,
   };
@@ -35,8 +45,8 @@ class ImmichAlbum {
   static ImmichAlbum? fromJson(Object? json) => switch (json) {
     {'id': final String id} => ImmichAlbum(
       id: id,
-      ownerId: json['ownerId'] as String?,
-      name: json['albumName'] as String? ?? '',
+      ownerId: _string(json['ownerId']),
+      name: _string(json['albumName']) ?? '',
     ),
     _ => null,
   };
@@ -119,24 +129,22 @@ class ImmichAsset {
       final takenAt = parseExternalDateAsWallClockUtc(local);
       if (takenAt == null || (type != 'IMAGE' && type != 'VIDEO')) return null;
       final exif = json['exifInfo'];
-      final exifMap = exif is Map<String, Object?> ? exif : const {};
+      final exifMap = exif is Map ? exif : const {};
       return ImmichAsset(
         id: id,
         isVideo: type == 'VIDEO',
-        originalFileName: json['originalFileName'] as String? ?? '',
+        originalFileName: _string(json['originalFileName']) ?? '',
         takenAt: takenAt,
         width: _int(exifMap['exifImageWidth']) ?? _int(json['width']),
         height: _int(exifMap['exifImageHeight']) ?? _int(json['height']),
-        latitude: (exifMap['latitude'] as num?)?.toDouble(),
-        longitude: (exifMap['longitude'] as num?)?.toDouble(),
+        latitude: _double(exifMap['latitude']),
+        longitude: _double(exifMap['longitude']),
         duration: parseImmichDuration(json['duration']),
-        ownerId: json['ownerId'] as String?,
+        ownerId: _string(json['ownerId']),
       );
     }
     return null;
   }
-
-  static int? _int(Object? value) => (value as num?)?.toInt();
 }
 
 /// Parses Immich's "h:mm:ss.ffffff" duration. Null for zero, which Immich

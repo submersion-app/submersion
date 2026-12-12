@@ -20758,6 +20758,7 @@
   "settings_immich_scan_summary": "{attached} קושרו, {suggested} הוצעו, {skipped} כבר מקושרות",
   "settings_immich_scan_failed": "הסריקה האחרונה נכשלה",
   "media_immich_scanTooltip": "סרוק את Immich לחיפוש תמונות",
+  "media_scanMenu_tooltip": "חיפוש תמונות",
   "media_immich_openInImmich": "פתח ב-Immich",
   "media_immich_suggestions_title": "מוצעות מ-Immich",
   "changeLog_label_connectorPoll": "קושרו תמונות חדשות מ-Immich",

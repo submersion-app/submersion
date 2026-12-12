@@ -41655,6 +41655,8 @@
   "@settings_immich_scan_failed": {"description": "Snackbar after an Immich scan that failed for a reason other than a server error"},
   "media_immich_scanTooltip": "Scan Immich for photos",
   "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
+  "media_scanMenu_tooltip": "Scan for photos",
+  "@media_scanMenu_tooltip": {"description": "Tooltip of a photos card's menu that holds only scans for photos (device gallery, photo services), when nothing can be added by hand"},
   "media_immich_suggestions_title": "Suggested from Immich",
   "@media_immich_suggestions_title": {"description": "Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name"},
   "settings_immich_albums_title": "Albums to scan",

@@ -35,3 +35,42 @@ void dismissSuggestionInSitting<T>(
       },
     );
 }
+
+/// The held change that clears accepted assets' suggestions at Save.
+const String suggestionAcceptKey = 'media.suggestions.accepted';
+
+/// Holds, beside an accepted suggestion's row, the removal at Save of every
+/// suggestion for its asset (an ambiguous match makes one per candidate
+/// dive), so none comes back once the photo is unlinked again. Runs only
+/// for an asset whose row the sitting still holds when it saves: a row
+/// taken out before Save keeps its suggestions.
+void clearAcceptedSuggestionsAtSave<T>(
+  EditSession<T> session, {
+  required String? connectorAccountId,
+  required String remoteAssetId,
+  required Future<void> Function(String remoteAssetId) clear,
+}) {
+  if (session.isDisposed || session.isFrozen) return;
+  final cardId = sittingMediaCardId(session);
+  if (cardId == null) return;
+  // Keyed as the sitting keys its rows ([mediaSameFileKey]).
+  final accepted = <String, String>{
+    ...?session.recall<Map<String, String>>(suggestionAcceptKey),
+    'remote:$connectorAccountId:$remoteAssetId': remoteAssetId,
+  };
+  session
+    ..remember(suggestionAcceptKey, accepted)
+    ..holdChange(
+      suggestionAcceptKey,
+      cardId: cardId,
+      write: () async {
+        final held = {
+          for (final a in sittingMedia(session).added)
+            ?mediaSameFileKey(a.preview),
+        };
+        for (final MapEntry(key: key, value: assetId) in accepted.entries) {
+          if (held.contains(key)) await clear(assetId);
+        }
+      },
+    );
+}

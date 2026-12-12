@@ -26,7 +26,11 @@ import 'package:submersion/features/media/data/services/connector_scan_state.dar
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
+import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
+import 'package:submersion/features/settings/presentation/providers/data_health_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/data_health/health_symbol.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -119,6 +123,7 @@ void main() {
     _Respond respond = _ada,
     bool mediaAttach = true,
     Widget? home,
+    FeatureHealth? mediaHealth,
   }) async {
     final client = MockClient((request) {
       requests.add(request);
@@ -145,6 +150,8 @@ void main() {
           deviceCapabilitiesProvider.overrideWithValue(
             DeviceCapabilities.web.copyWith(mediaAttach: mediaAttach),
           ),
+          if (mediaHealth != null)
+            mediaHealthProvider.overrideWithValue(mediaHealth),
         ],
         child: MaterialApp.router(
           // Pinned: the assertions match English strings.
@@ -636,6 +643,51 @@ void main() {
         await settle(tester);
 
         expect(find.text("Include partners' photos"), findsNothing);
+      });
+    });
+
+    group('the automatic check mark', () {
+      // Immich's finding names one account of all, the first refused.
+      final refused = pickHealth(DataFeature.media, const [
+        FeatureHealth(
+          feature: DataFeature.media,
+          level: HealthLevel.attention,
+          reason: HealthReason.mediaImmichKeyRejected,
+          subjectId: mediaSetupImmich,
+          name: 'other.example.test',
+        ),
+      ]);
+
+      Finder markOnCheckRow() => find.descendant(
+        of: find.ancestor(
+          of: find.text('Check for new photos automatically'),
+          matching: find.byType(SwitchListTile),
+        ),
+        matching: find.byType(HealthSymbol),
+      );
+
+      testWidgets("another account's failure leaves this row alone", (
+        tester,
+      ) async {
+        await seedAccount(tester);
+        await pumpPage(tester, mediaHealth: refused);
+        await settle(tester);
+
+        expect(markOnCheckRow(), findsNothing);
+      });
+
+      testWidgets("this account's own failure marks the row", (tester) async {
+        final account = await seedAccount(tester);
+        await tester.runAsync(
+          () => ImmichConnectorState(
+            prefs: prefs,
+            accountId: account.id,
+          ).setLastError('ImmichApiException(keyRejected, null)'),
+        );
+        await pumpPage(tester, mediaHealth: refused);
+        await settle(tester);
+
+        expect(markOnCheckRow(), findsOneWidget);
       });
     });
 

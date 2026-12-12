@@ -133,6 +133,7 @@ void main() {
     Set<String> signedIn = const {},
     Map<String, List<String>> albums = const {},
     Set<String> withoutPartners = const {},
+    List<Dive>? scanned,
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
@@ -157,7 +158,12 @@ void main() {
             body: Consumer(
               builder: (context, ref, _) => ElevatedButton(
                 onPressed: () => sitting == null
-                    ? runImmichScan(context, ref, _account('acc-1'), dives)
+                    ? runImmichScan(
+                        context,
+                        ref,
+                        _account('acc-1'),
+                        scanned ?? dives,
+                      )
                     : runImmichScanInSitting(context, ref, sitting),
                 child: const Text('scan'),
               ),
@@ -219,6 +225,17 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Scanning Immich...'), findsNothing);
+    });
+
+    testWidgets('with no dives it asked the server nothing, so a kept '
+        'failure stands', (tester) async {
+      await pump(tester, scanned: const []);
+      lastErrorsSet.clear();
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(lastErrorsSet, isEmpty);
     });
 
     testWidgets('words an Immich failure', (tester) async {

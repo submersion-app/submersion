@@ -203,6 +203,38 @@ void main() {
     expect(enqueued.toSet(), {photo.id, video.id});
   });
 
+  test('dives on consecutive days are one search once widened', () async {
+    final day1 = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    final day2 = await createDive(
+      entry: DateTime.utc(2026, 7, 2, 10),
+      exit: DateTime.utc(2026, 7, 2, 11),
+    );
+    // A week later: too far to share a search.
+    final later = await createDive(
+      entry: DateTime.utc(2026, 7, 9, 10),
+      exit: DateTime.utc(2026, 7, 9, 11),
+    );
+    final server = _FakeImmich();
+
+    await service(
+      server,
+    ).scanDives(account: account, dives: [day1, day2, later]);
+
+    expect(server.searches, [
+      (
+        after: DateTime.utc(2026, 6, 30, 19, 30),
+        before: DateTime.utc(2026, 7, 3, 2),
+      ),
+      (
+        after: DateTime.utc(2026, 7, 8, 19, 30),
+        before: DateTime.utc(2026, 7, 10, 2),
+      ),
+    ]);
+  });
+
   test('widens the search by 14 h each side and filters on the wall-clock '
       'capture time', () async {
     final dive = await createDive(
