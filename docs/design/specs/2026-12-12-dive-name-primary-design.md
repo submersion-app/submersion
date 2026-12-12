@@ -16,8 +16,9 @@ The name should lead wherever a dive is listed, with the site close by.
 - Unnamed dives render exactly as today.
 - A card whose title slot is "Dive Name" also gains the site line, instead
   of losing the site.
-- Dashboard one-line labels (latest profile, latest vs average, on this day)
-  prefer the name and fall back to the site.
+- Dashboard one-line labels (latest profile, latest vs average, on this day,
+  waiting for download, and the Last dive key number) prefer the name and
+  fall back to the site.
 - Screen readers hear the name first, then the site.
 
 ## Non-goals

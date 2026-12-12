@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 
@@ -641,6 +642,7 @@ void main() {
       String? siteName = 'San Francisco Wall',
       String? country = 'Mexico',
       String? code = 'MX',
+      bool isPlanned = false,
     }) async {
       await tester.pumpWidget(
         testApp(
@@ -670,6 +672,7 @@ void main() {
               maxDepth: 31.4,
               runtime: const Duration(minutes: 48),
               sortTimestamp: 0,
+              isPlanned: isPlanned,
             ),
             onTap: () {},
           ),
@@ -738,6 +741,16 @@ void main() {
       expect(name.length, 70);
       await pumpNamed(tester, name: name);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a named planned dive keeps its chip on the name row', (
+      tester,
+    ) async {
+      await pumpNamed(tester, isPlanned: true);
+      expect(
+        tester.getRect(find.byType(UnfilledDiveChip)).center.dy,
+        closeTo(tester.getRect(find.text('Deep Dive #3')).center.dy, 4),
+      );
     });
 
     testWidgets('the screen reader hears the name first', (tester) async {

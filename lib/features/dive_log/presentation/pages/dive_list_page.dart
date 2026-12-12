@@ -766,9 +766,6 @@ class DiveListTile extends ConsumerWidget {
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];
 
-    // Resolve the title and date lines from their slot assignments, keeping
-    // the legacy rendering when the slot holds its default field (mirrors
-    // CompactDiveListTile).
     // A named dive leads with its name and keeps the site on the line below
     // (issue #5470).
     final namedTitle = namedDiveTitle(
@@ -777,6 +774,9 @@ class DiveListTile extends ConsumerWidget {
       siteName: siteName,
     );
 
+    // Resolve the title and date lines from their slot assignments, keeping
+    // the legacy rendering when the slot holds its default field (mirrors
+    // CompactDiveListTile).
     String buildTitleText() {
       if (namedTitle != null) return namedTitle.name;
       if (summary != null && titleField != DiveField.siteName) {

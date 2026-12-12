@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -28,8 +29,13 @@ class _TestCardConfigNotifier extends CardViewConfigNotifier {
 }
 
 void main() {
-  DiveSummary summary({String? name, String? siteName}) => DiveSummary(
+  DiveSummary summary({
+    String? name,
+    String? siteName,
+    bool isPlanned = false,
+  }) => DiveSummary(
     id: 'd1',
+    isPlanned: isPlanned,
     diveNumber: 7,
     dateTime: DateTime(2024, 6, 1),
     name: name,
@@ -209,6 +215,27 @@ void main() {
 
       expect(find.text(long), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a named planned dive keeps its chip on the name row', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(
+            name: 'Deep Dive #3',
+            siteName: 'Reef',
+            isPlanned: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.byType(UnfilledDiveChip)).center.dy,
+        closeTo(tester.getRect(find.text('Deep Dive #3')).center.dy, 4),
+      );
     });
 
     testWidgets('the screen reader hears the name first', (tester) async {
