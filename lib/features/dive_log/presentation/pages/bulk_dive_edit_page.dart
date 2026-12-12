@@ -40,6 +40,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_equipment_sets.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/weather_conditions_row.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
@@ -244,6 +246,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   CurrentDirection? _windDirection;
   CloudCover? _cloudCover;
   Precipitation? _precipitation;
+  Set<WeatherCondition> _weatherConditions = const {};
   final _windSpeedController = TextEditingController();
   final _humidityController = TextEditingController();
   final _weatherDescriptionController = TextEditingController();

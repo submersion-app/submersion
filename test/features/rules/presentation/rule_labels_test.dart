@@ -45,6 +45,18 @@ void main() {
     expect(ruleDiluentLabel(null, 0), '-/0');
   });
 
+  test('weather conditions read in the diver\'s language (#5578)', () {
+    final l = AppLocalizationsEn();
+    expect(
+      ruleDiveFieldLabel(l, BulkField.weatherConditions),
+      'weather conditions',
+    );
+    expect(
+      ruleEnumValueLabel(l, 'weatherConditions', 'thunderstorm'),
+      'Thunderstorm',
+    );
+  });
+
   test('exposure protection reads in the diver\'s language (#5144)', () {
     final l = AppLocalizationsEn();
     expect(

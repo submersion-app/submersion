@@ -85,12 +85,12 @@ void main() {
 
       // 8 Logistics (operator, boat, captain, #3229; site, #3657)
       // + 11 Conditions (surface conditions, #3229; exposure protection,
-      // #5144) + 6 Weather + 6 Rebreather + 1 Buddies (my role, #1220)
+      // #5144) + 7 Weather (weather conditions, #5578) + 6 Rebreather + 1 Buddies (my role, #1220)
       // + 1 Notes + 2 statistics-exclusion gates (#526, #1272)
-      // + cost and its currency (#5286) = 37.
+      // + cost and its currency (#5286) = 38.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
-      expect(find.byType(BulkFieldGate), findsNWidgets(37));
+      expect(find.byType(BulkFieldGate), findsNWidgets(38));
       // Courses moved to the membership editors (#2515).
       expect(find.text('Training Courses'), findsOneWidget);
       expect(find.text('Favorite'), findsOneWidget);

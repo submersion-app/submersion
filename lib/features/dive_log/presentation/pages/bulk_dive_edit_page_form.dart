@@ -432,6 +432,14 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
           ),
         ),
         _gatedRow(
+          BulkField.weatherConditions,
+          WeatherConditionsRow(
+            label: context.l10n.diveLog_edit_label_weatherConditions,
+            value: _weatherConditions,
+            onChanged: (v) => _update(() => _weatherConditions = v),
+          ),
+        ),
+        _gatedRow(
           BulkField.humidity,
           FormRow.text(
             label: context.l10n.diveLog_edit_label_humidity,

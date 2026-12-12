@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/rules/domain/rule_field_value.dart';
@@ -129,6 +130,29 @@ class _RuleValueInputState extends State<RuleValueInput> {
               ),
           ],
           onChanged: widget.onChanged,
+        );
+      case RuleValueKind.enumSet:
+        final selected = ruleEnumSetNames(widget.value as String?).toSet();
+        return InputDecorator(
+          key: const ValueKey('rule_value_enum_set'),
+          decoration: InputDecoration(labelText: label),
+          child: Wrap(
+            spacing: Spacing.s6,
+            runSpacing: Spacing.s6,
+            children: [
+              for (final v in widget.enumValues)
+                FilterChip(
+                  label: Text(ruleEnumValueLabel(l10n, widget.fieldName, v)),
+                  selected: selected.contains(v),
+                  onSelected: (on) => widget.onChanged(
+                    ruleEnumSetValue(
+                      on ? {...selected, v} : ({...selected}..remove(v)),
+                      widget.enumValues,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       case RuleValueKind.boolean:
         return SwitchListTile(
