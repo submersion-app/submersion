@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 
@@ -308,6 +309,9 @@ class _BuddySignatureCaptureState extends State<_BuddySignatureCapture> {
           painter: _SignaturePainter(
             strokes: _strokes,
             currentStroke: _currentStroke,
+            // The theme's ink, not the stored PNG's black, so the buddy can
+            // see what they are signing on a dark pad (issue #5656).
+            strokeColor: signatureInkColor(context),
           ),
           size: Size.infinite,
         ),
@@ -321,12 +325,18 @@ class _SignaturePainter extends CustomPainter {
   final List<List<Offset>> strokes;
   final List<Offset> currentStroke;
 
-  _SignaturePainter({required this.strokes, required this.currentStroke});
+  final Color strokeColor;
+
+  _SignaturePainter({
+    required this.strokes,
+    required this.currentStroke,
+    required this.strokeColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.black
+      ..color = strokeColor
       ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
@@ -357,7 +367,8 @@ class _SignaturePainter extends CustomPainter {
   @override
   bool shouldRepaint(_SignaturePainter oldDelegate) {
     return strokes != oldDelegate.strokes ||
-        currentStroke != oldDelegate.currentStroke;
+        currentStroke != oldDelegate.currentStroke ||
+        strokeColor != oldDelegate.strokeColor;
   }
 }
 

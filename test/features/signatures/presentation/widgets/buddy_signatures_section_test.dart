@@ -137,6 +137,14 @@ void main() {
 
     expect(find.text('Request'), findsNothing);
     expect(find.byType(Image), findsOneWidget);
+    // Drawn in the theme's ink, not the stored black (issue #5656).
+    expect(
+      find.ancestor(
+        of: find.byType(RawImage),
+        matching: find.byType(ColorFiltered),
+      ),
+      findsOneWidget,
+    );
     // The header counter proves the signature was matched to this buddy by
     // signerId rather than merely rendered somewhere on the card.
     expect(find.text('1/1'), findsOneWidget);
