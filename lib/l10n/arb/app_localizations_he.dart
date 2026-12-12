@@ -70715,7 +70715,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read.';
+      'צור מפתח ב-Immich תחת הגדרות חשבון > מפתחות API עם ההרשאות האלה: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -70808,6 +70808,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_immich_autoPoll_failed => 'החיפוש האוטומטי האחרון נכשל';
+
+  @override
+  String get settings_immich_partners_title => 'לכלול תמונות של שותפים';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'מאת $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'הצג שותף בציר הזמן שלך ב-Immich כדי לכלול את התמונות שלו';
 
   @override
   String get media_immich_openInImmich => 'פתח ב-Immich';

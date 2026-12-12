@@ -68,6 +68,7 @@ class _FakeScanService extends ImmichScanService {
     required domain.ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
     scans++;
     return ConnectorScanSummary()
@@ -510,6 +511,72 @@ void main() {
         ).autoPollEnabled(),
       );
       expect(enabled, isFalse);
+    });
+
+    group('partners', () {
+      /// Ada's server, where [partners] share their library with her.
+      _Respond withPartners(List<Map<String, Object?>> partners) =>
+          (request) async => request.url.path == '/api/partners'
+          ? http.Response(jsonEncode(partners), 200)
+          : _ada(request);
+
+      testWidgets('names the partners shown in the timeline and turns them '
+          'off', (tester) async {
+        final account = await seedAccount(tester);
+        await pumpPage(
+          tester,
+          respond: withPartners([
+            {'id': 'p2', 'name': 'Ben', 'inTimeline': true},
+            {'id': 'p1', 'name': 'Ana', 'inTimeline': true},
+            {'id': 'p3', 'name': 'Cy', 'inTimeline': false},
+          ]),
+        );
+        await settle(tester);
+
+        expect(find.text("Include partners' photos"), findsOneWidget);
+        expect(find.text('From Ana, Ben'), findsOneWidget);
+
+        await tester.tap(find.text("Include partners' photos"));
+        await settle(tester);
+
+        final include = await tester.runAsync(
+          () => ImmichConnectorState(
+            prefs: prefs,
+            accountId: account.id,
+          ).includePartners(),
+        );
+        expect(include, isFalse);
+      });
+
+      testWidgets('says how to include partners hidden from the timeline', (
+        tester,
+      ) async {
+        await seedAccount(tester);
+        await pumpPage(
+          tester,
+          respond: withPartners([
+            {'id': 'p3', 'name': 'Cy', 'inTimeline': false},
+          ]),
+        );
+        await settle(tester);
+
+        expect(
+          find.text(
+            'Show a partner in your Immich timeline to include their photos',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('offers nothing when no one shares with the user', (
+        tester,
+      ) async {
+        await seedAccount(tester);
+        await pumpPage(tester, respond: withPartners(const []));
+        await settle(tester);
+
+        expect(find.text("Include partners' photos"), findsNothing);
+      });
     });
 
     testWidgets('says when the last automatic check failed', (tester) async {

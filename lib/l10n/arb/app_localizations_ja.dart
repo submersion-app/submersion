@@ -69204,7 +69204,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read。';
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read, partner.read。';
 
   @override
   String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';
@@ -69295,6 +69295,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_immich_autoPoll_failed => '前回の自動確認に失敗しました';
+
+  @override
+  String get settings_immich_partners_title => 'パートナーの写真を含める';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return '$names から';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください';
 
   @override
   String get media_immich_openInImmich => 'Immichで開く';

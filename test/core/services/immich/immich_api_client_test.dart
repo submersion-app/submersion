@@ -192,6 +192,56 @@ void main() {
     expect(bytes, [1, 2, 3]);
   });
 
+  group('originalStream', () {
+    test('streams the file as uploaded, with the key', () async {
+      late http.Request sent;
+      final stream = await client((request) async {
+        sent = request;
+        return http.Response.bytes([1, 2, 3], 200);
+      }).originalStream('v1');
+
+      expect(await stream.expand((chunk) => chunk).toList(), [1, 2, 3]);
+      expect(sent.url.toString(), '$baseUrl/api/assets/v1/original');
+      expect(sent.headers['x-api-key'], apiKey);
+    });
+
+    test('a key without asset.download reads as keyRejected', () async {
+      expect(
+        client((_) async => http.Response('', 403)).originalStream('v1'),
+        throwsKind(ImmichErrorKind.keyRejected),
+      );
+    });
+  });
+
+  test('partners lists who shares their library with the user', () async {
+    late Uri sent;
+    final partners = await client((request) async {
+      sent = request.url;
+      return json([
+        {
+          'id': 'p1',
+          'name': 'Ana',
+          'email': 'ana@example.com',
+          'inTimeline': true,
+        },
+        {
+          'id': 'p2',
+          'name': '',
+          'email': 'ben@example.com',
+          'inTimeline': false,
+        },
+        {'name': 'no id'},
+      ]);
+    }).partners();
+
+    expect(sent.path, '/api/partners');
+    expect(sent.queryParameters['direction'], 'shared-with');
+    expect(
+      [for (final p in partners) (p.id, p.name, p.inTimeline)],
+      [('p1', 'Ana', true), ('p2', 'ben@example.com', false)],
+    );
+  });
+
   test('thumbnails return bytes from their endpoint', () async {
     final urls = <String>[];
     final api = client((request) async {
@@ -295,6 +345,12 @@ void main() {
       expect(a.takenAt, DateTime.utc(2026, 5, 1, 10));
       expect(a.duration, isNull);
       expect(a.width, isNull);
+    });
+
+    test('reads the owner', () {
+      final parsed = ImmichAsset.fromJson({...asset('a'), 'ownerId': 'u2'});
+      expect(parsed!.ownerId, 'u2');
+      expect(ImmichAsset.fromJson(asset('b'))!.ownerId, isNull);
     });
 
     test('rejects assets without a readable capture time', () {

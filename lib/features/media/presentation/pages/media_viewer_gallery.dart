@@ -337,20 +337,23 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
     final item = widget.item;
     final people = widget.people;
     final imageSize = people.imageSizeOf(item);
+    // The sitting's photo is drawn as the sitting has it (issue #4527).
+    final drawn = sittingIsOver(people.sitting, item.id)
+        ? item
+        : _withLiveRow(ref, item);
     // Inside the PhotoView child, so the boxes zoom with the photo and a
     // tag-mode tap lands in the photo's own coordinates.
     return Stack(
       fit: StackFit.expand,
       children: [
         MediaItemView(
-          // The sitting's photo is drawn as the sitting has it (issue #4527).
-          item: sittingIsOver(people.sitting, item.id)
-              ? item
-              : _withLiveRow(ref, item),
+          item: drawn,
           fit: BoxFit.contain,
           showAccessActions: true,
           onImageSize: (size) => people.onImageSize(item.id, size),
         ),
+        // An Immich photo sharpens to its original as the diver zooms in.
+        ConnectorOriginalLayer(item: drawn, zoom: _zoom),
         if (people.active && imageSize != null)
           PeopleTagEditor(
             sitting: people.sitting,

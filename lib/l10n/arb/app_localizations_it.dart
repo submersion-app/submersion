@@ -72193,7 +72193,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Crea una chiave in Immich in Impostazioni account > Chiavi API con questi permessi: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72294,6 +72294,18 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_immich_autoPoll_failed =>
       'L\'ultima ricerca automatica non è riuscita';
+
+  @override
+  String get settings_immich_partners_title => 'Includi le foto dei partner';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Da $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Mostra un partner nella tua cronologia di Immich per includere le sue foto';
 
   @override
   String get media_immich_openInImmich => 'Apri in Immich';

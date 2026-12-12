@@ -20865,7 +20865,7 @@
   "settings_immich_serverUrl": "Serveradresse",
   "settings_immich_serverUrlInvalid": "Gib eine Adresse ein, die mit https:// oder http:// beginnt",
   "settings_immich_apiKey": "API-Schlüssel",
-  "settings_immich_apiKeyHelp": "Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read, partner.read.",
   "settings_immich_httpWarning": "Ohne https wird der API-Schlüssel unverschlüsselt übertragen",
   "settings_immich_save": "Testen und speichern",
   "settings_immich_connectedAs": "Mit Immich verbunden als {name}",
@@ -20890,5 +20890,8 @@
   "settings_immich_albums_none": "Dieses Immich-Konto hat keine Alben.",
   "settings_immich_autoPoll_title": "Automatisch nach neuen Fotos suchen",
   "settings_immich_autoPoll_subtitle": "Verknüpft beim Start der App Fotos von Tauchgängen der letzten 90 Tage",
-  "settings_immich_autoPoll_failed": "Die letzte automatische Suche ist fehlgeschlagen"
+  "settings_immich_autoPoll_failed": "Die letzte automatische Suche ist fehlgeschlagen",
+  "settings_immich_partners_title": "Fotos von Partnern einbeziehen",
+  "settings_immich_partners_subtitle": "Von {names}",
+  "settings_immich_partners_noneInTimeline": "Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen"
 }

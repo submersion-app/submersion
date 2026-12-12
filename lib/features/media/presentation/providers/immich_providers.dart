@@ -79,6 +79,30 @@ final immichUserProvider = FutureProvider.autoDispose
       return client?.me();
     });
 
+/// The users who share their library with the account (Immich partner
+/// sharing). Empty without a key here, or for a key without `partner.read`:
+/// the settings page then offers no partner choice, and scans still read
+/// what Immich's timeline search returns.
+final immichPartnersProvider = FutureProvider.autoDispose
+    .family<List<ImmichPartner>, String>((ref, accountId) async {
+      final account = await ref
+          .watch(connectedAccountsRepositoryProvider)
+          .getById(accountId);
+      if (account == null) return const [];
+      final client = await ref
+          .watch(immichAccountAdapterProvider)
+          .clientFor(account);
+      if (client == null) return const [];
+      try {
+        return await client.partners();
+      } on ImmichApiException catch (e) {
+        LoggerService.forClass(
+          ImmichScanService,
+        ).info('Immich partners not read: ${e.kind.name}');
+        return const [];
+      }
+    });
+
 /// Synced Immich accounts, signed in here or not.
 final immichAccountsProvider = FutureProvider<List<domain.ConnectedAccount>>((
   ref,

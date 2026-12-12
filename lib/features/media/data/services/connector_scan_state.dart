@@ -43,6 +43,8 @@ class ConnectorScanState {
   String get _lastPollKey => '${_keyPrefix}_${_accountId}_last_poll_at';
   String get _albumIdsKey => '${_keyPrefix}_${_accountId}_album_ids';
   String get _autoPollKey => '${_keyPrefix}_${_accountId}_auto_poll';
+  String get _includePartnersKey =>
+      '${_keyPrefix}_${_accountId}_include_partners';
   String get _lastErrorKey => '${_keyPrefix}_${_accountId}_last_error';
 
   /// Synced settings-table keys (same names as the legacy prefs keys; the
@@ -138,6 +140,16 @@ class ConnectorScanState {
   Future<void> setAutoPollEnabled(bool enabled) =>
       _writeSetting(_autoPollSettingKey, enabled ? 'true' : 'false');
 
+  /// Whether a scan reads the photos of partners who share their library
+  /// (Immich). Synced; on until the diver turns it off.
+  Future<bool> includePartners() async {
+    final raw = await _readSetting(_includePartnersKey);
+    return raw != 'false';
+  }
+
+  Future<void> setIncludePartners(bool include) =>
+      _writeSetting(_includePartnersKey, include ? 'true' : 'false');
+
   /// The last scan/poll failure, surfaced as a needs-attention state in
   /// settings. Null when the last run succeeded. Per-device.
   Future<String?> lastError() async => _prefs.getString(_lastErrorKey);
@@ -157,7 +169,11 @@ class ConnectorScanState {
     await _prefs.remove(_albumIdsKey);
     await _prefs.remove(_autoPollKey);
     await _prefs.remove(_lastErrorKey);
-    for (final key in [_albumIdsSettingKey, _autoPollSettingKey]) {
+    for (final key in [
+      _albumIdsSettingKey,
+      _autoPollSettingKey,
+      _includePartnersKey,
+    ]) {
       await (_db.delete(_db.settings)..where((t) => t.key.equals(key))).go();
       await _syncRepository.logDeletion(entityType: 'settings', recordId: key);
     }

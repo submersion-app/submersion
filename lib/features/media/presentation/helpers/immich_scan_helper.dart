@@ -34,12 +34,12 @@ Future<void> runImmichScan(
     SnackBar(content: Text(l10n.settings_immich_scan_running)),
   );
   try {
+    final state = ref.read(immichConnectorStateProvider(account.id));
     final summary = await service.scanDives(
       account: account,
       dives: dives,
-      albumIds: await ref
-          .read(immichConnectorStateProvider(account.id))
-          .albumIds(),
+      albumIds: await state.albumIds(),
+      includePartners: await state.includePartners(),
     );
     _replaceSnackBar(
       messenger,
@@ -99,6 +99,9 @@ Future<void> runImmichScanForDivesInSitting<T>(
               albumIds: await ref
                   .read(immichConnectorStateProvider(account.id))
                   .albumIds(),
+              includePartners: await ref
+                  .read(immichConnectorStateProvider(account.id))
+                  .includePartners(),
             ),
     ];
     if (rows.isEmpty) {

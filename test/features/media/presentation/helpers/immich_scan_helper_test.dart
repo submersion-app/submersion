@@ -35,6 +35,7 @@ class _FakeScanService extends ImmichScanService {
   final scanned = <({String account, List<String> dives})>[];
   final prepared = <({String account, String dive})>[];
   final albumsAsked = <List<String>>[];
+  final partnersAsked = <bool>[];
   Object? throwOnScan;
 
   /// Held open until completed, so a test can close the page mid-scan.
@@ -48,7 +49,9 @@ class _FakeScanService extends ImmichScanService {
     required domain.ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
+    partnersAsked.add(includePartners);
     scanned.add((account: account.id, dives: [for (final d in dives) d.id]));
     albumsAsked.add(albumIds);
     await gate?.future;
@@ -64,7 +67,9 @@ class _FakeScanService extends ImmichScanService {
     required domain.ConnectedAccount account,
     required Dive dive,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
+    partnersAsked.add(includePartners);
     prepared.add((account: account.id, dive: dive.id));
     albumsAsked.add(albumIds);
     await gate?.future;
@@ -73,14 +78,18 @@ class _FakeScanService extends ImmichScanService {
   }
 }
 
-/// An account's chosen albums, with no database behind them.
+/// An account's scan choices, with no database behind them.
 class _FakeState extends Fake implements ImmichConnectorState {
-  _FakeState(this.albums);
+  _FakeState(this.albums, {this.partners = true});
 
   final List<String> albums;
+  final bool partners;
 
   @override
   Future<List<String>> albumIds() async => albums;
+
+  @override
+  Future<bool> includePartners() async => partners;
 }
 
 domain.ConnectedAccount _account(String id) => domain.ConnectedAccount(
@@ -116,6 +125,7 @@ void main() {
     List<domain.ConnectedAccount> accounts = const [],
     Set<String> signedIn = const {},
     Map<String, List<String>> albums = const {},
+    Set<String> withoutPartners = const {},
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
@@ -125,7 +135,10 @@ void main() {
           immichAccountsProvider.overrideWith((ref) async => accounts),
           immichSignedInIdsProvider.overrideWith((ref) async => signedIn),
           immichConnectorStateProvider.overrideWith(
-            (ref, id) => _FakeState(albums[id] ?? const []),
+            (ref, id) => _FakeState(
+              albums[id] ?? const [],
+              partners: !withoutPartners.contains(id),
+            ),
           ),
         ],
         child: MaterialApp(
@@ -164,6 +177,18 @@ void main() {
       expect(service.albumsAsked, [
         ['a1', 'a2'],
       ]);
+      expect(service.partnersAsked, [true]);
+    });
+
+    testWidgets("keeps partners' photos out when the account says so", (
+      tester,
+    ) async {
+      final service = await pump(tester, withoutPartners: {'acc-1'});
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.partnersAsked, [false]);
     });
 
     testWidgets('says it is running, then shows the summary', (tester) async {

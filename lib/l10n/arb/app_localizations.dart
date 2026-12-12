@@ -112167,7 +112167,7 @@ abstract class AppLocalizations {
   /// Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them
   ///
   /// In en, this message translates to:
-  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.'**
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.'**
   String get settings_immich_apiKeyHelp;
 
   /// Warning under the Immich server address when it starts with http://
@@ -112307,6 +112307,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last automatic check failed'**
   String get settings_immich_autoPoll_failed;
+
+  /// Switch on the Immich settings page: whether scans include photos from partners who share their whole Immich library with the diver
+  ///
+  /// In en, this message translates to:
+  /// **'Include partners\' photos'**
+  String get settings_immich_partners_title;
+
+  /// Subtitle of the partners switch naming the partners whose photos are included, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'From {names}'**
+  String settings_immich_partners_subtitle(String names);
+
+  /// Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos
+  ///
+  /// In en, this message translates to:
+  /// **'Show a partner in your Immich timeline to include their photos'**
+  String get settings_immich_partners_noneInTimeline;
 
   /// Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name
   ///

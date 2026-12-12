@@ -9,6 +9,7 @@ import 'package:submersion/features/media/data/services/asset_resolution_service
 import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
@@ -19,11 +20,12 @@ MediaItem _item(
   String id, {
   MediaType type = MediaType.video,
   ColorAdjustment? adjustment,
+  MediaSourceType source = MediaSourceType.platformGallery,
 }) => MediaItem(
   id: id,
   diveId: 'd1',
   mediaType: type,
-  sourceType: MediaSourceType.platformGallery,
+  sourceType: source,
   originalFilename: type == MediaType.video ? '$id.mov' : '$id.jpg',
   takenAt: DateTime.utc(2026),
   createdAt: DateTime.utc(2026),
@@ -101,11 +103,14 @@ void main() {
     bool pathThrows = false,
     bool accessOpens = true,
     String? throwsFor,
+    ConnectorVideoShare? connectorVideo,
   }) async {
     late WidgetRef widgetRef;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (connectorVideo != null)
+            connectorVideoShareProvider.overrideWithValue(connectorVideo),
           diverAutoColorCorrectionProvider.overrideWithValue(false),
           colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder),
           resolvedFilePathProvider.overrideWith((ref, item) async {
@@ -156,6 +161,74 @@ void main() {
     expect(encoder.calls, isEmpty);
     expect(ready.failedVideos, isEmpty);
     expect(ready.files.map((f) => f.name), ['v1.mov', 'p1.jpg']);
+  });
+
+  group('a photo service video', () {
+    MediaItem immichVideo({ColorAdjustment? adjustment}) => _item(
+      'iv',
+      adjustment: adjustment,
+      source: MediaSourceType.serviceConnector,
+    );
+
+    testWidgets('goes out as its downloaded original, not the poster', (
+      tester,
+    ) async {
+      final downloaded = p.join(temp.path, 'iv.mov');
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo()],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: _FakeEncoder([]),
+        connectorVideo: (_) async => File(downloaded),
+      );
+      final ready = result as ShareReady;
+      expect(ready.files.single.path, downloaded);
+      expect(ready.files.single.name, 'iv.mov');
+      expect(ready.failedVideos, isEmpty);
+    });
+
+    testWidgets('with a correction is encoded from the download', (
+      tester,
+    ) async {
+      final downloaded = p.join(temp.path, 'iv.mov');
+      final encoder = _FakeEncoder([_Outcome.ok]);
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(adjustment: _warm)],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: encoder,
+        connectorVideo: (_) async => File(downloaded),
+      );
+      final ready = result as ShareReady;
+      expect(encoder.calls.single.source, downloaded);
+      expect(ready.files.single.name, 'iv.mp4');
+    });
+
+    testWidgets('that cannot be fetched shares nothing in its place', (
+      tester,
+    ) async {
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(), _item('p1', type: MediaType.photo)],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: _FakeEncoder([]),
+        connectorVideo: (_) async => null,
+      );
+      final ready = result as ShareReady;
+      expect(ready.files.map((f) => f.name), ['p1.jpg']);
+    });
   });
 
   testWidgets('a corrected video is encoded to share/<id>/<stem>.mp4', (

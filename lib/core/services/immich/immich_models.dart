@@ -42,6 +42,38 @@ class ImmichAlbum {
   };
 }
 
+/// A user who shares their whole library with the signed-in user (Immich
+/// partner sharing).
+class ImmichPartner {
+  const ImmichPartner({
+    required this.id,
+    required this.name,
+    required this.inTimeline,
+  });
+
+  final String id;
+  final String name;
+
+  /// Whether the signed-in user shows this partner's photos in their
+  /// timeline: only then does Immich's search return them.
+  final bool inTimeline;
+
+  static ImmichPartner? fromJson(Object? json) {
+    if (json case {'id': final String id}) {
+      final name = json['name'];
+      final email = json['email'];
+      return ImmichPartner(
+        id: id,
+        name: name is String && name.isNotEmpty
+            ? name
+            : (email is String ? email : ''),
+        inTimeline: json['inTimeline'] == true,
+      );
+    }
+    return null;
+  }
+}
+
 /// One photo or video on an Immich server.
 class ImmichAsset {
   const ImmichAsset({
@@ -54,10 +86,15 @@ class ImmichAsset {
     this.latitude,
     this.longitude,
     this.duration,
+    this.ownerId,
   });
 
   final String id;
   final bool isVideo;
+
+  /// The user whose library holds the asset: the signed-in user, or a
+  /// partner who shares their library with them.
+  final String? ownerId;
   final String originalFileName;
 
   /// Immich `localDateTime`: the camera's wall clock, stored as UTC like
@@ -93,6 +130,7 @@ class ImmichAsset {
         latitude: (exifMap['latitude'] as num?)?.toDouble(),
         longitude: (exifMap['longitude'] as num?)?.toDouble(),
         duration: parseImmichDuration(json['duration']),
+        ownerId: json['ownerId'] as String?,
       );
     }
     return null;

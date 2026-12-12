@@ -156,6 +156,18 @@ class ImmichApiClient {
     return list.map(ImmichAlbum.fromJson).nonNulls.toList();
   }
 
+  /// The users who share their library with this one (partner sharing).
+  /// Needs `partner.read`.
+  Future<List<ImmichPartner>> partners() async {
+    final list = await _json(
+      _get(_uri('/partners', {'direction': 'shared-with'})),
+    );
+    if (list is! List) {
+      throw const ImmichApiException(ImmichErrorKind.badAnswer);
+    }
+    return list.map(ImmichPartner.fromJson).nonNulls.toList();
+  }
+
   /// The small thumbnail (about 250 px), or the preview (about 1440 px).
   Future<Uint8List> thumbnail(String id, {bool preview = false}) async =>
       (await _send(
@@ -170,6 +182,22 @@ class ImmichApiClient {
   /// and export. Needs `asset.download`.
   Future<Uint8List> original(String id) async =>
       (await _send(_get(_uri('/assets/$id/original')))).bodyBytes;
+
+  /// The original as a stream of bytes, for a file too big to hold in
+  /// memory (a video being shared). Needs `asset.download`.
+  Future<Stream<List<int>>> originalStream(String id) async {
+    final request = _get(_uri('/assets/$id/original'))..headers.addAll(headers);
+    final http.StreamedResponse response;
+    try {
+      response = await _client.send(request);
+    } on Object {
+      throw const ImmichApiException(ImmichErrorKind.unreachable);
+    }
+    final status = response.statusCode;
+    if (status >= 200 && status < 300) return response.stream;
+    await response.stream.drain<void>();
+    throw _statusError(status);
+  }
 
   /// The video to play, for streaming with [headers]: Immich's encoded
   /// copy when it made one, else the original. Needs only `asset.view`.
@@ -202,10 +230,12 @@ class ImmichApiClient {
     }
     final status = response.statusCode;
     if (status >= 200 && status < 300) return response;
-    throw switch (status) {
-      401 || 403 => const ImmichApiException(ImmichErrorKind.keyRejected),
-      400 || 404 => const ImmichApiException(ImmichErrorKind.tooOld),
-      _ => ImmichApiException(ImmichErrorKind.status, statusCode: status),
-    };
+    throw _statusError(status);
   }
+
+  static ImmichApiException _statusError(int status) => switch (status) {
+    401 || 403 => const ImmichApiException(ImmichErrorKind.keyRejected),
+    400 || 404 => const ImmichApiException(ImmichErrorKind.tooOld),
+    _ => ImmichApiException(ImmichErrorKind.status, statusCode: status),
+  };
 }

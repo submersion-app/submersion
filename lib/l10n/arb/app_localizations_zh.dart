@@ -67661,7 +67661,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read。';
+      '在 Immich 的“账户设置 > API 密钥”中创建具有以下权限的密钥：asset.read, asset.view, asset.download, album.read, user.read, partner.read。';
 
   @override
   String get settings_immich_httpWarning => '未使用 https 时，API 密钥将以明文传输';
@@ -67750,6 +67750,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_immich_autoPoll_failed => '上次自动检查失败';
+
+  @override
+  String get settings_immich_partners_title => '包含伙伴的照片';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return '来自 $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      '在 Immich 时间线中显示某位伙伴，即可包含其照片';
 
   @override
   String get media_immich_openInImmich => '在 Immich 中打开';

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_color_matrix.dart';
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
@@ -132,7 +133,11 @@ Future<SharePreparation> _prepare(
     index++;
     onProgress(VideoShareProgress(index: index, total: total));
     final current = index;
-    final path = await _filePathFor(ref, item);
+    // A photo service's video is fetched first: the app holds only its
+    // poster frame.
+    final path = isConnectorVideo(item)
+        ? (await ref.read(connectorVideoShareProvider)(item))?.path
+        : await _filePathFor(ref, item);
     final bookmarkRef = item.bookmarkRef;
     if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) {
       failed.add(item);
@@ -223,6 +228,17 @@ Future<void> deleteShareCopies(List<File> copies) async {
 }
 
 Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
+  // The stored bytes of a photo service's video are its poster frame, which
+  // would go out under the video's name: share the video, or nothing.
+  if (isConnectorVideo(item)) {
+    final file = await ref.read(connectorVideoShareProvider)(item);
+    if (file == null) return null;
+    return XFile(
+      file.path,
+      name: item.shareFilename,
+      mimeType: item.shareMimeType,
+    );
+  }
   final resolved = await ref.read(exportBytesProvider(item).future);
   if (resolved.isUnavailable || resolved.bytes == null) return null;
   return writeShareFileFor(ref, item, resolved.bytes!);

@@ -73364,7 +73364,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read.';
+      'أنشئ مفتاحًا في Immich ضمن إعدادات الحساب > مفاتيح API بهذه الأذونات: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -73464,6 +73464,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_immich_autoPoll_failed => 'فشل آخر بحث تلقائي';
+
+  @override
+  String get settings_immich_partners_title => 'تضمين صور الشركاء';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'من $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'اعرض شريكًا في الخط الزمني لديك في Immich لتضمين صوره';
 
   @override
   String get media_immich_openInImmich => 'فتح في Immich';

@@ -66,11 +66,14 @@ class ImmichScanService {
 
   /// Attaches or suggests assets taken during [dives]. Waits for a running
   /// scan of the same account. [albumIds], when not empty, are the only
-  /// albums read (no timeline).
+  /// albums read (no timeline). Without [includePartners], the timeline
+  /// gives only the user's own assets, not those of partners who share
+  /// their library (shared albums are read whoever added to them).
   Future<ConnectorScanSummary> scanDives({
     required ConnectedAccount account,
     required List<Dive> dives,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
     final previous = _running[account.id];
     final done = Completer<void>();
@@ -78,7 +81,7 @@ class ImmichScanService {
     _running[account.id] = current;
     try {
       if (previous != null) await previous;
-      return await _scan(account, dives, albumIds);
+      return await _scan(account, dives, albumIds, includePartners);
     } finally {
       done.complete();
       if (identical(_running[account.id], current)) {
@@ -91,6 +94,7 @@ class ImmichScanService {
     ConnectedAccount account,
     List<Dive> dives,
     List<String> albumIds,
+    bool includePartners,
   ) async {
     final summary = ConnectorScanSummary();
     final matched = await _matched(
@@ -98,6 +102,7 @@ class ImmichScanService {
       [for (final dive in dives) ConnectorScanCore.boundsFor(dive)],
       summary,
       albumIds: albumIds,
+      includePartners: includePartners,
     );
     await _core.apply(matched, account: account, summary: summary);
     _log.info(
@@ -121,21 +126,29 @@ class ImmichScanService {
       until,
     );
     final albumIds = await state.albumIds();
+    final includePartners = await state.includePartners();
     // A background job: its links are the app's, not the diver's.
     final summary = await ChangeLogScope.automatic(
       DatabaseService.instance.databaseOrNull,
       label: ChangeLogLabels.connectorPoll,
-      body: () => scanDives(account: account, dives: dives, albumIds: albumIds),
+      body: () => scanDives(
+        account: account,
+        dives: dives,
+        albumIds: albumIds,
+        includePartners: includePartners,
+      ),
     );
     await state.setLastPollAt(until);
     return summary;
   }
 
-  /// See [ConnectorScanCore.prepareForDive]. [albumIds] as for [scanDives].
+  /// See [ConnectorScanCore.prepareForDive]. [albumIds] and
+  /// [includePartners] as for [scanDives].
   Future<List<PreparedMedia>> prepareForDive({
     required ConnectedAccount account,
     required Dive dive,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
     final matched = await _matched(
       account,
@@ -143,6 +156,7 @@ class ImmichScanService {
       ConnectorScanSummary(),
       skipSuggested: false,
       albumIds: albumIds,
+      includePartners: includePartners,
     );
     return _core.prepareForDive(matched, dive: dive, account: account);
   }
@@ -173,12 +187,13 @@ class ImmichScanService {
     ConnectorScanSummary summary, {
     bool skipSuggested = true,
     List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
     if (bounds.isEmpty) return const [];
     final api = await _clientFor(account);
     if (api == null) throw const ImmichNotSignedInException();
     final spans = ConnectorScanCore.mergeWindows(bounds);
-    final assets = await _fetch(api, spans, albumIds);
+    final assets = await _fetch(api, spans, albumIds, includePartners);
     bool inSpan(ImmichAsset a) => spans.any(
       (s) => !a.takenAt.isBefore(s.start) && !a.takenAt.isAfter(s.end),
     );
@@ -193,14 +208,19 @@ class ImmichScanService {
     );
   }
 
-  /// Own assets near [spans] plus the assets of every shared album in the
+  /// The timeline near [spans] plus the assets of every shared album in the
   /// scanned range: albums others share, and the user's own shared albums,
   /// where buddies' additions are on no timeline the search reads. With
   /// [albumIds], only those albums in the scanned range.
+  ///
+  /// Immich's timeline search also returns the assets of partners who share
+  /// their library with the user, when the user shows them in the timeline.
+  /// Without [includePartners] those are left out, by owner.
   Future<Iterable<ImmichAsset>> _fetch(
     ImmichApiClient api,
     List<ConnectorScanSpan> spans,
     List<String> albumIds,
+    bool includePartners,
   ) async {
     final byId = <String, ImmichAsset>{};
     void addAll(List<ImmichAsset> assets) {
@@ -209,13 +229,19 @@ class ImmichScanService {
       }
     }
 
-    for (final span in albumIds.isEmpty ? spans : const <ConnectorScanSpan>[]) {
-      addAll(
-        await api.searchByTakenRange(
-          span.start.subtract(utcOffsetMargin),
-          span.end.add(utcOffsetMargin),
-        ),
+    final readTimeline = albumIds.isEmpty;
+    final ownerId = readTimeline && !includePartners
+        ? (await api.me()).id
+        : null;
+    for (final span in readTimeline ? spans : const <ConnectorScanSpan>[]) {
+      final found = await api.searchByTakenRange(
+        span.start.subtract(utcOffsetMargin),
+        span.end.add(utcOffsetMargin),
       );
+      addAll([
+        for (final asset in found)
+          if (ownerId == null || (asset.ownerId ?? ownerId) == ownerId) asset,
+      ]);
     }
     // One read per album over the whole scanned range: tight for one dive,
     // and no more than the album itself for a scan of every dive.

@@ -54,6 +54,11 @@ on the account model of `2026-07-12-media-linking-storage-program-design.md`.
   Grid tiles read the small Immich thumbnail, which is never cached.
 - Videos stream the original with the key through the network video cache;
   without it the viewer shows the poster and "Open in Immich".
+- Zooming a photo past 1.25x in the viewer fetches the original
+  (`ConnectorOriginalLayer`) and draws it over the preview at the same fit,
+  under the viewer's usual decode bound, so face boxes and labels stay put.
+  A RAW the platform cannot decode, or a key without `asset.download`,
+  leaves the preview alone.
 
 ## Back-compat
 
@@ -66,11 +71,22 @@ an Immich row, gets a 404 and falls back to the stored thumbnail.
 - Share and photo overlay export read the original
   (`/assets/{id}/original`, which needs `asset.download`) through
   `OriginalBytesResolver`, never cached. Overlay export falls back to the
-  preview when the original cannot be decoded (a RAW). The viewer and the
-  export preview stay on the preview.
+  preview when the original cannot be decoded (a RAW). The export preview
+  stays on the preview.
+- A shared Immich video streams its original to a `.part` file in the
+  item's share folder, renamed when complete (`connectorVideoShareProvider`),
+  and goes out as that file, colour-corrected from it when the video has a
+  correction. A connector video that cannot be fetched (a Lightroom video,
+  no key here) shares nothing in its place: its stored bytes are a poster.
 
-## Later work
+## Partner sharing
 
-- "View original" in the viewer (zoom past the preview).
-- Sharing an Immich video (needs the original as a file).
-- Immich partner sharing.
+- Immich's timeline search already returns the assets of partners who share
+  their library with the user, when the user shows them in their timeline
+  (`inTimeline`). No API reads a partner hidden from the timeline.
+- `includePartners` (synced `immich_<account>_include_partners`, default
+  on) leaves them out: the scan reads `/users/me` and keeps timeline assets
+  the user owns. Shared albums are read whoever added to them.
+- The settings page lists partners (`/partners?direction=shared-with`,
+  needs `partner.read`) to name the ones included, or to say how to include
+  a hidden one; without partners or the permission it offers no switch.

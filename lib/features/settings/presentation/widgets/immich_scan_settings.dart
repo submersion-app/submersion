@@ -18,8 +18,9 @@ const double _albumDialogWidth = 360;
 const double _albumListMaxHeight = 420;
 
 /// An Immich account's scan choices on its settings page: the albums a
-/// scan reads (none chosen: the timeline and every shared album) and the
-/// startup poll, with its last failure. Both sync with the library.
+/// scan reads (none chosen: the timeline and every shared album), the
+/// startup poll with its last failure, and whether partners' photos count.
+/// All sync with the library.
 class ImmichScanSettings extends ConsumerStatefulWidget {
   const ImmichScanSettings({required this.account, super.key});
 
@@ -74,7 +75,40 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
             );
           },
         ),
+        _partnersTile(state),
       ],
+    );
+  }
+
+  /// Whether scans read the photos of partners who share their library.
+  /// Shown only when someone does, and the key may list them.
+  Widget _partnersTile(ConnectorScanState state) {
+    final l10n = context.l10n;
+    final partners =
+        ref.watch(immichPartnersProvider(widget.account.id)).value ??
+        const <ImmichPartner>[];
+    if (partners.isEmpty) return const SizedBox.shrink();
+    // Immich's search returns only the partners shown in the timeline.
+    final shown = sortedByText([
+      for (final partner in partners)
+        if (partner.inTimeline) partner.name,
+    ], (name) => name);
+    return FutureBuilder<bool>(
+      future: state.includePartners(),
+      builder: (_, snapshot) => SwitchListTile(
+        secondary: const Icon(Icons.people_outline),
+        title: Text(l10n.settings_immich_partners_title),
+        subtitle: Text(
+          shown.isEmpty
+              ? l10n.settings_immich_partners_noneInTimeline
+              : l10n.settings_immich_partners_subtitle(shown.join(', ')),
+        ),
+        value: snapshot.data ?? true,
+        onChanged: (value) async {
+          await state.setIncludePartners(value);
+          if (mounted) setState(() {});
+        },
+      ),
     );
   }
 

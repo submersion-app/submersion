@@ -72043,7 +72043,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -72144,6 +72144,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_immich_autoPoll_failed =>
       'Die letzte automatische Suche ist fehlgeschlagen';
+
+  @override
+  String get settings_immich_partners_title => 'Fotos von Partnern einbeziehen';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Von $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen';
 
   @override
   String get media_immich_openInImmich => 'In Immich öffnen';

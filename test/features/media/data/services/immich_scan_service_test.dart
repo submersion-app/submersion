@@ -99,8 +99,10 @@ Map<String, Object?> _asset(
   String type = 'IMAGE',
   String duration = '0:00:00.00000',
   Map<String, Object?> exif = const {},
+  String? owner,
 }) => {
   'id': id,
+  'ownerId': ?owner,
   'type': type,
   'originalFileName': '$id.jpg',
   'localDateTime': localDateTime,
@@ -378,6 +380,47 @@ void main() {
     },
   );
 
+  test('without partners the timeline gives only the user\'s own assets, '
+      'and shared albums still count whoever added to them', () async {
+    final dive = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    final server = _FakeImmich(
+      timeline: [
+        _asset('mine', '2026-07-01T10:20:00.000Z', owner: 'me'),
+        _asset('partner', '2026-07-01T10:30:00.000Z', owner: 'buddy'),
+        // An older server that names no owner: kept.
+        _asset('unowned', '2026-07-01T10:35:00.000Z'),
+      ],
+      albums: [
+        {'id': 'trip', 'ownerId': 'buddy', 'shared': true},
+      ],
+      albumAssets: {
+        'trip': [_asset('inAlbum', '2026-07-01T10:40:00.000Z', owner: 'buddy')],
+      },
+    );
+
+    final without = await service(
+      server,
+    ).prepareForDive(account: account, dive: dive, includePartners: false);
+    final withPartners = await service(
+      server,
+    ).prepareForDive(account: account, dive: dive);
+
+    expect(without.map((r) => r.item.remoteAssetId).toSet(), {
+      'mine',
+      'unowned',
+      'inAlbum',
+    });
+    expect(withPartners.map((r) => r.item.remoteAssetId).toSet(), {
+      'mine',
+      'partner',
+      'unowned',
+      'inAlbum',
+    });
+  });
+
   test('chosen albums replace the timeline and the shared albums', () async {
     final dive = await createDive(
       entry: DateTime.utc(2026, 7, 1, 10),
@@ -479,10 +522,13 @@ void main() {
       );
       final server = _FakeImmich(
         timeline: [
-          _asset('recent', '2026-11-01T10:30:00.000Z'),
-          _asset('old', '2026-03-01T10:30:00.000Z'),
+          _asset('recent', '2026-11-01T10:30:00.000Z', owner: 'me'),
+          _asset('old', '2026-03-01T10:30:00.000Z', owner: 'me'),
+          _asset('partner', '2026-11-01T10:40:00.000Z', owner: 'buddy'),
         ],
       );
+      // The diver's choice to leave partners out holds for the poll too.
+      await state.setIncludePartners(false);
 
       final summary = await service(
         server,

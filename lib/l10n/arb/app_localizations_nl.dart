@@ -71763,7 +71763,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71863,6 +71863,18 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_immich_autoPoll_failed =>
       'De laatste automatische zoekactie is mislukt';
+
+  @override
+  String get settings_immich_partners_title => 'Foto\'s van partners meenemen';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Van $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Toon een partner in je Immich-tijdlijn om diens foto\'s mee te nemen';
 
   @override
   String get media_immich_openInImmich => 'Openen in Immich';

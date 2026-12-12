@@ -71099,7 +71099,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71199,6 +71199,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_immich_autoPoll_failed =>
       'The last automatic check failed';
+
+  @override
+  String get settings_immich_partners_title => 'Include partners\' photos';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'From $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Show a partner in your Immich timeline to include their photos';
 
   @override
   String get media_immich_openInImmich => 'Open in Immich';

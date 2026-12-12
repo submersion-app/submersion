@@ -41619,7 +41619,7 @@
   "@settings_immich_serverUrlInvalid": {"description": "Immich settings: error under the server URL field when it is not an http or https address"},
   "settings_immich_apiKey": "API key",
   "@settings_immich_apiKey": {"description": "Immich settings: label of the API key field"},
-  "settings_immich_apiKeyHelp": "Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.",
   "@settings_immich_apiKeyHelp": {"description": "Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them"},
   "settings_immich_httpWarning": "Without https, the API key travels unencrypted",
   "@settings_immich_httpWarning": {"description": "Warning under the Immich server address when it starts with http://"},
@@ -41667,6 +41667,12 @@
   "@settings_immich_autoPoll_subtitle": {"description": "Explains the automatic check: at app start, photos taken during dives of the last 90 days are linked"},
   "settings_immich_autoPoll_failed": "The last automatic check failed",
   "@settings_immich_autoPoll_failed": {"description": "Subtitle of the automatic check switch when its last run failed"},
+  "settings_immich_partners_title": "Include partners' photos",
+  "@settings_immich_partners_title": {"description": "Switch on the Immich settings page: whether scans include photos from partners who share their whole Immich library with the diver"},
+  "settings_immich_partners_subtitle": "From {names}",
+  "@settings_immich_partners_subtitle": {"description": "Subtitle of the partners switch naming the partners whose photos are included, as a comma-separated list", "placeholders": {"names": {"type": "String", "example": "Ana, Ben"}}},
+  "settings_immich_partners_noneInTimeline": "Show a partner in your Immich timeline to include their photos",
+  "@settings_immich_partners_noneInTimeline": {"description": "Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos"},
   "media_immich_openInImmich": "Open in Immich",
   "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"}
 }

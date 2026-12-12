@@ -20740,7 +20740,7 @@
   "settings_immich_serverUrl": "Serveradres",
   "settings_immich_serverUrlInvalid": "Voer een adres in dat begint met https:// of http://",
   "settings_immich_apiKey": "API-sleutel",
-  "settings_immich_apiKeyHelp": "Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read.",
+  "settings_immich_apiKeyHelp": "Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read, partner.read.",
   "settings_immich_httpWarning": "Zonder https gaat de API-sleutel onversleuteld over het netwerk",
   "settings_immich_save": "Testen en opslaan",
   "settings_immich_connectedAs": "Verbonden met Immich als {name}",
@@ -20765,5 +20765,8 @@
   "settings_immich_albums_none": "Dit Immich-account heeft geen albums.",
   "settings_immich_autoPoll_title": "Automatisch naar nieuwe foto's zoeken",
   "settings_immich_autoPoll_subtitle": "Koppelt bij het starten van de app foto's van duiken uit de afgelopen 90 dagen",
-  "settings_immich_autoPoll_failed": "De laatste automatische zoekactie is mislukt"
+  "settings_immich_autoPoll_failed": "De laatste automatische zoekactie is mislukt",
+  "settings_immich_partners_title": "Foto's van partners meenemen",
+  "settings_immich_partners_subtitle": "Van {names}",
+  "settings_immich_partners_noneInTimeline": "Toon een partner in je Immich-tijdlijn om diens foto's mee te nemen"
 }

@@ -71751,7 +71751,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_immich_apiKeyHelp =>
-      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read.';
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
 
   @override
   String get settings_immich_httpWarning =>
@@ -71850,6 +71850,18 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_immich_autoPoll_failed =>
       'Az utolsó automatikus keresés sikertelen volt';
+
+  @override
+  String get settings_immich_partners_title => 'Partnerek fotóinak bevonása';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Tőlük: $names';
+  }
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek';
 
   @override
   String get media_immich_openInImmich => 'Megnyitás az Immichben';
