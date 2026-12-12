@@ -520,7 +520,8 @@ class OnnxVisionEngine
     return _workerHandle();
   }
 
-  /// Linux has no video player in the app, so nothing scans a video there.
+  /// Linux reads frames through `ffmpeg`, so it scans videos only where
+  /// that is installed ([visionVideoRuns]).
   void _checkVideoRuns() {
     if (!visionVideoRuns(_platform)) {
       throw const VisionEngineException('unsupported', 'no video here');
