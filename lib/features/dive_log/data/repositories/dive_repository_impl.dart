@@ -391,6 +391,15 @@ class DiveRepository {
     ...measuredRuntimeTickTables,
   };
 
+  /// The tables [getRecords] reads before any filter joins: the
+  /// [statisticsTickTables] plus `dive_derived_metrics`, whose in-water
+  /// temperature ranks the Warmest dive (issue #5579), so the record follows
+  /// the sweep that fills it in.
+  static const Set<String> recordsTickTables = {
+    ...statisticsTickTables,
+    'dive_derived_metrics',
+  };
+
   /// The tables a dive comparison reads, by SQL name: the dive and its site
   /// for the label, the series and source rows for the profile. Narrower than
   /// the detail tick, so viewing a photo elsewhere does not reload the
@@ -5125,13 +5134,17 @@ class DiveRepository {
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
-      // Warmest dive
+      // Warmest dive, by the water the dive was spent in: the stored water
+      // temperature is the coldest reading, which for a dive that warms
+      // with depth is the moment at the surface (issue #5579). A dive with
+      // no profile, or not yet swept, keeps its stored temperature.
       final warmestResult = await _db.customSelect('''
-      SELECT d.*, s.name as site_name
+      SELECT d.*, s.name as site_name,
+        $_warmestTempSql as warmest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
-      WHERE d.water_temp IS NOT NULL $diverFilter $filterClause
-      ORDER BY d.water_temp DESC
+      WHERE warmest_temp IS NOT NULL $diverFilter $filterClause
+      ORDER BY warmest_temp DESC
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
@@ -5176,7 +5189,7 @@ class DiveRepository {
             ? _mapRecordRow(coldestResult)
             : null,
         warmestDive: warmestResult != null
-            ? _mapRecordRow(warmestResult)
+            ? _mapRecordRow(warmestResult, waterTempColumn: 'warmest_temp')
             : null,
         firstDive: firstResult != null ? _mapRecordRow(firstResult) : null,
         lastDive: lastResult != null ? _mapRecordRow(lastResult) : null,
@@ -5194,7 +5207,12 @@ class DiveRepository {
     }
   }
 
-  DiveRecord _mapRecordRow(QueryRow row) {
+  /// [waterTempColumn] names the column the record's temperature is read
+  /// from: the Warmest dive shows the temperature it was ranked by.
+  DiveRecord _mapRecordRow(
+    QueryRow row, {
+    String waterTempColumn = 'water_temp',
+  }) {
     return DiveRecord(
       diveId: row.data['id'] as String,
       diveNumber: row.data['dive_number'] as int?,
@@ -5211,9 +5229,16 @@ class DiveRepository {
         final int seconds => Duration(seconds: seconds),
         _ => null,
       },
-      waterTemp: row.data['water_temp'] as double?,
+      waterTemp: row.data[waterTempColumn] as double?,
     );
   }
+
+  /// The temperature the Warmest dive record ranks the `dives` row aliased
+  /// `d` by: the water its profile says the dive was spent in, else its
+  /// stored water temperature (issue #5579).
+  static const _warmestTempSql =
+      '(COALESCE((SELECT m.in_water_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id), d.water_temp))';
 
   /// Number of dives strictly after [since] (dashboard month / year-to-date
   /// counters): one COUNT statement instead of hydrating every dive.
@@ -5316,7 +5341,11 @@ class DiveRepository {
             'SELECT d.id FROM dives d WHERE $where $diverFilter '
             'ORDER BY $orderBy LIMIT 1',
             variables: vars,
-            readsFrom: {_db.dives, _db.diveProfileSeries},
+            readsFrom: {
+              _db.dives,
+              _db.diveProfileSeries,
+              _db.diveDerivedMetricsRows,
+            },
           )
           .getSingleOrNull();
       return row?.read<String>('id');
@@ -5349,8 +5378,8 @@ class DiveRepository {
       'd.water_temp ASC, $_recencyTieBreak',
     );
     final warmestId = await winner(
-      'd.water_temp IS NOT NULL',
-      'd.water_temp DESC, $_recencyTieBreak',
+      '$_warmestTempSql IS NOT NULL',
+      '$_warmestTempSql DESC, $_recencyTieBreak',
     );
 
     // On a count tie, keep the site whose most recent dive is latest -- the

@@ -35,6 +35,8 @@ const _expectedColumns = {
   'gas_use_avg_depth_m',
   'surface_breathed_from_s',
   'surface_breathed_until_s',
+  // v439: the in-water temperature (issue #5579).
+  'in_water_temp_c',
   'unsupported_reason',
 };
 

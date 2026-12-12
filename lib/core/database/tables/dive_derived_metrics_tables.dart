@@ -71,6 +71,12 @@ class DiveDerivedMetricsRows extends Table {
   /// there. Null when nothing stretched it (issue #2930).
   IntColumn get surfaceBreathedUntilS => integer().nullable()();
 
+  /// Celsius: the water the dive was spent in, the time-weighted median of
+  /// the readings underwater once the sensor settled. The Warmest dive record
+  /// ranks by it. Null when the profile has no reading underwater (issue
+  /// #5579).
+  RealColumn get inWaterTempC => real().nullable()();
+
   /// `UnsupportedReason.name` when a metric could not be derived.
   TextColumn get unsupportedReason => text().nullable()();
 

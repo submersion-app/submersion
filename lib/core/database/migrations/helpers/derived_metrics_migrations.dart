@@ -32,4 +32,17 @@ extension DerivedMetricsMigrations on AppDatabase {
       'INTEGER',
     );
   }
+
+  /// v439: the water temperature the dive was spent in, which the Warmest
+  /// dive record ranks by (issue #5579). Idempotent; called from the v439
+  /// rung and the beforeOpen backstop. No backfill: the engine version bump
+  /// makes the sweep rebuild every row.
+  Future<void> _assertDerivedMetricsInWaterTempColumn() async {
+    if (!await _tableExists('dive_derived_metrics')) return;
+    await _addColumnIfMissing(
+      'dive_derived_metrics',
+      'in_water_temp_c',
+      'REAL',
+    );
+  }
 }

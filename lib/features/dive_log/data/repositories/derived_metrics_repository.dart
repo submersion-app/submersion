@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 
 typedef DerivedMetricsRunner =
     Future<DiveDerivedMetrics> Function(DerivedMetricsWorkInput input);
@@ -180,13 +181,17 @@ class DerivedMetricsRepository {
       ],
       tankPressures: pressures[diveId],
     );
-    final withGasUse = metrics.withGasUse(
-      gasUse.window,
-      breathing: gasUse.breathing,
-    );
+    // The water temperature the dive was spent in comes from the same merged
+    // profile, so the Warmest dive record matches what the dive page charts
+    // (issue #5579). Every mode gets one, a gauge dive included.
+    final derived = metrics
+        .withGasUse(gasUse.window, breathing: gasUse.breathing)
+        .copyWith(
+          inWaterTemperature: ProfileWaterTemperature.inWaterOf(merged),
+        );
 
-    await saveMetrics(withGasUse);
-    return withGasUse;
+    await saveMetrics(derived);
+    return derived;
   }
 
   /// A tank can carry one series per computer that logged it. Pick the
@@ -262,6 +267,7 @@ class DerivedMetricsRepository {
               from: row.surfaceBreathedFromS,
               until: row.surfaceBreathedUntilS,
             ),
+      inWaterTemperature: row.inWaterTempC,
       unsupportedReason: row.unsupportedReason == null
           ? null
           : UnsupportedReason.values.firstWhere(
@@ -297,6 +303,7 @@ class DerivedMetricsRepository {
             gasUseAvgDepthM: Value(m.gasUseAvgDepthMeters),
             surfaceBreathedFromS: Value(m.surfaceBreathing?.from),
             surfaceBreathedUntilS: Value(m.surfaceBreathing?.until),
+            inWaterTempC: Value(m.inWaterTemperature),
             unsupportedReason: Value(m.unsupportedReason?.name),
           ),
         );

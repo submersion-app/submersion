@@ -60,4 +60,114 @@ void main() {
       );
     });
   });
+
+  group('ProfileWaterTemperature.inWaterOf (issue #5579)', () {
+    DiveProfilePoint d(int minute, double depth, double? temp) =>
+        DiveProfilePoint(
+          timestamp: minute * 60,
+          depth: depth,
+          temperature: temp,
+        );
+
+    test('null for an empty profile', () {
+      expect(ProfileWaterTemperature.inWaterOf(const []), isNull);
+    });
+
+    test('null when no sample carries a temperature', () {
+      expect(
+        ProfileWaterTemperature.inWaterOf([
+          d(0, 10, null),
+          d(10, 10, null),
+          d(20, 0, null),
+        ]),
+        isNull,
+      );
+    });
+
+    test('null when the diver never went under the surface', () {
+      expect(
+        ProfileWaterTemperature.inWaterOf([
+          d(0, 0.2, 28),
+          d(5, 0.5, 28),
+          d(10, 0, 28),
+        ]),
+        isNull,
+      );
+    });
+
+    test('a warm layer below cool surface water is the dive temperature', () {
+      // The issue's lake dive: about 29 C at entry, 33 to 34.5 C on the way
+      // down, half an hour at 35 to 36 C, then cooling on the ascent and
+      // the stop. Ten-odd readings over an hour, held between them.
+      final profile = [
+        d(0, 0, 29),
+        d(2, 15, null),
+        d(5, 28, 33),
+        d(9, 25, 34.5),
+        d(13, 22, 35),
+        d(20, 18, 36),
+        d(30, 15, 35.5),
+        d(41, 12, 34),
+        d(47, 9, 32),
+        d(53, 5, 31),
+        d(61, 3, 31),
+        d(62, 0, 31),
+      ];
+
+      expect(ProfileWaterTemperature.minimumOf(profile), 29);
+      expect(ProfileWaterTemperature.inWaterOf(profile), 35);
+    });
+
+    test('readings out of order are read in time order', () {
+      final profile = [d(30, 15, 20), d(0, 0, 26), d(40, 0, 20), d(10, 15, 20)];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 20);
+    });
+
+    test('heat carried in from the deck does not win', () {
+      // A wrist warmed on a sunny deck reads high for the first minutes
+      // while the sensor catches up with 21 C water.
+      final profile = [
+        d(0, 0, 34),
+        d(1, 8, 31),
+        d(3, 14, 26),
+        d(5, 18, 21),
+        d(45, 5, 21),
+        d(50, 0, 22),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 21);
+    });
+
+    test('time at the surface does not count', () {
+      // A long surface swim in warm water before a short, cold descent.
+      final profile = [
+        d(0, 0.3, 28),
+        d(30, 0.5, 28),
+        d(31, 12, 18),
+        d(50, 12, 18),
+        d(51, 0, 28),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 18);
+    });
+
+    test('a dive shorter than the settle window still has a temperature', () {
+      final profile = [d(0, 0, 27), d(1, 6, 26), d(3, 6, 25), d(4, 0, 26)];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), isNotNull);
+    });
+
+    test('sentinel and implausible readings are left out', () {
+      final profile = [
+        d(0, 0, -128),
+        d(6, 20, 24),
+        d(20, 20, double.nan),
+        d(30, 20, 85),
+        d(40, 0, 24),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 24);
+    });
+  });
 }

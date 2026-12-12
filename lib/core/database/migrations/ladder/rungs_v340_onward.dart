@@ -689,5 +689,14 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 437: main holds 436 and open work (#5536) claims 435.
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
+
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
   }
 }
