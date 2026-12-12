@@ -1871,7 +1871,8 @@ class PlanEngine {
     }
 
     // Problem-solving time: N minutes at max depth on the working gas, at
-    // bottom SAC x SAC factor. Shown as its own figure, not charged to gas
+    // the stressed SAC x SAC factor (#5628). Shown as its own figure, not
+    // charged to gas
     // used: the dive does not always spend it, and rock bottom already holds
     // it back (#4475).
     final bottomLeg = _lastLegAtMaxDepth(plan, legs);

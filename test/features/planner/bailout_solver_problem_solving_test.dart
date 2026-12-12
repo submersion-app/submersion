@@ -186,6 +186,24 @@ void main() {
       );
     });
 
+    test('charges the hold to the CNS at the end of the worst case', () {
+      final without = _solve(_plan());
+      final with2 = _solve(_plan(problemSolvingMinutes: 2));
+      expect(with2.worstCaseCnsEnd, greaterThan(without.worstCaseCnsEnd));
+    });
+
+    test('switches onto the bailout gas where the loop fails, not where the '
+        'ascent starts', () {
+      final outcome = _solve(_plan(problemSolvingMinutes: 2));
+      final worst = outcome.worstCase;
+      final first = outcome.ocTravel.first;
+      expect(first.startSeconds, worst.runtimeSeconds);
+      expect(first.startDepthMeters, worst.depthMeters);
+      expect(first.tankId, 'bo');
+      // The ascent's own travel follows the hold.
+      expect(outcome.ocTravel[1].startSeconds, worst.ascentStartRuntimeSeconds);
+    });
+
     test('no hold leaves the ascent starting at the failure', () {
       final worst = _solve(_plan()).worstCase;
       expect(worst.holdSeconds, 0);

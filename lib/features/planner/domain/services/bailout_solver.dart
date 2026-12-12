@@ -269,7 +269,9 @@ bool _isBailoutCylinder(domain.DivePlan plan, DiveTank tank) =>
 
 /// Answers "what if the loop dies HERE": walks the CCR plan's bottom phase,
 /// and at bounded sample intervals computes the full open-circuit bailout
-/// (schedule on the bailout gases, stressed SAC) from that instant. The
+/// from that instant: the problem-solving hold at the failure depth, then
+/// the schedule on the bailout gases, charged in [BailoutRmvPhases]
+/// (hypercapnia, stressed, deco; issue #5628). The
 /// worst case, the instant the cylinders fall shortest once gas an authored
 /// off-loop segment already spent counts, sizes the bailout cylinders.
 class BailoutSolver {
@@ -539,7 +541,7 @@ class BailoutSolver {
               runtimeSeconds: elapsed,
               depthMeters: chunkEndDepth,
               ttsSeconds: holdSeconds + schedule.ttsSeconds,
-              litersRequired: _ascentLiters(
+              litersRequired: bailoutAscentLiters(
                 schedule,
                 fromDepth: chunkEndDepth,
                 holdSeconds: holdSeconds,
@@ -854,7 +856,7 @@ class BailoutSolver {
     String? tankForGas(double fO2, double fHe) =>
         sameMixTanks(bailoutTanks, fO2: fO2, fHe: fHe).firstOrNull?.id;
 
-    // Same per-leg liters formula as _ascentLiters (a travel leg's linear
+    // Same per-leg liters formula as bailoutAscentLiters (a travel leg's linear
     // depth range, the stop's own depth across a stop, split wherever the
     // breathing rate changes, issues #3743 and #5628), just split by which tank
     // supplied it instead of summed into one total, so this adds up to the
@@ -944,7 +946,7 @@ class BailoutSolver {
     // legs (#3225): a carried gas whose MOD falls strictly between a leg's
     // ends would otherwise never appear, its whole usable window sitting
     // inside a leg charged entirely to the gas valid at the deepest point.
-    // Each stretch is charged at its own average depth, same as _ascentLiters:
+    // Each stretch is charged at its own average depth, same as bailoutAscentLiters:
     // charging it at a stop's shallower depth alone undercounted every
     // between-stops leg, so the per-tank total fell short of the worst case's
     // own litersRequired on every plan with more than one stop. A leg into a
@@ -1087,79 +1089,5 @@ class BailoutSolver {
       addTravelLeg(depth, 0, travelSeconds, end, printed: true);
     }
     return (rows: rows, litersByTank: litersByTank);
-  }
-
-  /// Surface liters for an OC bailout from loop failure: the
-  /// problem-solving hold at [fromDepth] (issue #5628), the travel legs at
-  /// the rates [policy] defines, the stops themselves, and the final
-  /// surfacing leg. Measuring the legs through the policy is what keeps the
-  /// gas estimate honest about the slow final stretch, which is where a
-  /// bailout spends a surprising share of its volume.
-  ///
-  /// Every span is charged at the rate [phases] sets for its time since the
-  /// loop failed: hypercapnia, stressed until the end of the first deco
-  /// stop, then deco (issues #3743, #5628).
-  double _ascentLiters(
-    DecoSchedule schedule, {
-    required double fromDepth,
-    required int holdSeconds,
-    required BailoutRmvPhases phases,
-    required SchedulePolicy policy,
-    required DiveEnvironment environment,
-  }) {
-    var liters = bailoutSpanLiters(
-      startSecondsSinceBailout: 0,
-      durationSeconds: holdSeconds.toDouble(),
-      fromDepth: fromDepth,
-      toDepth: fromDepth,
-      phases: phases,
-      environment: environment,
-    );
-    var depth = fromDepth;
-    var phase = AscentPhase.toFirstStop;
-    var elapsed = holdSeconds.toDouble();
-    for (final stop in schedule.stops) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        phase: phase,
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        phases: phases,
-        environment: environment,
-      );
-      elapsed += legSeconds;
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: stop.durationSeconds.toDouble(),
-        fromDepth: stop.depthMeters,
-        toDepth: stop.depthMeters,
-        phases: phases,
-        environment: environment,
-      );
-      elapsed += stop.durationSeconds;
-      depth = stop.depthMeters;
-      phase = phase.afterStop(gasSwitchOnly: stop.isGasSwitchOnly);
-    }
-    if (depth > 0) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: 0,
-        phase: AscentPhase.surfacingAfter(phase),
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: 0,
-        phases: phases,
-        environment: environment,
-      );
-    }
-    return liters;
   }
 }

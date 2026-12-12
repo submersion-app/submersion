@@ -324,7 +324,8 @@ class PlanTankUsage extends Equatable {
   final double? bottomEndPressure;
 
   /// Surface liters the problem-solving time at the deepest point would
-  /// draw from this cylinder, at bottom SAC shared with a buddy (#4475).
+  /// draw from this cylinder (#4475), at the stressed SAC, shared with a
+  /// buddy on an open-circuit plan only (#5628).
   /// Not part of [litersUsed]: the dive does not always spend it. 0 on
   /// every cylinder but the one the bottom is breathed from.
   final double problemSolvingLiters;

@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
@@ -126,6 +127,80 @@ double bailoutSpanLiters({
         phases.rateAt(from) *
         ((to - from) / 60.0) *
         environment.pressureAtDepth((depthAt(from) + depthAt(to)) / 2.0);
+  }
+  return liters;
+}
+
+/// Surface liters for an OC bailout from loop failure: the
+/// problem-solving hold at [fromDepth] (issue #5628), the travel legs at
+/// the rates [policy] defines, the stops themselves, and the final
+/// surfacing leg. Measuring the legs through the policy is what keeps the
+/// gas estimate honest about the slow final stretch, which is where a
+/// bailout spends a surprising share of its volume.
+///
+/// Every span is charged at the rate [phases] sets for its time since the
+/// loop failed: hypercapnia, stressed until the end of the first deco
+/// stop, then deco (issues #3743, #5628).
+double bailoutAscentLiters(
+  DecoSchedule schedule, {
+  required double fromDepth,
+  required int holdSeconds,
+  required BailoutRmvPhases phases,
+  required SchedulePolicy policy,
+  required DiveEnvironment environment,
+}) {
+  var liters = bailoutSpanLiters(
+    startSecondsSinceBailout: 0,
+    durationSeconds: holdSeconds.toDouble(),
+    fromDepth: fromDepth,
+    toDepth: fromDepth,
+    phases: phases,
+    environment: environment,
+  );
+  var depth = fromDepth;
+  var phase = AscentPhase.toFirstStop;
+  var elapsed = holdSeconds.toDouble();
+  for (final stop in schedule.stops) {
+    final legSeconds = policy.ascentSeconds(
+      fromDepth: depth,
+      toDepth: stop.depthMeters,
+      phase: phase,
+    );
+    liters += bailoutSpanLiters(
+      startSecondsSinceBailout: elapsed,
+      durationSeconds: legSeconds.toDouble(),
+      fromDepth: depth,
+      toDepth: stop.depthMeters,
+      phases: phases,
+      environment: environment,
+    );
+    elapsed += legSeconds;
+    liters += bailoutSpanLiters(
+      startSecondsSinceBailout: elapsed,
+      durationSeconds: stop.durationSeconds.toDouble(),
+      fromDepth: stop.depthMeters,
+      toDepth: stop.depthMeters,
+      phases: phases,
+      environment: environment,
+    );
+    elapsed += stop.durationSeconds;
+    depth = stop.depthMeters;
+    phase = phase.afterStop(gasSwitchOnly: stop.isGasSwitchOnly);
+  }
+  if (depth > 0) {
+    final legSeconds = policy.ascentSeconds(
+      fromDepth: depth,
+      toDepth: 0,
+      phase: AscentPhase.surfacingAfter(phase),
+    );
+    liters += bailoutSpanLiters(
+      startSecondsSinceBailout: elapsed,
+      durationSeconds: legSeconds.toDouble(),
+      fromDepth: depth,
+      toDepth: 0,
+      phases: phases,
+      environment: environment,
+    );
   }
   return liters;
 }

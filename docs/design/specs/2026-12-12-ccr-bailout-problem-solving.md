@@ -101,6 +101,18 @@ Rate in effect at time `t` since loop failure:
    whatever `gasForDepth` returns, as the ascent already does; the existing
    `gasGap` already flags such a plan as not a valid bailout.
 
+9. **The main plan's problem-solving figure stays next to the bailout hold.**
+   On a loop plan whose deepest leg is authored off the loop, the main plan
+   still shows a problem-solving reading on that cylinder (#4475), and the
+   bailout now also holds the same minutes at the worst case. They answer
+   two scenarios, not one: a problem on the authored open-circuit leg, and
+   the loop failing. Neither is added to the other, and the bailout's
+   `spent` gas still leaves the reading out. Rejected: dropping the reading
+   on loop plans, which would hide what the authored leg holds back.
+10. **`bailoutAscentLiters` lives beside the phases.** Moved out of
+    `bailout_solver.dart` with `bailoutSpanLiters`, so that file shrinks
+    rather than grows past the repo's size guideline.
+
 ## Out of scope
 
 - The chart's RMV-phase display (#5646).
