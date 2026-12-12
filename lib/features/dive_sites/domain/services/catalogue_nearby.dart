@@ -94,33 +94,35 @@ CatalogueNearby catalogueNearby({
   );
 }
 
-/// What lies near the diver's own site [siteId] at [location], as its
-/// Nearby card lists it (issue #5159): their other sites, and the built-in
-/// records they do not have, by the same rules and limits as a built-in
-/// record's page.
+/// What lies near the diver's own [site], as its Nearby card lists it
+/// (issue #5159): their other sites, and the built-in records they do not
+/// have, by the same rules and limits as a built-in record's page.
 ///
-/// [location] is the site's position as its page reads it, which need not
-/// be the one in [userSites] while that list reloads. [userSites] may
-/// include the site itself, which is never listed. Nothing is named as the same place
-/// ([CatalogueNearby.here] stays null): that is for a record's page, to
-/// point at the site that stands for it.
+/// [site] is the site as its page reads it, which need not match its entry
+/// in [userSites], or be there at all, while that list reloads. It stands
+/// in for that entry: never listed, but its link and position still take
+/// its own records out of the built-in list. Nothing is named as the same
+/// place ([CatalogueNearby.here] stays null): that is for a record's page,
+/// to point at the site that stands for it.
 CatalogueNearby siteNearby({
-  required String siteId,
-  required GeoPoint? location,
+  required DiveSite site,
   required List<CatalogueSite> candidates,
   required List<SiteWithDiveCount> userSites,
 }) {
-  final origin = location;
+  final origin = site.location;
   if (origin == null) return CatalogueNearby.empty;
   final others = [
     for (final entry in userSites)
-      if (entry.site.id != siteId) entry,
+      if (entry.site.id != site.id) entry,
   ];
   return CatalogueNearby(
     yours: _ownWithin(_ownSitesNear(origin, others)),
     // Every site of the diver's, this one included, takes its records out
     // of the list: the one it was added from, or the one it sits on.
-    builtIn: _recordsNear(origin, candidates, userSites),
+    builtIn: _recordsNear(origin, candidates, [
+      ...others,
+      SiteWithDiveCount(site: site, diveCount: 0),
+    ]),
   );
 }
 

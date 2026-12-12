@@ -75,15 +75,14 @@ final siteNearbyProvider = FutureProvider.autoDispose
     .family<CatalogueNearby, String>((ref, siteId) async {
       final site = await ref.watch(siteProvider(siteId).future);
       final origin = site?.location;
-      if (origin == null) return CatalogueNearby.empty;
+      if (site == null || origin == null) return CatalogueNearby.empty;
       final catalogue = ref.watch(siteCatalogueProvider);
       final (candidates, userSites) = await (
         _nearbyCandidates(catalogue, origin),
         ref.watch(sitesWithCountsProvider.future),
       ).wait;
       return siteNearby(
-        siteId: siteId,
-        location: origin,
+        site: site,
         candidates: candidates,
         userSites: userSites,
       );

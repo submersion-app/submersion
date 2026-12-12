@@ -272,8 +272,7 @@ void main() {
     test('lists your other sites, never the site itself', () {
       final mine = _mine('mine', 0, catalogueId: 'here');
       final nearby = siteNearby(
-        siteId: mine.site.id,
-        location: mine.site.location,
+        site: mine.site,
         candidates: const [],
         userSites: [mine, _mine('other', 900, dives: 2)],
       );
@@ -285,8 +284,7 @@ void main() {
     test('lists built-in records, but not the one it was added from', () {
       final mine = _mine('mine', 0, catalogueId: 'here');
       final nearby = siteNearby(
-        siteId: mine.site.id,
-        location: mine.site.location,
+        site: mine.site,
         candidates: [
           _here,
           _record('wreck', 1600, kind: CatalogueKind.register),
@@ -303,8 +301,7 @@ void main() {
     test('a site made by hand leaves out the record it sits on', () {
       final mine = _mine('mine', 0);
       final nearby = siteNearby(
-        siteId: mine.site.id,
-        location: mine.site.location,
+        site: mine.site,
         candidates: [_record('same place', 20), _record('reef', 2200)],
         userSites: [mine],
       );
@@ -315,8 +312,7 @@ void main() {
     test('names nothing as the same place', () {
       final mine = _mine('mine', 0);
       final nearby = siteNearby(
-        siteId: mine.site.id,
-        location: mine.site.location,
+        site: mine.site,
         candidates: const [],
         userSites: [mine, _mine('twin', 10)],
       );
@@ -329,8 +325,7 @@ void main() {
       // The page's site has moved 5 km north; the list still has it here.
       final stored = _mine('mine', 0);
       final nearby = siteNearby(
-        siteId: 'mine',
-        location: _north(5000),
+        site: stored.site.copyWith(location: _north(5000)),
         candidates: [_record('reef', 5300)],
         userSites: [stored, _mine('other', 0)],
       );
@@ -342,10 +337,34 @@ void main() {
       expect(nearby.yours.single.meters, closeTo(5000, 20));
     });
 
+    // Copilot review on #5650: the page reads the site apart from the
+    // list, which may not have it yet, and its own records must still stay
+    // out of the built-in list.
+    test('a site missing from the list still hides its own records', () {
+      final added = _mine('added', 0, catalogueId: 'here').site;
+      final byHand = _mine('by hand', 0).site;
+
+      expect(
+        siteNearby(
+          site: added,
+          candidates: [_here, _record('reef', 2200)],
+          userSites: const [],
+        ).builtIn.map((r) => r.record.id),
+        ['reef'],
+      );
+      expect(
+        siteNearby(
+          site: byHand,
+          candidates: [_record('same place', 20), _record('reef', 2200)],
+          userSites: const [],
+        ).builtIn.map((r) => r.record.id),
+        ['reef'],
+      );
+    });
+
     test('is empty for a site without coordinates', () {
       final nearby = siteNearby(
-        siteId: 'nowhere',
-        location: null,
+        site: const DiveSite(id: 'nowhere', name: 'x'),
         candidates: [_record('a', 100)],
         userSites: [_mine('b', 100)],
       );
