@@ -745,4 +745,82 @@ void main() {
     expect(find.bySemanticsLabel('Recent dives, Salt Pier'), findsOneWidget);
     handle.dispose();
   });
+
+  // A named dive goes by its name, as its card does; the site is the
+  // fallback (issue #5470).
+  group('a named dive goes by its name', () {
+    Dive named(String? name) => Dive(
+      id: 'n',
+      dateTime: DateTime.utc(2024, 11, 8, 10),
+      entryTime: DateTime.utc(2024, 11, 8, 10),
+      runtime: const Duration(minutes: 41),
+      maxDepth: 18.2,
+      name: name,
+      site: const DiveSite(id: 'r', name: 'Reef'),
+    );
+
+    testWidgets('in the latest profile', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        overrides: [
+          homeLatestDiveProvider.overrideWith(
+            (ref) async => named('Deep Dive #3'),
+          ),
+        ],
+      );
+      expect(find.textContaining('Deep Dive #3'), findsOneWidget);
+      expect(find.textContaining('Reef'), findsNothing);
+    });
+
+    testWidgets('a blank name falls back to the site', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        overrides: [
+          homeLatestDiveProvider.overrideWith((ref) async => named('   ')),
+        ],
+      );
+      expect(find.text("18.2m · 41' · Reef"), findsOneWidget);
+    });
+
+    testWidgets('in latest against average', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestVsAveragePanel(),
+        overrides: [
+          recentDivesProvider.overrideWith(
+            (ref) async => [named('Deep Dive #3')],
+          ),
+          homeAveragesProvider.overrideWith(
+            (ref) async => (
+              averages: const HomeAverages(
+                maxDepth: 21,
+                runtimeSeconds: 2820,
+                diveCount: 40,
+              ),
+              sac: null,
+            ),
+          ),
+          homeSacSeriesProvider.overrideWith((ref) async => []),
+        ],
+      );
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Reef'), findsNothing);
+    });
+
+    testWidgets('on this day', (tester) async {
+      await pumpPanel(
+        tester,
+        const OnThisDayPanel(),
+        overrides: [
+          onThisDayProvider.overrideWith(
+            (ref) async => [named('Deep Dive #3')],
+          ),
+        ],
+      );
+      expect(find.textContaining('Deep Dive #3'), findsOneWidget);
+      expect(find.textContaining('Reef'), findsNothing);
+    });
+  });
 }

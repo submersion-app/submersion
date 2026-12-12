@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/estimated_profile.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
@@ -768,7 +769,16 @@ class DiveListTile extends ConsumerWidget {
     // Resolve the title and date lines from their slot assignments, keeping
     // the legacy rendering when the slot holds its default field (mirrors
     // CompactDiveListTile).
+    // A named dive leads with its name and keeps the site on the line below
+    // (issue #5470).
+    final namedTitle = namedDiveTitle(
+      titleField: titleField,
+      effectiveName: summary?.effectiveName,
+      siteName: siteName,
+    );
+
     String buildTitleText() {
+      if (namedTitle != null) return namedTitle.name;
       if (summary != null && titleField != DiveField.siteName) {
         final value = titleField.extractFromSummary(
           summary!,
@@ -959,6 +969,17 @@ class DiveListTile extends ConsumerWidget {
                                 ],
                               ],
                             ),
+                            // The site, under a named dive's name.
+                            if (namedTitle?.site case final site?) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                site,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: secondaryTextColor),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                             // Site location (country/region)
                             if (siteLocation != null &&
                                 siteLocation!.isNotEmpty) ...[
@@ -1176,6 +1197,7 @@ class DiveListTile extends ConsumerWidget {
         unfilledState,
         diveNumber,
         siteName,
+        diveName: namedTitle?.name,
       ),
       onTap: onTap,
       onDoubleTap: onDoubleTap,

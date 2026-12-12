@@ -112,17 +112,120 @@ void main() {
       await tester.pumpWidget(
         buildTile(
           config: CardViewConfig.defaultDetailed(),
-          diveSummary: summary(
-            name: 'Wreck penetration dive',
-            siteName: 'Blue Hole',
-          ),
+          diveSummary: summary(siteName: 'Blue Hole'),
         ),
       );
       await tester.pumpAndSettle();
 
-      // Default (siteName) slot keeps legacy behavior: the site, not the name.
       expect(find.text('Blue Hole'), findsOneWidget);
-      expect(find.text('Wreck penetration dive'), findsNothing);
+    });
+  });
+
+  // A named dive's card leads with the name and puts the site on the line
+  // below it (issue #5470).
+  group('DiveListTile named dive', () {
+    testWidgets('shows the name above the site', (tester) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(name: 'Deep Dive #3', siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Reef'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Deep Dive #3')).dy,
+        lessThan(tester.getTopLeft(find.text('Reef')).dy),
+      );
+    });
+
+    testWidgets('the Dive Name slot also gains the site line', (tester) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: configWithSlot('title', DiveField.diveName),
+          diveSummary: summary(name: 'Deep Dive #3', siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Reef'), findsOneWidget);
+    });
+
+    testWidgets('a blank name reads as unnamed', (tester) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(name: '   ', siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reef'), findsOneWidget);
+      expect(find.text('   '), findsNothing);
+    });
+
+    testWidgets('a named dive with no site shows no site line', (tester) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(name: 'Deep Dive #3'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Unknown Site'), findsNothing);
+    });
+
+    testWidgets('another title field keeps its card', (tester) async {
+      await tester.pumpWidget(
+        buildTile(
+          config: configWithSlot('title', DiveField.maxDepth),
+          diveSummary: summary(name: 'Deep Dive #3', siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Deep Dive #3'), findsNothing);
+      expect(find.text('Reef'), findsNothing);
+    });
+
+    testWidgets('a long name wraps at phone width', (tester) async {
+      tester.view.physicalSize = const Size(375, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const long =
+          'Night drift with the mobula rays along the eastern pinnacle wall';
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(name: long, siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(long), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the screen reader hears the name first', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        buildTile(
+          config: CardViewConfig.defaultDetailed(),
+          diveSummary: summary(name: 'Deep Dive #3', siteName: 'Reef'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Deep Dive #3, Dive 7 at Reef')),
+        findsOneWidget,
+      );
+      handle.dispose();
     });
 
     testWidgets('date slot honors a non-default field', (tester) async {

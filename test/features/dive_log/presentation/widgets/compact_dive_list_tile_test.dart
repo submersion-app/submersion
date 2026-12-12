@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -628,6 +629,129 @@ void main() {
 
       expect(find.text('#30'), findsOneWidget);
       expect(find.textContaining('45'), findsWidgets);
+    });
+  });
+
+  // A named dive leads with its name; the site, with its flag, moves to a
+  // line of its own under it (issue #5470).
+  group('CompactDiveListTile named dive', () {
+    Future<void> pumpNamed(
+      WidgetTester tester, {
+      String? name = 'Deep Dive #3',
+      String? siteName = 'San Francisco Wall',
+      String? country = 'Mexico',
+      String? code = 'MX',
+    }) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+            showDiveCountryFlagsProvider.overrideWithValue(true),
+          ],
+          child: CompactDiveListTile(
+            diveId: 'n',
+            diveNumber: 29,
+            dateTime: DateTime(2026, 11, 8, 10, 15),
+            siteName: siteName,
+            siteCountry: country,
+            siteCountryCode: code,
+            maxDepth: 31.4,
+            duration: const Duration(minutes: 48),
+            titleField: DiveField.siteName,
+            summary: DiveSummary(
+              id: 'n',
+              diveNumber: 29,
+              dateTime: DateTime(2026, 11, 8, 10, 15),
+              name: name,
+              siteName: siteName,
+              siteCountry: country,
+              siteCountryCode: code,
+              maxDepth: 31.4,
+              runtime: const Duration(minutes: 48),
+              sortTimestamp: 0,
+            ),
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('shows the name above the site', (tester) async {
+      await pumpNamed(tester);
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('San Francisco Wall'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Deep Dive #3')).dy,
+        lessThan(tester.getTopLeft(find.text('San Francisco Wall')).dy),
+      );
+    });
+
+    testWidgets('the flag sits before the site, not the name', (tester) async {
+      await pumpNamed(tester);
+      final flag = find.byType(CountryFlag);
+      expect(flag, findsOneWidget);
+      final flagBox = tester.getRect(flag);
+      final siteBox = tester.getRect(find.text('San Francisco Wall'));
+      expect(flagBox.center.dy, closeTo(siteBox.center.dy, 4));
+      expect(flagBox.left, lessThan(siteBox.left));
+      expect(
+        flagBox.bottom,
+        greaterThan(tester.getRect(find.text('Deep Dive #3')).bottom),
+      );
+    });
+
+    testWidgets('a site with no country draws no flag', (tester) async {
+      await pumpNamed(tester, country: null, code: null);
+      expect(find.byType(CountryFlag), findsNothing);
+      expect(find.text('San Francisco Wall'), findsOneWidget);
+    });
+
+    testWidgets('a named dive with no site shows the name alone', (
+      tester,
+    ) async {
+      await pumpNamed(tester, siteName: null, country: null, code: null);
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Unknown Site'), findsNothing);
+    });
+
+    testWidgets('a blank name keeps today\'s card', (tester) async {
+      await pumpNamed(tester, name: '  ');
+      expect(find.text('San Francisco Wall'), findsOneWidget);
+      // The flag stays before the site title, on the first line.
+      expect(
+        tester.getRect(find.byType(CountryFlag)).center.dy,
+        closeTo(tester.getRect(find.text('#29')).center.dy, 4),
+      );
+    });
+
+    testWidgets('a 70-character name fits a phone without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(375, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpNamed(
+        tester,
+        name:
+            'N' * 10 +
+            ' night drift along the eastern pinnacle wall at Los'
+                ' Islotes',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the screen reader hears the name first', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpNamed(tester);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Deep Dive #3, Dive 29 at San Francisco Wall, Mexico'),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
     });
   });
 }

@@ -88825,6 +88825,12 @@ abstract class AppLocalizations {
   /// **'{siteName}, {country}'**
   String diveLog_listPage_siteWithCountry(String siteName, String country);
 
+  /// A named dive row's screen-reader label: the dive's name, then the row's usual label (such as "Dive 29 at San Francisco Wall"), so the name is heard first, as the card shows it (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'{diveName}, {label}'**
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
