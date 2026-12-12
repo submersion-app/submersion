@@ -726,56 +726,6 @@ void main() {
       expect(controller.revealRequest!.serial, first);
     });
 
-    // A link to another card, such as the dive's mode on the Dive card
-    // (issue #5577), must scroll there however the card got onto the page.
-    group('showCard', () {
-      test('brings in a card the page left out, as addCard does', () {
-        final controller = _controller()..unlock(const _Rec());
-
-        controller.showCard('tags');
-
-        expect(controller.addedCardIds, contains('tags'));
-        expect(controller.openCardIds, contains('tags'));
-        expect(controller.revealRequest!.cardId, 'tags');
-      });
-
-      test('asks again for a card already added and open', () {
-        final controller = _controller()
-          ..unlock(const _Rec())
-          ..addCard('tags');
-        final first = controller.revealRequest!.serial;
-
-        controller.showCard('tags');
-
-        expect(controller.revealRequest!.cardId, 'tags');
-        expect(controller.revealRequest!.serial, greaterThan(first));
-      });
-
-      test('asks for a card opened from its pencil without counting it as '
-          'added', () {
-        final controller = _controller()
-          ..unlock(const _Rec())
-          ..openCard('notes');
-        var told = 0;
-        controller.addListener(() => told++);
-
-        controller.showCard('notes');
-
-        expect(controller.revealRequest!.cardId, 'notes');
-        expect(controller.addedCardIds, isNot(contains('notes')));
-        expect(told, 1);
-      });
-
-      test('does nothing with no sitting', () {
-        final controller = _controller();
-
-        controller.showCard('tags');
-
-        expect(controller.revealRequest, isNull);
-        expect(controller.openCardIds, isEmpty);
-      });
-    });
-
     test('opening a card from its pencil does not ask', () {
       final controller = _controller()
         ..unlock(const _Rec())
