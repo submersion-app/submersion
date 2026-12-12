@@ -512,7 +512,9 @@ void main() {
     await _keyboardGoes(tester);
 
     await tester.tap(find.text('Keep editing'));
-    await tester.pump();
+    // The question has gone, well inside the keyboard's settling time.
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsNothing);
     // The field has focus again; its keyboard has not moved the window yet.
     expect(_focused(tester, _field), isTrue);
 
