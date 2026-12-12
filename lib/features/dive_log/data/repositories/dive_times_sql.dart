@@ -326,12 +326,14 @@ const kSurfaceIntervalPreviousAlias = 'si_prev';
 ///
 /// The stored `surface_interval_seconds` wins. Otherwise it is the gap from
 /// the previous dive's exit to this dive's start, where "previous" is what
-/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: the same
-/// diver's (`IS`, so unassigned dives pair only with each other), the dive whose `entry_time` is latest before this dive's start
-/// (ties by `dive_date_time`), and only when no such dive exists, the
-/// latest dive with no `entry_time` whose `dive_date_time` is before it.
-/// That ranking is spelled as two subqueries so each is an index range seek
-/// on `idx_dives_entry_date` rather than a scan of `dives` per row. A plan
+/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: of the
+/// same diver's dives (`IS`, so unassigned dives pair only with each other),
+/// the dive whose `entry_time` is latest before this dive's start (ties by
+/// `dive_date_time`), and only when no such dive exists, the latest dive with
+/// no `entry_time` whose `dive_date_time` is before it. That ranking is
+/// spelled as two subqueries so each is an index range seek, on
+/// `idx_dives_diver_entrytime` and `idx_dives_diver_datetime`, rather than a
+/// scan of `dives` per row. A plan
 /// nobody has dived ([diveUndivedSql]) is skipped unless this dive is one too
 /// (issue #3924).
 ///

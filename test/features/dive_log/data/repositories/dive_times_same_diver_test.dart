@@ -85,6 +85,14 @@ void main() {
 
       expect(solo?.id, 'solo-prior');
       expect(bob?.id, 'bob-prior');
+
+      // The SQL path pairs NULL owners with IS too: with `=` the unassigned
+      // dive's table and Insights interval would go blank.
+      const soloGap = Duration(hours: 2, minutes: 30);
+      expect((await repository.getSurfaceIntervals())['solo-current'], soloGap);
+      expect(await repository.getSurfaceIntervalsFor(['solo-current']), {
+        'solo-current': soloGap,
+      });
     });
   });
 
