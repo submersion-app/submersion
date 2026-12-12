@@ -20733,5 +20733,14 @@
   "transmitters_onConfiguration": "Ingesteld via flesconfiguraties",
   "transmitters_field_onConfiguration": "Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Kies een flesconfiguratie",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.",
+  "diveDetailSection_incidents_name": "Bijna-ongevallen",
+  "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
+  "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
+  "diveIncidents_layout": "Weergave",
+  "diveIncidents_layout_cards": "Kaarten",
+  "diveIncidents_layout_compact": "Compacte lijst",
+  "diveIncidents_layout_bySeverity": "Gegroepeerd op ernst",
+  "diveIncidents_contributingFactors": "Wat bijdroeg",
+  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
 }

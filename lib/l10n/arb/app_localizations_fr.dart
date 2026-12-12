@@ -72300,4 +72300,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Presque-accidents';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Presque-accidents de la plongée, par catégorie et gravité';
+
+  @override
+  String get diveIncidents_empty =>
+      'Aucun presque-accident lié à cette plongée.';
+
+  @override
+  String get diveIncidents_layout => 'Disposition';
+
+  @override
+  String get diveIncidents_layout_cards => 'Cartes';
+
+  @override
+  String get diveIncidents_layout_compact => 'Liste compacte';
+
+  @override
+  String get diveIncidents_layout_bySeverity => 'Groupés par gravité';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Ce qui a contribué';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Ce qui aiderait la prochaine fois';
 }

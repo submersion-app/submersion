@@ -72166,4 +72166,34 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un\'immersione e usa Applica configurazione.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Quasi incidenti';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Quasi incidenti dell\'immersione, per categoria e gravità';
+
+  @override
+  String get diveIncidents_empty =>
+      'Nessun quasi incidente collegato a questa immersione.';
+
+  @override
+  String get diveIncidents_layout => 'Layout';
+
+  @override
+  String get diveIncidents_layout_cards => 'Schede';
+
+  @override
+  String get diveIncidents_layout_compact => 'Elenco compatto';
+
+  @override
+  String get diveIncidents_layout_bySeverity => 'Raggruppati per gravità';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Cosa ha contribuito';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Cosa aiuterebbe la prossima volta';
 }

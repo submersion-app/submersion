@@ -20733,5 +20733,14 @@
   "transmitters_onConfiguration": "Configuré par les configurations de blocs",
   "transmitters_field_onConfiguration": "Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d'après la configuration qui correspond à la plongée, et non d'après les réglages ci-dessous.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Choisissez une configuration de blocs",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n'a donc préparé leurs blocs. Ouvrez les blocs d'une plongée et utilisez Appliquer une configuration."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n'a donc préparé leurs blocs. Ouvrez les blocs d'une plongée et utilisez Appliquer une configuration.",
+  "diveDetailSection_incidents_name": "Presque-accidents",
+  "diveDetailSection_incidents_description": "Presque-accidents de la plongée, par catégorie et gravité",
+  "diveIncidents_empty": "Aucun presque-accident lié à cette plongée.",
+  "diveIncidents_layout": "Disposition",
+  "diveIncidents_layout_cards": "Cartes",
+  "diveIncidents_layout_compact": "Liste compacte",
+  "diveIncidents_layout_bySeverity": "Groupés par gravité",
+  "diveIncidents_contributingFactors": "Ce qui a contribué",
+  "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois"
 }

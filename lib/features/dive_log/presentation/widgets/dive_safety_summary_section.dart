@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_review_section.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -44,8 +45,18 @@ class DiveSafetySummarySection extends ConsumerWidget {
         hasProfile &&
         hasVisibleSafetyFindings(review, enabled: enabled, disabled: disabled);
 
+    // Hidden while the Near-misses section is on; it lists the same reports.
+    final incidentsSectionShown = ref.watch(
+      settingsProvider.select(
+        (s) => s.diveDetailSections.shows(
+          DiveDetailSectionId.incidents,
+          gauge: false,
+        ),
+      ),
+    );
     final incidents = ref.watch(incidentsForDiveProvider(diveId)).value;
-    final incidentsHasContent = incidents != null && incidents.isNotEmpty;
+    final incidentsHasContent =
+        !incidentsSectionShown && incidents != null && incidents.isNotEmpty;
 
     if (!reviewHasContent && !incidentsHasContent) {
       return const SizedBox.shrink();
