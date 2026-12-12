@@ -799,16 +799,29 @@ class PlanEngine {
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
   /// ppO2Deco, o2Narcotic, sacFactor, bestMixEndMeters) so every call site
   /// that constructs a `PlanEngine` picks those overrides up automatically.
-  PlanOutcome compute(domain.DivePlan inputPlan, {TissueState? startState}) {
+  ///
+  /// [clockStartSeconds] is the dive's runtime when the plan starts: zero for
+  /// a plan of a whole dive, the branch point's runtime for a Dive Lab
+  /// re-plan seeded with [startState] mid-dive. Held stops end on whole
+  /// minutes of that clock (#5187); every runtime in the outcome still counts
+  /// from the plan's own start.
+  PlanOutcome compute(
+    domain.DivePlan inputPlan, {
+    TissueState? startState,
+    int clockStartSeconds = 0,
+  }) {
     final resolvedConfig = config.resolvedFor(inputPlan);
-    return PlanEngine(
-      config: resolvedConfig,
-    )._computeInternal(inputPlan, startState: startState);
+    return PlanEngine(config: resolvedConfig)._computeInternal(
+      inputPlan,
+      startState: startState,
+      clockStartSeconds: clockStartSeconds,
+    );
   }
 
   PlanOutcome _computeInternal(
     domain.DivePlan inputPlan, {
     TissueState? startState,
+    int clockStartSeconds = 0,
   }) {
     // Cylinder roles are derived from the mixes and the segments that breathe
     // them rather than declared by the diver, so resolve them before any of
@@ -1006,7 +1019,7 @@ class PlanEngine {
                   state,
                   currentDepth: leg.endDepth,
                   gases: ascentPlan,
-                  runtimeSeconds: runtime,
+                  runtimeSeconds: clockStartSeconds + runtime,
                 )
                 .ttsSeconds
           : 0;
@@ -1042,7 +1055,7 @@ class PlanEngine {
             state,
             currentDepth: lastDepth,
             gases: ascentPlan,
-            runtimeSeconds: runtime,
+            runtimeSeconds: clockStartSeconds + runtime,
           )
         : const DecoSchedule(stops: [], ttsSeconds: 0);
     final stops = _mapStops(
