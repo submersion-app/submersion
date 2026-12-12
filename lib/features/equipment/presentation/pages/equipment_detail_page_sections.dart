@@ -132,7 +132,9 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
               _buildDetailRow(
                 context,
                 context.l10n.equipment_detail_statusLabel,
-                equipment.status.localizedName(context.l10n),
+                // As the repository counts it, so a legacy row retired by
+                // is_active alone agrees with the Retired on row below.
+                equipment.effectiveStatus.localizedName(context.l10n),
               ),
               // When a retired, sold or lost item left (issue #5588).
               if (equipment.hasEndedOwnership)

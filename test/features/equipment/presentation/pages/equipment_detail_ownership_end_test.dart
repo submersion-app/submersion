@@ -170,6 +170,10 @@ void main() {
     await pump(tester, item(isActive: false, end: DateTime(2010, 2, 1)));
 
     expect(find.text('Retired on'), findsOneWidget);
+    // The Status row above it agrees: the stored status still says
+    // Active, but the row reads as the repository counts it (#636).
+    expect(find.text('Active'), findsNothing);
+    expect(find.text('Retired'), findsWidgets);
   });
 
   testWidgets('gone gear without a date shows neither row', (tester) async {
