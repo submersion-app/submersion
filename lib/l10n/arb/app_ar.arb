@@ -5203,6 +5203,9 @@
   "equipment_detail_notFoundTitle": "المعدات غير موجودة",
   "equipment_detail_notesTitle": "ملاحظات",
   "equipment_detail_ownedForLabel": "مدة الملكية",
+  "equipment_ownershipEnd_retiredOnLabel": "تاريخ الإيقاف",
+  "equipment_ownershipEnd_soldOnLabel": "تاريخ البيع",
+  "equipment_ownershipEnd_lostOnLabel": "تاريخ الفقدان",
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "زمن التشغيل",
   "attrLabel_cell_slot": "موضع الخلية",
   "attrLabel_installed_date": "تاريخ التركيب",
+  "attrLabel_ownership_end_date": "تاريخ انتهاء الملكية",
   "attrLabel_rechargeable": "قابلة لإعادة الشحن",
   "attrLabel_battery_type": "البطارية",
   "attrLabel_battery_capacity_wh": "سعة البطارية (واط·ساعة)",

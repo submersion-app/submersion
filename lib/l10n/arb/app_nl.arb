@@ -5203,6 +5203,9 @@
   "equipment_detail_notFoundTitle": "Uitrusting niet gevonden",
   "equipment_detail_notesTitle": "Notities",
   "equipment_detail_ownedForLabel": "In bezit sinds",
+  "equipment_ownershipEnd_retiredOnLabel": "Afgedankt op",
+  "equipment_ownershipEnd_soldOnLabel": "Verkocht op",
+  "equipment_ownershipEnd_lostOnLabel": "Verloren op",
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "Looptijd",
   "attrLabel_cell_slot": "Celpositie",
   "attrLabel_installed_date": "Geplaatst op",
+  "attrLabel_ownership_end_date": "Bezit beëindigd op",
   "attrLabel_rechargeable": "Oplaadbaar",
   "attrLabel_battery_type": "Accu",
   "attrLabel_battery_capacity_wh": "Accucapaciteit (Wh)",

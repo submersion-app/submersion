@@ -5053,6 +5053,9 @@
   "equipment_detail_notFoundTitle": "器材が見つかりません",
   "equipment_detail_notesTitle": "メモ",
   "equipment_detail_ownedForLabel": "所有期間",
+  "equipment_ownershipEnd_retiredOnLabel": "引退日",
+  "equipment_ownershipEnd_soldOnLabel": "売却日",
+  "equipment_ownershipEnd_lostOnLabel": "紛失日",
   "equipment_detail_parentWithStatus": "{name}（{status}）",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -13335,6 +13338,7 @@
   "attrLabel_burn_time_h": "点灯時間",
   "attrLabel_cell_slot": "セルスロット",
   "attrLabel_installed_date": "取り付け日",
+  "attrLabel_ownership_end_date": "所有終了日",
   "attrLabel_rechargeable": "充電式",
   "attrLabel_battery_type": "バッテリー",
   "attrLabel_battery_capacity_wh": "バッテリー容量（Wh）",

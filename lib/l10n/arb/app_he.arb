@@ -4922,6 +4922,9 @@
   "equipment_detail_notFoundTitle": "הציוד לא נמצא",
   "equipment_detail_notesTitle": "הערות",
   "equipment_detail_ownedForLabel": "בבעלות",
+  "equipment_ownershipEnd_retiredOnLabel": "תאריך הוצאה משימוש",
+  "equipment_ownershipEnd_soldOnLabel": "תאריך מכירה",
+  "equipment_ownershipEnd_lostOnLabel": "תאריך אובדן",
   "equipment_detail_parentWithStatus": "{name} ({status})",
   "@equipment_detail_parentWithStatus": {
     "placeholders": {
@@ -12854,6 +12857,7 @@
   "attrLabel_burn_time_h": "זמן פעולה",
   "attrLabel_cell_slot": "מיקום התא",
   "attrLabel_installed_date": "תאריך התקנה",
+  "attrLabel_ownership_end_date": "תאריך סיום הבעלות",
   "attrLabel_rechargeable": "נטענת",
   "attrLabel_battery_type": "סוללה",
   "attrLabel_battery_capacity_wh": "קיבולת סוללה (Wh)",

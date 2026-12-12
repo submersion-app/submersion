@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/divelogs/divelogs_api_client.dart';
 import 'package:submersion/core/services/divelogs/divelogs_models.dart';
@@ -137,6 +138,15 @@ void main() {
       expect(equipment[0]['status'], EquipmentStatus.active);
       expect(equipment[1]['status'], EquipmentStatus.retired);
       expect(equipment[1]['isActive'], isFalse);
+      // The discard date is when it left the diver's hands (#5588), kept
+      // as the calendar day so no time zone moves it to the day before.
+      expect(equipment[0].containsKey('attributes'), isFalse);
+      expect(equipment[1]['attributes'], [
+        {
+          'key': EquipmentAttrKeys.ownershipEndDate,
+          'valueNum': DateTime(2020).millisecondsSinceEpoch.toDouble(),
+        },
+      ]);
     });
 
     test('maps certification rows into certification entities', () async {

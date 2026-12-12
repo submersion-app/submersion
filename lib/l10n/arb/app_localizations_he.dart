@@ -16914,6 +16914,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_ownedForLabel => 'בבעלות';
 
   @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'תאריך הוצאה משימוש';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'תאריך מכירה';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'תאריך אובדן';
+
+  @override
   String equipment_detail_parentWithStatus(String name, String status) {
     return '$name ($status)';
   }
@@ -44382,6 +44391,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_installed_date => 'תאריך התקנה';
+
+  @override
+  String get attrLabel_ownership_end_date => 'תאריך סיום הבעלות';
 
   @override
   String get attrLabel_rechargeable => 'נטענת';
