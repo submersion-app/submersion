@@ -13,6 +13,7 @@ import 'package:submersion/features/maps/presentation/widgets/map_attribution.da
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// The geofence editor's map (issue #5380): the fence's centre and its
 /// circle, drawn to scale. Tapping the map moves the centre and dragging the
@@ -257,9 +258,7 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
           minZoom: _worldZoom,
           maxZoom: ref.watch(mapTileMaxZoomProvider),
           onTap: (_, point) => widget.onCenterChanged(point),
-          interactionOptions: const InteractionOptions(
-            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-          ),
+          interactionOptions: northUpMapInteraction(),
         ),
         children: [
           const GeofenceTileLayer(),

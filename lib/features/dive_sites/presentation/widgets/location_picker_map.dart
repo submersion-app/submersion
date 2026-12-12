@@ -14,6 +14,7 @@ import 'package:submersion/features/maps/presentation/widgets/map_corner_control
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Result from the location picker
 class PickedLocation {
@@ -169,9 +170,7 @@ class _LocationPickerMapState extends ConsumerState<LocationPickerMap> {
                   minZoom: 2.0,
                   maxZoom: ref.watch(mapTileMaxZoomProvider),
                   onTap: _onMapTap,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                  ),
+                  interactionOptions: northUpMapInteraction(),
                 ),
                 children: [
                   const SubmersionMapLayers(overlays: MapOverlayScope.all),

@@ -28,6 +28,7 @@ import 'package:submersion/features/pre_dive/domain/services/checklist_session_e
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/defer_until_painted.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 // The "only when relevant" panels. Each builds nothing while it has nothing
 // to show; the page also leaves it out of the grid then, so no empty box is
@@ -447,39 +448,39 @@ class RecentSitesPanel extends ConsumerWidget {
         // credit to be readable. A tap anywhere else on the locked map opens
         // the sites, as the rest of the panel does.
         child: LockedMapScrollPassthrough(
-          child: FlutterMap(
-            key: ValueKey(Object.hashAllUnordered(points)),
-            options: MapOptions(
-              initialCenter: points.first,
-              initialZoom: 11,
-              initialCameraFit: fit,
-              backgroundColor: background,
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.none,
+          child: LockedMapInteraction(
+            builder: (locked) => FlutterMap(
+              key: ValueKey(Object.hashAllUnordered(points)),
+              options: MapOptions(
+                initialCenter: points.first,
+                initialZoom: 11,
+                initialCameraFit: fit,
+                backgroundColor: background,
+                interactionOptions: locked,
+                onTap: (_, _) => context.push('/sites'),
               ),
-              onTap: (_, _) => context.push('/sites'),
-            ),
-            children: [
-              const SubmersionMapLayers(overlays: MapOverlayScope.none),
-              MarkerLayer(
-                markers: [
-                  for (final p in pins)
-                    Marker(
-                      point: LatLng(p.latitude, p.longitude),
-                      width: 14,
-                      height: 14,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.error,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+              children: [
+                const SubmersionMapLayers(overlays: MapOverlayScope.none),
+                MarkerLayer(
+                  markers: [
+                    for (final p in pins)
+                      Marker(
+                        point: LatLng(p.latitude, p.longitude),
+                        width: 14,
+                        height: 14,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const MapAttribution(overlays: MapOverlayScope.none),
-            ],
+                  ],
+                ),
+                const MapAttribution(overlays: MapOverlayScope.none),
+              ],
+            ),
           ),
         ),
       ),

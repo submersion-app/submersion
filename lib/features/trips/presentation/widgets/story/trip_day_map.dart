@@ -9,6 +9,7 @@ import 'package:submersion/features/maps/presentation/providers/map_tile_provide
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_camera_fit.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
@@ -173,38 +174,38 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
         children: [
           _withTrackpad(
             maxZoom,
-            FlutterMap(
-              mapController: _controller,
-              options: MapOptions(
-                initialCameraFit: _fit(maxZoom),
-                minZoom: TripDayMap.minZoom,
-                maxZoom: maxZoom,
-                cameraConstraint: worldMapCameraConstraint,
-                onTap: widget.onMapTap == null
-                    ? null
-                    : (_, _) => widget.onMapTap!(),
-                // Interactive, it pans and zooms like the other embedded maps
-                // with north up. In a story card it takes no gestures, as the
-                // app's other maps in a scrolling list do: a drag over it
-                // scrolls the story, and pins stay tappable.
-                interactionOptions: InteractionOptions(
-                  flags: widget.interactive
-                      ? InteractiveFlag.all & ~InteractiveFlag.rotate
-                      : InteractiveFlag.none,
+            LockedMapInteraction(
+              builder: (locked) => FlutterMap(
+                mapController: _controller,
+                options: MapOptions(
+                  initialCameraFit: _fit(maxZoom),
+                  minZoom: TripDayMap.minZoom,
+                  maxZoom: maxZoom,
+                  cameraConstraint: worldMapCameraConstraint,
+                  onTap: widget.onMapTap == null
+                      ? null
+                      : (_, _) => widget.onMapTap!(),
+                  // Interactive, it pans and zooms like the other embedded maps
+                  // with north up. In a story card it takes no gestures, as the
+                  // app's other maps in a scrolling list do: a drag over it
+                  // scrolls the story, and pins stay tappable.
+                  interactionOptions: widget.interactive
+                      ? northUpMapInteraction()
+                      : locked,
                 ),
+                children: [
+                  // Overlays only with the layers menu that switches them: the
+                  // story card has none, so it shows the basemap alone.
+                  SubmersionMapLayers(overlays: overlays),
+                  // Its own builder, so a pan or zoom regroups the pins
+                  // without rebuilding the tiles.
+                  Builder(
+                    builder: (context) =>
+                        MarkerLayer(markers: _markers(MapCamera.of(context))),
+                  ),
+                  MapAttribution(overlays: overlays),
+                ],
               ),
-              children: [
-                // Overlays only with the layers menu that switches them: the
-                // story card has none, so it shows the basemap alone.
-                SubmersionMapLayers(overlays: overlays),
-                // Its own builder, so a pan or zoom regroups the pins
-                // without rebuilding the tiles.
-                Builder(
-                  builder: (context) =>
-                      MarkerLayer(markers: _markers(MapCamera.of(context))),
-                ),
-                MapAttribution(overlays: overlays),
-              ],
             ),
           ),
           // The map style switcher, only on an interactive map: the story
