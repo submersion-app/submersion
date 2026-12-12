@@ -84,7 +84,7 @@ into exports.
 
 ### Data
 
-- Schema rung v438 (`currentSchemaVersion` 437 to 438): rebuild `trips`
+- Schema rung v440 (`currentSchemaVersion` 437 to 440): rebuild `trips`
   with `start_date` and `end_date` nullable, every other column, index,
   trigger and foreign key preserved exactly. Follow the existing
   create-copy-swap rung helpers in `lib/core/database/migrations/` and put
@@ -100,10 +100,10 @@ into exports.
   instead of repairing it). A row read with exactly one date (only possible
   from a corrupt or hand-edited database) is read as undated.
 - Sync: the trips payload carries `start_date`/`end_date` as null. Raise
-  `minimumCompatibleSchemaVersion` 433 to 438 with a doc paragraph in the
-  style of the existing ones: a reader below 438 cannot hold a null trip
+  `minimumCompatibleSchemaVersion` 433 to 440 with a doc paragraph in the
+  style of the existing ones: a reader below 440 cannot hold a null trip
   date (its non-null column would reject the row or its mapper would
-  throw). Peers below 438 are held until they update. Their own payloads
+  throw). Peers below 440 are held until they update. Their own payloads
   still arrive here unchanged (they always carry dates).
 - Same rung adds `trip_checklist_items.due_offset_days` (nullable int,
   days before the trip start, as the template stores it), filled for new
