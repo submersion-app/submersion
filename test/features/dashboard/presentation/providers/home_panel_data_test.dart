@@ -123,6 +123,86 @@ void main() {
       expect(bars.first.fraction, 1);
       expect(bars.first.status.severity, ServiceClockSeverity.overdue);
     });
+
+    test('tells same-named gear apart and names the service due', () {
+      ({EquipmentItem item, List<ServiceClockStatus> statuses}) tank(
+        String id,
+        String serial,
+      ) => (
+        item: EquipmentItem(
+          id: id,
+          name: 'HP100',
+          type: EquipmentType.tank,
+          serialNumber: serial,
+        ),
+        statuses: [
+          _clock(
+            anchor: DateTime(2025, 11, 1),
+            dueDate: DateTime(2026, 11, 1),
+            severity: ServiceClockSeverity.overdue,
+          ),
+        ],
+      );
+      final bars = gearServiceBars([
+        tank('a', '111'),
+        tank('b', '222'),
+        // A namesake with no schedule still counts as a namesake.
+        (
+          item: const EquipmentItem(
+            id: 'c',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '333',
+          ),
+          statuses: const <ServiceClockStatus>[],
+        ),
+        _gear('reg', [
+          _clock(
+            anchor: DateTime(2025, 11, 1),
+            dueDate: DateTime(2026, 11, 1),
+            severity: ServiceClockSeverity.overdue,
+          ),
+        ]),
+      ]);
+      expect(
+        bars.map((b) => b.itemName),
+        containsAll(['HP100 · 111', 'HP100 · 222', 'reg']),
+      );
+      expect(
+        bars.map((b) => b.label),
+        contains('HP100 · 111 · Annual service'),
+      );
+    });
+
+    test('a lone item whose namesake is not due still gets its identifier', () {
+      final bars = gearServiceBars([
+        (
+          item: const EquipmentItem(
+            id: 'a',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '111',
+          ),
+          statuses: [
+            _clock(
+              anchor: DateTime(2025, 11, 1),
+              dueDate: DateTime(2026, 11, 1),
+              severity: ServiceClockSeverity.overdue,
+            ),
+          ],
+        ),
+        (
+          item: const EquipmentItem(
+            id: 'b',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '222',
+          ),
+          statuses: const <ServiceClockStatus>[],
+        ),
+      ]);
+      expect(bars.single.itemName, 'HP100 · 111');
+    });
   });
 
   group('comingDueItems', () {
@@ -157,7 +237,11 @@ void main() {
         now: _now,
         max: 3,
       );
-      expect(items.map((i) => i.name), ['Nitrox', 'reg', 'DAN']);
+      expect(items.map((i) => i.name), [
+        'Nitrox',
+        'reg · Annual service',
+        'DAN',
+      ]);
       expect(items.first.kind, ComingDueKind.certification);
     });
 

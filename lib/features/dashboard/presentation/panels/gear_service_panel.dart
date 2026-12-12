@@ -55,7 +55,7 @@ class GearServicePanel extends ConsumerWidget {
       semanticsValue: !bars.hasValue
           ? ''
           : list.isNotEmpty
-          ? '${list.first.itemName} ${gearRemainingText(l10n, list.first.status)}'
+          ? '${list.first.label} ${gearRemainingText(l10n, list.first.status)}'
           // With no clocks the panel shows its firmware updates (#5104).
           : updates.isNotEmpty
           ? '${updates.first.item.name} '
@@ -116,8 +116,11 @@ class GearServicePanel extends ConsumerWidget {
   }
 }
 
+// The label names the item and the service due; on a narrow panel it is
+// cut from the end, so the service type goes first and the value, which
+// says how urgent it is, stays whole (issue #5622).
 Widget _barRow(AppLocalizations l10n, GearServiceBar bar) => HomeBarRow(
-  label: bar.itemName,
+  label: bar.label,
   value: gearRemainingText(l10n, bar.status),
   fraction: bar.fraction,
   tone: switch (bar.status.severity) {

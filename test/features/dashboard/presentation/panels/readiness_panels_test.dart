@@ -92,7 +92,8 @@ void main() {
           ),
         ],
       );
-      expect(find.text('Regulator, Apeks XTX50'), findsOneWidget);
+      // The label names the service due (issue #5622).
+      expect(find.text('Regulator, Apeks XTX50 · Annual'), findsOneWidget);
       expect(find.text('Overdue'), findsOneWidget);
       expect(find.text('40 d'), findsOneWidget);
       await tester.tap(find.byType(GearServicePanel));
