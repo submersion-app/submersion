@@ -67,6 +67,10 @@ dependencies:
   # video_player has no Windows player of its own; this federated
   # implementation plays through Windows Media Foundation (#3548).
   video_player_win: ^3.3.1
+  # Nor one for Linux; this one plays through libmpv, registered on Linux
+  # only at startup (#5195). The libs package links the system libmpv.
+  video_player_media_kit: ^2.0.0
+  media_kit_libs_linux: ^1.2.1
 
   # Networking
   http: ^1.5.0

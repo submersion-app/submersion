@@ -75,6 +75,11 @@ set_target_properties(${BINARY_NAME}
 # makes find_package(OpenSSL REQUIRED) fail even though OpenSSL is installed.
 set(OPENSSL_USE_STATIC_LIBS OFF CACHE BOOL "Whether to prefer linking to OpenSSL statically" FORCE)
 
+# media_kit_libs_linux would otherwise download mimalloc at build time and
+# replace the whole app's allocator with it (#5195). The app keeps the
+# system allocator, and the build downloads nothing.
+set(MIMALLOC_USE_STATIC_LIBS OFF CACHE BOOL "" FORCE)
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
