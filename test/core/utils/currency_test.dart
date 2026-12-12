@@ -88,9 +88,9 @@ void main() {
     });
 
     test('a shared symbol with no known prefix shows the code', () {
-      expect(formatMoney(20, 'COP'), 'COP 20');
-      expect(formatMoney(20, 'SEK'), 'SEK 20.00');
-      expect(formatMoney(20, 'NOK'), 'NOK 20.00');
+      expect(formatMoney(20, 'COP'), 'COP\u00A020');
+      expect(formatMoney(20, 'SEK'), 'SEK\u00A020.00');
+      expect(formatMoney(20, 'NOK'), 'NOK\u00A020.00');
     });
 
     test('the main currency of a shared symbol keeps it bare', () {
@@ -99,8 +99,13 @@ void main() {
       expect(formatMoney(20, 'CNY'), 'CN¥20.00');
     });
 
+    test('a code stays apart from locale digits', () {
+      Intl.defaultLocale = 'fa';
+      expect(formatMoney(20, 'SEK'), contains('SEK\u00A0'));
+    });
+
     test('a negative amount keeps the code apart from the digits', () {
-      expect(formatMoney(-20, 'SEK'), '-SEK 20.00');
+      expect(formatMoney(-20, 'SEK'), '-SEK\u00A020.00');
     });
 
     test('no two catalog currencies format alike', () {

@@ -265,7 +265,13 @@ void main() {
 
       expect(menu.controller?.text, 'SEK');
       // The cost field's prefix tracks the selected currency.
-      expect(find.textContaining(moneySymbol('SEK')), findsWidgets);
+      final cost = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(const Key('service-record-cost')),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(cost.decoration?.prefixText, '${moneySymbol('SEK')} ');
     });
 
     testWidgets('editing keeps the currency the record was priced in', (

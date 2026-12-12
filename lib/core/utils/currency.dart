@@ -127,7 +127,7 @@ const Map<String, String> _sharedSymbolOwners = {
   r'$': 'USD',
   '£': 'GBP',
   '¥': 'JPY',
-  '₩': 'KRW',
+  '\u20A9': 'KRW',
 };
 
 /// The symbol a currency takes in place of a symbol it shares, as CLDR's
@@ -147,7 +147,7 @@ const Set<String> _sharedSymbols = {
   r'$',
   '£',
   '¥',
-  '₩',
+  '\u20A9',
   'kr',
   'din',
   'Rs',
@@ -191,8 +191,8 @@ String formatMoney(double amount, String currencyCode, {int? decimalDigits}) {
     // as one token; CLDR puts a no-break space between them.
     if (!_endsInLetter.hasMatch(symbol)) return formatted;
     return formatted.replaceFirst(
-      RegExp('${RegExp.escape(symbol)}(?=\\d)'),
-      '$symbol ',
+      RegExp('${RegExp.escape(symbol)}(?=\\p{Nd})', unicode: true),
+      '$symbol\u00A0',
     );
   } catch (_) {
     final prefix = code.isEmpty ? '' : '$code ';
