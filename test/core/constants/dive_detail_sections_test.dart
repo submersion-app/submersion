@@ -324,6 +324,11 @@ void main() {
       expect(config.visible, true);
     });
 
+    test('fromJson defaults a missing visible to the section default', () {
+      final config = DiveDetailSectionConfig.fromJson({'id': 'incidents'});
+      expect(config.visible, isFalse);
+    });
+
     test('fromJson throws for unknown id', () {
       expect(
         () => DiveDetailSectionConfig.fromJson({
@@ -1254,6 +1259,61 @@ void main() {
         0,
       );
       expect(ids(moved), [a, b]);
+    });
+  });
+
+  // An older build drops the incidents entry it does not know when it saves
+  // the list; the caller may know from elsewhere that the diver had it on.
+  group('Near-misses missing from a saved list', () {
+    // The list as an older build writes it back: every id it knows.
+    final olderBuildList = jsonEncode([
+      for (final id in DiveDetailSectionId.values)
+        if (id != DiveDetailSectionId.incidents)
+          {'id': id.name, 'visible': true},
+    ]);
+
+    bool incidentsVisible(List<DiveDetailSectionConfig> sections) => sections
+        .firstWhere((s) => s.id == DiveDetailSectionId.incidents)
+        .visible;
+
+    test('comes back off by default', () {
+      final sections = DiveDetailSectionConfig.sectionsFromJson(olderBuildList);
+      expect(incidentsVisible(sections), isFalse);
+    });
+
+    test('comes back on when the caller says it was on', () {
+      final sections = DiveDetailSectionConfig.sectionsFromJson(
+        olderBuildList,
+        shownWhenMissing: const {DiveDetailSectionId.incidents},
+      );
+      expect(incidentsVisible(sections), isTrue);
+    });
+
+    test('a saved entry wins over shownWhenMissing', () {
+      final sections = DiveDetailSectionConfig.sectionsFromJson(
+        '[{"id":"incidents","visible":false}]',
+        shownWhenMissing: const {DiveDetailSectionId.incidents},
+      );
+      expect(incidentsVisible(sections), isFalse);
+    });
+
+    test('applies to the defaults when nothing is saved', () {
+      final sections = DiveDetailSectionConfig.sectionsFromJson(
+        null,
+        shownWhenMissing: const {DiveDetailSectionId.incidents},
+      );
+      expect(incidentsVisible(sections), isTrue);
+    });
+
+    test('savedListHas tells a saved entry from a missing one', () {
+      const id = DiveDetailSectionId.incidents;
+      expect(DiveDetailSectionConfig.savedListHas(olderBuildList, id), isFalse);
+      expect(
+        DiveDetailSectionConfig.savedListHas('[{"id":"incidents"}]', id),
+        isTrue,
+      );
+      expect(DiveDetailSectionConfig.savedListHas(null, id), isFalse);
+      expect(DiveDetailSectionConfig.savedListHas('not json', id), isFalse);
     });
   });
 }

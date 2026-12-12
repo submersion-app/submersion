@@ -310,7 +310,7 @@ class DiveDetailSectionConfig {
     final id = DiveDetailSectionId.values.firstWhere((e) => e.name == idStr);
     return DiveDetailSectionConfig(
       id: id,
-      visible: json['visible'] as bool? ?? true,
+      visible: json['visible'] as bool? ?? id.visibleByDefault,
       expanded: json['expanded'] as bool? ?? false,
     );
   }
@@ -390,18 +390,45 @@ class DiveDetailSectionConfig {
     return jsonEncode(sections.map((s) => s.toJson()).toList());
   }
 
-  static List<DiveDetailSectionConfig> sectionsFromJson(String? json) {
-    if (json == null || json.isEmpty) return List.of(defaultSections);
+  /// The saved list in [json], with every section it lacks added.
+  ///
+  /// A section in [shownWhenMissing] that the list lacks is added visible
+  /// whatever its default: an older build drops the ids it does not know
+  /// when it saves the list, and the caller may know from elsewhere that
+  /// the diver had the section on.
+  static List<DiveDetailSectionConfig> sectionsFromJson(
+    String? json, {
+    Set<DiveDetailSectionId> shownWhenMissing = const {},
+  }) {
+    final defaults = [
+      for (final s in defaultSections)
+        shownWhenMissing.contains(s.id) ? s.copyWith(visible: true) : s,
+    ];
+    if (json == null || json.isEmpty) return defaults;
     try {
       final decoded = jsonDecode(json) as List;
       final sections = decoded
           .whereType<Map<String, dynamic>>()
           .expand(_configsForEntry)
           .toList();
-      if (sections.isEmpty) return List.of(defaultSections);
-      return ensureAllSections(sections);
+      if (sections.isEmpty) return defaults;
+      return ensureAllSections(sections, shownWhenMissing: shownWhenMissing);
     } catch (_) {
-      return List.of(defaultSections);
+      return defaults;
+    }
+  }
+
+  /// Whether the list saved in [json] has an entry for [id]. False for no
+  /// list, or one that does not parse.
+  static bool savedListHas(String? json, DiveDetailSectionId id) {
+    if (json == null || json.isEmpty) return false;
+    try {
+      final decoded = jsonDecode(json) as List;
+      return decoded.whereType<Map<String, dynamic>>().any(
+        (entry) => entry['id'] == id.name,
+      );
+    } catch (_) {
+      return false;
     }
   }
 
@@ -444,7 +471,8 @@ class DiveDetailSectionConfig {
 
   /// [sections] with every missing section added at the place the default
   /// order puts it, visible unless it starts off (see
-  /// [DiveDetailSectionId.visibleByDefault]).
+  /// [DiveDetailSectionId.visibleByDefault]) and is not in
+  /// [shownWhenMissing].
   ///
   /// A section added in a later release must not land at the bottom of an
   /// order saved before it existed -- the dive profile chart, appended, would
@@ -452,12 +480,16 @@ class DiveDetailSectionConfig {
   /// after its nearest preceding sibling in the default order, or at the top
   /// when none of them is present.
   static List<DiveDetailSectionConfig> ensureAllSections(
-    List<DiveDetailSectionConfig> sections,
-  ) => section_order
+    List<DiveDetailSectionConfig> sections, {
+    Set<DiveDetailSectionId> shownWhenMissing = const {},
+  }) => section_order
       .ensureAllSections<DiveDetailSectionConfig, DiveDetailSectionId>(
         sections,
         (s) => s.id,
         DiveDetailSectionId.values,
-        (id) => DiveDetailSectionConfig(id: id, visible: id.visibleByDefault),
+        (id) => DiveDetailSectionConfig(
+          id: id,
+          visible: id.visibleByDefault || shownWhenMissing.contains(id),
+        ),
       );
 }

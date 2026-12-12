@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain
     show TurnPressureRule;
 import 'package:submersion/features/equipment/domain/models/equipment_default_view.dart';
+import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
@@ -50,6 +51,7 @@ class DiverSettingsRepository {
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiverSettingsRepository);
+  final _incidentsShown = DiveIncidentsShownStore();
 
   /// Fires after any write to a diver's settings row, including the rows a
   /// sync applies from another device.
@@ -121,7 +123,24 @@ class DiverSettingsRepository {
   Future<AppSettings?> getSettingsForDiver(String diverId) async {
     try {
       final row = await _rowFor(diverId);
-      return row != null ? _mapRowToAppSettings(row) : null;
+      if (row == null) return null;
+      final settings = _mapRowToAppSettings(row);
+      // A list an older build saved has no Near-misses entry; the diver's
+      // choice is kept apart for that case (see DiveIncidentsShownStore).
+      const incidents = DiveDetailSectionId.incidents;
+      if (DiveDetailSectionConfig.savedListHas(
+            row.diveDetailSections,
+            incidents,
+          ) ||
+          !await _incidentsShown.shownFor(diverId)) {
+        return settings;
+      }
+      return settings.copyWith(
+        diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
+          row.diveDetailSections,
+          shownWhenMissing: const {incidents},
+        ),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -580,6 +599,7 @@ class DiverSettingsRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      await _recordIncidentsShown(diverId, s.diveDetailSections);
 
       _log.info('Created settings for diver: $diverId');
       return s;
@@ -654,6 +674,9 @@ class DiverSettingsRepository {
         rowClock: !synced.every(arrangement.containsValue),
         arrangementClock: synced.any(arrangement.containsValue),
       );
+      if (changed.containsKey('dive_detail_sections')) {
+        await _recordIncidentsShown(diverId, settings.diveDetailSections);
+      }
       _log.info('Updated settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(
@@ -662,6 +685,24 @@ class DiverSettingsRepository {
         stackTrace: stackTrace,
       );
       rethrow;
+    }
+  }
+
+  /// Keeps [sections]' Near-misses choice where an older build cannot drop
+  /// it (see [DiveIncidentsShownStore]). The list itself is already saved,
+  /// so a failure here is logged rather than failing the save.
+  Future<void> _recordIncidentsShown(
+    String diverId,
+    List<DiveDetailSectionConfig> sections,
+  ) async {
+    try {
+      await _incidentsShown.record(diverId, sections);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to record the Near-misses choice for diver: $diverId',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
   }
 

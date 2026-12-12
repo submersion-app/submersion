@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,11 +22,19 @@ class _MemorySettings extends AppSettingsRepository {
 
   final Map<String, String> values;
 
+  /// Writes attempted, failed ones included.
+  int writes = 0;
+
+  /// When set, every write fails.
+  bool failWrites = false;
+
   @override
   Future<String?> getRawSetting(String key) async => values[key];
 
   @override
   Future<void> setRawSetting(String key, String value) async {
+    writes++;
+    if (failWrites) throw StateError('disk full');
     values[key] = value;
   }
 }
@@ -55,6 +65,7 @@ void main() {
   Future<_MemorySettings> pump(
     WidgetTester tester, {
     List<Incident> incidents = const [],
+    Future<List<Incident>> Function()? load,
     Map<String, String>? stored,
   }) async {
     final settings = _MemorySettings(stored);
@@ -64,7 +75,7 @@ void main() {
           appSettingsRepositoryProvider.overrideWithValue(settings),
           incidentsForDiveProvider(
             'dive-1',
-          ).overrideWith((ref) async => incidents),
+          ).overrideWith((ref) => load?.call() ?? Future.value(incidents)),
         ],
         child: localizedMaterialApp(
           home: const Scaffold(
@@ -210,5 +221,64 @@ void main() {
     );
 
     expect(find.byType(IncidentCard), findsOneWidget);
+  });
+
+  testWidgets('a failed read says so', (tester) async {
+    await pump(tester, load: () => Future.error(StateError('db closed')));
+
+    expect(find.text('Near-misses'), findsOneWidget);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('diveIncidents_add')), findsNothing);
+  });
+
+  testWidgets('nothing is drawn, gap included, until the first read lands', (
+    tester,
+  ) async {
+    final pending = Completer<List<Incident>>();
+    await pump(tester, load: () => pending.future);
+
+    expect(find.text('Near-misses'), findsNothing);
+    expect(find.byType(Card), findsNothing);
+
+    pending.complete(const []);
+    await tester.pumpAndSettle();
+    expect(find.text('Near-misses'), findsOneWidget);
+  });
+
+  testWidgets('picking the layout already shown writes nothing', (
+    tester,
+  ) async {
+    final settings = await pump(
+      tester,
+      incidents: [incident('i1')],
+      stored: {
+        DiveIncidentsLayoutNotifier.settingKey:
+            DiveIncidentsLayout.compact.name,
+      },
+    );
+
+    await pickLayout(tester, 'Compact list');
+
+    expect(settings.writes, 0);
+  });
+
+  testWidgets('a failed save says so and puts the stored layout back', (
+    tester,
+  ) async {
+    final settings = await pump(tester, incidents: [incident('i1')]);
+    settings.failWrites = true;
+
+    await pickLayout(tester, 'Compact list');
+
+    expect(settings.writes, 1);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.byType(IncidentCard), findsOneWidget);
+    expect(find.byType(IncidentCompactTile), findsNothing);
   });
 }

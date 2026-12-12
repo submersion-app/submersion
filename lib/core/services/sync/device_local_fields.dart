@@ -41,7 +41,8 @@ const Map<String, Set<String>> deviceLocalSyncColumns = {
 /// `equipment_arrangement`, `gas_mod_calculator_prefs`,
 /// `media_upload_quality_photo`, `media_upload_quality_video`,
 /// `media_library_view_mode`, `media_library_sort`,
-/// `media_watcher_auto_apply` and `dive_incidents_layout`, plus two keys per connected Lightroom account,
+/// `media_watcher_auto_apply`, `dive_incidents_layout` and
+/// `dive_incidents_shown_divers`, plus two keys per connected Lightroom account,
 /// `lightroom_<account>_album_ids` and `lightroom_<account>_auto_poll`
 /// (written by `LightroomConnectorState`). `equipment_arrangement` and
 /// `equipment_group_by_location` moved into each diver's settings (issue

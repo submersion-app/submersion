@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/providers/dive_incidents_layout_provider.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -14,10 +17,20 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 
 /// The Near-misses card on the dive page: the reports linked to the dive, in
 /// the layout picked from the card's header.
+///
+/// Draws nothing, not even [topGap], until the first read of the reports
+/// lands, so the cards below do not move when it does.
 class DiveIncidentsSection extends ConsumerWidget {
-  const DiveIncidentsSection({super.key, required this.diveId});
+  const DiveIncidentsSection({
+    super.key,
+    required this.diveId,
+    this.topGap = 0,
+  });
 
   final String diveId;
+
+  /// The space above the card, placed by the card itself.
+  final double topGap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,8 +43,8 @@ class DiveIncidentsSection extends ConsumerWidget {
     if (incidentsAsync.hasError && incidents == null) {
       body = _Message(text: l10n.common_error_tryAgain);
     } else if (incidents == null) {
-      // Nothing while the first read is in flight, so no empty state flashes.
-      body = const SizedBox.shrink();
+      // Nothing while the first read is in flight.
+      return const SizedBox.shrink();
     } else if (incidents.isEmpty) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,19 +62,22 @@ class DiveIncidentsSection extends ConsumerWidget {
       body = _IncidentsBody(incidents: incidents, layout: layout);
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            RecordCardHeader(
-              title: l10n.diveDetailSection_incidents_name,
-              trailing: _LayoutMenu(layout: layout),
-            ),
-            const Divider(),
-            body,
-          ],
+    return Padding(
+      padding: EdgeInsets.only(top: topGap),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RecordCardHeader(
+                title: l10n.diveDetailSection_incidents_name,
+                trailing: _LayoutMenu(layout: layout),
+              ),
+              const Divider(),
+              body,
+            ],
+          ),
         ),
       ),
     );
@@ -177,8 +193,22 @@ class _LayoutMenu extends ConsumerWidget {
       tooltip: l10n.diveIncidents_layout,
       icon: Icon(_layoutIcon(layout)),
       initialValue: layout,
-      onSelected: (selected) =>
-          ref.read(diveIncidentsLayoutProvider.notifier).setLayout(selected),
+      onSelected: (selected) {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        final failed = l10n.common_error_tryAgain;
+        final save = ref
+            .read(diveIncidentsLayoutProvider.notifier)
+            .setLayout(selected);
+        logFailure(save, DiveIncidentsSection, 'save layout');
+        // The notifier has put the stored layout back; say why it moved.
+        unawaited(
+          save.then<void>(
+            (_) {},
+            onError: (Object _) =>
+                messenger?.showSnackBar(SnackBar(content: Text(failed))),
+          ),
+        );
+      },
       itemBuilder: (context) => [
         for (final option in DiveIncidentsLayout.values)
           CheckedPopupMenuItem<DiveIncidentsLayout>(

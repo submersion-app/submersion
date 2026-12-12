@@ -314,6 +314,7 @@ class DiveDetailSectionList extends ConsumerWidget {
   /// content to place it above.
   static const _selfSpacingSections = {
     DiveDetailSectionId.safetyReview,
+    DiveDetailSectionId.incidents,
     DiveDetailSectionId.tide,
     DiveDetailSectionId.sightings,
   };

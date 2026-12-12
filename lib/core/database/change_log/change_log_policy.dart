@@ -553,11 +553,14 @@ bool changeLogDeleteCopySkips(String column) =>
 
 /// Keys of the `settings` table that record how a list was left, for the
 /// same reason [changeLogIgnoredColumns] leaves out a diver's list
-/// arrangement.
+/// arrangement, and `dive_incidents_shown_divers`, a copy of a choice the
+/// logged `diver_settings.dive_detail_sections` column already records.
 const Set<String> _displaySettingsKeys = {
   'media_library_view_mode',
   'media_library_sort',
   'equipment_arrangement',
+  'dive_incidents_layout',
+  'dive_incidents_shown_divers',
 };
 
 /// Logged tables that never sync, so a restored row has no tombstone to clear

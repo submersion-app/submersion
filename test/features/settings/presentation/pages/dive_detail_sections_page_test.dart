@@ -124,6 +124,7 @@ void main() {
       // Every section but Near-misses, which starts off.
       final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
       const defaults = DiveDetailSectionConfig.defaultSections;
+      expect(switches, hasLength(defaults.length));
       for (var i = 0; i < switches.length; i++) {
         expect(
           switches[i].value,
@@ -202,6 +203,7 @@ void main() {
       // Every switch is back as its section starts: on, but Near-misses.
       switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
       const defaults = DiveDetailSectionConfig.defaultSections;
+      expect(switches, hasLength(defaults.length));
       for (var i = 0; i < switches.length; i++) {
         expect(
           switches[i].value,

@@ -70,8 +70,11 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           topGap: topGap,
         );
       case DiveDetailSectionId.incidents:
-        // Always shown once enabled, empty or not.
-        return DiveIncidentsSection(diveId: dive.id);
+        // Not while the dive is being created: it is not stored yet, so a
+        // report logged against it could not be saved. Otherwise shown once
+        // enabled, empty or not.
+        if (edit?.isCreating ?? false) return null;
+        return DiveIncidentsSection(diveId: dive.id, topGap: topGap);
       case DiveDetailSectionId.sacSegments:
         if (dive.profile.isEmpty) return null;
         return DiveSacSegmentsSection(dive: dive, retention: retention);
