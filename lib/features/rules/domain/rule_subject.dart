@@ -14,10 +14,20 @@ enum RuleSubject {
 
 /// When a rule runs on its own. Running on demand is always possible and is
 /// not a trigger.
-enum RuleTrigger { afterImport, afterManualCreate }
+///
+/// [afterEdit] (#4411) runs a rule on a dive or site a hand save made newly
+/// match its condition: one it matched before the save is left alone, so a
+/// rule never puts back what the diver just took off.
+enum RuleTrigger { afterImport, afterManualCreate, afterEdit }
 
 /// What started one run of the rules, as the history shows it.
-enum RuleRunTrigger { imported, createdByHand, onDemandAll, onDemandSelection }
+enum RuleRunTrigger {
+  imported,
+  createdByHand,
+  onDemandAll,
+  onDemandSelection,
+  edited,
+}
 
 /// Reads the stored comma-joined trigger names, dropping any this version
 /// does not know (a newer app may add triggers).

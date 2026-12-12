@@ -23,6 +23,8 @@ String ruleRunTriggerLabel(AppLocalizations l, RuleRun run) =>
             ? l.rules_history_triggerImported
             : l.rules_history_triggerImportedFrom(run.sourceLabel!),
       RuleRunTrigger.createdByHand => l.rules_history_triggerCreatedByHand,
+      // Labelled in its own step (#4411); until then as a hand save.
+      RuleRunTrigger.edited => l.rules_history_triggerCreatedByHand,
       RuleRunTrigger.onDemandAll => l.rules_history_triggerOnDemandAll,
       RuleRunTrigger.onDemandSelection =>
         l.rules_history_triggerOnDemandSelection,

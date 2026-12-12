@@ -166,6 +166,41 @@ class RuleEngine {
     return result;
   }
 
+  /// The before half of an edit run (#4411): for each enabled, runnable
+  /// after-edit rule of [subject], the ids among [ids] it matches now, taken
+  /// just before a hand save writes them. The edit run after the save
+  /// leaves these alone. Answers an empty map from the stored rows alone
+  /// when no rule would run, so a diver without edit rules pays one small
+  /// query per save. Reads only; derived fields and caches are brought up
+  /// to date first, as a run does, so both halves judge the same data.
+  Future<Map<String, Set<String>>> matchesBeforeEdit({
+    required String diverId,
+    required RuleSubject subject,
+    required Set<String> ids,
+  }) async {
+    final request = RuleRunRequest(
+      diverId: diverId,
+      trigger: RuleRunTrigger.edited,
+      targets: {subject: ids},
+    );
+    if (ids.isEmpty || !await _anySelected(request)) return const {};
+    final names = await _names(diverId);
+    final rules = await _load(request, names);
+    await _prepareDerived(request, rules);
+    final cte = await _prepareQueryCaches(request, rules);
+    return {
+      for (final rule in rules[subject] ?? const <Rule>[])
+        if (rule.isRunnable)
+          rule.id: await _scope.matches(
+            rule.condition,
+            subject,
+            diverId,
+            ids,
+            cte: cte,
+          ),
+    };
+  }
+
   /// Derived dive fields (SAC trend, final stop...) are stored by a
   /// scheduler that runs after a dive is written, which the rules on an
   /// import's or a new dive's can outpace. When a rule about to run reads
@@ -272,6 +307,7 @@ class RuleEngine {
       RuleRunTrigger.createdByHand => triggers.contains(
         RuleTrigger.afterManualCreate,
       ),
+      RuleRunTrigger.edited => triggers.contains(RuleTrigger.afterEdit),
       RuleRunTrigger.onDemandAll || RuleRunTrigger.onDemandSelection => true,
     };
   }
@@ -339,13 +375,13 @@ class RuleEngine {
           skipped.add(rule.name);
           continue;
         }
-        final matched = await _scope.matches(
+        final matched = (await _scope.matches(
           rule.condition,
           subject,
           request.diverId,
           eligible,
           cte: cte,
-        );
+        )).difference(request.matchedBefore?[rule.id] ?? const <String>{});
         if (matched.isEmpty) continue;
         final ids = matched.toList()..sort();
         for (final action in rule.actions) {
