@@ -12,6 +12,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_exit_dialog.dart';
+import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -335,6 +336,19 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       // override that for the rest of this session.
       final isCollapsed = _isCollapsedOverride ?? alwaysHideLabels;
       final showExtended = !vertical && isDesktopExtended && !isCollapsed;
+      final recording =
+          vertical &&
+          ref.watch(
+            activeGpsRecordingProvider.select((state) => state != null),
+          );
+      // Reject stale window-sized frames before they reach NavigationRail,
+      // which requires minWidth <= minExtendedWidth.
+      const extendedWidth = 190.0;
+      final railWidth = switch (systemBar?.width) {
+        _ when !vertical => null,
+        final double width when width > 0 && width <= extendedWidth => width,
+        _ => SystemBarLayout.defaultWidth,
+      };
 
       return Scaffold(
         body: GlobalDropTarget(
@@ -375,8 +389,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                               removeRight: vertical,
                               child: NavigationRail(
                                 extended: showExtended,
-                                minWidth: vertical ? systemBar!.width : null,
-                                minExtendedWidth: 190,
+                                minWidth: railWidth,
+                                minExtendedWidth: extendedWidth,
                                 trailing: const DemoExitRailButton(),
                                 trailingAtBottom: true,
                                 leading: !vertical && isDesktopExtended
@@ -451,23 +465,23 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                       context: pageContext,
                       removeLeft: vertical && systemBar!.edge == 'left',
                       removeRight: vertical && systemBar!.edge == 'right',
-                      child: Column(
-                        children: [
-                          const UpdateBanner(),
-                          // Find species over many dives, above every page while
-                          // it runs, whether the rail is open or not (#5127).
-                          const SpeciesBatchStrip(),
-                          Expanded(
-                            child: SafeArea(
-                              top: vertical,
-                              bottom: false,
-                              left: false,
-                              right: false,
-                              child: _pageArea(widget.child),
-                            ),
-                          ),
-                          const GpsRecordingStrip(),
-                        ],
+                      child: SafeArea(
+                        top: vertical,
+                        // With no strip, let the page scroll to the bottom
+                        // and apply the inset inside its own content.
+                        bottom: recording,
+                        left: false,
+                        right: false,
+                        child: Column(
+                          children: [
+                            const UpdateBanner(),
+                            // Find species over many dives, above every page while
+                            // it runs, whether the rail is open or not (#5127).
+                            const SpeciesBatchStrip(),
+                            Expanded(child: _pageArea(widget.child)),
+                            const GpsRecordingStrip(),
+                          ],
+                        ),
                       ),
                     ),
                   ),

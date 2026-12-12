@@ -238,6 +238,39 @@ void main() {
       });
     }
 
+    testWidgets('a stale full-window rail width leaves the page usable', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(466, 678),
+        systemBar: const SystemBarLayout(edge: 'right', width: 466),
+      );
+      final rail = tester.getRect(find.byType(NavigationRail));
+      expect(rail.right, 466);
+      expect(rail.width, 72);
+      expect(tester.getRect(find.byKey(_Page.bodyKey)).right, rail.left - 1);
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
+    testWidgets('a regular iPhone in landscape keeps the width-based rail', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(852, 393),
+        systemBar: const SystemBarLayout(edge: 'horizontal'),
+      );
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      tester.view.physicalSize = const Size(393, 852);
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
     testWidgets(
       'an iPad mini uses the 800 breakpoint in portrait and Split View',
       (tester) async {

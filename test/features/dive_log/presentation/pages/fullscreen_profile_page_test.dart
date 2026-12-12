@@ -635,6 +635,28 @@ void main() {
     );
   });
 
+  testWidgets('closing the fullscreen profile restores system orientation', (
+    tester,
+  ) async {
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          orientations.add(call.arguments as List<Object?>);
+        }
+        return null;
+      },
+    );
+    await tester.pumpWidget(_wrap(_defaultOverrides()));
+    await tester.pumpAndSettle();
+    expect(orientations.last, contains('DeviceOrientation.landscapeLeft'));
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(orientations.last, isEmpty);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets('a chart selection at time 0 seeks playback to 00:00', (
     tester,
   ) async {

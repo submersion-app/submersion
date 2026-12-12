@@ -26,11 +26,11 @@ class ResponsiveBreakpoints {
 
   /// Whether the shell shows a navigation rail. Also used by its settings.
   ///
-  /// [systemVertical] follows UIKit's bar placement on iPhone. On iPad,
-  /// older iOS and other platforms, the [desktop] breakpoint decides.
+  /// A vertical system bar needs a rail even on the Duo's narrow outer
+  /// display. Other windows, including landscape iPhones, use [desktop].
   static bool usesNavigationRail(BuildContext context, {bool? systemVertical}) {
-    if (systemVertical != null) return systemVertical;
-    return MediaQuery.sizeOf(context).width >= desktop;
+    return systemVertical == true ||
+        MediaQuery.sizeOf(context).width >= desktop;
   }
 
   /// Check if the current screen is wide enough for master-detail (>=1100px)

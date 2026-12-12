@@ -9,8 +9,10 @@ class SystemBarLayout {
     required this.edge,
     this.top = 0,
     this.bottom = 0,
-    this.width = 72,
+    this.width = defaultWidth,
   });
+
+  static const double defaultWidth = 72;
 
   /// Physical edge, so language direction does not move the controls.
   final String edge;
@@ -28,9 +30,8 @@ class SystemBarLayout {
       );
 }
 
-/// A null value leaves other platforms and older iOS versions on their usual
-/// responsive layout. A horizontal value explicitly keeps phone navigation
-/// horizontal, including the Duo's inner display in portrait.
+/// Only a vertical edge overrides the width breakpoint. UIKit also reports
+/// a horizontal layout on ordinary iPhones in landscape.
 final systemBarLayoutProvider = StreamProvider<SystemBarLayout?>((ref) async* {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
     yield null;

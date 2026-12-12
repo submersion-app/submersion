@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -169,7 +170,13 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     }
     _removePlaybackListener();
     _lifecycleListener.dispose();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    // Hand iOS orientation back to the window. Only the folded Duo needs
+    // a portrait lock, and it can unfold after this page is gone.
+    SystemChrome.setPreferredOrientations(
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+          ? const []
+          : const [DeviceOrientation.portraitUp],
+    );
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.edgeToEdge,
       overlays: SystemUiOverlay.values,

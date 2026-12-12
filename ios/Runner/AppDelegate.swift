@@ -211,15 +211,15 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     let left = edge == .leading
     let vertical = edge != .unspecified
     let insets = root.safeAreaInsets
-    var width = max(44, left ? insets.left : insets.right)
-    let statusFrame = window.windowScene?.statusBarManager.map {
-      root.convert($0.statusBarFrame, from: window.screen.coordinateSpace)
+    let statusFrame = window.windowScene.flatMap { scene -> CGRect? in
+      guard let frame = scene.statusBarManager?.statusBarFrame, !frame.isEmpty else { return nil }
+      // Split View can offset the scene from the screen origin.
+      return root.convert(frame, from: scene.effectiveGeometry.coordinateSpace)
     }
-    // New SDKs can leave the side column outside safeAreaInsets. The status
-    // region still supplies its actual horizontal bounds.
-    if vertical, let frame = statusFrame, frame.width < bounds.width / 2 {
-      width = max(width, left ? frame.maxX : bounds.width - frame.minX)
-    }
+    let width = systemBarColumnWidth(
+      in: bounds, left: left, inset: left ? insets.left : insets.right,
+      statusFrame: vertical ? statusFrame : nil
+    )
     let column = CGRect(x: left ? 0 : bounds.width - width,
                         y: 0, width: width, height: bounds.height)
     var top = insets.top
@@ -237,6 +237,19 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     previous = value
     sink(value)
   }
+}
+
+/// A side status column can extend beyond the safe area. Ignore the empty
+/// frame of a hidden status bar and stale frames from the opposite edge.
+func systemBarColumnWidth(
+  in bounds: CGRect, left: Bool, inset: CGFloat, statusFrame: CGRect?
+) -> CGFloat {
+  let minimum = max(44, inset)
+  guard let frame = statusFrame, !frame.isEmpty, frame.intersects(bounds) else {
+    return minimum
+  }
+  let extent = left ? frame.maxX - bounds.minX : bounds.maxX - frame.minX
+  return extent < bounds.width / 2 ? max(minimum, extent) : minimum
 }
 
 /// The compact, vertical-bar phone environment is the Duo's outer display.
