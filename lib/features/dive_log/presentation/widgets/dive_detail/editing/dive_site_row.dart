@@ -15,6 +15,8 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -106,29 +108,43 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 
 const _pickerOpenKey = 'sitePickerOpen';
 
-/// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the sites of its trip (else the device's location), and
-/// puts the site picked or created on the dive. One sheet at a time: a
-/// second tap while the first is opening does nothing.
+/// Opens the site picker for the dive [session] holds, and puts the site
+/// picked or created on the dive. One sheet at a time: a second tap while
+/// the first is opening does nothing.
+///
+/// The picker searches around the dive's own GPS, else around [near] when
+/// given (the point a site suggestion found, which may be older than the
+/// dive's GPS), else around where its photos place it (issue #5627), else
+/// around the sites of its trip, and only lacking all of these around the
+/// device's location. The lookups run
+/// under the one-sheet guard.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
 Future<void> pickSiteForSitting(
   BuildContext context,
   WidgetRef ref,
-  EditSession<Dive> session,
-) async {
+  EditSession<Dive> session, {
+  GeoPoint? near,
+}) async {
   if (session.recall<bool>(_pickerOpenKey) ?? false) return;
   session.remember(_pickerOpenKey, true);
   try {
     // Read now: the sheet can close after this widget has gone.
     final assign = readDiveSiteAssigner(context);
     final anchors = ref.read(siteAreaAnchorRepositoryProvider);
+    final media = ref.read(mediaRepositoryProvider);
     final dive = session.working;
-    final gps = dive.entryLocation ?? dive.exitLocation;
-    // A dive with its own GPS needs no inference.
+    var gps = _ownGpsOf(dive) ?? near;
+    if (gps == null) {
+      final photo = await _photoPointOf(media, dive.id);
+      // GPS that reached the dive during the lookup comes first.
+      gps = _ownGpsOf(session.working) ?? photo;
+    }
+    // A known point needs no inference.
     final area = gps == null ? await _areaOf(ref, anchors, dive) : null;
-    // A sitting saved or cancelled while the area loaded opens no picker.
+    // A sitting saved or cancelled while the photos or the area loaded
+    // opens no picker.
     if (!context.mounted || session.isDisposed || session.isFrozen) return;
     final site = await pickOrCreateSite(
       context,
@@ -142,6 +158,27 @@ Future<void> pickSiteForSitting(
     assign(session, site);
   } finally {
     if (!session.isDisposed) session.remember(_pickerOpenKey, false);
+  }
+}
+
+/// The dive's own GPS: its entry fix, else its exit fix.
+GeoPoint? _ownGpsOf(Dive dive) => dive.entryLocation ?? dive.exitLocation;
+
+/// Where the photos of the dive [diveId] place it: the fix nearest its
+/// entry time, the point its site suggestion uses too. Read directly, so it
+/// holds when the dive has no suggestion (a located site, or one the diver
+/// dismissed). Null when there is none; never fails the picker.
+Future<GeoPoint?> _photoPointOf(MediaRepository media, String diveId) async {
+  try {
+    final fixes = await media.getBestPhotoGpsForDives([diveId]);
+    return fixes[diveId]?.location;
+  } catch (error, stackTrace) {
+    _log.warning(
+      'Could not read where the dive\'s photos place it for the site picker',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return null;
   }
 }
 
