@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
@@ -61,6 +62,7 @@ String ruleDiveFieldLabel(AppLocalizations l, BulkField f) => switch (f) {
   BulkField.diluentGas => l.rules_field_diluentGas,
   BulkField.scrubberType => l.rules_field_scrubberType,
   BulkField.scrubberDuration => l.rules_field_scrubberDuration,
+  BulkField.exposureProtection => l.diveLog_edit_label_exposureProtection,
   BulkField.diverRole => l.rules_field_diverRole,
   BulkField.notes => l.rules_field_notes,
 };
@@ -138,6 +140,9 @@ String ruleEnumValueLabel(AppLocalizations l, String field, String value) {
         'currentStrength' => byName(CurrentStrength.values)?.localizedName(l),
         'entryMethod' ||
         'exitMethod' => byName(EntryMethod.values)?.localizedName(l),
+        'exposureProtection' => byName(
+          ExposureProtection.values,
+        )?.localizedName(l),
         'cloudCover' => byName(CloudCover.values)?.localizedName(l),
         'precipitation' => byName(Precipitation.values)?.localizedName(l),
         'diveMode' => [

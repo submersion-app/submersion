@@ -92,7 +92,7 @@ mixin _DiveDetailPageEditing
             diveId: session.stored.id,
             session: session,
             showMediaCard: () =>
-                maybeEditController?.addCard(DiveDetailSectionId.media.name),
+                maybeEditController?.showCard(DiveDetailSectionId.media.name),
           );
     Future.microtask(() {
       // The app (its provider scope) may have gone with the page.

@@ -182,5 +182,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
+
+    // v437: dives.exposure_protection (issue #5144). Every dive read selects
+    // the whole row.
+    await _assertDiveExposureProtectionColumn();
   }
 }
