@@ -69849,7 +69849,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. תכנן צלילה מכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
+      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. רשום צלילה מראש בכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
 
   @override
   String get trips_siteWishes_errorLoading => 'לא ניתן לטעון את האתרים לצלילה';

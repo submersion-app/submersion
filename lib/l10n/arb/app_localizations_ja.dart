@@ -68375,7 +68375,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'この旅行で潜りたいポイントを追加しましょう。どのポイントからでもダイブを計画でき、そこでダイブを記録するとチェックされます。';
+      'この旅行で潜りたいポイントを追加しましょう。どのポイントでも事前にダイブを記録でき、そこでダイブを記録するとチェックされます。';
 
   @override
   String get trips_siteWishes_errorLoading => '潜りたいポイントを読み込めませんでした';

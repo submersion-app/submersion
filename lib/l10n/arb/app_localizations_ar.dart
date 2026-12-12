@@ -72452,7 +72452,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. سجّل غطسة مسبقا في أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
 
   @override
   String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';

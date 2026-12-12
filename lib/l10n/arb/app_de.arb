@@ -20663,7 +20663,7 @@
   "trips_siteWishes_title": "Tauchplätze auf der Wunschliste",
   "trips_siteWishes_progress": "{done} von {total} erledigt",
   "trips_siteWishes_add": "Platz hinzufügen",
-  "trips_siteWishes_empty": "Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.",
+  "trips_siteWishes_empty": "Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Erfasse an jedem vorab einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.",
   "trips_siteWishes_errorLoading": "Die Wunschliste konnte nicht geladen werden",
   "trips_siteWishes_state_wished": "Noch nicht geplant",
   "trips_siteWishes_state_planned": "Geplant für {date}",

@@ -71162,7 +71162,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
+      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Erfasse an jedem vorab einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
 
   @override
   String get trips_siteWishes_errorLoading =>

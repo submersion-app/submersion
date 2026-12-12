@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "Duikstekken op de wensenlijst",
   "trips_siteWishes_progress": "{done} van {total} gedaan",
   "trips_siteWishes_add": "Stek toevoegen",
-  "trips_siteWishes_empty": "Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.",
+  "trips_siteWishes_empty": "Voeg de stekken toe die je op deze reis hoopt te duiken. Log bij elk vooraf een duik; hij wordt afgevinkt zodra je er een duik logt.",
   "trips_siteWishes_errorLoading": "De wensenlijst kon niet worden geladen",
   "trips_siteWishes_state_wished": "Nog niet gepland",
   "trips_siteWishes_state_planned": "Gepland voor {date}",

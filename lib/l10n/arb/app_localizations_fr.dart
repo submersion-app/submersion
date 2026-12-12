@@ -71440,7 +71440,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Ajoutez les sites que vous espérez plonger pendant ce voyage. Planifiez une plongée depuis chacun ; il est coché dès que vous enregistrez une plongée sur place.';
+      'Ajoutez les sites que vous espérez plonger pendant ce voyage. Enregistrez à l\'avance une plongée sur chacun ; il est coché dès que vous enregistrez une plongée sur place.';
 
   @override
   String get trips_siteWishes_errorLoading =>

@@ -71312,7 +71312,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Aggiungi i siti in cui speri di immergerti in questo viaggio. Pianifica un\'immersione da uno qualsiasi; viene spuntato appena registri un\'immersione lì.';
+      'Aggiungi i siti in cui speri di immergerti in questo viaggio. Registra in anticipo un\'immersione in uno qualsiasi; viene spuntato appena registri un\'immersione lì.';
 
   @override
   String get trips_siteWishes_errorLoading =>

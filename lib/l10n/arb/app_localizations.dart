@@ -110949,7 +110949,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_empty.
   ///
   /// In en, this message translates to:
-  /// **'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.'**
+  /// **'Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.'**
   String get trips_siteWishes_empty;
 
   /// No description provided for @trips_siteWishes_errorLoading.

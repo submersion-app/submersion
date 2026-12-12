@@ -20537,7 +20537,7 @@
   "trips_siteWishes_title": "潜りたいポイント",
   "trips_siteWishes_progress": "{total}件中{done}件完了",
   "trips_siteWishes_add": "ポイントを追加",
-  "trips_siteWishes_empty": "この旅行で潜りたいポイントを追加しましょう。どのポイントからでもダイブを計画でき、そこでダイブを記録するとチェックされます。",
+  "trips_siteWishes_empty": "この旅行で潜りたいポイントを追加しましょう。どのポイントでも事前にダイブを記録でき、そこでダイブを記録するとチェックされます。",
   "trips_siteWishes_errorLoading": "潜りたいポイントを読み込めませんでした",
   "trips_siteWishes_state_wished": "未計画",
   "trips_siteWishes_state_planned": "{date}に計画",

@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "مواقع للغوص",
   "trips_siteWishes_progress": "{done} من {total} تم",
   "trips_siteWishes_add": "إضافة موقع",
-  "trips_siteWishes_empty": "أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.",
+  "trips_siteWishes_empty": "أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. سجّل غطسة مسبقا في أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.",
   "trips_siteWishes_errorLoading": "تعذر تحميل مواقع الغوص",
   "trips_siteWishes_state_wished": "لم يُخطط بعد",
   "trips_siteWishes_state_planned": "مخطط في {date}",

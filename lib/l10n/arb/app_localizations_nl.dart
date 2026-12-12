@@ -70885,7 +70885,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.';
+      'Voeg de stekken toe die je op deze reis hoopt te duiken. Log bij elk vooraf een duik; hij wordt afgevinkt zodra je er een duik logt.';
 
   @override
   String get trips_siteWishes_errorLoading =>

@@ -71346,7 +71346,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Añade los sitios que esperas bucear en este viaje. Planifica una inmersión desde cualquiera de ellos; se marca en cuanto registres una inmersión allí.';
+      'Añade los sitios que esperas bucear en este viaje. Registra por adelantado una inmersión en cualquiera de ellos; se marca en cuanto registres una inmersión allí.';
 
   @override
   String get trips_siteWishes_errorLoading =>

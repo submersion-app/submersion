@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "Pontos para mergulhar",
   "trips_siteWishes_progress": "{done} de {total} feitos",
   "trips_siteWishes_add": "Adicionar ponto",
-  "trips_siteWishes_empty": "Adicione os pontos onde espera mergulhar nesta viagem. Planeie um mergulho a partir de qualquer um; fica marcado assim que registar um mergulho lá.",
+  "trips_siteWishes_empty": "Adicione os pontos onde espera mergulhar nesta viagem. Registe com antecedência um mergulho em qualquer um; fica marcado assim que registar um mergulho lá.",
   "trips_siteWishes_errorLoading": "Não foi possível carregar os pontos para mergulhar",
   "trips_siteWishes_state_wished": "Ainda não planeado",
   "trips_siteWishes_state_planned": "Planeado para {date}",

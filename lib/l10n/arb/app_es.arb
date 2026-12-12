@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "Sitios por bucear",
   "trips_siteWishes_progress": "{done} de {total} hechos",
   "trips_siteWishes_add": "Añadir sitio",
-  "trips_siteWishes_empty": "Añade los sitios que esperas bucear en este viaje. Planifica una inmersión desde cualquiera de ellos; se marca en cuanto registres una inmersión allí.",
+  "trips_siteWishes_empty": "Añade los sitios que esperas bucear en este viaje. Registra por adelantado una inmersión en cualquiera de ellos; se marca en cuanto registres una inmersión allí.",
   "trips_siteWishes_errorLoading": "No se pudieron cargar los sitios por bucear",
   "trips_siteWishes_state_wished": "Sin planificar",
   "trips_siteWishes_state_planned": "Planificado para el {date}",

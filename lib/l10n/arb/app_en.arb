@@ -41237,7 +41237,7 @@
   "trips_siteWishes_progress": "{done} of {total} done",
   "@trips_siteWishes_progress": {"description": "Trip site wish list: how many sites are dived or ticked off", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "trips_siteWishes_add": "Add site",
-  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.",
+  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.",
   "trips_siteWishes_errorLoading": "Could not load the sites to dive",
   "trips_siteWishes_state_wished": "Not planned yet",
   "trips_siteWishes_state_planned": "Planned for {date}",

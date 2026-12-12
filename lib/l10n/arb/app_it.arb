@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "Siti da immergere",
   "trips_siteWishes_progress": "{done} di {total} fatti",
   "trips_siteWishes_add": "Aggiungi sito",
-  "trips_siteWishes_empty": "Aggiungi i siti in cui speri di immergerti in questo viaggio. Pianifica un'immersione da uno qualsiasi; viene spuntato appena registri un'immersione lì.",
+  "trips_siteWishes_empty": "Aggiungi i siti in cui speri di immergerti in questo viaggio. Registra in anticipo un'immersione in uno qualsiasi; viene spuntato appena registri un'immersione lì.",
   "trips_siteWishes_errorLoading": "Impossibile caricare i siti da immergere",
   "trips_siteWishes_state_wished": "Non ancora pianificato",
   "trips_siteWishes_state_planned": "Pianificato per il {date}",

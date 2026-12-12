@@ -20538,7 +20538,7 @@
   "trips_siteWishes_title": "Sites à plonger",
   "trips_siteWishes_progress": "{done} sur {total} faits",
   "trips_siteWishes_add": "Ajouter un site",
-  "trips_siteWishes_empty": "Ajoutez les sites que vous espérez plonger pendant ce voyage. Planifiez une plongée depuis chacun ; il est coché dès que vous enregistrez une plongée sur place.",
+  "trips_siteWishes_empty": "Ajoutez les sites que vous espérez plonger pendant ce voyage. Enregistrez à l'avance une plongée sur chacun ; il est coché dès que vous enregistrez une plongée sur place.",
   "trips_siteWishes_errorLoading": "Impossible de charger les sites à plonger",
   "trips_siteWishes_state_wished": "Pas encore planifié",
   "trips_siteWishes_state_planned": "Planifié pour le {date}",

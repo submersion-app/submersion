@@ -70892,7 +70892,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyikből tervezhetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
+      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyiknél előzetesen rögzíthetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
 
   @override
   String get trips_siteWishes_errorLoading =>

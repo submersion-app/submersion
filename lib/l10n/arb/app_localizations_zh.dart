@@ -66838,7 +66838,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      '添加你希望在这次旅行中潜水的潜点。可以从任意潜点计划潜水；在那里记录潜水后即会勾选。';
+      '添加你希望在这次旅行中潜水的潜点。可以在任意潜点提前记录潜水；在那里记录潜水后即会勾选。';
 
   @override
   String get trips_siteWishes_errorLoading => '无法加载想潜的潜点';

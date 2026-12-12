@@ -71278,7 +71278,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Adicione os pontos onde espera mergulhar nesta viagem. Planeie um mergulho a partir de qualquer um; fica marcado assim que registar um mergulho lá.';
+      'Adicione os pontos onde espera mergulhar nesta viagem. Registe com antecedência um mergulho em qualquer um; fica marcado assim que registar um mergulho lá.';
 
   @override
   String get trips_siteWishes_errorLoading =>
