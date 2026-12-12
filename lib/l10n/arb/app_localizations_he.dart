@@ -69137,7 +69137,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'צלילות אחרונות';
 
   @override
-  String get dashboard_panel_colSite => 'אתר';
+  String get dashboard_panel_colDive => 'צלילה';
 
   @override
   String get dashboard_panel_colDate => 'תאריך';

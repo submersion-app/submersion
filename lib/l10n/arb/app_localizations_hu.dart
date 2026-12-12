@@ -70164,7 +70164,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Legutóbbi merülések';
 
   @override
-  String get dashboard_panel_colSite => 'Hely';
+  String get dashboard_panel_colDive => 'Merülés';
 
   @override
   String get dashboard_panel_colDate => 'Dátum';

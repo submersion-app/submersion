@@ -70432,7 +70432,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Letzte Tauchgänge';
 
   @override
-  String get dashboard_panel_colSite => 'Platz';
+  String get dashboard_panel_colDive => 'Tauchgang';
 
   @override
   String get dashboard_panel_colDate => 'Datum';

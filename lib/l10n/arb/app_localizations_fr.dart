@@ -70709,7 +70709,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Plongées récentes';
 
   @override
-  String get dashboard_panel_colSite => 'Site';
+  String get dashboard_panel_colDive => 'Plongée';
 
   @override
   String get dashboard_panel_colDate => 'Date';

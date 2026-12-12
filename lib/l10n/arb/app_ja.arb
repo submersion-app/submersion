@@ -20348,7 +20348,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "最近のダイブ",
-  "dashboard_panel_colSite": "サイト",
+  "dashboard_panel_colDive": "ダイブ",
   "dashboard_panel_colDate": "日付",
   "dashboard_panel_colDepth": "水深",
   "dashboard_panel_colTime": "時間",

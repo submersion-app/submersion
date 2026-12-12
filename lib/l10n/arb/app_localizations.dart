@@ -109808,11 +109808,11 @@ abstract class AppLocalizations {
   /// **'Recent dives'**
   String get dashboard_panel_recentDives;
 
-  /// No description provided for @dashboard_panel_colSite.
+  /// Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470).
   ///
   /// In en, this message translates to:
-  /// **'Site'**
-  String get dashboard_panel_colSite;
+  /// **'Dive'**
+  String get dashboard_panel_colDive;
 
   /// No description provided for @dashboard_panel_colDate.
   ///

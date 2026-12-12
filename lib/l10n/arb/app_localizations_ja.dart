@@ -67682,7 +67682,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近のダイブ';
 
   @override
-  String get dashboard_panel_colSite => 'サイト';
+  String get dashboard_panel_colDive => 'ダイブ';
 
   @override
   String get dashboard_panel_colDate => '日付';

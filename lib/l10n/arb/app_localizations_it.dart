@@ -70582,7 +70582,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Immersioni recenti';
 
   @override
-  String get dashboard_panel_colSite => 'Sito';
+  String get dashboard_panel_colDive => 'Immersione';
 
   @override
   String get dashboard_panel_colDate => 'Data';

@@ -20474,7 +20474,7 @@
   "dashboard_panel_sac": "Druckverbrauch",
   "dashboard_panel_rmv": "AMV",
   "dashboard_panel_recentDives": "Letzte Tauchgänge",
-  "dashboard_panel_colSite": "Platz",
+  "dashboard_panel_colDive": "Tauchgang",
   "dashboard_panel_colDate": "Datum",
   "dashboard_panel_colDepth": "Tiefe",
   "dashboard_panel_colTime": "Zeit",

@@ -61,10 +61,30 @@ class RecentDivesPanel extends ConsumerWidget {
       return onTap == null ? line : InkWell(onTap: onTap, child: line);
     }
 
+    // A dive goes by its name, as its card does, and by its site without
+    // one (issue #5470).
+    String title(Dive d) => d.effectiveName ?? d.site?.name ?? '';
+
+    // One button per dive, read as "Dive 412 at Salt Pier" as the dive list
+    // and buddy pages read their rows; a named dive's name leads it.
+    String rowLabel(Dive d) {
+      final number = d.diveNumber;
+      if (number == null) return title(d);
+      final site = d.site?.name;
+      if (site == null) {
+        return l10n.diveLog_listPage_semanticsDiveAtSite(number, title(d));
+      }
+      final label = l10n.diveLog_listPage_semanticsDiveAtSite(number, site);
+      final name = d.effectiveName;
+      return name == null
+          ? label
+          : l10n.diveLog_listPage_semanticsNamedDive(name, label);
+    }
+
     List<String> cells(Dive d) {
       final runtime = d.measuredRuntime;
       return [
-        d.site?.name ?? d.name ?? '',
+        title(d),
         if (!phone) units.formatDate(d.effectiveEntryTime),
         units.formatDepth(d.maxDepth),
         runtime == null ? '--' : "${runtime.inMinutes}'",
@@ -77,8 +97,7 @@ class RecentDivesPanel extends ConsumerWidget {
       title: l10n.dashboard_panel_recentDives,
       semanticsValue: [
         for (final d in dives.value ?? const <Dive>[])
-          if ((d.site?.name ?? d.name ?? '').isNotEmpty)
-            d.site?.name ?? d.name ?? '',
+          if (title(d).isNotEmpty) title(d),
       ].join(', '),
       onTap: () => context.push('/dives'),
       fit: HomePanelFit.clip,
@@ -91,26 +110,18 @@ class RecentDivesPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             row([
-              l10n.dashboard_panel_colSite.toUpperCase(),
+              l10n.dashboard_panel_colDive.toUpperCase(),
               if (!phone) l10n.dashboard_panel_colDate.toUpperCase(),
               l10n.dashboard_panel_colDepth.toUpperCase(),
               l10n.dashboard_panel_colTime.toUpperCase(),
             ], head),
             for (final d in list) ...[
               Divider(height: 1, color: theme.colorScheme.outlineVariant),
-              // One button per dive, read as "Dive 412 at Salt Pier" as the
-              // dive list and buddy pages read their rows.
               Semantics(
                 container: true,
                 button: true,
                 excludeSemantics: true,
-                label: switch (d.diveNumber) {
-                  final number? => l10n.diveLog_listPage_semanticsDiveAtSite(
-                    number,
-                    d.site?.name ?? d.name ?? '',
-                  ),
-                  null => d.site?.name ?? d.name ?? '',
-                },
+                label: rowLabel(d),
                 onTap: () => context.push('/dives/${d.id}'),
                 child: row(
                   cells(d),

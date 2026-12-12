@@ -70547,7 +70547,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Mergulhos recentes';
 
   @override
-  String get dashboard_panel_colSite => 'Local';
+  String get dashboard_panel_colDive => 'Mergulho';
 
   @override
   String get dashboard_panel_colDate => 'Data';

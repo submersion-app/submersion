@@ -20349,7 +20349,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Inmersiones recientes",
-  "dashboard_panel_colSite": "Sitio",
+  "dashboard_panel_colDive": "Inmersión",
   "dashboard_panel_colDate": "Fecha",
   "dashboard_panel_colDepth": "Prof.",
   "dashboard_panel_colTime": "Tiempo",

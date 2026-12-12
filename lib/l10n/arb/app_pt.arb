@@ -20349,7 +20349,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Mergulhos recentes",
-  "dashboard_panel_colSite": "Local",
+  "dashboard_panel_colDive": "Mergulho",
   "dashboard_panel_colDate": "Data",
   "dashboard_panel_colDepth": "Prof.",
   "dashboard_panel_colTime": "Tempo",

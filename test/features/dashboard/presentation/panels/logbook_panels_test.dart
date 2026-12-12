@@ -593,6 +593,63 @@ void main() {
     expect(find.textContaining(RegExp(r'^18\.4')), findsOneWidget);
   });
 
+  // Recent dives goes by a dive's name, as its card does, under a Dive
+  // column; a dive with no name keeps its site (issue #5470).
+  group('recent dives by name', () {
+    final dives = [
+      Dive(
+        id: 'd412',
+        diveNumber: 412,
+        dateTime: DateTime.utc(2026, 11, 8),
+        name: 'Deep Dive #3',
+        site: const DiveSite(id: 's', name: 'Salt Pier'),
+      ),
+      Dive(
+        id: 'd411',
+        diveNumber: 411,
+        dateTime: DateTime.utc(2026, 11, 7),
+        name: '   ',
+        site: const DiveSite(id: 'h', name: 'Hilma Hooker'),
+      ),
+    ];
+
+    testWidgets('names the dive under a Dive column', (tester) async {
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [recentDivesProvider.overrideWith((ref) async => dives)],
+      );
+      expect(find.text('DIVE'), findsOneWidget);
+      expect(find.text('SITE'), findsNothing);
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Salt Pier'), findsNothing);
+      expect(find.text('Hilma Hooker'), findsOneWidget);
+    });
+
+    testWidgets('the screen reader hears the name first', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [recentDivesProvider.overrideWith((ref) async => dives)],
+      );
+      expect(
+        find.bySemanticsLabel('Deep Dive #3, Dive 412 at Salt Pier'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Dive 411 at Hilma Hooker'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Recent dives, Deep Dive #3, Hilma Hooker'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
   testWidgets('a recent dive row reads as Dive N at its site', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpPanel(

@@ -70157,7 +70157,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Recente duiken';
 
   @override
-  String get dashboard_panel_colSite => 'Plek';
+  String get dashboard_panel_colDive => 'Duik';
 
   @override
   String get dashboard_panel_colDate => 'Datum';
