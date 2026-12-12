@@ -43,6 +43,7 @@ class DiveMergeSnapshot {
     this.profileRevisions = const [],
     this.navTrackRows = const [],
     this.linkedRows = const [],
+    this.scenarioRows = const [],
   });
 
   /// The id assigned to the new merged dive.
@@ -129,6 +130,11 @@ class DiveMergeSnapshot {
   /// The other records that point at the captured dives (issue #3918), for
   /// an undo to point back.
   final List<DiveLinkedRow> linkedRows;
+
+  /// The Dive Lab scenarios of the captured dives, which a fold moves to the
+  /// dive it keeps along the combined timeline, for an undo to put back on
+  /// their own dives and branch points.
+  final List<DiveScenario> scenarioRows;
 
   /// The sync key (entity type, record id) of every data source, tide record,
   /// health record and gear link, the children an undo restores by a verbatim batch insert
@@ -219,6 +225,9 @@ class DiveMergeSnapshot {
       ],
       navTrackRows: await NavTrackRepository().linkedRowsForDives(diveIds),
       linkedRows: await DiveFoldLinks().read(diveIds),
+      scenarioRows: await (db.select(
+        db.diveScenarios,
+      )..where((t) => t.diveId.isIn(diveIds))).get(),
     );
   }
 }

@@ -140,10 +140,20 @@ class DiveUncombineService {
   /// [UnreadableSeriesException] when any of the dive's series fails to
   /// decode. All-or-nothing: one transaction, full rollback on any failure.
   Future<List<String>> separate({required String diveId}) =>
-      ChangeLogScope.bulk(
-        DatabaseService.instance.databaseOrNull,
-        label: ChangeLogLabels.splitDive,
-        body: () => _separateInner(diveId: diveId),
+      _separateInner(diveId: diveId);
+
+  /// Runs [body], the separation's writes, in one transaction filed under
+  /// one change log entry. The log's context is database-wide, so the entry
+  /// is opened and closed inside the transaction, as a re-parse's is: no
+  /// other writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inSeparationEntry(Future<void> Function() body) =>
+      _db.transaction(
+        () => ChangeLogScope.bulk(
+          _db,
+          label: ChangeLogLabels.splitDive,
+          body: body,
+        ),
       );
 
   Future<List<String>> _separateInner({required String diveId}) async {
@@ -157,7 +167,7 @@ class DiveUncombineService {
     // caller turns it into a snackbar, because nothing about the resulting
     // database says a separation was ever attempted.
     try {
-      await _db.transaction(() async {
+      await _inSeparationEntry(() async {
         // EVERY read is inside the transaction, the plan included. A read
         // outside is a torn one, deciding what moves from a snapshot another
         // writer can change before the moves are applied -- and the segment

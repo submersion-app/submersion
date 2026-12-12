@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series.dart
     as series;
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// What a source removal did, for its Undo.
 class SourceRemoval {
@@ -324,6 +325,9 @@ class DiveSourceRemovalService {
         recordId: diveId,
         localUpdatedAt: now,
       );
+      // A promoted source that starts the dive on another day takes its
+      // trip along, as the dive editor's Save does.
+      await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
     });
 
     SyncEventBus.notifyLocalChange();

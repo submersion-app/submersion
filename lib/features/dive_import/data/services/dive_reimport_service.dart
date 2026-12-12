@@ -40,6 +40,7 @@ import 'package:submersion/features/universal_import/data/services/import_tank_d
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// Outcome of one [DiveReimportService.applyReimport] call.
 class DiveReimportResult {
@@ -209,17 +210,26 @@ class DiveReimportService {
       // exactly this rule. A dive with no primary row has nobody claiming to
       // have authored the summary, so nothing overwrites it.
       if (primary != null || sourceRows.isEmpty) {
+        // Read again inside the transaction: the marks a write landing
+        // since the read above made are the ones to keep (issue #4909).
+        final rowBefore = await (db.select(
+          db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingle();
         await _updateDiveRow(
-          // Read again inside the transaction: the marks a write landing
-          // since the read above made are the ones to keep (issue #4909).
-          diveRow: await (db.select(
-            db.dives,
-          )..where((t) => t.id.equals(diveId))).getSingle(),
+          diveRow: rowBefore,
           diveData: fileData,
           now: now,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
           source: primary,
           startSetByHand: startSetByHand,
+        );
+        // A file whose start puts the dive on another day takes its trip
+        // along, as the dive editor's Save does.
+        await stretchTripForMovedDive(
+          db,
+          _syncRepository,
+          before: rowBefore,
+          now: now.millisecondsSinceEpoch,
         );
       }
 
@@ -790,9 +800,10 @@ class DiveReimportService {
         decoAlgorithm != null || gfLow != null || gfHigh != null;
     Value<T?> decoSetting<T>(T? value) =>
         reportsDecoSettings ? Value(value) : const Value.absent();
-    // The dive-level tissue state the computer reported. It belongs to the
-    // parse like the summary columns beside it, so a parse without one
-    // clears it.
+    // The dive-level tissue state the computer reported. A file that
+    // reports none says nothing about it, so the stored one stays, as a
+    // re-parse keeps it (issue #5527); the source row records the file's
+    // own answer.
     final computerTissue = ComputerTissueSnapshot.from(
       diveData['computerTissue'],
     );

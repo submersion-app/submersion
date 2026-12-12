@@ -134,6 +134,47 @@ void main() {
     expectDcBSummary(await dive(newDiveId));
   });
 
+  test('a promotion that moves the dive a split leaves to the next day '
+      'stretches its trip, as the editor\'s Save does', () async {
+    // The last dive of a trip that ends on the 10th, at 23:58; dc-b started
+    // five minutes later, on the 11th.
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion.insert(
+            id: 'trip-1',
+            name: 'Roatan',
+            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
+            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      DivesCompanion(
+        tripId: const Value('trip-1'),
+        diveDateTime: Value(
+          DateTime.utc(2026, 3, 10, 23, 58).millisecondsSinceEpoch,
+        ),
+        entryTime: const Value(null),
+        exitTime: const Value(null),
+      ),
+    );
+    await (db.update(db.diveDataSources)..where((t) => t.id.equals('src-b')))
+        .write(const DiveDataSourcesCompanion(timeOffsetSeconds: Value(300)));
+
+    await service.split(diveId: 'dive-1', sourceId: 'src-a');
+
+    expect(
+      (await dive('dive-1')).diveDateTime,
+      DateTime.utc(2026, 3, 11, 0, 3).millisecondsSinceEpoch,
+    );
+    final trip = await (db.select(
+      db.trips,
+    )..where((t) => t.id.equals('trip-1'))).getSingle();
+    expect(trip.endDate, DateTime(2026, 3, 11).millisecondsSinceEpoch);
+  });
+
   test('the dive a split leaves takes the summary of the source it '
       'promotes', () async {
     await service.split(diveId: 'dive-1', sourceId: 'src-a');

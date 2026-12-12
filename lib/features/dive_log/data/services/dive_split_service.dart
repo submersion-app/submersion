@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/data/services/source_summary_carry.
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// Splits one data source's computer data out of a dive into a new dive —
 /// the inverse of DiveConsolidationService. The source's profile rows,
@@ -57,11 +58,17 @@ class DiveSplitService {
   /// belong to the dive or is the dive's only source. All-or-nothing: one
   /// transaction, full rollback on any failure.
   Future<String> split({required String diveId, required String sourceId}) =>
-      ChangeLogScope.bulk(
-        DatabaseService.instance.databaseOrNull,
-        label: ChangeLogLabels.splitDive,
-        body: () => _splitInner(diveId: diveId, sourceId: sourceId),
-      );
+      _splitInner(diveId: diveId, sourceId: sourceId);
+
+  /// Runs [body], the split's writes, in one transaction filed under one
+  /// change log entry. The log's context is database-wide, so the entry is
+  /// opened and closed inside the transaction, as a re-parse's is: no other
+  /// writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inSplitEntry(Future<void> Function() body) => _db.transaction(
+    () =>
+        ChangeLogScope.bulk(_db, label: ChangeLogLabels.splitDive, body: body),
+  );
 
   Future<String> _splitInner({
     required String diveId,
@@ -108,7 +115,7 @@ class DiveSplitService {
     final ownership = SourceOwnership(source);
     final ownedByComputer = ownership.ownedByComputer;
 
-    await _db.transaction(() async {
+    await _inSplitEntry(() async {
       // Read INSIDE the transaction, and before step 13's deletes: the
       // legacy path read its rows inside too, and a read outside is a torn
       // one, deciding what moves from a snapshot another writer can change
@@ -569,6 +576,9 @@ class DiveSplitService {
         recordId: diveId,
         localUpdatedAt: now,
       );
+      // A promoted source that starts the dive on another day takes its
+      // trip along, as the dive editor's Save does.
+      await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
     });
 
     SyncEventBus.notifyLocalChange();

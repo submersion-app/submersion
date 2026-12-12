@@ -58,6 +58,7 @@ class DiveMergeService {
   final _tankSeries = TankPressureSeriesRepository();
   final _navTracks = NavTrackRepository();
   final _foldLinks = DiveFoldLinks();
+  final _scenarios = DiveScenarioFold();
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -152,11 +153,15 @@ class DiveMergeService {
   /// is not a valid sequential combine (too few dives, mixed divers, or
   /// overlapping timelines) -- nothing is read from the DB via a snapshot
   /// and nothing is written in that case.
-  Future<DiveMergeOutcome> apply(List<String> diveIds) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.merge,
-    body: () => _applyInner(diveIds),
-  );
+  Future<DiveMergeOutcome> apply(List<String> diveIds) => _applyInner(diveIds);
+
+  /// Runs [body] in one transaction filed under one change log entry
+  /// labelled [label]. The log's context is database-wide, so the entry is
+  /// opened and closed inside the transaction, as a re-parse's is: no other
+  /// writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inEntry(String label, Future<void> Function() body) =>
+      _db.transaction(() => ChangeLogScope.bulk(_db, label: label, body: body));
 
   Future<DiveMergeOutcome> _applyInner(List<String> diveIds) async {
     // Every series this operation will carry across has to decode: it
@@ -215,7 +220,7 @@ class DiveMergeService {
       notes: renameAnnotationLinks(result.mergedDive.notes, mergedEventIds),
     );
 
-    await _db.transaction(() async {
+    await _inEntry(ChangeLogLabels.merge, () async {
       // 1. Merged dive + entity-carried children (tanks, weights, custom
       //    fields, profile=[], equipment, tags, dive types).
       await _diveRepo.createDive(mergedDive);
@@ -762,6 +767,15 @@ class DiveMergeService {
       // (issue #3918).
       await _navTracks.moveLinks(fromDiveIds: diveIds, toDiveId: mergedId);
       await _foldLinks.move(fromDiveIds: diveIds, toDiveId: mergedId, now: now);
+      // 12d. Dive Lab scenarios, which the delete below would cascade away,
+      // along the merged timeline as the sightings are.
+      await _scenarios.move(
+        offsets: {
+          for (final id in diveIds) id: result.segmentOffsetsSeconds[id] ?? 0,
+        },
+        toDiveId: mergedId,
+        now: now,
+      );
 
       // 13. Delete sources through the tombstone-logging path.
       await _diveRepo.bulkDeleteDives(diveIds);
@@ -772,16 +786,12 @@ class DiveMergeService {
   }
 
   /// Restores the source dives exactly and removes the merged dive.
-  Future<void> undo(DiveMergeSnapshot snapshot) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.undoMerge,
-    body: () => _undoInner(snapshot),
-  );
+  Future<void> undo(DiveMergeSnapshot snapshot) => _undoInner(snapshot);
 
   Future<void> _undoInner(DiveMergeSnapshot snapshot) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    await _db.transaction(() async {
+    await _inEntry(ChangeLogLabels.undoMerge, () async {
       // Remove the merged dive's own children explicitly, then the dive row
       // itself (tombstone logged so the merge's remote copies are deleted
       // too). Child tables declare ON DELETE CASCADE, but that only fires
@@ -790,6 +800,9 @@ class DiveMergeService {
       // leaving orphaned merge-output rows for the verbatim re-inserts below
       // to collide with.
       final mergedId = snapshot.mergedDiveId;
+      // The scenarios the merge moved, as they stand now: deleting the
+      // merged dive below cascades them away.
+      final scenariosNow = await _scenarios.read([mergedId]);
       // Series are tombstoned through the repository (row-level sync), not
       // the raw batch below: a cascade delete from deleteDive further down
       // would remove them without logging a deletion, and the merge's
@@ -1048,6 +1061,14 @@ class DiveMergeService {
         survivingDiveId: mergedId,
       );
       await _foldLinks.restore(snapshot.linkedRows, now: now);
+      // Dive Lab scenarios back on their dives and branch points. The merged
+      // dive is gone, and one saved on it since goes with it.
+      await _scenarios.restore(
+        captured: snapshot.scenarioRows,
+        current: scenariosNow,
+        survivingDiveId: null,
+        now: now,
+      );
     });
 
     SyncEventBus.notifyLocalChange();

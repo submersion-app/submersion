@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart'
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
@@ -68,6 +69,7 @@ class DiveConsolidationService {
   final _tankSeries = TankPressureSeriesRepository();
   final _navTracks = NavTrackRepository();
   final _foldLinks = DiveFoldLinks();
+  final _scenarios = DiveScenarioFold();
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -83,13 +85,30 @@ class DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
-  }) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.merge,
-    body: () => _applyInner(
-      targetDiveId: targetDiveId,
-      secondaryDiveIds: secondaryDiveIds,
-      alignment: alignment,
+  }) => _applyInner(
+    targetDiveId: targetDiveId,
+    secondaryDiveIds: secondaryDiveIds,
+    alignment: alignment,
+  );
+
+  /// Runs [body] in one transaction filed under one change log entry
+  /// labelled [label], or under [reopenId] when given, and returns the
+  /// entry's id. The log's context is database-wide, so the entry is opened
+  /// and closed inside the transaction, as a re-parse's is: no other writer,
+  /// such as a sync apply, can be filed under it, nor it under theirs.
+  Future<String?> _inEntry(
+    String label,
+    Future<void> Function() body, {
+    String? reopenId,
+  }) => _db.transaction(
+    () => ChangeLogScope.bulk(
+      _db,
+      label: label,
+      reopenId: reopenId,
+      body: () async {
+        await body();
+        return ChangeLogScope.currentOperationId;
+      },
     ),
   );
 
@@ -161,8 +180,11 @@ class DiveConsolidationService {
     final targetTankSeries = plan.duplicateIds.isEmpty
         ? null
         : await _tankSeries.getSeriesForDive(targetDiveId);
-    await _db.transaction(() async {
+    final operationId = await _inEntry(ChangeLogLabels.merge, () async {
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
+      // Read before the attribution below, which gives a cylinder the diver
+      // added by hand the target's only source too.
+      final readingTankIds = await _readingTankIds(targetDiveId);
 
       // A target with a single source owns its unattributed pressure series
       // through it. Attributed before the secondaries' series join them,
@@ -187,11 +209,18 @@ class DiveConsolidationService {
       // First consolidation: stamp the target's own children with the
       // primary computer so null stays reserved for manual entries.
       if (targetRow.computerId != null) {
+        // Only the reading's cylinders: one the diver added by hand is a
+        // manual entry, and once it names the computer Remove source and
+        // Split take it with that computer's reading.
+        //
         // With a fresh clock, like the events below: a peer's newer copy of
         // the tank, still without a computer, would otherwise clear it
         // (#2644).
         await (_db.update(_db.diveTanks)..where(
-              (t) => t.diveId.equals(targetDiveId) & t.computerId.isNull(),
+              (t) =>
+                  t.diveId.equals(targetDiveId) &
+                  t.computerId.isNull() &
+                  t.id.isIn(readingTankIds),
             ))
             .write(
               DiveTanksCompanion(
@@ -987,6 +1016,15 @@ class DiveConsolidationService {
         toDiveId: targetDiveId,
         now: now,
       );
+      // Dive Lab scenarios, which the delete below would cascade away, by
+      // each secondary's offset as its sightings are.
+      await _scenarios.move(
+        offsets: {
+          for (final id in secondaryDiveIds) id: plan.offsetsSeconds[id] ?? 0,
+        },
+        toDiveId: targetDiveId,
+        now: now,
+      );
 
       // Apple Health readings (issue #637) move to the target when it has
       // none, so a watch dive joining a download keeps its heart rate.
@@ -1000,14 +1038,66 @@ class DiveConsolidationService {
     });
 
     // A serial the fold just gave a cylinder may be one the diver has set
-    // up: fill that setup in, as a download would have (issue #4388).
-    await applyTransmitterSetupToDives([targetDiveId]);
+    // up: fill that setup in, as a download would have (issue #4388). After
+    // the commit, but filed under the combine's entry so its revert takes
+    // this back too.
+    await _inEntry(
+      ChangeLogLabels.merge,
+      () => applyTransmitterSetupToDives([targetDiveId]),
+      reopenId: operationId,
+    );
 
     SyncEventBus.notifyLocalChange();
     return DiveConsolidationOutcome(
       targetDiveId: targetDiveId,
       snapshot: snapshot,
     );
+  }
+
+  /// The cylinders of [diveId] that came with its reading, as against ones
+  /// the diver added by hand.
+  ///
+  /// A download writes the parsed tank index on every cylinder it writes
+  /// (v200, issue #1314), and the transmitter serial when the computer
+  /// logged one; a row from before v200 carries no index and is the
+  /// computer's only when it has a pressure series, as re-parse reads it
+  /// ([effectiveSourceTankIndex]). An import and a download name the
+  /// reading the cylinder came from (v251, issue #2716), and a cylinder
+  /// already naming a computer is that computer's. A cylinder added by hand
+  /// carries none of these, nor does the row a series reassignment left
+  /// behind, which takes no parsed tank. The source is read before this
+  /// combine attributes any, but a hand-added cylinder an earlier
+  /// attribution reached (the v251 backfill, a re-download, an earlier
+  /// combine of a dive with one source) still reads as the reading's. A
+  /// reading's cylinder this misses keeps no computer, which costs only
+  /// that Split and Remove source leave it on the dive; claiming one of the
+  /// diver's would delete it with the source.
+  Future<Set<String>> _readingTankIds(String diveId) async {
+    final tanks = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    if (tanks.isEmpty) return const {};
+    final withSeries = {
+      for (final row
+          in await (_db.selectOnly(_db.tankPressureSeries)
+                ..addColumns([_db.tankPressureSeries.tankId])
+                ..where(_db.tankPressureSeries.diveId.equals(diveId)))
+              .get())
+        row.read(_db.tankPressureSeries.tankId),
+    };
+    return {
+      for (final t in tanks)
+        if (t.computerId != null ||
+            t.sourceId != null ||
+            t.transmitterSerial != null ||
+            effectiveSourceTankIndex(
+                  sourceTankIndex: t.sourceTankIndex,
+                  tankOrder: t.tankOrder,
+                  hasSeries: withSeries.contains(t.id),
+                ) !=
+                kNoSourceTankIndex)
+          t.id,
+    };
   }
 
   /// Adds [computerId] to the computers sharing target tank [tankId], unless
@@ -1110,16 +1200,12 @@ class DiveConsolidationService {
   /// deleted -- it was modified in place, not created, so its original row
   /// is restored by the verbatim insertOrReplace re-inserts below rather
   /// than by re-creating it.
-  Future<void> undo(DiveMergeSnapshot snapshot) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.undoMerge,
-    body: () => _undoInner(snapshot),
-  );
+  Future<void> undo(DiveMergeSnapshot snapshot) => _undoInner(snapshot);
 
   Future<void> _undoInner(DiveMergeSnapshot snapshot) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    await _db.transaction(() async {
+    await _inEntry(ChangeLogLabels.undoMerge, () async {
       // Remove the target dive's current children explicitly (the mix of
       // its own stamped-in-place rows and the freshly re-parented secondary
       // rows), then re-insert the pre-consolidation snapshot verbatim below.
@@ -1143,6 +1229,9 @@ class DiveConsolidationService {
         for (final r in await _foldLinks.read([mergedId]))
           if (!capturedLinkIds.contains(r.id)) r,
       ];
+      // The target's scenarios, its own and those the fold moved, as they
+      // stand now: the REPLACE cascades them away too.
+      final scenariosNow = await _scenarios.read([mergedId]);
 
       // Tombstone the consolidation-created child rows (ids NOT in the
       // snapshot) before deleting them. The target dive survives the undo,
@@ -1530,6 +1619,14 @@ class DiveConsolidationService {
         ...snapshot.linkedRows,
         ...linkedSince,
       ], now: now);
+      // Dive Lab scenarios back on their dives and branch points; one saved
+      // on the target since stays on it.
+      await _scenarios.restore(
+        captured: snapshot.scenarioRows,
+        current: scenariosNow,
+        survivingDiveId: mergedId,
+        now: now,
+      );
     });
 
     SyncEventBus.notifyLocalChange();

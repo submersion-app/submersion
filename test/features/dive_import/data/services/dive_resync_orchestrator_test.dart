@@ -882,6 +882,61 @@ void main() {
   });
 
   // A dive whose start was corrected after import (issue #5523).
+  test('a resync that moves the dive to the next day stretches its trip, as '
+      'the editor\'s Save does', () async {
+    // The file reads 00:01 on the 11th; the dive was logged at 23:58 on the
+    // 10th, the last day of its trip. Wall-clock times are stored as UTC.
+    final logged = DateTime.utc(2026, 3, 10, 23, 58);
+    final fileStart = DateTime.utc(2026, 3, 11, 0, 1);
+    await seedDiveWithSource(
+      dateTime: logged,
+      maxDepth: 18.0,
+      bottomTimeSeconds: 40 * 60,
+      importedFileId: 'file-uddf',
+    );
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion.insert(
+            id: 'trip-1',
+            name: 'Roatan',
+            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
+            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      const DivesCompanion(tripId: Value('trip-1')),
+    );
+    final orchestrator = DiveResyncOrchestrator(
+      db: db,
+      importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+      parserFor: (_) => _FakeParser(
+        ImportPayload(
+          entities: {
+            ImportEntityType.dives: [
+              {
+                'dateTime': fileStart,
+                'maxDepth': 18.2,
+                'duration': const Duration(minutes: 41),
+              },
+            ],
+          },
+        ),
+      ),
+      scheduleRefresh: (_) {},
+    );
+
+    final outcome = await orchestrator.resync('dive-1');
+
+    expect(outcome.succeeded, isTrue);
+    final trip = await (db.select(
+      db.trips,
+    )..where((t) => t.id.equals('trip-1'))).getSingle();
+    expect(trip.endDate, DateTime(2026, 3, 11).millisecondsSinceEpoch);
+  });
+
   group('a corrected start', () {
     final fileStart = DateTime(2026, 9, 1, 9);
 
