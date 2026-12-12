@@ -77,6 +77,11 @@ class DiveDerivedMetricsRows extends Table {
   /// #5579).
   RealColumn get inWaterTempC => real().nullable()();
 
+  /// Celsius: the coldest plausible reading in the profile, the Min Temp a
+  /// dive page shows when the dive stores no water temperature. The Coldest
+  /// dive record falls back to it (issue #5663).
+  RealColumn get profileMinTempC => real().nullable()();
+
   /// `UnsupportedReason.name` when a metric could not be derived.
   TextColumn get unsupportedReason => text().nullable()();
 

@@ -116,6 +116,12 @@ class DiveDerivedMetrics {
   /// (issue #5579).
   final double? inWaterTemperature;
 
+  /// The coldest plausible reading in the merged profile, in Celsius (see
+  /// `ProfileWaterTemperature.minimumOf`): the Min Temp a dive page shows
+  /// when the dive stores none, which the Coldest dive record falls back to.
+  /// Null when the profile has no plausible reading (issue #5663).
+  final double? profileMinTemperature;
+
   final UnsupportedReason? unsupportedReason;
 
   /// The engine's buckets. Empty when read back from storage.
@@ -139,6 +145,7 @@ class DiveDerivedMetrics {
     this.gasUseAvgDepthMeters,
     this.surfaceBreathing,
     this.inWaterTemperature,
+    this.profileMinTemperature,
     this.unsupportedReason,
     this.sacBuckets = const [],
   });
@@ -162,6 +169,7 @@ class DiveDerivedMetrics {
     int? gasUseSeconds,
     double? gasUseAvgDepthMeters,
     double? inWaterTemperature,
+    double? profileMinTemperature,
     UnsupportedReason? unsupportedReason,
     List<SacBucket>? sacBuckets,
   }) => DiveDerivedMetrics(
@@ -186,6 +194,7 @@ class DiveDerivedMetrics {
     gasUseAvgDepthMeters: gasUseAvgDepthMeters ?? this.gasUseAvgDepthMeters,
     surfaceBreathing: surfaceBreathing,
     inWaterTemperature: inWaterTemperature ?? this.inWaterTemperature,
+    profileMinTemperature: profileMinTemperature ?? this.profileMinTemperature,
     unsupportedReason: unsupportedReason ?? this.unsupportedReason,
     sacBuckets: sacBuckets ?? this.sacBuckets,
   );
@@ -214,6 +223,7 @@ class DiveDerivedMetrics {
     gasUseAvgDepthMeters: window?.avgDepth,
     surfaceBreathing: breathing,
     inWaterTemperature: inWaterTemperature,
+    profileMinTemperature: profileMinTemperature,
     unsupportedReason: unsupportedReason,
     sacBuckets: sacBuckets,
   );

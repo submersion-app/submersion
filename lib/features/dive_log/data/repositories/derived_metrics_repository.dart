@@ -181,13 +181,15 @@ class DerivedMetricsRepository {
       ],
       tankPressures: pressures[diveId],
     );
-    // The water temperature the dive was spent in comes from the same merged
-    // profile, so the Warmest dive record matches what the dive page charts
-    // (issue #5579). Every mode gets one, a gauge dive included.
+    // The water temperature the dive was spent in, and the coldest reading,
+    // come from the same merged profile, so the Warmest and Coldest dive
+    // records match what the dive page shows (issues #5579, #5663). Every
+    // mode gets them, a gauge dive included.
     final derived = metrics
         .withGasUse(gasUse.window, breathing: gasUse.breathing)
         .copyWith(
           inWaterTemperature: ProfileWaterTemperature.inWaterOf(merged),
+          profileMinTemperature: ProfileWaterTemperature.minimumOf(merged),
         );
 
     await saveMetrics(derived);
@@ -268,6 +270,7 @@ class DerivedMetricsRepository {
               until: row.surfaceBreathedUntilS,
             ),
       inWaterTemperature: row.inWaterTempC,
+      profileMinTemperature: row.profileMinTempC,
       unsupportedReason: row.unsupportedReason == null
           ? null
           : UnsupportedReason.values.firstWhere(
@@ -304,6 +307,7 @@ class DerivedMetricsRepository {
             surfaceBreathedFromS: Value(m.surfaceBreathing?.from),
             surfaceBreathedUntilS: Value(m.surfaceBreathing?.until),
             inWaterTempC: Value(m.inWaterTemperature),
+            profileMinTempC: Value(m.profileMinTemperature),
             unsupportedReason: Value(m.unsupportedReason?.name),
           ),
         );

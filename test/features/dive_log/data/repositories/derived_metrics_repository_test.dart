@@ -890,6 +890,26 @@ void main() {
       expect(row.inWaterTempC, 35);
     });
 
+    test('the profile minimum is stored beside it (issue #5663)', () async {
+      await insertDive('d1');
+      final merged = [
+        const DiveProfilePoint(timestamp: 0, depth: 0, temperature: 29),
+        const DiveProfilePoint(timestamp: 60, depth: 20, temperature: 35),
+        const DiveProfilePoint(timestamp: 2460, depth: 20),
+        const DiveProfilePoint(timestamp: 2520, depth: 0),
+      ];
+
+      final metrics = await withMerged(merged).ensureCurrent('d1');
+
+      // The coldest reading, surface included, as the dive page's Min Temp
+      // reads it.
+      expect(metrics!.profileMinTemperature, 29);
+      final stored = await repo().getMetrics('d1');
+      expect(stored!.profileMinTemperature, 29);
+      final row = await db.select(db.diveDerivedMetricsRows).getSingle();
+      expect(row.profileMinTempC, 29);
+    });
+
     test('is null for a profile with no temperature', () async {
       await insertDive('d1');
       final merged = [
@@ -902,6 +922,7 @@ void main() {
 
       final row = await db.select(db.diveDerivedMetricsRows).getSingle();
       expect(row.inWaterTempC, isNull);
+      expect(row.profileMinTempC, isNull);
     });
   });
 }

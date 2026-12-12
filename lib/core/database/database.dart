@@ -2087,7 +2087,8 @@ class AppDatabase extends _$AppDatabase {
     437,
     // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
     // dive was spent in, which the Warmest dive record ranks by (issue
-    // #5579). A device-local cache the sweep refills, so the floor does not
+    // #5579), and profile_min_temp_c, which the Coldest dive record falls
+    // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
     // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
     439,
   ];

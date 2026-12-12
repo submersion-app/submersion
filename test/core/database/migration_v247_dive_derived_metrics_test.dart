@@ -35,8 +35,9 @@ const _expectedColumns = {
   'gas_use_avg_depth_m',
   'surface_breathed_from_s',
   'surface_breathed_until_s',
-  // v439: the in-water temperature (issue #5579).
+  // v439: the in-water temperature and profile minimum (#5579, #5663).
   'in_water_temp_c',
+  'profile_min_temp_c',
   'unsupported_reason',
 };
 

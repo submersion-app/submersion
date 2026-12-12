@@ -34,8 +34,9 @@ abstract final class DerivedMetricsService {
   /// stretched it over surface time a cylinder was breathed in; 6 cut
   /// surface intervals in the middle of the dive out of it, gave every
   /// recording a window, and read the SAC drift over the underwater time
-  /// alone (#5308). 7 added the water temperature the dive was spent in,
-  /// which `DerivedMetricsRepository` reads from the merged profile (#5579).
+  /// alone (#5308). 7 added the water temperature the dive was spent in and
+  /// the profile's coldest reading, which `DerivedMetricsRepository` reads
+  /// from the merged profile (#5579, #5663).
   static const int version = 7;
 
   /// Depth under which a level run counts as a final stop.
