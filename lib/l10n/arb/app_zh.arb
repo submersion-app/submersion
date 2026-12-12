@@ -3277,6 +3277,7 @@
   "diveLog_edit_section_equipment": "装备",
   "diveLog_edit_equipmentCaption": "你使用的装备，用于统计其潜水次数和保养记录。列在这里的气瓶不提供气体数据；请同时在气瓶中添加它。",
   "diveLog_edit_exposureProtectionCaption": "你穿的潜水服。用于不在装备中的潜水服，例如租用的；潜水服统计优先使用装备中的潜水服。",
+  "diveLog_edit_exposureProtectionFromGear": "由本次潜水装备中的{suit}决定。",
   "diveLog_edit_section_marineLife": "物种",
   "diveLog_edit_section_notes": "备注",
   "diveLog_annotation_sheetTitle_new": "新建标注",

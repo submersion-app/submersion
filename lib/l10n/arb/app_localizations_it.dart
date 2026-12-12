@@ -8648,6 +8648,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cosa indossavi. Per una muta che non è nella tua attrezzatura, come una a noleggio; le statistiche sulle mute usano prima una muta della tua attrezzatura.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Impostato da $suit nell\'attrezzatura di questa immersione.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Errore nel caricamento dei tipi di immersione: $error';
   }

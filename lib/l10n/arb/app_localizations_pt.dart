@@ -8648,6 +8648,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'O que você usou. Para uma roupa que não está no seu equipamento, como uma alugada; as estatísticas de roupas usam primeiro uma roupa do seu equipamento.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Definido por $suit no equipamento deste mergulho.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Erro ao carregar tipos de mergulho: $error';
   }

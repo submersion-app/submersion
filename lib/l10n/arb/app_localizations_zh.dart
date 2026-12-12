@@ -8200,6 +8200,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '你穿的潜水服。用于不在装备中的潜水服，例如租用的；潜水服统计优先使用装备中的潜水服。';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return '由本次潜水装备中的$suit决定。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return '加载潜水类型出错：$error';
   }

@@ -8810,6 +8810,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'ما ارتديته. لبدلة ليست ضمن معداتك، مثل بدلة مستأجرة؛ تستخدم إحصاءات البدلات أولاً بدلة من معداتك.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'تحدده $suit ضمن معدات هذه الغطسة.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'خطأ في تحميل أنواع الغوص: $error';
   }

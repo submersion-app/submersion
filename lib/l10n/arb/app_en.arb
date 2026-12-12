@@ -5160,6 +5160,15 @@
   "diveLog_edit_customFieldValue": "Value",
   "diveLog_edit_equipmentCaption": "Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.",
   "diveLog_edit_exposureProtectionCaption": "What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.",
+  "diveLog_edit_exposureProtectionFromGear": "Set by {suit} in this dive's gear.",
+  "@diveLog_edit_exposureProtectionFromGear": {
+    "description": "Caption under exposure protection when a suit in the dive's gear sets it",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
   "diveLog_edit_errorLoadingDiveTypes": "Error loading dive types: {error}",
   "diveLog_edit_gasSwitches_caption": "When you changed cylinders. Deco, tissue loading and per-cylinder SAC follow these switches.",
   "diveLog_edit_gasSwitches_startsOn": "Starts on {tank}",

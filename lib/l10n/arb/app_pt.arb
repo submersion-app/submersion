@@ -3170,6 +3170,7 @@
   "diveLog_edit_section_equipment": "Equipamentos",
   "diveLog_edit_equipmentCaption": "O equipamento que você usou, para a contagem de mergulhos e o histórico de manutenção. Um cilindro listado aqui não fornece dados de gás; adicione-o também em Cilindros.",
   "diveLog_edit_exposureProtectionCaption": "O que você usou. Para uma roupa que não está no seu equipamento, como uma alugada; as estatísticas de roupas usam primeiro uma roupa do seu equipamento.",
+  "diveLog_edit_exposureProtectionFromGear": "Definido por {suit} no equipamento deste mergulho.",
   "diveLog_edit_section_marineLife": "Espécies",
   "diveLog_edit_section_notes": "Anotações",
   "diveLog_annotation_sheetTitle_new": "Nova marcação",

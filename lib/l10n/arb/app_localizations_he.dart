@@ -8468,6 +8468,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'מה שלבשת. לחליפה שאינה בציוד שלך, כמו חליפה שכורה; סטטיסטיקת החליפות משתמשת קודם בחליפה מהציוד שלך.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'נקבע לפי $suit בציוד של צלילה זו.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'שגיאה בטעינת סוגי צלילה: $error';
   }

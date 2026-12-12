@@ -8663,6 +8663,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce que vous portiez. Pour une combinaison absente de votre équipement, comme une location ; les statistiques de combinaison utilisent d’abord une combinaison de votre équipement.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Défini par $suit, dans l\'équipement de cette plongée.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Erreur lors du chargement des types de plongée : $error';
   }

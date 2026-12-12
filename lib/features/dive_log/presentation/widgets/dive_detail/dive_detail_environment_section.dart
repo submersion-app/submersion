@@ -3,8 +3,9 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/info/water_conditions_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_gates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
@@ -214,9 +215,9 @@ class DiveEnvironmentSection extends ConsumerWidget {
                     label: context.l10n.diveLog_detail_label_exitMethod,
                     value: dive.exitMethod!.localizedName(context.l10n),
                   ),
-                // Recorded on the dive itself, for a suit that is not a gear
-                // item (issue #5144).
-                if (dive.exposureProtection case final protection?)
+                // The suit in the gear, else the one recorded on the dive
+                // itself (issue #5144).
+                if (dive.effectiveExposureProtection case final protection?)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_exposureProtection,
                     value: protection.localizedName(context.l10n),

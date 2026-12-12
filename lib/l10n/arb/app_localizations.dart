@@ -13432,6 +13432,12 @@ abstract class AppLocalizations {
   /// **'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.'**
   String get diveLog_edit_exposureProtectionCaption;
 
+  /// Caption under exposure protection when a suit in the dive's gear sets it
+  ///
+  /// In en, this message translates to:
+  /// **'Set by {suit} in this dive\'s gear.'**
+  String diveLog_edit_exposureProtectionFromGear(String suit);
+
   /// No description provided for @diveLog_edit_errorLoadingDiveTypes.
   ///
   /// In en, this message translates to:

@@ -6,13 +6,15 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_text_suggestion_field.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_swell_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_environment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_swell_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/suggested_text_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
@@ -382,16 +384,55 @@ class _DiveEnvironmentCardEditorState
           session.set(diveExitMethodField, value);
         },
       ),
-      // What was worn, for a suit that is not in the diver's gear (issue
-      // #5144). A suit in the gear still decides suit statistics.
-      EnumPickerRow<ExposureProtection>(
+      ..._exposureProtectionRows(context, session),
+    ];
+  }
+
+  /// What was worn (issue #5144). While a suit is in the dive's gear, that
+  /// suit decides it: the row shows it, read-only, and names the suit; the
+  /// dive's own pick is kept for when the suit is removed. Otherwise the
+  /// diver picks it, for a suit that is not in their gear.
+  List<Widget> _exposureProtectionRows(
+    BuildContext context,
+    EditSession<Dive> session,
+  ) {
+    final l10n = context.l10n;
+    final suit = session.working.exposureSuit;
+    if (suit == null) {
+      return [
+        EnumPickerRow<ExposureProtection>(
+          label: l10n.diveLog_edit_label_exposureProtection,
+          value: session.valueOf(diveExposureProtectionField),
+          values: ExposureProtection.values,
+          displayName: (value) => value.localizedName(l10n),
+          onChanged: (value) => session.set(diveExposureProtectionField, value),
+        ),
+        FormCaption(l10n.diveLog_edit_exposureProtectionCaption),
+      ];
+    }
+    final theme = Theme.of(context);
+    return [
+      FormRow.custom(
         label: l10n.diveLog_edit_label_exposureProtection,
-        value: session.valueOf(diveExposureProtectionField),
-        values: ExposureProtection.values,
-        displayName: (value) => value.localizedName(l10n),
-        onChanged: (value) => session.set(diveExposureProtectionField, value),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.link,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: Spacing.s4),
+            Text(
+              session.working.gearExposureProtection!.localizedName(l10n),
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
-      FormCaption(l10n.diveLog_edit_exposureProtectionCaption),
+      FormCaption(l10n.diveLog_edit_exposureProtectionFromGear(suit.name)),
     ];
   }
 }

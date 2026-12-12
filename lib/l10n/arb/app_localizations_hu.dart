@@ -8627,6 +8627,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Amit viseltél. Olyan ruhához, amely nincs a felszerelésed között, például bérelt; a ruhastatisztika először a felszerelésedben lévő ruhát használja.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'A merülés felszerelésében lévő $suit határozza meg.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Hiba a merülés típusok betöltésekor: $error';
   }

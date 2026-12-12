@@ -3196,6 +3196,7 @@
   "diveLog_edit_section_equipment": "Ausrüstung",
   "diveLog_edit_equipmentCaption": "Benutzte Ausrüstung, für Tauchgangsanzahl und Wartungshistorie. Eine hier aufgeführte Flasche liefert keine Gasdaten; sie gehört zusätzlich unter Flaschen.",
   "diveLog_edit_exposureProtectionCaption": "Was du getragen hast. Für einen Anzug, der nicht in deiner Ausrüstung ist, etwa einen Leihanzug; Anzugstatistiken nutzen zuerst einen Anzug aus deiner Ausrüstung.",
+  "diveLog_edit_exposureProtectionFromGear": "Festgelegt durch {suit} in der Ausrüstung dieses Tauchgangs.",
   "diveLog_edit_section_marineLife": "Arten",
   "diveLog_edit_section_notes": "Notizen",
   "diveLog_annotation_sheetTitle_new": "Neue Anmerkung",

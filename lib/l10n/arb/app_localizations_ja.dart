@@ -8320,6 +8320,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '着用したスーツ。レンタルなど、器材に登録していないスーツに使います。スーツの統計では器材に登録したスーツが優先されます。';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'このダイブの器材にある$suitで決まります。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'ダイブの種類の読み込み中にエラーが発生しました：$error';
   }

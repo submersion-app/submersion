@@ -2889,6 +2889,7 @@
   "diveLog_edit_section_equipment": "Équipement",
   "diveLog_edit_equipmentCaption": "Le matériel utilisé, pour son nombre de plongées et son historique d'entretien. Un bloc listé ici n'apporte aucune donnée de gaz ; ajoutez-le aussi dans Blocs.",
   "diveLog_edit_exposureProtectionCaption": "Ce que vous portiez. Pour une combinaison absente de votre équipement, comme une location ; les statistiques de combinaison utilisent d’abord une combinaison de votre équipement.",
+  "diveLog_edit_exposureProtectionFromGear": "Défini par {suit}, dans l'équipement de cette plongée.",
   "diveLog_edit_section_marineLife": "Espèces",
   "diveLog_edit_section_notes": "Notes",
   "diveLog_annotation_sheetTitle_new": "Nouvelle annotation",

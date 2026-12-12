@@ -2889,6 +2889,7 @@
   "diveLog_edit_section_equipment": "ציוד",
   "diveLog_edit_equipmentCaption": "הציוד שבו השתמשת, לספירת הצלילות ולהיסטוריית השירות שלו. בלון שמופיע כאן אינו מוסיף נתוני גז; הוסיפו אותו גם תחת בלונים.",
   "diveLog_edit_exposureProtectionCaption": "מה שלבשת. לחליפה שאינה בציוד שלך, כמו חליפה שכורה; סטטיסטיקת החליפות משתמשת קודם בחליפה מהציוד שלך.",
+  "diveLog_edit_exposureProtectionFromGear": "נקבע לפי {suit} בציוד של צלילה זו.",
   "diveLog_edit_section_marineLife": "מינים",
   "diveLog_edit_section_notes": "הערות",
   "diveLog_annotation_sheetTitle_new": "סימון חדש",

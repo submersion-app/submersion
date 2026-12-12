@@ -8642,6 +8642,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Was du getragen hast. Für einen Anzug, der nicht in deiner Ausrüstung ist, etwa einen Leihanzug; Anzugstatistiken nutzen zuerst einen Anzug aus deiner Ausrüstung.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Festgelegt durch $suit in der Ausrüstung dieses Tauchgangs.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fehler beim Laden der Tauchgangsarten: $error';
   }

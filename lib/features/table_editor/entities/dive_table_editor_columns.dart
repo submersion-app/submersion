@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -181,11 +182,18 @@ List<DiveEditorColumn> diveEditorColumns({
     symbol: 'min',
     min: 0,
   ),
+  // A suit in the gear decides it (issue #5144): the cell shows that suit
+  // and is read-only while it is there.
   choiceColumn(
     DiveField.exposureProtection,
-    (d) => d.exposureProtection,
+    (d) => d.effectiveExposureProtection,
     ExposureProtection.values,
     (v, l) => v.localizedName(l),
+    isEditable: (d) => d.exposureSuit == null,
+    readOnlyReason: (d, l) => switch (d.exposureSuit) {
+      final suit? => l.diveLog_edit_exposureProtectionFromGear(suit.name),
+      null => null,
+    },
   ),
   textColumn(DiveField.notes, (d) => d.notes.isEmpty ? null : d.notes),
   _weight(),

@@ -2682,6 +2682,7 @@
   "diveLog_edit_customFieldValue": "値",
   "diveLog_edit_equipmentCaption": "使用した器材です。ダイブ本数とメンテナンス履歴に使われます。ここに載せたタンクはガスのデータを追加しないため、「タンク」にも追加してください。",
   "diveLog_edit_exposureProtectionCaption": "着用したスーツ。レンタルなど、器材に登録していないスーツに使います。スーツの統計では器材に登録したスーツが優先されます。",
+  "diveLog_edit_exposureProtectionFromGear": "このダイブの器材にある{suit}で決まります。",
   "diveLog_edit_errorLoadingDiveTypes": "ダイブの種類の読み込み中にエラーが発生しました：{error}",
   "diveLog_edit_gasSwitches_caption": "タンクを切り替えたタイミングです。減圧、組織負荷、タンクごとのSACはこの切り替えに従います。",
   "diveLog_edit_gasSwitches_startsOn": "開始：{tank}",

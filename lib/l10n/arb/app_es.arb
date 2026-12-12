@@ -3170,6 +3170,7 @@
   "diveLog_edit_section_equipment": "Equipo",
   "diveLog_edit_equipmentCaption": "El equipo que usaste, para su número de inmersiones y su historial de mantenimiento. Una botella listada aquí no aporta datos de gas; añádela también en Botellas.",
   "diveLog_edit_exposureProtectionCaption": "Lo que llevaste. Úsalo para un traje que no está en tu equipo, como uno alquilado; las estadísticas de trajes usan primero un traje de tu equipo.",
+  "diveLog_edit_exposureProtectionFromGear": "Lo fija {suit}, en el equipo de esta inmersión.",
   "diveLog_edit_section_marineLife": "Especies",
   "diveLog_edit_section_notes": "Notas",
   "diveLog_annotation_sheetTitle_new": "Nueva anotación",

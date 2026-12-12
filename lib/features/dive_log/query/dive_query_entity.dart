@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dar
 import 'package:submersion/features/dive_log/domain/entities/derived_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/query/dive_child_query_entities.dart';
+import 'package:submersion/features/dive_log/query/dive_exposure_protection_field.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
@@ -649,11 +650,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
     ),
     _enum('exitMethod', 'exit_method', _names(EntryMethod.values)),
     _enum('diveMode', 'dive_mode', _names(DiveMode.values)),
-    _enum(
-      'exposureProtection',
-      'exposure_protection',
-      _names(ExposureProtection.values),
-    ),
+    diveExposureProtectionQueryField,
     _bool('favorite', 'is_favorite'),
     _bool('excludedFromStats', 'excluded_from_stats'),
     _bool('planned', 'is_planned'),

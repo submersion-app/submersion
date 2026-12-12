@@ -8600,6 +8600,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Wat je droeg. Voor een pak dat niet in je uitrusting staat, zoals een huurpak; pakstatistieken gebruiken eerst een pak uit je uitrusting.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Bepaald door $suit in de uitrusting van deze duik.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fout bij laden van duiktypes: $error';
   }

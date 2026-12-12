@@ -2889,6 +2889,7 @@
   "diveLog_edit_section_equipment": "Felszerelés",
   "diveLog_edit_equipmentCaption": "A használt felszerelés, a merülésszámához és a szervizelési előzményeihez. Az itt felsorolt palack nem ad gázadatot; vegye fel a Palackok közé is.",
   "diveLog_edit_exposureProtectionCaption": "Amit viseltél. Olyan ruhához, amely nincs a felszerelésed között, például bérelt; a ruhastatisztika először a felszerelésedben lévő ruhát használja.",
+  "diveLog_edit_exposureProtectionFromGear": "A merülés felszerelésében lévő {suit} határozza meg.",
   "diveLog_edit_section_marineLife": "Fajok",
   "diveLog_edit_section_notes": "Jegyzetek",
   "diveLog_annotation_sheetTitle_new": "Új jelölés",

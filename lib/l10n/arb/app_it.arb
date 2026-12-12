@@ -2889,6 +2889,7 @@
   "diveLog_edit_section_equipment": "Attrezzatura",
   "diveLog_edit_equipmentCaption": "L'attrezzatura usata, per il conteggio delle immersioni e lo storico della manutenzione. Una bombola elencata qui non fornisce dati sul gas; aggiungila anche in Bombole.",
   "diveLog_edit_exposureProtectionCaption": "Cosa indossavi. Per una muta che non è nella tua attrezzatura, come una a noleggio; le statistiche sulle mute usano prima una muta della tua attrezzatura.",
+  "diveLog_edit_exposureProtectionFromGear": "Impostato da {suit} nell'attrezzatura di questa immersione.",
   "diveLog_edit_section_marineLife": "Specie",
   "diveLog_edit_section_notes": "Note",
   "diveLog_annotation_sheetTitle_new": "Nuova annotazione",

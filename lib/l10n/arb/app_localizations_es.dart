@@ -8648,6 +8648,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lo que llevaste. Úsalo para un traje que no está en tu equipo, como uno alquilado; las estadísticas de trajes usan primero un traje de tu equipo.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Lo fija $suit, en el equipo de esta inmersión.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Error al cargar tipos de inmersión: $error';
   }

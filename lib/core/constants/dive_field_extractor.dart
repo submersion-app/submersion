@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
@@ -169,7 +170,7 @@ extension DiveFieldExtractor on DiveField {
       case DiveField.scrubberDuration:
         return dive.scrubber?.ratedMinutes;
       case DiveField.exposureProtection:
-        return dive.exposureProtection?.displayName;
+        return dive.effectiveExposureProtection?.displayName;
       case DiveField.notes:
         return dive.notes.isNotEmpty ? markdownToPlainText(dive.notes) : null;
       case DiveField.tags:

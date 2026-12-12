@@ -605,4 +605,27 @@ void main() {
       'Drysuit',
     ]);
   });
+
+  test('a suit in the gear sets the cell and locks it', () async {
+    await seed('d1');
+    final e = await entity();
+    final column = e.columnFor(DiveField.exposureProtection)!;
+    final l10n = AppLocalizationsEn();
+    final d1 = (await rows())['d1']!;
+    final suited = d1.copyWith(
+      exposureProtection: ExposureProtection.shorty,
+      gear: looseGear(const [
+        EquipmentItem(id: 'ds', name: 'Dry One', type: EquipmentType.drysuit),
+      ]),
+    );
+
+    expect(column.valueOf(suited), 'drysuit');
+    expect(column.isEditable(suited), isFalse);
+    expect(
+      column.readOnlyReason(suited, l10n),
+      "Set by Dry One in this dive's gear.",
+    );
+    expect(column.isEditable(d1), isTrue);
+    expect(column.readOnlyReason(d1, l10n), isNull);
+  });
 }

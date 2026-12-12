@@ -3170,6 +3170,7 @@
   "diveLog_edit_section_equipment": "المعدات",
   "diveLog_edit_equipmentCaption": "المعدات التي استخدمتها، لعدد غطساتها وسجل صيانتها. الأسطوانة المدرجة هنا لا تضيف بيانات غاز؛ أضفها أيضًا ضمن الأسطوانات.",
   "diveLog_edit_exposureProtectionCaption": "ما ارتديته. لبدلة ليست ضمن معداتك، مثل بدلة مستأجرة؛ تستخدم إحصاءات البدلات أولاً بدلة من معداتك.",
+  "diveLog_edit_exposureProtectionFromGear": "تحدده {suit} ضمن معدات هذه الغطسة.",
   "diveLog_edit_section_marineLife": "الأنواع",
   "diveLog_edit_section_notes": "الملاحظات",
   "diveLog_annotation_sheetTitle_new": "تعليق جديد",

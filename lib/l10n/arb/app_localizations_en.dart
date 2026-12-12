@@ -8520,6 +8520,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.';
 
   @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Set by $suit in this dive\'s gear.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Error loading dive types: $error';
   }

@@ -10,6 +10,7 @@ import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -341,7 +342,7 @@ Object? _queriedValue(
   DiveField.exitMethod => dive.exitMethod,
   DiveField.waterType => dive.effectiveWaterType,
   DiveField.diveMode => dive.diveMode,
-  DiveField.exposureProtection => dive.exposureProtection,
+  DiveField.exposureProtection => dive.effectiveExposureProtection,
   DiveField.isFavorite => dive.isFavorite,
   _ => null,
 };

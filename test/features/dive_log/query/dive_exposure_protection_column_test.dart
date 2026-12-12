@@ -14,6 +14,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/query/dive_cell_filter_options.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -24,6 +26,13 @@ import '../../../helpers/test_database.dart';
 void main() {
   final l10n = AppLocalizationsEn();
   final base = Dive(id: 'd', dateTime: DateTime.utc(2026, 4, 1, 9));
+  // A drysuit in the gear decides the suit over the dive's own pick.
+  final suited = base.copyWith(
+    exposureProtection: ExposureProtection.shorty,
+    gear: looseGear(const [
+      EquipmentItem(id: 'ds', name: 'Drysuit', type: EquipmentType.drysuit),
+    ]),
+  );
 
   group('the column', () {
     test('is an equipment field appended after every saved name', () {
@@ -48,6 +57,10 @@ void main() {
       );
       expect(field.extractFromDive(worn), 'Semi-dry');
       expect(field.extractFromDive(base), isNull);
+    });
+
+    test('shows the suit in the gear over the dive\'s own pick', () {
+      expect(DiveField.exposureProtection.extractFromDive(suited), 'Drysuit');
     });
   });
 
@@ -86,6 +99,21 @@ void main() {
       );
     });
 
+    test('a cell filters on the suit in the gear', () {
+      final o = diveCellFilterOptions(
+        field: DiveField.exposureProtection,
+        dive: suited,
+        units: const UnitFormatter(AppSettings()),
+        prefs: kMetricPrefs,
+        surfaceIntervals: const {},
+      );
+      final rule = o.first.rule as ConditionNode;
+      expect(
+        rule.value,
+        isA<EnumValue>().having((v) => v.name, 'name', 'drysuit'),
+      );
+    });
+
     test('an empty cell offers none and any', () {
       final o = diveCellFilterOptions(
         field: DiveField.exposureProtection,
@@ -116,7 +144,28 @@ void main() {
         'exposure_protection, created_at, updated_at) VALUES '
         "('dry', 'me', $now, 'drysuit', $now, $now), "
         "('wet', 'me', $now, 'wetsuit', $now, $now), "
-        "('unset', 'me', $now, NULL, $now, $now)",
+        "('unset', 'me', $now, NULL, $now, $now), "
+        "('gearDry', 'me', $now, 'shorty', $now, $now), "
+        "('gearSemi', 'me', $now, NULL, $now, $now)",
+      );
+      // gearDry: a shorty picked, but a wetsuit and a drysuit in the gear.
+      // gearSemi: nothing picked, a semi-dry wetsuit in the gear.
+      await db.customStatement(
+        'INSERT INTO equipment (id, name, type, created_at, updated_at) '
+        "VALUES ('wet1', 'Full', 'wetsuit', $now, $now), "
+        "('dry1', 'Dry', 'drysuit', $now, $now), "
+        "('semi1', 'Semi', 'wetsuit', $now, $now), "
+        "('hood1', 'Hood', 'hood', $now, $now)",
+      );
+      await db.customStatement(
+        'INSERT INTO equipment_attributes (id, equipment_id, attr_key, '
+        'is_custom, value_text, created_at, updated_at) VALUES '
+        "('a1', 'semi1', 'suit_style', 0, ' semi_dry ', $now, $now)",
+      );
+      await db.customStatement(
+        'INSERT INTO dive_equipment (dive_id, equipment_id) VALUES '
+        "('gearDry', 'wet1'), ('gearDry', 'dry1'), "
+        "('gearSemi', 'semi1'), ('wet', 'hood1')",
       );
     });
     tearDown(tearDownTestDatabase);
@@ -148,14 +197,20 @@ void main() {
     }
 
     test('matches the suit worn', () async {
-      expect(await ids('exposureProtection = drysuit'), {'dry'});
-      expect(await ids('exposureProtection != drysuit'), {'wet'});
+      expect(await ids('exposureProtection = drysuit'), {'dry', 'gearDry'});
+      expect(await ids('exposureProtection != drysuit'), {'wet', 'gearSemi'});
     });
 
     // None is a suit value, so an unrecorded suit is NOT ...:any.
     test('tells no suit apart from an unrecorded one', () async {
       expect(await ids('NOT exposureProtection:any'), {'unset'});
       expect(await ids('exposureProtection = none'), isEmpty);
+    });
+
+    test('the warmest suit in the gear wins over the dive\'s pick', () async {
+      expect(await ids('exposureProtection = shorty'), isEmpty);
+      expect(await ids('exposureProtection = semiDry'), {'gearSemi'});
+      expect(await ids('exposureProtection = wetsuit'), {'wet'});
     });
   });
 }
