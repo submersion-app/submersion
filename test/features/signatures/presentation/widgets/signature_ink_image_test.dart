@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,47 @@ void main() {
       // onto a white background: both come out half opaque.
       expect(apply(matrix, [0, 0, 0, 128])[3], 128);
       expect(apply(matrix, [127, 127, 127, 255])[3], 128);
+    });
+
+    // The cases above do the arithmetic by hand. This one runs the matrix
+    // through the engine, so the offset scale and the unpremultiplied
+    // channels are the engine's own, not the test's assumption about them.
+    test('the engine draws a stored signature as ink on transparent', () async {
+      // Three pixels: black ink, an instructor's white background, and a
+      // buddy's transparent background.
+      final source = ui.PictureRecorder();
+      Canvas(source)
+        ..drawRect(
+          const Rect.fromLTWH(0, 0, 1, 1),
+          Paint()..color = const Color(0xFF000000),
+        )
+        ..drawRect(
+          const Rect.fromLTWH(1, 0, 1, 1),
+          Paint()..color = const Color(0xFFFFFFFF),
+        );
+      final stored = await source.endRecording().toImage(3, 1);
+
+      final filtered = ui.PictureRecorder();
+      Canvas(filtered).drawImage(
+        stored,
+        Offset.zero,
+        Paint()..colorFilter = ColorFilter.matrix(matrix),
+      );
+      final out = await filtered.endRecording().toImage(3, 1);
+      final bytes = (await out.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      ))!;
+      List<int> pixel(int i) => [
+        for (var c = 0; c < 4; c++) bytes.getUint8(i * 4 + c),
+      ];
+
+      final ink = pixel(0);
+      expect(ink[3], 255);
+      for (final (channel, want) in [(0, 0xE6), (1, 0xE1), (2, 0xE5)]) {
+        expect(ink[channel], closeTo(want, 1));
+      }
+      expect(pixel(1)[3], 0);
+      expect(pixel(2)[3], 0);
     });
   });
 
