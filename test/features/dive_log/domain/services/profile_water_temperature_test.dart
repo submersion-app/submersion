@@ -95,6 +95,32 @@ void main() {
       );
     });
 
+    test('a reading taken only at the surface is not the water', () {
+      // The deck reading is the only one; the dive itself logged none.
+      expect(
+        ProfileWaterTemperature.inWaterOf([
+          d(0, 0, 33),
+          d(1, 12, null),
+          d(30, 12, null),
+          d(31, 0, null),
+        ]),
+        isNull,
+      );
+    });
+
+    test('a surface reading does not carry into the descent', () {
+      // 34 C on deck, then nothing until 20 C appears twenty minutes down.
+      final profile = [
+        d(0, 0, 34),
+        d(1, 15, null),
+        d(20, 15, 20),
+        d(30, 15, null),
+        d(31, 0, null),
+      ];
+
+      expect(ProfileWaterTemperature.inWaterOf(profile), 20);
+    });
+
     test('a warm layer below cool surface water is the dive temperature', () {
       // The issue's lake dive: about 29 C at entry, 33 to 34.5 C on the way
       // down, half an hour at 35 to 36 C, then cooling on the ascent and

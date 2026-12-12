@@ -79,8 +79,10 @@ abstract final class ProfileWaterTemperature {
     var underwater = 0;
     for (var i = 0; i < ordered.length - 1; i++) {
       final p = ordered[i];
-      if (p.temperature case final t? when isPlausible(t)) held = t;
+      // A reading at the surface is air or deck, not the water: it never
+      // stands for the time underwater after it.
       if (p.depth <= kGasUseSurfaceDepthM) continue;
+      if (p.temperature case final t? when isPlausible(t)) held = t;
       final seconds = ordered[i + 1].timestamp - p.timestamp;
       if (seconds <= 0) continue;
       final skipped = math.min(seconds, math.max(0, skip - underwater));
