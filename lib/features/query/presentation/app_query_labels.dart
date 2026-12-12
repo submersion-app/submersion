@@ -17,6 +17,8 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
+import 'package:submersion/features/insights/domain/time_of_day_bucket.dart';
+import 'package:submersion/features/insights/presentation/formatters/distribution_labels.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/query/presentation/query_label_lookup.dart';
@@ -88,14 +90,11 @@ class AppQueryLabels implements QueryLabels {
           _ => value,
         };
       case 'query_dives_timeOfDay':
-        return switch (value) {
-          'dawn' => _l10n.insights_timePatterns_timeOfDay_dawn,
-          'morning' => _l10n.insights_timePatterns_timeOfDay_morning,
-          'afternoon' => _l10n.insights_timePatterns_timeOfDay_afternoon,
-          'dusk' => _l10n.insights_timePatterns_timeOfDay_dusk,
-          'night' => _l10n.insights_timePatterns_timeOfDay_night,
-          _ => value,
-        };
+        // The Time Patterns chart's own labels (issue #5623).
+        final bucket = byName(TimeOfDayBucket.values);
+        return bucket == null
+            ? value
+            : timeOfDayDistributionLabel(bucket.key, _l10n);
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null

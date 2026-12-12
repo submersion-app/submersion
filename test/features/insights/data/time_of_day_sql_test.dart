@@ -78,6 +78,16 @@ void main() {
     );
   });
 
+  test('a time no DateTime can hold is missing, not a failed query', () async {
+    // Nanoseconds from a broken import, far beyond DateTime's range.
+    const nanos = 1700000000000000000;
+    expect(await call('$nanos, NULL, 12.15, -68.27'), isNull);
+    expect(
+      await call('${clock(21, 0)}, $nanos, NULL, NULL'),
+      TimeOfDayBucket.night.name,
+    );
+  });
+
   test('integer coordinates are coordinates', () async {
     // SQLite hands a REAL column's whole value over as an integer.
     expect(await call('${clock(18, 10)}, ${clock(19, 0)}, 12, -68'), isNotNull);

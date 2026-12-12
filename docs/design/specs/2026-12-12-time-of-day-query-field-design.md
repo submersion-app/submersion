@@ -92,3 +92,13 @@ Afternoon, Dusk, Night), so the builder and the chart speak alike.
   as invalid and is kept unchanged, as with the `gas` field (#5511).
 - A site gaining coordinates later changes the answer at once; nothing is
   stored that could go stale.
+- First use: the time zone database is decoded on the first `timeOfDay`
+  evaluation in an isolate, as the Time Patterns chart does on its first
+  load. Loading it when a connection opens would cost every start, also for
+  divers who never use the field, so it stays lazy.
+- Out-of-range times: a start or exit beyond what `DateTime` holds (a broken
+  import writing nanoseconds) reads as missing, so one row cannot fail a
+  rule run or an agent's query.
+- Test isolation: the function's classifier caches site clocks per isolate.
+  No test combines `SiteTimeZone.debugZoneIdOverride` with a SQL query; one
+  that does must use a fresh database isolate or real zones.

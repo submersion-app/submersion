@@ -28,13 +28,21 @@ void registerTimeOfDayFunction(CommonDatabase db) {
   );
 }
 
-/// A whole number, or null for anything else: a throw here would fail the
-/// whole statement, not the row.
-int? _intOrNull(Object? value) => switch (value) {
-  final int i => i,
-  final double d when d.isFinite => d.toInt(),
-  _ => null,
-};
+/// The largest epoch millisecond count a `DateTime` holds; beyond it
+/// `DateTime.fromMillisecondsSinceEpoch` throws.
+const int _maxDateTimeMillis = 8640000000000000;
+
+/// A time in epoch milliseconds a `DateTime` can hold, or null for anything
+/// else (text, a value a broken import wrote in micro- or nanoseconds): a
+/// throw here would fail the whole statement, not the row.
+int? _millisOrNull(Object? value) {
+  final millis = switch (value) {
+    final int i => i,
+    final double d when d.isFinite => d.toInt(),
+    _ => null,
+  };
+  return millis != null && millis.abs() <= _maxDateTimeMillis ? millis : null;
+}
 
 /// A finite number, or null for anything else: SQLite's affinity lets text
 /// into a REAL column.
@@ -44,9 +52,9 @@ double? _realOrNull(Object? value) => switch (value) {
 };
 
 Object? _diveTimeOfDay(SqliteArguments arguments) {
-  final start = _intOrNull(arguments[0]);
+  final start = _millisOrNull(arguments[0]);
   if (start == null) return null;
-  final exit = _intOrNull(arguments[1]);
+  final exit = _millisOrNull(arguments[1]);
   return _classifier
       .classify(
         entry: DateTime.fromMillisecondsSinceEpoch(start, isUtc: true),
