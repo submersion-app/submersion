@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "Las reglas cambiaron esta inmersión: {rules}",
   "rules_create_changedSite": "Las reglas cambiaron este sitio: {rules}",
   "rules_create_changedSites": "Las reglas cambiaron estos sitios: {rules}",
+  "rules_create_changedDives": "Las reglas cambiaron estas inmersiones: {rules}",
   "rules_create_details": "Detalles",
   "rules_create_failed": "Guardado, pero tus reglas no se pudieron ejecutar.",
   "rules_action_applyRules": "Aplicar reglas",

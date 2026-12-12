@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/domain/entities/rule_run.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+const _log = LoggerService('RulesAfterEdit');
+
+/// The "after editing" rules (#4411) for one hand save, held by the save
+/// screen between its before check and its write. Made by
+/// [captureRulesAfterEdit]; everything it needs was read while the page was
+/// mounted, so it runs and reports even if the diver has left the page.
+class RulesAfterEdit {
+  RulesAfterEdit._({
+    required AppLocalizations l10n,
+    required ScaffoldMessengerState? messenger,
+    required GoRouter? router,
+    required RuleEngine? engine,
+    required String? diverId,
+    required this.subject,
+    required Set<String> ids,
+    required Map<String, Set<String>> matchedBefore,
+  }) : _l10n = l10n,
+       _messenger = messenger,
+       _router = router,
+       _engine = engine,
+       _diverId = diverId,
+       _ids = ids,
+       _matchedBefore = matchedBefore;
+
+  final AppLocalizations _l10n;
+  final ScaffoldMessengerState? _messenger;
+  final GoRouter? _router;
+
+  /// Null when the before check failed or nothing could run: [run] then
+  /// does nothing.
+  final RuleEngine? _engine;
+  final String? _diverId;
+  final RuleSubject subject;
+  final Set<String> _ids;
+  final Map<String, Set<String>> _matchedBefore;
+
+  /// Runs the edit rules on the saved records, leaving each rule's records
+  /// that matched before the save alone. Null when nothing could run; a
+  /// failure is thrown, for [run] to log and [runAndReport] to report.
+  Future<RuleRunResult?> _runOrThrow() async {
+    final engine = _engine;
+    final diverId = _diverId;
+    if (engine == null || diverId == null || _ids.isEmpty) return null;
+    return engine.run(
+      RuleRunRequest(
+        diverId: diverId,
+        trigger: RuleRunTrigger.edited,
+        targets: {subject: _ids},
+        matchedBefore: _matchedBefore,
+      ),
+    );
+  }
+
+  /// Runs the edit rules after the write has committed. Null when nothing
+  /// ran or the run failed (logged): the save stands either way.
+  Future<RuleRunResult?> run() async {
+    try {
+      return await _runOrThrow();
+    } catch (e, st) {
+      _log.error('Rules could not run after an edit', error: e, stackTrace: st);
+      return null;
+    }
+  }
+
+  /// [run], then tells the diver as the after-create run does: nothing when
+  /// nothing changed (skipped rules are not reported after an edit, which
+  /// is frequent), else the rules by name with Details opening the run, or
+  /// that the save stands when the rules failed.
+  Future<void> runAndReport() async {
+    final RuleRunResult? result;
+    try {
+      result = await _runOrThrow();
+    } catch (e, st) {
+      _log.error('Rules could not run after an edit', error: e, stackTrace: st);
+      _messenger?.showSnackBar(
+        SnackBar(content: Text(_l10n.rules_create_failed)),
+      );
+      return;
+    }
+    if (result == null || !result.changedAnything) return;
+    final rules = result.changedCountByRule.keys.join(', ');
+    final runId = result.runId!;
+    final router = _router;
+    _messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          subject == RuleSubject.dives
+              ? _l10n.rules_create_changedDive(rules)
+              : _l10n.rules_create_changedSite(rules),
+        ),
+        persist: false,
+        action: router == null
+            ? null
+            : SnackBarAction(
+                label: _l10n.rules_create_details,
+                onPressed: () => router.push('/rules/history/$runId'),
+              ),
+      ),
+    );
+  }
+
+  /// The line a bulk edit's own snackbar adds for [result]: the rules that
+  /// changed records, or null when they changed nothing.
+  String? bulkLine(RuleRunResult? result) {
+    if (result == null || !result.changedAnything) return null;
+    final rules = result.changedCountByRule.keys.join(', ');
+    return subject == RuleSubject.dives
+        ? _l10n.rules_create_changedDives(rules)
+        : _l10n.rules_create_changedSites(rules);
+  }
+}
+
+/// Reads what the after-edit rules need from [context] and [ref] now, then
+/// takes the before check on [ids] of [subject]: call it just before the
+/// save writes, and run the result once the write has committed. Never
+/// throws: a failed before check is logged and yields a [RulesAfterEdit]
+/// that runs nothing, so the save goes ahead as if there were no rules.
+Future<RulesAfterEdit> captureRulesAfterEdit(
+  BuildContext context,
+  WidgetRef ref, {
+  required RuleSubject subject,
+  required Set<String> ids,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final router = GoRouter.maybeOf(context);
+  final engine = ref.read(ruleEngineProvider);
+  final diverIdFuture = ref.read(validatedCurrentDiverIdProvider.future);
+  RulesAfterEdit inert() => RulesAfterEdit._(
+    l10n: l10n,
+    messenger: messenger,
+    router: router,
+    engine: null,
+    diverId: null,
+    subject: subject,
+    ids: const {},
+    matchedBefore: const {},
+  );
+  try {
+    final diverId = await diverIdFuture;
+    if (diverId == null || ids.isEmpty) return inert();
+    final matchedBefore = await engine.matchesBeforeEdit(
+      diverId: diverId,
+      subject: subject,
+      ids: ids,
+    );
+    return RulesAfterEdit._(
+      l10n: l10n,
+      messenger: messenger,
+      router: router,
+      engine: engine,
+      diverId: diverId,
+      subject: subject,
+      ids: {...ids},
+      matchedBefore: matchedBefore,
+    );
+  } catch (e, st) {
+    _log.error(
+      'Rules could not check before an edit',
+      error: e,
+      stackTrace: st,
+    );
+    return inert();
+  }
+}

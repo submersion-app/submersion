@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "غيّرت القواعد هذه الغطسة: {rules}",
   "rules_create_changedSite": "غيّرت القواعد هذا الموقع: {rules}",
   "rules_create_changedSites": "غيّرت القواعد هذه المواقع: {rules}",
+  "rules_create_changedDives": "غيّرت القواعد هذه الغطسات: {rules}",
   "rules_create_details": "التفاصيل",
   "rules_create_failed": "تم الحفظ، لكن تعذّر تشغيل قواعدك.",
   "rules_action_applyRules": "تطبيق القواعد",

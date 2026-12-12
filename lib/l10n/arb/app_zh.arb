@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "规则更改了此次潜水：{rules}",
   "rules_create_changedSite": "规则更改了此潜点：{rules}",
   "rules_create_changedSites": "规则更改了这些潜点：{rules}",
+  "rules_create_changedDives": "规则更改了这些潜水：{rules}",
   "rules_create_details": "详情",
   "rules_create_failed": "已保存，但你的规则无法运行。",
   "rules_action_applyRules": "应用规则",

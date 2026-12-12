@@ -19200,6 +19200,7 @@
   "rules_create_changedDive": "ルールがこのダイブを変更しました：{rules}",
   "rules_create_changedSite": "ルールがこのサイトを変更しました：{rules}",
   "rules_create_changedSites": "ルールがこれらのサイトを変更しました：{rules}",
+  "rules_create_changedDives": "ルールがこれらのダイブを変更しました：{rules}",
   "rules_create_details": "詳細",
   "rules_create_failed": "保存しましたが、ルールを実行できませんでした。",
   "rules_action_applyRules": "ルールを適用",

@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
+import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/entities/rule_run.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
+
+import '../../../helpers/test_database.dart';
+import '../rules_fixture.dart';
+import 'rules_test_app.dart';
+
+/// The save screens' after-edit helper (#4411): the before check, the run
+/// after the write, and what the diver is told.
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    await seedRuleDivers(db, ['me']);
+    await seedRuleDive(db, 'd20', maxDepth: 20);
+    await seedRuleDive(db, 'd35', maxDepth: 35);
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<void> rule({
+    Set<RuleTrigger> triggers = const {RuleTrigger.afterEdit},
+    RuleAction action = kAddDeepType,
+  }) => RuleRepository().create(
+    diverId: 'me',
+    subject: RuleSubject.dives,
+    name: 'Deep',
+    triggers: triggers,
+    condition: depthOver(30),
+    actions: [action],
+  );
+
+  /// Pumps a host whose "save" button takes the before check, runs
+  /// [write], then [after] with the captured helper.
+  Future<List<String>> pumpAndSave(
+    WidgetTester tester, {
+    required String diveId,
+    Future<void> Function()? write,
+    Future<void> Function(RulesAfterEdit rules)? after,
+    List<dynamic> extra = const [],
+  }) async {
+    final pushed = await tester.runAsync(
+      () => pumpRulesApp(
+        tester,
+        extra: extra,
+        path: '/host',
+        home: (_) => Scaffold(
+          body: Consumer(
+            builder: (context, ref, _) => Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  final rules = await captureRulesAfterEdit(
+                    context,
+                    ref,
+                    subject: RuleSubject.dives,
+                    ids: {diveId},
+                  );
+                  await write?.call();
+                  await (after ?? (r) => r.runAndReport())(rules);
+                },
+                child: const Text('save'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('save'));
+    await settleRuleWork(tester);
+    return pushed!;
+  }
+
+  Future<void> deepen() =>
+      db.customStatement("UPDATE dives SET max_depth = 40 WHERE id = 'd20'");
+
+  testWidgets(
+    'newly matching dive is changed and the snackbar names the rule',
+    (tester) async {
+      await tester.runAsync(() => rule());
+      final pushed = await pumpAndSave(tester, diveId: 'd20', write: deepen);
+      expect(
+        await tester.runAsync(() => ruleDiveTypes(db, 'd20')),
+        contains('deep'),
+      );
+      expect(find.text('Rules changed this dive: Deep'), findsOneWidget);
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      expect(pushed.single, startsWith('/rules/history/'));
+    },
+  );
+
+  testWidgets('no change is silent', (tester) async {
+    await tester.runAsync(() => rule());
+    await pumpAndSave(tester, diveId: 'd35');
+    expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a skipped rule is not reported', (tester) async {
+    await tester.runAsync(
+      () => rule(
+        action: const DiveMembershipAction(
+          DiveCollection.tags,
+          MembershipMode.add,
+          ['deleted'],
+        ),
+      ),
+    );
+    await pumpAndSave(tester, diveId: 'd20', write: deepen);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a failing before check leaves the save alone', (tester) async {
+    await tester.runAsync(() => rule());
+    RuleRunResult? result;
+    var wrote = false;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: () async {
+        wrote = true;
+        await deepen();
+      },
+      after: (r) async => result = await r.run(),
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(names: (_) => throw StateError('names failed')),
+        ),
+      ],
+    );
+    expect(wrote, isTrue);
+    expect(result, isNull);
+    expect(await tester.runAsync(() => ruleDiveTypes(db, 'd20')), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a failing run reports the failure', (tester) async {
+    await tester.runAsync(() => rule());
+    var calls = 0;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: deepen,
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(
+            names: (_) async {
+              // The before check resolves names once; the run fails.
+              if (++calls > 1) throw StateError('names failed');
+              return NameIndex(const []);
+            },
+            deviceLabel: () async => 'Test device',
+          ),
+        ),
+      ],
+    );
+    expect(find.text('Saved, but your rules could not run.'), findsOneWidget);
+  });
+
+  testWidgets('bulkLine names the rules that changed records', (tester) async {
+    await tester.runAsync(() => rule());
+    String? line;
+    String? quiet;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: deepen,
+      after: (r) async {
+        line = r.bulkLine(await r.run());
+        quiet = r.bulkLine(RuleRunResult.noRules);
+      },
+    );
+    expect(line, 'Rules changed these dives: Deep');
+    expect(quiet, isNull);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+}

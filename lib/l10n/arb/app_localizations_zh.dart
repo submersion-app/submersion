@@ -61792,6 +61792,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return '规则更改了这些潜水：$rules';
+  }
+
+  @override
   String get rules_create_details => '详情';
 
   @override

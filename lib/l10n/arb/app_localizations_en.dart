@@ -64835,6 +64835,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'Rules changed these dives: $rules';
+  }
+
+  @override
   String get rules_create_details => 'Details';
 
   @override

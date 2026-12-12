@@ -39274,6 +39274,8 @@
   "@rules_create_changedSite": {"description": "Snackbar after rules changed a site created by hand", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_changedSites": "Rules changed these sites: {rules}",
   "@rules_create_changedSites": {"description": "Snackbar after rules changed several sites created by hand", "placeholders": {"rules": {"type": "String"}}},
+  "rules_create_changedDives": "Rules changed these dives: {rules}",
+  "@rules_create_changedDives": {"description": "Line in a bulk edit snackbar naming the rules that then changed the edited dives", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_details": "Details",
   "@rules_create_details": {"description": "Snackbar action that opens what the rules changed"},
   "rules_create_failed": "Saved, but your rules could not run.",

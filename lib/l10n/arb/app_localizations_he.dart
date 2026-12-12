@@ -64467,6 +64467,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'הכללים שינו את הצלילות האלה: $rules';
+  }
+
+  @override
   String get rules_create_details => 'פרטים';
 
   @override

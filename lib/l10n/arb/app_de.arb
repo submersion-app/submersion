@@ -19254,6 +19254,7 @@
   "rules_create_changedDive": "Regeln haben diesen Tauchgang geändert: {rules}",
   "rules_create_changedSite": "Regeln haben diesen Tauchplatz geändert: {rules}",
   "rules_create_changedSites": "Regeln haben diese Tauchplätze geändert: {rules}",
+  "rules_create_changedDives": "Regeln haben diese Tauchgänge geändert: {rules}",
   "rules_create_details": "Details",
   "rules_create_failed": "Gespeichert, aber deine Regeln konnten nicht ausgeführt werden.",
   "rules_action_applyRules": "Regeln anwenden",

@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "As regras alteraram este mergulho: {rules}",
   "rules_create_changedSite": "As regras alteraram este local: {rules}",
   "rules_create_changedSites": "As regras alteraram estes locais: {rules}",
+  "rules_create_changedDives": "As regras alteraram estes mergulhos: {rules}",
   "rules_create_details": "Detalhes",
   "rules_create_failed": "Guardado, mas não foi possível executar as suas regras.",
   "rules_action_applyRules": "Aplicar regras",

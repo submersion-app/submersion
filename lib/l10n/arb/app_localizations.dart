@@ -102882,6 +102882,12 @@ abstract class AppLocalizations {
   /// **'Rules changed these sites: {rules}'**
   String rules_create_changedSites(String rules);
 
+  /// Line in a bulk edit snackbar naming the rules that then changed the edited dives
+  ///
+  /// In en, this message translates to:
+  /// **'Rules changed these dives: {rules}'**
+  String rules_create_changedDives(String rules);
+
   /// Snackbar action that opens what the rules changed
   ///
   /// In en, this message translates to:

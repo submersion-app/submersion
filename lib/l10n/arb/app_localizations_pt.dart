@@ -65812,6 +65812,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'As regras alteraram estes mergulhos: $rules';
+  }
+
+  @override
   String get rules_create_details => 'Detalhes';
 
   @override

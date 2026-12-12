@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "Regels hebben deze duik gewijzigd: {rules}",
   "rules_create_changedSite": "Regels hebben deze duikstek gewijzigd: {rules}",
   "rules_create_changedSites": "Regels hebben deze duikstekken gewijzigd: {rules}",
+  "rules_create_changedDives": "Regels hebben deze duiken gewijzigd: {rules}",
   "rules_create_details": "Details",
   "rules_create_failed": "Opgeslagen, maar je regels konden niet worden uitgevoerd.",
   "rules_action_applyRules": "Regels toepassen",

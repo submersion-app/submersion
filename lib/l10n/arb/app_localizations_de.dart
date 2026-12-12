@@ -65694,6 +65694,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'Regeln haben diese Tauchgänge geändert: $rules';
+  }
+
+  @override
   String get rules_create_details => 'Details';
 
   @override

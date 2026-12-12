@@ -65887,6 +65887,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'Las reglas cambiaron estas inmersiones: $rules';
+  }
+
+  @override
   String get rules_create_details => 'Detalles';
 
   @override

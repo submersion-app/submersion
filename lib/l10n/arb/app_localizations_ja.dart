@@ -63130,6 +63130,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'ルールがこれらのダイブを変更しました：$rules';
+  }
+
+  @override
   String get rules_create_details => '詳細';
 
   @override

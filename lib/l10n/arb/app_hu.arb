@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "A szabályok módosították ezt a merülést: {rules}",
   "rules_create_changedSite": "A szabályok módosították ezt a helyszínt: {rules}",
   "rules_create_changedSites": "A szabályok módosították ezeket a helyszíneket: {rules}",
+  "rules_create_changedDives": "A szabályok módosították ezeket a merüléseket: {rules}",
   "rules_create_details": "Részletek",
   "rules_create_failed": "Mentve, de a szabályaid nem futhattak le.",
   "rules_action_applyRules": "Szabályok alkalmazása",

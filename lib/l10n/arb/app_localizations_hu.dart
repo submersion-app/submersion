@@ -65468,6 +65468,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String rules_create_changedDives(String rules) {
+    return 'A szabályok módosították ezeket a merüléseket: $rules';
+  }
+
+  @override
   String get rules_create_details => 'Részletek';
 
   @override

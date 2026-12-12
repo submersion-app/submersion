@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "Les règles ont modifié cette plongée : {rules}",
   "rules_create_changedSite": "Les règles ont modifié ce site : {rules}",
   "rules_create_changedSites": "Les règles ont modifié ces sites : {rules}",
+  "rules_create_changedDives": "Les règles ont modifié ces plongées : {rules}",
   "rules_create_details": "Détails",
   "rules_create_failed": "Enregistré, mais vos règles n'ont pas pu s'exécuter.",
   "rules_action_applyRules": "Appliquer les règles",

@@ -19090,6 +19090,7 @@
   "rules_create_changedDive": "הכללים שינו צלילה זו: {rules}",
   "rules_create_changedSite": "הכללים שינו אתר זה: {rules}",
   "rules_create_changedSites": "הכללים שינו את האתרים האלה: {rules}",
+  "rules_create_changedDives": "הכללים שינו את הצלילות האלה: {rules}",
   "rules_create_details": "פרטים",
   "rules_create_failed": "נשמר, אבל לא ניתן היה להריץ את הכללים שלך.",
   "rules_action_applyRules": "החל כללים",
