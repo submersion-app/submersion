@@ -34859,7 +34859,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'Decogas telt duiken die een fles met de rol Deco meenamen. Meerdere gassen telt duiken waarop twee verschillende mengsels zijn ingeademd: een fles telt zodra een gaswissel hem noemt of zijn druk daalt, en een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+      'Decogas telt duiken die een fles met de rol Deco meenamen. Meerdere gassen telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. De fles waarmee een duik begint telt altijd als ingeademd, een andere zodra een gaswissel hem noemt of zijn druk daalt; een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -69178,7 +69178,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve Meerdere gassen, dat de ingeademde mengsels telt.';
+      'Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve dat Rebreather ook duiken telt met een rebreather als duikmodus en Meerdere gassen de ingeademde mengsels telt.';
 
   @override
   String get info_insights_sacRecords_summary =>

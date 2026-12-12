@@ -35168,7 +35168,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'Gaz de déco compte les plongées qui emportaient un bloc avec le rôle Déco. Multigaz compte les plongées où deux mélanges différents ont été respirés : un bloc compte dès qu\'un changement de gaz le désigne ou que sa pression baisse, et une plongée sans profil, changement de gaz ni baisse de pression compte tous ses blocs.';
+      'Gaz de déco compte les plongées qui emportaient un bloc avec le rôle Déco. Multigaz compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Le bloc sur lequel une plongée commence compte toujours comme respiré, et un autre compte dès qu\'un changement de gaz le désigne ou que sa pression baisse ; une plongée sans profil, changement de gaz ni baisse de pression compte tous ses blocs.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -69731,7 +69731,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Comment les blocs étaient configurés à chaque plongée. Chaque ligne est comptée d\'après les rôles enregistrés des blocs, sauf Multigaz, qui compte les mélanges respirés.';
+      'Comment les blocs étaient configurés à chaque plongée. Chaque ligne est comptée d\'après les rôles enregistrés des blocs, sauf que Recycleur compte aussi les plongées dont le mode de plongée est un recycleur et que Multigaz compte les mélanges respirés.';
 
   @override
   String get info_insights_sacRecords_summary =>

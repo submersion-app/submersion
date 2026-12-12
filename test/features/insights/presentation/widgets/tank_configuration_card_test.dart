@@ -147,6 +147,36 @@ void main() {
     expect(find.textContaining('Multi-gas counts dives'), findsOneWidget);
   });
 
+  testWidgets('explains the gas extras when only multi-gas shows', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {TankConfigurationExtra.multiGas: 4},
+      ),
+    );
+
+    expect(find.textContaining('Multi-gas counts dives'), findsOneWidget);
+  });
+
+  testWidgets('explains the gas extras when only deco gas shows', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const TankConfigurationStats(
+        totalDives: 10,
+        baseCounts: {TankBaseConfiguration.singleBackmount: 10},
+        extraCounts: {TankConfigurationExtra.decoGas: 4},
+      ),
+    );
+
+    expect(find.textContaining('Deco gas counts dives'), findsOneWidget);
+  });
+
   testWidgets('leaves out the extras explanation with no extras', (
     tester,
   ) async {

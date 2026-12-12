@@ -34514,7 +34514,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      'Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different mixes: a cylinder counts once a gas switch names it or its pressure drops, and a dive with no profile, gas switch or pressure drop counts every cylinder.';
+      'Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different open-circuit mixes. The cylinder a dive starts on always counts as breathed, and another counts once a gas switch names it or its pressure drops; a dive with no profile, gas switch or pressure drop counts every cylinder.';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -68535,7 +68535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'How the cylinders were set up on each dive. Every row is counted from the cylinders\' logged roles except Multi-gas, which counts the mixes breathed.';
+      'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.';
 
   @override
   String get info_insights_sacRecords_summary =>

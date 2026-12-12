@@ -33510,7 +33510,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_extrasNote =>
-      '減圧ガスは、役割が「減圧」のタンクを携行したダイブを数えます。マルチガスは、2種類の異なる混合ガスを呼吸したダイブを数えます。ガス切り替えで指定されたか圧力が下がったタンクを呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
+      '減圧ガスは、役割が「減圧」のタンクを携行したダイブを数えます。マルチガスは、オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンクは常に呼吸したものとみなし、それ以外のタンクはガス切り替えで指定されたか圧力が下がった場合に数えます。プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -66733,7 +66733,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      '各ダイブでのタンクの構成です。マルチガス以外の行は記録されたタンクの役割から数え、マルチガスは呼吸した混合ガスから数えます。';
+      '各ダイブでのタンクの構成です。各行は記録されたタンクの役割から数えますが、リブリーザーはダイブモードがリブリーザーのダイブも数え、マルチガスは呼吸した混合ガスから数えます。';
 
   @override
   String get info_insights_sacRecords_summary =>

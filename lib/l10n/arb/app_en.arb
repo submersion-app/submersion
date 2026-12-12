@@ -20371,7 +20371,7 @@
     }
   },
   "insights_gas_tankConfig_note": "A dive counts as twin backmount when a cylinder's role is Twin Set, and as sidemount when its cylinders are Sidemount Left and Right.",
-  "insights_gas_tankConfig_extrasNote": "Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different mixes: a cylinder counts once a gas switch names it or its pressure drops, and a dive with no profile, gas switch or pressure drop counts every cylinder.",
+  "insights_gas_tankConfig_extrasNote": "Deco gas counts dives that carried a cylinder with the Deco role. Multi-gas counts dives that breathed two different open-circuit mixes. The cylinder a dive starts on always counts as breathed, and another counts once a gas switch names it or its pressure drops; a dive with no profile, gas switch or pressure drop counts every cylinder.",
   "insights_gas_twinSetReview_title": "{count, plural, =1{{count} dive has a cylinder that looks like a twin set.} other{{count} dives have cylinders that look like a twin set.}}",
   "@insights_gas_twinSetReview_title": {
     "description": "How many dives carry a Back Gas cylinder the retired twin set guess would have counted",
@@ -40650,7 +40650,7 @@
   "info_insights_airTempTrend_summary": "The air temperature logged on each dive over time.",
   "info_insights_weightTrend_summary": "The lead carried on each dive over time.",
   "info_insights_gasMix_summary": "How many dives used each gas mix as their bottom gas.",
-  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Every row is counted from the cylinders' logged roles except Multi-gas, which counts the mixes breathed.",
+  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",
