@@ -60375,6 +60375,24 @@ abstract class AppLocalizations {
   /// **'e.g., MY Blue Force One'**
   String get trips_edit_hint_liveaboardName;
 
+  /// Label of the trip setting choosing which visibility scale (Tropical, Temperate, Cold water, Custom) the trip's dives are rated on
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scale'**
+  String get trips_edit_label_visibilityScale;
+
+  /// Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Use my default'**
+  String get trips_visibilityScale_useDefault;
+
+  /// Explains the Use my default trip visibility scale choice
+  ///
+  /// In en, this message translates to:
+  /// **'Your scales from Settings, by water type'**
+  String get trips_visibilityScale_useDefaultSubtitle;
+
   /// No description provided for @trips_edit_hint_location.
   ///
   /// In en, this message translates to:

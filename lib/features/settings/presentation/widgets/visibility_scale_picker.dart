@@ -320,6 +320,11 @@ class VisibilityScalePresetList extends StatelessWidget {
   /// picker, which has no such row.
   final VisibilityScale? sameAsSalt;
 
+  /// A first row standing for "no preset of its own" (issue #5543), such
+  /// as a trip's "Use my default": ticked when [selected] is null and
+  /// picked as null. Null shows no such row.
+  final ({String title, String subtitle})? inheritRow;
+
   /// Called with the picked preset, or null for "Same as salt".
   final ValueChanged<VisibilityScalePreset?> onSelected;
 
@@ -329,6 +334,7 @@ class VisibilityScalePresetList extends StatelessWidget {
     required this.units,
     this.custom,
     this.sameAsSalt,
+    this.inheritRow,
     required this.onSelected,
   });
 
@@ -358,6 +364,19 @@ class VisibilityScalePresetList extends StatelessWidget {
                 wholeUnits: isNamedVisibilityScale(salt),
               ),
             ),
+            trailing: selected == null
+                ? Icon(
+                    Icons.check,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                : null,
+            onTap: () => onSelected(null),
+          ),
+        if (inheritRow case final row?)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(row.title),
+            subtitle: Text(row.subtitle),
             trailing: selected == null
                 ? Icon(
                     Icons.check,
