@@ -18,6 +18,7 @@ import 'package:flutter_map/flutter_map.dart';
 ///
 /// Maps that should never rotate do not need this; they clear
 /// [InteractiveFlag.rotate] instead, which skips the rotate handler outright.
+/// A locked map uses [lockedMapInteraction].
 const InteractionOptions rotatableMapInteraction = InteractionOptions(
   enableMultiFingerGestureRace: true,
   rotationThreshold: _rotationThresholdDegrees,
@@ -47,3 +48,27 @@ const double _pinchZoomThresholdZoomLevels = 0.05;
 /// default of 40 for the same reason as the zoom threshold: under a race, a
 /// large threshold reads as lag.
 const double _pinchMoveThresholdPixels = 12.0;
+
+/// Interaction settings for a locked map: one that shows a place and never
+/// moves, whatever the hand or the keyboard does.
+///
+/// [InteractiveFlag.none] alone does not lock a map. `flutter_map` has two
+/// ways to move a camera that ignore the flags:
+///
+/// * The keyboard. The default [KeyboardOptions] focus the map as it is
+///   built and pan it with the arrow keys.
+/// * The cursor with a Control key held. A click turns the map to the
+///   cursor and a drag turns it with the cursor, and while the key is down
+///   the click is not reported as a tap either, so a map that opens
+///   something on a tap does nothing.
+///
+/// Both are switched off here. A `final`, not a `const`:
+/// [CursorKeyboardRotationOptions.disabled] holds a closure, a new one on
+/// every call, and map options compare their interaction options down to
+/// it. One shared instance keeps the options of a map equal from one build
+/// to the next, so `flutter_map` does not take them for a change.
+final InteractionOptions lockedMapInteraction = InteractionOptions(
+  flags: InteractiveFlag.none,
+  keyboardOptions: const KeyboardOptions.disabled(),
+  cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
+);

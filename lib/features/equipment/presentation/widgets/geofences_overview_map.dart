@@ -7,6 +7,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set_geof
 import 'package:submersion/features/equipment/presentation/widgets/geofence_map_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Every one of a set's [fences] drawn to scale on one map, on the set's
 /// detail page (issue #5380). The camera frames all the circles once; the
@@ -32,9 +33,7 @@ class GeofencesOverviewMap extends StatelessWidget {
           key: geofencesKey(circles),
           options: MapOptions(
             initialCameraFit: geofencesCameraFit(circles),
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.none,
-            ),
+            interactionOptions: lockedMapInteraction,
           ),
           children: [
             const GeofenceTileLayer(),

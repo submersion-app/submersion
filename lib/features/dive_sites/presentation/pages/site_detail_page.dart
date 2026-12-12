@@ -124,6 +124,7 @@ import 'package:submersion/shared/widgets/record_editing/record_operation_gate.d
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -1145,9 +1146,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                   // a map that takes gestures there catches the wheel or drag
                   // as soon as it scrolls under the pointer (issue #3156). The
                   // fullscreen button opens the interactive map.
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
-                  ),
+                  interactionOptions: lockedMapInteraction,
                 ),
                 children: [
                   const SubmersionMapLayers(

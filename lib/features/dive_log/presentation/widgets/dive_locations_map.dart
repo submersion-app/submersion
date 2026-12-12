@@ -246,7 +246,7 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
         initialCameraFit: fit,
         interactionOptions: interactive
             ? rotatableMapInteraction
-            : const InteractionOptions(flags: InteractiveFlag.none),
+            : lockedMapInteraction,
       ),
       children: [
         // The decorative header remounts on every dive selected in the

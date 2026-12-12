@@ -35,6 +35,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_card_phot
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Detailed list card for one dive site.
 ///
@@ -402,9 +403,7 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
                       options: MapOptions(
                         initialCenter: siteLocation,
                         initialZoom: 13.0,
-                        interactionOptions: const InteractionOptions(
-                          flags: InteractiveFlag.none,
-                        ),
+                        interactionOptions: lockedMapInteraction,
                       ),
                       children: [
                         const SubmersionMapLayers(

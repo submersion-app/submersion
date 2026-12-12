@@ -11,6 +11,7 @@ import 'package:submersion/features/marine_life/domain/entities/species_map_pins
 import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_map/species_map_markers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// "Where seen" on a species' detail page (issue #4358): a small locked map
 /// of the diver's logged and expected sites for the species, the top three
@@ -130,9 +131,7 @@ class _MiniMap extends ConsumerWidget {
         ),
         // A preview strip: the full map is one tap away and carries the
         // style switcher and gestures.
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.none,
-        ),
+        interactionOptions: lockedMapInteraction,
       ),
       children: [
         const SubmersionMapLayers(overlays: MapOverlayScope.none),

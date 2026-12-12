@@ -1,9 +1,12 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// A point along a two-finger gesture: how far apart the fingers have spread
@@ -170,6 +173,111 @@ void main() {
 
       expect(controller.camera.rotation.abs(), greaterThan(1.0));
       expect(controller.camera.zoom, greaterThan(startZoom));
+    });
+  });
+
+  group('lockedMapInteraction', () {
+    /// Clicks the map off its centre (the angle from the centre is what the
+    /// map turns to) with a Control key held, and returns its rotation.
+    Future<double> controlClick(
+      WidgetTester tester,
+      MapController controller,
+    ) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.tapAt(
+        tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 40),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      return controller.camera.rotation;
+    }
+
+    // flutter_map turns a map to the cursor on a click or drag with a
+    // Control key held, whatever its flags say.
+    testWidgets('flutter_map defaults turn a locked map on a Control click', (
+      tester,
+    ) async {
+      final controller = await pumpMap(
+        tester,
+        const InteractionOptions(flags: InteractiveFlag.none),
+      );
+      expect(await controlClick(tester, controller), isNot(0));
+    });
+
+    testWidgets('a Control click leaves a locked map unturned', (tester) async {
+      final controller = await pumpMap(tester, lockedMapInteraction);
+      expect(await controlClick(tester, controller), 0);
+    });
+
+    testWidgets('a Control drag leaves a locked map unturned', (tester) async {
+      final controller = await pumpMap(tester, lockedMapInteraction);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      final drag = await tester.startGesture(
+        tester.getCenter(find.byType(FlutterMap)) + const Offset(80, 0),
+      );
+      for (var i = 0; i < 5; i++) {
+        await drag.moveBy(const Offset(0, 20));
+        await tester.pump();
+      }
+      await drag.up();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(controller.camera.rotation, 0);
+    });
+
+    // The default keyboard options focus the map and pan it with the arrow
+    // keys, whatever its flags say.
+    testWidgets('the arrow keys leave a locked map where it is', (
+      tester,
+    ) async {
+      Future<LatLng> afterArrows(InteractionOptions options) async {
+        final controller = await pumpMap(tester, options);
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pump(const Duration(milliseconds: 200));
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+        }
+        await tester.pumpAndSettle();
+        return controller.camera.center;
+      }
+
+      expect(
+        await afterArrows(
+          const InteractionOptions(flags: InteractiveFlag.none),
+        ),
+        isNot(const LatLng(0, 0)),
+      );
+      await tester.pumpWidget(const SizedBox());
+      expect(await afterArrows(lockedMapInteraction), const LatLng(0, 0));
+    });
+
+    test('is one instance, so map options built from it compare equal', () {
+      expect(identical(lockedMapInteraction, lockedMapInteraction), isTrue);
+      expect(
+        MapOptions(interactionOptions: lockedMapInteraction),
+        MapOptions(interactionOptions: lockedMapInteraction),
+      );
+    });
+
+    // A locked map built with its own options would take the Control turn
+    // and the arrow keys back.
+    test('every locked map in lib/ uses it', () {
+      const ownOptions = {
+        // Builds its own locked options, as they carry a focus node it
+        // owns; its card keeps pointers off it.
+        'lib/features/dashboard/presentation/widgets/outing_sites_map.dart',
+        // Where it is defined and documented.
+        'lib/features/maps/presentation/widgets/map_interaction_options.dart',
+        'lib/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart',
+      };
+      final offenders = [
+        for (final f in Directory('lib').listSync(recursive: true))
+          if (f is File &&
+              f.path.endsWith('.dart') &&
+              !ownOptions.contains(p.posix.joinAll(p.split(f.path))) &&
+              f.readAsStringSync().contains('InteractiveFlag.none'))
+            f.path,
+      ];
+      expect(offenders, isEmpty);
     });
   });
 }

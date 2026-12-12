@@ -10,6 +10,7 @@ import 'package:submersion/features/gps_log/presentation/providers/gps_track_map
 import 'package:submersion/features/gps_log/presentation/widgets/track_camera.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 const double kTrackThumbnailWidth = 88;
 const double kTrackThumbnailHeight = 64;
@@ -63,9 +64,7 @@ class GpsTrackThumbnail extends ConsumerWidget {
               options: MapOptions(
                 // Never interactive: a live map here would fight the parent
                 // ListView for the gesture arena on every drag.
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.none,
-                ),
+                interactionOptions: lockedMapInteraction,
                 initialCameraFit: camera.fit,
                 initialCenter: camera.center ?? const LatLng(0, 0),
                 initialZoom: camera.zoom ?? _kThumbMaxZoom,

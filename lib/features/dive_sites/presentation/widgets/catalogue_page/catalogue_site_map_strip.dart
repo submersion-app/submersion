@@ -54,9 +54,7 @@ class CatalogueSiteMapStrip extends ConsumerWidget {
                   initialZoom: _stripZoom,
                   minZoom: 2.0,
                   maxZoom: 18.0,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
-                  ),
+                  interactionOptions: lockedMapInteraction,
                 ),
                 children: _layers(ref, site, point),
               ),

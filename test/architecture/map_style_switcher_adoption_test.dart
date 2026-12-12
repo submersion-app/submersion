@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// page strip, a story card) skip it (issue #3473): they open a fullscreen
 /// map that has one, and on a strip that size the button only crowds it. A
 /// map is always locked when it is built with
+/// `interactionOptions: lockedMapInteraction`, or with
 /// `interactionOptions: const InteractionOptions(flags: InteractiveFlag.none)`.
 /// A map that is locked only sometimes (its flags chosen by a condition)
 /// still needs a control, gated on the same condition.
@@ -36,13 +37,15 @@ void main() {
   int count(String code, String call) => call.allMatches(code).length;
 
   /// A map whose interaction options turn every gesture off unconditionally:
-  /// `InteractionOptions(...)` (const or not, other arguments allowed) with
-  /// `flags: InteractiveFlag.none`. A condition before `InteractionOptions`
-  /// or inside `flags:` does not match, so a sometimes-locked map still
-  /// counts as interactive. `[^()]` keeps the match inside one argument list.
+  /// the shared `lockedMapInteraction`, or `InteractionOptions(...)` (const or
+  /// not, other arguments allowed) with `flags: InteractiveFlag.none`. A
+  /// condition before either, or inside `flags:`, does not match, so a
+  /// sometimes-locked map still counts as interactive. `[^()]` keeps the
+  /// match inside one argument list.
   final alwaysLocked = RegExp(
-    r'interactionOptions:\s*(?:const\s+)?InteractionOptions\([^()]*?'
-    r'\bflags:\s*InteractiveFlag\.none\s*[,)]',
+    r'interactionOptions:\s*(?:lockedMapInteraction\b|'
+    r'(?:const\s+)?InteractionOptions\([^()]*?'
+    r'\bflags:\s*InteractiveFlag\.none\s*[,)])',
   );
 
   bool buildsMap(String source) => count(codeOf(source), 'FlutterMap(') > 0;

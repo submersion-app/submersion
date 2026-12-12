@@ -28,6 +28,7 @@ import 'package:submersion/features/pre_dive/domain/services/checklist_session_e
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/defer_until_painted.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 // The "only when relevant" panels. Each builds nothing while it has nothing
 // to show; the page also leaves it out of the grid then, so no empty box is
@@ -454,9 +455,7 @@ class RecentSitesPanel extends ConsumerWidget {
               initialZoom: 11,
               initialCameraFit: fit,
               backgroundColor: background,
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.none,
-              ),
+              interactionOptions: lockedMapInteraction,
               onTap: (_, _) => context.push('/sites'),
             ),
             children: [
