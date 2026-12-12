@@ -5234,11 +5234,17 @@ class DiveRepository {
   }
 
   /// The temperature the Warmest dive record ranks the `dives` row aliased
-  /// `d` by: the water its profile says the dive was spent in, else its
-  /// stored water temperature (issue #5579).
+  /// `d` by: the water its profile says the dive was spent in, or its stored
+  /// water temperature when that is warmer (a hand-entered value, or a
+  /// computer's own summary), so the record never reads colder than the
+  /// dive's page. Either alone when the other is missing (issue #5579).
   static const _warmestTempSql =
-      '(COALESCE((SELECT m.in_water_temp_c FROM dive_derived_metrics m '
-      'WHERE m.dive_id = d.id), d.water_temp))';
+      '(MAX(COALESCE($_inWaterTempSql, d.water_temp), '
+      'COALESCE(d.water_temp, $_inWaterTempSql)))';
+
+  static const _inWaterTempSql =
+      '(SELECT m.in_water_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)';
 
   /// Number of dives strictly after [since] (dashboard month / year-to-date
   /// counters): one COUNT statement instead of hydrating every dive.

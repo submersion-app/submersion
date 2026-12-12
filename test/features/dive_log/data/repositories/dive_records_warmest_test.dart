@@ -98,6 +98,20 @@ void main() {
     expect(records.warmestDive!.waterTemp, 31);
   });
 
+  test('a stored temperature warmer than the profile is kept', () async {
+    // Entered by hand over a computer that under-reads: the record never
+    // reads colder than the dive's own page.
+    await insertDive('edited', date: DateTime(2026, 3, 1), waterTemp: 32);
+    await insertInWaterTemp('edited', 27);
+    await insertDive('reef', date: DateTime(2026, 4, 1), waterTemp: 29);
+    await insertInWaterTemp('reef', 30);
+
+    final records = await repository.getRecords();
+
+    expect(records.warmestDive!.diveId, 'edited');
+    expect(records.warmestDive!.waterTemp, 32);
+  });
+
   test('a dive with no temperature at all is never warmest', () async {
     await insertDive('none', date: DateTime(2026, 3, 1));
 
