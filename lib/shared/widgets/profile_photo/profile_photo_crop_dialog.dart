@@ -3,10 +3,35 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_geometry.dart';
+
+/// The backing drawn behind a photo with transparency, present only when one
+/// is.
+@visibleForTesting
+const profilePhotoCropBackingKey = ValueKey('profile-photo-crop-backing');
+
+/// Longest edge of the thumbnail the crop dialog chooses a backing from.
+const _thumbnailEdge = 128;
+
+/// The target size that fits a [width] x [height] source inside a 128 pixel
+/// box on both axes, never upscaled.
+///
+/// Both dimensions are bounded. Setting only the width would let a tall,
+/// narrow source (100 x 100,000) scale UP to about 128 x 128,000, and reading
+/// that back would allocate the very megabytes the thumbnail exists to avoid.
+@visibleForTesting
+({int width, int height}) profilePhotoThumbnailSize(int width, int height) {
+  final longest = width > height ? width : height;
+  final scale = longest > _thumbnailEdge ? _thumbnailEdge / longest : 1.0;
+  return (
+    width: (width * scale).round().clamp(1, _thumbnailEdge),
+    height: (height * scale).round().clamp(1, _thumbnailEdge),
+  );
+}
 
 /// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
 /// or null if the user cancelled.
@@ -46,6 +71,15 @@ class _ProfilePhotoCropDialog extends StatefulWidget {
 class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   final TransformationController _controller = TransformationController();
   ui.Image? _decoded;
+
+  /// What a source with transparency is previewed and stored on, or null for
+  /// an opaque one. Chosen once per source, so panning never changes it.
+  Color? _backing;
+
+  /// Whether the thumbnail analysis succeeded. When it did, its answer decides
+  /// the stored backing, including "opaque, no backing"; only when it failed
+  /// does the codec choose on its own.
+  bool _backingAnalysed = false;
   bool _busy = false;
   bool _centered = false;
   bool _decodeFailed = false;
@@ -62,6 +96,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     // photo in a format the engine does not decode. Unhandled, the exception
     // escapes into the zone and leaves this dialog on its spinner forever
     // with no way out but Cancel.
+    //
+    // The backing analysis decodes its own thumbnail, so it starts now and
+    // runs alongside the full decode rather than after it. It never throws,
+    // so leaving it unawaited on the failure path below is safe.
+    final pendingAnalysis = _chooseBacking();
     final ui.FrameInfo frame;
     try {
       // The codec holds native decode resources separate from the frame's
@@ -78,11 +117,69 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       if (mounted) setState(() => _decodeFailed = true);
       return;
     }
+    // Awaited before the first frame shows the photo, so a transparent logo
+    // never flashes over the bare dialog background and then jumps onto its
+    // backing.
+    final analysis = await pendingAnalysis;
     if (!mounted) {
       frame.image.dispose();
       return;
     }
-    setState(() => _decoded = frame.image);
+    setState(() {
+      _decoded = frame.image;
+      _backing = analysis.backing;
+      _backingAnalysed = analysis.ok;
+    });
+  }
+
+  /// Picks the backing from a small thumbnail of the source.
+  ///
+  /// Colour statistics need few pixels, and reading back the full-size frame
+  /// would copy tens of megabytes for a phone photo. A failure reports
+  /// `ok: false`, which leaves the codec to choose on its own at save time.
+  Future<({bool ok, Color? backing})> _chooseBacking() async {
+    try {
+      // instantiateImageCodecWithSize hands the callback the source's own
+      // size, so both target dimensions can be bounded, and it disposes the
+      // buffer itself. Not ImageDescriptor directly: on the web its width and
+      // height throw UnsupportedError for an encoded image, which failed
+      // every analysis there and left the preview without its backing.
+      final buffer = await ui.ImmutableBuffer.fromUint8List(widget.sourceBytes);
+      final codec = await ui.instantiateImageCodecWithSize(
+        buffer,
+        getTargetSize: (intrinsicWidth, intrinsicHeight) {
+          final size = profilePhotoThumbnailSize(
+            intrinsicWidth,
+            intrinsicHeight,
+          );
+          return ui.TargetImageSize(width: size.width, height: size.height);
+        },
+      );
+      final ui.Image thumbnail;
+      try {
+        thumbnail = (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+      try {
+        final data = await thumbnail.toByteData(
+          format: ui.ImageByteFormat.rawStraightRgba,
+        );
+        if (data == null) return (ok: false, backing: null);
+        return (
+          ok: true,
+          backing: backingForRgba(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+            thumbnail.width,
+            thumbnail.height,
+          ),
+        );
+      } finally {
+        thumbnail.dispose();
+      }
+    } on Object {
+      return (ok: false, backing: null);
+    }
   }
 
   @override
@@ -134,6 +231,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
           spec: ImageEncodeSpec.avatar,
           cropRect: rect,
           declaredName: widget.declaredName,
+          // An image the preview judged opaque is stored on the encoder's own
+          // white, so translucency the thumbnail averaged away cannot pick a
+          // backing the diver never saw.
+          transparentBacking:
+              _backing ?? (_backingAnalysed ? lightAvatarBacking : null),
         ),
       );
     } on Object {
@@ -160,6 +262,19 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       return;
     }
     Navigator.of(context).pop(result.bytes);
+  }
+
+  /// Puts [viewer] on the stored backing, so a transparent logo previews
+  /// exactly as it will be saved rather than over the dialog's own
+  /// background (#5153).
+  Widget _withBacking(Widget viewer) {
+    final backing = _backing;
+    if (backing == null) return viewer;
+    return ColoredBox(
+      key: profilePhotoCropBackingKey,
+      color: backing,
+      child: viewer,
+    );
   }
 
   @override
@@ -226,22 +341,24 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
                             width: side,
                             height: side,
                             child: ClipOval(
-                              child: InteractiveViewer(
-                                transformationController: _controller,
-                                minScale: 1,
-                                maxScale: 5,
-                                constrained: false,
-                                // Renders the ui.Image already decoded for
-                                // its dimensions. Image.memory would decode
-                                // the same JPEG a second time, doubling both
-                                // the work and the resident bitmap for a large
-                                // source photo.
-                                child: SizedBox(
-                                  width: childSize.width,
-                                  height: childSize.height,
-                                  child: RawImage(
-                                    image: decoded,
-                                    fit: BoxFit.cover,
+                              child: _withBacking(
+                                InteractiveViewer(
+                                  transformationController: _controller,
+                                  minScale: 1,
+                                  maxScale: 5,
+                                  constrained: false,
+                                  // Renders the ui.Image already decoded for
+                                  // its dimensions. Image.memory would decode
+                                  // the same JPEG a second time, doubling both
+                                  // the work and the resident bitmap for a large
+                                  // source photo.
+                                  child: SizedBox(
+                                    width: childSize.width,
+                                    height: childSize.height,
+                                    child: RawImage(
+                                      image: decoded,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                               ),
