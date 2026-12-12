@@ -75,6 +75,66 @@ void main() {
       expect(formatMoney(0, 'USD'), contains('0'));
       expect(formatMoney(-5, 'USD'), contains('5'));
     });
+
+    // Issue #5657: intl gives MXN, CAD, AUD and two dozen more the same bare
+    // "$" as USD, so a list mixing them read as one currency.
+    test('a dollar currency other than USD carries its country prefix', () {
+      expect(formatMoney(20, 'USD'), r'$20.00');
+      expect(formatMoney(20, 'MXN'), r'MX$20.00');
+      expect(formatMoney(20, 'CAD'), r'CA$20.00');
+      expect(formatMoney(20, 'AUD'), r'A$20.00');
+      expect(formatMoney(20, 'NZD'), r'NZ$20.00');
+      expect(formatMoney(20, 'HKD'), r'HK$20.00');
+    });
+
+    test('a shared symbol with no known prefix shows the code', () {
+      expect(formatMoney(20, 'COP'), 'COP 20');
+      expect(formatMoney(20, 'SEK'), 'SEK 20.00');
+      expect(formatMoney(20, 'NOK'), 'NOK 20.00');
+    });
+
+    test('the main currency of a shared symbol keeps it bare', () {
+      expect(formatMoney(20, 'GBP'), '£20.00');
+      expect(formatMoney(20, 'JPY'), '¥20');
+      expect(formatMoney(20, 'CNY'), 'CN¥20.00');
+    });
+
+    test('a negative amount keeps the code apart from the digits', () {
+      expect(formatMoney(-20, 'SEK'), '-SEK 20.00');
+    });
+
+    test('no two catalog currencies format alike', () {
+      final seen = <String, String>{};
+      for (final currency in kIsoCurrencies) {
+        final formatted = formatMoney(1, currency.code);
+        expect(
+          seen[formatted],
+          isNull,
+          reason: '${currency.code} formats like ${seen[formatted]}',
+        );
+        seen[formatted] = currency.code;
+      }
+    });
+
+    test('decimalDigits overrides the currency precision', () {
+      expect(formatMoney(1234.4, 'CAD', decimalDigits: 0), r'CA$1,234');
+    });
+  });
+
+  group('moneySymbol', () {
+    test('is the bare symbol for a currency that owns it', () {
+      expect(moneySymbol('USD'), r'$');
+      expect(moneySymbol('EUR'), '€');
+    });
+
+    test('disambiguates a shared symbol', () {
+      expect(moneySymbol('MXN'), r'MX$');
+      expect(moneySymbol(' sek '), 'SEK');
+    });
+
+    test('blank code yields an empty symbol', () {
+      expect(moneySymbol(''), '');
+    });
   });
 
   group('formatAmountOnly', () {

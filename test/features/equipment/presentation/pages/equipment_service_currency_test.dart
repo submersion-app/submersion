@@ -265,7 +265,7 @@ void main() {
 
       expect(menu.controller?.text, 'SEK');
       // The cost field's prefix tracks the selected currency.
-      expect(find.textContaining(currencySymbol('SEK')), findsWidgets);
+      expect(find.textContaining(moneySymbol('SEK')), findsWidgets);
     });
 
     testWidgets('editing keeps the currency the record was priced in', (

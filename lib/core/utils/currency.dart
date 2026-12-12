@@ -120,15 +120,83 @@ String currencySymbol(String currencyCode) {
   }
 }
 
-/// Formats [amount] in [currencyCode] using the currency's symbol, falling back
-/// to "CODE 12.34" for unrecognised codes.
-String formatMoney(double amount, String currencyCode) {
+/// The currency that keeps each shared intl symbol bare. intl gives one
+/// simple symbol to several currencies ("$" to USD, MXN, CAD, AUD and two
+/// dozen more), so a list mixing them read as one currency (issue #5657).
+const Map<String, String> _sharedSymbolOwners = {
+  r'$': 'USD',
+  '£': 'GBP',
+  '¥': 'JPY',
+  '₩': 'KRW',
+};
+
+/// The symbol a currency takes in place of a symbol it shares, as CLDR's
+/// English data writes it. A sharer with no entry here shows its code.
+const Map<String, String> _prefixedSymbols = {
+  'AUD': r'A$',
+  'CAD': r'CA$',
+  'HKD': r'HK$',
+  'MXN': r'MX$',
+  'NZD': r'NZ$',
+  'XCD': r'EC$',
+  'CNY': 'CN¥',
+};
+
+/// Every simple symbol intl gives to more than one currency.
+const Set<String> _sharedSymbols = {
+  r'$',
+  '£',
+  '¥',
+  '₩',
+  'kr',
+  'din',
+  'Rs',
+  'Rial',
+  'Riyal',
+  'Bs',
+  'dh',
+};
+
+final RegExp _endsInLetter = RegExp(r'\p{L}$', unicode: true);
+
+/// The symbol an amount in [currencyCode] stands beside when nothing else on
+/// screen names the currency: intl's simple symbol when only that currency
+/// uses it ('EUR' -> '€', 'USD' -> '$'), a country-prefixed one for another
+/// currency sharing it ('MXN' -> 'MX$'), else the code ('SEK'). Falls back to
+/// the upper-cased code for anything intl doesn't recognise, and an empty
+/// string for a blank code.
+String moneySymbol(String currencyCode) {
+  final code = currencyCode.trim().toUpperCase();
+  final simple = currencySymbol(code);
+  if (!_sharedSymbols.contains(simple)) return simple;
+  if (_sharedSymbolOwners[simple] == code) return simple;
+  return _prefixedSymbols[code] ?? code;
+}
+
+/// Formats [amount] in [currencyCode] with its [moneySymbol], so currencies
+/// that share a symbol stay apart ("$20.00", "MX$20.00", "SEK 20.00").
+/// [decimalDigits] overrides the currency's own precision. Falls back to
+/// "CODE 12.34" for unrecognised codes.
+String formatMoney(double amount, String currencyCode, {int? decimalDigits}) {
   final code = currencyCode.trim().toUpperCase();
   try {
-    return NumberFormat.simpleCurrency(name: code).format(amount);
+    final simple = NumberFormat.simpleCurrency(name: code);
+    final symbol = moneySymbol(code);
+    final formatted = NumberFormat.currency(
+      name: code,
+      symbol: symbol,
+      decimalDigits: decimalDigits ?? simple.decimalDigits,
+    ).format(amount);
+    // A code or a word written straight onto the digits ("SEK20.00") reads
+    // as one token; CLDR puts a no-break space between them.
+    if (!_endsInLetter.hasMatch(symbol)) return formatted;
+    return formatted.replaceFirst(
+      RegExp('${RegExp.escape(symbol)}(?=\\d)'),
+      '$symbol ',
+    );
   } catch (_) {
     final prefix = code.isEmpty ? '' : '$code ';
-    return '$prefix${amount.toStringAsFixed(2)}';
+    return '$prefix${amount.toStringAsFixed(decimalDigits ?? 2)}';
   }
 }
 
