@@ -277,7 +277,7 @@ class _DiveEnvironmentCardEditorState
           // The editor is only ever open in a sitting, under its scope.
           onTap: () => RecordEditScope.maybeOf<Dive>(
             context,
-          )?.addCard(diveSurfacePressureField.cardId),
+          )?.showCard(diveSurfacePressureField.cardId),
         ),
       RecordNumberRow<Dive>(
         session: session,

@@ -369,6 +369,26 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
+    // Brought in from the Add strip and still open: a tap must still
+    // scroll there (issue #5577 review).
+    testWidgets('the surface pressure row asks again for an Altitude card '
+        'already added', (tester) async {
+      final controller = await pumpEditor(
+        tester,
+        full.copyWith(surfacePressure: 0.87),
+      );
+      final altitude = diveSurfacePressureField.cardId;
+      controller.addCard(altitude);
+      await tester.pump();
+      final first = controller.revealRequest!.serial;
+
+      await tester.tap(find.text('870 mbar'));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, altitude);
+      expect(controller.revealRequest!.serial, greaterThan(first));
+    });
+
     testWidgets('with no surface pressure there is no such row', (
       tester,
     ) async {
