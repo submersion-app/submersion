@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -15,16 +16,16 @@ typedef OutingMapCamera = ({LatLng center, double zoom});
 /// an outing card with no photo. Built like the dive details header's map:
 /// the app's tile layer, the diver pin, no interaction, a camera that never
 /// moves after it is placed.
+///
+/// Only its tile credits take pointers. Everywhere else the map is a
+/// picture, as under an `IgnorePointer`: a tap, a long press or a swipe
+/// belongs to the card and the lists around it, which flutter_map's own
+/// recognizers would otherwise win.
 class OutingSitesMap extends StatefulWidget {
   /// At least one site.
   final List<OutingSite> sites;
 
-  /// Called for a tap on the map. The map takes taps itself, so the info
-  /// button that opens its tile credits works; a tap anywhere else is
-  /// passed on here.
-  final VoidCallback? onTap;
-
-  const OutingSitesMap({required this.sites, this.onTap, super.key});
+  const OutingSitesMap({required this.sites, super.key});
 
   /// The zoom for a single site, the dive details header's.
   static const double singleSiteZoom = 12;
@@ -58,7 +59,8 @@ class OutingSitesMap extends StatefulWidget {
   /// The camera that shows every one of [points] (at least one) in a map
   /// of [size]: the single-site view for one site, or for a size with
   /// nothing to frame in, otherwise all of them framed inside
-  /// [sitesPadding], no closer than a single site shows. Sites either side
+  /// [sitesPadding] (shrunk to half of each axis on a small map), no closer
+  /// than a single site shows and no wider than zoom 0. Sites either side
   /// of the 180th meridian are framed across it, not across the world.
   ///
   /// Worked out before the map is built, so the map starts on it and never
@@ -127,9 +129,11 @@ class OutingSitesMap extends StatefulWidget {
     return cut;
   }
 
-  /// Whether [placed] still frames [points] in a map of [size]: every pin
-  /// at least half the padding inside the edges, and no more than a small
-  /// step of zoom from the framing [size] would get.
+  /// Whether [placed] still frames [points] in a map of [size]: it is the
+  /// framing [size] gets, or every pin is at least half the padding inside
+  /// the edges and the zoom is no more than a small step from that framing.
+  /// The first case covers sites the map cannot frame even at zoom 0, whose
+  /// pins stay outside the margin of every camera.
   @visibleForTesting
   static bool stillFrames(
     List<LatLng> points,
@@ -137,6 +141,7 @@ class OutingSitesMap extends StatefulWidget {
     Size size,
   ) {
     final fitted = cameraFor(points, size);
+    if (fitted == placed) return true;
     if ((fitted.zoom - placed.zoom).abs() > _refitZoomStep) return false;
     if (points.length < 2) return fitted.center == placed.center;
     final camera = MapCamera.initialCamera(
@@ -170,6 +175,37 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
   /// the key that remounts the map when it has to be framed again.
   OutingMapCamera? _placed;
   int _generation = 0;
+
+  /// Given to flutter_map so the map is no stop in the Tab order: with the
+  /// keys off it has nothing to show or do there. Its credits button keeps
+  /// its own focus.
+  final FocusNode _focus = FocusNode(
+    debugLabel: 'OutingSitesMap',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
+
+  /// Held, not built per frame: the rotation options hold a new closure on
+  /// every call, so options built in [build] would never compare equal and
+  /// flutter_map would refresh its controller on every rebuild.
+  late final InteractionOptions _interaction = InteractionOptions(
+    flags: InteractiveFlag.none,
+    // flutter_map's defaults take focus and pan with the arrow keys
+    // whatever the flags say, which would move the camera.
+    keyboardOptions: KeyboardOptions(
+      enableArrowKeysPanning: false,
+      autofocus: false,
+      focusNode: _focus,
+    ),
+    // So does a click or drag with a Control key held: it turns the map.
+    cursorKeyboardRotationOptions: CursorKeyboardRotationOptions.disabled(),
+  );
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(OutingSitesMap oldWidget) {
@@ -205,7 +241,6 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
       for (final s in widget.sites) LatLng(s.latitude, s.longitude),
     ];
     if (points.isEmpty) return const SizedBox.shrink();
-    final onTap = widget.onTap;
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -213,49 +248,85 @@ class _OutingSitesMapState extends State<OutingSitesMap> {
         // built once there is one, already framed.
         if (size.isEmpty || !size.isFinite) return const SizedBox.shrink();
         final camera = _cameraFor(points, size);
-        return FlutterMap(
-          key: ValueKey(_generation),
-          options: MapOptions(
-            initialCenter: camera.center,
-            initialZoom: camera.zoom,
-            backgroundColor: scheme.primaryContainer,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.none,
-              // flutter_map's defaults take focus and pan with the arrow
-              // keys whatever the flags say, which would move the camera.
-              keyboardOptions: KeyboardOptions.disabled(),
+        return _CreditsOnlyHitTest(
+          child: FlutterMap(
+            key: ValueKey(_generation),
+            options: MapOptions(
+              initialCenter: camera.center,
+              initialZoom: camera.zoom,
+              backgroundColor: scheme.primaryContainer,
+              interactionOptions: _interaction,
             ),
-            onTap: onTap == null ? null : (_, _) => onTap(),
-          ),
-          children: [
-            // The camera never moves (see [OutingSitesMap.cameraFor]), so
-            // tiles may show at once, and a postcard swiped back shows its
-            // map without a blink.
-            const SubmersionMapLayers(
-              overlays: MapOverlayScope.none,
-              tileDisplay: TileDisplay.instantaneous(),
-            ),
-            MarkerLayer(
-              markers: [
-                for (final p in points)
-                  Marker(
-                    point: p,
-                    width: 22,
-                    height: 22,
-                    child: _SitePin(
-                      color: scheme.primary,
-                      ring: scheme.onPrimary,
+            children: [
+              // The camera never moves (see [OutingSitesMap.cameraFor]),
+              // so tiles may show at once, and a postcard swiped back shows
+              // its map without a blink.
+              const SubmersionMapLayers(
+                overlays: MapOverlayScope.none,
+                tileDisplay: TileDisplay.instantaneous(),
+              ),
+              MarkerLayer(
+                markers: [
+                  for (final p in points)
+                    Marker(
+                      point: p,
+                      width: 22,
+                      height: 22,
+                      child: _SitePin(
+                        color: scheme.primary,
+                        ring: scheme.onPrimary,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const MapAttribution(overlays: MapOverlayScope.none),
-          ],
+                ],
+              ),
+              // Each tile source requires visible credit, folded here into
+              // an info button that has to stay tappable.
+              const _Credits(
+                child: MapAttribution(overlays: MapOverlayScope.none),
+              ),
+            ],
+          ),
         );
       },
     );
   }
 }
+
+/// Lets pointers into its map only where they land on the map's [_Credits];
+/// elsewhere it is not hit at all, like an `IgnorePointer`. flutter_map
+/// registers tap, long-press and scale recognizers whatever its flags say,
+/// and over the card they would win the tap from the card's ink and the
+/// swipe from the lists after a press held for half a second.
+class _CreditsOnlyHitTest extends SingleChildRenderObjectWidget {
+  const _CreditsOnlyHitTest({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderCreditsOnlyHitTest();
+}
+
+class _RenderCreditsOnlyHitTest extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    // A trial run first: hit testing has no side effects, and the real run
+    // must not hold the map's entries unless the credits are hit.
+    final trial = BoxHitTestResult();
+    if (!super.hitTest(trial, position: position)) return false;
+    if (!trial.path.any((e) => e.target is _RenderCredits)) return false;
+    return super.hitTest(result, position: position);
+  }
+}
+
+/// Marks the map's credits for [_CreditsOnlyHitTest]. It is hit only where
+/// its child is: the info button, or the credits once they are open.
+class _Credits extends SingleChildRenderObjectWidget {
+  const _Credits({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderCredits();
+}
+
+class _RenderCredits extends RenderProxyBox {}
 
 /// The diver pin the app's site maps use, a little smaller for a card.
 class _SitePin extends StatelessWidget {

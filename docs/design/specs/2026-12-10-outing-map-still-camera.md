@@ -34,12 +34,14 @@ whose rule is: only a map whose camera never moves may skip the fade.
 
 `OutingSitesMap.cameraFor` works out the framed camera before the map is
 built, from the size a `LayoutBuilder` gives: the sites' bounds framed with
-the same padding and zoom cap as before, for a camera of that size. The map
-starts on it through `initialCenter`/`initialZoom` and has no
-`initialCameraFit`, so its camera really never moves and instantaneous
-display stays safe. The keyboard is switched off too: flutter_map's default
-`KeyboardOptions` focus the map and pan it with the arrow keys whatever the
-interaction flags say.
+the same padding (shrunk on a small map, see below) and zoom cap as before,
+for a camera of that size. The map starts on it through
+`initialCenter`/`initialZoom` and has no `initialCameraFit`, so its camera
+really never moves and instantaneous display stays safe. Two flutter_map
+defaults that move a camera whatever the interaction flags say are switched
+off too: the `KeyboardOptions`, which focus the map and pan it with the
+arrow keys, and the `CursorKeyboardRotationOptions`, which turn it on a
+click or drag with a Control key held.
 
 ## Decisions
 
@@ -58,7 +60,9 @@ interaction flags say.
   padding inside the edges and the framing for the new size is within a
   quarter of a zoom level; otherwise a new map, under a new key, starts on
   the new framing. A narrowed window therefore refits in a few steps, not
-  on every frame. Two other ways were rejected:
+  on every frame. Sites the map cannot frame even at zoom 0 leave pins
+  outside the margin of every camera, so the framing for the size always
+  counts as framing them, or every rebuild would place a new map. Two other ways were rejected:
   - Moving the camera through a `MapController` on a size change brings
     the race back: the tiles of the new view may come straight from the
     image cache and be pruned against the old camera.
@@ -73,11 +77,18 @@ interaction flags say.
 - **The padding shrinks on a small map.** It takes at most half of each
   axis, so a cover smaller than the padding still frames its sites rather
   than the world.
-- **The map takes taps.** The card used to wrap its whole cover in an
-  `IgnorePointer`, which left the map's folded tile credits unopenable.
-  The map now passes its taps on to the card through `MapOptions.onTap`,
-  and a trackpad scroll over it reaches the page through
-  `LockedMapScrollPassthrough`, as on the Recent sites panel.
+- **Only the credits take pointers.** The card used to wrap its whole
+  cover in an `IgnorePointer`, which left the map's folded tile credits
+  unopenable. The map is now hit only where a pointer lands on its credits;
+  elsewhere it behaves as under the `IgnorePointer`. Letting the whole map
+  take pointers, as the Recent sites panel does, was rejected: flutter_map
+  registers tap, long-press and scale recognizers whatever its flags say,
+  so the card's ink would lose the tap and a press held for half a second
+  would stop the postcards from swiping. A trackpad scroll that starts on
+  the credits still reaches the page through `LockedMapScrollPassthrough`.
+- **No stop in the Tab order.** flutter_map wraps the map in a focusable
+  `Focus`; with the keys off it has nothing to do there, so the map gets a
+  focus node that skips traversal. The credits button keeps its own.
 - **Other maps unchanged.** Every other map with `initialCameraFit` fades
   its tiles in (the `SubmersionMapLayers` default), and the dive details
   header picks instantaneous display only when its camera never moves.

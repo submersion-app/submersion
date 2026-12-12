@@ -97,8 +97,8 @@ class _OutingCardState extends ConsumerState<OutingCard> {
             children: [
               // The whole cover is part of the card's tap: a photo still
               // downloading would otherwise take the tap to retry. The map
-              // takes taps itself, so the info button of its tile credits
-              // opens, and passes the rest on to the card.
+              // takes pointers only over its tile credits, whose info
+              // button has to open; the rest of it is the card's.
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => Stack(
@@ -115,13 +115,13 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                         if (outing.sites.isNotEmpty)
                           _MapCover(
                             fadeColor: fill,
-                            // A new key frames the map afresh when the
-                            // sites change.
+                            // A trackpad scroll that starts on the credits
+                            // still scrolls the page. A new key frames the
+                            // map afresh when the sites change.
                             child: LockedMapScrollPassthrough(
                               child: OutingSitesMap(
                                 key: ValueKey(Object.hashAll(outing.sites)),
                                 sites: outing.sites,
-                                onTap: widget.onTap,
                               ),
                             ),
                           )

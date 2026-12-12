@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -11,23 +12,29 @@ import '../../../../helpers/mock_providers.dart';
 
 const _mapSize = Size(320, 180);
 
+Widget _host(List<Override> overrides, Widget body) => ProviderScope(
+  overrides: overrides,
+  child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: Center(child: body)),
+  ),
+);
+
+/// The map in a box of [size], under an [InkWell] like the card's, which
+/// takes [onTap].
 Widget _app(
   List<Override> overrides,
   List<OutingSite> sites,
   Size size, {
   VoidCallback? onTap,
-}) => ProviderScope(
-  overrides: overrides,
-  child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Center(
-        child: SizedBox.fromSize(
-          size: size,
-          child: OutingSitesMap(sites: sites, onTap: onTap),
-        ),
-      ),
+}) => _host(
+  overrides,
+  SizedBox.fromSize(
+    size: size,
+    child: InkWell(
+      onTap: onTap,
+      child: OutingSitesMap(sites: sites),
     ),
   ),
 );
@@ -160,25 +167,105 @@ void main() {
 
   // flutter_map's default keyboard options autofocus the map and pan it
   // with the arrow keys whatever the interaction flags say, which would
-  // move a camera that must never move.
-  testWidgets('the keyboard cannot move the map', (tester) async {
+  // move a camera that must never move. Its focus node would also be a
+  // stop in the Tab order that shows nothing.
+  testWidgets('the keyboard can neither move the map nor focus it', (
+    tester,
+  ) async {
     await _pumpMap(tester, lakeSites);
 
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
-    expect(
-      map.options.interactionOptions.keyboardOptions,
-      const KeyboardOptions.disabled(),
-    );
+    final keys = map.options.interactionOptions.keyboardOptions;
+    expect(keys.autofocus, isFalse);
+    expect(keys.enableArrowKeysPanning, isFalse);
+    expect(keys.enableWASDPanning, isFalse);
+    expect(keys.enableQERotating, isFalse);
+    expect(keys.enableRFZooming, isFalse);
+
+    // The credits button inside it may take focus; the map itself never.
+    final node = keys.focusNode;
+    expect(node, isNotNull);
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(node!.hasPrimaryFocus, isFalse, reason: 'Tab ${i + 1}');
+    }
   });
 
-  testWidgets('a tap on the map is passed on', (tester) async {
+  // flutter_map turns the map to the cursor on a click or drag while a
+  // Control key is down, whatever the interaction flags say.
+  testWidgets('a click with Control held neither turns the map nor stops '
+      'the card\'s tap', (tester) async {
     var taps = 0;
     await _pumpMap(tester, lakeSites, onTap: () => taps++);
 
-    await tester.tap(find.byType(OutingSitesMap));
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    final turn = map.options.interactionOptions.cursorKeyboardRotationOptions;
+    expect(turn.isKeyTrigger?.call(LogicalKeyboardKey.controlLeft), isFalse);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tapAt(
+      tester.getCenter(find.byType(OutingSitesMap)) + const Offset(60, -30),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+    expect(_camera(tester).rotation, 0);
+    expect(taps, 1);
+  });
+
+  // The card's InkWell takes a tap on the map, so it shows its ripple; the
+  // map takes pointers only over its tile credits.
+  testWidgets('a tap on the map is the card\'s', (tester) async {
+    var taps = 0;
+    await _pumpMap(tester, lakeSites, onTap: () => taps++);
+
+    // Not a hit on the map itself, by design: the InkWell under it takes it.
+    await tester.tap(find.byType(OutingSitesMap), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(taps, 1);
+  });
+
+  // flutter_map's long-press recognizer would win the arena after half a
+  // second and leave the swipe with nowhere to go.
+  testWidgets('a press held on the map, then a swipe, still scrolls the '
+      'postcards', (tester) async {
+    final overrides = await getBaseOverrides();
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _host(
+        overrides,
+        SizedBox.fromSize(
+          size: _mapSize,
+          child: ListView(
+            controller: scroll,
+            scrollDirection: Axis.horizontal,
+            children: [
+              SizedBox(
+                width: _mapSize.width,
+                child: const OutingSitesMap(sites: lakeSites),
+              ),
+              SizedBox(width: _mapSize.width),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final press = await tester.startGesture(
+      tester.getCenter(find.byType(OutingSitesMap)),
+    );
+    await tester.pump(const Duration(milliseconds: 700));
+    for (var i = 0; i < 5; i++) {
+      await press.moveBy(const Offset(-30, 0));
+      await tester.pump();
+    }
+    await press.up();
+    await tester.pumpAndSettle();
+
+    expect(scroll.offset, greaterThan(0));
   });
 
   group('a size change', () {
@@ -242,6 +329,30 @@ void main() {
 
     expect(camera.zoom, greaterThan(8));
     _expectPinsFramed(camera, fiji);
+  });
+
+  // Sites a small cover cannot frame even at the widest zoom: the framing
+  // for the cover is the camera in place, so a rebuild keeps the map.
+  testWidgets('sites wider than the map at zoom 0 keep their map through a '
+      'rebuild', (tester) async {
+    const world = <OutingSite>[
+      (latitude: 60.0, longitude: 10.0),
+      (latitude: -34.0, longitude: 18.5),
+      (latitude: 21.0, longitude: -157.0),
+    ];
+    const small = Size(160, 100);
+    final points = [for (final s in world) LatLng(s.latitude, s.longitude)];
+    final fitted = OutingSitesMap.cameraFor(points, small);
+    expect(fitted.zoom, 0);
+    expect(OutingSitesMap.stillFrames(points, fitted, small), isTrue);
+
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(_app(overrides, world, small));
+    final before = tester.state(find.byType(FlutterMap));
+
+    await tester.pumpWidget(_app(overrides, [...world], small));
+
+    expect(tester.state(find.byType(FlutterMap)), same(before));
   });
 
   testWidgets('a map smaller than the padding still frames the sites, not '

@@ -590,7 +590,9 @@ void main() {
         tester,
         outings: () async => [HomeOuting(outing: sited('pr'))],
       );
-      await tester.tap(find.byType(OutingSitesMap));
+      // The map takes pointers only over its credits; the card's InkWell
+      // under it takes this tap, so it is no hit on the map itself.
+      await tester.tap(find.byType(OutingSitesMap), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(nav.location, '/trips/t');
     });
