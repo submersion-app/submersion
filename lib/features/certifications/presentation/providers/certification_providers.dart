@@ -385,11 +385,13 @@ class CertificationListNotifier
 }
 
 /// Each of the active diver's superseded certifications mapped to the newest
-/// card that replaces it (issue #5601). Empty until the list loads, so a
-/// card never reads as superseded on a guess.
+/// card that replaces it (issue #5601). Over [certificationMetadataProvider],
+/// the list currency is evaluated over, so the two never disagree. Empty
+/// until it loads, or when it fails, so a card never reads as superseded on
+/// a guess.
 final certificationSupersessionProvider = Provider<Map<String, Certification>>(
   (ref) => supersedingCertifications(
-    ref.watch(certificationListNotifierProvider).value ?? const [],
+    ref.watch(certificationMetadataProvider).value ?? const [],
   ),
 );
 

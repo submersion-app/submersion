@@ -70,6 +70,26 @@ void main() {
     _cert('res', CertificationLevel.rescue),
   ];
 
+  test('archived and superseded cards need no attention (#5601)', () async {
+    final c = _container(
+      certs: [
+        _cert('ow', CertificationLevel.openWater).copyWith(isArchived: true),
+        _cert(
+          'aow-old',
+          CertificationLevel.advancedOpenWater,
+          expires: DateTime(2021),
+        ).copyWith(issueDate: DateTime(2020)),
+        _cert(
+          'aow-new',
+          CertificationLevel.advancedOpenWater,
+        ).copyWith(issueDate: DateTime(2024)),
+      ],
+      lastDive: DateTime(2020, 1, 1),
+    );
+    final attention = await c.read(currencyAttentionProvider.future);
+    expect(attention.certificationIds, {'aow-new'});
+  });
+
   test('attention counts the certifications it names, each once', () async {
     // One collapsed refresher row covers OW, AOW and Rescue. The chip says
     // "certifications", and the list it opens shows these three cards, so

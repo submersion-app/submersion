@@ -111,8 +111,7 @@ List<Certification> activeCertifications(List<Certification> certifications) {
   final superseding = supersedingCertifications(certifications);
   return [
     for (final c in certifications)
-      if (certificationActivity(c, superseding) ==
-          CertificationActivity.active)
+      if (certificationActivity(c, superseding) == CertificationActivity.active)
         c,
   ];
 }

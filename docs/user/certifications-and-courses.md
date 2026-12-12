@@ -42,6 +42,24 @@ marked **EXPIRING**; after the date the card reads **EXPIRED** and the detail
 page says "This certification has expired". Certifications without an expiry
 date show **No Expiration**.
 
+### Renewed and outgrown certifications
+
+A certification you keep only as a record stops warning:
+
+- **Renewed cards.** When you add a newer card of the same agency and level (a
+  yearly licence, a replacement card), the older card is marked **Superseded**
+  on its own. Only the newest card warns as it runs out. A card without a
+  catalog level is matched by its agency and name instead.
+- **Outgrown cards.** For a card that is no longer in use, a 1-star card after
+  your 3-star for instance, unlock its detail page and choose **Archive** in the
+  menu. **Restore** makes it active again.
+
+A superseded or archived card keeps its dates and photos. It no longer shows
+an expiry warning, counts towards the home screen's certifications chip or
+Coming due panel, or takes part in currency. When the list is grouped by
+status it sits in an **Inactive** group at the end; otherwise a neutral badge
+marks it.
+
 ### Currency: refreshers and renewals
 
 Some qualifications lapse without a printed expiry date: a recreational card

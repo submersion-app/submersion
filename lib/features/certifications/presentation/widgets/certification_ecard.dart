@@ -10,6 +10,7 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A credit card-style widget displaying a certification with agency branding.
 ///

@@ -38,6 +38,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'course_id': 'Link to training course (bidirectional, v1.5)',
     'expiry_date': 'For certs that expire',
     'instructor_id': 'Structured instructor link',
+    'is_archived': 'set when the diver keeps the card as a record that no longer warns or counts',
     'level': 'For more specific level info',
     'name': 'e.g., "Open Water Diver"',
     'photo_back': 'Back of cert card (BLOB)',

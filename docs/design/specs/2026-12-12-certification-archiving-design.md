@@ -65,7 +65,9 @@ certification_supersession.dart`, the counterpart of
   (open work claims 431, 435 and 437). Additive, no backfill, re-asserted in
   `beforeOpen`; the floor does not move.
 - Entity `Certification.isArchived` with `copyWith` and `props`.
-- Repository create/update/read map the column; `getExpiringCertifications`
+- Repository create and read map the column; only `setArchived` writes it
+  afterwards, so `updateCertification` from a stale or rebuilt entity (editor,
+  buddy card, agent) never restores an archived card. `getExpiringCertifications`
   and `getExpiredCertifications` skip archived rows.
 - Sync carries it through the generic row JSON; the conflict catalogue labels
   it with the existing "Archived" string.
@@ -75,7 +77,9 @@ certification_supersession.dart`, the counterpart of
 ### Presentation
 
 - `certificationSupersessionProvider`: the supersession map over
-  `certificationMetadataProvider`.
+  `certificationMetadataProvider`, the list currency is evaluated over, so
+  the two never disagree. A future provider, so a failed read leaves the map
+  empty instead of throwing into every tile.
 - `credentialCurrencyProvider` evaluates only active certifications; that
   quiets the home chip, the attention filter and the detail page's currency
   rows at once.
@@ -90,8 +94,8 @@ certification_supersession.dart`, the counterpart of
   Delete (enabled under the same lock rule).
 - Summary: valid, expiring and expired count only active cards; an "Inactive"
   count appears when there are any.
-- Course picker: inactive cards stay selectable, with "Archived" or
-  "Superseded" in the subtitle.
+- Course picker: inactive cards stay selectable and show the neutral badge
+  instead of "Expired".
 
 ## Decisions
 
@@ -137,6 +141,16 @@ certification_supersession.dart`, the counterpart of
     (FFESSM N1 that is also CMAS 1-star) is renewed under its own agency and
     level; matching on every credential would let one agency's renewal retire
     another agency's card. Rejected: matching any shared credential.
+
+12. **`updateCertification` leaves `is_archived` alone.** Several callers
+    build a certification from scratch (buddy card import, agent writes, the
+    editor's fields); writing the flag from those would silently restore
+    archived cards. A dedicated `setArchived` is the one writer. Rejected:
+    writing the flag on every update.
+13. **Archive needs the page unlocked, like Delete.** It goes through the
+    page's whole-record operation runner, which refuses while the record is
+    locked or has unsaved changes. Rejected: a one-tap action on a locked page,
+    which no other record operation offers.
 
 ## Tests
 

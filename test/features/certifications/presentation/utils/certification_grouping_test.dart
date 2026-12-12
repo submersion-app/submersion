@@ -106,22 +106,20 @@ void main() {
       final valid = cert('valid');
 
       expect(
-        flattenCertificationGroups(
-          CertificationGroupBy.status,
-          [archived, valid],
-          l10n: l10n,
-        ).map((c) => c.id),
+        flattenCertificationGroups(CertificationGroupBy.status, [
+          archived,
+          valid,
+        ], l10n: l10n).map((c) => c.id),
         ['valid', 'archived'],
       );
     });
 
     test('agency grouping keeps inactive cards in their agency', () {
       final archived = cert('archived').copyWith(isArchived: true);
-      final groups = groupCertificationsFor(
-        CertificationGroupBy.agency,
-        [archived, cert('active')],
-        l10n: l10n,
-      );
+      final groups = groupCertificationsFor(CertificationGroupBy.agency, [
+        archived,
+        cert('active'),
+      ], l10n: l10n);
       expect(groups.single.certifications.map((c) => c.id), [
         'archived',
         'active',
