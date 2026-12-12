@@ -194,7 +194,7 @@ mixin _SiteDetailPageEditing
             siteId: widget.siteId,
             session: session,
             showMediaCard: () =>
-                maybeEditController?.addCard(SiteDetailSectionId.media.name),
+                maybeEditController?.showCard(SiteDetailSectionId.media.name),
           );
     _toldDrop = page;
     Future.microtask(() {

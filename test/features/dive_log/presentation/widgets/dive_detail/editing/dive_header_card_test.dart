@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -173,6 +175,90 @@ void main() {
     ];
     expect(order, orderedEquals([...order]..sort()));
     expect(order.toSet(), hasLength(order.length));
+  });
+
+  // The open card stands in for the hero, so it keeps the dive mode, but
+  // as a row that goes where the mode is changed rather than one that
+  // looks editable and does nothing (issue #5577).
+  group('dive mode', () {
+    FormRow modeRow(WidgetTester tester, AppLocalizations l) =>
+        tester.widget<FormRow>(
+          find.ancestor(
+            of: find.text(l.diveLog_diveMode_title),
+            matching: find.byType(FormRow),
+          ),
+        );
+
+    testWidgets('reads as a row that can be tapped', (tester) async {
+      await pumpEditor(tester, full.copyWith(diveMode: DiveMode.ccr));
+      final l = l10nOf(tester);
+
+      expect(find.text(diveModeLabel(l, DiveMode.ccr)), findsOneWidget);
+      expect(modeRow(tester, l).onTap, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(modeRow(tester, l)),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tapped, opens the cylinders card and asks for it to be '
+        'shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      expect(controller.openCardIds, isNot(contains(diveTanksCardId)));
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveTanksCardId));
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      // Going there changes nothing.
+      expect(controller.isDirty, isFalse);
+    });
+
+    // Brought in from the Add strip and still open: a second tap must still
+    // scroll there (PR review).
+    testWidgets('tapped with the cylinders card already added, asks again', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.addCard(diveTanksCardId);
+      await tester.pump();
+      final first = controller.revealRequest!.serial;
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      expect(controller.revealRequest!.serial, greaterThan(first));
+    });
+
+    testWidgets('tapped with the cylinders card already open, still asks '
+        'for it to be shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.openCard(diveTanksCardId);
+      await tester.pump();
+      expect(controller.revealRequest, isNull);
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+    });
+  });
+
+  // Edited on the Details card, a card of its own: a copy here was a row
+  // that looked editable and did nothing (issue #5577).
+  testWidgets('the dive types are not shown', (tester) async {
+    await pumpEditor(tester, full.copyWith(diveTypeIds: const ['cave']));
+    final l = l10nOf(tester);
+
+    expect(find.text(l.diveLog_edit_label_diveTypes), findsNothing);
   });
 
   for (final (name, settings) in [
@@ -441,12 +527,25 @@ void main() {
       expect(working(controller).isPlanned, isTrue);
     });
 
-    testWidgets('a stored plan shows a row that cannot be changed', (
+    // Logged with "Mark as logged", not here. Drawn as a switch that is on
+    // and cannot be moved, with the reason in full, not as a row that looks
+    // editable and does nothing (issue #5577).
+    testWidgets('a stored plan shows a switch that cannot be changed', (
       tester,
     ) async {
       await pumpEditor(tester, full.copyWith(isPlanned: true));
+      final l = l10nOf(tester);
       expect(find.byKey(const Key('dive_edit_planned_switch')), findsNothing);
-      expect(find.byType(Switch), findsOneWidget); // the favourite only
+
+      final planned = tester.widget<Switch>(
+        find.descendant(
+          of: find.widgetWithText(FormRow, l.diveLog_edit_planned_switch),
+          matching: find.byType(Switch),
+        ),
+      );
+      expect(planned.value, isTrue);
+      expect(planned.onChanged, isNull);
+      expect(find.text(l.diveLog_edit_planned_switchSubtitle), findsOneWidget);
     });
 
     // PR review: the sources load after the card opens, and a dive whose
