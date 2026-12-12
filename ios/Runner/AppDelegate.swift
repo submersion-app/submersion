@@ -186,23 +186,26 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
   }
 
   private func publishLayout() {
-    guard let sink else { return }
     guard #available(iOS 27.1, *), traitCollection.userInterfaceIdiom == .phone else {
-      sink(nil)
+      sink?(nil)
       return
     }
     guard let window, let root = superview else { return }
-    let lockPortrait = prefersPortraitOnCompactDisplay(traitCollection)
+    // The window can unfold before Flutter subscribes on first launch.
+    // Track orientation using the same traits as the app delegate.
+    let lockPortrait = prefersPortraitOnCompactDisplay(window.traitCollection)
     if portraitLocked != lockPortrait {
       portraitLocked = lockPortrait
-      DispatchQueue.main.async { [weak window] in
-        guard let window else { return }
+      DispatchQueue.main.async { [weak self, weak window] in
+        guard let window, self?.window === window else { return }
         window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-        if lockPortrait {
+        // A queued outer-display request may now refer to the inner display.
+        if lockPortrait && prefersPortraitOnCompactDisplay(window.traitCollection) {
           window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
         }
       }
     }
+    guard let sink else { return }
     let edge = traitCollection.verticalBarEdge
     // The system edge is hardware-aligned; it is not the app's text direction.
     let left = edge == .leading
