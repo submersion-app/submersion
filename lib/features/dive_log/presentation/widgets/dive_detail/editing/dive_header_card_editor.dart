@@ -327,10 +327,16 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
               setPlanned(session, planned, nextNumber: _nextNumber),
         )
       else if (session.stored.isPlanned)
-        // A plan is logged with "Mark as logged", which numbers it.
-        FormRow.display(
+        // A plan is logged with "Mark as logged", which numbers it. Shown as
+        // the switch it is, on and not to be moved here, with the reason in
+        // full: not as a row that looks editable and does nothing
+        // (issue #5577).
+        FormRow.toggle(
           label: l10n.diveLog_edit_planned_switch,
-          value: l10n.diveLog_edit_planned_switchSubtitle,
+          helpText: l10n.diveLog_edit_planned_switchSubtitle,
+          value: true,
+          enabled: false,
+          onChanged: (_) {},
         ),
     ];
   }

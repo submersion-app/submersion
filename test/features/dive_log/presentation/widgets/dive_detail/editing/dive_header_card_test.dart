@@ -527,12 +527,25 @@ void main() {
       expect(working(controller).isPlanned, isTrue);
     });
 
-    testWidgets('a stored plan shows a row that cannot be changed', (
+    // Logged with "Mark as logged", not here. Drawn as a switch that is on
+    // and cannot be moved, with the reason in full, not as a row that looks
+    // editable and does nothing (issue #5577).
+    testWidgets('a stored plan shows a switch that cannot be changed', (
       tester,
     ) async {
       await pumpEditor(tester, full.copyWith(isPlanned: true));
+      final l = l10nOf(tester);
       expect(find.byKey(const Key('dive_edit_planned_switch')), findsNothing);
-      expect(find.byType(Switch), findsOneWidget); // the favourite only
+
+      final planned = tester.widget<Switch>(
+        find.descendant(
+          of: find.widgetWithText(FormRow, l.diveLog_edit_planned_switch),
+          matching: find.byType(Switch),
+        ),
+      );
+      expect(planned.value, isTrue);
+      expect(planned.onChanged, isNull);
+      expect(find.text(l.diveLog_edit_planned_switchSubtitle), findsOneWidget);
     });
 
     // PR review: the sources load after the card opens, and a dive whose
