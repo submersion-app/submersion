@@ -763,6 +763,7 @@ void main() {
       await pumpPanel(
         tester,
         const LatestProfilePanel(),
+        locale: const Locale('en'),
         overrides: [
           homeLatestDiveProvider.overrideWith(
             (ref) async => named('Deep Dive #3'),
@@ -777,6 +778,7 @@ void main() {
       await pumpPanel(
         tester,
         const LatestProfilePanel(),
+        locale: const Locale('en'),
         overrides: [
           homeLatestDiveProvider.overrideWith((ref) async => named('   ')),
         ],
@@ -788,6 +790,7 @@ void main() {
       await pumpPanel(
         tester,
         const LatestVsAveragePanel(),
+        locale: const Locale('en'),
         overrides: [
           recentDivesProvider.overrideWith(
             (ref) async => [named('Deep Dive #3')],
@@ -813,6 +816,7 @@ void main() {
       await pumpPanel(
         tester,
         const OnThisDayPanel(),
+        locale: const Locale('en'),
         overrides: [
           onThisDayProvider.overrideWith(
             (ref) async => [named('Deep Dive #3')],

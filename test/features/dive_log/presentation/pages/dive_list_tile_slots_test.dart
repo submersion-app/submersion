@@ -49,6 +49,8 @@ void main() {
     required DiveSummary diveSummary,
   }) {
     return testApp(
+      // The assertions read English labels and number formats.
+      locale: const Locale('en'),
       overrides: [
         settingsProvider.overrideWith(
           (ref) => _TestSettingsNotifier(const AppSettings()),
