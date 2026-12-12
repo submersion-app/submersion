@@ -39,9 +39,10 @@ class NavTrackExitFixFit {
 
   /// The correction that ends [points] at [exitFix], with the route's local
   /// (0, 0) at [origin], or null when the two cannot pin it down: either
-  /// end too close to its start (see [minBaselineMetres]), or a scale
-  /// outside the range a diver can set, which means a bad fix rather than
-  /// drift.
+  /// end too close to its start (see [minBaselineMetres]), a route that
+  /// starts at least as far from [origin] as [exitFix] is (two sizes would
+  /// fit), or a scale outside the range a diver can set, which means a bad
+  /// fix rather than drift.
   ///
   /// Solved in [NavTrackCorrector.apply]'s own frame: the rotation turns
   /// every raw point about (0, 0), then the scale grows the active range
@@ -71,16 +72,18 @@ class NavTrackExitFixFit {
 
     // The corrected end is R(start + k * d), so its distance from (0, 0)
     // fixes the scale k on its own: |start + k * d| = |target|, a quadratic
-    // whose one positive root is k (the constant term is negative whenever
-    // the start sits nearer the origin than the exit fix does).
+    // in k. While the start sits nearer the origin than the exit fix does,
+    // its constant term is negative and exactly one root is positive. A
+    // start at or beyond the exit fix's distance gives two positive roots
+    // (or none) and nothing to choose between them, so no fit.
     final a = dEast * dEast + dNorth * dNorth;
     final b = 2 * (start.east * dEast + start.north * dNorth);
     final c =
         start.east * start.east +
         start.north * start.north -
         targetDistance * targetDistance;
+    if (c >= 0) return null;
     final discriminant = b * b - 4 * a * c;
-    if (discriminant < 0) return null;
     final scale = (-b + math.sqrt(discriminant)) / (2 * a);
     if (!scale.isFinite ||
         scale < NavTrackCorrection.minScaleFactor ||

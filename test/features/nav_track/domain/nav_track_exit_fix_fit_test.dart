@@ -37,7 +37,7 @@ List<NavTrackPoint> _recorded(
   ];
 }
 
-/// Points every [step] metres from [from] to [to], both included.
+/// [steps] + 1 evenly spaced points from [from] to [to], both included.
 List<({double east, double north})> _line(
   ({double east, double north}) from,
   ({double east, double north}) to, {
@@ -181,6 +181,23 @@ void main() {
       // An exit fix 2 km away would need a 20x scale: a bad fix, not drift.
       expect(
         NavTrackExitFixFit.fit(points, origin: _origin, exitFix: _at(2000, 0)),
+        isNull,
+      );
+    });
+
+    test('leaves a route that starts farther out than the exit fix alone', () {
+      // The first sample sits 60 m from the origin and the exit fix only
+      // 45 m: two sizes put the end at that distance, and nothing says
+      // which one is the drift.
+      final truePath = _line((east: 60, north: 0), (east: 0, north: 45));
+      final points = _recorded(
+        truePath,
+        recordedRotationDeg: 0,
+        recordedScale: 1,
+      );
+
+      expect(
+        NavTrackExitFixFit.fit(points, origin: _origin, exitFix: _at(0, 45)),
         isNull,
       );
     });
