@@ -42812,6 +42812,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitazioni';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get diveLog_edit_label_humidity => 'Umidità';
 
   @override
@@ -42852,6 +42855,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitazioni';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Condizioni meteo';
 
   @override
   String get diveLog_detail_label_humidity => 'Umidità';
@@ -42925,6 +42931,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Grandine';
+
+  @override
+  String get enum_weatherCondition_fog => 'Nebbia';
+
+  @override
+  String get enum_weatherCondition_haze => 'Foschia';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tempesta';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Temporale';
 
   @override
   String get columnConfig_title => 'Campi elenco dettagli immersioni';
@@ -49604,6 +49622,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitazioni';
 
   @override
+  String get enum_diveField_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get enum_diveField_humidity => 'Umidità';
 
   @override
@@ -49791,6 +49812,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Condizioni';
 
   @override
   String get enum_diveField_humidity_short => 'Umid.';
@@ -61718,6 +61742,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pioggia, neve e altre precipitazioni nelle tue immersioni';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'Condizioni meteo';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Nebbia, foschia e tempeste nelle tue immersioni; un\'immersione con più condizioni conta per ciascuna';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Velocità del vento';
 
   @override
@@ -64262,6 +64293,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protezione termica';
 
   @override
+  String get query_dives_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get query_dives_favorite => 'Preferita';
 
   @override
@@ -65370,6 +65404,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'precipitazioni';
+
+  @override
+  String get rules_field_weatherConditions => 'condizioni meteo';
 
   @override
   String get rules_field_humidity => 'umidità';

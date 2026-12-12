@@ -25932,6 +25932,10 @@
   "diveLog_edit_label_windDirection": "Wind Direction",
   "diveLog_edit_label_cloudCover": "Cloud Cover",
   "diveLog_edit_label_precipitation": "Precipitation",
+  "diveLog_edit_label_weatherConditions": "Weather Conditions",
+  "@diveLog_edit_label_weatherConditions": {
+    "description": "Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor"
+  },
   "diveLog_edit_label_humidity": "Humidity",
   "diveLog_edit_label_weatherDescription": "Weather Description",
   "diveLog_edit_button_fetchWeather": "Fetch Weather",
@@ -25945,6 +25949,10 @@
   "diveLog_detail_label_windDirection": "Wind Direction",
   "diveLog_detail_label_cloudCover": "Cloud Cover",
   "diveLog_detail_label_precipitation": "Precipitation",
+  "diveLog_detail_label_weatherConditions": "Weather Conditions",
+  "@diveLog_detail_label_weatherConditions": {
+    "description": "Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail"
+  },
   "diveLog_detail_label_humidity": "Humidity",
   "diveLog_detail_label_weatherDescription": "Description",
   "diveLog_detail_weatherSourceOpenMeteo": "via Open-Meteo",
@@ -25967,6 +25975,22 @@
   "enum_precipitation_snow": "Snow",
   "enum_precipitation_sleet": "Sleet",
   "enum_precipitation_hail": "Hail",
+  "enum_weatherCondition_fog": "Fog",
+  "@enum_weatherCondition_fog": {
+    "description": "A weather condition on a dive: fog"
+  },
+  "enum_weatherCondition_haze": "Haze",
+  "@enum_weatherCondition_haze": {
+    "description": "A weather condition on a dive: haze (dry, hazy air)"
+  },
+  "enum_weatherCondition_storm": "Storm",
+  "@enum_weatherCondition_storm": {
+    "description": "A weather condition on a dive: storm (strong wind)"
+  },
+  "enum_weatherCondition_thunderstorm": "Thunderstorm",
+  "@enum_weatherCondition_thunderstorm": {
+    "description": "A weather condition on a dive: thunderstorm"
+  },
   "columnConfig_title": "Dive Details List Fields",
   "columnConfig_viewMode": "View Mode",
   "columnConfig_visibleColumns": "Visible Columns",
@@ -30730,6 +30754,10 @@
   "enum_diveField_windSpeed": "Wind Speed",
   "enum_diveField_cloudCover": "Cloud Cover",
   "enum_diveField_precipitation": "Precipitation",
+  "enum_diveField_weatherConditions": "Weather Conditions",
+  "@enum_diveField_weatherConditions": {
+    "description": "Dive list column: the weather conditions (fog, haze, storm, thunderstorm)"
+  },
   "enum_diveField_humidity": "Humidity",
   "enum_diveField_weatherDescription": "Weather",
   "enum_diveField_surfaceConditions": "Surface Conditions",
@@ -30793,6 +30821,10 @@
   "enum_diveField_windSpeed_short": "Wind",
   "enum_diveField_cloudCover_short": "Cloud",
   "enum_diveField_precipitation_short": "Precip",
+  "enum_diveField_weatherConditions_short": "Conditions",
+  "@enum_diveField_weatherConditions_short": {
+    "description": "Short dive list column header for the weather conditions"
+  },
   "enum_diveField_humidity_short": "Humid",
   "tableEditor_skip_ambiguousRow": "{key} names more than one row",
   "@tableEditor_skip_ambiguousRow": {"placeholders": {"key": {"type": "String"}}},
@@ -36734,6 +36766,14 @@
   "@insights_conditions_precipitation_subtitle": {
     "description": "Subtitle of the precipitation card"
   },
+  "insights_conditions_weatherConditions_title": "Weather Conditions",
+  "@insights_conditions_weatherConditions_title": {
+    "description": "Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)"
+  },
+  "insights_conditions_weatherConditions_subtitle": "Fog, haze and storms on your dives; a dive with several counts under each",
+  "@insights_conditions_weatherConditions_subtitle": {
+    "description": "Subtitle of the weather conditions card; a dive with more than one condition is counted once under each"
+  },
   "insights_conditions_windSpeed_title": "Wind Speed",
   "@insights_conditions_windSpeed_title": {
     "description": "Title of the card counting dives per wind-speed band"
@@ -38377,6 +38417,10 @@
   "@query_dives_exitMethod": {"description": "Field label in the query builder"},
   "query_dives_exposureProtection": "Exposure protection",
   "@query_dives_exposureProtection": {"description": "Field label in the query builder"},
+  "query_dives_weatherConditions": "Weather conditions",
+  "@query_dives_weatherConditions": {
+    "description": "Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)"
+  },
   "query_dives_favorite": "Favorite",
   "@query_dives_favorite": {"description": "Field label in the query builder"},
   "query_dives_gasCount": "Number of cylinders",
@@ -39066,6 +39110,10 @@
   "@rules_field_cloudCover": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_precipitation": "precipitation",
   "@rules_field_precipitation": {"description": "Lower-case dive field name used in rule actions and change lists"},
+  "rules_field_weatherConditions": "weather conditions",
+  "@rules_field_weatherConditions": {
+    "description": "Rule action field: the weather conditions of a dive, in a sentence"
+  },
   "rules_field_humidity": "humidity",
   "@rules_field_humidity": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_weatherDescription": "weather description",

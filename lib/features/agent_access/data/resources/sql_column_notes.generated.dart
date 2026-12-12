@@ -545,6 +545,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'visibility_min_meters': 'low end of a visibility range in meters, inclusive',
     'water_type': 'The dive\'s own water type',
     'weather_code': 'Raw WMO weather code from the forecast provider',
+    'weather_conditions': 'fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition names written by weather_conditions.dart',
     'weather_fetched_at': 'Unix seconds',
     'weather_source': 'enum: WeatherSource.name',
     'weighting_feedback': 'Weighting feedback: \'correct\' | \'overweighted\' | \'underweighted\'',

@@ -66611,6 +66611,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get diveLog_edit_label_precipitation;
 
+  /// Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_edit_label_weatherConditions;
+
   /// No description provided for @diveLog_edit_label_humidity.
   ///
   /// In en, this message translates to:
@@ -66688,6 +66694,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precipitation'**
   String get diveLog_detail_label_precipitation;
+
+  /// Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_detail_label_weatherConditions;
 
   /// No description provided for @diveLog_detail_label_humidity.
   ///
@@ -66814,6 +66826,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hail'**
   String get enum_precipitation_hail;
+
+  /// A weather condition on a dive: fog
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get enum_weatherCondition_fog;
+
+  /// A weather condition on a dive: haze (dry, hazy air)
+  ///
+  /// In en, this message translates to:
+  /// **'Haze'**
+  String get enum_weatherCondition_haze;
+
+  /// A weather condition on a dive: storm (strong wind)
+  ///
+  /// In en, this message translates to:
+  /// **'Storm'**
+  String get enum_weatherCondition_storm;
+
+  /// A weather condition on a dive: thunderstorm
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get enum_weatherCondition_thunderstorm;
 
   /// No description provided for @columnConfig_title.
   ///
@@ -77027,6 +77063,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get enum_diveField_precipitation;
 
+  /// Dive list column: the weather conditions (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get enum_diveField_weatherConditions;
+
   /// No description provided for @enum_diveField_humidity.
   ///
   /// In en, this message translates to:
@@ -77404,6 +77446,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precip'**
   String get enum_diveField_precipitation_short;
+
+  /// Short dive list column header for the weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get enum_diveField_weatherConditions_short;
 
   /// No description provided for @enum_diveField_humidity_short.
   ///
@@ -96248,6 +96296,18 @@ abstract class AppLocalizations {
   /// **'Rain, snow and other precipitation on your dives'**
   String get insights_conditions_precipitation_subtitle;
 
+  /// Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get insights_conditions_weatherConditions_title;
+
+  /// Subtitle of the weather conditions card; a dive with more than one condition is counted once under each
+  ///
+  /// In en, this message translates to:
+  /// **'Fog, haze and storms on your dives; a dive with several counts under each'**
+  String get insights_conditions_weatherConditions_subtitle;
+
   /// Title of the card counting dives per wind-speed band
   ///
   /// In en, this message translates to:
@@ -100165,6 +100225,12 @@ abstract class AppLocalizations {
   /// **'Exposure protection'**
   String get query_dives_exposureProtection;
 
+  /// Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather conditions'**
+  String get query_dives_weatherConditions;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -102252,6 +102318,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'precipitation'**
   String get rules_field_precipitation;
+
+  /// Rule action field: the weather conditions of a dive, in a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'weather conditions'**
+  String get rules_field_weatherConditions;
 
   /// Lower-case dive field name used in rule actions and change lists
   ///

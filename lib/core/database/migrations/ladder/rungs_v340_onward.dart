@@ -689,5 +689,11 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 437: main holds 436 and open work (#5536) claims 435.
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
+
+    // v438: dives.weather_conditions (issue #5578). Column only, no
+    // backfill (dives whose stored forecast code says fog start with none);
+    // re-asserted in beforeOpen. The floor does not move.
+    if (from < 438) await _assertDiveWeatherConditionsColumn();
+    if (from < 438) await reportProgress();
   }
 }
