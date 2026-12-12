@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as accounts;
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/lightroom/adobe_ims_auth_manager.dart';
 import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -80,12 +81,16 @@ class _LightroomService extends LightroomScanService {
 
   final asked = <String>[];
 
+  /// Thrown by every accept, when set.
+  Exception? fail;
+
   @override
   Future<PreparedMedia?> prepareSuggestion({
     required accounts.ConnectedAccount account,
     required domain.PendingPhotoSuggestion suggestion,
   }) async {
     asked.add(suggestion.id);
+    if (fail case final error?) throw error;
     return _prepared(suggestion);
   }
 }
@@ -249,6 +254,48 @@ void main() {
 
     expect(lightroomService.asked, ['s2']);
     expect(sittingMedia(session).added.single.preview.id, 'row-s2');
+  });
+
+  testWidgets("a suggestion of an account no longer known is no one's", (
+    tester,
+  ) async {
+    // A removed Immich account's suggestion names an account that is
+    // neither Immich's nor Lightroom's: never read as a Lightroom asset.
+    final was = lightroomUiEnabled;
+    lightroomUiEnabled = true;
+    addTearDown(() => lightroomUiEnabled = was);
+    await pump(
+      tester,
+      openSitting(),
+      suggestions: [_suggestion('s2', 'lr1'), _suggestion('s9', 'removed')],
+    );
+
+    expect(find.text('Suggested from Lightroom'), findsOneWidget);
+    expect(find.byTooltip('Add to this dive'), findsOneWidget);
+  });
+
+  testWidgets('a Lightroom accept that fails says so in its own words', (
+    tester,
+  ) async {
+    final was = lightroomUiEnabled;
+    lightroomUiEnabled = true;
+    addTearDown(() => lightroomUiEnabled = was);
+    final session = openSitting();
+    final (_, lightroomService, _) = await pump(
+      tester,
+      session,
+      suggestions: [_suggestion('s2', 'lr1')],
+    );
+    lightroomService.fail = const CloudStorageException(
+      'Lightroom session expired',
+    );
+
+    await tester.tap(find.byTooltip('Add to this dive'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lightroom session expired'), findsOneWidget);
+    expect(find.textContaining('Immich'), findsNothing);
+    expect(sittingMedia(session).added, isEmpty);
   });
 
   testWidgets('hides the suggestions of an account with no key here', (

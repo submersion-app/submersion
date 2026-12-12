@@ -25,9 +25,17 @@ bool isThumbOnlyMedia(
 }) {
   if (item.sourceType != MediaSourceType.serviceConnector) return false;
   if (item.mediaType == MediaType.video) return true;
-  final accountId = item.connectorAccountId;
-  return accountId != null && !lightroomAccountIds.contains(accountId);
+  return thumbOnlyAsksAccounts(item) &&
+      !lightroomAccountIds.contains(item.connectorAccountId);
 }
+
+/// Whether [isThumbOnlyMedia]'s answer for [item] depends on which accounts
+/// are Lightroom's: only a connector photo that names an account. A caller
+/// that must query the accounts asks for no other item.
+bool thumbOnlyAsksAccounts(MediaItem item) =>
+    item.sourceType == MediaSourceType.serviceConnector &&
+    item.mediaType != MediaType.video &&
+    item.connectorAccountId != null;
 
 /// Whether [item]'s stamps were made in a store other than [storeId]
 /// (issue #3569): it names another store and still carries a stamp. With

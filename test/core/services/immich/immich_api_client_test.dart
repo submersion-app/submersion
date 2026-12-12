@@ -365,6 +365,27 @@ void main() {
       );
     });
 
+    test('a photo turned a quarter keeps the size it shows at', () {
+      ImmichAsset asset(Object? orientation) => ImmichAsset.fromJson({
+        'id': 'p1',
+        'type': 'IMAGE',
+        'localDateTime': '2026-05-01T10:00:00.000Z',
+        'exifInfo': {
+          'exifImageWidth': 4032,
+          'exifImageHeight': 3024,
+          'orientation': orientation,
+        },
+      })!;
+
+      // Held upright: EXIF 6 and 8 (and Immich's 90 and -90) turn it.
+      for (final turned in ['6', '8', '5', '7', '90', '-90', 6]) {
+        expect((asset(turned).width, asset(turned).height), (3024, 4032));
+      }
+      for (final upright in ['1', '3', null, 'sideways']) {
+        expect((asset(upright).width, asset(upright).height), (4032, 3024));
+      }
+    });
+
     test('an offset-less localDateTime keeps its digits', () {
       final a = ImmichAsset.fromJson({
         'id': 'p1',
@@ -423,6 +444,48 @@ void main() {
     expect(normalizeImmichBaseUrl('https://photos.example.com/#/'), isNull);
   });
 
+  test('normalizeImmichBaseUrl gives one server one address', () {
+    // The account is keyed on it: case and a default port mint none.
+    expect(
+      normalizeImmichBaseUrl('HTTPS://Photos.Example.COM/'),
+      'https://photos.example.com',
+    );
+    expect(
+      normalizeImmichBaseUrl('https://photos.example.com:443'),
+      'https://photos.example.com',
+    );
+    expect(
+      normalizeImmichBaseUrl('http://Photos.local:2283'),
+      'http://photos.local:2283',
+    );
+  });
+
+  test('a body that stops arriving reads as unreachable, in time', () async {
+    // Headers come, then nothing: each wait for the body is bounded too.
+    final api = ImmichApiClient(
+      baseUrl,
+      apiKey,
+      client: _StalledBodyClient(),
+      responseTimeout: const Duration(milliseconds: 20),
+    );
+    await expectLater(api.me(), throwsKind(ImmichErrorKind.unreachable));
+    await expectLater(
+      api.thumbnail('a1'),
+      throwsKind(ImmichErrorKind.unreachable),
+    );
+  });
+
+  test('a shared original that stops arriving fails its stream', () async {
+    final api = ImmichApiClient(
+      baseUrl,
+      apiKey,
+      client: _StalledBodyClient(),
+      responseTimeout: const Duration(milliseconds: 20),
+    );
+    final body = await api.originalStream('a1');
+    await expectLater(body.drain<void>(), throwsA(isA<TimeoutException>()));
+  });
+
   test('a server that never answers reads as unreachable, in time', () async {
     final hung = Completer<http.StreamedResponse>();
     final api = ImmichApiClient(
@@ -466,4 +529,12 @@ class _HangingClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) => response;
+}
+
+/// A client that answers every request with a 200 and a body that never
+/// arrives.
+class _StalledBodyClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      http.StreamedResponse(StreamController<List<int>>().stream, 200);
 }

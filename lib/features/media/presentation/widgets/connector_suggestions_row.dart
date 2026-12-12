@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as accounts;
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
@@ -54,6 +55,7 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
     final immichIds = ref.watch(immichAccountIdsProvider);
     final immichSignedIn =
         ref.watch(immichSignedInIdsProvider).value ?? const <String>{};
+    final lightroomId = ref.watch(lightroomAccountProvider).value?.id;
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
@@ -71,14 +73,21 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
               held.contains('remote:${s.connectorAccountId}:$assetId')) {
             continue;
           }
-          final source = immichIds.contains(s.connectorAccountId)
+          // Lightroom's only when it names no account (from before
+          // accounts) or the Lightroom one: a removed Immich account's
+          // suggestion must never be read as a Lightroom asset.
+          final accountId = s.connectorAccountId;
+          final source = immichIds.contains(accountId)
               ? _Source.immich
-              : _Source.lightroom;
+              : accountId == null || accountId == lightroomId
+              ? _Source.lightroom
+              : null;
           final shown = switch (source) {
-            _Source.immich => immichSignedIn.contains(s.connectorAccountId),
+            _Source.immich => immichSignedIn.contains(accountId),
             _Source.lightroom => lightroomUiEnabled,
+            null => false,
           };
-          if (shown) (bySource[source] ??= []).add(s);
+          if (shown) (bySource[source!] ??= []).add(s);
         }
         if (bySource.isEmpty) return const SizedBox.shrink();
         return Column(
@@ -181,9 +190,13 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
       }
     } on Exception catch (e) {
       if (messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(immichErrorText(l10n, e))),
-        );
+        // Each source in its own words, as its scan words a failure.
+        final text = switch (source) {
+          _Source.immich => immichErrorText(l10n, e),
+          _Source.lightroom =>
+            e is CloudStorageException ? e.displayMessage : e.toString(),
+        };
+        messenger.showSnackBar(SnackBar(content: Text(text)));
       }
       return;
     }

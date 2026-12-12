@@ -25,9 +25,14 @@ class _FakeImmich {
     this.timeline = const [],
     this.albums = const [],
     this.albumAssets = const {},
+    this.albumsStatus,
   });
 
   final List<Map<String, Object?>> timeline;
+
+  /// The status the album list answers with in place of the list (403: a
+  /// key without `album.read`).
+  final int? albumsStatus;
   final List<Map<String, Object?>> albums;
   final Map<String, List<Map<String, Object?>>> albumAssets;
 
@@ -75,6 +80,7 @@ class _FakeImmich {
       return _json({'id': 'me', 'name': 'Eric', 'email': 'e@example.com'});
     }
     if (path == '/api/albums') {
+      if (albumsStatus case final status?) return http.Response('', status);
       // With `shared` every shared album (the user's own shared ones
       // included), as Immich lists them.
       expect(request.url.queryParameters['shared'], 'true');
@@ -620,5 +626,45 @@ void main() {
       (await mediaRepository.getMediaForDive(dive.id)).single.remoteAssetId,
       'fromBuddy',
     );
+  });
+
+  test('a refused album list still lets the timeline match', () async {
+    // A key without album.read: the scan keeps what the timeline found
+    // rather than failing as if the key were refused.
+    final dive = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    final server = _FakeImmich(
+      timeline: [_asset('mine', '2026-07-01T10:30:00.000Z')],
+      albumsStatus: 403,
+    );
+
+    final summary = await service(
+      server,
+    ).scanDives(account: account, dives: [dive]);
+
+    expect(summary.attached, 1);
+    expect(server.albumReads, isEmpty);
+  });
+
+  test('inSpans finds a time in any of many sorted spans', () {
+    final spans = [
+      for (var day = 1; day <= 30; day++)
+        (
+          start: DateTime.utc(2026, 7, day, 9),
+          end: DateTime.utc(2026, 7, day, 12),
+        ),
+    ];
+    bool at(int day, int hour) =>
+        ImmichScanService.inSpans(DateTime.utc(2026, 7, day, hour), spans);
+
+    expect(at(1, 9), isTrue);
+    expect(at(15, 10), isTrue);
+    expect(at(30, 12), isTrue);
+    expect(at(15, 13), isFalse);
+    expect(at(1, 8), isFalse);
+    expect(at(30, 13), isFalse);
+    expect(ImmichScanService.inSpans(DateTime.utc(2026), const []), isFalse);
   });
 }

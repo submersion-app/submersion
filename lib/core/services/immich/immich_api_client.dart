@@ -39,8 +39,10 @@ bool immichKeyRejectedMessage(String message) => message.startsWith(
   'ImmichApiException(${ImmichErrorKind.keyRejected.name},',
 );
 
-/// Trims [raw] and strips trailing slashes and `/api`. Null unless it is an
-/// http or https URL with a host.
+/// Trims [raw] and strips trailing slashes and `/api`, with the scheme and
+/// host in lower case and no default port: the account is keyed on this,
+/// so one server typed two ways is one account. Null unless it is an http
+/// or https URL with a host.
 String? normalizeImmichBaseUrl(String raw) {
   var url = raw.trim().replaceAll(RegExp(r'/+$'), '');
   if (url.endsWith('/api')) {
@@ -52,7 +54,7 @@ String? normalizeImmichBaseUrl(String raw) {
   // The /api paths go after the address: a query or fragment would take
   // them in, and every request would reach the server's home page.
   if (uri.hasQuery || uri.hasFragment) return null;
-  return url;
+  return uri.toString();
 }
 
 /// Read-only Immich client. The API key travels in the `x-api-key` header
@@ -66,8 +68,9 @@ class ImmichApiClient {
   }) : _client = client ?? http.Client(),
        headers = Map.unmodifiable({'x-api-key': apiKey});
 
-  /// How long a request waits for the server to start answering. A body
-  /// may take longer (a video's original streams for as long as it needs).
+  /// How long a request waits for the server to start answering, and then
+  /// for each next part of the answer. A body that keeps arriving takes as
+  /// long as it needs (a video's original streams for minutes).
   static const Duration defaultResponseTimeout = Duration(seconds: 30);
 
   /// Normalized, see [normalizeImmichBaseUrl].
@@ -216,8 +219,13 @@ class ImmichApiClient {
       throw const ImmichApiException(ImmichErrorKind.unreachable);
     }
     final status = response.statusCode;
-    if (status >= 200 && status < 300) return response.stream;
-    await response.stream.drain<void>();
+    final body = _paced(response.stream);
+    if (status >= 200 && status < 300) return body;
+    try {
+      await body.drain<void>();
+    } on Object {
+      // The status already says what went wrong.
+    }
     throw _statusError(status);
   }
 
@@ -246,8 +254,18 @@ class ImmichApiClient {
     request.headers.addAll(headers);
     final http.Response response;
     try {
+      final streamed = await _client.send(request).timeout(responseTimeout);
       response = await http.Response.fromStream(
-        await _client.send(request).timeout(responseTimeout),
+        http.StreamedResponse(
+          _paced(streamed.stream),
+          streamed.statusCode,
+          contentLength: streamed.contentLength,
+          request: streamed.request,
+          headers: streamed.headers,
+          isRedirect: streamed.isRedirect,
+          persistentConnection: streamed.persistentConnection,
+          reasonPhrase: streamed.reasonPhrase,
+        ),
       );
     } on Object {
       throw const ImmichApiException(ImmichErrorKind.unreachable);
@@ -256,6 +274,12 @@ class ImmichApiClient {
     if (status >= 200 && status < 300) return response;
     throw _statusError(status);
   }
+
+  /// [body] failing with a `TimeoutException` once no part of it arrives
+  /// for [responseTimeout]: a server that sends its headers and then stops
+  /// would otherwise hold the read for good.
+  Stream<List<int>> _paced(Stream<List<int>> body) =>
+      body.timeout(responseTimeout);
 
   static ImmichApiException _statusError(int status) => switch (status) {
     401 || 403 => const ImmichApiException(ImmichErrorKind.keyRejected),

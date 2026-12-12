@@ -75,6 +75,27 @@ void main() {
       expect(isThumbOnlyMedia(photo), isFalse);
     });
 
+    test('only a connector photo naming an account asks for the accounts', () {
+      // The upload pipeline queries every account for this: it must skip
+      // the gallery photos, files and videos a backfill is mostly made of.
+      final photo = item(sourceType: MediaSourceType.serviceConnector);
+      expect(
+        thumbOnlyAsksAccounts(photo.copyWith(connectorAccountId: 'immich1')),
+        isTrue,
+      );
+      expect(thumbOnlyAsksAccounts(photo), isFalse);
+      expect(
+        thumbOnlyAsksAccounts(
+          photo.copyWith(
+            connectorAccountId: 'immich1',
+            mediaType: MediaType.video,
+          ),
+        ),
+        isFalse,
+      );
+      expect(thumbOnlyAsksAccounts(item()), isFalse);
+    });
+
     test('a connector video with no thumb stamp is not backed up', () {
       expect(
         isBackedUp(

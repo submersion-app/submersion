@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
@@ -31,9 +32,10 @@ typedef ConnectorVideoShare = Future<File?> Function(MediaItem item);
 /// null for any other item, without the account's key on this device, or
 /// when the download fails. A Lightroom video has no original to fetch.
 ///
-/// The download streams to a `.part` file renamed when complete, so a file
-/// already in the share folder is whole and is used again (a share that
-/// falls back to the original after a failed colour correction).
+/// The download streams to a `.part` file of its own, renamed when
+/// complete, so a file already in the share folder is whole and is used
+/// again (a share that falls back to the original after a failed colour
+/// correction).
 final connectorVideoShareProvider = Provider<ConnectorVideoShare>(
   (ref) =>
       (item) => _downloadImmichVideo(ref, item),
@@ -56,8 +58,13 @@ Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
     filename: connectorVideoShareName(item),
   );
   if (await target.exists() && await target.length() > 0) return target;
+  // A part file of this download's own: two shares of one video at once
+  // would otherwise write into the same file.
   final part = File(
-    p.join(p.dirname(target.path), '${p.basename(target.path)}.part'),
+    p.join(
+      p.dirname(target.path),
+      '${p.basename(target.path)}.${const Uuid().v4()}.part',
+    ),
   );
   try {
     final sink = part.openWrite();

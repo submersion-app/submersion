@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
@@ -94,32 +96,45 @@ Future<void> runImmichScanForDivesInSitting<T>(
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.settings_immich_scan_running)),
   );
-  try {
-    final rows = [
-      for (final account in accounts)
-        if (signedIn.contains(account.id))
-          for (final dive in dives)
-            ...await service.prepareForDive(
-              account: account,
-              dive: dive,
-              albumIds: await ref
-                  .read(immichConnectorStateProvider(account.id))
-                  .albumIds(),
-              includePartners: await ref
-                  .read(immichConnectorStateProvider(account.id))
-                  .includePartners(),
-            ),
-    ];
-    if (rows.isEmpty) {
-      _replaceSnackBar(messenger, l10n.media_diveScan_noPhotosFound);
-      return;
+  // An asset two accounts see (a partner's, a shared album's) is one photo:
+  // held once, under the account that found it first, or the sitting's.
+  final assetIds = <String>{
+    for (final held in sittingMedia(session).added)
+      if (held.preview.sourceType == MediaSourceType.serviceConnector)
+        ?held.preview.remoteAssetId,
+  };
+  final rows = <PreparedMedia>[];
+  // One account that fails loses only its own photos.
+  Exception? failure;
+  for (final account in accounts) {
+    if (!signedIn.contains(account.id)) continue;
+    final state = ref.read(immichConnectorStateProvider(account.id));
+    try {
+      final albumIds = await state.albumIds();
+      final includePartners = await state.includePartners();
+      for (final dive in dives) {
+        for (final row in await service.prepareForDive(
+          account: account,
+          dive: dive,
+          albumIds: albumIds,
+          includePartners: includePartners,
+        )) {
+          final assetId = row.item.remoteAssetId;
+          if (assetId == null || assetIds.add(assetId)) rows.add(row);
+        }
+      }
+    } on Exception catch (e) {
+      failure ??= e;
     }
-    _replaceSnackBar(messenger, null);
-    if (session.isDisposed || session.isFrozen) return;
-    addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
-  } on Exception catch (e) {
-    _replaceSnackBar(messenger, _scanErrorText(l10n, e));
   }
+  final failed = failure == null ? null : _scanErrorText(l10n, failure);
+  if (rows.isEmpty) {
+    _replaceSnackBar(messenger, failed ?? l10n.media_diveScan_noPhotosFound);
+    return;
+  }
+  _replaceSnackBar(messenger, failed);
+  if (session.isDisposed || session.isFrozen) return;
+  addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
 }
 
 /// Replaces the running scan's snackbar with [text], if any. Skips a

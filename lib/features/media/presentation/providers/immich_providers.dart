@@ -211,10 +211,14 @@ const Duration immichPollInterval = Duration(hours: 6);
 /// this device and auto-poll on, at most once per [immichPollInterval].
 /// A failure is kept as the account's last error and logged; it never
 /// stops the other accounts. Not where media is read-only (a browser).
+///
+/// Reads the accounts once: watching them would poll again at every account
+/// refresh (a sync, a sign-in elsewhere), behind a poll still running or
+/// after one that failed, which leaves no poll time to wait on.
 final immichAutoPollProvider = FutureProvider<void>((ref) async {
   if (!ref.read(deviceCapabilitiesProvider).mediaAttach) return;
-  final accounts = await ref.watch(immichAccountsProvider.future);
-  final signedIn = await ref.watch(immichSignedInIdsProvider.future);
+  final accounts = await ref.read(immichAccountsProvider.future);
+  final signedIn = await ref.read(immichSignedInIdsProvider.future);
   final service = ref.read(immichScanServiceProvider);
   for (final account in accounts) {
     if (!signedIn.contains(account.id)) continue;

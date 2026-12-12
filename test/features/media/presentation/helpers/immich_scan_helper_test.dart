@@ -38,6 +38,9 @@ class _FakeScanService extends ImmichScanService {
   final partnersAsked = <bool>[];
   Object? throwOnScan;
 
+  /// A failure for one account's scans only.
+  Map<String, Object> throwFor = const {};
+
   /// Held open until completed, so a test can close the page mid-scan.
   Completer<void>? gate;
 
@@ -74,6 +77,7 @@ class _FakeScanService extends ImmichScanService {
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
+    if (throwFor[account.id] case final error?) throw error;
     return found[account.id] ?? const [];
   }
 }
@@ -108,17 +112,18 @@ domain.ConnectedAccount _account(String id) => domain.ConnectedAccount(
   updatedAt: DateTime.utc(2026, 7, 1),
 );
 
-MediaItem _found(String id, String assetId) => MediaItem(
-  id: id,
-  diveId: 'd1',
-  mediaType: MediaType.photo,
-  sourceType: MediaSourceType.serviceConnector,
-  connectorAccountId: 'acc-1',
-  remoteAssetId: assetId,
-  takenAt: DateTime.utc(2026, 7, 1, 10, 30),
-  createdAt: DateTime.utc(2026, 7, 1),
-  updatedAt: DateTime.utc(2026, 7, 1),
-);
+MediaItem _found(String id, String assetId, {String account = 'acc-1'}) =>
+    MediaItem(
+      id: id,
+      diveId: 'd1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: account,
+      remoteAssetId: assetId,
+      takenAt: DateTime.utc(2026, 7, 1, 10, 30),
+      createdAt: DateTime.utc(2026, 7, 1),
+      updatedAt: DateTime.utc(2026, 7, 1),
+    );
 
 void main() {
   final dives = [
@@ -336,6 +341,67 @@ void main() {
         'im1',
       ]);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('an asset two accounts see is held once', (tester) async {
+      // Partners, or a shared album: both accounts find the same photo.
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service.found = {
+        'acc-1': [(item: _found('m1', 'shared'), enrichment: null)],
+        'acc-2': [
+          (item: _found('m2', 'shared', account: 'acc-2'), enrichment: null),
+          (item: _found('m3', 'own', account: 'acc-2'), enrichment: null),
+        ],
+      };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(
+        [
+          for (final a in sittingMedia(session).added)
+            (a.preview.connectorAccountId, a.preview.remoteAssetId),
+        ],
+        [('acc-1', 'shared'), ('acc-2', 'own')],
+      );
+    });
+
+    testWidgets("one account's failure keeps the others' photos", (
+      tester,
+    ) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..throwFor = {
+          'acc-1': const ImmichApiException(
+            ImmichErrorKind.status,
+            statusCode: 502,
+          ),
+        }
+        ..found = {
+          'acc-2': [
+            (item: _found('m2', 'im2', account: 'acc-2'), enrichment: null),
+          ],
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
+        'im2',
+      ]);
+      expect(find.text('The server answered with error 502'), findsOneWidget);
     });
 
     testWidgets('reads only the albums chosen for the account', (tester) async {

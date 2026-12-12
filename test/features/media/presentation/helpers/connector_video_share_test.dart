@@ -1,9 +1,37 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
+import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+import 'package:submersion/core/services/accounts/account_credentials_store.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/adapters/immich_account_adapter.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+
+import '../../../../helpers/fake_path_provider.dart';
+import '../../../../helpers/temp_dir.dart';
+import '../../../../support/fake_keychain_storage.dart';
+
+/// The temporary folder in [path].
+class _TempPathProvider extends PathProviderPlatform
+    with MockPlatformInterfaceMixin {
+  _TempPathProvider(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getTemporaryPath() async => path;
+}
 
 MediaItem _video(String? name) => MediaItem(
   id: 'm1',
@@ -43,5 +71,52 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  test('two shares of one video at once each get the whole file', () async {
+    final temp = await Directory.systemTemp.createTemp('connector_share_');
+    addTearDown(() => deleteTempDir(temp));
+    useFakePathProvider(_TempPathProvider(temp.path));
+    // Both downloads are under way before either receives a byte.
+    var started = 0;
+    final both = Completer<void>();
+    final adapter = ImmichAccountAdapter(
+      credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
+      httpClient: MockClient.streaming((request, _) async {
+        if (++started == 2) both.complete();
+        await both.future;
+        return http.StreamedResponse(
+          Stream.fromIterable([
+            [1, 2, 3],
+            [4, 5, 6],
+          ]),
+          200,
+        );
+      }),
+    );
+    await adapter.saveApiKey('immich1', 'test-key');
+    final account = ConnectedAccount(
+      id: 'immich1',
+      kind: AccountKind.immich,
+      label: 'immich.example.test',
+      accountIdentifier: 'https://immich.example.test',
+      createdAt: DateTime.utc(2026, 7, 1),
+      updatedAt: DateTime.utc(2026, 7, 1),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        immichAccountsProvider.overrideWith((ref) async => [account]),
+        immichAccountAdapterProvider.overrideWithValue(adapter),
+      ],
+    );
+    addTearDown(container.dispose);
+    final share = container.read(connectorVideoShareProvider);
+    final item = _video('VID_1.mp4');
+
+    final files = await Future.wait([share(item), share(item)]);
+
+    for (final file in files) {
+      expect(await file!.readAsBytes(), [1, 2, 3, 4, 5, 6]);
+    }
   });
 }

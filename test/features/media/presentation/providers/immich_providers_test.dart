@@ -19,6 +19,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/features/media/data/services/connector_scan_core.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
@@ -79,6 +80,36 @@ class _WrongAdapter extends AccountProviderAdapter {
 
   @override
   Future<void> disconnect(domain.ConnectedAccount account) async {}
+}
+
+/// A scan service whose poll only counts, and fails with [error] if set.
+class _PollCounter extends Fake implements ImmichScanService {
+  int polls = 0;
+  Object? error;
+
+  @override
+  Future<ConnectorScanSummary> poll({
+    required domain.ConnectedAccount account,
+    required ConnectorScanState state,
+  }) async {
+    polls++;
+    if (error case final error?) throw error;
+    return ConnectorScanSummary();
+  }
+}
+
+/// Auto-poll on, never polled, errors kept in memory: no database needed.
+class _PollState extends Fake implements ImmichConnectorState {
+  final errors = <String?>[];
+
+  @override
+  Future<bool> autoPollEnabled() async => true;
+
+  @override
+  Future<DateTime?> lastPollAt() async => null;
+
+  @override
+  Future<void> setLastError(String? message) async => errors.add(message);
 }
 
 /// Gives [immichStreamPlayback] a [Ref] to read with.
@@ -433,5 +464,44 @@ void main() {
   test('immichScanServiceProvider builds a scan service', () {
     final c = container(const []);
     expect(c.read(immichScanServiceProvider), isA<ImmichScanService>());
+  });
+
+  group('immichAutoPollProvider', () {
+    test('polls once a launch, however often the accounts refresh', () async {
+      // A failed poll stamps no poll time: were the accounts watched, every
+      // refresh (a sync, a sign-in) would ask the server again.
+      await adapter.saveApiKey('acc-1', _key);
+      final service = _PollCounter()
+        ..error = const ImmichApiException(ImmichErrorKind.unreachable);
+      final state = _PollState();
+      final accounts = _FakeAccounts([_account('acc-1')]);
+      final c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          connectedAccountsRepositoryProvider.overrideWithValue(accounts),
+          accountProviderRegistryProvider.overrideWithValue(
+            AccountProviderRegistry([adapter]),
+          ),
+          immichScanServiceProvider.overrideWithValue(service),
+          immichConnectorStateProvider.overrideWith((ref, id) => state),
+        ],
+      );
+      addTearDown(() async {
+        c.dispose();
+        await accounts.changes.close();
+      });
+
+      await c.read(immichAutoPollProvider.future);
+      expect(service.polls, 1);
+      expect(state.errors.single, contains('unreachable'));
+
+      refreshImmichState(c.invalidate);
+      accounts.changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      await c.read(immichAccountsProvider.future);
+      await c.read(immichAutoPollProvider.future);
+
+      expect(service.polls, 1);
+    });
   });
 }

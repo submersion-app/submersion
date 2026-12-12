@@ -10,6 +10,10 @@ double? _double(Object? value) => value is num ? value.toDouble() : null;
 
 int? _int(Object? value) => value is num ? value.toInt() : null;
 
+/// EXIF orientations that turn the picture a quarter (5 to 8), and the
+/// degrees Immich writes for some files instead.
+const Set<String> _quarterTurns = {'5', '6', '7', '8', '90', '-90'};
+
 /// The Immich user an API key belongs to.
 class ImmichUser {
   const ImmichUser({required this.id, required this.name, required this.email});
@@ -130,13 +134,18 @@ class ImmichAsset {
       if (takenAt == null || (type != 'IMAGE' && type != 'VIDEO')) return null;
       final exif = json['exifInfo'];
       final exifMap = exif is Map ? exif : const {};
+      // EXIF sizes are the sensor's: a photo the camera held upright is
+      // turned a quarter by its orientation, and shows them swapped.
+      final turned = _quarterTurns.contains('${exifMap['orientation']}');
+      final exifWidth = _int(exifMap['exifImageWidth']);
+      final exifHeight = _int(exifMap['exifImageHeight']);
       return ImmichAsset(
         id: id,
         isVideo: type == 'VIDEO',
         originalFileName: _string(json['originalFileName']) ?? '',
         takenAt: takenAt,
-        width: _int(exifMap['exifImageWidth']) ?? _int(json['width']),
-        height: _int(exifMap['exifImageHeight']) ?? _int(json['height']),
+        width: (turned ? exifHeight : exifWidth) ?? _int(json['width']),
+        height: (turned ? exifWidth : exifHeight) ?? _int(json['height']),
         latitude: _double(exifMap['latitude']),
         longitude: _double(exifMap['longitude']),
         duration: parseImmichDuration(json['duration']),

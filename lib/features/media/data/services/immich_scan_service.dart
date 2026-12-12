@@ -194,13 +194,10 @@ class ImmichScanService {
     if (api == null) throw const ImmichNotSignedInException();
     final spans = ConnectorScanCore.mergeWindows(bounds);
     final assets = await _fetch(api, spans, albumIds, includePartners);
-    bool inSpan(ImmichAsset a) => spans.any(
-      (s) => !a.takenAt.isBefore(s.start) && !a.takenAt.isAfter(s.end),
-    );
     return _core.match(
       [
         for (final asset in assets)
-          if (inSpan(asset)) _toConnectorAsset(asset),
+          if (inSpans(asset.takenAt, spans)) _toConnectorAsset(asset),
       ],
       bounds: bounds,
       summary: summary,
@@ -245,7 +242,7 @@ class ImmichScanService {
     final after = spans.first.start.subtract(utcOffsetMargin);
     final before = spans.last.end.add(utcOffsetMargin);
     final albums = albumIds.isEmpty
-        ? [for (final album in await api.albums()) album.id]
+        ? await _sharedAlbumIds(api, timelineRead: readTimeline)
         : albumIds;
     for (final albumId in albums) {
       // An album deleted or unshared meanwhile skips only that album.
@@ -256,6 +253,42 @@ class ImmichScanService {
       }
     }
     return byId.values;
+  }
+
+  /// The ids of the shared albums the user sees. Once the timeline was
+  /// read, a list the server refuses (a key without `album.read`) or fails
+  /// to give reads as none: the timeline's matches still count.
+  Future<List<String>> _sharedAlbumIds(
+    ImmichApiClient api, {
+    required bool timelineRead,
+  }) async {
+    try {
+      return [for (final album in await api.albums()) album.id];
+    } on ImmichApiException catch (e) {
+      if (!timelineRead) rethrow;
+      _log.warning('Immich shared albums not read: ${e.kind.name}');
+      return const [];
+    }
+  }
+
+  /// Whether [t] lies in one of [spans], which are sorted and disjoint
+  /// ([ConnectorScanCore.mergeWindows]): a binary search, as a scan of a
+  /// whole logbook checks every asset against thousands of spans.
+  static bool inSpans(DateTime t, List<ConnectorScanSpan> spans) {
+    var low = 0;
+    var high = spans.length - 1;
+    while (low <= high) {
+      final middle = (low + high) >> 1;
+      final span = spans[middle];
+      if (t.isBefore(span.start)) {
+        high = middle - 1;
+      } else if (t.isAfter(span.end)) {
+        low = middle + 1;
+      } else {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// [spans] each widened by [utcOffsetMargin], then merged: dives on

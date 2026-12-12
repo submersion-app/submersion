@@ -103,7 +103,8 @@ class MediaUploadPipeline {
     category: LogCategory.media,
   );
 
-  /// Asked per item: connector rows of other accounts are thumb-only.
+  /// Asked for a connector photo of some account, the one item whose
+  /// answer depends on it: connector rows of other accounts are thumb-only.
   final Future<Set<String>> Function()? _lightroomAccountIds;
 
   /// Connector videos never download their original in v1 (Lightroom spec:
@@ -114,7 +115,11 @@ class MediaUploadPipeline {
   /// phase can tell a poster frame from a playable original.
   Future<bool> _isThumbOnly(MediaItem item) async => isThumbOnlyMedia(
     item,
-    lightroomAccountIds: await _lightroomAccountIds?.call() ?? const {},
+    // A query over every account: skipped for the gallery photos, local
+    // files and connector videos a backfill is mostly made of.
+    lightroomAccountIds: thumbOnlyAsksAccounts(item)
+        ? await _lightroomAccountIds?.call() ?? const {}
+        : const {},
   );
 
   /// Abandons the provider-side sessions of resumable uploads whose queue
