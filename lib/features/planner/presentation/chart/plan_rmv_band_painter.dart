@@ -21,7 +21,7 @@ class PlanRmvBandPainter extends CustomPainter {
   final List<CanvasRmvBand> bands;
 
   /// The band's height in logical pixels, inside the plot's bottom edge.
-  static const double height = 6;
+  static const double height = 8;
 
   Color colorOf(BailoutRmvPhaseKind kind) => switch (kind) {
     BailoutRmvPhaseKind.problemSolving => palette.rmvProblemSolving,

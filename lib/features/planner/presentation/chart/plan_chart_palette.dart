@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 
 /// Theme-derived colors for the plan profile chart. Every color comes from
@@ -82,6 +83,9 @@ class PlanChartPalette {
   }) {
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
+    final status =
+        theme.extension<StatusColors>() ??
+        (dark ? StatusColors.dark : StatusColors.light);
     Color tint(Color base, Color over, double amount) =>
         Color.alphaBlend(over.withValues(alpha: amount), base);
     return PlanChartPalette(
@@ -116,8 +120,10 @@ class PlanChartPalette {
       readoutBorder: scheme.outline.withValues(alpha: 0.3),
       readoutText: scheme.onSurface,
       rmvProblemSolving: scheme.tertiary,
-      rmvHypercapnia: scheme.error,
-      rmvStressed: scheme.secondary,
+      // The elevated rates in the theme's alert and warning hues, so they
+      // stand apart from the calm deco phase in every preset.
+      rmvHypercapnia: status.alert.accent,
+      rmvStressed: status.warn.accent,
       rmvDeco: scheme.primary,
     );
   }
