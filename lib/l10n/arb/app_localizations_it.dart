@@ -35092,6 +35092,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un\'immersione conta come bibombola quando una bombola ha il ruolo Bibombola, e come sidemount quando le sue bombole sono Sidemount sinistra e Sidemount destra.';
 
   @override
+  String get insights_gas_tankConfig_extrasNote =>
+      'Gas deco conta le immersioni che portavano una bombola con il ruolo Deco. Più gas conta le immersioni in cui sono state respirate due miscele diverse in circuito aperto. La bombola con cui inizia un\'immersione conta sempre come respirata, un\'altra quando un cambio gas la indica o la sua pressione scende; un\'immersione senza profilo, cambio gas o calo di pressione conta tutte le bombole.';
+
+  @override
   String insights_gas_twinSetReview_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -69599,7 +69603,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Come erano configurate le bombole in ogni immersione, in base ai ruoli registrati.';
+      'Come erano configurate le bombole in ogni immersione. Ogni riga è contata in base ai ruoli registrati, tranne che Rebreather conta anche le immersioni con un rebreather come modalità immersione e Più gas conta le miscele respirate.';
 
   @override
   String get info_insights_sacRecords_summary =>
