@@ -221,6 +221,36 @@ String formatAmountOnly(double amount, String currencyCode) {
   }
 }
 
+/// An amount with the currency it is in, for a value that has to carry both
+/// to where it is shown, such as a table cell. Sorts by amount, then by code,
+/// so a column of prices still orders by size.
+class MoneyAmount implements Comparable<MoneyAmount> {
+  const MoneyAmount(this.amount, this.currency);
+
+  final double amount;
+
+  /// The ISO code as stored: may be blank or lowercase on legacy rows.
+  final String currency;
+
+  @override
+  int compareTo(MoneyAmount other) {
+    final byAmount = amount.compareTo(other.amount);
+    return byAmount != 0 ? byAmount : currency.compareTo(other.currency);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MoneyAmount &&
+      other.amount == amount &&
+      other.currency == currency;
+
+  @override
+  int get hashCode => Object.hash(amount, currency);
+
+  @override
+  String toString() => 'MoneyAmount($amount, $currency)';
+}
+
 /// [code] trimmed and upper-cased, or [fallback] when blank: legacy rows can
 /// carry an empty or lowercase code, and each must land in one bucket.
 String normalizeCurrencyCode(String code, {required String fallback}) {

@@ -142,6 +142,30 @@ void main() {
     });
   });
 
+  group('MoneyAmount', () {
+    test('sorts by amount, then by currency code', () {
+      final sorted = [
+        const MoneyAmount(50, 'USD'),
+        const MoneyAmount(20, 'MXN'),
+        const MoneyAmount(20, 'CAD'),
+      ]..sort();
+      expect(sorted, const [
+        MoneyAmount(20, 'CAD'),
+        MoneyAmount(20, 'MXN'),
+        MoneyAmount(50, 'USD'),
+      ]);
+    });
+
+    test('is equal by value', () {
+      expect(const MoneyAmount(1, 'EUR'), const MoneyAmount(1, 'EUR'));
+      expect(
+        const MoneyAmount(1, 'EUR').hashCode,
+        const MoneyAmount(1, 'EUR').hashCode,
+      );
+      expect(const MoneyAmount(1, 'EUR'), isNot(const MoneyAmount(1, 'USD')));
+    });
+  });
+
   group('formatAmountOnly', () {
     test('formats the number without a currency symbol or code', () {
       expect(formatAmountOnly(1234.5, 'USD'), '1,234.50');
