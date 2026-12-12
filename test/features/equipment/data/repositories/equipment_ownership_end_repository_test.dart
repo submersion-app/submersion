@@ -93,6 +93,30 @@ void main() {
     expect(stored!.ownershipEndDate, isNull);
   });
 
+  test('reactivating lost gear keeps it lost, and so keeps its date', () async {
+    // Reactivating clears only retired and sold (#636); a Lost item stays
+    // Lost, so its Lost on date still describes it.
+    final lostOn = DateTime(2010, 2, 1);
+    final item = await repository.createEquipment(
+      regulator(
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: '',
+            key: EquipmentAttrKeys.ownershipEndDate,
+            valueNum: lostOn.millisecondsSinceEpoch.toDouble(),
+          ),
+        ],
+      ).copyWith(status: EquipmentStatus.lost, isActive: false),
+    );
+
+    await repository.reactivateEquipment(item.id);
+
+    final stored = await repository.getEquipmentById(item.id);
+    expect(stored!.isActive, isTrue);
+    expect(stored.status, EquipmentStatus.lost);
+    expect(stored.ownershipEndDate, lostOn);
+  });
+
   test('retiring an item that is gone writes no orphan date', () async {
     await repository.retireEquipment('no-such-item');
 
