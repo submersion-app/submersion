@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
@@ -11,11 +14,14 @@ import 'package:submersion/features/auto_update/presentation/providers/update_pr
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/main_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/list_memory_scope.dart';
@@ -24,6 +30,7 @@ import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_preferences.dart';
 
 import '../../helpers/main_scaffold_stubs.dart';
+import '../../helpers/mock_providers.dart' show MockCurrentDiverIdNotifier;
 
 Future<Widget> _buildTestApp({
   String initialLocation = '/dashboard',
@@ -363,6 +370,78 @@ void main() {
       expect(find.text('Recording GPS track · 3 points'), findsOneWidget);
     });
 
+    for (final edge in ['left', 'right']) {
+      testWidgets('active strips clear both insets with a $edge rail', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(951, 669);
+        tester.view.padding = const FakeViewPadding(top: 20, bottom: 34);
+        tester.view.viewPadding = tester.view.padding;
+        addTearDown(tester.view.reset);
+        final diver = MockCurrentDiverIdNotifier();
+        await diver.setCurrentDiver('d1');
+        final recording = StreamController<GpsRecorderState>();
+        addTearDown(recording.close);
+        await tester.pumpWidget(
+          await _buildTestApp(
+            extraOverrides: [
+              systemBarLayoutProvider.overrideWith(
+                (ref) => Stream.value(
+                  SystemBarLayout(edge: edge, top: 136, bottom: 34),
+                ),
+              ),
+              currentDiverIdProvider.overrideWith((ref) => diver),
+              gpsRecorderStateProvider.overrideWith((ref) => recording.stream),
+              speciesBatchProgressProvider.overrideWithValue(
+                const SpeciesBatchProgress(
+                  diveNumber: 1,
+                  diveCount: 10,
+                  itemsDone: 10,
+                  itemsTotal: 100,
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        recording.add(
+          const GpsRecorderState(
+            status: GpsRecorderStatus.recording,
+            trackId: 't1',
+            pointCount: 3,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final batch = tester.getRect(
+          find.byKey(const ValueKey('species_batch_strip')),
+        );
+        final gps = tester.getRect(find.byType(GpsRecordingStrip));
+        final page = tester.getRect(find.text('Dashboard'));
+        expect(batch.top, 20);
+        expect(page.top, batch.bottom);
+        expect(page.bottom, gps.top);
+        expect(gps.bottom, 669 - 34);
+        expect(
+          tester.getRect(find.text('Entered water')).bottom,
+          lessThanOrEqualTo(gps.bottom),
+        );
+        expect(
+          MediaQuery.paddingOf(tester.element(find.text('Dashboard'))).bottom,
+          0,
+        );
+
+        recording.add(const GpsRecorderState());
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.text('Dashboard')).bottom, 669);
+        expect(
+          MediaQuery.paddingOf(tester.element(find.text('Dashboard'))).bottom,
+          34,
+        );
+      }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+    }
+
     testWidgets('recording strip is absent while idle', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -383,6 +462,51 @@ void main() {
 
       expect(find.byType(NavigationBar), findsOneWidget);
     });
+
+    testWidgets('system bar changes preserve the selected page state', (
+      tester,
+    ) async {
+      final layouts = StreamController<SystemBarLayout?>();
+      addTearDown(layouts.close);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(466, 678);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        await _buildTestApp(
+          dashboard: const _CounterPage(),
+          extraOverrides: [
+            systemBarLayoutProvider.overrideWith((ref) => layouts.stream),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('count 0'));
+      for (final pose in [
+        (const Size(466, 678), const SystemBarLayout(edge: 'right', top: 136)),
+        (const Size(951, 669), const SystemBarLayout(edge: 'right', top: 80)),
+        (const Size(669, 951), const SystemBarLayout(edge: 'horizontal')),
+        (const Size(466, 678), const SystemBarLayout(edge: 'left', top: 80)),
+      ]) {
+        tester.view.physicalSize = pose.$1;
+        layouts.add(pose.$2);
+        await tester.pumpAndSettle();
+        expect(find.text('count 1'), findsOneWidget);
+        if (pose.$2.isVertical) {
+          final rail = tester.getRect(find.byType(NavigationRail));
+          expect(rail.top, pose.$2.top);
+          if (pose.$2.edge == 'right') {
+            expect(rail.right, pose.$1.width);
+          } else {
+            expect(rail.left, 0);
+          }
+          expect(find.byType(NavigationBar), findsNothing);
+        } else {
+          expect(find.byType(NavigationRail), findsNothing);
+          expect(find.byType(NavigationBar), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
     testWidgets(
       'a phone build viewing an overflow route highlights the More tab',

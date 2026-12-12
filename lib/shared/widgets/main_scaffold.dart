@@ -3,20 +3,23 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/back_navigation.dart';
+import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_exit_dialog.dart';
+import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
 import 'package:submersion/shared/widgets/master_detail/list_memory_scope.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/nav/nav_bar_label_fit.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/nav/nav_order_provider.dart';
@@ -109,19 +112,19 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   /// its page sits in. On phone the bar slots and the More sheet compete
   /// together, and a winner in the sheet selects More.
   ///
-  /// [railDestinations] is only read when [isWideScreen] is true, and
+  /// [railDestinations] is only read when [showRail] is true, and
   /// [primaryDestinations] and [overflowDestinations] only when it is false,
   /// so the caller may pass empty lists for the surface it is not rendering
   /// rather than subscribing to that surface's order.
   int _calculateSelectedIndex(
     BuildContext context, {
-    required bool isWideScreen,
+    required bool showRail,
     required List<NavDestination> railDestinations,
     required List<NavDestination> primaryDestinations,
     required List<NavDestination> overflowDestinations,
   }) {
     final location = GoRouterState.of(context).uri;
-    return isWideScreen
+    return showRail
         ? railSelectedIndex(railDestinations, location)
         : phoneSelectedIndex(
             primary: primaryDestinations,
@@ -289,118 +292,166 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final viewSize = MediaQuery.sizeOf(context);
-    final screenWidth = viewSize.width;
-    final isWideScreen = screenWidth >= 800;
-    final isDesktopExtended = screenWidth >= 1200;
+    final systemBar = ref.watch(systemBarLayoutProvider).value;
+    final vertical = systemBar?.isVertical ?? false;
+    final showRail = ResponsiveBreakpoints.usesNavigationRail(
+      context,
+      systemVertical: systemBar?.isVertical,
+    );
+    final isDesktopExtended = ResponsiveBreakpoints.isDesktopExtended(context);
     final navAccent = _navAccentLookup(context);
     // Each surface reads its own setting (#3222); only one of the two is
     // ever rendered per build, matching how railDestinations below only
-    // watches its provider on wide screens.
-    final alwaysHideLabels = isWideScreen
+    // watches its provider while the rail is shown.
+    final alwaysHideLabels = showRail
         ? ref.watch(navAlwaysHideLabelsDesktopProvider).value ?? false
         : ref.watch(navAlwaysHideLabelsPhoneProvider).value ?? false;
-    // Watched only on wide screens: building this provider kicks off a
-    // settings read for the rail order, and a phone never renders a rail.
-    // Riverpod rebuilds subscriptions each build, so a resize into rail
-    // width picks it up on that build.
-    final railDestinations = isWideScreen
+    // Building this provider kicks off a settings read for the rail order.
+    // Riverpod subscribes to it when a resize first shows the rail.
+    final railDestinations = showRail
         ? ref.watch(navRailDestinationsProvider)
         : const <NavDestination>[];
-    // Only computed on narrow screens, mirroring railDestinations above: a
-    // rail never renders the primary/overflow split, so a wide build has no
-    // reason to subscribe to the phone order or the slot-count inputs.
-    final primarySlotCount = isWideScreen
+    // The primary and overflow destinations belong to the bottom bar.
+    final primarySlotCount = showRail
         ? kMinPhonePrimarySlotCount
-        : currentPhonePrimarySlotCount(ref, viewSize);
-    final primaryDestinations = isWideScreen
+        : currentPhonePrimarySlotCount(ref, MediaQuery.sizeOf(context));
+    final primaryDestinations = showRail
         ? const <NavDestination>[]
         : ref.watch(navPrimaryDestinationsProvider(primarySlotCount));
-    final overflowDestinations = isWideScreen
+    final overflowDestinations = showRail
         ? const <NavDestination>[]
         : ref.watch(navOverflowDestinationsProvider(primarySlotCount));
     final selectedIndex = _calculateSelectedIndex(
       context,
-      isWideScreen: isWideScreen,
+      showRail: showRail,
       railDestinations: railDestinations,
       primaryDestinations: primaryDestinations,
       overflowDestinations: overflowDestinations,
     );
 
-    if (isWideScreen) {
-      // Desktop/Tablet layout with NavigationRail
+    if (showRail) {
       // Only allow collapse toggle when screen is wide enough for extended mode.
       // With no manual override yet, the always-hide-labels setting decides
       // whether the rail starts extended (#1424); the arrow below can always
       // override that for the rest of this session.
       final isCollapsed = _isCollapsedOverride ?? alwaysHideLabels;
-      final showExtended = isDesktopExtended && !isCollapsed;
+      final showExtended = !vertical && isDesktopExtended && !isCollapsed;
+      final recording =
+          vertical &&
+          ref.watch(
+            activeGpsRecordingProvider.select((state) => state != null),
+          );
+      // Reject stale window-sized frames before they reach NavigationRail,
+      // which requires minWidth <= minExtendedWidth.
+      const extendedWidth = 190.0;
+      final railWidth = switch (systemBar?.width) {
+        _ when !vertical => null,
+        final double width when width > 0 && width <= extendedWidth => width,
+        _ => SystemBarLayout.defaultWidth,
+      };
 
       return Scaffold(
         body: GlobalDropTarget(
           child: SafeArea(
+            top: !vertical,
+            bottom: !vertical,
+            left: !vertical || systemBar!.edge != 'left',
+            right: !vertical || systemBar!.edge != 'right',
             child: Row(
+              textDirection: vertical
+                  ? (systemBar!.edge == 'right'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr)
+                  : null,
               children: [
                 // Wrap in a scrollable container so the rail doesn't overflow
                 // on short screens (e.g. phone landscape with 13 destinations).
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: NavigationRail(
-                            extended: showExtended,
-                            minExtendedWidth: 190,
-                            trailing: const DemoExitRailButton(),
-                            trailingAtBottom: true,
-                            leading: isDesktopExtended
-                                ? IconButton(
-                                    icon: Icon(
-                                      isCollapsed
-                                          ? Icons.keyboard_double_arrow_right
-                                          : Icons.keyboard_double_arrow_left,
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        top: vertical ? systemBar!.top : 0,
+                      ),
+                      child: SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(
+                              0,
+                              constraints.maxHeight -
+                                  (vertical ? systemBar!.top : 0),
+                            ),
+                          ),
+                          child: IntrinsicHeight(
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeTop: vertical,
+                              removeLeft: vertical,
+                              removeRight: vertical,
+                              child: NavigationRail(
+                                extended: showExtended,
+                                minWidth: railWidth,
+                                minExtendedWidth: extendedWidth,
+                                trailing: const DemoExitRailButton(),
+                                trailingAtBottom: true,
+                                leading: !vertical && isDesktopExtended
+                                    ? IconButton(
+                                        icon: Icon(
+                                          isCollapsed
+                                              ? Icons
+                                                    .keyboard_double_arrow_right
+                                              : Icons
+                                                    .keyboard_double_arrow_left,
+                                        ),
+                                        tooltip: isCollapsed
+                                            ? context
+                                                  .l10n
+                                                  .nav_tooltip_expandMenu
+                                            : context
+                                                  .l10n
+                                                  .nav_tooltip_collapseMenu,
+                                        onPressed: () {
+                                          setState(() {
+                                            _isCollapsedOverride = !isCollapsed;
+                                          });
+                                        },
+                                      )
+                                    : null,
+                                selectedIndex: selectedIndex,
+                                onDestinationSelected: (index) =>
+                                    _onDestinationSelected(
+                                      index,
+                                      destinations: railDestinations,
                                     ),
-                                    tooltip: isCollapsed
-                                        ? context.l10n.nav_tooltip_expandMenu
-                                        : context.l10n.nav_tooltip_collapseMenu,
-                                    onPressed: () {
-                                      setState(() {
-                                        _isCollapsedOverride = !isCollapsed;
-                                      });
-                                    },
-                                  )
-                                : null,
-                            selectedIndex: selectedIndex,
-                            onDestinationSelected: (index) =>
-                                _onDestinationSelected(
-                                  index,
-                                  destinations: railDestinations,
-                                ),
-                            destinations: [
-                              for (final destination in railDestinations)
-                                NavigationRailDestination(
-                                  icon: _railIcon(
-                                    Icon(
-                                      destination.icon,
-                                      color: navAccent(destination.accentId),
+                                destinations: [
+                                  for (final destination in railDestinations)
+                                    NavigationRailDestination(
+                                      icon: _railIcon(
+                                        Icon(
+                                          destination.icon,
+                                          color: navAccent(
+                                            destination.accentId,
+                                          ),
+                                        ),
+                                        label: destination.label(context.l10n),
+                                        labelsHidden: !showExtended,
+                                      ),
+                                      selectedIcon: _railIcon(
+                                        Icon(
+                                          destination.selectedIcon,
+                                          color: navAccent(
+                                            destination.accentId,
+                                          ),
+                                        ),
+                                        label: destination.label(context.l10n),
+                                        labelsHidden: !showExtended,
+                                      ),
+                                      label: Text(
+                                        destination.label(context.l10n),
+                                      ),
                                     ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
-                                  ),
-                                  selectedIcon: _railIcon(
-                                    Icon(
-                                      destination.selectedIcon,
-                                      color: navAccent(destination.accentId),
-                                    ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
-                                  ),
-                                  label: Text(destination.label(context.l10n)),
-                                ),
-                            ],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -409,15 +460,30 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
                 Expanded(
-                  child: Column(
-                    children: [
-                      const UpdateBanner(),
-                      // Find species over many dives, above every page while
-                      // it runs, whether the rail is open or not (#5127).
-                      const SpeciesBatchStrip(),
-                      Expanded(child: _pageArea(widget.child)),
-                      const GpsRecordingStrip(),
-                    ],
+                  child: Builder(
+                    builder: (pageContext) => MediaQuery.removePadding(
+                      context: pageContext,
+                      removeLeft: vertical && systemBar!.edge == 'left',
+                      removeRight: vertical && systemBar!.edge == 'right',
+                      child: SafeArea(
+                        top: vertical,
+                        // With no strip, let the page scroll to the bottom
+                        // and apply the inset inside its own content.
+                        bottom: recording,
+                        left: false,
+                        right: false,
+                        child: Column(
+                          children: [
+                            const UpdateBanner(),
+                            // Find species over many dives, above every page while
+                            // it runs, whether the rail is open or not (#5127).
+                            const SpeciesBatchStrip(),
+                            Expanded(child: _pageArea(widget.child)),
+                            const GpsRecordingStrip(),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -430,15 +496,21 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     // Mobile layout with BottomNavigationBar
     return Scaffold(
       body: GlobalDropTarget(
-        child: Column(
-          children: [
-            const UpdateBanner(),
-            Expanded(child: _pageArea(widget.child)),
-            const GpsRecordingStrip(),
-            // Find species over many dives, above the bottom navigation on
-            // every page while it runs (#5127).
-            const SpeciesBatchStrip(),
-          ],
+        // The page handles the top inset and the navigation bar handles the
+        // bottom. Keep the body clear of side cutouts and the Duo status area.
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: Column(
+            children: [
+              const UpdateBanner(),
+              Expanded(child: _pageArea(widget.child)),
+              const GpsRecordingStrip(),
+              // Find species over many dives, above the bottom navigation on
+              // every page while it runs (#5127).
+              const SpeciesBatchStrip(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _buildMobileNavBar(
@@ -462,11 +534,15 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     required bool labelsHidden,
   }) {
     if (!labelsHidden) return icon;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final systemBar = ref.read(systemBarLayoutProvider).value;
+    final towardsLeft = systemBar?.isVertical == true
+        ? systemBar!.edge == 'right'
+        : Directionality.of(context) == TextDirection.rtl;
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
-      positionDelegate: (position) => _besideRail(position, towardsLeft: isRtl),
+      positionDelegate: (position) =>
+          _besideRail(position, towardsLeft: towardsLeft),
       child: icon,
     );
   }

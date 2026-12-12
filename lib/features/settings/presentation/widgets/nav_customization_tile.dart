@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -20,15 +21,17 @@ class NavCustomizationTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Preview whichever surface the user is actually looking at, using the
-    // same 800px switch MainScaffold uses to choose rail over bottom bar.
+    // Preview the surface MainScaffold shows at the current window size.
     //
     // Written as if/else rather than a ternary over a wrapped call so each
     // branch is a single, independently-attributable statement -- a
     // multi-line ternary argument otherwise reports as partly uncovered even
     // when both branches run.
     final List<NavDestination> destinations;
-    if (ResponsiveBreakpoints.isDesktop(context)) {
+    if (ResponsiveBreakpoints.usesNavigationRail(
+      context,
+      systemVertical: ref.watch(systemBarLayoutProvider).value?.isVertical,
+    )) {
       destinations = ref.watch(navRailDestinationsProvider);
     } else {
       final slotCount = currentPhonePrimarySlotCount(

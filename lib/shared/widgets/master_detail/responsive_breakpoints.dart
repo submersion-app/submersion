@@ -3,13 +3,13 @@ import 'package:flutter/widgets.dart';
 /// Centralized responsive breakpoint constants and helpers for the app.
 ///
 /// Breakpoint hierarchy:
-/// - 800px: Desktop mode (NavigationRail replaces bottom nav)
+/// - 800px: Desktop mode (default breakpoint for the navigation rail)
 /// - 1100px: Master-detail layouts activate (split view with list + detail)
 /// - 1200px: Extended NavigationRail with labels
 class ResponsiveBreakpoints {
   ResponsiveBreakpoints._();
 
-  /// Width at which desktop layout activates (NavigationRail)
+  /// Width at which the desktop layout activates.
   static const double desktop = 800.0;
 
   /// Width at which master-detail layouts activate (split view)
@@ -19,10 +19,18 @@ class ResponsiveBreakpoints {
   /// Width at which extended mode activates (NavigationRail with labels)
   static const double desktopExtended = 1200.0;
 
-  /// Check if the current screen is desktop width (>=800px)
-  /// Use for NavigationRail vs bottom nav decisions
+  /// Check if the current screen is desktop width (>=800px).
   static bool isDesktop(BuildContext context) {
     return MediaQuery.of(context).size.width >= desktop;
+  }
+
+  /// Whether the shell shows a navigation rail. Also used by its settings.
+  ///
+  /// A vertical system bar needs a rail even on the Duo's narrow outer
+  /// display. Other windows, including landscape iPhones, use [desktop].
+  static bool usesNavigationRail(BuildContext context, {bool? systemVertical}) {
+    return systemVertical == true ||
+        MediaQuery.sizeOf(context).width >= desktop;
   }
 
   /// Check if the current screen is wide enough for master-detail (>=1100px)

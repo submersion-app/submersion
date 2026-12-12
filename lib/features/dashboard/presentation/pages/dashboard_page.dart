@@ -159,6 +159,7 @@ class DashboardPage extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -213,11 +214,13 @@ class DashboardPage extends ConsumerWidget {
                       child: SpeciesBatchProgressCard(margin: _cardMargin),
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
+                      // Keep home-indicator clearance inside the scrolling
+                      // content without shortening the viewport.
+                      padding: EdgeInsets.fromLTRB(
                         Spacing.s12,
                         0,
                         Spacing.s12,
-                        Spacing.s12,
+                        Spacing.s12 + MediaQuery.paddingOf(context).bottom,
                       ),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With

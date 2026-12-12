@@ -94,7 +94,7 @@ jobs:
   # ==========================================================================
   build-ios:
     name: Build iOS
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,14 +104,11 @@ jobs:
         id: flutter-version
         run: echo "version=$(cat $FLUTTER_VERSION_FILE)" >> "$GITHUB_OUTPUT"
 
-      # device_info_plus 12.4.0 calls [NSProcessInfo isiOSAppOnVision], a
-      # selector that only exists in the iOS 26.1 SDK. The runner's default
-      # Xcode lacks it, so the iOS compile fails. Pin Xcode 26 to match the
-      # release workflow (whose iOS build compiles device_info_plus fine).
+      # The simulator build compiles Runner's iOS 27.1 bar placement APIs.
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26'
+          xcode-version: '27.1'
 
       - uses: ./.github/actions/setup-flutter
         with:
