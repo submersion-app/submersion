@@ -194,9 +194,9 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                   context,
                   icon: Icons.attach_money,
                   value: formatMoney(entry.value, entry.key, decimalDigits: 0),
-                  // The ISO code, not just the symbol: intl renders USD and
-                  // CAD alike as "$", so two totals were indistinguishable
-                  // (#1519).
+                  // The ISO code in the label too: two dollar totals once
+                  // read alike (#1519), and a screen reader announces the
+                  // label. The amount carries its own symbol (#5657).
                   label: context.l10n.equipment_summary_totalValue(entry.key),
                   color: Colors.orange,
                 ),

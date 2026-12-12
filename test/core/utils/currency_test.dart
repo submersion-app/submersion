@@ -67,8 +67,9 @@ void main() {
       expect(formatted, contains('12.5'));
     });
 
-    test('a blank code still shows the amount', () {
-      expect(formatMoney(12.5, ''), contains('12.5'));
+    test('a blank code shows the bare amount', () {
+      expect(formatMoney(12.5, ''), '12.50');
+      expect(formatMoney(12.5, '  '), '12.50');
     });
 
     test('formats zero and negative amounts', () {
@@ -97,6 +98,11 @@ void main() {
       expect(formatMoney(20, 'GBP'), '£20.00');
       expect(formatMoney(20, 'JPY'), '¥20');
       expect(formatMoney(20, 'CNY'), 'CN¥20.00');
+    });
+
+    test('a unique letter symbol stays flush with its digits', () {
+      expect(formatMoney(20, 'ZAR'), 'R20.00');
+      expect(formatMoney(20, 'MYR'), 'RM20.00');
     });
 
     test('a code stays apart from locale digits', () {

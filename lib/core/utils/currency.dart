@@ -157,8 +157,6 @@ const Set<String> _sharedSymbols = {
   'dh',
 };
 
-final RegExp _endsInLetter = RegExp(r'\p{L}$', unicode: true);
-
 /// The symbol an amount in [currencyCode] stands beside when nothing else on
 /// screen names the currency: intl's simple symbol when only that currency
 /// uses it ('EUR' -> '€', 'USD' -> '$'), a country-prefixed one for another
@@ -167,7 +165,12 @@ final RegExp _endsInLetter = RegExp(r'\p{L}$', unicode: true);
 /// string for a blank code.
 String moneySymbol(String currencyCode) {
   final code = currencyCode.trim().toUpperCase();
-  final simple = currencySymbol(code);
+  return _disambiguatedSymbol(code, currencySymbol(code));
+}
+
+/// [simple], intl's symbol for [code], kept when no other currency shares
+/// it, else swapped for a country-prefixed symbol or the code.
+String _disambiguatedSymbol(String code, String simple) {
   if (!_sharedSymbols.contains(simple)) return simple;
   if (_sharedSymbolOwners[simple] == code) return simple;
   return _prefixedSymbols[code] ?? code;
@@ -181,15 +184,16 @@ String formatMoney(double amount, String currencyCode, {int? decimalDigits}) {
   final code = currencyCode.trim().toUpperCase();
   try {
     final simple = NumberFormat.simpleCurrency(name: code);
-    final symbol = moneySymbol(code);
+    final symbol = _disambiguatedSymbol(code, simple.currencySymbol);
     final formatted = NumberFormat.currency(
       name: code,
       symbol: symbol,
       decimalDigits: decimalDigits ?? simple.decimalDigits,
     ).format(amount);
-    // A code or a word written straight onto the digits ("SEK20.00") reads
-    // as one token; CLDR puts a no-break space between them.
-    if (!_endsInLetter.hasMatch(symbol)) return formatted;
+    // A code written straight onto the digits ("SEK20.00") reads as one
+    // token; CLDR puts a no-break space between them. A real symbol, even
+    // one of letters ("R20.00"), stays flush as intl writes it.
+    if (symbol.isEmpty || symbol != code) return formatted;
     return formatted.replaceFirst(
       RegExp('${RegExp.escape(symbol)}(?=\\p{Nd})', unicode: true),
       '$symbol\u00A0',
