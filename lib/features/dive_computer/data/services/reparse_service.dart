@@ -1076,16 +1076,10 @@ class ReparseService {
       // Only the version of the library that parsed the bytes moved, as it
       // does on every dive after an app update. The row resolves whole-row by
       // clock, so a fresh stamp here would let this device's stale copy undo
-      // a primary switch, split or removal made on another device. Written
-      // without a clock or a stage: it rides with the row's next real change.
-      await (db.update(
-        db.diveDataSources,
-      )..where((t) => t.id.equals(prior.id))).write(
-        DiveDataSourcesCompanion(
-          libdivecomputerVersion: values.libdivecomputerVersion,
-          lastParsedAt: Value(now),
-        ),
-      );
+      // a primary switch, split or removal made on another device. Nor is it
+      // written without one (#2644: a peer's newer copy would clear it, and
+      // no peer would ever see it). The version is recorded with the row's
+      // next real change instead.
       return false;
     }
     await (db.update(

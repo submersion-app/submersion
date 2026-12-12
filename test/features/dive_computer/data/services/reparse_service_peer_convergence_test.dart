@@ -351,8 +351,8 @@ void main() {
   });
 
   group('the source row', () {
-    test('a re-parse that only records a new libdivecomputer version keeps '
-        'its clock and stages nothing', () async {
+    test('a re-parse that would only record a new libdivecomputer version '
+        'writes nothing, so it keeps its clock and stages nothing', () async {
       await seedDive(db);
       await reparse(version: '0.8.0');
       await publishEverything();
@@ -363,7 +363,9 @@ void main() {
       final row = await (db.select(
         db.diveDataSources,
       )..where((t) => t.id.equals('src-1'))).getSingle();
-      expect(row.libdivecomputerVersion, '0.9.1');
+      // Recorded with the row's next real change: a write without a clock
+      // breaks #2644, and one with a clock undoes a peer's primary switch.
+      expect(row.libdivecomputerVersion, '0.8.0');
       expect(await pending('diveDataSources'), isEmpty);
       expect(await hlcOf('dive_data_sources', 'src-1'), before);
     });
