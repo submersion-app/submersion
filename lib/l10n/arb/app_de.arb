@@ -18749,6 +18749,7 @@
   "query_dives_gear": "Ausrüstung",
   "query_dives_hasProfile": "Hat Profil",
   "query_dives_gas": "Gasgemisch",
+  "query_dives_timeOfDay": "Tageszeit",
   "query_dives_tankConfig": "Flaschenkonfiguration",
   "query_dives_stages": "Stage(s)",
   "query_dives_decoGas": "Dekogas",

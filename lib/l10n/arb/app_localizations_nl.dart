@@ -63831,6 +63831,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_gas => 'Gasmix';
 
   @override
+  String get query_dives_timeOfDay => 'Tijdstip';
+
+  @override
   String get query_dives_tankConfig => 'Flesconfiguratie';
 
   @override

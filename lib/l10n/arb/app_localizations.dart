@@ -100117,6 +100117,12 @@ abstract class AppLocalizations {
   /// **'Gas mix'**
   String get query_dives_gas;
 
+  /// Field label in the query builder: a dive's time of day (Dawn, Morning, Afternoon, Dusk, Night) from sunrise and sunset at its site
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get query_dives_timeOfDay;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:

@@ -64350,6 +64350,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_gas => 'Mélange gazeux';
 
   @override
+  String get query_dives_timeOfDay => 'Moment de la journée';
+
+  @override
   String get query_dives_tankConfig => 'Configuration des blocs';
 
   @override

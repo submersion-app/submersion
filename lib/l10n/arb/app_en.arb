@@ -38365,6 +38365,8 @@
   "@query_dives_hasProfile": {"description": "Field label in the query builder"},
   "query_dives_gas": "Gas mix",
   "@query_dives_gas": {"description": "Field label in the query builder: a dive's gas class (Air, Nitrox, Trimix) from its bottom gas"},
+  "query_dives_timeOfDay": "Time of day",
+  "@query_dives_timeOfDay": {"description": "Field label in the query builder: a dive's time of day (Dawn, Morning, Afternoon, Dusk, Night) from sunrise and sunset at its site"},
   "query_dives_tankConfig": "Cylinder configuration",
   "@query_dives_tankConfig": {"description": "Field label in the query builder"},
   "query_dives_stages": "Stage(s)",
