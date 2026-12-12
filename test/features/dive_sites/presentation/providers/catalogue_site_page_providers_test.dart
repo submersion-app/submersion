@@ -170,6 +170,26 @@ void main() {
       },
     );
 
+    test('a change to the diver\'s sites does not read the catalogue '
+        'again', () async {
+      final catalogue = FakeSiteCatalogue(const [_here]);
+      final container = _container(catalogue);
+      container.listen(catalogueNearbyProvider('here'), (_, _) {});
+      await container.read(catalogueNearbyProvider('here').future);
+      expect(catalogue.nearCalls, 2);
+
+      container.read(_mineProvider.notifier).state = [
+        _mine('added', location: const GeoPoint(58.89, -3.1)),
+      ];
+      await container.read(sitesWithCountsProvider.future);
+
+      final nearby = await container.read(
+        catalogueNearbyProvider('here').future,
+      );
+      expect(nearby.yours.map((s) => s.site.id), ['added']);
+      expect(catalogue.nearCalls, 2);
+    });
+
     test('empty for a record the catalogue does not hold', () async {
       final container = _container(FakeSiteCatalogue());
 
@@ -294,6 +314,56 @@ void main() {
         );
       },
     );
+
+    test('follows the diver\'s other sites without reading the catalogue '
+        'again', () async {
+      final catalogue = FakeSiteCatalogue(const [neighbour]);
+      final container = _container(
+        catalogue,
+        mine: [_mine('mine', location: const GeoPoint(58.9, -3.1))],
+      );
+      container.listen(siteNearbyProvider('mine'), (_, _) {});
+      expect(
+        (await container.read(siteNearbyProvider('mine').future)).yours,
+        isEmpty,
+      );
+      expect(catalogue.nearCalls, 2);
+
+      // A dive saved or a site added reloads the diver's list.
+      container.read(_mineProvider.notifier).state = [
+        _mine('mine', location: const GeoPoint(58.9, -3.1)),
+        _mine('added', location: const GeoPoint(58.89, -3.1)),
+      ];
+      await container.read(sitesWithCountsProvider.future);
+
+      final nearby = await container.read(siteNearbyProvider('mine').future);
+      expect(nearby.yours.map((s) => s.site.id), ['added']);
+      expect(nearby.builtIn.map((r) => r.record.id), ['neighbour']);
+      expect(catalogue.nearCalls, 2);
+    });
+
+    test('reads again when a catalogue import lands', () async {
+      final catalogue = FakeSiteCatalogue();
+      final container = _container(
+        catalogue,
+        mine: [_mine('mine', location: const GeoPoint(58.9, -3.1))],
+      );
+      container.listen(siteNearbyProvider('mine'), (_, _) {});
+      expect(
+        (await container.read(siteNearbyProvider('mine').future)).isEmpty,
+        isTrue,
+      );
+
+      catalogue.sites = [neighbour];
+      container.read(siteCatalogueRevisionProvider.notifier).state++;
+
+      expect(
+        (await container.read(
+          siteNearbyProvider('mine').future,
+        )).builtIn.map((r) => r.record.id),
+        ['neighbour'],
+      );
+    });
 
     test('empty, and nothing read, for a site without coordinates or one '
         'that is not there', () async {

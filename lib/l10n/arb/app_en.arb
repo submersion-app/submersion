@@ -8537,7 +8537,7 @@
   "diveSites_builtInPage_about": "About",
   "@diveSites_builtInPage_about": {"description": "Built-in site page card title: what the catalogue says about the site"},
   "diveSites_builtInPage_nearbyYours": "Your sites",
-  "@diveSites_builtInPage_nearbyYours": {"description": "Built-in site page, Nearby card: heading of the diver's own sites"},
+  "@diveSites_builtInPage_nearbyYours": {"description": "Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites"},
   "diveSites_builtInPage_source": "Source",
   "@diveSites_builtInPage_source": {"description": "Built-in site page card title and link label: where the record came from"},
   "diveSites_builtInPage_credit": "Credit: {credit}",
