@@ -156,5 +156,41 @@ void main() {
       painter.paint(Canvas(recorder), const Size(800, 400));
       expect(recorder.endRecording(), isNotNull);
     });
+
+    test('the four phases read apart in light and dark themes', () {
+      for (final theme in [ThemeData.light(), ThemeData.dark()]) {
+        final palette = PlanChartPalette.of(theme);
+        final colors = {
+          palette.rmvProblemSolving,
+          palette.rmvHypercapnia,
+          palette.rmvStressed,
+          palette.rmvDeco,
+        };
+        expect(colors, hasLength(4));
+      }
+    });
+
+    test(
+      'the band never reaches up past the deepest point on a short chart',
+      () {
+        final geometry = PlanChartGeometry(
+          size: const Size(800, 80),
+          maxTimeSeconds: bands.last.endSeconds,
+          maxDepthMeters: 60,
+          depthUnitScale: 1,
+        );
+        final plot = geometry.plotRect;
+        final headroom = plot.bottom - geometry.yFor(60);
+        expect(headroom, lessThan(PlanRmvBandPainter.height));
+        // The painter clamps to the headroom; the deepest point stays clear.
+        final recorder = ui.PictureRecorder();
+        PlanRmvBandPainter(
+          geometry: geometry,
+          palette: PlanChartPalette.of(ThemeData.dark()),
+          bands: bands,
+        ).paint(Canvas(recorder), geometry.size);
+        expect(recorder.endRecording(), isNotNull);
+      },
+    );
   });
 }

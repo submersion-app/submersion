@@ -9,7 +9,19 @@ import 'package:submersion/features/planner/domain/services/schedule_minutes.dar
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The name of a bailout breathing-rate phase (issue #5646).
+String rmvPhaseName(AppLocalizations l10n, BailoutRmvPhaseKind kind) =>
+    switch (kind) {
+      BailoutRmvPhaseKind.problemSolving =>
+        l10n.plannerCanvas_rmvPhase_problemSolving,
+      BailoutRmvPhaseKind.hypercapnia =>
+        l10n.plannerCanvas_rmvPhase_hypercapnia,
+      BailoutRmvPhaseKind.stressed => l10n.plannerCanvas_rmvPhase_stressed,
+      BailoutRmvPhaseKind.deco => l10n.plannerCanvas_rmvPhase_deco,
+    };
 
 /// The runtime, depth and time left at the scrub cursor, and on the bailout
 /// chart the breathing-rate phase there (issue #5646).
@@ -52,14 +64,7 @@ class PlanScrubReadout extends ConsumerWidget {
     final band = rmvBand;
     if (band != null) {
       final l10n = context.l10n;
-      final phase = switch (band.kind) {
-        BailoutRmvPhaseKind.problemSolving =>
-          l10n.plannerCanvas_rmvPhase_problemSolving,
-        BailoutRmvPhaseKind.hypercapnia =>
-          l10n.plannerCanvas_rmvPhase_hypercapnia,
-        BailoutRmvPhaseKind.stressed => l10n.plannerCanvas_rmvPhase_stressed,
-        BailoutRmvPhaseKind.deco => l10n.plannerCanvas_rmvPhase_deco,
-      };
+      final phase = rmvPhaseName(l10n, band.kind);
       text +=
           ' · ${l10n.plannerCanvas_scrub_rmv(phase, units.formatRmv(band.amv))}';
     }

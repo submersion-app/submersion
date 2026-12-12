@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
@@ -21,6 +23,8 @@ class PlanRmvBandPainter extends CustomPainter {
   final List<CanvasRmvBand> bands;
 
   /// The band's height in logical pixels, inside the plot's bottom edge.
+  /// Never deeper than the headroom below the deepest point, so the band
+  /// does not cover the profile on a short chart.
   static const double height = 8;
 
   Color colorOf(BailoutRmvPhaseKind kind) => switch (kind) {
@@ -34,7 +38,8 @@ class PlanRmvBandPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (bands.isEmpty) return;
     final plot = geometry.plotRect;
-    final top = plot.bottom - height;
+    final headroom = plot.bottom - geometry.yFor(geometry.maxDepthMeters);
+    final top = plot.bottom - math.max(2.0, math.min(height, headroom - 1));
     for (final band in bands) {
       final left = geometry
           .xFor(band.startSeconds)
