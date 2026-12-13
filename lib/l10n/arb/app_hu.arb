@@ -5726,6 +5726,7 @@
   "gpsTrack_edit_splitWarning": "A felosztás két nyomvonalat hoz létre és törli az eredetit. Ezt nem lehet visszavonni.",
   "gpsTrack_edit_cancel": "Mégse",
   "gpsTrack_import_action": "Nyomvonal importálása...",
+  "gpsTrack_import_fromFile": "Fájl importálása...",
   "gpsTrack_import_reviewTitle": "Importálás ellenőrzése",
   "gpsTrack_import_timezone": "Rögzítés helye",
   "gpsTrack_import_timezoneHint": "A fájlban szereplő idők UTC szerintiek. Add meg a rögzítés időzónáját, hogy illeszkedjen a merüléseidhez.",
@@ -10347,6 +10348,9 @@
   "transfer_appBar_title": "Átvitel",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Merülések importálása az Apple HealthKiten keresztül",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Útvonalak letöltése",
+  "transfer_computers_seacraftEncSubtitle": "Víz alatti útvonalak a navigációs konzolról",
   "transfer_computers_appleWatchTitle": "Importálás Apple Watch-ról",
   "transfer_computers_autoConnect_downloadingSnackbar": "Letöltés innen: {name}...",
   "transfer_computers_autoConnect_searching": "Ismert számítógépek keresése...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "Kilépsz a letöltésből?",
   "seacraftEnc_download_leaveMessage": "A még töltődő vagy nem mentett útvonalak elvesznek. Később újra letöltheted őket.",
   "seacraftEnc_download_leave": "Kilépés",
-  "seacraftEnc_download_stay": "Maradok"
+  "seacraftEnc_download_stay": "Maradok",
+  "seacraftEnc_download_stop": "Leállítás",
+  "seacraftEnc_download_selectAll": "Összes kijelölése",
+  "seacraftEnc_download_selectNone": "Kijelölés törlése",
+  "seacraftEnc_download_failedDamaged": "Sérült adatok. Próbálja újra.",
+  "seacraftEnc_download_failedNoAnswer": "A konzol nem válaszol.",
+  "seacraftEnc_download_failedConnection": "Megszakadt a kapcsolat.",
+  "seacraftEnc_download_recordedAt": "Rögzítve: {date}"
 }

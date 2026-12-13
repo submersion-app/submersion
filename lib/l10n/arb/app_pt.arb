@@ -6007,6 +6007,7 @@
   "gpsTrack_edit_splitWarning": "Dividir cria duas trilhas e remove a original. Não é possível desfazer.",
   "gpsTrack_edit_cancel": "Cancelar",
   "gpsTrack_import_action": "Importar trilha...",
+  "gpsTrack_import_fromFile": "Importar arquivo...",
   "gpsTrack_import_reviewTitle": "Rever importação",
   "gpsTrack_import_timezone": "Gravada em",
   "gpsTrack_import_timezoneHint": "As horas no ficheiro estão em UTC. Defina o fuso em que a trilha foi gravada para coincidir com os seus mergulhos.",
@@ -10628,6 +10629,9 @@
   "transfer_appBar_title": "Transferência",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Importar mergulhos via Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Baixar rotas",
+  "transfer_computers_seacraftEncSubtitle": "Rotas subaquáticas do console de navegação",
   "transfer_computers_appleWatchTitle": "Importar do Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "Baixando de {name}...",
   "transfer_computers_autoConnect_searching": "Procurando computadores conhecidos...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "Sair do download?",
   "seacraftEnc_download_leaveMessage": "As rotas ainda baixando ou não salvas serão perdidas. Você pode baixá-las novamente mais tarde.",
   "seacraftEnc_download_leave": "Sair",
-  "seacraftEnc_download_stay": "Ficar"
+  "seacraftEnc_download_stay": "Ficar",
+  "seacraftEnc_download_stop": "Parar",
+  "seacraftEnc_download_selectAll": "Selecionar tudo",
+  "seacraftEnc_download_selectNone": "Desmarcar tudo",
+  "seacraftEnc_download_failedDamaged": "Dados danificados. Tente novamente.",
+  "seacraftEnc_download_failedNoAnswer": "O console parou de responder.",
+  "seacraftEnc_download_failedConnection": "A conexão foi perdida.",
+  "seacraftEnc_download_recordedAt": "Gravada em {date}"
 }

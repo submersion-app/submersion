@@ -59331,6 +59331,24 @@ abstract class AppLocalizations {
   /// **'Import dives via Apple HealthKit'**
   String get transfer_computers_appleWatchSubtitle;
 
+  /// No description provided for @transfer_computers_seacraftEncHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Seacraft ENC'**
+  String get transfer_computers_seacraftEncHeader;
+
+  /// No description provided for @transfer_computers_seacraftEncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download routes'**
+  String get transfer_computers_seacraftEncTitle;
+
+  /// No description provided for @transfer_computers_seacraftEncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Underwater routes from the navigation console'**
+  String get transfer_computers_seacraftEncSubtitle;
+
   /// No description provided for @transfer_computers_appleWatchTitle.
   ///
   /// In en, this message translates to:
@@ -65217,6 +65235,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import track...'**
   String get gpsTrack_import_action;
+
+  /// No description provided for @gpsTrack_import_fromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file...'**
+  String get gpsTrack_import_fromFile;
 
   /// No description provided for @gpsTrack_import_reviewTitle.
   ///
@@ -112301,6 +112325,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay'**
   String get seacraftEnc_download_stay;
+
+  /// No description provided for @seacraftEnc_download_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get seacraftEnc_download_stop;
+
+  /// No description provided for @seacraftEnc_download_selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get seacraftEnc_download_selectAll;
+
+  /// No description provided for @seacraftEnc_download_selectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get seacraftEnc_download_selectNone;
+
+  /// No description provided for @seacraftEnc_download_failedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged data. Try again.'**
+  String get seacraftEnc_download_failedDamaged;
+
+  /// No description provided for @seacraftEnc_download_failedNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The console stopped answering.'**
+  String get seacraftEnc_download_failedNoAnswer;
+
+  /// No description provided for @seacraftEnc_download_failedConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost.'**
+  String get seacraftEnc_download_failedConnection;
+
+  /// No description provided for @seacraftEnc_download_recordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {date}'**
+  String seacraftEnc_download_recordedAt(String date);
 }
 
 class _AppLocalizationsDelegate

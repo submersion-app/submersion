@@ -37599,6 +37599,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Duiken importeren via Apple HealthKit';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => 'Routes downloaden';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle =>
+      'Onderwaterroutes van de navigatieconsole';
+
+  @override
   String get transfer_computers_appleWatchTitle =>
       'Importeren vanaf Apple Watch';
 
@@ -41673,6 +41683,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Track importeren...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Bestand importeren...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Import controleren';
@@ -71852,4 +71865,30 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'Blijven';
+
+  @override
+  String get seacraftEnc_download_stop => 'Stoppen';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Alles selecteren';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Niets selecteren';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Beschadigde gegevens. Probeer het opnieuw.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'De console reageert niet meer.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'De verbinding is verbroken.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Opgenomen op $date';
+  }
 }

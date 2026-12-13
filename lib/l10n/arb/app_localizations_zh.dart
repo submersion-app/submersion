@@ -35587,6 +35587,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_computers_appleWatchSubtitle => '通过 Apple HealthKit 导入潜水';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => '下载路线';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle => '来自导航控制台的水下路线';
+
+  @override
   String get transfer_computers_appleWatchTitle => '从 Apple Watch 导入';
 
   @override
@@ -39409,6 +39418,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => '导入轨迹...';
+
+  @override
+  String get gpsTrack_import_fromFile => '导入文件...';
 
   @override
   String get gpsTrack_import_reviewTitle => '检查导入';
@@ -67744,4 +67756,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => '留下';
+
+  @override
+  String get seacraftEnc_download_stop => '停止';
+
+  @override
+  String get seacraftEnc_download_selectAll => '全选';
+
+  @override
+  String get seacraftEnc_download_selectNone => '全不选';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => '数据损坏，请重试。';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => '控制台已停止响应。';
+
+  @override
+  String get seacraftEnc_download_failedConnection => '连接已断开。';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return '记录于 $date';
+  }
 }

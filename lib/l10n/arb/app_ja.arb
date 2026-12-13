@@ -10795,6 +10795,9 @@
   "transfer_appBar_title": "転送",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Apple HealthKit経由でダイブをインポート",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "ルートをダウンロード",
+  "transfer_computers_seacraftEncSubtitle": "ナビゲーションコンソールの水中ルート",
   "transfer_computers_appleWatchTitle": "Apple Watchからインポート",
   "transfer_computers_autoConnect_downloadingSnackbar": "{name}からダウンロード中…",
   "transfer_computers_autoConnect_searching": "既知のコンピューターを検索中…",
@@ -12202,6 +12205,7 @@
   "gpsTrack_edit_splitWarning": "分割すると2つのトラックが作成され、元のトラックは削除されます。この操作は元に戻せません。",
   "gpsTrack_edit_cancel": "キャンセル",
   "gpsTrack_import_action": "トラックをインポート…",
+  "gpsTrack_import_fromFile": "ファイルをインポート…",
   "gpsTrack_import_reviewTitle": "インポートの確認",
   "gpsTrack_import_timezone": "記録したタイムゾーン",
   "gpsTrack_import_timezoneHint": "ファイル内の時刻はUTCです。ダイブと時刻が合うように、トラックを記録したタイムゾーンを設定してください。",
@@ -20762,5 +20766,12 @@
   "seacraftEnc_download_leaveTitle": "ダウンロードを終了しますか？",
   "seacraftEnc_download_leaveMessage": "ダウンロード中または未保存のルートは失われます。後でもう一度ダウンロードできます。",
   "seacraftEnc_download_leave": "終了",
-  "seacraftEnc_download_stay": "続ける"
+  "seacraftEnc_download_stay": "続ける",
+  "seacraftEnc_download_stop": "停止",
+  "seacraftEnc_download_selectAll": "すべて選択",
+  "seacraftEnc_download_selectNone": "選択を解除",
+  "seacraftEnc_download_failedDamaged": "データが破損しています。もう一度お試しください。",
+  "seacraftEnc_download_failedNoAnswer": "コンソールが応答しなくなりました。",
+  "seacraftEnc_download_failedConnection": "接続が切れました。",
+  "seacraftEnc_download_recordedAt": "記録日時: {date}"
 }

@@ -6158,6 +6158,7 @@
   "gpsTrack_edit_splitWarning": "Beim Teilen entstehen zwei Tracks und das Original wird entfernt. Das kann nicht rückgängig gemacht werden.",
   "gpsTrack_edit_cancel": "Abbrechen",
   "gpsTrack_import_action": "Track importieren...",
+  "gpsTrack_import_fromFile": "Datei importieren...",
   "gpsTrack_import_reviewTitle": "Import prüfen",
   "gpsTrack_import_timezone": "Aufgezeichnet in",
   "gpsTrack_import_timezoneHint": "Die Zeiten in der Datei sind UTC. Wähle die Zeitzone der Aufzeichnung, damit sie zu deinen Tauchgängen passt.",
@@ -10785,6 +10786,9 @@
   "transfer_appBar_title": "Übertragung",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Tauchgänge über Apple HealthKit importieren",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Routen herunterladen",
+  "transfer_computers_seacraftEncSubtitle": "Unterwasserrouten von der Navigationskonsole",
   "transfer_computers_appleWatchTitle": "Von Apple Watch importieren",
   "transfer_computers_autoConnect_downloadingSnackbar": "Download von {name}...",
   "transfer_computers_autoConnect_searching": "Suche nach bekannten Computern...",
@@ -20888,5 +20892,12 @@
   "seacraftEnc_download_leaveTitle": "Download verlassen?",
   "seacraftEnc_download_leaveMessage": "Routen, die noch laden oder nicht gespeichert sind, gehen verloren. Du kannst sie später erneut herunterladen.",
   "seacraftEnc_download_leave": "Verlassen",
-  "seacraftEnc_download_stay": "Bleiben"
+  "seacraftEnc_download_stay": "Bleiben",
+  "seacraftEnc_download_stop": "Anhalten",
+  "seacraftEnc_download_selectAll": "Alle auswählen",
+  "seacraftEnc_download_selectNone": "Keine auswählen",
+  "seacraftEnc_download_failedDamaged": "Daten beschädigt. Erneut versuchen.",
+  "seacraftEnc_download_failedNoAnswer": "Die Konsole antwortet nicht mehr.",
+  "seacraftEnc_download_failedConnection": "Die Verbindung ist abgebrochen.",
+  "seacraftEnc_download_recordedAt": "Aufgezeichnet {date}"
 }

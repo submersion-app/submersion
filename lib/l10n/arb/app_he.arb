@@ -5726,6 +5726,7 @@
   "gpsTrack_edit_splitWarning": "פיצול יוצר שני מסלולים ומוחק את המקורי. לא ניתן לבטל פעולה זו.",
   "gpsTrack_edit_cancel": "ביטול",
   "gpsTrack_import_action": "ייבוא מסלול...",
+  "gpsTrack_import_fromFile": "ייבוא קובץ...",
   "gpsTrack_import_reviewTitle": "בדיקת ייבוא",
   "gpsTrack_import_timezone": "הוקלט באזור",
   "gpsTrack_import_timezoneHint": "הזמנים בקובץ הם UTC. בחר את אזור הזמן שבו הוקלט המסלול כדי שיתאים לצלילות שלך.",
@@ -10628,6 +10629,9 @@
   "transfer_appBar_title": "העברה",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "ייבוא צלילות דרך Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "הורדת מסלולים",
+  "transfer_computers_seacraftEncSubtitle": "מסלולים תת-ימיים מקונסולת הניווט",
   "transfer_computers_appleWatchTitle": "ייבוא מ-Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "מוריד מ-{name}...",
   "transfer_computers_autoConnect_searching": "מחפש מחשבים מוכרים...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "לצאת מההורדה?",
   "seacraftEnc_download_leaveMessage": "מסלולים שעדיין יורדים או שלא נשמרו יאבדו. תוכל להוריד אותם שוב מאוחר יותר.",
   "seacraftEnc_download_leave": "יציאה",
-  "seacraftEnc_download_stay": "הישאר"
+  "seacraftEnc_download_stay": "הישאר",
+  "seacraftEnc_download_stop": "עצירה",
+  "seacraftEnc_download_selectAll": "בחירת הכול",
+  "seacraftEnc_download_selectNone": "ביטול הבחירה",
+  "seacraftEnc_download_failedDamaged": "הנתונים פגומים. נסו שוב.",
+  "seacraftEnc_download_failedNoAnswer": "הקונסולה הפסיקה להגיב.",
+  "seacraftEnc_download_failedConnection": "החיבור נותק.",
+  "seacraftEnc_download_recordedAt": "הוקלט {date}"
 }

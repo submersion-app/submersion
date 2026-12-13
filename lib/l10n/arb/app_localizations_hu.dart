@@ -37643,6 +37643,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülések importálása az Apple HealthKiten keresztül';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => 'Útvonalak letöltése';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle =>
+      'Víz alatti útvonalak a navigációs konzolról';
+
+  @override
   String get transfer_computers_appleWatchTitle => 'Importálás Apple Watch-ról';
 
   @override
@@ -41719,6 +41729,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Nyomvonal importálása...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Fájl importálása...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Importálás ellenőrzése';
@@ -71840,4 +71853,28 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'Maradok';
+
+  @override
+  String get seacraftEnc_download_stop => 'Leállítás';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Összes kijelölése';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Kijelölés törlése';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Sérült adatok. Próbálja újra.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => 'A konzol nem válaszol.';
+
+  @override
+  String get seacraftEnc_download_failedConnection => 'Megszakadt a kapcsolat.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Rögzítve: $date';
+  }
 }

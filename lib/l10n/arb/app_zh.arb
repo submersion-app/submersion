@@ -6129,6 +6129,7 @@
   "gpsTrack_edit_splitWarning": "拆分会创建两条轨迹并删除原轨迹，此操作无法撤销。",
   "gpsTrack_edit_cancel": "取消",
   "gpsTrack_import_action": "导入轨迹...",
+  "gpsTrack_import_fromFile": "导入文件...",
   "gpsTrack_import_reviewTitle": "检查导入",
   "gpsTrack_import_timezone": "记录时区",
   "gpsTrack_import_timezoneHint": "文件中的时间为 UTC。请设置记录轨迹时所在的时区，以便与您的潜水记录对应。",
@@ -10773,6 +10774,9 @@
   "transfer_appBar_title": "传输",
   "transfer_computers_appleWatchHeader": "Apple 手表",
   "transfer_computers_appleWatchSubtitle": "通过 Apple HealthKit 导入潜水",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "下载路线",
+  "transfer_computers_seacraftEncSubtitle": "来自导航控制台的水下路线",
   "transfer_computers_appleWatchTitle": "从 Apple Watch 导入",
   "transfer_computers_autoConnect_downloadingSnackbar": "正在从 {name} 下载...",
   "transfer_computers_autoConnect_searching": "正在搜索已知潜水电脑...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "离开下载？",
   "seacraftEnc_download_leaveMessage": "仍在下载或尚未保存的路线将丢失。您可以稍后重新下载。",
   "seacraftEnc_download_leave": "离开",
-  "seacraftEnc_download_stay": "留下"
+  "seacraftEnc_download_stay": "留下",
+  "seacraftEnc_download_stop": "停止",
+  "seacraftEnc_download_selectAll": "全选",
+  "seacraftEnc_download_selectNone": "全不选",
+  "seacraftEnc_download_failedDamaged": "数据损坏，请重试。",
+  "seacraftEnc_download_failedNoAnswer": "控制台已停止响应。",
+  "seacraftEnc_download_failedConnection": "连接已断开。",
+  "seacraftEnc_download_recordedAt": "记录于 {date}"
 }

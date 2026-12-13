@@ -5726,6 +5726,7 @@
   "gpsTrack_edit_splitWarning": "La divisione crea due tracce e rimuove l'originale. Non è reversibile.",
   "gpsTrack_edit_cancel": "Annulla",
   "gpsTrack_import_action": "Importa traccia...",
+  "gpsTrack_import_fromFile": "Importa file...",
   "gpsTrack_import_reviewTitle": "Verifica importazione",
   "gpsTrack_import_timezone": "Registrata in",
   "gpsTrack_import_timezoneHint": "Gli orari nel file sono UTC. Imposta il fuso in cui è stata registrata la traccia perché coincida con le tue immersioni.",
@@ -10343,6 +10344,9 @@
   "transfer_appBar_title": "Trasferimento",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Importa immersioni tramite Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Scarica percorsi",
+  "transfer_computers_seacraftEncSubtitle": "Percorsi subacquei dalla console di navigazione",
   "transfer_computers_appleWatchTitle": "Importa da Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "Download da {name}...",
   "transfer_computers_autoConnect_searching": "Ricerca di computer conosciuti...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "Uscire dal download?",
   "seacraftEnc_download_leaveMessage": "I percorsi ancora in download o non salvati andranno persi. Potrai scaricarli di nuovo più tardi.",
   "seacraftEnc_download_leave": "Esci",
-  "seacraftEnc_download_stay": "Resta"
+  "seacraftEnc_download_stay": "Resta",
+  "seacraftEnc_download_stop": "Interrompi",
+  "seacraftEnc_download_selectAll": "Seleziona tutto",
+  "seacraftEnc_download_selectNone": "Deseleziona tutto",
+  "seacraftEnc_download_failedDamaged": "Dati danneggiati. Riprova.",
+  "seacraftEnc_download_failedNoAnswer": "La console ha smesso di rispondere.",
+  "seacraftEnc_download_failedConnection": "La connessione si è interrotta.",
+  "seacraftEnc_download_recordedAt": "Registrato il {date}"
 }

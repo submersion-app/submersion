@@ -36147,6 +36147,15 @@ class AppLocalizationsJa extends AppLocalizations {
       'Apple HealthKit経由でダイブをインポート';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => 'ルートをダウンロード';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle => 'ナビゲーションコンソールの水中ルート';
+
+  @override
   String get transfer_computers_appleWatchTitle => 'Apple Watchからインポート';
 
   @override
@@ -40109,6 +40118,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'トラックをインポート…';
+
+  @override
+  String get gpsTrack_import_fromFile => 'ファイルをインポート…';
 
   @override
   String get gpsTrack_import_reviewTitle => 'インポートの確認';
@@ -69291,4 +69303,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => '続ける';
+
+  @override
+  String get seacraftEnc_download_stop => '停止';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'すべて選択';
+
+  @override
+  String get seacraftEnc_download_selectNone => '選択を解除';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => 'データが破損しています。もう一度お試しください。';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => 'コンソールが応答しなくなりました。';
+
+  @override
+  String get seacraftEnc_download_failedConnection => '接続が切れました。';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return '記録日時: $date';
+  }
 }

@@ -36918,6 +36918,16 @@ class AppLocalizationsHe extends AppLocalizations {
       'ייבוא צלילות דרך Apple HealthKit';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => 'הורדת מסלולים';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle =>
+      'מסלולים תת-ימיים מקונסולת הניווט';
+
+  @override
   String get transfer_computers_appleWatchTitle => 'ייבוא מ-Apple Watch';
 
   @override
@@ -40937,6 +40947,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'ייבוא מסלול...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'ייבוא קובץ...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'בדיקת ייבוא';
@@ -70802,4 +70815,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'הישאר';
+
+  @override
+  String get seacraftEnc_download_stop => 'עצירה';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'בחירת הכול';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'ביטול הבחירה';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => 'הנתונים פגומים. נסו שוב.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => 'הקונסולה הפסיקה להגיב.';
+
+  @override
+  String get seacraftEnc_download_failedConnection => 'החיבור נותק.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'הוקלט $date';
+  }
 }

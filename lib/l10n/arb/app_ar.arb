@@ -6007,6 +6007,7 @@
   "gpsTrack_edit_splitWarning": "ينشئ التقسيم مسارين ويحذف الأصل. لا يمكن التراجع عن ذلك.",
   "gpsTrack_edit_cancel": "إلغاء",
   "gpsTrack_import_action": "استيراد مسار...",
+  "gpsTrack_import_fromFile": "استيراد ملف...",
   "gpsTrack_import_reviewTitle": "مراجعة الاستيراد",
   "gpsTrack_import_timezone": "سُجّل في",
   "gpsTrack_import_timezoneHint": "الأوقات في الملف بتوقيت UTC. حدّد المنطقة الزمنية التي سُجّل فيها المسار ليتوافق مع غطساتك.",
@@ -10628,6 +10629,9 @@
   "transfer_appBar_title": "النقل",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "استيراد الغطسات عبر Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "تنزيل المسارات",
+  "transfer_computers_seacraftEncSubtitle": "مسارات تحت الماء من وحدة التحكم الملاحية",
   "transfer_computers_appleWatchTitle": "الاستيراد من Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "جارٍ التنزيل من {name}...",
   "transfer_computers_autoConnect_searching": "جارٍ البحث عن أجهزة كمبيوتر معروفة...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "مغادرة التنزيل؟",
   "seacraftEnc_download_leaveMessage": "ستُفقد المسارات التي ما زالت قيد التنزيل أو غير المحفوظة. يمكنك تنزيلها مجدداً لاحقاً.",
   "seacraftEnc_download_leave": "مغادرة",
-  "seacraftEnc_download_stay": "البقاء"
+  "seacraftEnc_download_stay": "البقاء",
+  "seacraftEnc_download_stop": "إيقاف",
+  "seacraftEnc_download_selectAll": "تحديد الكل",
+  "seacraftEnc_download_selectNone": "إلغاء تحديد الكل",
+  "seacraftEnc_download_failedDamaged": "البيانات تالفة. حاول مرة أخرى.",
+  "seacraftEnc_download_failedNoAnswer": "توقفت وحدة التحكم عن الاستجابة.",
+  "seacraftEnc_download_failedConnection": "انقطع الاتصال.",
+  "seacraftEnc_download_recordedAt": "سُجّل {date}"
 }

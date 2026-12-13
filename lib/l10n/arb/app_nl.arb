@@ -6007,6 +6007,7 @@
   "gpsTrack_edit_splitWarning": "Splitsen maakt twee tracks en verwijdert het origineel. Dit kan niet ongedaan worden gemaakt.",
   "gpsTrack_edit_cancel": "Annuleren",
   "gpsTrack_import_action": "Track importeren...",
+  "gpsTrack_import_fromFile": "Bestand importeren...",
   "gpsTrack_import_reviewTitle": "Import controleren",
   "gpsTrack_import_timezone": "Opgenomen in",
   "gpsTrack_import_timezoneHint": "De tijden in het bestand zijn UTC. Stel de zone in waarin de track is opgenomen zodat die aansluit op je duiken.",
@@ -10628,6 +10629,9 @@
   "transfer_appBar_title": "Overdracht",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Duiken importeren via Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Routes downloaden",
+  "transfer_computers_seacraftEncSubtitle": "Onderwaterroutes van de navigatieconsole",
   "transfer_computers_appleWatchTitle": "Importeren vanaf Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "Downloaden van {name}...",
   "transfer_computers_autoConnect_searching": "Bekende computers zoeken...",
@@ -20763,5 +20767,12 @@
   "seacraftEnc_download_leaveTitle": "Download verlaten?",
   "seacraftEnc_download_leaveMessage": "Routes die nog downloaden of niet zijn opgeslagen gaan verloren. Je kunt ze later opnieuw downloaden.",
   "seacraftEnc_download_leave": "Verlaten",
-  "seacraftEnc_download_stay": "Blijven"
+  "seacraftEnc_download_stay": "Blijven",
+  "seacraftEnc_download_stop": "Stoppen",
+  "seacraftEnc_download_selectAll": "Alles selecteren",
+  "seacraftEnc_download_selectNone": "Niets selecteren",
+  "seacraftEnc_download_failedDamaged": "Beschadigde gegevens. Probeer het opnieuw.",
+  "seacraftEnc_download_failedNoAnswer": "De console reageert niet meer.",
+  "seacraftEnc_download_failedConnection": "De verbinding is verbroken.",
+  "seacraftEnc_download_recordedAt": "Opgenomen op {date}"
 }

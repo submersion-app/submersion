@@ -38327,6 +38327,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'استيراد الغطسات عبر Apple HealthKit';
 
   @override
+  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+
+  @override
+  String get transfer_computers_seacraftEncTitle => 'تنزيل المسارات';
+
+  @override
+  String get transfer_computers_seacraftEncSubtitle =>
+      'مسارات تحت الماء من وحدة التحكم الملاحية';
+
+  @override
   String get transfer_computers_appleWatchTitle => 'الاستيراد من Apple Watch';
 
   @override
@@ -42580,6 +42590,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'استيراد مسار...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'استيراد ملف...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'مراجعة الاستيراد';
@@ -73454,4 +73467,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'البقاء';
+
+  @override
+  String get seacraftEnc_download_stop => 'إيقاف';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'تحديد الكل';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'إلغاء تحديد الكل';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'البيانات تالفة. حاول مرة أخرى.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'توقفت وحدة التحكم عن الاستجابة.';
+
+  @override
+  String get seacraftEnc_download_failedConnection => 'انقطع الاتصال.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'سُجّل $date';
+  }
 }

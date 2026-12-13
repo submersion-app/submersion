@@ -10,6 +10,7 @@ import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.da
 import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../nav_track/data/services/parsers/seacraft_enc_fixtures.dart';
 import '../domain/fake_enc_console.dart';
 
 class _Service extends Fake implements NavTrackImportService {
@@ -236,6 +237,79 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Searching for consoles...'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('selects all routes and none with one tap', (tester) async {
+    final connector = FakeConnector(FakeConnection(files()));
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+    expect(find.text('Download 1 route'), findsOneWidget);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    expect(find.text('Download 2 routes'), findsOneWidget);
+
+    await tester.tap(find.text('Select none'));
+    await tester.pump();
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Select all'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('Stop ends the download and keeps the console', (tester) async {
+    final connector = FakeConnector(FakeConnection(files()));
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const ValueKey('enc-download-start')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('enc-download-stop')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(find.byKey(const ValueKey('enc-download-stop')), findsNothing);
+    expect(find.text('Download 2 routes'), findsOneWidget);
+    expect(find.byKey(const ValueKey('enc-disconnected')), findsNothing);
+    expect(connector.connection.closed, isFalse);
+    await leavePage(tester);
+  });
+
+  testWidgets('a failed route says why', (tester) async {
+    final connector = FakeConnector(FakeConnection(files(), corruptBlock: 1));
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('Damaged data. Try again.'), findsOneWidget);
+    await leavePage(tester);
+  });
+
+  testWidgets('a downloaded route shows when it was recorded', (tester) async {
+    final dat = encDat([
+      for (var i = 0; i < 4; i++) EncRecordSpec(utcSeconds: 1700000000 + i),
+    ]);
+    final connector = FakeConnector(FakeConnection({'001.DAT': dat}));
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+    expect(find.textContaining('Recorded'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    expect(find.textContaining('Recorded'), findsOneWidget);
     await leavePage(tester);
   });
 }

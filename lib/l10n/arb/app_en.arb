@@ -22111,6 +22111,9 @@
   "transfer_appBar_title": "Transfer",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Import dives via Apple HealthKit",
+  "transfer_computers_seacraftEncHeader": "Seacraft ENC",
+  "transfer_computers_seacraftEncTitle": "Download routes",
+  "transfer_computers_seacraftEncSubtitle": "Underwater routes from the navigation console",
   "transfer_computers_appleWatchTitle": "Import from Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "Downloading from {name}...",
   "@transfer_computers_autoConnect_downloadingSnackbar": {"placeholders": {"name": {"type": "String"}}},
@@ -25338,6 +25341,7 @@
   "gpsTrack_edit_splitWarning": "Splitting creates two tracks and removes the original. This cannot be undone.",
   "gpsTrack_edit_cancel": "Cancel",
   "gpsTrack_import_action": "Import track...",
+  "gpsTrack_import_fromFile": "Import a file...",
   "gpsTrack_import_reviewTitle": "Review Import",
   "gpsTrack_import_timezone": "Recorded in",
   "gpsTrack_import_timezoneHint": "Times in the file are UTC. Set the zone the track was recorded in so it lines up with your dives.",
@@ -41643,5 +41647,13 @@
   "seacraftEnc_download_leaveTitle": "Leave the download?",
   "seacraftEnc_download_leaveMessage": "Routes still downloading or not yet saved are lost. You can download them again later.",
   "seacraftEnc_download_leave": "Leave",
-  "seacraftEnc_download_stay": "Stay"
+  "seacraftEnc_download_stay": "Stay",
+  "seacraftEnc_download_stop": "Stop",
+  "seacraftEnc_download_selectAll": "Select all",
+  "seacraftEnc_download_selectNone": "Select none",
+  "seacraftEnc_download_failedDamaged": "Damaged data. Try again.",
+  "seacraftEnc_download_failedNoAnswer": "The console stopped answering.",
+  "seacraftEnc_download_failedConnection": "The connection was lost.",
+  "seacraftEnc_download_recordedAt": "Recorded {date}",
+  "@seacraftEnc_download_recordedAt": {"placeholders": {"date": {"type": "String"}}}
 }

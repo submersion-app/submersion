@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/byte_format.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_page.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
 import 'package:submersion/features/seacraft_enc/data/enc_ble_connector.dart';
@@ -12,6 +13,19 @@ import 'package:submersion/features/seacraft_enc/domain/enc_route_listing.dart';
 import 'package:submersion/features/seacraft_enc/presentation/enc_download_controller.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The widest the page's content grows: on a desktop window a route's status
+/// otherwise sits a screen away from its name.
+const double _maxContentWidth = 720;
+
+/// The icon above a full-page message (Bluetooth off, nothing found).
+const double _messageIconSize = 48;
+
+/// The console's icon beside its name in the route list's header.
+const double _headerIconSize = 20;
+
+/// The icon beside a route's status word.
+const double _statusIconSize = 18;
 
 /// The console link the download page uses; tests replace it.
 final encConsoleConnectorProvider = Provider<EncConsoleConnector>(
@@ -119,7 +133,15 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.seacraftEnc_download_title)),
-        body: SafeArea(child: _body(context, l10n)),
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: _body(context, l10n),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -166,7 +188,13 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
         );
       case EncDownloadPhase.connected:
       case EncDownloadPhase.disconnected:
-        return _RouteList(controller: c, onReview: _review);
+        final units = ref.watch(unitFormatterProvider);
+        return _RouteList(
+          controller: c,
+          onReview: _review,
+          formatRecordedAt: (at) =>
+              units.formatDateTime(at.toLocal(), l10n: l10n),
+        );
     }
   }
 }
@@ -195,7 +223,11 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              icon,
+              size: _messageIconSize,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: Spacing.s16),
             Text(
               text,
@@ -257,10 +289,17 @@ class _Scanning extends StatelessWidget {
 }
 
 class _RouteList extends StatelessWidget {
-  const _RouteList({required this.controller, required this.onReview});
+  const _RouteList({
+    required this.controller,
+    required this.onReview,
+    required this.formatRecordedAt,
+  });
 
   final EncDownloadController controller;
   final void Function(EncRoute route) onReview;
+
+  /// A route's recording time as the diver's settings show dates.
+  final String Function(DateTime at) formatRecordedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +330,7 @@ class _RouteList extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.bluetooth_connected, size: 20),
+              const Icon(Icons.bluetooth_connected, size: _headerIconSize),
               const SizedBox(width: Spacing.s8),
               Expanded(
                 child: Text(
@@ -300,6 +339,19 @@ class _RouteList extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // A full console holds 50 routes: one tap, not 50.
+              if (c.routes.any(c.isSelectable))
+                TextButton(
+                  key: const ValueKey('enc-select-all'),
+                  onPressed: c.isDownloading
+                      ? null
+                      : (c.allSelected ? c.selectNone : c.selectAll),
+                  child: Text(
+                    c.allSelected
+                        ? l10n.seacraftEnc_download_selectNone
+                        : l10n.seacraftEnc_download_selectAll,
+                  ),
+                ),
             ],
           ),
         ),
@@ -312,6 +364,7 @@ class _RouteList extends StatelessWidget {
                     route: c.routes[i],
                     controller: c,
                     onReview: onReview,
+                    formatRecordedAt: formatRecordedAt,
                   ),
                 ),
         ),
@@ -319,17 +372,25 @@ class _RouteList extends StatelessWidget {
           padding: const EdgeInsets.all(Spacing.s16),
           child: SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              key: const ValueKey('enc-download-start'),
-              onPressed:
-                  selectedCount == 0 ||
-                      c.isDownloading ||
-                      c.phase != EncDownloadPhase.connected
-                  ? null
-                  : c.downloadSelected,
-              icon: const Icon(Icons.download),
-              label: Text(l10n.seacraftEnc_download_start(selectedCount)),
-            ),
+            // While routes download the button stops them; the routes
+            // already in stay, and so does the console.
+            child: c.isDownloading
+                ? FilledButton.tonalIcon(
+                    key: const ValueKey('enc-download-stop'),
+                    onPressed: c.stop,
+                    icon: const Icon(Icons.stop),
+                    label: Text(l10n.seacraftEnc_download_stop),
+                  )
+                : FilledButton.icon(
+                    key: const ValueKey('enc-download-start'),
+                    onPressed:
+                        selectedCount == 0 ||
+                            c.phase != EncDownloadPhase.connected
+                        ? null
+                        : c.downloadSelected,
+                    icon: const Icon(Icons.download),
+                    label: Text(l10n.seacraftEnc_download_start(selectedCount)),
+                  ),
           ),
         ),
       ],
@@ -342,11 +403,13 @@ class _RouteRow extends StatelessWidget {
     required this.route,
     required this.controller,
     required this.onReview,
+    required this.formatRecordedAt,
   });
 
   final EncRoute route;
   final EncDownloadController controller;
   final void Function(EncRoute route) onReview;
+  final String Function(DateTime at) formatRecordedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +421,13 @@ class _RouteRow extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
+    final recordedAt = download?.recordedAt;
+    final failure = download?.status == EncRouteStatus.failed
+        ? _failureText(l10n, download?.failure)
+        : null;
     final details = <String>[
+      if (recordedAt != null)
+        l10n.seacraftEnc_download_recordedAt(formatRecordedAt(recordedAt)),
       if (route.hasRecording)
         l10n.seacraftEnc_download_routeDetails(
           formatBytes(route.totalBytes),
@@ -383,7 +452,18 @@ class _RouteRow extends StatelessWidget {
                 : null,
           ),
           title: Text(l10n.seacraftEnc_download_routeTitle(route.number)),
-          subtitle: Text(details.join(' · '), style: muted),
+          subtitle: failure == null
+              ? Text(details.join(' · '), style: muted)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(details.join(' · '), style: muted),
+                    Text(
+                      failure,
+                      style: muted?.copyWith(color: theme.colorScheme.error),
+                    ),
+                  ],
+                ),
           trailing: _status(context, l10n, download),
           onTap: selectable && !controller.isDownloading
               ? () => controller.toggle(route.number)
@@ -444,6 +524,16 @@ class _RouteRow extends StatelessWidget {
     }
   }
 
+  /// What the diver can do about a failed route, or null when there is
+  /// nothing more to say than "Failed".
+  static String? _failureText(AppLocalizations l10n, EncFailure? failure) =>
+      switch (failure) {
+        EncFailure.damaged => l10n.seacraftEnc_download_failedDamaged,
+        EncFailure.noAnswer => l10n.seacraftEnc_download_failedNoAnswer,
+        EncFailure.connectionLost => l10n.seacraftEnc_download_failedConnection,
+        EncFailure.other || null => null,
+      };
+
   static String _duration(AppLocalizations l10n, Duration duration) {
     final minutes = duration.inSeconds <= 60
         ? 1
@@ -470,7 +560,7 @@ class _Label extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: style?.color),
+        Icon(icon, size: _statusIconSize, color: style?.color),
         const SizedBox(width: Spacing.s4),
         Text(text, style: style),
       ],
