@@ -1,7 +1,7 @@
-import 'package:submersion/core/data/repositories/sync_repository.dart';
-import 'package:submersion/core/database/database.dart';
 import 'package:drift/drift.dart' show Variable;
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -23,10 +23,11 @@ Future<List<TripDateStretch>> repairUndatedTripsWithDives(
   SyncRepository sync, {
   required int now,
 }) async {
-  // The dives each trip counts: its own and its side trips' (issue #5287).
+  // The dives each trip counts: its own and its side trips' (issue #5287),
+  // joined on an indexed trip_id rather than a scope per trip.
   final rows = await db.customSelect('''
     SELECT DISTINCT d.id AS id FROM trips t
-    JOIN dives d ON ${tripDivesScopeSql('d', 't.id')}
+    ${tripDivesJoinSql(tripAlias: 't', diveAlias: 'd', joinKind: '')}
     WHERE t.start_date IS NULL OR t.end_date IS NULL
   ''').get();
   if (rows.isEmpty) return const [];
