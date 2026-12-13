@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -31,8 +33,11 @@ class LakeLocator {
   /// candidates (never in practice) the one containing the point wins, then
   /// the nearest shore.
   LakeWater? waterAt(GeoPoint point) {
-    // About 0.01 degree of slack covers the tolerance at Alpine latitudes.
+    // Twice the tolerance as slack; a degree of longitude shrinks with the
+    // latitude, so its margin is wider.
     final margin = shoreToleranceMeters / 111195 * 2;
+    final cosLat = math.cos(point.latitude * math.pi / 180).abs();
+    final lonMargin = cosLat < 0.01 ? 180.0 : margin / cosLat;
     LakeWater? nearest;
     var nearestDistance = double.infinity;
     for (final water in manifest.waters) {
@@ -42,6 +47,7 @@ class LakeLocator {
         point.latitude,
         point.longitude,
         marginDegrees: margin,
+        marginLonDegrees: lonMargin,
       )) {
         continue;
       }

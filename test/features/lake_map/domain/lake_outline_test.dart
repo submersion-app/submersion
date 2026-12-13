@@ -170,4 +170,61 @@ void main() {
       expect(() => LakeOutline.parseCollection(json), fails());
     });
   });
+
+  test('a ring that is not closed is closed', () {
+    final json = jsonEncode({
+      'type': 'FeatureCollection',
+      'features': [
+        {
+          'type': 'Feature',
+          'id': 'ch-open',
+          'properties': {'name': 'Open'},
+          'geometry': {
+            'type': 'Polygon',
+            'coordinates': [
+              [
+                [9.0, 47.0],
+                [9.1, 47.0],
+                [9.1, 47.1],
+                [9.0, 47.1],
+              ],
+            ],
+          },
+        },
+      ],
+    });
+    final outline = LakeOutline.parseCollection(json).single;
+    expect(outline.polygons.single.outer, hasLength(5));
+    // Just west of the closing edge (9.0, 47.1 -> 9.0, 47.0): about 76 m.
+    final d = outline.distanceToEdgeMeters(const GeoPoint(47.05, 8.999));
+    expect(d, closeTo(76, 2));
+  });
+
+  test('duplicate outline ids are malformed', () {
+    final feature = {
+      'type': 'Feature',
+      'id': 'ch-dup',
+      'properties': {'name': 'Dup'},
+      'geometry': {
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [9.0, 47.0],
+            [9.1, 47.0],
+            [9.1, 47.1],
+            [9.0, 47.0],
+          ],
+        ],
+      },
+    };
+    expect(
+      () => LakeOutline.parseCollection(
+        jsonEncode({
+          'type': 'FeatureCollection',
+          'features': [feature, feature],
+        }),
+      ),
+      throwsA(isA<LakeOutlineException>()),
+    );
+  });
 }

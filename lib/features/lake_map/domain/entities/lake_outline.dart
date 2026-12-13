@@ -17,11 +17,20 @@ class LakeOutlineException implements Exception {
 
 /// One closed area of a lake: its shore and the shores of its islands.
 class LakePolygon extends Equatable {
-  const LakePolygon({required this.outer, this.holes = const []});
+  LakePolygon({
+    required List<GeoPoint> outer,
+    List<List<GeoPoint>> holes = const [],
+  }) : outer = List.unmodifiable(outer),
+       holes = List.unmodifiable([
+         for (final h in holes) List<GeoPoint>.unmodifiable(h),
+       ]);
 
   /// Closed ring (first point repeated last).
   final List<GeoPoint> outer;
   final List<List<GeoPoint>> holes;
+
+  LakePolygon copyWith({List<GeoPoint>? outer, List<List<GeoPoint>>? holes}) =>
+      LakePolygon(outer: outer ?? this.outer, holes: holes ?? this.holes);
 
   @override
   List<Object?> get props => [outer, holes];
@@ -75,6 +84,16 @@ class LakeOutline extends Equatable {
     return best;
   }
 
+  LakeOutline copyWith({
+    String? waterId,
+    String? name,
+    List<LakePolygon>? polygons,
+  }) => LakeOutline(
+    waterId: waterId ?? this.waterId,
+    name: name ?? this.name,
+    polygons: polygons ?? this.polygons,
+  );
+
   @override
   List<Object?> get props => [waterId, name, polygons];
 
@@ -94,7 +113,14 @@ class LakeOutline extends Equatable {
     if (features is! List<Object?>) {
       throw const LakeOutlineException('features is not a list');
     }
-    return [for (final f in features) _feature(f)];
+    final outlines = [for (final f in features) _feature(f)];
+    final ids = <String>{};
+    for (final o in outlines) {
+      if (!ids.add(o.waterId)) {
+        throw LakeOutlineException('duplicate outline ${o.waterId}');
+      }
+    }
+    return outlines;
   }
 }
 
@@ -184,7 +210,7 @@ List<GeoPoint> _ring(Object? value, String id) {
   if (value is! List<Object?> || value.length < 4) {
     throw LakeOutlineException('$id: ring needs at least four points');
   }
-  return [
+  final ring = [
     for (final p in value)
       if (p is List<Object?> &&
           p.length >= 2 &&
@@ -196,4 +222,8 @@ List<GeoPoint> _ring(Object? value, String id) {
       else
         throw LakeOutlineException('$id: bad coordinate $p'),
   ];
+  // GeoJSON rings repeat their first point; close one that does not, so the
+  // shore distance includes the closing edge.
+  if (ring.first != ring.last) ring.add(ring.first);
+  return ring;
 }

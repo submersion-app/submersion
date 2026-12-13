@@ -173,6 +173,13 @@ void main() {
       );
     });
 
+    test('rejects duplicate source ids', () {
+      final json = _manifest();
+      final sources = json['sources']! as List<Object?>;
+      json['sources'] = [...sources, sources.first];
+      expect(() => _parse(json), _fails(LakePackManifestFailure.malformed));
+    });
+
     test('rejects a malformed id', () {
       expect(
         () => _parse(_manifest(waters: [_water(id: '../etc')])),

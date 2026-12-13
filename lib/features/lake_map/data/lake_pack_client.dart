@@ -55,6 +55,8 @@ class LakePackClient {
   final Uri _url;
   final Duration timeout;
 
+  void close() => _client.close();
+
   /// Null when nothing is published (HTTP 404).
   Future<LakePackManifest?> fetchManifest() async {
     final bytes = await _get(_url);

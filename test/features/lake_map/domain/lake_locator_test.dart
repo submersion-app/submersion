@@ -89,4 +89,30 @@ void main() {
     final noOutline = LakeLocator(manifest: _manifest(['ch-a']), outlines: []);
     expect(noOutline.waterAt(const GeoPoint(47.05, 9.05)), isNull);
   });
+
+  test('a shore site east of a lake far north still matches', () {
+    // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
+    // is 0.0028 degree, more than the latitude-based margin alone.
+    final north = LakeLocator(
+      manifest: _manifest(['fi-north']),
+      outlines: [
+        LakeOutline(
+          waterId: 'fi-north',
+          name: 'North',
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(63.0, 25.0),
+                GeoPoint(63.0, 25.1),
+                GeoPoint(63.1, 25.1),
+                GeoPoint(63.1, 25.0),
+                GeoPoint(63.0, 25.0),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(north.waterAt(const GeoPoint(63.05, 25.1028))?.id, 'fi-north');
+  });
 }

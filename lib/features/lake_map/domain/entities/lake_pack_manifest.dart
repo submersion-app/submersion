@@ -36,16 +36,33 @@ class LakeBbox extends Equatable {
   final double east;
   final double north;
 
-  /// Whether the point lies inside, widened by [marginDegrees] on every side.
+  /// Whether the point lies inside, widened by [marginDegrees] on every side
+  /// (or by [marginLonDegrees] east and west, when given: a degree of
+  /// longitude shrinks with the latitude).
   bool contains(
     double latitude,
     double longitude, {
     double marginDegrees = 0,
-  }) =>
-      latitude >= south - marginDegrees &&
-      latitude <= north + marginDegrees &&
-      longitude >= west - marginDegrees &&
-      longitude <= east + marginDegrees;
+    double? marginLonDegrees,
+  }) {
+    final lonMargin = marginLonDegrees ?? marginDegrees;
+    return latitude >= south - marginDegrees &&
+        latitude <= north + marginDegrees &&
+        longitude >= west - lonMargin &&
+        longitude <= east + lonMargin;
+  }
+
+  LakeBbox copyWith({
+    double? west,
+    double? south,
+    double? east,
+    double? north,
+  }) => LakeBbox(
+    west: west ?? this.west,
+    south: south ?? this.south,
+    east: east ?? this.east,
+    north: north ?? this.north,
+  );
 
   @override
   List<Object?> get props => [west, south, east, north];
@@ -64,6 +81,13 @@ class LakePackAsset extends Equatable {
 
   /// Lower-case hex; changes whenever the file changes.
   final String sha256;
+
+  LakePackAsset copyWith({Uri? url, int? size, String? sha256}) =>
+      LakePackAsset(
+        url: url ?? this.url,
+        size: size ?? this.size,
+        sha256: sha256 ?? this.sha256,
+      );
 
   @override
   List<Object?> get props => [url, size, sha256];
@@ -85,6 +109,20 @@ class LakeSource extends Equatable {
   final String attribution;
   final String license;
   final Uri url;
+
+  LakeSource copyWith({
+    String? id,
+    String? name,
+    String? attribution,
+    String? license,
+    Uri? url,
+  }) => LakeSource(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    attribution: attribution ?? this.attribution,
+    license: license ?? this.license,
+    url: url ?? this.url,
+  );
 
   @override
   List<Object?> get props => [id, name, attribution, license, url];
@@ -125,6 +163,32 @@ class LakeWater extends Equatable {
   final int maxZoom;
   final LakePackAsset asset;
 
+  LakeWater copyWith({
+    String? id,
+    String? name,
+    String? country,
+    String? sourceId,
+    String? shoreSourceId,
+    LakeBbox? bbox,
+    double? waterLevelM,
+    String? sourceDatetime,
+    int? minZoom,
+    int? maxZoom,
+    LakePackAsset? asset,
+  }) => LakeWater(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    country: country ?? this.country,
+    sourceId: sourceId ?? this.sourceId,
+    shoreSourceId: shoreSourceId ?? this.shoreSourceId,
+    bbox: bbox ?? this.bbox,
+    waterLevelM: waterLevelM ?? this.waterLevelM,
+    sourceDatetime: sourceDatetime ?? this.sourceDatetime,
+    minZoom: minZoom ?? this.minZoom,
+    maxZoom: maxZoom ?? this.maxZoom,
+    asset: asset ?? this.asset,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -145,14 +209,15 @@ class LakeWater extends Equatable {
 /// release, its sources and, optionally, the file with the lake outlines.
 /// Format: docs/format.md in alpheios-one/submersion-bathymetry-pack.
 class LakePackManifest extends Equatable {
-  const LakePackManifest({
+  LakePackManifest({
     required this.schemaVersion,
     required this.release,
     required this.prototype,
-    required this.sources,
-    required this.waters,
+    required List<LakeSource> sources,
+    required List<LakeWater> waters,
     this.outlines,
-  });
+  }) : sources = List.unmodifiable(sources),
+       waters = List.unmodifiable(waters);
 
   static const supportedSchemaVersions = {0};
 
@@ -180,6 +245,22 @@ class LakePackManifest extends Equatable {
     }
     return null;
   }
+
+  LakePackManifest copyWith({
+    int? schemaVersion,
+    String? release,
+    bool? prototype,
+    List<LakeSource>? sources,
+    List<LakeWater>? waters,
+    LakePackAsset? outlines,
+  }) => LakePackManifest(
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    release: release ?? this.release,
+    prototype: prototype ?? this.prototype,
+    sources: sources ?? this.sources,
+    waters: waters ?? this.waters,
+    outlines: outlines ?? this.outlines,
+  );
 
   @override
   List<Object?> get props => [
@@ -214,7 +295,10 @@ class LakePackManifest extends Equatable {
     final sources = [
       for (final s in _list(root, 'sources')) _source(_map(s, 'source')),
     ];
-    final sourceIds = {for (final s in sources) s.id};
+    final sourceIds = <String>{};
+    for (final s in sources) {
+      if (!sourceIds.add(s.id)) _malformed('duplicate source ${s.id}');
+    }
     final waters = <LakeWater>[];
     final ids = <String>{};
     for (final entry in _list(root, 'waters')) {
@@ -226,8 +310,8 @@ class LakePackManifest extends Equatable {
       schemaVersion: schema,
       release: _string(root, 'release'),
       prototype: root['prototype'] == true,
-      sources: List.unmodifiable(sources),
-      waters: List.unmodifiable(waters),
+      sources: sources,
+      waters: waters,
       outlines: root['outlines'] == null
           ? null
           : _asset(_map(root['outlines'], 'outlines')),
