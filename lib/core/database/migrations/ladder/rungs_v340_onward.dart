@@ -714,15 +714,15 @@ extension RungsFromV340 on AppDatabase {
     if (from < 441) await _assertDiveWeatherConditionsColumn();
     if (from < 441) await reportProgress();
 
-    // v442 (issue #5702): a logged dive whose entry time and start disagree
+    // v443 (issue #5702): a logged dive whose entry time and start disagree
     // on the same day starts at its entry time. Filling a planned dive or a
     // draft from a download moved the entry time only, so the dive list kept
     // the planned guess. A dive with a source at an offset keeps its zero.
     // Every device makes the same rewrite, so nothing is stamped; it runs
-    // again after each inbound sync apply for peers below v442, and after a
-    // UDDF import. Data only, so the floor does not move. Numbered 442: main
-    // holds 441.
-    if (from < 442) await repairDiveStartTimes(this);
-    if (from < 442) await reportProgress();
+    // again after each inbound sync apply for peers below v443, and after a
+    // UDDF import. Data only, so the floor does not move. Numbered 443: main
+    // holds 441 and open work (#5677) claims 442.
+    if (from < 443) await repairDiveStartTimes(this);
+    if (from < 443) await reportProgress();
   }
 }

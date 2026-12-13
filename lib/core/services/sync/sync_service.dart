@@ -19,7 +19,6 @@ import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
 import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
-import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/engine_failure.dart';
@@ -27,6 +26,7 @@ import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -1715,7 +1715,7 @@ class SyncService {
   /// every named cylinder. One below v436 imports a file's starting gas as
   /// a switch at the first sample (issue #5582); that removal reads the
   /// touched dives and [switchDiveIds], the dives whose switches or
-  /// cylinders the payload carried. One below v442 fills a planned dive or
+  /// cylinders the payload carried. One below v443 fills a planned dive or
   /// a draft without moving its start to the computer's (issue #5702); that
   /// repair reads the touched dives.
   Future<void> _repairLegacyPeerRows({
@@ -1728,7 +1728,7 @@ class SyncService {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
       await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
-      if (await repairDiveStartTimes(db, diveIds: touchedDiveIds) > 0) {
+      if (await repairDiveStartTimesUnlogged(db, diveIds: touchedDiveIds) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       await moveComputerTissueScalars(db);

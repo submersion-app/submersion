@@ -11,7 +11,7 @@ import '../../../../helpers/test_database.dart';
 /// computer's entry time (issue #5702). Restored as it was, the dive list
 /// would show the guess again, and a peer's sync apply would rewrite the
 /// start this device kept, so the import starts a logged dive at its entry
-/// time where the two disagree on the same day, as the v442 repair does.
+/// time where the two disagree on the same day, as the v443 repair does.
 void main() {
   late AppDatabase db;
 
@@ -46,6 +46,15 @@ void main() {
     ]);
 
     expect(starts[1], dived.millisecondsSinceEpoch);
+    // The repair is no edit of the diver's to list or undo.
+    final logged = await db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM change_log_fields f '
+          'JOIN change_log_events e ON e.id = f.event_id '
+          "WHERE e.action = 'U' AND f.column_name = 'dive_date_time'",
+        )
+        .getSingle();
+    expect(logged.read<int>('n'), 0);
   });
 
   test('a start a day or more from the entry time is kept', () async {
@@ -57,7 +66,7 @@ void main() {
     expect(starts[1], otherDay.millisecondsSinceEpoch);
   });
 
-  // As the v442 repair leaves it, so a peer's sync apply agrees.
+  // As the v443 repair leaves it, so a peer's sync apply agrees.
   test('a start a whole number of quarter hours from the entry time is kept, '
       'a time an older import read in the wrong zone', () async {
     final starts = await importStarts([

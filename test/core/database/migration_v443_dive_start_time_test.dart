@@ -9,7 +9,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_start_time_repair.dart';
 
-/// v442: filling a planned dive or a draft from a dive computer download put
+/// v443: filling a planned dive or a draft from a dive computer download put
 /// the computer's start in `entry_time` only, so the dive list kept showing
 /// the planned guess from `dive_date_time` (issue #5702). The rung starts each
 /// logged dive at its entry time where the two disagree on the same day. It
@@ -132,7 +132,7 @@ void main() {
   /// closed, ready to reopen. The change log triggers stay, as they are in a
   /// real library, so the upgrade has to get past them.
   Future<File> databaseAt(int userVersion) async {
-    final dir = Directory.systemTemp.createTempSync('v442_dive_start_time');
+    final dir = Directory.systemTemp.createTempSync('v443_dive_start_time');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -180,19 +180,19 @@ void main() {
       id: (await dive(db, id))['dive_date_time']! as int,
   };
 
-  test('v442 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(442));
-    expect(AppDatabase.migrationVersions, contains(442));
+  test('v443 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(443));
+    expect(AppDatabase.migrationVersions, contains(443));
   });
 
   test('a logged dive starts at its entry time on the same day', () async {
-    final db = reopen(await databaseAt(441));
+    final db = reopen(await databaseAt(442));
 
     expect(await starts(db), repaired);
   });
 
   test('the rung leaves the sync clocks alone', () async {
-    final db = reopen(await databaseAt(441));
+    final db = reopen(await databaseAt(442));
 
     final row = await dive(db, 'filled');
     expect(row['updated_at'], 22);
@@ -200,7 +200,7 @@ void main() {
   });
 
   test('the rung adds nothing to the change log', () async {
-    final db = reopen(await databaseAt(441));
+    final db = reopen(await databaseAt(442));
 
     expect(seededEvents, greaterThan(0), reason: 'the triggers must be live');
     expect(await changeLogEvents(db), seededEvents);

@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/table_columns.dart';
 
 /// Starts each logged dive at its entry time where the two disagree on the
-/// same day (v442, issue #5702), and returns how many dives it rewrote.
+/// same day (v443, issue #5702), and returns how many dives it rewrote.
 ///
 /// A dive holds its start twice: `dive_date_time`, the zero of its timeline,
 /// which the dive list, the date sort and the dive numbering read, and
@@ -28,7 +28,7 @@ import 'package:submersion/core/database/table_columns.dart';
 /// - It is neither a plan nor a draft, since neither has been dived yet.
 ///
 /// Runs again after an inbound sync apply, which is how a dive filled on a
-/// peer below v442, or held in a sync store written before it, gets the same
+/// peer below v443, or held in a sync store written before it, gets the same
 /// repair, and after a UDDF import, which restores a backup taken before it. [diveIds] limits it to the dives a payload touched, and null
 /// sweeps the whole library, as the rung and a base file adoption do. The
 /// sync stamp (`updated_at`, `hlc`) does not move: every device runs this

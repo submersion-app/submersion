@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 442;
+  static const int currentSchemaVersion = 443;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2099,10 +2099,11 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 441: main holds
     // 440 and open work claims 438 (#5647).
     441,
-    // v442: a logged dive starts at its entry time where the two disagreed
+    // v443: a logged dive starts at its entry time where the two disagreed
     // on the same day (issue #5702). Data only, rewritten alike by every
-    // device, so the floor does not move.
-    442,
+    // device, so the floor does not move. Numbered 443: open work (#5677)
+    // claims 442.
+    443,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

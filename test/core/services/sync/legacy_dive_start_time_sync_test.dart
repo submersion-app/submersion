@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
@@ -14,8 +15,8 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
 
-/// Issue #5702. A peer below v442 fills a planned dive without moving its
-/// start to the computer's, and the v442 repair stamps nothing, so a sync
+/// Issue #5702. A peer below v443 fills a planned dive without moving its
+/// start to the computer's, and the v443 repair stamps nothing, so a sync
 /// store keeps that shape. A device past the rung never runs it again, and a
 /// new device never ran it at all, so applying such a row has to repair it.
 void main() {
@@ -39,7 +40,7 @@ void main() {
   SyncService buildService() =>
       SyncService(syncRepository: SyncRepository(), serializer: serializer);
 
-  /// A filled plan as a peer below v442 publishes it, its guess left as the
+  /// A filled plan as a peer below v443 publishes it, its guess left as the
   /// start.
   Future<SyncPayload> legacyPeerPayload() async {
     await DiveRepository().createDive(
@@ -77,6 +78,17 @@ void main() {
     final row = (await serializer.fetchRecord('dives', 'peer-dive'))!;
     expect(row['diveDateTime'], dived);
     expect(row['entryTime'], dived);
+    // The diver changed nothing, so the change log holds no edit of the
+    // start to undo.
+    final logged = await DatabaseService.instance.database
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM change_log_fields f '
+          'JOIN change_log_events e ON e.id = f.event_id '
+          "WHERE e.record_id = 'peer-dive' AND e.action = 'U' "
+          "AND f.column_name = 'dive_date_time'",
+        )
+        .getSingle();
+    expect(logged.read<int>('n'), 0);
   }
 
   test('a payload applied from an older peer is repaired', () async {

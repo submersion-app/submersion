@@ -5,12 +5,12 @@ import 'package:drift/drift.dart' show Value;
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
+import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
@@ -3905,12 +3905,12 @@ class UddfEntityImporter {
 
     // A backup taken after a fill can hold a filled dive's planned start
     // beside the computer's entry time (issue #5702). Its sources are back
-    // by now, so the v442 repair reads the dives as a peer's sync apply
+    // by now, so the v443 repair reads the dives as a peer's sync apply
     // would, and this device keeps what every other one leaves. An importer
     // driven by repositories with no database behind them has none to read.
     final db = DatabaseService.instance.databaseOrNull;
     if (db != null) {
-      await repairDiveStartTimes(db, diveIds: importedDiveIds);
+      await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds);
     }
 
     return _DiveImportResult(
