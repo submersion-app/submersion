@@ -97,6 +97,20 @@ void main() {
     expect(ordered, ['Fins', 'Mask']);
   });
 
+  testWidgets('the menu moves a later item up', (tester) async {
+    final calls = await pump(tester, width: 320);
+
+    await tester.tap(rowMenu('Fins'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move up'));
+    await tester.pumpAndSettle();
+
+    expect(calls.moved, hasLength(1));
+    final (id, section, ordered) = calls.moved.single;
+    expect((id, section), ('Fins', 's1'));
+    expect(ordered, ['Fins', 'Mask']);
+  });
+
   testWidgets('a wide row keeps its buttons', (tester) async {
     await pump(tester, width: 800);
 
