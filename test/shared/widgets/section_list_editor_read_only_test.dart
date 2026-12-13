@@ -56,7 +56,6 @@ void main() {
   testWidgets('section and No section headings are announced as headings', (
     tester,
   ) async {
-    final handle = tester.ensureSemantics();
     await pump(
       tester,
       sections: const [
@@ -71,7 +70,6 @@ void main() {
         matchesSemantics(label: heading, isHeader: true),
       );
     }
-    handle.dispose();
   });
 
   testWidgets('a checklist with no sections at all shows no heading', (

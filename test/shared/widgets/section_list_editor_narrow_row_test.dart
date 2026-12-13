@@ -6,44 +6,63 @@ import 'package:submersion/shared/widgets/section_list_editor.dart';
 /// reorder arrows fold into one menu beside the drag handle, instead of four
 /// buttons squeezing the title to a letter per line (issue #5667).
 void main() {
-  Future<({List<String> deleted, List<(String, String?, List<String>)> moved})>
-  pump(WidgetTester tester, {required double width}) async {
-    final deleted = <String>[];
-    final moved = <(String, String?, List<String>)>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        // The menu labels asserted below are the English framework strings.
-        locale: const Locale('en'),
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: width,
-              child: SingleChildScrollView(
-                child: SectionListEditor<String>(
-                  sections: const [
-                    SectionGroup(
-                      id: 's1',
-                      title: 'Gear',
-                      items: ['Mask', 'Fins'],
-                    ),
-                  ],
-                  itemId: (item) => item,
-                  itemBuilder: (_, item) => Text(item),
-                  addSectionLabel: 'Add section',
-                  newSectionTitle: 'New section',
-                  noSectionLabel: 'No section',
-                  onAddSection: (_) async {},
-                  onRenameSection: (_, _) async {},
-                  onReorderSections: (_) async {},
-                  onDeleteSection: (_, {moveItemsToSectionId}) async {},
-                  onMoveItem: (id, section, ordered) async =>
-                      moved.add((id, section, ordered)),
-                  onDeleteItem: (item) async => deleted.add(item),
-                ),
+  Widget editor({
+    required double width,
+    required List<String> deleted,
+    required List<(String, String?, List<String>)> moved,
+    List<String> gear = const ['Mask', 'Fins'],
+    List<String> unsectioned = const [],
+    double textScale = 1,
+  }) => MaterialApp(
+    // The menu labels asserted below are the English framework strings.
+    locale: const Locale('en'),
+    home: MediaQuery.withClampedTextScaling(
+      minScaleFactor: textScale,
+      maxScaleFactor: textScale,
+      child: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(
+              child: SectionListEditor<String>(
+                sections: [SectionGroup(id: 's1', title: 'Gear', items: gear)],
+                unsectionedItems: unsectioned,
+                itemId: (item) => item,
+                itemBuilder: (_, item) => Text(item),
+                addSectionLabel: 'Add section',
+                newSectionTitle: 'New section',
+                noSectionLabel: 'No section',
+                onAddSection: (_) async {},
+                onRenameSection: (_, _) async {},
+                onReorderSections: (_) async {},
+                onDeleteSection: (_, {moveItemsToSectionId}) async {},
+                onMoveItem: (id, section, ordered) async =>
+                    moved.add((id, section, ordered)),
+                onDeleteItem: (item) async => deleted.add(item),
               ),
             ),
           ),
         ),
+      ),
+    ),
+  );
+
+  Future<({List<String> deleted, List<(String, String?, List<String>)> moved})>
+  pump(
+    WidgetTester tester, {
+    required double width,
+    List<String> unsectioned = const [],
+    double textScale = 1,
+  }) async {
+    final deleted = <String>[];
+    final moved = <(String, String?, List<String>)>[];
+    await tester.pumpWidget(
+      editor(
+        width: width,
+        deleted: deleted,
+        moved: moved,
+        unsectioned: unsectioned,
+        textScale: textScale,
       ),
     );
     return (deleted: deleted, moved: moved);
@@ -111,6 +130,65 @@ void main() {
     final (id, section, ordered) = calls.moved.single;
     expect((id, section), ('Fins', 's1'));
     expect(ordered, ['Fins', 'Mask']);
+  });
+
+  testWidgets('the menu moves an item with no section within its own group', (
+    tester,
+  ) async {
+    final calls = await pump(
+      tester,
+      width: 320,
+      unsectioned: const ['Book dives', 'Train tickets'],
+    );
+
+    await tester.tap(rowMenu('Book dives'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move down'));
+    await tester.pumpAndSettle();
+
+    expect(calls.moved, hasLength(1));
+    final (id, section, ordered) = calls.moved.single;
+    expect((id, section), ('Book dives', null));
+    expect(ordered, ['Mask', 'Fins', 'Train tickets', 'Book dives']);
+  });
+
+  testWidgets('the menu acts on the list as it is when the choice lands', (
+    tester,
+  ) async {
+    final deleted = <String>[];
+    final moved = <(String, String?, List<String>)>[];
+    await tester.pumpWidget(
+      editor(
+        width: 320,
+        deleted: deleted,
+        moved: moved,
+        gear: const ['Mask', 'Fins', 'Snorkel'],
+      ),
+    );
+
+    await tester.tap(rowMenu('Fins'));
+    await tester.pumpAndSettle();
+    // Mask goes while the menu is open, leaving Fins first.
+    await tester.pumpWidget(
+      editor(
+        width: 320,
+        deleted: deleted,
+        moved: moved,
+        gear: const ['Fins', 'Snorkel'],
+      ),
+    );
+    await tester.tap(find.text('Move up'));
+    await tester.pumpAndSettle();
+
+    // Against the list it was built from, Fins would have gone before the
+    // vanished Mask, which lands it at the bottom.
+    expect(moved, isEmpty);
+  });
+
+  testWidgets('larger text folds a wider row into the menu', (tester) async {
+    await pump(tester, width: 600, textScale: 2);
+
+    expect(rowMenu('Mask'), findsOneWidget);
   });
 
   testWidgets('a wide row keeps its buttons', (tester) async {

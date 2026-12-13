@@ -505,6 +505,10 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
     final id = widget.itemId(item);
     final idx = bucket.indexOf(item);
     return DragTarget<_ItemDrag>(
+      // Keyed by item so a row's state, an open menu's included, follows its
+      // item when the list shifts rather than staying at the same position
+      // and acting on whichever item lands there.
+      key: ValueKey(id),
       onWillAcceptWithDetails: (details) => details.data.itemId != id,
       onAcceptWithDetails: (details) {
         final dragged = details.data;
@@ -525,7 +529,9 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
                 Expanded(child: widget.itemBuilder(context, item)),
                 // On a phone four buttons leave the title a letter per line
                 // (issue #5667), so delete and reorder fold into one menu.
-                if (constraints.maxWidth < _narrowRowWidth)
+                // Larger text needs a wider row before the buttons fit.
+                if (constraints.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(_narrowRowWidth))
                   _ItemActionsMenu(
                     canMoveUp: idx > 0,
                     canMoveDown: idx < bucket.length - 1,
@@ -575,9 +581,10 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
   }
 }
 
-/// Below this row width an item's delete and reorder buttons fold into
-/// [_ItemActionsMenu]: wide enough for a phone in portrait to fold, narrow
-/// enough that a tablet or desktop row keeps its one-tap buttons.
+/// Below this row width (at the default text size; it grows with the text
+/// scale) an item's delete and reorder buttons fold into [_ItemActionsMenu]:
+/// wide enough for a phone in portrait to fold, narrow enough that a tablet
+/// or desktop row keeps its one-tap buttons.
 const double _narrowRowWidth = 440;
 
 enum _ItemAction { moveUp, moveDown, delete }
