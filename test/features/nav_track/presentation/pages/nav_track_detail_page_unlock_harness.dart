@@ -174,7 +174,11 @@ class FakeNavTrackImport implements NavTrackImportService {
     Uint8List bytes, {
     String? fileName,
     List<Dive>? dives,
-  }) async => (parsed: ParsedNavTrack(points: _samples(12)), sourceFile: bytes);
+  }) async => (
+    parsed: ParsedNavTrack(points: _samples(12)),
+    sourceFile: bytes,
+    sourceRef: fileName ?? 'import.csv',
+  );
 
   @override
   Future<bool> updateFromFile({

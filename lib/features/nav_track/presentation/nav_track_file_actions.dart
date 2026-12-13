@@ -113,7 +113,7 @@ class NavTrackFileActions {
     if (!context.mounted) return false;
     final parsed = read.parsed;
 
-    final warning = _updateWarning(l10n, ref, route, picked.name, parsed);
+    final warning = _updateWarning(l10n, ref, route, read.sourceRef, parsed);
     if (warning != null) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -142,7 +142,7 @@ class NavTrackFileActions {
         routeId: route.id,
         parsed: parsed,
         sourceFile: read.sourceFile,
-        sourceRef: picked.name,
+        sourceRef: read.sourceRef,
       );
       if (!updated) {
         messenger.showSnackBar(

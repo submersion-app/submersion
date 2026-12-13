@@ -65,7 +65,7 @@ typedef SeacraftEncFix = ({int timestamp, GeoPoint position});
   }
   if (lats.isNotEmpty) {
     return (
-      position: GeoPoint(_median(lats), _median(lons)),
+      position: GeoPoint(_median(lats), _medianLongitude(lons)),
       source: SeacraftEncAnchorSource.gpsFix,
     );
   }
@@ -110,6 +110,19 @@ NavTrackPoint _nearest(List<NavTrackPoint> points, int timestamp) {
     return points[lo - 1];
   }
   return points[lo];
+}
+
+/// The median of [longitudes], taken around the first of them, so fixes on
+/// both sides of the antimeridian (179.99 and -179.99) give a longitude
+/// next to them, not one near 0. A route's fixes lie metres apart, well
+/// within half the globe of each other.
+double _medianLongitude(List<double> longitudes) {
+  final reference = longitudes.first;
+  final unwrapped = [
+    for (final longitude in longitudes)
+      reference + longitudeDelta(reference, longitude),
+  ];
+  return normalizeLongitude(_median(unwrapped));
 }
 
 double _median(List<double> values) {

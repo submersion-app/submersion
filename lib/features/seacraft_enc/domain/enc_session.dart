@@ -83,6 +83,10 @@ class EncSession {
   late final StreamSubscription<List<int>> _subscription;
   bool _busy = false;
   bool _cancelled = false;
+  bool _closed = false;
+
+  /// Completes when the command that is running has ended, however it ended.
+  Future<void>? _running;
 
   void _onNotification(List<int> chunk) {
     final lines = _framer.add(chunk);
@@ -137,8 +141,11 @@ class EncSession {
   }
 
   Future<T> _run<T>(Future<T> Function() body) async {
+    if (_closed) throw StateError('the session is closed');
     if (_busy) throw StateError('the console is busy with another command');
     _busy = true;
+    final running = Completer<void>();
+    _running = running.future;
     try {
       // A cancel that came between two commands stops this one: the caller
       // meant the transfer it was in the middle of.
@@ -147,6 +154,8 @@ class EncSession {
     } finally {
       _busy = false;
       _cancelled = false;
+      _running = null;
+      running.complete();
     }
   }
 
@@ -251,6 +260,21 @@ class EncSession {
   void cancel() {
     _cancelled = true;
     _wake();
+  }
+
+  /// Stops the command that is running, waits for it to end (a transfer
+  /// resets the console on its way out), resets the console once more and
+  /// stops listening. One write at a time reaches the link: a reset sent
+  /// while a cancelled transfer still sends its own would race it.
+  Future<void> close() async {
+    _closed = true;
+    final running = _running;
+    if (running != null) {
+      cancel();
+      await running;
+    }
+    await _quietReset();
+    await dispose();
   }
 
   /// Stops listening to the transport. The session cannot be used after.

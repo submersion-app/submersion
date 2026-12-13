@@ -196,6 +196,50 @@ void main() {
     await session.dispose();
   });
 
+  test('close waits for the transfer to stop before it resets the console '
+      'once more', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+    final halfway = Completer<void>();
+    var readEnded = false;
+
+    final read = session
+        .readRoute(
+          '013',
+          expectedSize: dat.length,
+          onProgress: (received) {
+            if (received >= 144 && !halfway.isCompleted) halfway.complete();
+          },
+        )
+        .whenComplete(() => readEnded = true);
+    unawaited(read.then((_) {}, onError: (_) {}));
+    await halfway.future;
+
+    await session.close();
+
+    expect(readEnded, isTrue);
+    await expectLater(read, throwsA(isA<EncCancelledException>()));
+    final afterRead = console.commands.sublist(
+      console.commands.lastIndexOf('@RD 013#'),
+    );
+    expect(afterRead.where((c) => c == '@BRK#'), hasLength(2));
+    expect(afterRead.last, '@BRK#');
+  });
+
+  test('close resets an idle console and stops listening', () async {
+    final console = FakeEncConsole({'013.DAT': dat});
+    final session = sessionFor(console);
+
+    await session.close();
+
+    expect(console.commands, ['@BRK#']);
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length),
+      throwsStateError,
+    );
+    expect(console.commands, ['@BRK#']);
+  });
+
   test('a cancel between two reads stops the next one, and only that '
       'one', () async {
     final console = FakeEncConsole({'013.DAT': dat, '013.LOC': loc});

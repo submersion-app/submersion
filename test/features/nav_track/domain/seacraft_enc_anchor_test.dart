@@ -60,6 +60,32 @@ void main() {
     expect(distanceMeters(anchor!.position, trueStart), lessThan(0.5));
   });
 
+  test('keeps a route whose fixes straddle the antimeridian in place', () {
+    final points = _swim();
+    // The start sits half a metre west of 180 degrees. Two fixes, each a
+    // metre off (one east, one west), put the start on both sides of it.
+    const trueStart = GeoPoint(-17, 180 - 0.5 / 111320 / 0.9563);
+    GeoPoint fixAt(int second, double error) {
+      final p = offsetToGeoPoint(
+        trueStart,
+        east: (second - 1000) + error,
+        north: 0,
+      );
+      return GeoPoint(p.latitude, normalizeLongitude(p.longitude));
+    }
+
+    final anchor = seacraftEncAnchor(
+      points: points,
+      fixes: [
+        (timestamp: 1005, position: fixAt(1005, 1)),
+        (timestamp: 1020, position: fixAt(1020, -1)),
+      ],
+    );
+
+    expect(distanceMeters(anchor!.position, trueStart), lessThan(1.5));
+    expect(anchor.position.longitude, inInclusiveRange(-180, 180));
+  });
+
   test('ignores fixes that match no sample', () {
     final anchor = seacraftEncAnchor(
       points: _swim(),

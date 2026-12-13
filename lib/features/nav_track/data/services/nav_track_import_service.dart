@@ -83,8 +83,13 @@ class NavTrackImportPreview {
       (stats.maxSpeed == null || stats.maxSpeed == 0);
 }
 
-/// A route file read for import: the route, and the bytes to keep with it.
-typedef NavTrackFileRead = ({ParsedNavTrack parsed, Uint8List sourceFile});
+/// A route file read for import: the route, the bytes to keep with it, and
+/// the name to keep it under ([NavTrackImportService.readFile]).
+typedef NavTrackFileRead = ({
+  ParsedNavTrack parsed,
+  Uint8List sourceFile,
+  String sourceRef,
+});
 
 /// The key two routes from the same console recording share, whichever way
 /// they arrived (design spec 2026-12-09-seacraft-enc-ble-import-design.md,
@@ -145,6 +150,9 @@ class NavTrackImportService {
   /// kept as a bundle that records that offset. Without [dives], the active
   /// diver's are read.
   ///
+  /// The route is kept under [fileName], except a bundle whose name does not
+  /// carry its route number: that one becomes `<nnn>.zip`.
+  ///
   /// Throws [NavTrackParseException] when [bytes] are not a route.
   Future<NavTrackFileRead> readFile(
     Uint8List bytes, {
@@ -152,21 +160,32 @@ class NavTrackImportService {
     List<Dive>? dives,
   }) async {
     final SeacraftEncBundle picked;
+    // A bundle can be saved under any name; the route it holds names it, so
+    // its downloads and updates find it by `enc:<nnn>` (navTrackSourceKey).
+    var sourceRef = fileName ?? 'import.csv';
     if (isSeacraftEncBundleBytes(bytes)) {
       picked = readSeacraftEncBundleForImport(bytes);
+      if (navTrackSourceKey(sourceRef) != 'enc:${picked.routeNumber}') {
+        sourceRef = '${picked.routeNumber}.zip';
+      }
     } else if (fileName != null && fileName.toLowerCase().endsWith('.dat')) {
       picked = SeacraftEncBundle(
         routeNumber: _routeNumberOf(fileName),
         dat: bytes,
       );
     } else {
-      return (parsed: parseSeacraftEncCsv(bytes), sourceFile: bytes);
+      return (
+        parsed: parseSeacraftEncCsv(bytes),
+        sourceFile: bytes,
+        sourceRef: sourceRef,
+      );
     }
     if (picked.utcOffsetMinutes != null) {
       // Re-encoded, so files of a ZIP the reader ignores are not stored.
       return (
         parsed: readSeacraftEncRoute(picked),
         sourceFile: picked.encode(),
+        sourceRef: sourceRef,
       );
     }
     final span = seacraftEncUtcSpan(picked.dat);
@@ -184,7 +203,11 @@ class NavTrackImportService {
         ) ??
         deviceOffset;
     final bundle = picked.copyWith(utcOffsetMinutes: offset);
-    return (parsed: readSeacraftEncRoute(bundle), sourceFile: bundle.encode());
+    return (
+      parsed: readSeacraftEncRoute(bundle),
+      sourceFile: bundle.encode(),
+      sourceRef: sourceRef,
+    );
   }
 
   /// The sample counts of the active diver's stored Seacraft ENC routes, by
@@ -236,7 +259,7 @@ class NavTrackImportService {
           )
         : const <Dive>[];
 
-    final sourceRef = fileName ?? 'import.csv';
+    final sourceRef = read.sourceRef;
     final duplicate = await _findDuplicate(
       sourceRef,
       parsed.points,

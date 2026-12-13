@@ -63,6 +63,7 @@ class _FakeImportService implements NavTrackImportService {
         ],
       ),
       sourceFile: bytes,
+      sourceRef: fileName ?? 'import.csv',
     );
   }
 

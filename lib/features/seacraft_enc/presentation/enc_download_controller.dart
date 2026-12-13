@@ -450,15 +450,8 @@ class EncDownloadController extends ChangeNotifier {
     final connection = _connection;
     _session = null;
     _connection = null;
-    if (session != null) {
-      session.cancel();
-      try {
-        await session.reset();
-      } catch (_) {
-        // The link is already gone.
-      }
-      await session.dispose();
-    }
+    // close() lets a running transfer end before it resets the console.
+    await session?.close();
     await connection?.close();
   }
 

@@ -169,6 +169,21 @@ void main() {
       expect(preview.parsed.points.first.timestamp, _t0 + 3 * 3600);
     });
 
+    test('names a bundle saved under any name after its route', () async {
+      final renamed = await service.prepare(
+        bundle(offset: 180),
+        fileName: 'logs.zip',
+      );
+      final named = await service.prepare(
+        bundle(offset: 180),
+        fileName: 'Route 013.zip',
+      );
+
+      expect(renamed.sourceRef, '013.zip');
+      expect(navTrackSourceKey(renamed.sourceRef), 'enc:013');
+      expect(named.sourceRef, 'Route 013.zip');
+    });
+
     test('stores the anchor from the console GPS and the settings', () async {
       final preview = await service.prepare(
         bundle(offset: 0),
