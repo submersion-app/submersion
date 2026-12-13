@@ -23,6 +23,7 @@ void main() {
     'dive_sites/presentation/widgets/compact_site_list_tile.dart',
     'dive_sites/presentation/widgets/dense_site_list_tile.dart',
     'equipment/presentation/widgets/equipment_list_tile.dart',
+    'equipment/presentation/widgets/compact_equipment_list_tile.dart',
     'equipment/presentation/widgets/equipment_set_tile.dart',
     'equipment/presentation/widgets/dense_equipment_list_tile.dart',
     'tracks/presentation/widgets/track_list_card.dart',

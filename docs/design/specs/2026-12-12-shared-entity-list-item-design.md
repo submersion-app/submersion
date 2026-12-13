@@ -83,14 +83,21 @@ the two differ only in the splash shape under a preset with other corners,
 never at rest.
 
 After the pixel-matched rework landed, the maintainer asked for three
-deliberate changes of look, which are the only ones in this PR:
+deliberate changes of look, which are the only ones in this PR (the first
+covers both equipment card sizes):
 
 - The detailed equipment card drops its `ListTile` and lays out like the
   dive, site and buddy cards: a semibold `titleMedium` name, the 12 dp
   padding and gap, the type at the end of the name line and the one badge
   (service, condition, firmware, status or place) at the end of the line
   under it. Tags, assembly chips and the owner chip sit below, in line with
-  the name. The card still reads as one semantics node.
+  the name. The card still reads as one semantics node. Compact mode, which
+  reused the detailed card, gets its own `CompactEquipmentListTile` laid out
+  like the compact site and dive cards: the compact frame, no avatar, a
+  one-line semibold `bodyMedium` name with the type at its end, and the
+  detail with the badge at its end below. Like the other compact cards it
+  shows no tags or chips. Both cards take their line ends from
+  `equipmentEndLabels`.
 - A buddy card with no subtitle (no email) moves its stat line up under the
   name, so it leaves no blank line.
 - A buddy's flag follows the name, as on a trip card, in place of the badge
