@@ -55,15 +55,24 @@ class LakeTileCache {
     // right without locking the reads.
     final done = _work.then((_) async {
       final file = _file(water, z, x, y);
+      final tmp = File('${file.path}.tmp');
       try {
+        // The total before this write (a first call scans the disk, which
+        // must not see the new file yet).
+        final base = await _size();
         await file.parent.create(recursive: true);
-        final tmp = File('${file.path}.tmp');
+        final before = await file.exists() ? await file.length() : 0;
         await tmp.writeAsBytes(bytes, flush: true);
         await tmp.rename(file.path);
-        _total = (await _size()) + bytes.length;
+        _total = base - before + bytes.length;
         if (_total! > budgetBytes) await _evict();
       } on FileSystemException catch (e) {
         _log.warning('Could not cache a lake tile', error: e);
+        try {
+          if (await tmp.exists()) await tmp.delete();
+        } on FileSystemException {
+          // Eviction removes it later.
+        }
       }
     });
     _work = done;
@@ -92,10 +101,12 @@ class LakeTileCache {
     return _total = total;
   }
 
+  /// Every cached tile, and leftover temporary files of interrupted writes
+  /// (they count against the budget, so eviction reclaims them).
   Stream<File> _files() async* {
     if (!await root.exists()) return;
     await for (final e in root.list(recursive: true, followLinks: false)) {
-      if (e is File && !e.path.endsWith('.tmp')) yield e;
+      if (e is File) yield e;
     }
   }
 

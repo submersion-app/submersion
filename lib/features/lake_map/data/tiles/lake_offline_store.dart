@@ -72,36 +72,51 @@ class LakeOfflineStore {
   }
 
   /// Downloads [water] and returns the verified file. [onProgress] gets the
-  /// bytes on disk; [cancelled] is polled between chunks.
+  /// bytes on disk; [cancelled] is polled between chunks. A second call for
+  /// the same lake while one runs joins it instead of writing the same
+  /// partial file twice.
   Future<File> download(
     LakeWater water, {
     void Function(int received, int total)? onProgress,
     bool Function()? cancelled,
-  }) async {
+  }) {
+    final key = _file(water).path;
+    final running = _inFlight[key];
+    if (running != null) return running;
+    final started = _download(water, onProgress, cancelled);
+    _inFlight[key] = started;
+    return started.whenComplete(() => _inFlight.remove(key));
+  }
+
+  final Map<String, Future<File>> _inFlight = {};
+
+  Future<File> _download(
+    LakeWater water,
+    void Function(int received, int total)? onProgress,
+    bool Function()? cancelled,
+  ) async {
     final done = await fileFor(water);
     if (done != null) return done;
     final target = _file(water);
     final part = File('${target.path}.part');
     try {
       await root.create(recursive: true);
-    } on FileSystemException catch (e) {
-      throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
-    }
-    var have = await part.exists() ? await part.length() : 0;
-    if (have > water.asset.size) {
-      await part.delete();
-      have = 0;
-    }
-    if (have < water.asset.size) {
-      await _fetch(water, part, have, onProgress, cancelled);
-    }
-    if (await part.length() != water.asset.size ||
-        (await sha256.bind(part.openRead()).first).toString() !=
-            water.asset.sha256) {
-      await part.delete();
-      throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
-    }
-    try {
+      var have = await part.exists() ? await part.length() : 0;
+      if (have > water.asset.size) {
+        await part.delete();
+        have = 0;
+      }
+      if (have < water.asset.size) {
+        await _fetch(water, part, have, onProgress, cancelled);
+      }
+      final ok =
+          await part.length() == water.asset.size &&
+          (await sha256.bind(part.openRead()).first).toString() ==
+              water.asset.sha256;
+      if (!ok) {
+        await part.delete();
+        throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
+      }
       await part.rename(target.path);
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
@@ -146,6 +161,7 @@ class LakeOfflineStore {
             'redirect loop',
           );
         }
+        await _discard(response);
         url = url.resolve(location);
         continue;
       }
@@ -153,6 +169,7 @@ class LakeOfflineStore {
     }
     final status = response.statusCode;
     if (status != 206 && status != 200) {
+      await _discard(response);
       throw LakeDownloadException(
         LakeDownloadFailure.httpStatus,
         'HTTP $status',
@@ -179,7 +196,19 @@ class LakeOfflineStore {
     } on http.ClientException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.network, '$e');
     } finally {
-      await sink.close();
+      try {
+        await sink.close();
+      } on FileSystemException {
+        // The write error above (or a full disk) is what is reported.
+      }
+    }
+  }
+
+  static Future<void> _discard(http.StreamedResponse response) async {
+    try {
+      await response.stream.listen(null).cancel();
+    } on Object {
+      // Already closed.
     }
   }
 

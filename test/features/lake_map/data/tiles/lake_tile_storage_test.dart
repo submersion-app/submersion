@@ -121,6 +121,14 @@ void main() {
       expect(await cache.get(water, 1, 1, 0), isNotNull);
     });
 
+    test('rewriting a tile does not count it twice', () async {
+      final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+      final water = _water();
+      await cache.put(water, 0, 0, 0, Uint8List(100));
+      await cache.put(water, 0, 0, 0, Uint8List(100));
+      expect(await cache.sizeBytes(), 100);
+    });
+
     test('clear removes everything', () async {
       final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
       await cache.put(_water(), 0, 0, 0, Uint8List(10));
@@ -160,6 +168,22 @@ void main() {
       );
       final file = await store.download(water);
       expect(await file.readAsBytes(), _archive);
+    });
+
+    test('a second download of the same lake joins the first', () async {
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      final water = _water();
+      final both = await Future.wait([
+        store.download(water),
+        store.download(water),
+      ]);
+      expect(both[0].path, both[1].path);
+      expect(await both[0].readAsBytes(), _archive);
+      expect(server.requests, 2); // one redirect, one range: not twice
     });
 
     test('a file that does not match the manifest is rejected', () async {
@@ -250,5 +274,68 @@ void main() {
       expect(await cache.get(water, 1, 1, 0), isNull);
       await repo.close();
     });
+
+    test('a new revision of a lake is not read from the old archive', () async {
+      final oldBytes = _archive;
+      final server = _Server(oldBytes);
+      final opened = <Uri>[];
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) {
+          opened.add(url);
+          return HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => server.handle(req)),
+          );
+        },
+      );
+      final water = _water();
+      await repo.tile(water, 0, 0, 0);
+      final next = water.copyWith(
+        asset: water.asset.copyWith(
+          url: Uri.parse('https://example.org/v1/ch-tiny-r2.pmtiles'),
+          sha256: sha256.convert([1, 2, 3]).toString(),
+        ),
+      );
+      await repo.tile(next, 1, 0, 0);
+      expect(opened, hasLength(2));
+      await repo.close();
+    });
+
+    test('a failed open closes its source and is tried again', () async {
+      final closed = <int>[];
+      var attempts = 0;
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) {
+          final n = attempts++;
+          return _FailingSource(onClose: () => closed.add(n));
+        },
+      );
+      final water = _water();
+      await expectLater(
+        repo.tile(water, 0, 0, 0),
+        throwsA(isA<RangeReadException>()),
+      );
+      await expectLater(
+        repo.tile(water, 0, 0, 0),
+        throwsA(isA<RangeReadException>()),
+      );
+      expect(attempts, 2);
+      expect(closed, [0, 1]);
+    });
   });
+}
+
+class _FailingSource implements RangeSource {
+  _FailingSource({required this.onClose});
+
+  final void Function() onClose;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async =>
+      throw const RangeReadException('offline');
+
+  @override
+  Future<void> close() async => onClose();
 }

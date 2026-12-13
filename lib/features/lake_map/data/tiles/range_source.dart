@@ -122,12 +122,14 @@ class HttpRangeSource implements RangeSource {
         hops == 0 &&
         (response.statusCode == 403 || response.statusCode == 400)) {
       // The signed URL expired early: start again from the asset URL.
+      await _discard(response);
       _target = null;
       return _readOnce(offset, length, hops: hops + 1);
     }
     if (response.isRedirect ||
         const {301, 302, 303, 307, 308}.contains(response.statusCode)) {
       final location = response.headers['location'];
+      await _discard(response);
       if (location == null) {
         throw const RangeReadException('redirect without location');
       }
@@ -143,6 +145,8 @@ class HttpRangeSource implements RangeSource {
       }
       return bytes;
     }
+    // Every other answer is dropped unread: release its connection.
+    await _discard(response);
     if (status == 200) {
       // A server that ignores Range sends the whole file: refuse rather
       // than read gigabytes.
@@ -182,6 +186,15 @@ class HttpRangeSource implements RangeSource {
       throw const RangeReadException('timeout');
     } on Exception catch (e) {
       throw RangeReadException('$e');
+    }
+  }
+
+  /// Drops an unread body, so dart:io can reuse or close the connection.
+  static Future<void> _discard(http.StreamedResponse response) async {
+    try {
+      await response.stream.listen(null).cancel();
+    } on Object {
+      // Already closed.
     }
   }
 

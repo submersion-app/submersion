@@ -18,12 +18,14 @@ typedef RemoteSourceFactory = RangeSource Function(Uri url);
 class LakeTileRepository {
   LakeTileRepository({
     required this.cache,
-    required this.offline,
+    this.offline,
     RemoteSourceFactory? remote,
   }) : _remote = remote ?? HttpRangeSource.new;
 
   final LakeTileCache cache;
-  final LakeOfflineStore offline;
+
+  /// Offline copies; null where the device cannot keep any.
+  final LakeOfflineStore? offline;
   final RemoteSourceFactory _remote;
   final Map<String, Future<_Open>> _readers = {};
 
@@ -48,25 +50,42 @@ class LakeTileRepository {
   /// Drops the open reader of [water], so the next read picks up a new
   /// offline copy or its removal.
   Future<void> reopen(LakeWater water) async {
-    final open = _readers.remove(water.id);
-    if (open != null) await (await open).reader.close();
+    final open = _readers.remove(_key(water));
+    if (open != null) await _closeQuietly(open);
   }
 
   Future<void> close() async {
-    for (final open in _readers.values) {
-      try {
-        await (await open).reader.close();
-      } on Exception {
-        // It never opened.
-      }
-    }
+    final all = [..._readers.values];
     _readers.clear();
+    for (final open in all) {
+      await _closeQuietly(open);
+    }
   }
 
+  static Future<void> _closeQuietly(Future<_Open> open) async {
+    try {
+      await (await open).reader.close();
+    } on Object {
+      // It never opened, or closing failed: nothing more to release.
+    }
+  }
+
+  /// Readers are per revision: a new release of a lake must not be read
+  /// from the old archive (its tiles would be cached under the new one).
+  static String _key(LakeWater water) => '${water.id}@${water.asset.sha256}';
+
   Future<_Open> _reader(LakeWater water) {
-    final key = water.id;
+    final key = _key(water);
     final existing = _readers[key];
     if (existing != null) return existing;
+    // An older revision of this lake is left behind: close it.
+    final stale = [
+      for (final k in _readers.keys)
+        if (k.startsWith('${water.id}@')) k,
+    ];
+    for (final k in stale) {
+      unawaited(_closeQuietly(_readers.remove(k)!));
+    }
     final opening = _openReader(water);
     _readers[key] = opening;
     // A failed open is not kept, so the next read tries again.
@@ -82,11 +101,16 @@ class LakeTileRepository {
   }
 
   Future<_Open> _openReader(LakeWater water) async {
-    final File? file = await offline.fileFor(water);
+    final File? file = await offline?.fileFor(water);
     final source = file != null
         ? FileRangeSource(file)
         : _remote(water.asset.url);
-    return _Open(await PmTilesReader.open(source), local: file != null);
+    try {
+      return _Open(await PmTilesReader.open(source), local: file != null);
+    } on Object {
+      await source.close(); // its HTTP client, or its file handle
+      rethrow;
+    }
   }
 }
 
