@@ -99,8 +99,8 @@ List<DiveCenter> applyDiveCenterSorting(
         final sameCurrency =
             pa != null &&
             pb != null &&
-            (pa.currency ?? defaultCurrency) ==
-                (pb.currency ?? defaultCurrency);
+            (pa.currency ?? defaultCurrency).toUpperCase() ==
+                (pb.currency ?? defaultCurrency).toUpperCase();
         final comparison = compareListPrices(
           pa,
           pb,

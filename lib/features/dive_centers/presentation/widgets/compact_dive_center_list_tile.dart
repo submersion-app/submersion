@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
@@ -130,11 +131,20 @@ class CompactDiveCenterListTile extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              // Capped, so a long translated "from" label
+                              // cannot push past the row (issue #5671).
                               if (priceLabel case final label?)
-                                Text(
-                                  label,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: kListPriceLabelMaxWidth,
+                                  ),
+                                  child: Text(
+                                    label,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                             ],
                           ),

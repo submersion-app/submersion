@@ -46,6 +46,11 @@ String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
   return priceKindName(l10n, price.kind);
 }
 
+/// The widest a centre's price label grows on a list tile, so a long
+/// translation such as "a partir de R\$ 1.500,00 por mergulho" leaves room
+/// for the centre's name and place (issue #5671).
+const double kListPriceLabelMaxWidth = 160;
+
 /// A centre's price per dive as the list shows it, in its own currency or
 /// [defaultCurrency]: "€45.00 a dive", or "from €35.00 a dive" when it is a
 /// package's rate (issue #5671). Null when the centre has none.

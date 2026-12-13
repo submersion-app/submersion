@@ -126,4 +126,13 @@ void main() {
       const CenterListPrice(perDive: 40, currency: null, fromPackage: true),
     );
   });
+
+  test('copyWith keeps what it is not given and can clear the currency', () {
+    const price = CenterListPrice(perDive: 35, currency: 'EUR');
+    expect(
+      price.copyWith(fromPackage: true),
+      const CenterListPrice(perDive: 35, currency: 'EUR', fromPackage: true),
+    );
+    expect(price.copyWith(currency: null).currency, isNull);
+  });
 }

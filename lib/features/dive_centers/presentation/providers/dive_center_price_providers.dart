@@ -26,8 +26,10 @@ final centerListPricesProvider = FutureProvider<Map<String, CenterListPrice>>((
   final repository = ref.watch(diveCenterPriceRepositoryProvider);
   final defaultCurrency = ref.watch(defaultCurrencyProvider);
   ref.invalidateSelfWhen(repository.watchChanges());
-  final singles = await repository.getOfKind(PriceKind.singleDive);
-  final packages = await repository.getOfKind(PriceKind.divePackage);
+  final (singles, packages) = await (
+    repository.getOfKind(PriceKind.singleDive),
+    repository.getOfKind(PriceKind.divePackage),
+  ).wait;
   return listPriceByCenter([
     ...singles,
     ...packages,

@@ -5,11 +5,13 @@ import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -141,5 +143,92 @@ void main() {
       'thb',
       'none',
     ]);
+  });
+
+  test('sorting descending turns prices whose codes differ only in case', () {
+    final centers = [_center('a', 'A'), _center('b', 'B')];
+    final prices = {'a': _single(40, 'eur'), 'b': _single(45, 'EUR')};
+    final sorted = applyDiveCenterSorting(
+      centers,
+      const SortState(
+        field: DiveCenterSortField.singleDivePrice,
+        direction: SortDirection.descending,
+      ),
+      const {},
+      listPrices: prices,
+      defaultCurrency: 'EUR',
+    ).map((c) => c.id).toList();
+    expect(sorted, ['b', 'a']);
+  });
+
+  group('centerListPriceLabel', () {
+    final l10n = AppLocalizationsEn();
+
+    test('a single dive reads as a price a dive', () {
+      expect(
+        centerListPriceLabel(l10n, _single(45, 'EUR'), 'USD'),
+        '€45.00 a dive',
+      );
+    });
+
+    test('a package rate reads as from, in the default currency when it '
+        'has none', () {
+      expect(
+        centerListPriceLabel(
+          l10n,
+          const CenterListPrice(perDive: 35, fromPackage: true),
+          'EUR',
+        ),
+        'from €35.00 a dive',
+      );
+    });
+
+    test('no price gives no label', () {
+      expect(centerListPriceLabel(l10n, null, 'EUR'), isNull);
+    });
+  });
+
+  testWidgets('a long price label fits a phone-width compact row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      CompactDiveCenterListTile(
+        center: _center('c1', 'Blue Marlin Dive Centre'),
+        diveCount: 2,
+        priceLabel: 'a partir de R\$ 1.500,00 por mergulho',
+      ),
+      const [],
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long price label fits a phone-width detailed card', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      DiveCenterListTile(center: _center('c1', 'Blue Marlin')),
+      [
+        diveCenterDiveCountProvider('c1').overrideWith((ref) async => 2),
+        centerListPricesProvider.overrideWith(
+          (ref) async => {
+            'c1': const CenterListPrice(
+              perDive: 1500,
+              currency: 'BRL',
+              fromPackage: true,
+            ),
+          },
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Blue Marlin'), findsOneWidget);
   });
 }

@@ -22,6 +22,16 @@ class CenterListPrice extends Equatable {
     this.fromPackage = false,
   });
 
+  CenterListPrice copyWith({
+    double? perDive,
+    Object? currency = _undefined,
+    bool? fromPackage,
+  }) => CenterListPrice(
+    perDive: perDive ?? this.perDive,
+    currency: currency == _undefined ? this.currency : currency as String?,
+    fromPackage: fromPackage ?? this.fromPackage,
+  );
+
   @override
   List<Object?> get props => [perDive, currency, fromPackage];
 }
@@ -85,3 +95,5 @@ Map<String, CenterListPrice> listPriceByCenter(
   }
   return {...packages, ...singles};
 }
+
+const Object _undefined = Object();
