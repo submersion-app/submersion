@@ -155,17 +155,50 @@ Uint8List _inflate(ArchiveFile entry, int cap) {
   if (entry.size > cap) {
     throw SeacraftEncBundleException('${entry.name} is larger than $cap bytes');
   }
-  final Uint8List content;
+  // The declared size may lie: inflate into an output that stops at the
+  // cap, so a member that claims little and inflates to a lot fails there
+  // instead of filling memory first.
+  final output = _CappedOutput(cap, entry.name);
   try {
-    content = entry.readBytes() ?? Uint8List(0);
+    entry.writeContent(output);
+  } on SeacraftEncBundleException {
+    rethrow;
   } catch (e) {
     throw SeacraftEncBundleException('${entry.name} cannot be read: $e');
   }
-  // The declared size may lie; the inflated length is what counts.
-  if (content.length > cap) {
-    throw SeacraftEncBundleException('${entry.name} is larger than $cap bytes');
+  return Uint8List.fromList(output.getBytes());
+}
+
+/// An inflate target that refuses to grow past [cap] bytes.
+class _CappedOutput extends OutputMemoryStream {
+  _CappedOutput(this.cap, this.name);
+
+  final int cap;
+  final String name;
+
+  void _check(int more) {
+    if (length + more > cap) {
+      throw SeacraftEncBundleException('$name is larger than $cap bytes');
+    }
   }
-  return content;
+
+  @override
+  void writeByte(int value) {
+    _check(1);
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    _check(length ?? bytes.length);
+    super.writeBytes(bytes, length: length);
+  }
+
+  @override
+  void writeStream(InputStream stream) {
+    _check(stream.length);
+    super.writeStream(stream);
+  }
 }
 
 Map<String, Object?>? _readManifest(Uint8List bytes) {

@@ -11,11 +11,11 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
-import 'package:submersion/features/nav_track/domain/dive_route_link_draft.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_corrector.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_segmenter.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_parse_error_text.dart';
+import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_navigation.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_dive_choice_sheet.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_duplicate_choice_picker.dart';
@@ -24,88 +24,7 @@ import 'package:submersion/features/nav_track/presentation/widgets/nav_track_equ
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Pushes the route review page for [bytes] freshly picked/dropped as
-/// [fileName] and returns once the diver leaves it (whether or not they
-/// saved). The entry points that recognise a Seacraft ENC file (the
-/// universal import wizard's hand-off card, the GPS logger's "Import track"
-/// and the routes area's own import button) call this, and the Dive Edit
-/// page's route sheet calls [navigateToNavTrackReviewForResult]. None of
-/// them builds the page itself, so a route path or a button label never
-/// needs to be duplicated.
-///
-/// [preview] is passed by a caller that already parsed the file itself to
-/// report a failed parse in place (the routes area and the Dive Edit route
-/// sheet); see [NavTrackImportReviewPage.preview].
-Future<void> navigateToNavTrackReview(
-  BuildContext context,
-  Uint8List bytes, {
-  required String fileName,
-  NavTrackImportPreview? preview,
-}) {
-  return Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => NavTrackImportReviewPage(
-        bytes: bytes,
-        fileName: fileName,
-        preview: preview,
-      ),
-    ),
-  );
-}
-
-/// What the review page pops with in return mode: the route to link, and
-/// for a stored route the diver chose to update from this file, the update
-/// itself (issue #4231). That update is not written yet: the caller stages
-/// it until its own Save, so a cancelled edit leaves the stored route as it
-/// was. A new route comes back with no update, already stored unlinked.
-typedef NavTrackImportResult = ({
-  String routeId,
-  StagedRouteFileUpdate? update,
-});
-
-/// Opens the review page in return mode, for a caller that links the route
-/// itself later (the Dive Edit page's route sheet, which stages links until
-/// the dive is saved). The page hides its dive picker, saves the route
-/// unlinked, and pops with the result instead of opening the route. Null
-/// when the diver leaves without saving.
-Future<NavTrackImportResult?> navigateToNavTrackReviewForResult(
-  BuildContext context,
-  Uint8List bytes, {
-  required String fileName,
-  NavTrackImportPreview? preview,
-}) {
-  return Navigator.of(context).push<NavTrackImportResult>(
-    MaterialPageRoute(
-      builder: (_) => NavTrackImportReviewPage(
-        bytes: bytes,
-        fileName: fileName,
-        preview: preview,
-        returnResult: true,
-      ),
-    ),
-  );
-}
-
-/// Opens the review page for a route the Seacraft ENC download page fetched
-/// (design spec 2026-12-09-seacraft-enc-ble-import-design.md, D10): the page
-/// works as usual but closes itself after saving, back to the download page,
-/// which keeps downloading underneath. True when the route was saved (new or
-/// as an update), false or null when the diver left without saving.
-Future<bool?> navigateToNavTrackReviewAndClose(
-  BuildContext context,
-  Uint8List bytes, {
-  required String fileName,
-}) {
-  return Navigator.of(context).push<bool>(
-    MaterialPageRoute(
-      builder: (_) => NavTrackImportReviewPage(
-        bytes: bytes,
-        fileName: fileName,
-        closeOnSave: true,
-      ),
-    ),
-  );
-}
+export 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_navigation.dart';
 
 /// Reviews a parsed Seacraft ENC route before it is written: the link
 /// proposal, the dive site, warnings, and the save action (spec

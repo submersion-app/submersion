@@ -64,7 +64,8 @@ class EncSession {
 
   final EncTransport _transport;
 
-  /// How long the console may stay silent while an answer is due.
+  /// How long the console may stay silent while an answer is due, and how
+  /// long a write may wait for the link to accept it.
   final Duration lineTimeout;
 
   /// The pause after `@BRK#`, which the console does not answer, before the
@@ -112,10 +113,17 @@ class EncSession {
     return _lines.removeAt(0);
   }
 
-  Future<void> _send(String command) {
+  /// Writes [command]. A write the link never accepts fails after
+  /// [lineTimeout], as a silent console does: otherwise a half-dropped link
+  /// would hold the transfer, its Stop and the disconnect forever.
+  Future<void> _send(String command) async {
     final failure = _failure;
     if (failure != null) throw failure;
-    return _transport.write(encodeEncCommand(command));
+    try {
+      await _transport.write(encodeEncCommand(command)).timeout(lineTimeout);
+    } on TimeoutException {
+      throw const EncTimeoutException('the console did not take a command');
+    }
   }
 
   /// Drops anything left over from an earlier command.

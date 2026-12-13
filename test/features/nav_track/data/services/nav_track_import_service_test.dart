@@ -716,6 +716,40 @@ void main() {
       );
     });
 
+    test('isSameRecording takes an ENC recording one time zone off as the '
+        'same when one copy starts a record later', () async {
+      // A second per sample and a metre per second: a copy compared one
+      // second off misses every distance.
+      final points = [
+        for (var i = 0; i < 200; i++)
+          NavTrackPoint(
+            timestamp: 1736957767 + i,
+            north: i.toDouble(),
+            east: 0,
+            depth: 5 + (i % 40) / 4,
+            distance: i.toDouble(),
+          ),
+      ];
+      final id = await routeRepo.insertImportedRoute(
+        points: points,
+        source: NavTrackSource.seacraftEnc,
+        sourceRef: '005.DAT.csv',
+      );
+      final route = (await routeRepo.getById(id))!;
+      // Two hours earlier, without its first record: the starts differ by
+      // the zone and one sample, the samples themselves by the zone alone.
+      final later = ParsedNavTrack(
+        points: [
+          for (final p in points.skip(1))
+            p.copyWith(
+              timestamp: p.timestamp - const Duration(hours: 2).inSeconds,
+            ),
+        ],
+      );
+
+      expect(NavTrackImportService.isSameRecording(route, later), isTrue);
+    });
+
     test('isSameRecording takes no other dive one time zone off as the '
         'same', () async {
       final bytes = _fixture('seacraft_enc3_short.csv');

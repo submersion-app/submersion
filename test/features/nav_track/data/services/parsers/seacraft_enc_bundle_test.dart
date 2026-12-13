@@ -80,6 +80,32 @@ void main() {
     );
   });
 
+  test(
+    'rejects a member that claims to be small and inflates past its cap',
+    () {
+      // 2 MiB of zeros deflates to a few kilobytes; both headers then claim
+      // the file is 72 bytes, so only the inflated length can catch it.
+      final zip = _zip({'005.DAT': Uint8List(2 * 1024 * 1024)});
+      final data = ByteData.sublistView(zip);
+      for (var o = 0; o + 4 <= zip.length; o++) {
+        final signature = data.getUint32(o, Endian.little);
+        if (signature == 0x04034b50) data.setUint32(o + 22, 72, Endian.little);
+        if (signature == 0x02014b50) data.setUint32(o + 24, 72, Endian.little);
+      }
+
+      expect(
+        () => readSeacraftEncBundle(zip),
+        throwsA(
+          isA<SeacraftEncBundleException>().having(
+            (e) => e.message,
+            'message',
+            contains('larger than'),
+          ),
+        ),
+      );
+    },
+  );
+
   test('rejects bytes that are not a ZIP', () {
     final bytes = Uint8List.fromList([0x50, 0x4B, 0x03, 0x04, 1, 2, 3]);
     expect(

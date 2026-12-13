@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,24 @@ import 'package:submersion/features/seacraft_enc/domain/enc_protocol.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 
 import 'fake_enc_console.dart';
+
+/// A console whose link stops taking writes after [acceptedBlockRequests]
+/// block requests: the write never completes, as on a half-dropped link.
+class _StuckWriteConsole extends FakeEncConsole {
+  _StuckWriteConsole(super.files, {required this.acceptedBlockRequests});
+
+  final int acceptedBlockRequests;
+  var _blockRequests = 0;
+
+  @override
+  Future<void> write(Uint8List bytes) {
+    if (bytes.length == EncCommands.nextBlock.length &&
+        ++_blockRequests > acceptedBlockRequests) {
+      return Completer<void>().future;
+    }
+    return super.write(bytes);
+  }
+}
 
 Uint8List _bytes(int length, [int seed = 0]) =>
     Uint8List.fromList(List.generate(length, (i) => (i * 7 + seed) & 0xFF));
@@ -111,6 +130,19 @@ void main() {
 
   test('fails when the console goes silent', () async {
     final console = FakeEncConsole({'013.DAT': dat}, silentAfterBlocks: 2);
+    final session = sessionFor(console);
+
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length),
+      throwsA(isA<EncTimeoutException>()),
+    );
+    await session.dispose();
+  });
+
+  test('fails when the link stops taking writes', () async {
+    final console = _StuckWriteConsole({
+      '013.DAT': dat,
+    }, acceptedBlockRequests: 1);
     final session = sessionFor(console);
 
     await expectLater(

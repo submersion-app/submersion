@@ -360,7 +360,11 @@ class NavTrackImportService {
     if (shift > _maxZoneShiftMs) return false;
     final rest = shift % quarterHourMs;
     if (rest > toleranceMs && quarterHourMs - rest > toleranceMs) return false;
-    return _sameSamples(a, b, shiftSeconds);
+    // The zone itself, a whole quarter hour: the starts may differ by a
+    // record or two besides it (one copy starting a second later), and the
+    // samples are compared second by second.
+    final zoneSeconds = (shiftSeconds / 900).round() * 900;
+    return _sameSamples(a, b, zoneSeconds);
   }
 
   /// The largest start shift [_isOneZoneApart] accepts: 14 hours and a
