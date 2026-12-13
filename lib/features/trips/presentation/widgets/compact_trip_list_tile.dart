@@ -57,8 +57,9 @@ class CompactTripListTile extends ConsumerWidget {
     final secondaryTextColor = colorScheme.onSurfaceVariant;
     // Ordered by the diver's date format preference (#1512).
     final units = ref.watch(unitFormatterProvider);
-    final dateRangeStr =
-        '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
+    final dateRangeStr = trip.hasDates
+        ? '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}'
+        : context.l10n.trips_list_datesNotSet;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),

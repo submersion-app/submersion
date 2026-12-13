@@ -442,7 +442,10 @@ class _TripDetailContent extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${units.formatMonthDay(trip.startDate)} - ${units.formatMonthDay(trip.endDate)}',
+                  // A trip not dated yet (issue #5287).
+                  trip.hasDates
+                      ? '${units.formatMonthDay(trip.startDate)} - ${units.formatMonthDay(trip.endDate)}'
+                      : context.l10n.trips_list_datesNotSet,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

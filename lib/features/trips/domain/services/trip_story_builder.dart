@@ -25,8 +25,11 @@ List<ItineraryDay> tripStoryItinerary(
   Trip trip,
   List<ItineraryDay> itineraryDays,
 ) => [
-  for (final day in itineraryDays)
-    if (trip.containsDate(day.date) || !isBarePlanDay(day)) day,
+  // A trip with no dates shows none of its days: they come back with its
+  // dates (issue #5287).
+  if (trip.hasDates)
+    for (final day in itineraryDays)
+      if (trip.containsDate(day.date) || !isBarePlanDay(day)) day,
 ];
 
 /// Pure. The first and last calendar day of the trip story: the trip range,
@@ -35,17 +38,21 @@ List<ItineraryDay> tripStoryItinerary(
 /// their content isn't silently dropped from the story. The story numbers its
 /// days from `start`, and the itinerary numbers its rows the same way
 /// (numberItineraryDays).
-({DateTime start, DateTime end}) tripStoryDaySpan({
+///
+/// A trip with no dates (issue #5287) spans only its dives, and is null
+/// when it has none.
+({DateTime start, DateTime end})? tripStoryDaySpan({
   required Trip trip,
   required List<Dive> dives,
   required List<ItineraryDay> itineraryDays,
 }) {
-  var start = _dateOnly(trip.startDate);
-  var end = _dateOnly(trip.endDate);
+  final tripStart = trip.startDate, tripEnd = trip.endDate;
+  DateTime? start = tripStart == null ? null : _dateOnly(tripStart);
+  DateTime? end = tripEnd == null ? null : _dateOnly(tripEnd);
   void includeDate(DateTime date) {
     final d = _dateOnly(date);
-    if (d.isBefore(start)) start = d;
-    if (d.isAfter(end)) end = d;
+    if (start == null || d.isBefore(start!)) start = d;
+    if (end == null || d.isAfter(end!)) end = d;
   }
 
   // By effectiveEntryTime, as the story buckets its dives.
@@ -55,7 +62,9 @@ List<ItineraryDay> tripStoryItinerary(
   for (final day in tripStoryItinerary(trip, itineraryDays)) {
     includeDate(day.date);
   }
-  return (start: start, end: end);
+  final spanStart = start, spanEnd = end;
+  if (spanStart == null || spanEnd == null) return null;
+  return (start: spanStart, end: spanEnd);
 }
 
 /// Compose the full trip story from already-loaded sources. Pure: no I/O,
@@ -81,15 +90,19 @@ TripStory buildTripStory({
     ..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
 
   final storyItinerary = tripStoryItinerary(trip, itineraryDays);
-  final (:start, :end) = tripStoryDaySpan(
+  final span = tripStoryDaySpan(
     trip: trip,
     dives: sortedDives,
     itineraryDays: itineraryDays,
   );
+  // A trip with no dates and no dives has no days to tell (issue #5287).
+  final start = span?.start ?? _dateOnly(today);
   // Round rather than truncate: a DST spring-forward inside the range makes
   // the hour delta 71, not 72, and integer division would drop a day (mirrors
   // ItineraryDay.generateForTrip).
-  final totalDays = (end.difference(start).inHours / 24).round() + 1;
+  final totalDays = span == null
+      ? 0
+      : (span.end.difference(start).inHours / 24).round() + 1;
 
   // Calendar-day offset of a date from the (possibly extended) span start, using
   // the same DST-safe rounding as totalDays. `start` is final here, so this maps
@@ -116,14 +129,17 @@ TripStory buildTripStory({
   // TripVoyageMap used these coordinates directly, so a liveaboard whose ports
   // aren't duplicated onto itinerary days would otherwise lose its endpoint
   // markers and that leg of the route.
-  if (liveaboardDetails != null && liveaboardDetails.hasEmbarkCoordinates) {
+  final tripStart = trip.startDate, tripEnd = trip.endDate;
+  if (tripStart != null &&
+      liveaboardDetails != null &&
+      liveaboardDetails.hasEmbarkCoordinates) {
     mapPoints.add(
       TripStoryMapPoint(
         latitude: liveaboardDetails.embarkLatitude!,
         longitude: liveaboardDetails.embarkLongitude!,
         // Anchor to the trip's start day, not day 0: a pre-trip dive can push
         // the span start earlier than trip.startDate.
-        dayIndex: dayIndexOf(trip.startDate),
+        dayIndex: dayIndexOf(tripStart),
         label: liveaboardDetails.embarkPort ?? '',
       ),
     );
@@ -204,14 +220,16 @@ TripStory buildTripStory({
   }
 
   // ...and disembark closes the last day, so the route ends at the port.
-  if (liveaboardDetails != null && liveaboardDetails.hasDisembarkCoordinates) {
+  if (tripEnd != null &&
+      liveaboardDetails != null &&
+      liveaboardDetails.hasDisembarkCoordinates) {
     mapPoints.add(
       TripStoryMapPoint(
         latitude: liveaboardDetails.disembarkLatitude!,
         longitude: liveaboardDetails.disembarkLongitude!,
         // Anchor to the trip's end day, not the last span day: a late itinerary
         // day can push the span end past trip.endDate.
-        dayIndex: dayIndexOf(trip.endDate),
+        dayIndex: dayIndexOf(tripEnd),
         label: liveaboardDetails.disembarkPort ?? '',
       ),
     );

@@ -38884,6 +38884,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_detail_dives_empty => 'لا توجد غوصات في هذه الرحلة بعد';
 
   @override
+  String get trips_detail_dives_undated => 'حدّد تواريخ الرحلة لإضافة غطسات';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'تحديد التواريخ';
+
+  @override
   String get trips_sitting_notSaved => 'لم يُحفظ بعد';
 
   @override
@@ -39171,6 +39177,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'غير محدد';
 
   @override
+  String get trips_edit_clearDates => 'مسح التواريخ';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'تحتوي هذه الرحلة على غطسات، لذا تحتفظ بتواريخها. انقل غطساتها أو أزلها أولًا.';
+
+  @override
+  String get trips_edit_label_dates => 'التواريخ';
+
+  @override
+  String get trips_edit_datesNotSet => 'غير محدد';
+
+  @override
   String get trips_edit_label_startDate => 'تاريخ البدء';
 
   @override
@@ -39263,6 +39282,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'الرحلات السابقة';
+
+  @override
+  String get trips_list_undatedSection => 'بلا تواريخ بعد';
+
+  @override
+  String get trips_list_datesNotSet => 'لم تُحدَّد التواريخ';
 
   @override
   String get trips_list_sort_title => 'ترتيب الرحلات';
@@ -40404,6 +40429,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'لا يوجد برنامج رحلة بعد. أنشئ واحدًا من تواريخ الرحلة.';
+
+  @override
+  String get trips_itinerary_undated => 'حدّد تواريخ الرحلة لتخطيط أيامها';
 
   @override
   String get trips_itinerary_fillMissing => 'إكمال الأيام الناقصة';
@@ -44401,6 +44429,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'تعذّرت إعادة المزامنة: تغيّرت الغطسة أثناء قراءة الملف الأصلي، لذلك لم يُكتب شيء. حاول مرة أخرى بعد قليل';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

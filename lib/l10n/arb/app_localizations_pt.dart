@@ -38367,6 +38367,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_detail_dives_empty => 'Nenhum mergulho nesta viagem ainda';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Defina as datas da viagem para adicionar mergulhos';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Definir datas';
+
+  @override
   String get trips_sitting_notSaved => 'Ainda não salvo';
 
   @override
@@ -38640,6 +38647,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Não definido';
 
   @override
+  String get trips_edit_clearDates => 'Limpar datas';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Esta viagem tem mergulhos, por isso mantém as suas datas. Mova ou remova primeiro os mergulhos.';
+
+  @override
+  String get trips_edit_label_dates => 'Datas';
+
+  @override
+  String get trips_edit_datesNotSet => 'Não definido';
+
+  @override
   String get trips_edit_label_startDate => 'Data de Início';
 
   @override
@@ -38730,6 +38750,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Viagens Passadas';
+
+  @override
+  String get trips_list_undatedSection => 'Ainda sem datas';
+
+  @override
+  String get trips_list_datesNotSet => 'Datas não definidas';
 
   @override
   String get trips_list_sort_title => 'Ordenar Viagens';
@@ -39799,6 +39825,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Ainda sem itinerário. Gere um a partir das datas da viagem.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Defina as datas da viagem para planear os seus dias';
 
   @override
   String get trips_itinerary_fillMissing => 'Preencher dias em falta';
@@ -43741,6 +43771,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Não foi possível ressincronizar: o arquivo original contém este mergulho mais de uma vez, e este mergulho não registra de qual cópia veio';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Não foi possível ressincronizar: o mergulho mudou enquanto o arquivo original era lido, por isso nada foi gravado. Tente novamente em instantes';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

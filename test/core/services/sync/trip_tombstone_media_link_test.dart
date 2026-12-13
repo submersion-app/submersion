@@ -27,8 +27,8 @@ void main() {
             TripsCompanion.insert(
               id: id,
               name: 'Red Sea $id',
-              startDate: 1000,
-              endDate: 2000,
+              startDate: const Value(1000),
+              endDate: const Value(2000),
               createdAt: 1000,
               updatedAt: 1000,
             ),

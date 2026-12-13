@@ -21,11 +21,14 @@ typedef RestoredTankSeries = ({
 
 /// One depth series of a backup's per-source block (issue #3965), with the
 /// `ordinal`s of the `<source>` that owns it and of one its computer recorded
-/// (either null when the file names none).
+/// (either null when the file names none). [isEdit] is true for the diver's
+/// edit of the profile, and null when the file does not say, as every older
+/// backup does not.
 typedef RestoredProfileSeries = ({
   int? sourceOrdinal,
   int? computerOrdinal,
   bool isPrimary,
+  bool? isEdit,
   List<ProfileSample> samples,
 });
 
@@ -51,6 +54,7 @@ List<RestoredProfileSeries> restoredProfileSeries(
           sourceOrdinal: entry['sourceOrdinal'] as int?,
           computerOrdinal: entry['computerOrdinal'] as int?,
           isPrimary: entry['isPrimary'] as bool,
+          isEdit: entry['isEdit'] as bool?,
           samples: codec.decode(base64Decode(entry['blob'] as String)),
         ),
     ];

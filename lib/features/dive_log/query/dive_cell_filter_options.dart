@@ -75,11 +75,13 @@ List<CellFilterOption> diveCellFilterOptions({
     return const [];
   }
   // `computer` joins dive_computers, so a link whose row is missing (or not
-  // loaded yet) would drop the dive the cell shows a stored model for.
+  // loaded yet) would drop the dive the cell shows a stored model for. With
+  // no link at all the dive may still have a computer the cell cannot see
+  // (gear or a recording source, #5703), so "no value" is not offered.
   final computerId = dive.computerId;
   if (field == DiveField.diveComputerModel &&
-      computerId != null &&
-      !(knownComputerIds?.contains(computerId) ?? false)) {
+      (computerId == null ||
+          !(knownComputerIds?.contains(computerId) ?? false))) {
     return const [];
   }
   ConditionNode cond(QueryOp op, QueryValue? v) =>
