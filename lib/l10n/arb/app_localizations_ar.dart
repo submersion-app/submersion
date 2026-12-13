@@ -2550,6 +2550,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'تعذّر التراجع عن التعديل.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud غير متوفر. يُرجى تسجيل الدخول إلى iCloud من إعدادات جهازك.';
 
@@ -14132,6 +14135,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_failed => 'تعذر حفظ التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'تعذّر التراجع عن التعديل.';
 
   @override
   String get diveSites_bulkEdit_loadFailed => 'تعذر تحميل المواقع المحددة.';
@@ -32205,6 +32211,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يقترح الأنواع في صورك. يعمل على هذا الجهاز. لا تغادر صورك الجهاز أبدًا.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+
+  @override
   String get settings_speciesId_model => 'النموذج';
 
   @override
@@ -43499,6 +43509,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'هطول الأمطار';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get diveLog_edit_label_humidity => 'الرطوبة';
 
   @override
@@ -43538,6 +43551,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'هطول الأمطار';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'ظواهر جوية';
 
   @override
   String get diveLog_detail_label_humidity => 'الرطوبة';
@@ -43612,6 +43628,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'بَرَد';
+
+  @override
+  String get enum_weatherCondition_fog => 'ضباب';
+
+  @override
+  String get enum_weatherCondition_haze => 'ضباب خفيف';
+
+  @override
+  String get enum_weatherCondition_storm => 'عاصفة';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'عاصفة رعدية';
 
   @override
   String get columnConfig_title => 'حقول قائمة تفاصيل الغوصات';
@@ -50440,6 +50468,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveField_precipitation => 'هطول الأمطار';
 
   @override
+  String get enum_diveField_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get enum_diveField_humidity => 'الرطوبة';
 
   @override
@@ -50627,6 +50658,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'الأمطار';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'ظواهر';
 
   @override
   String get enum_diveField_humidity_short => 'الرطوبة';
@@ -57545,6 +57579,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName، $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'مسودة غوصة في $siteName';
   }
@@ -62740,6 +62784,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'المطر والثلج وغيرها من الهطول خلال غطساتك';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'ظواهر جوية';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'الضباب والغبار والعواصف في غطساتك؛ الغطسة التي فيها أكثر من ظاهرة تُحسب في كل منها';
+
+  @override
   String get insights_conditions_windSpeed_title => 'سرعة الرياح';
 
   @override
@@ -65324,6 +65375,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_exposureProtection => 'الحماية الحرارية';
 
   @override
+  String get query_dives_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get query_dives_favorite => 'مفضّل';
 
   @override
@@ -66229,6 +66283,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'بعد إنشاء موقع يدويًا';
 
   @override
+  String get rules_trigger_afterEditDive => 'بعد تعديل غطسة';
+
+  @override
+  String get rules_trigger_afterEditSite => 'بعد تعديل موقع';
+
+  @override
   String get rules_trigger_onDemandOnly => 'فقط عندما تشغّلها';
 
   @override
@@ -66424,6 +66484,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_field_precipitation => 'الهطول';
 
   @override
+  String get rules_field_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get rules_field_humidity => 'الرطوبة';
 
   @override
@@ -66516,6 +66579,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'يمكنك دائمًا تشغيل القاعدة بنفسك، من صفحة القواعد أو على عناصر محددة.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا. أضف شرطًا لتعمل بعد التعديلات.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا، أو عند تسجيل غطسة مخططة. أضف شرطًا لتعمل بعد التعديلات الأخرى.';
 
   @override
   String get rules_edit_if => 'إذا';
@@ -66822,6 +66893,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'أُنشئ يدويًا';
 
   @override
+  String get rules_history_triggerEdited => 'عُدّل يدويًا';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'تشغيل يدوي على الكل';
 
   @override
@@ -66927,6 +67001,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'غيّرت القواعد هذه المواقع: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'غيّرت القواعد هذه الغطسات: $rules';
   }
 
   @override
@@ -71799,7 +71878,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_recentDives => 'الغطسات الأخيرة';
 
   @override
-  String get dashboard_panel_colSite => 'الموقع';
+  String get dashboard_panel_colDive => 'غطسة';
 
   @override
   String get dashboard_panel_colDate => 'التاريخ';
@@ -72790,6 +72869,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'من $amount للغطسة';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72929,7 +73013,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'سعر الغطسة الواحدة';
+  String get enum_sortField_singleDivePrice => 'سعر الغطسة';
 
   @override
   String get diveLog_edit_row_cost => 'التكلفة';

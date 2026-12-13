@@ -40,6 +40,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_equipment_sets.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/weather_conditions_row.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
@@ -116,6 +118,9 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_weight_entry_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gear_lead_note.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
@@ -249,6 +254,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   CurrentDirection? _windDirection;
   CloudCover? _cloudCover;
   Precipitation? _precipitation;
+  Set<WeatherCondition> _weatherConditions = const {};
   final _windSpeedController = TextEditingController();
   final _humidityController = TextEditingController();
   final _weatherDescriptionController = TextEditingController();

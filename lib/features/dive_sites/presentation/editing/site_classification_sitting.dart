@@ -1,12 +1,12 @@
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
-/// The site's types, edited on the header block (issue #4527, phase 2).
+/// The site's types, edited on the Location card, which shows them (issue
+/// #4527, phase 2; #5693).
 ///
 /// Written at Save, after the site, as the difference from what the sitting
 /// loaded: a type stored meanwhile (a sync) that the sitting never loaded is
@@ -15,7 +15,7 @@ import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 /// another order are not a change.
 final siteTypesList = SittingList<DiveSite, SiteTypeEntity>(
   key: 'site.types',
-  cardId: siteHeaderCardId,
+  cardId: SiteDetailSectionId.location.name,
   read: (site) => SiteClassificationRepository().getTypesForSite(site.id),
   write: (site, loaded, current) async {
     final repository = SiteClassificationRepository();

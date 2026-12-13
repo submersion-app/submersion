@@ -327,7 +327,8 @@ class FetchConditionsTool implements AgentTool {
             after.cloudCover != before.cloudCover ||
             after.precipitation != before.precipitation ||
             after.humidity != before.humidity ||
-            after.weatherCode != before.weatherCode);
+            after.weatherCode != before.weatherCode ||
+            after.weatherConditions != before.weatherConditions);
   }
 
   Future<Map<String, Dive>> _rows(AppDatabase db, List<String> ids) async {

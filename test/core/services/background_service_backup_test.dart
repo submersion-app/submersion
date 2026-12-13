@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/models/log_entry.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 
 import '../../helpers/mock_channels.dart';
+import '../../helpers/test_database.dart';
 import '../../support/fake_cloud_storage_provider.dart';
 
 /// Writes a stand-in backup file so the service has real bytes to upload.
@@ -627,6 +629,45 @@ void main() {
 
       expect(backup.location, BackupLocation.both);
       expect(backup.cloudFileId, isNotNull);
+    });
+
+    // Issue #5675: an old extra copy in an account no longer copied to is
+    // reached through the roster, so the scheduled prune deletes it too.
+    test('deletes an old extra copy through the roster', () async {
+      await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      await ConnectedAccountsRepository().create(
+        kind: AccountKind.googledrive,
+        label: 'old',
+        id: 'gd-old',
+      );
+      final prefs = await seedPrefs();
+      const name = 'submersion_backup_old.db';
+      final stored = await cloud.uploadFile(
+        Uint8List.fromList([1, 2, 3]),
+        name,
+        folderId: 'Submersion Backups',
+      );
+      final old = BackupRecord(
+        id: 'old',
+        filename: name,
+        timestamp: DateTime(2026),
+        sizeBytes: 3,
+        location: BackupLocation.local,
+        extraCloudCopies: [
+          ExtraCloudCopy(accountId: 'gd-old', fileId: stored.fileId),
+        ],
+      );
+      await BackupPreferences(prefs).addRecord(old);
+
+      final service = await buildScheduledBackupService(
+        prefs: prefs,
+        dbAdapter: _FakeBackupDatabaseAdapter(),
+        instanceFor: (CloudProviderType type) => cloud,
+      );
+      await service.deleteBackup(old);
+
+      expect(await uploadedBackups(), isEmpty);
     });
   });
 }

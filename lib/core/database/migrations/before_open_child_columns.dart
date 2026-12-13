@@ -190,5 +190,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v437: dives.exposure_protection (issue #5144). Every dive read selects
     // the whole row.
     await _assertDiveExposureProtectionColumn();
+
+    // v441: dives.weather_conditions (issue #5578). Every dive read selects
+    // the whole row.
+    await _assertDiveWeatherConditionsColumn();
   }
 }

@@ -2352,6 +2352,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '无法撤销此次编辑。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud 不可用。请在设备设置中登录 iCloud。';
 
@@ -13166,6 +13169,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_failed => '无法保存更改，请重试。';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => '无法撤销此次编辑。';
 
   @override
   String get diveSites_bulkEdit_loadFailed => '无法加载所选潜水地点。';
@@ -29958,6 +29964,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+
+  @override
   String get settings_speciesId_model => '模型';
 
   @override
@@ -40290,6 +40299,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '天气现象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -40327,6 +40339,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '天气现象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -40397,6 +40412,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => '冰雹';
+
+  @override
+  String get enum_weatherCondition_fog => '雾';
+
+  @override
+  String get enum_weatherCondition_haze => '霾';
+
+  @override
+  String get enum_weatherCondition_storm => '暴风';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷暴';
 
   @override
   String get columnConfig_title => '潜水详情列表字段';
@@ -46730,6 +46757,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '天气现象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -46917,6 +46947,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '现象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -53247,6 +53280,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName，$label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteName 的潜水草稿';
   }
@@ -57939,6 +57982,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => '您潜水时的降雨、降雪等降水情况';
 
   @override
+  String get insights_conditions_weatherConditions_title => '天气现象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      '潜水时的雾、霾和风暴；有多种现象的潜水在每一项中都计入';
+
+  @override
   String get insights_conditions_windSpeed_title => '风速';
 
   @override
@@ -60328,6 +60378,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_exposureProtection => '保暖防护';
 
   @override
+  String get query_dives_weatherConditions => '天气现象';
+
+  @override
   String get query_dives_favorite => '收藏';
 
   @override
@@ -61228,6 +61281,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_trigger_afterManualSite => '手动创建潜点后';
 
   @override
+  String get rules_trigger_afterEditDive => '编辑潜水后';
+
+  @override
+  String get rules_trigger_afterEditSite => '编辑潜点后';
+
+  @override
   String get rules_trigger_onDemandOnly => '仅在你手动运行时';
 
   @override
@@ -61417,6 +61476,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_field_precipitation => '降水';
 
   @override
+  String get rules_field_weatherConditions => '天气现象';
+
+  @override
   String get rules_field_humidity => '湿度';
 
   @override
@@ -61508,6 +61570,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_edit_runNote => '你随时可以在规则页面或对所选项目手动运行规则。';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      '编辑时，只有保存使条件成立时规则才会运行。添加条件即可在编辑后运行。';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '编辑时，只有保存使条件成立或记录计划潜水时规则才会运行。添加条件即可在其他编辑后运行。';
 
   @override
   String get rules_edit_if => '如果';
@@ -61763,6 +61833,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => '手动创建';
 
   @override
+  String get rules_history_triggerEdited => '手动编辑';
+
+  @override
   String get rules_history_triggerOnDemandAll => '手动对全部运行';
 
   @override
@@ -61855,6 +61928,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return '规则更改了这些潜点：$rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return '规则更改了这些潜水：$rules';
   }
 
   @override
@@ -66220,7 +66298,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近潜水';
 
   @override
-  String get dashboard_panel_colSite => '潜点';
+  String get dashboard_panel_colDive => '潜水';
 
   @override
   String get dashboard_panel_colDate => '日期';
@@ -67158,6 +67236,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return '每潜 $amount 起';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67271,7 +67354,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => '单次潜水价格';
+  String get enum_sortField_singleDivePrice => '每潜价格';
 
   @override
   String get diveLog_edit_row_cost => '费用';

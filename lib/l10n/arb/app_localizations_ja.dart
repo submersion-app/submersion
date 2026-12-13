@@ -2390,6 +2390,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloudを利用できません。デバイスの設定でiCloudにサインインしてください。';
 
@@ -13339,6 +13342,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
 
   @override
   String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
@@ -30412,6 +30418,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真に写っている種を提案します。処理はこのデバイス上で行われ、写真が外部に送信されることはありません。';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
+
+  @override
   String get settings_speciesId_model => 'モデル';
 
   @override
@@ -41001,6 +41011,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水量';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '気象現象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -41038,6 +41051,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水量';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '気象現象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -41109,6 +41125,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ひょう';
+
+  @override
+  String get enum_weatherCondition_fog => '霧';
+
+  @override
+  String get enum_weatherCondition_haze => 'もや';
+
+  @override
+  String get enum_weatherCondition_storm => '嵐';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷雨';
 
   @override
   String get columnConfig_title => 'ダイブ詳細リストの項目';
@@ -47542,6 +47570,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '気象現象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -47729,6 +47760,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '気象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -54416,6 +54450,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName、$label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteNameでの下書きのダイブ';
   }
@@ -59214,6 +59258,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => 'ダイブ時の雨、雪などの降水';
 
   @override
+  String get insights_conditions_weatherConditions_title => '気象現象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ダイブ時の霧、もや、嵐。複数あるダイブはそれぞれに数えます';
+
+  @override
   String get insights_conditions_windSpeed_title => '風速';
 
   @override
@@ -61644,6 +61695,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_exposureProtection => '保温スーツ';
 
   @override
+  String get query_dives_weatherConditions => '気象現象';
+
+  @override
   String get query_dives_favorite => 'お気に入り';
 
   @override
@@ -62546,6 +62600,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'サイトを手動で作成した後';
 
   @override
+  String get rules_trigger_afterEditDive => 'ダイブを編集した後';
+
+  @override
+  String get rules_trigger_afterEditSite => 'サイトを編集した後';
+
+  @override
   String get rules_trigger_onDemandOnly => '手動で実行したときのみ';
 
   @override
@@ -62738,6 +62798,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_field_precipitation => '降水量';
 
   @override
+  String get rules_field_weatherConditions => '気象現象';
+
+  @override
   String get rules_field_humidity => '湿度';
 
   @override
@@ -62829,6 +62892,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules_edit_runNote => 'ルールはいつでも、ルールページから、または選択した項目に対して手動で実行できます。';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      '編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '編集時は、保存によって条件が満たされた場合、または計画したダイブを記録した場合にのみルールが実行されます。ほかの編集後に実行するには条件を追加してください。';
 
   @override
   String get rules_edit_if => '条件';
@@ -63098,6 +63169,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => '手動で作成';
 
   @override
+  String get rules_history_triggerEdited => '手動で編集';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'すべてに手動で実行';
 
   @override
@@ -63193,6 +63267,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'ルールがこれらのサイトを変更しました：$rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'ルールがこれらのダイブを変更しました：$rules';
   }
 
   @override
@@ -67746,7 +67825,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近のダイブ';
 
   @override
-  String get dashboard_panel_colSite => 'サイト';
+  String get dashboard_panel_colDive => 'ダイブ';
 
   @override
   String get dashboard_panel_colDate => '日付';
@@ -68692,6 +68771,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '1ダイブ $amount';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return '1ダイブ $amount〜';
   }
 
   @override

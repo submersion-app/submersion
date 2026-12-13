@@ -353,6 +353,21 @@ void main() {
   });
 
   group('build - metadata', () {
+    test("weather conditions: every dive's conditions are kept (#5578)", () {
+      final a = dive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+      ).copyWith(weatherConditions: {WeatherCondition.fog});
+      final b = dive('b', entry: DateTime.utc(2026, 7, 1, 10));
+      final c = dive('c', entry: DateTime.utc(2026, 7, 1, 11)).copyWith(
+        weatherConditions: {WeatherCondition.storm, WeatherCondition.fog},
+      );
+      expect(builder.build([c, a, b]).mergedDive.weatherConditions, {
+        WeatherCondition.fog,
+        WeatherCondition.storm,
+      });
+    });
+
     test('exposure protection: first non-null wins (#5144)', () {
       final a = dive('a', entry: DateTime.utc(2026, 7, 1, 9));
       final b = dive(
