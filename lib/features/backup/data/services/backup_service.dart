@@ -1506,7 +1506,7 @@ class BackupService {
 
     await _deleteLocalCopy(record);
 
-    // Delete cloud file; a copy in another account is left where it is.
+    // Delete cloud file; a copy in another account is deleted below.
     if (deleteCloud && await _cloudCopyHere(record)) {
       try {
         await _cloudProvider!.deleteFile(record.cloudFileId!);
@@ -1524,8 +1524,10 @@ class BackupService {
       }
     }
 
-    // Extra copies go with the record whoever removes it: pruning batches
-    // only the main copy's deletes (issue #3782).
+    // A main copy left in an account the copy no longer goes to, and the
+    // extra copies, go with the record whoever removes it: pruning batches
+    // only the deletes in the current account (issues #3782, #5675).
+    await _deleteMainCopyElsewhere(record, deferFlushTo: extraFlushes);
     await _deleteExtraCopies(record, deferFlushTo: extraFlushes);
 
     // Remove from history

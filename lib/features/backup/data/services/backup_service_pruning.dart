@@ -237,8 +237,9 @@ extension BackupServicePruning on BackupService {
     if (provider != null) {
       for (final record in toDelete) {
         final id = record.cloudFileId;
-        // A copy in another account is left where it is, and so is one
-        // another device has pinned.
+        // A copy in another account is left to _deleteBackup, which reaches
+        // it through the roster (issue #5675); one another device has
+        // pinned stays.
         if (id == null || !here(record)) continue;
         if (pinnedElsewhere.contains(backupStem(record.filename))) continue;
         try {

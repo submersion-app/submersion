@@ -225,49 +225,98 @@ extension _ExtraCopies on BackupService {
   }) async {
     final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
     for (final copy in record.extraCloudCopies) {
-      final CloudStorageProvider? provider;
-      try {
-        provider = await _copyProviderOrThrow(copy.accountId);
-      } catch (e, stack) {
-        // The account may well still be connected: say what went wrong.
-        _log.warning(
-          'Extra backup copy left, its account could not be looked up: '
-          '${record.filename}',
-          error: e,
-          stackTrace: stack,
-        );
-        continue;
-      }
-      if (provider == null && _copyAccountResolver == null) {
-        // No roster to ask: nothing confirms the account is gone, so this
-        // is still an unreachable copy left behind.
-        _log.warning(
-          'Extra backup copy left in an account this device cannot reach: '
-          '${record.filename}',
-        );
-        continue;
-      }
-      if (provider == null) {
-        // The roster confirms the row gone (signed out here): nothing can
-        // delete the copy from this device, so it is no cause for a warning.
-        _log.info(
-          'Extra backup copy left in an account no longer connected on this '
-          'device: ${record.filename}',
-        );
-        continue;
-      }
-      try {
-        await provider.deleteFile(copy.fileId);
-        touched.add(provider);
-      } catch (e, stack) {
-        _log.warning(
-          'Failed to delete an extra backup copy of ${record.filename}',
-          error: e,
-          stackTrace: stack,
-        );
-      }
+      await _deleteCopyIn(
+        copy.accountId,
+        copy.fileId,
+        record: record,
+        what: 'Extra backup copy',
+        touched: touched,
+      );
     }
     if (deferFlushTo == null) await _flushExtraDeletes(touched);
+  }
+
+  /// Deletes [record]'s main cloud copy when it is in an account the copy
+  /// no longer goes to (the diver moved it to another account), reaching
+  /// that account through the roster as for an extra copy (issue #5675).
+  /// Never throws; the copy is forgotten with its record either way, and
+  /// [deferFlushTo] works as for [_deleteExtraCopies].
+  ///
+  /// Only a record that noted its account is touched, and only while the
+  /// account the copy goes to now is known: a copy from before accounts
+  /// were noted, or one this device cannot place, is left to the old rules,
+  /// since a file id names nothing, or something else, in another account.
+  Future<void> _deleteMainCopyElsewhere(
+    BackupRecord record, {
+    Set<CloudStorageProvider>? deferFlushTo,
+  }) async {
+    final fileId = record.cloudFileId;
+    final accountId = record.cloudAccountId;
+    if (fileId == null || accountId == null) return;
+    final now = await _copyAccountIdOrNull();
+    if (now == null || accountId == now) return;
+    final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
+    await _deleteCopyIn(
+      accountId,
+      fileId,
+      record: record,
+      what: 'Old main backup copy',
+      touched: touched,
+    );
+    if (deferFlushTo == null) await _flushExtraDeletes(touched);
+  }
+
+  /// Deletes [record]'s copy [fileId] from the account [accountId], adding
+  /// the account to [touched] for one push later. Never throws: a copy that
+  /// cannot be reached, or that its account refuses to delete, is logged
+  /// (as [what]) and left where it is.
+  Future<void> _deleteCopyIn(
+    String accountId,
+    String fileId, {
+    required BackupRecord record,
+    required String what,
+    required Set<CloudStorageProvider> touched,
+  }) async {
+    final CloudStorageProvider? provider;
+    try {
+      provider = await _copyProviderOrThrow(accountId);
+    } catch (e, stack) {
+      // The account may well still be connected: say what went wrong.
+      _log.warning(
+        '$what left, its account could not be looked up: ${record.filename}',
+        error: e,
+        stackTrace: stack,
+      );
+      return;
+    }
+    if (provider == null && _copyAccountResolver == null) {
+      // No roster to ask: nothing confirms the account is gone, so this
+      // is still an unreachable copy left behind.
+      _log.warning(
+        '$what left in an account this device cannot reach: '
+        '${record.filename}',
+      );
+      return;
+    }
+    if (provider == null) {
+      // The roster confirms the row gone (signed out here): nothing can
+      // delete the copy from this device, so it is no cause for a warning.
+      _log.info(
+        '$what left in an account no longer connected on this device: '
+        '${record.filename}',
+      );
+      return;
+    }
+    try {
+      await provider.deleteFile(fileId);
+      touched.add(provider);
+    } catch (e, stack) {
+      _log.warning(
+        '$what not deleted: ${record.filename}',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   /// Pushes the extra copies' deletes in each of [accounts], on a backend
