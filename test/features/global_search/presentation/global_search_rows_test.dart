@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
@@ -65,7 +66,6 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
-import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 class _StubSettings extends StateNotifier<AppSettings>
@@ -293,7 +293,7 @@ void main() {
   final tiles = <GlobalSearchKind, Type>{
     GlobalSearchKind.dives: CompactDiveListTile,
     GlobalSearchKind.sites: CompactSiteListTile,
-    GlobalSearchKind.trips: CompactTripListTile,
+    GlobalSearchKind.trips: TripListItem,
     GlobalSearchKind.equipment: EquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
     GlobalSearchKind.buddies: BuddyListItem,

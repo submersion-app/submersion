@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -54,35 +54,39 @@ TripWithStats _trip() {
 
 void main() {
   group('trip tiles honour the diver date format', () {
-    testWidgets('CompactTripListTile prints the day-first range', (
-      tester,
-    ) async {
+    testWidgets('TripListItem prints the day-first range', (tester) async {
       await tester.pumpWidget(
         testApp(
           locale: const Locale('en'),
           overrides: _overridesFor(DateFormatPreference.ddmmyyyy),
-          child: CompactTripListTile(tripWithStats: _trip()),
+          child: TripListItem(
+            mode: ListViewMode.compact,
+            tripWithStats: _trip(),
+          ),
         ),
       );
 
       expect(find.text('01/06/2025 - 08/06/2025'), findsOneWidget);
     });
 
-    testWidgets('CompactTripListTile prints the spelled month-first range', (
+    testWidgets('TripListItem prints the spelled month-first range', (
       tester,
     ) async {
       await tester.pumpWidget(
         testApp(
           locale: const Locale('en'),
           overrides: _overridesFor(DateFormatPreference.mmmDYYYY),
-          child: CompactTripListTile(tripWithStats: _trip()),
+          child: TripListItem(
+            mode: ListViewMode.compact,
+            tripWithStats: _trip(),
+          ),
         ),
       );
 
       expect(find.text('Jun 1, 2025 - Jun 8, 2025'), findsOneWidget);
     });
 
-    testWidgets('TripListTile speaks the range in the diver order', (
+    testWidgets('TripListItem speaks the range in the diver order', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -90,11 +94,11 @@ void main() {
         testApp(
           locale: const Locale('en'),
           overrides: _overridesFor(DateFormatPreference.dMMMYYYY),
-          child: TripListTile(tripWithStats: _trip()),
+          child: TripListItem(tripWithStats: _trip()),
         ),
       );
 
-      final label = tester.getSemantics(find.byType(TripListTile)).label;
+      final label = tester.getSemantics(find.byType(TripListItem)).label;
       expect(label, contains('1 Jun 2025 - 8 Jun 2025'));
       handle.dispose();
     });

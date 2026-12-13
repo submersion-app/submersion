@@ -41,7 +41,7 @@ import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A section's records (#3882), each drawn by the row its own list draws and
@@ -431,8 +431,9 @@ class _TripRow extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => CompactTripListTile(
+  Widget build(BuildContext context, WidgetRef ref) => TripListItem(
     tripWithStats: entry,
+    mode: ListViewMode.compact,
     onTap: onTap,
     showSharedBadge: _showsSharedBadge(
       ref,

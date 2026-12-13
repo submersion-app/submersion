@@ -36,7 +36,6 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selectable_list_scope.dart';
-import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
@@ -48,10 +47,9 @@ import 'package:submersion/features/query/presentation/widgets/query_filter_shee
 import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/query/trip_query_entity.dart';
-import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_banner.dart';
-import 'package:submersion/shared/widgets/card_icon_label.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_list_count_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
@@ -59,14 +57,7 @@ import 'package:submersion/shared/widgets/shared_items/item_bulk_share.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_list_rows.dart';
 import 'package:submersion/features/trips/presentation/widgets/side_trip_indent.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_country_flags.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
-import 'package:submersion/features/media/domain/cover_owner.dart';
-import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
-import 'package:submersion/shared/widgets/record_list_card.dart';
 
 /// Content widget for the trip list, used in master-detail layout.
 final _log = LoggerService.forClass(TripListContent);
@@ -936,19 +927,10 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                   void onCheckChanged(bool _) =>
                       _selection.toggle(tripWithStats.trip.id);
                   final selectableTile = switch (viewMode) {
-                    ListViewMode.detailed => TripListTile(
+                    ListViewMode.detailed ||
+                    ListViewMode.compact => TripListItem(
                       tripWithStats: tripWithStats,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
-                    ),
-                    ListViewMode.compact => CompactTripListTile(
-                      tripWithStats: tripWithStats,
+                      mode: viewMode,
                       nestingNote: nestingNote,
                       isSelected: isSelected,
                       onTap: () => _handleRowTap(tripWithStats.trip),
@@ -1102,244 +1084,6 @@ class _TripListContentState extends ConsumerState<TripListContent> {
       ),
     );
   }
-}
-
-/// List item widget for displaying a trip
-class TripListTile extends ConsumerWidget {
-  final TripWithStats tripWithStats;
-  final bool isSelected;
-  final VoidCallback? onTap;
-  final bool showSharedBadge;
-  final bool isSelectionMode;
-  final bool isChecked;
-  final ValueChanged<bool>? onCheckChanged;
-
-  /// Marks the row with [UpcomingTripStripe] (issue #5384). The trip list
-  /// sets it for every trip that has not yet ended, by the trip's own dates,
-  /// so an ended side trip listed under an upcoming trip stays unmarked.
-  /// Other hosts such as global search leave it off.
-  final bool isUpcoming;
-
-  /// How the trip nests (issue #3658): its side trip count, or the larger
-  /// trip it is part of when that trip is not listed.
-  final String? nestingNote;
-
-  const TripListTile({
-    super.key,
-    required this.tripWithStats,
-    this.nestingNote,
-    this.isSelected = false,
-    this.onTap,
-    this.showSharedBadge = false,
-    this.isSelectionMode = false,
-    this.isChecked = false,
-    this.onCheckChanged,
-    this.isUpcoming = false,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trip = tripWithStats.trip;
-    final units = ref.watch(unitFormatterProvider);
-    final theme = Theme.of(context);
-
-    final subtitleStr = trip.subtitle != null ? ', ${trip.subtitle}' : '';
-    final diveCountStr = context.l10n.trips_list_tile_diveCount(
-      tripWithStats.diveCount,
-    );
-    final runtimeStr = tripWithStats.totalRuntime > 0
-        ? ', ${tripWithStats.formattedRuntime}'
-        : '';
-    // The two dates are joined with a dash rather than a connector word, both
-    // to match the compact tile and because a translated "to" would need an
-    // ARB key per locale to read correctly.
-    final dateRangeStr =
-        '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
-    final tripLabel =
-        '${trip.name}, $dateRangeStr$subtitleStr, $diveCountStr$runtimeStr';
-    // The cover the diver chose, behind the card (issue #2023), with the
-    // colours the dive card uses over its photo.
-    final cover = isSelected || isChecked
-        ? null
-        : ref.watch(
-            coverCardPhotoProvider((owner: CoverOwner.trip, ownerId: trip.id)),
-          );
-    final photoColors = cover == null
-        ? null
-        : RecordCardColors.forFill(
-            theme.colorScheme,
-            DiveCardPhotoScrim.textBase(theme.brightness),
-          );
-    // Over a photo on the light theme the faded secondary colour washes into
-    // the picture, so the details take the title's colour there, as on the
-    // dive card.
-    final detailColor = photoColors == null
-        ? theme.colorScheme.onSurfaceVariant
-        : theme.brightness == Brightness.light
-        ? photoColors.primaryText
-        : photoColors.secondaryText;
-    final statColor = photoColors?.accent ?? theme.colorScheme.primary;
-
-    return Semantics(
-      // Selection is a semantics flag, not label prose: assistive tech
-      // announces it in the user's own language and can filter on it.
-      selected: isSelected,
-      label: tripLabel,
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : null,
-        // Clips the upcoming stripe to the card's rounded corners; past
-        // cards keep the theme's default.
-        clipBehavior: isUpcoming || cover != null ? Clip.antiAlias : null,
-        child: UpcomingTripStripe(
-          show: isUpcoming,
-          child: _withCover(
-            cover,
-            RecordListChevronOverlay(
-              child: ListTile(
-                onTap: onTap,
-                contentPadding: kRecordListTileContentPadding,
-                // ListTile's Material 3 defaults resolve the title to bodyLarge and
-                // the subtitle to bodyMedium. The detailed dive and site cards are
-                // hand-rolled and ask for titleMedium/bodyMedium explicitly, so the
-                // roles are restated here to keep all three lists on the same text
-                // theme roles. Theme presets differ between the title and body roles
-                // (console uses a monospace family for title roles only, minimalist
-                // uses w500 for title roles and w300 for body roles), so inheriting
-                // the default renders trip titles in a different font from the rest
-                // of the app's lists.
-                titleTextStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: photoColors?.primaryText,
-                ),
-                subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: detailColor,
-                ),
-                leading: SelectionLeading(
-                  isSelectionMode: isSelectionMode,
-                  isChecked: isChecked,
-                  onChanged: onCheckChanged,
-                  child: Consumer(
-                    builder: (context, ref, _) {
-                      final accent = resolveFeatureAccent(
-                        context,
-                        ref,
-                        surface: AccentSurface.list,
-                        featureId: 'trips',
-                      );
-                      return CircleAvatar(
-                        backgroundColor:
-                            accent?.withValues(alpha: 0.15) ??
-                            theme.colorScheme.primaryContainer,
-                        child: Icon(
-                          trip.isLiveaboard
-                              ? Icons.sailing
-                              : Icons.flight_takeoff,
-                          color: accent ?? theme.colorScheme.onPrimaryContainer,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    Expanded(
-                      // The flags ride inline after the name's last word, so a name
-                      // that wraps keeps them on its last line (issue #4426). With
-                      // no flags to show the title stays plain text.
-                      child: tripHasFlags(ref, trip.id)
-                          ? Text.rich(
-                              TextSpan(
-                                text: trip.name,
-                                children: [
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: TripCountryFlags(
-                                      tripId: trip.id,
-                                      maxFlags: 3,
-                                      gap: 6,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : Text(trip.name),
-                    ),
-                    if (showSharedBadge) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message:
-                            context.l10n.accessibility_label_sharedWithProfiles,
-                        child: Icon(
-                          Icons.people_outline,
-                          size: 16,
-                          color: statColor,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Date range takes the subtitle role from the ListTile above,
-                    // matching the dive card's date line.
-                    Text(
-                      '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}',
-                    ),
-                    if (trip.subtitle != null)
-                      Text(
-                        trip.subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: detailColor,
-                        ),
-                      ),
-                    const SizedBox(height: 4),
-                    // A Wrap, not a Row: the runtime drops onto its own line when a
-                    // narrow tile, or the checkbox column in selection mode, leaves
-                    // too little width for both.
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        CardIconLabel(
-                          icon: Icons.scuba_diving,
-                          text: context.l10n.trips_list_tile_diveCount(
-                            tripWithStats.diveCount,
-                          ),
-                          color: statColor,
-                        ),
-                        if (tripWithStats.totalRuntime > 0)
-                          CardIconLabel(
-                            icon: Icons.timer,
-                            text: tripWithStats.formattedRuntime,
-                            color: statColor,
-                          ),
-                        if (nestingNote != null)
-                          CardIconLabel(
-                            icon: Icons.account_tree_outlined,
-                            text: nestingNote!,
-                            color: statColor,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                isThreeLine: true,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// [child] over the trip's cover photo, or as it is with none.
-  static Widget _withCover(CardPhoto? cover, Widget child) => cover == null
-      ? child
-      : DiveCardPhotoBackground(photo: cover, child: child);
 }
 
 enum _SectionHeader { upcoming, past }

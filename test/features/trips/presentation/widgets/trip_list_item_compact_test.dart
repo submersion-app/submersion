@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -41,12 +43,13 @@ List<dynamic> _settingsOverrides() => [
 ];
 
 void main() {
-  group('CompactTripListTile', () {
+  group('TripListItem', () {
     testWidgets('renders trip name and date range', (tester) async {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             tripWithStats: _makeTrip(name: 'Palau Adventure'),
             onTap: () {},
           ),
@@ -62,7 +65,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             tripWithStats: _makeTrip(diveCount: 12),
             onTap: () {},
           ),
@@ -76,7 +80,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             // 3600 seconds = 1h 0m
             tripWithStats: _makeTrip(totalRuntime: 3600),
             onTap: () {},
@@ -92,7 +97,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             tripWithStats: _makeTrip(totalRuntime: 0),
             onTap: () {},
           ),
@@ -106,7 +112,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             tripWithStats: _makeTrip(),
             isSelected: true,
             onTap: () {},
@@ -114,8 +121,10 @@ void main() {
         ),
       );
 
-      final card = tester.widget<Card>(find.byType(Card));
-      expect(card.color, isNotNull);
+      expect(
+        tester.widget<Material>(find.byKey(EntityListItem.surfaceKey)).color,
+        isNot(Colors.transparent),
+      );
     });
 
     testWidgets('calls onTap when tapped', (tester) async {
@@ -123,7 +132,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: _settingsOverrides(),
-          child: CompactTripListTile(
+          child: TripListItem(
+            mode: ListViewMode.compact,
             tripWithStats: _makeTrip(),
             onTap: () => tapped = true,
           ),
@@ -141,14 +151,18 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: _settingsOverrides(),
-        child: CompactTripListTile(tripWithStats: _makeTrip(), onTap: () {}),
+        child: TripListItem(
+          mode: ListViewMode.compact,
+          tripWithStats: _makeTrip(),
+          onTap: () {},
+        ),
       ),
     );
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardCompactPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 
@@ -162,8 +176,13 @@ void main() {
       testApp(
         overrides: _settingsOverrides(),
         child: isUpcoming == null
-            ? CompactTripListTile(tripWithStats: _makeTrip(), onTap: () {})
-            : CompactTripListTile(
+            ? TripListItem(
+                mode: ListViewMode.compact,
+                tripWithStats: _makeTrip(),
+                onTap: () {},
+              )
+            : TripListItem(
+                mode: ListViewMode.compact,
                 tripWithStats: _makeTrip(),
                 isUpcoming: isUpcoming,
                 isSelected: isSelected,
@@ -189,22 +208,12 @@ void main() {
       await pump(tester, isUpcoming: true, isSelected: true);
       expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
       final scheme = Theme.of(
-        tester.element(find.byType(CompactTripListTile)),
+        tester.element(find.byType(TripListItem)),
       ).colorScheme;
       expect(
-        tester.widget<Card>(find.byType(Card)).color,
+        tester.widget<Material>(find.byKey(EntityListItem.surfaceKey)).color,
         scheme.primaryContainer.withValues(alpha: 0.5),
       );
-    });
-    testWidgets('only an upcoming card clips; a past one keeps the theme '
-        'default', (tester) async {
-      await pump(tester, isUpcoming: true);
-      expect(
-        tester.widget<Card>(find.byType(Card)).clipBehavior,
-        Clip.antiAlias,
-      );
-      await pump(tester);
-      expect(tester.widget<Card>(find.byType(Card)).clipBehavior, isNull);
     });
   });
 }

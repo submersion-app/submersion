@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -41,14 +41,14 @@ TripWithStats _makeTrip({int diveCount = 3, int totalRuntime = 0}) {
   );
 }
 
-/// The merged semantics label for the single [TripListTile] in the tree.
+/// The merged semantics label for the single [TripListItem] in the tree.
 String _label(WidgetTester tester) {
-  final node = tester.getSemantics(find.byType(TripListTile));
+  final node = tester.getSemantics(find.byType(TripListItem));
   return node.label;
 }
 
 void main() {
-  group('TripListTile semantics', () {
+  group('TripListItem semantics', () {
     testWidgets('dive count is localized, not hard-coded English', (
       tester,
     ) async {
@@ -57,7 +57,7 @@ void main() {
         testApp(
           locale: const Locale('de'),
           overrides: _settingsOverrides(),
-          child: TripListTile(tripWithStats: _makeTrip(diveCount: 3)),
+          child: TripListItem(tripWithStats: _makeTrip(diveCount: 3)),
         ),
       );
 
@@ -75,7 +75,7 @@ void main() {
         testApp(
           locale: const Locale('de'),
           overrides: _settingsOverrides(),
-          child: TripListTile(tripWithStats: _makeTrip()),
+          child: TripListItem(tripWithStats: _makeTrip()),
         ),
       );
 
@@ -93,11 +93,11 @@ void main() {
         testApp(
           locale: const Locale('en'),
           overrides: _settingsOverrides(),
-          child: TripListTile(tripWithStats: _makeTrip(), isSelected: true),
+          child: TripListItem(tripWithStats: _makeTrip(), isSelected: true),
         ),
       );
 
-      final node = tester.getSemantics(find.byType(TripListTile));
+      final node = tester.getSemantics(find.byType(TripListItem));
       expect(node, isSemantics(isSelected: true));
       expect(node.label, isNot(contains('selected')));
       handle.dispose();
@@ -111,11 +111,11 @@ void main() {
         testApp(
           locale: const Locale('en'),
           overrides: _settingsOverrides(),
-          child: TripListTile(tripWithStats: _makeTrip()),
+          child: TripListItem(tripWithStats: _makeTrip()),
         ),
       );
 
-      final node = tester.getSemantics(find.byType(TripListTile));
+      final node = tester.getSemantics(find.byType(TripListItem));
       expect(node, isSemantics(isSelected: false));
       handle.dispose();
     });

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
@@ -9,7 +13,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
@@ -58,7 +61,7 @@ void main() {
           overrides: [
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
           ],
-          child: TripListTile(
+          child: TripListItem(
             tripWithStats: _trip,
             isSelectionMode: selecting,
             onCheckChanged: (_) {},
@@ -83,20 +86,16 @@ void main() {
         overrides: [
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
         ],
-        child: TripListTile(tripWithStats: _trip, onCheckChanged: (_) {}),
+        child: TripListItem(tripWithStats: _trip, onCheckChanged: (_) {}),
       ),
     );
     await tester.pumpAndSettle();
 
-    final card = recordCardBounds(tester);
-    expectChevronAtEndPadding(
-      tester,
-      bounds: card,
-      padding: kRecordCardDetailedPadding,
-    );
+    final card = tester.getRect(find.byType(EntityListItem));
+    expectChevronAtEndPadding(tester, bounds: card, padding: Spacing.s16);
     expect(
-      tester.getRect(find.byType(CircleAvatar)).left - card.left,
-      kRecordCardDetailedPadding,
+      tester.getRect(find.byKey(EntityListLeading.boxKey)).left - card.left,
+      Spacing.s16,
     );
     expect(
       tester.getRect(find.byType(RecordListChevron)).center.dy,
@@ -117,8 +116,8 @@ void main() {
           settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
         ],
         child: isUpcoming == null
-            ? TripListTile(tripWithStats: _trip, onTap: () {})
-            : TripListTile(
+            ? TripListItem(tripWithStats: _trip, onTap: () {})
+            : TripListItem(
                 tripWithStats: _trip,
                 isUpcoming: isUpcoming,
                 isSelected: isSelected,
@@ -143,22 +142,12 @@ void main() {
       await pump(tester, isUpcoming: true, isSelected: true);
       expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
       final scheme = Theme.of(
-        tester.element(find.byType(TripListTile)),
+        tester.element(find.byType(TripListItem)),
       ).colorScheme;
       expect(
-        tester.widget<Card>(find.byType(Card)).color,
+        tester.widget<Material>(find.byKey(EntityListItem.surfaceKey)).color,
         scheme.primaryContainer.withValues(alpha: 0.5),
       );
-    });
-    testWidgets('only an upcoming card clips; a past one keeps the theme '
-        'default', (tester) async {
-      await pump(tester, isUpcoming: true);
-      expect(
-        tester.widget<Card>(find.byType(Card)).clipBehavior,
-        Clip.antiAlias,
-      );
-      await pump(tester);
-      expect(tester.widget<Card>(find.byType(Card)).clipBehavior, isNull);
     });
   });
 
@@ -178,7 +167,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(extensions: const [FeatureAccentColors.light]),
           home: Scaffold(
-            body: TripListTile(
+            body: TripListItem(
               tripWithStats: TripWithStats(trip: trip),
               isUpcoming: true,
             ),
@@ -190,8 +179,9 @@ void main() {
 
     expect(find.text('MV Golden Dolphin'), findsOneWidget);
     final accent = FeatureAccentColors.light.of('trips')!;
+    final box = tester.widget<Container>(find.byKey(EntityListLeading.boxKey));
     expect(
-      tester.widget<CircleAvatar>(find.byType(CircleAvatar)).backgroundColor,
+      (box.decoration! as BoxDecoration).color,
       accent.withValues(alpha: 0.15),
     );
   });
@@ -209,7 +199,7 @@ void main() {
           coverCardPhotoProvider.overrideWith((ref, key) => cover),
           mediaByIdProvider.overrideWith((ref, id) async => null),
         ],
-        child: TripListTile(
+        child: TripListItem(
           tripWithStats: _trip,
           isSelected: isSelected,
           onTap: () {},
