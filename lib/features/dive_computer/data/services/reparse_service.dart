@@ -523,6 +523,7 @@ class ReparseService {
       // reading, read before the series go: the cylinders this source's
       // pressure already sat on tell which one is the transmitter's (#5151).
       var seriesStarts = const <String, double?>{};
+      var insertedEventIds = const <String>[];
       if (rewritesEvents) {
         // Tombstoned: a peer's import only upserts these, so a row removed
         // here without one would linger there beside its re-inserted copy.
@@ -554,7 +555,7 @@ class ReparseService {
             computerId: computerId,
           );
         }
-        await _insertEvents(
+        insertedEventIds = await _insertEvents(
           diveId: diveId,
           computerId: computerId,
           sourceId: sourceRow.id,
@@ -686,12 +687,11 @@ class ReparseService {
       }
 
       if (sourceChanged) await stage('diveDataSources', [sourceRowId]);
-      if (rewritesEvents) {
-        // Only the events this parse inserted. The diver's own were left as
-        // they were, and a fresh stamp on one would let this device's copy
-        // beat a move or delete of it made on another device.
-        await stage('diveProfileEvents', await nonUserEventIds(db, diveId));
-      }
+      // Only the events this parse inserted. Every other row on the dive (the
+      // diver's own, or one this parse did not write) is left as it was, and
+      // a fresh stamp on it would let this device's copy beat a move, edit or
+      // delete of it made on another device.
+      await stage('diveProfileEvents', insertedEventIds);
       if (cylindersWritten.isNotEmpty) {
         // A written cylinder a later step merged away is tombstoned instead.
         final remaining = (await _idsOf(db.diveTanks, diveId)).toSet();
@@ -1550,14 +1550,16 @@ class ReparseService {
     trim: s.trim,
   );
 
-  Future<void> _insertEvents({
+  /// Inserts [parsed]'s events and returns the ids it wrote, for the caller
+  /// to stage once the parse's other writes are in.
+  Future<List<String>> _insertEvents({
     required String diveId,
     required String? computerId,
     required String sourceId,
     required pigeon.ParsedDive parsed,
     required DateTime now,
   }) async {
-    if (parsed.events.isEmpty) return;
+    if (parsed.events.isEmpty) return const [];
     final nowMs = now.millisecondsSinceEpoch;
     // Minted before the batch, which takes no awaits: each event the same id
     // another device re-parsing this source writes (see RewriteRowIds). A
@@ -1613,6 +1615,7 @@ class ReparseService {
         );
       }
     });
+    return [for (final (_, _, id) in minted) id];
   }
 
   /// Re-inserts gas switches derived from per-sample gas-mix transitions.
