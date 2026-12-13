@@ -33,8 +33,15 @@ double tileMercSize(int z) => 2 * kOrigin / (1 << z);
 
 double lonToMercX(double lon) => lon * kOrigin / 180.0;
 
-double latToMercY(double lat) =>
-    math.log(math.tan((90 + lat) * math.pi / 360.0)) * kOrigin / math.pi;
+/// Web Mercator ends at about 85.0511 degrees; beyond it y is infinite.
+const double kMaxLatitude = 85.0511287798066;
+
+double latToMercY(double lat) {
+  final clamped = lat.clamp(-kMaxLatitude, kMaxLatitude);
+  return math.log(math.tan((90 + clamped) * math.pi / 360.0)) *
+      kOrigin /
+      math.pi;
+}
 
 /// A flat local frame around a reference point: +X east, +Z north, metres on
 /// the ground (Mercator metres scaled by cos(lat0), fine for one lake).
@@ -87,8 +94,11 @@ List<TileId> tilesCovering(
   int z,
 ) {
   final size = tileMercSize(z);
-  int tx(double lon) => ((lonToMercX(lon) + kOrigin) / size).floor();
-  int ty(double lat) => ((kOrigin - latToMercY(lat)) / size).floor();
+  final last = (1 << z) - 1;
+  int tx(double lon) =>
+      ((lonToMercX(lon) + kOrigin) / size).floor().clamp(0, last);
+  int ty(double lat) =>
+      ((kOrigin - latToMercY(lat)) / size).floor().clamp(0, last);
   final out = <TileId>[];
   for (var y = ty(north); y <= ty(south); y++) {
     for (var x = tx(west); x <= tx(east); x++) {

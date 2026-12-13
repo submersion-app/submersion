@@ -138,9 +138,10 @@ TileMeshData buildTileMesh(TileMeshJob job) {
     final h01 = heights[y1 * n + x0];
     final h11 = heights[y1 * n + x1];
     if (h00.isNaN || h10.isNaN || h01.isNaN || h11.isNaN) {
-      // Near a data edge: nearest valid neighbour, else no data.
-      final nearest = heights[(fy.round()) * n + fx.round()];
-      return nearest;
+      // Near a data edge: the height of the nearest pixel, NaN when that
+      // pixel has no data. Taking another corner would stretch the mesh up
+      // to a pixel past the data, over texels the texture leaves clear.
+      return heights[fy.round() * n + fx.round()];
     }
     final top = h00 + (h10 - h00) * tx;
     final bottom = h01 + (h11 - h01) * tx;
@@ -204,6 +205,8 @@ TileMeshData buildTileMesh(TileMeshJob job) {
 
   final indices = <int>[];
   final waterIndices = <int>[];
+  // 0.3 m below the surface, in mesh units.
+  final wet = -0.3 * job.exaggeration;
   for (var iz = 0; iz < r; iz++) {
     for (var ix = 0; ix < r; ix++) {
       final i0 = iz * stride + ix;
@@ -216,11 +219,15 @@ TileMeshData buildTileMesh(TileMeshJob job) {
       // with a top-down capture (the opposite order culls the lake bed).
       if (!a && !c && !b) {
         indices.addAll([i0, i1, i2]);
-        if (_wet(ys[i0], ys[i1], ys[i2])) waterIndices.addAll([i0, i1, i2]);
+        if (_wet(ys[i0], ys[i1], ys[i2], wet)) {
+          waterIndices.addAll([i0, i1, i2]);
+        }
       }
       if (!b && !c && !d) {
         indices.addAll([i1, i3, i2]);
-        if (_wet(ys[i1], ys[i3], ys[i2])) waterIndices.addAll([i1, i3, i2]);
+        if (_wet(ys[i1], ys[i3], ys[i2], wet)) {
+          waterIndices.addAll([i1, i3, i2]);
+        }
       }
     }
   }
@@ -285,8 +292,10 @@ Uint8List _crop(Uint8List rgba, int n, int pad) {
 }
 
 /// Any corner clearly below the surface (terrain-model water reads as about
-/// zero, so a small tolerance keeps the plane off it).
-bool _wet(double a, double b, double c) => a < -0.3 || b < -0.3 || c < -0.3;
+/// zero, so a small tolerance keeps the plane off it). [limit] is that
+/// tolerance in exaggerated mesh units.
+bool _wet(double a, double b, double c, double limit) =>
+    a < limit || b < limit || c < limit;
 
 Float32List _flatten(Float32List positions) {
   final out = Float32List.fromList(positions);

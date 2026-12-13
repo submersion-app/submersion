@@ -43,4 +43,11 @@ void main() {
     final point = tilesCovering(8.2, 47.1, 8.2, 47.1, 10);
     expect(point, hasLength(1));
   });
+
+  test('tilesCovering stays within the world at its edges', () {
+    final world = tilesCovering(-180, -90, 180, 90, 2);
+    expect(world, hasLength(16));
+    expect(world.every((t) => t.x >= 0 && t.x < 4), isTrue);
+    expect(world.every((t) => t.y >= 0 && t.y < 4), isTrue);
+  });
 }

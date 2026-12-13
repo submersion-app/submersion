@@ -53,8 +53,9 @@ class LodSelection {
 /// needs, without touching any scene: the caller reports which tiles are
 /// loaded, draws [LodSelection.render] and fetches the missing ones in the
 /// order [missing] gives. Coarse tiles stay resident as stand-ins while finer
-/// ones load, so memory is bounded by what the camera sees, not by the size
-/// of the lake.
+/// ones load. Detail follows the distance to the eye in every direction, not
+/// the view frustum, so turning the camera on the spot loads nothing; memory
+/// is bounded by [maxLive], not by the size of the lake.
 class TerrainLodSelector {
   TerrainLodSelector({
     required this.frame,

@@ -91,6 +91,40 @@ void main() {
     expect(land.indices, isNotEmpty);
   });
 
+  test('a vertex at a data edge takes its nearest pixel, data or not', () {
+    // 4 x 4 tile, the west column has no data.
+    final rgba = flat(4, 10);
+    for (var y = 0; y < 4; y++) {
+      final o = y * 4 * 4;
+      rgba[o] = 0;
+      rgba[o + 1] = 0;
+      rgba[o + 2] = 0;
+    }
+    final tile = buildTileMesh(job(rgba, 4, resolution: 2));
+    // Vertex (1, 0) lies between columns 1 and 2: both have data.
+    expect(tile.heightGrid[1], closeTo(10, 1e-3));
+    // Vertex (0, 0) is nearest to column 0, which has no data: the mesh does
+    // not reach past the data even though column 1 has some.
+    expect(tile.heightGrid[0].isNaN, isTrue);
+  });
+
+  test('the wet tolerance is 0.3 m whatever the exaggeration', () {
+    TileMeshData at(double elevation, double exaggeration) => buildTileMesh(
+      TileMeshJob(
+        rgba: flat(8, elevation),
+        size: 8,
+        groundSize: 100,
+        resolution: 4,
+        waterLevel: 0,
+        exaggeration: exaggeration,
+        zoom: 19,
+      ),
+    );
+    expect(at(-0.25, 3).waterIndices, isEmpty);
+    expect(at(-0.5, 3).waterIndices, isNotEmpty);
+    expect(at(-0.5, 0.5).waterIndices, isNotEmpty);
+  });
+
   test('every index points at an existing vertex, skirts included', () {
     final tile = buildTileMesh(job(ramp(32), 32, resolution: 16));
     final vertices = tile.positions.length ~/ 3;
@@ -167,6 +201,10 @@ void main() {
     await expectLater(pool.run(bad), throwsArgumentError);
     final good = await pool.run(job(ramp(16), 16, resolution: 4));
     expect(good.isEmpty, isFalse);
+  });
+
+  test('a pool needs at least one worker', () async {
+    await expectLater(TileMeshPool.start(0), throwsArgumentError);
   });
 
   test('a closed pool refuses new jobs', () async {
