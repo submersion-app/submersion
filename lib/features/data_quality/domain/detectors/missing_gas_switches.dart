@@ -256,16 +256,9 @@ MissedSwitches inferredGasSwitches({
   }
 
   // The pressures say the dive began on another cylinder than the timeline
-  // starts on (issue #4335): the switch to it comes first. It goes at 0:00
-  // when a merged computer started earlier (issue #5500), as long as 0:00
-  // is still in the window the gas timeline reads as the start.
+  // starts on (issue #4335): the switch to it comes first.
   if (pressureStart != null && pressureStart != timelineStart) {
-    final startsAtZero =
-        firstSampleT < 0 && firstSampleT + startingSwitchGraceSeconds >= 0;
-    offer(
-      openCircuit.firstWhere((c) => c.id == pressureStart),
-      startsAtZero ? 0 : firstSampleT,
-    );
+    offer(openCircuit.firstWhere((c) => c.id == pressureStart), firstSampleT);
   }
 
   for (final (i, turn) in turns.indexed) {
