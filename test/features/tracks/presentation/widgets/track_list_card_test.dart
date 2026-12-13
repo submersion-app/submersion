@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/tracks/presentation/widgets/track_list_card.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 
@@ -50,14 +52,16 @@ void main() {
       tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
 
   Color? cardColor(WidgetTester tester) =>
-      tester.widget<Card>(find.byType(Card)).color;
+      tester.widget<Material>(find.byKey(TrackListCard.surfaceKey)).color;
 
-  testWidgets('at rest the entry keeps the theme card colour', (tester) async {
+  testWidgets('at rest the entry is a flat row with a chevron', (tester) async {
     final colors = await pump(tester, highlighted: false);
     final expected = RecordCardColors.forFill(scheme, null);
 
-    expect(find.byType(RecordListCard), findsOneWidget);
-    expect(cardColor(tester), isNull);
+    // A flat row with a divider, like every entity list (#5542).
+    expect(find.byType(Card), findsNothing);
+    expect(find.byType(RecordListChevron), findsOneWidget);
+    expect(cardColor(tester), Colors.transparent);
     expect(textColor(tester, 'Wreck dive'), expected.primaryText);
     expect(textColor(tester, 'r1.csv'), expected.secondaryText);
     expect(colors?.accent, expected.accent);
@@ -92,13 +96,11 @@ void main() {
     );
   });
 
-  testWidgets('the tile inside takes the dive card inner padding', (
-    tester,
-  ) async {
+  testWidgets('the tile inside takes the shared row padding', (tester) async {
     await pump(tester, highlighted: false);
     final tile = tester.getRect(find.byType(ListTile));
     final leading = tester.getRect(find.byIcon(Icons.route));
-    expect(leading.left - tile.left, 12);
+    expect(leading.left - tile.left, Spacing.s16);
   });
 
   testWidgets('the card takes the tap, not the tile inside it', (tester) async {
@@ -141,7 +143,7 @@ void main() {
       // The card's own InkWell: the tile inside has no tap of its own.
       return tester.getSemantics(
         find.descendant(
-          of: find.byType(RecordListCard),
+          of: find.byType(TrackListCard),
           matching: find.byWidgetPredicate(
             (w) => w is InkWell && w.onTap != null,
           ),

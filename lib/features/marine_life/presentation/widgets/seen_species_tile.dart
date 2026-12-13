@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_stat.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The side of a row's square thumbnail (issue #5531).
-const kSeenSpeciesThumbSize = 56.0;
+const kSeenSpeciesThumbSize = EntityListItemStyle.detailedLeadingSize;
 
 /// One row of the Species page: the newest tagged photo (or the category
 /// avatar when there is none), the localized name, the scientific name, and
@@ -46,18 +50,21 @@ class SeenSpeciesTile extends ConsumerWidget {
     final species = entry.species;
     final scientific = species.scientificName;
     final hasScientific = scientific != null && scientific.isNotEmpty;
-    final counts = [
-      l10n.marineLife_speciesPage_divesCount(entry.diveCount),
-      l10n.marineLife_speciesPage_lastSeen(units.formatDate(entry.lastSeen)),
-    ].join(' · ');
+    final diveCount = l10n.marineLife_speciesPage_divesCount(entry.diveCount);
+    final lastSeen = l10n.marineLife_speciesPage_lastSeen(
+      units.formatDate(entry.lastSeen),
+    );
 
     final cover = this.cover;
-    return ListTile(
-      leading: SizedBox.square(
-        key: const ValueKey('seen_species_thumb'),
-        dimension: kSeenSpeciesThumbSize,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.r8),
+    return EntityListItem(
+      featureId: 'species',
+      title: species.localizedCommonName(l10n),
+      leading: EntityListLeading(
+        shape: EntityListLeadingShape.roundedSquare,
+        fill: Colors.transparent,
+        child: SizedBox.square(
+          key: const ValueKey('seen_species_thumb'),
+          dimension: kSeenSpeciesThumbSize,
           child:
               leading ??
               (cover == null
@@ -70,20 +77,17 @@ class SeenSpeciesTile extends ConsumerWidget {
                     )),
         ),
       ),
-      title: Text(species.localizedCommonName(l10n)),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (hasScientific)
-            Text(
+      subtitle: hasScientific
+          ? Text(
               scientific,
               style: const TextStyle(fontStyle: FontStyle.italic),
-            ),
-          Text(counts),
-        ],
-      ),
-      isThreeLine: hasScientific,
-      selected: selected,
+            )
+          : null,
+      stats: [
+        EntityListStat(icon: Icons.scuba_diving, text: diveCount),
+        EntityListStat(icon: Icons.event, text: lastSeen),
+      ],
+      isSelected: selected,
       onTap: onTap,
     );
   }

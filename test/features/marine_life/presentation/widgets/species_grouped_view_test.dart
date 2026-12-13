@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/species_grouping.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
@@ -196,8 +197,10 @@ void main() {
       grid: false,
       selectedId: 'Grouper',
     );
-    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-    expect(tiles.map((t) => t.selected), [true, false]);
+    final tiles = tester
+        .widgetList<EntityListItem>(find.byType(EntityListItem))
+        .toList();
+    expect(tiles.map((t) => t.isSelected), [true, false]);
   });
 
   testWidgets('shelf cards are plates', (tester) async {

@@ -1,27 +1,25 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
+import 'package:submersion/shared/widgets/record_list_chevron.dart';
+
 import 'package:submersion/shared/widgets/record_list_card.dart';
 
-/// One track entry's card, shared by [GpsTrackListTile] and
+/// One track entry's row, shared by [GpsTrackListTile] and
 /// [NavTrackListRow] so both kinds of entry in the Tracks list look and
-/// react like a dive entry (#4101): the same [RecordListCard], the same
-/// highlight fill, and the dive card's text colours for the [ListTile]
-/// [builder] returns. [builder] receives those colours for anything the
-/// tile theme does not reach, such as the stat row's accent.
-///
-/// The tile inside takes the dive card's 12px inner padding instead of
-/// ListTile's 16/24: the card's own 16px side margin would otherwise leave
-/// a German "Tauchgang #412" link chip too little width on a narrow phone
-/// and squeeze it into an ellipsis (#2692, #3749), which is why #4038 had
-/// dropped that margin.
+/// react like a dive entry: a flat row with a divider below it, the shared
+/// selection fill while it is highlighted, a chevron at its end, and the
+/// shared row padding (issue #5542). [builder] returns the entry's
+/// [ListTile] and receives the row's text colours for anything the tile
+/// theme does not reach, such as the stat row's accent.
 ///
 /// The tile's `selected` stays the split layout's live pick alone: that is
 /// what tells assistive technology the entry is picked, which the entry
 /// merely last opened is not, and [highlighted]'s fill marks both. The fill
-/// is all that shows the pick, as on a dive entry, so a selected tile paints
-/// the same as any other: its title, subtitle and icons share the card's
-/// `selectedColor`, and the tile gives its title
-/// [RecordCardColors.primaryText] itself.
+/// is all that shows the pick, so a selected tile paints the same as any
+/// other: its title, subtitle and icons share the row's `selectedColor`,
+/// and the tile gives its title [RecordCardColors.primaryText] itself.
 class TrackListCard extends StatelessWidget {
   const TrackListCard({
     super.key,
@@ -29,6 +27,9 @@ class TrackListCard extends StatelessWidget {
     required this.onTap,
     required this.builder,
   });
+
+  /// The test handle on the row's surface, which carries its fill.
+  static const Key surfaceKey = ValueKey('track_list_row_surface');
 
   /// Filled: the split layout's live pick, or the entry last opened.
   final bool highlighted;
@@ -43,25 +44,53 @@ class TrackListCard extends StatelessWidget {
         ? recordCardSelectionFill(theme.colorScheme)
         : null;
     final colors = RecordCardColors.forFill(theme.colorScheme, fill);
-    return RecordListCard(
-      color: fill,
-      onTap: onTap,
-      child: ListTileTheme.merge(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        // A tile without its own onTap reads as disabled to its mouse region
-        // and shows the basic cursor over the card's click one.
-        mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
-        // The dive card's title and date line.
-        titleTextStyle: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: colors.primaryText,
+    return Semantics(
+      button: true,
+      child: Material(
+        key: surfaceKey,
+        color: fill ?? Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: theme.colorScheme.outlineVariant,
+                  width: EntityListItemStyle.dividerThickness,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: Spacing.s16),
+              child: RecordListChevronRow(
+                chevronColor: colors.secondaryText,
+                child: ListTileTheme.merge(
+                  contentPadding: const EdgeInsetsDirectional.only(
+                    start: Spacing.s16,
+                  ),
+                  // A tile without its own onTap reads as disabled to its
+                  // mouse region and shows the basic cursor over the row's
+                  // click one.
+                  mouseCursor: const WidgetStatePropertyAll(
+                    SystemMouseCursors.click,
+                  ),
+                  // The shared row's title and subtitle roles.
+                  titleTextStyle: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.primaryText,
+                  ),
+                  subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.secondaryText,
+                  ),
+                  iconColor: colors.secondaryText,
+                  selectedColor: colors.secondaryText,
+                  child: builder(colors),
+                ),
+              ),
+            ),
+          ),
         ),
-        subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: colors.secondaryText,
-        ),
-        iconColor: colors.secondaryText,
-        selectedColor: colors.secondaryText,
-        child: builder(colors),
       ),
     );
   }
