@@ -153,8 +153,6 @@ class DiveListTile extends ConsumerWidget {
   final DiveTypeListVisibilityPredicate? diveTypeListVisibilityPredicate;
   final DiveTypeIdOrder? diveTypeIdOrder;
 
-  static const Color _defaultGradientStart = Color(0xFF4DD0E1);
-  static const Color _defaultGradientEnd = Color(0xFF0D1B2A);
   static const int _mapZoom = 13;
   static const int _maxTags = 3;
   static const double _favoriteSize = 18;
@@ -201,6 +199,10 @@ class DiveListTile extends ConsumerWidget {
         backgrounds &&
         _hasLocation &&
         ref.watch(showMapBackgroundOnDiveCardsProvider);
+    // Read here, in build, so a style change rebuilds the row.
+    final mapStyle = showMap
+        ? ref.watch(settingsProvider.select((s) => s.mapStyle))
+        : null;
     final colorAttribute = ref.watch(cardColorAttributeProvider);
     final attributeColor =
         colorAttribute != CardColorAttribute.none && photo == null && !showMap
@@ -208,8 +210,8 @@ class DiveListTile extends ConsumerWidget {
             value: colorValue,
             min: minValueInList,
             max: maxValueInList,
-            startColor: gradientStartColor ?? _defaultGradientStart,
-            endColor: gradientEndColor ?? _defaultGradientEnd,
+            startColor: gradientStartColor ?? AppColors.attributeGradientLow,
+            endColor: gradientEndColor ?? AppColors.attributeGradientHigh,
           )
         : null;
 
@@ -286,25 +288,30 @@ class DiveListTile extends ConsumerWidget {
       title: title,
       mode: mode,
       leading: EntityListLeading(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            // A planned dive holds no number, and the list passes its
-            // position as a fallback, so the badge would show a number that
-            // belongs to another dive (issue #2002).
-            child: unfilledState != null
-                ? Icon(unfilledDiveIcon(unfilledState))
-                : Text('#$diveNumber', maxLines: 1),
-          ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.s4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                // A planned dive holds no number, and the list passes its
+                // position as a fallback, so the badge would show a number
+                // that belongs to another dive (issue #2002).
+                child: unfilledState != null
+                    ? Icon(unfilledDiveIcon(unfilledState))
+                    : Text('#$diveNumber', maxLines: 1),
+              ),
+            ),
+            // Marks the open dive's row for tests. It sits inside the row,
+            // so a tap that highlights the dive keeps everything down to the
+            // InkWell and the splash it started (issue #3474).
+            if (isHighlighted)
+              const SizedBox.shrink(key: ValueKey('dive_row_highlight')),
+          ],
         ),
       ),
       titleBadges: [
-        // Marks the open dive's row for tests. It sits inside the row, so a
-        // tap that highlights the dive keeps everything down to the InkWell
-        // and the splash it started (issue #3474).
-        if (isHighlighted)
-          const SizedBox.shrink(key: ValueKey('dive_row_highlight')),
         // A plan or draft awaiting its computer data (#2002, #637).
         if (chipState != null) UnfilledDiveChip(state: chipState),
         if (isFavorite || summary?.isFavorite == true)
@@ -385,7 +392,7 @@ class DiveListTile extends ConsumerWidget {
                 siteLatitude!,
                 siteLongitude!,
                 _mapZoom,
-                ref.watch(settingsProvider.select((s) => s.mapStyle)),
+                mapStyle!,
               ),
               child: content,
             )

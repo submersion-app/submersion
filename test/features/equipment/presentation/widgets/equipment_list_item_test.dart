@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/widgets/tag_input_widget.dart';
@@ -93,5 +94,19 @@ void main() {
   testWidgets('the type label sits in the trailing block', (tester) async {
     await _pump(tester, const EquipmentListTile(item: _item));
     expect(find.text('Regulator'), findsOneWidget);
+  });
+
+  testWidgets('a compact row keeps its assembly chips on line two', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const EquipmentListTile(
+        item: _item,
+        partCount: 3,
+        mode: ListViewMode.compact,
+      ),
+    );
+    expect(find.byType(AssemblyChips), findsOneWidget);
   });
 }

@@ -125,11 +125,8 @@ class SiteListItem extends ConsumerWidget {
     final siteTypeLabels = [
       for (final type in entry.siteTypes) type.localizedName(l10n),
     ];
-    final semanticsLabel = [
-      l10n.diveSites_list_tile_semantics(site.name),
-      if (entry.diveCount > 0)
-        l10n.diveSites_list_tile_diveCount(entry.diveCount),
-    ].join(', ');
+    // The place and the dive count are read from the row itself.
+    final semanticsLabel = l10n.diveSites_list_tile_semantics(site.name);
 
     return EntityListItem(
       featureId: 'sites',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/map_tile_config.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/slippy_tiles.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -12,7 +13,7 @@ import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_colo
 
 /// The fill a dive row's text colours are chosen against over its map: the
 /// darkening below makes the tile read as this near-black navy.
-const Color kDiveMapTextBase = Color(0xFF1A1A2E);
+const Color kDiveMapTextBase = AppColors.diveMapBase;
 
 /// The map tile URL for [lat], [lng] at [zoom], through the shared
 /// slippy-map conversion.
@@ -61,7 +62,7 @@ class DiveMapBackground extends StatelessWidget {
                 stops: const [0.0, 0.3, 0.7, 1.0],
                 colors: [
                   for (final alpha in _scrimAlphas)
-                    Colors.black.withValues(alpha: alpha),
+                    AppColors.mapScrim.withValues(alpha: alpha),
                 ],
               ),
             ),

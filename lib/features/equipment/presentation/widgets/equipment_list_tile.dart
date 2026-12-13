@@ -154,6 +154,12 @@ class EquipmentListTile extends ConsumerWidget {
     final detailed = mode == ListViewMode.detailed;
     final scheme = theme.colorScheme;
     final leadingSize = EntityListItemStyle.leadingSize(mode);
+    Widget assemblyChips() => AssemblyChips(
+      itemId: item.id,
+      partCount: partCount,
+      hideParentId: hideParentId,
+    );
+
     return EntityListItem(
       featureId: 'equipment',
       title: item.name,
@@ -194,15 +200,18 @@ class EquipmentListTile extends ConsumerWidget {
         ),
       ),
       footer: [
-        if (hasChips)
-          AssemblyChips(
-            itemId: item.id,
-            partCount: partCount,
-            hideParentId: hideParentId,
-          ),
+        if (hasChips) assemblyChips(),
         if (detailed && hasTags) TagChips(tags: tags, maxTags: _maxTags),
         if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
       ],
+      // A compact row has no footer, so the assembly and owner chips ride
+      // its second line instead; the tags stay a detailed-row detail.
+      statBadges: detailed
+          ? const []
+          : [
+              if (hasChips) assemblyChips(),
+              if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
+            ],
       isSelected: isSelected,
       isChecked: isChecked,
       isSelectionMode: isSelectionMode,

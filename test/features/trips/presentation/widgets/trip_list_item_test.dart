@@ -104,4 +104,16 @@ void main() {
     );
     expect(find.text('2 side trips'), findsOneWidget);
   });
+
+  testWidgets('a compact row keeps the nesting note', (tester) async {
+    await _pump(
+      tester,
+      TripListItem(
+        tripWithStats: _trip(),
+        nestingNote: '2 side trips',
+        mode: ListViewMode.compact,
+      ),
+    );
+    expect(find.text('2 side trips'), findsOneWidget);
+  });
 }

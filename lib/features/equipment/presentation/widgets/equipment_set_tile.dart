@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
 
-import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
@@ -76,7 +75,8 @@ class EquipmentSetTile extends ConsumerWidget {
       ),
       isSelected: isSelected,
       onTap: onTap,
-      semanticsLabel: listItemLabel(title: set.name, subtitle: subtitleText),
+      // The count and description are read from the subtitle.
+      semanticsLabel: set.name,
     );
   }
 }

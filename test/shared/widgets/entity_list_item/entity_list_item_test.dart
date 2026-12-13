@@ -374,7 +374,14 @@ void main() {
   group('semantics and gestures', () {
     testWidgets('one node: button, label, selected', (tester) async {
       final handle = tester.ensureSemantics();
-      await _pump(tester, _item(isSelected: true, semanticsLabel: 'Anna Berg'));
+      await _pump(
+        tester,
+        _item(
+          title: 'Anna Berg',
+          isSelected: true,
+          semanticsLabel: 'Anna Berg',
+        ),
+      );
       expect(
         tester.getSemantics(find.byType(EntityListItem)),
         matchesSemantics(
@@ -386,6 +393,21 @@ void main() {
           isFocusable: true,
           hasFocusAction: true,
         ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a title the label does not name is still read', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        _item(title: '24.3m', semanticsLabel: 'Dive 214, Blue Corner'),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Dive 214, Blue Corner\n24\.3m')),
+        findsOneWidget,
       );
       handle.dispose();
     });

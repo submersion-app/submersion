@@ -17,19 +17,23 @@ Future<void> _pump(WidgetTester tester, Widget item) => tester.pumpWidget(
   ),
 );
 
-EntityListItem _item({bool isSelected = false, bool decorated = false}) =>
-    EntityListItem(
-      featureId: 'sites',
-      title: 'Blue Corner',
-      leading: const EntityListLeading(child: Icon(Icons.location_on)),
-      isSelected: isSelected,
-      onTap: () {},
-      background: (context, content) =>
-          Container(key: _backgroundKey, color: Colors.indigo, child: content),
-      decoration: decorated
-          ? (row) => KeyedSubtree(key: _decorationKey, child: row)
-          : null,
-    );
+EntityListItem _item({
+  bool isSelected = false,
+  bool decorated = false,
+  Color? fill,
+}) => EntityListItem(
+  featureId: 'sites',
+  title: 'Blue Corner',
+  leading: const EntityListLeading(child: Icon(Icons.location_on)),
+  isSelected: isSelected,
+  fill: fill,
+  onTap: () {},
+  background: (context, content) =>
+      Container(key: _backgroundKey, color: Colors.indigo, child: content),
+  decoration: decorated
+      ? (row) => KeyedSubtree(key: _decorationKey, child: row)
+      : null,
+);
 
 void main() {
   testWidgets('background wraps the content full-bleed', (tester) async {
@@ -41,6 +45,14 @@ void main() {
     expect(background.top, row.top);
     // The divider is drawn over the background's bottom edge.
     expect(background.bottom, row.bottom);
+  });
+
+  testWidgets('a fill under a background only picks colours', (tester) async {
+    await _pump(tester, _item(fill: Colors.white));
+    expect(
+      tester.widget<Material>(find.byKey(EntityListItem.surfaceKey)).color,
+      Colors.transparent,
+    );
   });
 
   testWidgets('background is dropped while the row is tinted', (tester) async {

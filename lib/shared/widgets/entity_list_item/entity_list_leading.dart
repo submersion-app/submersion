@@ -17,15 +17,6 @@ class EntityListLeading {
     this.badge,
   });
 
-  /// A photo or logo filling the box, a rounded square by default.
-  EntityListLeading.image(
-    ImageProvider image, {
-    this.shape = EntityListLeadingShape.roundedSquare,
-  }) : child = Image(image: image, fit: BoxFit.cover),
-       fill = Colors.transparent,
-       foreground = null,
-       badge = null;
-
   /// The test handle on the leading box.
   static const Key boxKey = ValueKey('entity_list_leading_box');
 

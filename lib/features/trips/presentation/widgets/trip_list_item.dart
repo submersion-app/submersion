@@ -80,13 +80,6 @@ class TripListItem extends ConsumerWidget {
     final runtime = tripWithStats.totalRuntime > 0
         ? tripWithStats.formattedRuntime
         : null;
-    final label = [
-      trip.name,
-      dateRange,
-      ?shownPlace,
-      diveCount,
-      ?runtime,
-    ].join(', ');
     final CardPhoto? cover = tinted
         ? null
         : ref.watch(
@@ -124,9 +117,11 @@ class TripListItem extends ConsumerWidget {
             ),
       stats: [
         EntityListStat(icon: Icons.scuba_diving, text: diveCount),
-        if (runtime != null) EntityListStat(icon: Icons.timer, text: runtime),
+        // Before the runtime, so a compact row's two stats keep how the trip
+        // nests (issue #3658).
         if (nestingNote case final note?)
           EntityListStat(icon: Icons.account_tree_outlined, text: note),
+        if (runtime != null) EntityListStat(icon: Icons.timer, text: runtime),
       ],
       background: cover == null
           ? null
@@ -141,7 +136,8 @@ class TripListItem extends ConsumerWidget {
       isSelectionMode: isSelectionMode,
       onCheckedChanged: onCheckChanged,
       onTap: onTap,
-      semanticsLabel: label,
+      // The dates, place and figures are read from the row itself.
+      semanticsLabel: trip.name,
     );
   }
 }

@@ -144,7 +144,12 @@ class EntityListItem extends ConsumerWidget {
       surface: AccentSurface.list,
       featureId: featureId,
     );
-    final rowFill = _tinted ? recordCardSelectionFill(scheme) : fill;
+    // Under a photo or map the fill only picks the text colours: the surface
+    // stays clear, so a row whose picture is loading or failed shows the
+    // page, not a solid band.
+    final rowFill = _tinted
+        ? recordCardSelectionFill(scheme)
+        : (this.background == null ? fill : null);
     final onFill = !_tinted && fill != null;
     final fillColors = onFill ? RecordCardColors.forFill(scheme, fill) : null;
     // Over a light photo scrim the faded secondary colour washes into the
@@ -276,7 +281,9 @@ class EntityListItem extends ConsumerWidget {
           maxLines: _compact ? 1 : null,
           overflow: _compact ? TextOverflow.ellipsis : null,
         );
-        final described = semanticsLabel != null;
+        // The label stands in for the title only when it names it; a title
+        // slot set to another field (a depth, an email) is still read.
+        final described = semanticsLabel?.contains(title) ?? false;
         final titleLine = LayoutBuilder(
           builder: (context, constraints) => Row(
             children: [
