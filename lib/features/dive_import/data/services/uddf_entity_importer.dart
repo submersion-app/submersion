@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -1089,12 +1090,23 @@ class UddfEntityImporter {
       final newId = _uuid.v4();
 
       final tripTypeStr = tripData['tripType'] as String?;
+      // A trip exported with no dates stays undated (issue #5287), as does
+      // one marked so that carries only one date: never half a pair. Any
+      // other trip without them is dated on the import day, as before.
+      final (start, end) = switch ((
+        tripData['startDate'] as DateTime?,
+        tripData['endDate'] as DateTime?,
+      )) {
+        (final s?, final e?) => (s, e),
+        _ when tripData[tripDatesNotSetKey] == true => (null, null),
+        (final s, final e) => (s ?? now, e ?? now),
+      };
       final trip = Trip(
         id: newId,
         diverId: diverId,
         name: name,
-        startDate: tripData['startDate'] as DateTime? ?? now,
-        endDate: tripData['endDate'] as DateTime? ?? now,
+        startDate: start,
+        endDate: end,
         location: tripData['location'] as String?,
         resortName: tripData['resortName'] as String?,
         liveaboardName: tripData['liveaboardName'] as String?,

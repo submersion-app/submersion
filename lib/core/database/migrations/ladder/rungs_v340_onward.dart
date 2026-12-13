@@ -714,6 +714,14 @@ extension RungsFromV340 on AppDatabase {
     if (from < 441) await _assertDiveWeatherConditionsColumn();
     if (from < 441) await reportProgress();
 
+    // v442: trips without dates (issue #5287). trips.start_date and
+    // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
+    // due_offset_days. Schema only, no backfill: every existing trip keeps
+    // its dates. Raises the compatibility floor (see AppDatabase). Numbered
+    // 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    if (from < 442) await _assertUndatedTripsSchema();
+    if (from < 442) await reportProgress();
+
     // v443 (issue #5702): a logged dive whose entry time and start disagree
     // on the same day starts at its entry time. Filling a planned dive or a
     // draft from a download moved the entry time only, so the dive list kept
@@ -721,7 +729,7 @@ extension RungsFromV340 on AppDatabase {
     // Every device makes the same rewrite, so nothing is stamped; it runs
     // again after each inbound sync apply for peers below v443, and after a
     // UDDF import. Data only, so the floor does not move. Numbered 443: main
-    // holds 441 and open work (#5677) claims 442.
+    // holds 442 (#5677).
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
   }

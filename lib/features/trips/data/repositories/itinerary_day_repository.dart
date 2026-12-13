@@ -188,6 +188,11 @@ class ItineraryDayRepository {
                   .get())
             r.id,
         ];
+        // A new day is numbered from the trip's start: a trip with no dates
+        // has no days to plan (issue #5287).
+        final newDayStartMs = existing.isEmpty && plannedDives != null
+            ? await _tripStartMs(tripId)
+            : null;
         if (existing.isNotEmpty) {
           await (_db.update(
             _db.tripItineraryDays,
@@ -210,11 +215,8 @@ class ItineraryDayRepository {
                 TripItineraryDaysCompanion(dayType: Value(retype.to.name)),
               );
           written = existing;
-        } else if (plannedDives != null) {
-          final trip = await (_db.select(
-            _db.trips,
-          )..where((t) => t.id.equals(tripId))).getSingle();
-          final start = DateTime.fromMillisecondsSinceEpoch(trip.startDate);
+        } else if (plannedDives != null && newDayStartMs != null) {
+          final start = DateTime.fromMillisecondsSinceEpoch(newDayStartMs);
           final id = _uuid.v4();
           await _db
               .into(_db.tripItineraryDays)
@@ -424,4 +426,10 @@ class ItineraryDayRepository {
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
   }
+
+  /// The stored start of trip [tripId], epoch ms, or null when it has no
+  /// dates (issue #5287).
+  Future<int?> _tripStartMs(String tripId) async => (await (_db.select(
+    _db.trips,
+  )..where((t) => t.id.equals(tripId))).getSingle()).startDate;
 }

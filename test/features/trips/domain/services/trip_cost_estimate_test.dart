@@ -80,4 +80,34 @@ void main() {
       isEmpty,
     );
   });
+
+  // Issue #5287: a trip with no dates has no length to rent for, so a
+  // per-day extra starts at one day, never at "null".
+  group('estimateDefaultQuantity', () {
+    test('a per-day extra runs the trip, or one day with no dates', () {
+      expect(
+        estimateDefaultQuantity(PriceUnit.perDay, tripDays: 8, dives: 0),
+        '8',
+      );
+      expect(
+        estimateDefaultQuantity(PriceUnit.perDay, tripDays: null, dives: 0),
+        '1',
+      );
+    });
+
+    test('per-dive and per-fill extras follow the dives typed', () {
+      expect(
+        estimateDefaultQuantity(PriceUnit.perDive, tripDays: null, dives: 12),
+        '12',
+      );
+      expect(
+        estimateDefaultQuantity(PriceUnit.perFill, tripDays: 3, dives: 0),
+        '1',
+      );
+      expect(
+        estimateDefaultQuantity(PriceUnit.each, tripDays: 3, dives: 4),
+        '1',
+      );
+    });
+  });
 }

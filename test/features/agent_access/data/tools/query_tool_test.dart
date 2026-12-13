@@ -272,8 +272,8 @@ void main() {
               TripsCompanion.insert(
                 id: 'trip',
                 name: 'Trip',
-                startDate: t,
-                endDate: t,
+                startDate: const Value(t),
+                endDate: const Value(t),
                 createdAt: t,
                 updatedAt: t,
                 diverId: const Value(a),

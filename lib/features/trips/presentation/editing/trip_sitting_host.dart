@@ -161,6 +161,9 @@ mixin TripSittingHost<W extends ConsumerStatefulWidget>
     if (!ask) return true;
     final stored = session.stored;
     final working = session.working;
+    // A trip saved with no dates has no dives in them to offer (#5287).
+    final workingStart = working.startDate, workingEnd = working.endDate;
+    if (workingStart == null || workingEnd == null) return true;
     final trips = ref.read(tripRepositoryProvider);
     final List<DiveCandidate> found;
     try {
@@ -175,8 +178,8 @@ mixin TripSittingHost<W extends ConsumerStatefulWidget>
       }
       found = await trips.findCandidateDivesForTrip(
         tripId: stored.id,
-        startDate: working.startDate,
-        endDate: working.endDate,
+        startDate: workingStart,
+        endDate: workingEnd,
         diverId: forDiver,
       );
     } catch (e, stackTrace) {

@@ -128,7 +128,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
-    show tripVisibilityPresetFrom;
+    show storedTripDay, tripVisibilityPresetFrom;
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -5560,8 +5560,8 @@ class DiveRepository {
       domainTrip = domain.Trip(
         id: trip.id,
         name: trip.name,
-        startDate: DateTime.fromMillisecondsSinceEpoch(trip.startDate),
-        endDate: DateTime.fromMillisecondsSinceEpoch(trip.endDate),
+        startDate: storedTripDay(trip.startDate, trip.endDate),
+        endDate: storedTripDay(trip.endDate, trip.startDate),
         location: trip.location,
         resortName: trip.resortName,
         liveaboardName: trip.liveaboardName,
@@ -6017,8 +6017,8 @@ class DiveRepository {
         trip = domain.Trip(
           id: tripRow.id,
           name: tripRow.name,
-          startDate: DateTime.fromMillisecondsSinceEpoch(tripRow.startDate),
-          endDate: DateTime.fromMillisecondsSinceEpoch(tripRow.endDate),
+          startDate: storedTripDay(tripRow.startDate, tripRow.endDate),
+          endDate: storedTripDay(tripRow.endDate, tripRow.startDate),
           location: tripRow.location,
           resortName: tripRow.resortName,
           liveaboardName: tripRow.liveaboardName,

@@ -9,8 +9,12 @@ int? expectedTripDives(Trip trip, {required int loggedDives}) {
   if (trip.expectedDives case final expected? when expected > 0) {
     return expected;
   }
-  if (trip.divesPerDayTarget case final perDay? when perDay > 0) {
-    return perDay * trip.durationDays;
+  // Over the trip's days, so only for a trip with dates (issue #5287).
+  if ((trip.divesPerDayTarget, trip.durationDays) case (
+    final perDay?,
+    final days?,
+  ) when perDay > 0) {
+    return perDay * days;
   }
   return loggedDives > 0 ? loggedDives : null;
 }
