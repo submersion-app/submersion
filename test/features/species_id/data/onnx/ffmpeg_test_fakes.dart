@@ -45,10 +45,17 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
   FakeFfmpegLauncher({
     List<FakeFfmpegProcess> processes = const [],
     this.runs = const {},
+    this.hanging = const {},
   }) : _processes = [...processes];
 
   final List<FakeFfmpegProcess> _processes;
   final Map<String, FfmpegRunResult> runs;
+
+  /// Executables whose run never answers.
+  final Set<String> hanging;
+
+  /// Every run, as its executable followed by its arguments.
+  final ran = <List<String>>[];
 
   /// Every start, as its executable followed by its arguments.
   final starts = <List<String>>[];
@@ -64,6 +71,10 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
 
   @override
   Future<FfmpegRunResult> run(String executable, List<String> arguments) async {
+    ran.add([executable, ...arguments]);
+    if (hanging.contains(executable)) {
+      return Completer<FfmpegRunResult>().future;
+    }
     final result = runs[executable];
     if (result == null) throw const FfmpegMissingException();
     return result;

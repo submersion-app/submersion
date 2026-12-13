@@ -99,8 +99,9 @@ Eric chose approach 1, and to include video scanning in this change.
   `failedToLoadVideo` state.
 - libmpv is a hard dependency on Linux (Eric's call). media_kit_video's Linux
   plugin links libmpv at build time, so the runner will not start without it,
-  before any Dart code runs. The .deb, .rpm and the tarball's `install.sh`
-  install it; a tarball user who upgrades by copying files by hand must
+  before any Dart code runs. The .deb and .rpm depend on it and the
+  tarball's `install.sh` prints the command that installs it (RHEL needs
+  EPEL and RPM Fusion for it); a tarball user who upgrades by copying files by hand must
   install `libmpv2` / `mpv-libs` first, and the release notes say so. No Dart
   guard around registration is attempted for a missing library.
 - `media_kit_libs_linux` by default downloads mimalloc at build time and
@@ -162,7 +163,7 @@ Eric chose approach 1, and to include video scanning in this change.
 - CI Linux jobs that build the app install `libmpv-dev`.
 - `linux_soname_map.json` gains `libmpv.so.2` (apt `libmpv2`, dnf
   `mpv-libs`, pacman `mpv`, zypper `libmpv2`), so the .deb and .rpm depend on
-  it and the tarball's installer installs it.
+  it and the tarball's installer prints the command for it when missing.
 - media_kit_video also links `libepoxy.so.0`, already in the soname map.
 - `ffmpeg` stays optional: not a package dependency (it is already optional
   for video compression).

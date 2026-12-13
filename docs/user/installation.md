@@ -122,10 +122,13 @@ app, its desktop entry and its icon, and never touches your dive log. It leaves
 the udev rules in place and prints the commands (run with `sudo`) to remove
 them.
 
-Videos play through libmpv, which the packages and `install.sh` install for
-you (`libmpv2` on Debian and Ubuntu, `mpv-libs` on Fedora). Submersion does not
-start without it, so if you upgrade a tarball install by copying the new files
-over the old ones, install that package first.
+Videos play through libmpv, and Submersion does not start without it. The
+packages pull it in (`libmpv2` on Debian and Ubuntu, `mpv-libs` on Fedora);
+RHEL's own repositories do not carry it, so enable
+[EPEL and RPM Fusion](https://rpmfusion.org/Configuration) there before
+installing the `.rpm`. `install.sh` checks for it and prints the command that
+installs it when it is missing; if you upgrade a tarball install by copying the
+new files over the old ones, install that package first.
 
 > [!TIP]
 > Compressing videos you attach to dives, and finding species in them, needs

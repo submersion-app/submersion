@@ -39,6 +39,18 @@ void main() {
     expect(linuxFfmpegFound, isFalse);
   });
 
+  test('an ffmpeg that never answers counts as not found', () async {
+    final changed = await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {'ffmpeg': _ok, 'ffprobe': _ok},
+        hanging: {'ffmpeg'},
+      ),
+      timeout: const Duration(milliseconds: 20),
+    );
+    expect(changed, isFalse);
+    expect(linuxFfmpegFound, isFalse);
+  });
+
   test('a second look with the same answer reports no change', () async {
     final launcher = FakeFfmpegLauncher(runs: {'ffmpeg': _ok, 'ffprobe': _ok});
     await refreshLinuxFfmpeg(launcher: launcher);

@@ -242,6 +242,22 @@ void main() {
       expect(probes, 2);
     });
 
+    testWidgets('opening the page alone looks for ffmpeg once', (tester) async {
+      var probes = 0;
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        extra: [
+          isLinuxPlatformProvider.overrideWithValue(true),
+          ffmpegProbeProvider.overrideWithValue(() async {
+            probes++;
+            return false;
+          }),
+        ],
+      );
+      expect(probes, 1);
+    });
+
     testWidgets('off Linux there is never a hint', (tester) async {
       await pump(
         tester,

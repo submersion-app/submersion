@@ -72,6 +72,22 @@ void main() {
       expect(video.durationMs, 8250);
     });
 
+    test(
+      'reads the first real video stream, not an attached picture',
+      () async {
+        final fake = launcher(
+          processes: [
+            decoder([0]),
+          ],
+        );
+        final reader = FfmpegFrameReader(launcher: fake);
+        final video = await reader.open('/videos/a.mp4');
+        await reader.next(video.handle, atOrAfterMs: 0, maxSide: 640);
+        expect(fake.ran.single, containsAllInOrder(['-select_streams', 'V:0']));
+        expect(fake.starts.single, containsAllInOrder(['-map', '0:V:0']));
+      },
+    );
+
     test('fails as decode_failed when ffprobe fails', () async {
       final reader = FfmpegFrameReader(launcher: launcher(probeExit: 1));
       await expectLater(reader.open('/videos/a.mp4'), _fails('decode_failed'));

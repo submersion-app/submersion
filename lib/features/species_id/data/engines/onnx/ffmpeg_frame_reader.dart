@@ -40,8 +40,10 @@ class FfmpegFrameReader implements FrameReader {
       result = await _launcher.run('ffprobe', [
         '-v',
         'error',
+        // V, not v: the first video stream that is not an attached
+        // picture, such as cover art.
         '-select_streams',
-        'v:0',
+        'V:0',
         '-show_entries',
         'stream=width,height,duration:stream_tags=rotate'
             ':stream_side_data=rotation'
@@ -203,7 +205,7 @@ class FfmpegFrameReader implements FrameReader {
     }
   }
 
-  static const _videoOnly = ['-map', '0:v:0', '-an', '-sn', '-dn'];
+  static const _videoOnly = ['-map', '0:V:0', '-an', '-sn', '-dn'];
   static const _rawRgba = ['-f', 'rawvideo', '-pix_fmt', 'rgba', 'pipe:1'];
 
   static String _seconds(int ms) => (ms / 1000).toStringAsFixed(3);

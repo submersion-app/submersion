@@ -38,12 +38,14 @@ class _MarineLifeIdentificationPageState
   @override
   void initState() {
     super.initState();
+    // A page underneath, such as Photos & videos, may still hold the last
+    // ffmpeg answer (#5195): look again then. Otherwise this page's own
+    // first watch looks.
+    final heldBelow = ref.exists(linuxFfmpegCheckProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(speciesPackControllerProvider.notifier).refresh();
-      // Look for ffmpeg again (#5195) even when a page underneath, such as
-      // Photos & videos, still holds the last answer.
-      ref.invalidate(linuxFfmpegCheckProvider);
+      if (heldBelow) ref.invalidate(linuxFfmpegCheckProvider);
     });
   }
 

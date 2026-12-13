@@ -4,9 +4,10 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 
 /// Looks for `ffmpeg` on PATH and records it in [linuxFfmpegFound]; a
-/// provider so tests swap in a fake (issue #5195).
+/// provider so tests swap in a fake (issue #5195). Under the test harness
+/// [lookForLinuxFfmpeg] runs a stand-in, so no test starts ffmpeg.
 final ffmpegProbeProvider = Provider<Future<bool> Function()>(
-  (ref) => refreshLinuxFfmpeg,
+  (ref) => lookForLinuxFfmpeg,
 );
 
 /// Whether video scanning on Linux has the `ffmpeg` it needs, looked for

@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
+
+import '../../../helpers/global_test_defaults.dart';
 
 void main() {
   setUp(() => addTearDown(resetLinuxFfmpegFound));
@@ -43,6 +46,26 @@ void main() {
     addTearDown(second.close);
     await c.read(linuxFfmpegCheckProvider.future);
     expect(probes, 2);
+  });
+
+  group('under the test harness', () {
+    tearDown(applyGlobalTestDefaults);
+
+    test('the real look is stood in for', () {
+      expect(debugLinuxFfmpegProbeOverride, isNotNull);
+    });
+
+    test('the provider runs the stand-in, not ffmpeg', () async {
+      var calls = 0;
+      debugLinuxFfmpegProbeOverride = () async {
+        calls++;
+        return false;
+      };
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      await c.read(ffmpegProbeProvider)();
+      expect(calls, 1);
+    });
   });
 
   test('off Linux it never looks', () async {
