@@ -513,6 +513,26 @@ void main() {
       expect(repo.deletedId, isNull);
     });
 
+    testWidgets('a report another diver owns by Delete is kept, and says so', (
+      tester,
+    ) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      );
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await openDeleteFromMenu(tester);
+      // Taken over while the dialog asked (a sync, say).
+      repo.result = existingIncident(diverId: 'other');
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repo.deletedId, isNull);
+      expect(find.text('Near-miss report not found'), findsOneWidget);
+    });
+
     testWidgets('a report another diver owns by Save is not written', (
       tester,
     ) async {

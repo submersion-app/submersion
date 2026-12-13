@@ -726,9 +726,16 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
     final id = editorRecordId;
     final stored = await repo.getIncidentById(id);
     // Read again, as Save does: the diver as it is now, the owner as stored.
+    // One another diver's now is kept, and the diver told as Save tells it.
     if (stored?.diverId != null) {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-      if (!mounted || !_isOwnReport(stored!, diverId)) return false;
+      if (!mounted) return false;
+      if (!_isOwnReport(stored!, diverId)) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.incidents_notFound)));
+        return false;
+      }
     }
     await repo.deleteIncident(id);
     if ((stored ?? _existing)?.equipmentId case final item?) {

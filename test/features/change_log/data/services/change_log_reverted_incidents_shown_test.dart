@@ -90,6 +90,28 @@ void main() {
     expect(shown((await settings.getSettingsForDiver('me'))!), isFalse);
   });
 
+  // Two devices that each made the diver a row leave both after a sync, and
+  // the settings are read from the newer one (issue #3343). A revert stamps
+  // the row it writes, so a duplicate put back becomes the row read, and the
+  // key follows its list.
+  test('reverting a duplicate row makes it the one read, and the key '
+      'follows it', () async {
+    await db.customStatement(
+      'INSERT INTO diver_settings (id, diver_id, created_at, updated_at) '
+      "VALUES ('duplicate', 'me', 1, 1)",
+    );
+    await clearLog(db);
+    rowId = 'duplicate';
+
+    final event = await logEdit('dive_detail_sections', _preFeatureList);
+    await service.execute(
+      await service.planField(event, 'dive_detail_sections'),
+    );
+
+    expect(await DiveIncidentsShownStore().read(), isEmpty);
+    expect(shown((await settings.getSettingsForDiver('me'))!), isFalse);
+  });
+
   test('reverting another column leaves the key alone', () async {
     final event = await logEdit('dive_list_sort', 'old');
     await service.execute(await service.planField(event, 'dive_list_sort'));

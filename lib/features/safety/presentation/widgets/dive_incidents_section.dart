@@ -37,7 +37,9 @@ class DiveIncidentsSection extends ConsumerWidget {
 
     final Widget body;
     final bool failed;
-    if (incidentsAsync.hasError && incidents == null) {
+    // A failed read shows no reports, not the ones it held (see
+    // [incidentsForDiveShown]).
+    if (incidentsAsync.hasError) {
       failed = true;
       body = _Message(text: l10n.common_error_tryAgain);
     } else if (incidents == null) {

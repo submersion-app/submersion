@@ -37,9 +37,11 @@ final incidentsForDiveProvider = FutureProvider.family<List<Incident>, String>((
 
 /// [incidents] as a dive page may show them: none while a diver switch
 /// re-reads them, since what is still held is the previous diver's, and a
-/// report is private to its diver.
+/// report is private to its diver. None after a failed read either: an
+/// error keeps the value it replaces, which after a switch is also the
+/// previous diver's.
 List<Incident>? incidentsForDiveShown(AsyncValue<List<Incident>> incidents) =>
-    incidents.isReloading ? null : incidents.value;
+    incidents.isReloading || incidents.hasError ? null : incidents.value;
 
 /// The active diver's near-misses on [equipmentId] that name a check-in, keyed
 /// by check-in id, in one read for an item's whole list of check-in rows. A

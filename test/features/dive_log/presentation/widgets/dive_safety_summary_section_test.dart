@@ -253,6 +253,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LinkedIncidentsRow), findsOneWidget);
   });
+
+  // A failed read keeps the value it replaces: the previous diver's.
+  testWidgets("a diver switch whose read fails never shows the previous "
+      "diver's chip", (tester) async {
+    await pump(
+      tester,
+      review: null,
+      load: (ref) => ref.watch(_diver) == 'a'
+          ? Future.value([incident()])
+          : Future.error(StateError('db closed')),
+    );
+    expect(find.byType(LinkedIncidentsRow), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(DiveSafetySummarySection)),
+    ).read(_diver.notifier).set('b');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LinkedIncidentsRow), findsNothing);
+  });
 }
 
 /// Stands in for the active diver the real provider is scoped to.
