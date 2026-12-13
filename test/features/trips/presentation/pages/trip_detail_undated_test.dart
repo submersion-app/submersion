@@ -56,4 +56,16 @@ void main() {
     expect(find.text(l.trips_detail_dives_undated), findsNothing);
     expect(find.byKey(const Key('trip-dives-plan')), findsOneWidget);
   });
+
+  testWidgets('the Photos tab offers no date-based scan', (tester) async {
+    await pumpTripPage(tester, trip: undated, size: const Size(1000, 1600));
+    await showTab(tester, l.trips_detail_tab_photos);
+    expect(find.byTooltip(l.trips_photos_tooltip_scan), findsNothing);
+  });
+
+  testWidgets('a dated trip keeps its photo scan', (tester) async {
+    await pumpTripPage(tester, size: const Size(1000, 1600));
+    await showTab(tester, l.trips_detail_tab_photos);
+    expect(find.byTooltip(l.trips_photos_tooltip_scan), findsOneWidget);
+  });
 }
