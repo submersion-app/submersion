@@ -186,6 +186,36 @@ void main() {
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
   });
 
+  // A Custom scale the dives cannot read on would show as Custom while
+  // every dive quietly used the diver's own (issue #5543).
+  test('a Custom scale without usable thresholds is refused', () async {
+    final bare = await h.preview([
+      createOp('trips', trip({'visibility_scale': 'custom'})),
+    ]);
+    expect(bare.items.single.block!.reason, BlockReason.invalidValue);
+
+    final id = await created({
+      'visibility_scale': 'custom',
+      'visibility_excellent_m': 8.0,
+      'visibility_good_m': 4.0,
+      'visibility_moderate_m': 1.5,
+    });
+    // A threshold that no longer descends, judged with the stored ones.
+    final crossed = await h.preview([
+      updateOp('trips', id, {'visibility_good_m': 9.0}),
+    ]);
+    expect(crossed.items.single.block!.reason, BlockReason.invalidValue);
+
+    // Off Custom, the kept thresholds are not read, so any are fine.
+    final kept = await h.preview([
+      updateOp('trips', id, {
+        'visibility_scale': 'tropical',
+        'visibility_good_m': 9.0,
+      }),
+    ]);
+    expect(kept.items.single.block, isNull);
+  });
+
   test('an end before the start is refused', () async {
     final plan = await h.preview([
       createOp('trips', trip({'end_date': '2024-03-01'})),

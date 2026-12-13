@@ -19563,6 +19563,7 @@
   "changeLog_label_moveMedia": "Déplacé vers une autre plongée",
   "changeLog_label_unlinkMedia": "Dissocié de la médiathèque",
   "changeLog_label_removeGearPhotos": "Photos d'équipement retirées",
+  "changeLog_label_visibilityReRate": "Visibilité réévaluée sur l'échelle du voyage",
   "changeLog_label_updatePlannedDives": "Plongées planifiées mises à jour",
   "changeLog_undoIncomplete": "Annuler n'a pas pu tout rétablir. Le reste se trouve dans Réglages > Données > Journal des modifications.",
   "changeLog_label_gearTransfer": "Équipement transféré",

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/data/services/trip_visibility_rerate_service.dart';
@@ -88,7 +92,6 @@ void main() {
               builder: (context, ref, _) => TextButton(
                 onPressed: () => offerVisibilityReRate(
                   context,
-                  ref,
                   before: before,
                   after: after,
                   messenger: ScaffoldMessenger.of(context),
@@ -201,6 +204,59 @@ void main() {
       old: VisibilityScale.coldWater,
       now: VisibilityScale.tropical,
     ));
+  });
+
+  // The page can close while the offer still reads (issue #5543): that is
+  // no failure, so nothing is logged as one.
+  testWidgets('a page closed mid-offer logs no error', (tester) async {
+    final service = _FakeService([move]);
+    final diverId = Completer<String?>();
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final errors = <LogEntry>[];
+    final sub = LoggerService.logStream
+        .where((e) => e.level == LogLevel.error)
+        .listen(errors.add);
+    addTearDown(sub.cancel);
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(const AppSettings()),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          tripVisibilityReRateServiceProvider.overrideWithValue(service),
+          validatedCurrentDiverIdProvider.overrideWith((ref) => diverId.future),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (context, visible, _) => visible
+                  ? Consumer(
+                      builder: (context, ref, _) => TextButton(
+                        onPressed: () => offerVisibilityReRate(
+                          context,
+                          before: trip(),
+                          after: trip(preset: VisibilityScalePreset.tropical),
+                        ),
+                        child: const Text('go'),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pump();
+    shown.value = false;
+    await tester.pump();
+    diverId.complete('me');
+    await tester.pumpAndSettle();
+    expect(errors, isEmpty);
+    expect(service.asked, hasLength(1));
   });
 
   testWidgets('an imperial diver reads the ranges in feet', (tester) async {

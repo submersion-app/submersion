@@ -105623,6 +105623,12 @@ abstract class AppLocalizations {
   /// **'Removed gear photos'**
   String get changeLog_label_removeGearPhotos;
 
+  /// Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543).
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rated visibility on a trip\'s scale'**
+  String get changeLog_label_visibilityReRate;
+
   /// Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries.
   ///
   /// In en, this message translates to:

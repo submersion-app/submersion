@@ -67868,6 +67868,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Foto dell\'attrezzatura rimosse';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilità rivalutata sulla scala del viaggio';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Immersioni pianificate aggiornate';
 

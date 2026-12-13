@@ -123,18 +123,21 @@ class DiveDetailsSection extends ConsumerWidget {
                     range: dive.visibilityRange,
                     legacy: dive.visibility,
                     // The trip's scale (issue #5543), else the one for the
-                    // dive's water type (issue #5212).
+                    // dive's water type (issue #5212). Until the trip and
+                    // its parent are read, the dive's own trip stands in,
+                    // so the band does not flip once they are.
                     scale: effectiveVisibilityScale(
                       diverScales: ref.watch(
                         settingsProvider.select((s) => s.visibilityScales),
                       ),
                       waterType: dive.effectiveWaterType,
                       tripScale: switch (dive.tripId) {
-                        final id? =>
-                          ref
-                              .watch(tripScaleResolutionProvider(id))
-                              .value
-                              ?.scale,
+                        final id? => switch (ref.watch(
+                          tripScaleResolutionProvider(id),
+                        )) {
+                          final read when read.hasValue => read.value?.scale,
+                          _ => dive.trip?.visibilityScale,
+                        },
                         null => null,
                       },
                     ),

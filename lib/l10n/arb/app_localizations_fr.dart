@@ -67995,6 +67995,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos d\'équipement retirées';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilité réévaluée sur l\'échelle du voyage';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Plongées planifiées mises à jour';
 

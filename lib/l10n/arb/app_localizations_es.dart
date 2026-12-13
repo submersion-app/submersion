@@ -67912,6 +67912,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Fotos del equipo quitadas';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilidad revalorada con la escala del viaje';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Inmersiones planificadas actualizadas';
 

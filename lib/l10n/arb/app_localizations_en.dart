@@ -66822,6 +66822,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Removed gear photos';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Re-rated visibility on a trip\'s scale';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'Updated planned dives';
 
   @override

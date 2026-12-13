@@ -67456,6 +67456,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsfoto\'s verwijderd';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';
 
   @override

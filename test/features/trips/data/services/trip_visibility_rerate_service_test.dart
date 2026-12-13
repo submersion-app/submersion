@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/trips/data/services/trip_visibility_rerate_service.dart';
 
@@ -110,5 +111,22 @@ void main() {
     expect(row.read<double>('visibility_min_meters'), 15);
     expect(row.read<double>('visibility_max_meters'), 30);
     expect(row.read<int>('updated_at'), greaterThan(0));
+  });
+
+  test('apply is one change log operation, however many ranges', () async {
+    // Good and Moderate on cold water: two new ranges, two writes.
+    await dive('good', 'red');
+    await dive('moderate', 'red', min: 2, max: 6);
+    final moves = await service.candidates(
+      tripId: 'red',
+      activeDiverId: 'me',
+      diverScales: diver,
+      oldTripScale: null,
+      newTripScale: VisibilityScale.tropical,
+    );
+    expect(moves.map((m) => m.to).toSet(), hasLength(2));
+    await service.apply(moves);
+    final operations = await db.select(db.changeLogOperations).get();
+    expect(operations.map((o) => o.label), [ChangeLogLabels.visibilityReRate]);
   });
 }

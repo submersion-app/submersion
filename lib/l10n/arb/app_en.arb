@@ -40113,6 +40113,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
+  "@changeLog_label_visibilityReRate": {
+    "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
+  },
   "changeLog_label_updatePlannedDives": "Updated planned dives",
   "@changeLog_label_updatePlannedDives": {
     "description": "Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries."

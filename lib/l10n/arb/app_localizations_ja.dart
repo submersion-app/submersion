@@ -65059,6 +65059,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '器材の写真を削除';
 
   @override
+  String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';
 
   @override

@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
@@ -81,21 +82,30 @@ class TripVisibilityReRateService {
   }
 
   /// Writes each of [moves]' new ranges, one write per range, through the
-  /// dive repository so every dive is marked for sync as any edit is.
+  /// dive repository so every dive is marked for sync as any edit is. The
+  /// writes are one change log operation, so one undo takes the whole
+  /// re-rate back.
   Future<void> apply(List<ReRateMove> moves) async {
     final byRange = <VisibilityRange, List<String>>{};
     for (final m in moves) {
       (byRange[m.to] ??= []).add(m.diveId);
     }
-    for (final MapEntry(key: range, value: ids) in byRange.entries) {
-      await _dives.bulkUpdateFields(
-        ids,
-        DivesCompanion(
-          visibilityMinMeters: Value(range.minM),
-          visibilityMaxMeters: Value(range.maxM),
-        ),
-      );
-    }
+    if (byRange.isEmpty) return;
+    await ChangeLogScope.bulk(
+      _db,
+      label: ChangeLogLabels.visibilityReRate,
+      body: () async {
+        for (final MapEntry(key: range, value: ids) in byRange.entries) {
+          await _dives.bulkUpdateFields(
+            ids,
+            DivesCompanion(
+              visibilityMinMeters: Value(range.minM),
+              visibilityMaxMeters: Value(range.maxM),
+            ),
+          );
+        }
+      },
+    );
   }
 
   /// [tripId]'s valid side trips with no usable scale of their own, which

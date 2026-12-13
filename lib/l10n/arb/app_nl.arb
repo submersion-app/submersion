@@ -19563,6 +19563,7 @@
   "changeLog_label_moveMedia": "Naar een andere duik verplaatst",
   "changeLog_label_unlinkMedia": "Uit de bibliotheek ontkoppeld",
   "changeLog_label_removeGearPhotos": "Uitrustingsfoto's verwijderd",
+  "changeLog_label_visibilityReRate": "Zicht opnieuw beoordeeld op de schaal van de reis",
   "changeLog_label_updatePlannedDives": "Geplande duiken bijgewerkt",
   "changeLog_undoIncomplete": "Ongedaan maken kon niet alles terugzetten. De rest staat onder Instellingen > Gegevens > Wijzigingslog.",
   "changeLog_label_gearTransfer": "Uitrusting overgedragen",

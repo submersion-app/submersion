@@ -292,7 +292,6 @@ mixin TripSittingHost<W extends ConsumerStatefulWidget>
       unawaited(
         offerVisibilityReRate(
           context,
-          ref,
           before: saved.before,
           after: saved.after,
           messenger: messenger,

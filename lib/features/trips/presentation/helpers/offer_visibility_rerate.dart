@@ -27,28 +27,33 @@ final tripVisibilityReRateServiceProvider =
 /// the scale its dives read on did not change, or no dive has such a chip.
 ///
 /// Best effort, after the save has succeeded: a failure is logged, never
-/// reported as a failed save.
+/// reported as a failed save. Reads through the scope's container, which
+/// outlives the page, so a page closed mid-offer only drops the dialog.
 Future<void> offerVisibilityReRate(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required Trip before,
   required Trip after,
   ScaffoldMessengerState? messenger,
 }) async {
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
-    final oldScale = before.visibilityScale ?? await _parentScale(ref, before);
-    final newScale = after.visibilityScale ?? await _parentScale(ref, after);
+    final oldScale =
+        before.visibilityScale ?? await _parentScale(container, before);
+    final newScale =
+        after.visibilityScale ?? await _parentScale(container, after);
     if (oldScale == newScale) return;
-    final service = ref.read(tripVisibilityReRateServiceProvider);
+    final service = container.read(tripVisibilityReRateServiceProvider);
     final moves = await service.candidates(
       tripId: after.id,
-      activeDiverId: await ref.read(validatedCurrentDiverIdProvider.future),
-      diverScales: ref.read(settingsProvider).visibilityScales,
+      activeDiverId: await container.read(
+        validatedCurrentDiverIdProvider.future,
+      ),
+      diverScales: container.read(settingsProvider).visibilityScales,
       oldTripScale: oldScale,
       newTripScale: newScale,
     );
     if (moves.isEmpty || !context.mounted) return;
-    final units = ref.read(unitFormatterProvider);
+    final units = container.read(unitFormatterProvider);
     final apply = await showDialog<bool>(
       context: context,
       builder: (dialogContext) =>
@@ -70,10 +75,13 @@ Future<void> offerVisibilityReRate(
 }
 
 /// The scale [trip]'s valid parent lends it, or null.
-Future<VisibilityScale?> _parentScale(WidgetRef ref, Trip trip) async {
+Future<VisibilityScale?> _parentScale(
+  ProviderContainer container,
+  Trip trip,
+) async {
   final parentId = trip.parentTripId;
   if (parentId == null || parentId == trip.id) return null;
-  final parent = await ref.read(tripByIdProvider(parentId).future);
+  final parent = await container.read(tripByIdProvider(parentId).future);
   if (parent == null || parent.parentTripId != null) return null;
   return parent.visibilityScale;
 }

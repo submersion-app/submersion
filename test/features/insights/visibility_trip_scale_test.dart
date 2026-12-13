@@ -5,7 +5,6 @@ import 'package:submersion/core/domain/visibility/effective_visibility_scale.dar
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 
 import '../../helpers/test_database.dart';
@@ -29,9 +28,7 @@ void main() {
     repository = InsightsRepository();
   });
 
-  tearDown(() {
-    DatabaseService.instance.resetForTesting();
-  });
+  tearDown(tearDownTestDatabase);
 
   Future<void> seedTrip(
     String id, {

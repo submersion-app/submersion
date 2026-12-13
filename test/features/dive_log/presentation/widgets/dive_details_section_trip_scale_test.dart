@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -24,7 +26,11 @@ void main() {
     visibilityScalePreset: VisibilityScalePreset.tropical,
   );
 
-  Future<void> pumpSection(WidgetTester tester, Dive dive) async {
+  Future<void> pumpSection(
+    WidgetTester tester,
+    Dive dive, {
+    bool tripLoading = false,
+  }) async {
     final overrides = await getBaseOverrides(
       settingsNotifier: MockSettingsNotifier(
         const AppSettings(
@@ -37,7 +43,9 @@ void main() {
         overrides: [
           ...overrides,
           computersForDiveProvider(dive.id).overrideWith((ref) async => []),
-          tripByIdProvider(redSea.id).overrideWith((ref) async => redSea),
+          tripByIdProvider(redSea.id).overrideWith(
+            (ref) => tripLoading ? Completer<Trip?>().future : redSea,
+          ),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -57,6 +65,18 @@ void main() {
 
   testWidgets('20 m on a Tropical trip reads Good', (tester) async {
     await pumpSection(tester, base.copyWith(trip: redSea, tripId: redSea.id));
+    expect(find.textContaining('Good'), findsOneWidget);
+    expect(find.textContaining('Excellent'), findsNothing);
+  });
+
+  testWidgets('while the trip is read, the dive\'s own trip stands in', (
+    tester,
+  ) async {
+    await pumpSection(
+      tester,
+      base.copyWith(trip: redSea, tripId: redSea.id),
+      tripLoading: true,
+    );
     expect(find.textContaining('Good'), findsOneWidget);
     expect(find.textContaining('Excellent'), findsNothing);
   });
