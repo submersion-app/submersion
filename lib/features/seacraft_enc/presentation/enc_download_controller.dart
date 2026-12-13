@@ -208,8 +208,8 @@ class EncDownloadController extends ChangeNotifier {
 
   /// Connects [sighting] and reads its routes.
   Future<void> connect(EncConsoleSighting sighting) async {
-    await _scan?.cancel();
-    _scan = null;
+    // A second tap on a console while the first connect runs: one link only.
+    if (_phase == EncDownloadPhase.connecting) return;
     // Route numbers repeat on every console: another console's downloads
     // would show on this one's routes.
     if (_console != null && _console!.deviceId != sighting.deviceId) {
@@ -217,7 +217,11 @@ class EncDownloadController extends ChangeNotifier {
     }
     _console = sighting;
     _error = null;
+    // Set before the first await, so the console list is gone by the next
+    // frame and a second tap cannot land on it.
     _set(EncDownloadPhase.connecting);
+    await _scan?.cancel();
+    _scan = null;
     try {
       final connection = await _connector.connect(sighting.deviceId);
       if (_disposed) {

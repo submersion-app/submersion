@@ -29,6 +29,20 @@ class EncRoute {
     this.settingsSize,
   });
 
+  /// A copy with the given fields replaced; a null argument keeps the
+  /// current value.
+  EncRoute copyWith({
+    String? number,
+    int? datSize,
+    int? locSize,
+    int? settingsSize,
+  }) => EncRoute(
+    number: number ?? this.number,
+    datSize: datSize ?? this.datSize,
+    locSize: locSize ?? this.locSize,
+    settingsSize: settingsSize ?? this.settingsSize,
+  );
+
   String get datName => '$number.DAT';
   String get locName => '$number.LOC';
   String get settingsName => '$number.T';

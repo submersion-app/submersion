@@ -19,6 +19,27 @@ SeacraftEncBundle readSeacraftEncBundleForImport(Uint8List bytes) {
   }
 }
 
+final _consoleDatName = RegExp(r'(?:^|\D)\d{3}\.dat$', caseSensitive: false);
+
+/// True when [bytes] picked or received as [fileName] are the console's own
+/// files rather than its CSV: a ZIP holding exactly one recording (as
+/// "Export original files" writes), or a `NNN.DAT` of whole records. Strict
+/// on purpose, for callers that see every kind of file: any other ZIP is
+/// someone else's archive, and other apps write `.dat` files too.
+bool isSeacraftEncConsoleFile(String fileName, Uint8List bytes) {
+  if (isSeacraftEncBundleBytes(bytes)) {
+    try {
+      readSeacraftEncBundle(bytes);
+      return true;
+    } on SeacraftEncBundleException {
+      return false;
+    }
+  }
+  return _consoleDatName.hasMatch(fileName) &&
+      bytes.length >= 2 * kSeacraftEncDatRecordBytes &&
+      bytes.length % kSeacraftEncDatRecordBytes == 0;
+}
+
 /// A route's stored original file read again: a bundle written by this app,
 /// or a Seacraft ENC CSV. Throws [NavTrackParseException] for anything else,
 /// including a bundle without its time zone offset (every stored bundle has

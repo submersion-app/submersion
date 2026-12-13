@@ -11,6 +11,13 @@ class EncConsoleSighting {
   final String name;
 
   const EncConsoleSighting({required this.deviceId, required this.name});
+
+  /// A copy with the given fields replaced.
+  EncConsoleSighting copyWith({String? deviceId, String? name}) =>
+      EncConsoleSighting(
+        deviceId: deviceId ?? this.deviceId,
+        name: name ?? this.name,
+      );
 }
 
 /// An open link to one console.

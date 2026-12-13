@@ -39,6 +39,10 @@ class EncFileEntry {
 
   const EncFileEntry(this.name, this.size);
 
+  /// A copy with the given fields replaced.
+  EncFileEntry copyWith({String? name, int? size}) =>
+      EncFileEntry(name ?? this.name, size ?? this.size);
+
   @override
   String toString() => 'EncFileEntry($name, $size)';
 }

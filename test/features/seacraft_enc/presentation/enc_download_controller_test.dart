@@ -237,6 +237,22 @@ void main() {
     controller.dispose();
   });
 
+  test('a second tap while connecting opens no second link', () async {
+    final connector = FakeConnector(FakeConnection(files()));
+    final controller = controllerFor(connector);
+    await controller.start();
+
+    await Future.wait([
+      controller.connect(_console),
+      controller.connect(_console),
+    ]);
+
+    expect(controller.phase, EncDownloadPhase.connected);
+    // One session: one break and one listing, not two of each.
+    expect(connector.connection.commands, ['@BRK#', '@LST DATA #']);
+    controller.dispose();
+  });
+
   test('reports a failed connection', () async {
     final connector = FakeConnector(FakeConnection(files()))
       ..failConnect = true;

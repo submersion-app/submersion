@@ -193,44 +193,52 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       }
       final now = DateTime.now().millisecondsSinceEpoch;
       final stats = NavTrackStats.of(points);
-      final newRef = sourceRef ?? await _bundleRefFor(routeId, sourceFile);
-      final rowsAffected =
-          await (_db.update(
-            _db.navTracks,
-          )..where((t) => t.id.equals(routeId))).write(
-            NavTracksCompanion(
-              sourceRef: newRef == null ? const Value.absent() : Value(newRef),
-              startTime: Value(points.first.timestamp * 1000),
-              endTime: Value(points.last.timestamp * 1000),
-              pointCount: Value(points.length),
-              totalDistance: Value(stats.totalDistance),
-              maxDepth: Value(stats.maxDepth),
-              maxSpeed: Value(stats.maxSpeed),
-              avgSpeed: Value(stats.avgSpeed),
-              durationSeconds: Value(stats.durationSeconds),
-              points: Value(encodeNavTrackPoints(points)),
-              sourceFile: Value(_encodeSourceFileOrNull(routeId, sourceFile)),
-              sourceMetadata: sourceMetadata == null
-                  ? const Value.absent()
-                  : Value(encodeNavTrackSourceMetadata(sourceMetadata)),
-              updatedAt: Value(now),
-            ),
-          );
-      if (rowsAffected == 0) return false;
-      if (anchorIfMissing != null) {
-        await (_db.update(_db.navTracks)..where(
-              (t) =>
-                  t.id.equals(routeId) &
-                  t.anchorLatitude.isNull() &
-                  t.anchorLongitude.isNull(),
-            ))
-            .write(
+      // One transaction: the samples and the file's anchor land together or
+      // not at all, so a failed save never leaves half an update behind.
+      final updated = await _db.transaction(() async {
+        final newRef = sourceRef ?? await _bundleRefFor(routeId, sourceFile);
+        final rowsAffected =
+            await (_db.update(
+              _db.navTracks,
+            )..where((t) => t.id.equals(routeId))).write(
               NavTracksCompanion(
-                anchorLatitude: Value(anchorIfMissing.latitude),
-                anchorLongitude: Value(anchorIfMissing.longitude),
+                sourceRef: newRef == null
+                    ? const Value.absent()
+                    : Value(newRef),
+                startTime: Value(points.first.timestamp * 1000),
+                endTime: Value(points.last.timestamp * 1000),
+                pointCount: Value(points.length),
+                totalDistance: Value(stats.totalDistance),
+                maxDepth: Value(stats.maxDepth),
+                maxSpeed: Value(stats.maxSpeed),
+                avgSpeed: Value(stats.avgSpeed),
+                durationSeconds: Value(stats.durationSeconds),
+                points: Value(encodeNavTrackPoints(points)),
+                sourceFile: Value(_encodeSourceFileOrNull(routeId, sourceFile)),
+                sourceMetadata: sourceMetadata == null
+                    ? const Value.absent()
+                    : Value(encodeNavTrackSourceMetadata(sourceMetadata)),
+                updatedAt: Value(now),
               ),
             );
-      }
+        if (rowsAffected == 0) return false;
+        if (anchorIfMissing != null) {
+          await (_db.update(_db.navTracks)..where(
+                (t) =>
+                    t.id.equals(routeId) &
+                    t.anchorLatitude.isNull() &
+                    t.anchorLongitude.isNull(),
+              ))
+              .write(
+                NavTracksCompanion(
+                  anchorLatitude: Value(anchorIfMissing.latitude),
+                  anchorLongitude: Value(anchorIfMissing.longitude),
+                ),
+              );
+        }
+        return true;
+      });
+      if (!updated) return false;
       await _markPending(routeId, now);
       return true;
     } catch (e, stackTrace) {
