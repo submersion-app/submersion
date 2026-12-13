@@ -49,6 +49,8 @@ extension DiveFieldColumnSizing on DiveField {
         return 100;
       case DiveField.precipitation:
         return 100;
+      case DiveField.weatherConditions:
+        return 160;
       case DiveField.humidity:
         return 80;
       case DiveField.weatherDescription:
@@ -190,6 +192,8 @@ extension DiveFieldColumnSizing on DiveField {
       case DiveField.cloudCover:
         return 60;
       case DiveField.precipitation:
+        return 60;
+      case DiveField.weatherConditions:
         return 60;
       case DiveField.humidity:
         return 60;

@@ -26,6 +26,7 @@ class ConditionsRow {
     this.swellMaxMeters,
     this.altitude,
     this.exitMethod,
+    this.weatherConditions = const {},
   });
 
   final String diveId;
@@ -46,4 +47,7 @@ class ConditionsRow {
   final double? swellMaxMeters;
   final double? altitude;
   final EntryMethod? exitMethod;
+
+  /// Fog, haze, storm, thunderstorm (issue #5578); empty when none.
+  final Set<WeatherCondition> weatherConditions;
 }

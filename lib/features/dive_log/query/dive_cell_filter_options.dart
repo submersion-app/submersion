@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_registry.dart';
@@ -160,6 +161,22 @@ List<CellFilterOption> diveCellFilterOptions({
             NotNode(cond(QueryOp.eq, ref)),
             valueLabel: ref.label,
           ),
+        ],
+      ];
+    case DiveColumnFilterKind.enumSet:
+      return [
+        for (final value in raw as List<Enum>) ...[
+          for (final kind in [
+            CellFilterKind.withValue,
+            CellFilterKind.withoutValue,
+          ])
+            CellFilterOption(
+              kind,
+              kind == CellFilterKind.withValue
+                  ? cond(QueryOp.eq, EnumValue(value.name))
+                  : NotNode(cond(QueryOp.eq, EnumValue(value.name))),
+              valueLabel: _enumSetLabel(value),
+            ),
         ],
       ];
     case DiveColumnFilterKind.integer:
@@ -343,6 +360,16 @@ Object? _queriedValue(
   DiveField.waterType => dive.effectiveWaterType,
   DiveField.diveMode => dive.diveMode,
   DiveField.exposureProtection => dive.effectiveExposureProtection,
+  DiveField.weatherConditions => [
+    for (final c in WeatherCondition.values)
+      if (dive.weatherConditions.contains(c)) c,
+  ],
   DiveField.isFavorite => dive.isFavorite,
   _ => null,
+};
+
+/// One member of a set cell as the cell shows it.
+String _enumSetLabel(Enum value) => switch (value) {
+  WeatherCondition() => value.displayName,
+  _ => value.name,
 };

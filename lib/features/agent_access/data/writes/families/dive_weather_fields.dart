@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
     show weatherStamp;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 
 /// The weather columns of a dive an agent writes, by document key: what a
 /// conditions fetch fills (`fetch_conditions`), and what a diver can enter
@@ -20,6 +21,8 @@ final Map<String, FieldCodec> weatherFields = {
   ),
   'cloud_cover': FieldCodec.enumName(CloudCover.values, nullable: true),
   'precipitation': FieldCodec.enumName(Precipitation.values, nullable: true),
+  // Fog, haze, storm, thunderstorm (#5578); an empty list clears them.
+  'weather_conditions': FieldCodec.enumSet(WeatherCondition.values),
   'humidity_percent': const FieldCodec.number(min: 0, max: 100, nullable: true),
   // A WMO weather code, as the archive reports it.
   'weather_code': const FieldCodec.integer(min: 0, max: 99, nullable: true),
@@ -36,7 +39,8 @@ final Map<String, FieldCodec> weatherFields = {
 /// them (`weatherSkyEdited`, `weatherDescriptionEdited`), so an agent's edit
 /// reads on the dive page as the diver's own would:
 ///
-/// * a cloud cover or precipitation that changes clears the weather code,
+/// * a cloud cover, precipitation or weather conditions that change clear
+///   the weather code,
 ///   since the dive page names the sky from the code before either of them;
 /// * words in the description of fetched weather make the weather the
 ///   diver's own (source manual), since the dive page shows a stored
@@ -50,7 +54,8 @@ Map<String, Object?> weatherEffects(
   Map<String, Object?> document,
 ) => {
   if ((values.containsKey('cloud_cover') ||
-          values.containsKey('precipitation')) &&
+          values.containsKey('precipitation') ||
+          values.containsKey('weather_conditions')) &&
       document['weather_code'] != null)
     'weather_code': null,
   if (values['weather_description'] != null &&
@@ -80,6 +85,7 @@ domain.Dive withCreatedWeather(domain.Dive dive, Map<String, Object?> v) =>
       windDirection: _enum(CurrentDirection.values, v['wind_direction']),
       cloudCover: _enum(CloudCover.values, v['cloud_cover']),
       precipitation: _enum(Precipitation.values, v['precipitation']),
+      weatherConditions: _conditions(v['weather_conditions']),
       humidity: v['humidity_percent'] as double?,
       weatherCode: v['weather_code'] as int?,
       surfacePressure: v['surface_pressure_bar'] as double?,
@@ -100,6 +106,9 @@ DivesCompanion withUpdatedWeather(
     windDirection: field('wind_direction'),
     cloudCover: field('cloud_cover'),
     precipitation: field('precipitation'),
+    weatherConditions: v.containsKey('weather_conditions')
+        ? Value(encodeWeatherConditions(_conditions(v['weather_conditions'])))
+        : const Value.absent(),
     humidity: field('humidity_percent'),
     weatherCode: field('weather_code'),
     surfacePressure: field('surface_pressure_bar'),
@@ -113,3 +122,14 @@ DivesCompanion withUpdatedWeather(
 
 T? _enum<T extends Enum>(List<T> values, Object? name) =>
     name == null ? null : values.byName(name as String);
+
+/// The conditions a `weather_conditions` value names: the
+/// [FieldCodec.enumSet] parse (names joined with commas) or the list the
+/// update gave; none for null.
+Set<WeatherCondition> _conditions(Object? value) => switch (value) {
+  final String joined => parseWeatherConditionNames(joined.split(',')),
+  final Iterable<Object?> names => parseWeatherConditionNames(
+    names.whereType<String>(),
+  ),
+  _ => const {},
+};

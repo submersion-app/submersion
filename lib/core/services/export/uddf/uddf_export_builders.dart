@@ -282,6 +282,12 @@ class UddfExportBuilders {
                 dive.precipitation != Precipitation.none) {
               builder.element('precipitation', nest: dive.precipitation!.name);
             }
+            // One element per weather condition, in their order (#5578).
+            for (final c in WeatherCondition.values) {
+              if (dive.weatherConditions.contains(c)) {
+                builder.element('weathercondition', nest: c.name);
+              }
+            }
             if (dive.humidity != null) {
               builder.element(
                 'humidity',

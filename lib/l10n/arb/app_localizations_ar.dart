@@ -43499,6 +43499,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'هطول الأمطار';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get diveLog_edit_label_humidity => 'الرطوبة';
 
   @override
@@ -43538,6 +43541,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'هطول الأمطار';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'ظواهر جوية';
 
   @override
   String get diveLog_detail_label_humidity => 'الرطوبة';
@@ -43612,6 +43618,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'بَرَد';
+
+  @override
+  String get enum_weatherCondition_fog => 'ضباب';
+
+  @override
+  String get enum_weatherCondition_haze => 'ضباب خفيف';
+
+  @override
+  String get enum_weatherCondition_storm => 'عاصفة';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'عاصفة رعدية';
 
   @override
   String get columnConfig_title => 'حقول قائمة تفاصيل الغوصات';
@@ -50440,6 +50458,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveField_precipitation => 'هطول الأمطار';
 
   @override
+  String get enum_diveField_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get enum_diveField_humidity => 'الرطوبة';
 
   @override
@@ -50627,6 +50648,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'الأمطار';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'ظواهر';
 
   @override
   String get enum_diveField_humidity_short => 'الرطوبة';
@@ -62740,6 +62764,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'المطر والثلج وغيرها من الهطول خلال غطساتك';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'ظواهر جوية';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'الضباب والغبار والعواصف في غطساتك؛ الغطسة التي فيها أكثر من ظاهرة تُحسب في كل منها';
+
+  @override
   String get insights_conditions_windSpeed_title => 'سرعة الرياح';
 
   @override
@@ -65324,6 +65355,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_exposureProtection => 'الحماية الحرارية';
 
   @override
+  String get query_dives_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get query_dives_favorite => 'مفضّل';
 
   @override
@@ -66422,6 +66456,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'الهطول';
+
+  @override
+  String get rules_field_weatherConditions => 'ظواهر جوية';
 
   @override
   String get rules_field_humidity => 'الرطوبة';

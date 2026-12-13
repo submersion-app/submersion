@@ -490,6 +490,8 @@ class DiveMergeBuilder {
       windDirection: _firstNonNull(sorted, (d) => d.windDirection),
       cloudCover: _firstNonNull(sorted, (d) => d.cloudCover),
       precipitation: _firstNonNull(sorted, (d) => d.precipitation),
+      // Every condition any of the merged dives recorded (issue #5578).
+      weatherConditions: {for (final d in sorted) ...d.weatherConditions},
       humidity: _firstNonNull(sorted, (d) => d.humidity),
       weatherDescription: _firstNonNull(sorted, (d) => d.weatherDescription),
       diveOperator: _firstNonNull(sorted, (d) => d.diveOperator),

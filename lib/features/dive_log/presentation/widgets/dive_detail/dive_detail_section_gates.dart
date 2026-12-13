@@ -49,6 +49,7 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.windDirection != null ||
       dive.cloudCover != null ||
       dive.precipitation != null ||
+      dive.weatherConditions.isNotEmpty ||
       dive.humidity != null ||
       dive.weatherDescription != null ||
       dive.currentDirection != null ||

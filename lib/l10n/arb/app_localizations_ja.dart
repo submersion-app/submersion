@@ -41001,6 +41001,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水量';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '気象現象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -41038,6 +41041,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水量';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '気象現象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -41109,6 +41115,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ひょう';
+
+  @override
+  String get enum_weatherCondition_fog => '霧';
+
+  @override
+  String get enum_weatherCondition_haze => 'もや';
+
+  @override
+  String get enum_weatherCondition_storm => '嵐';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷雨';
 
   @override
   String get columnConfig_title => 'ダイブ詳細リストの項目';
@@ -47542,6 +47560,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '気象現象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -47729,6 +47750,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '気象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -59214,6 +59238,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => 'ダイブ時の雨、雪などの降水';
 
   @override
+  String get insights_conditions_weatherConditions_title => '気象現象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ダイブ時の霧、もや、嵐。複数あるダイブはそれぞれに数えます';
+
+  @override
   String get insights_conditions_windSpeed_title => '風速';
 
   @override
@@ -61644,6 +61675,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_exposureProtection => '保温スーツ';
 
   @override
+  String get query_dives_weatherConditions => '気象現象';
+
+  @override
   String get query_dives_favorite => 'お気に入り';
 
   @override
@@ -62736,6 +62770,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => '降水量';
+
+  @override
+  String get rules_field_weatherConditions => '気象現象';
 
   @override
   String get rules_field_humidity => '湿度';

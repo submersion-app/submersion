@@ -42592,6 +42592,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Neerslag';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get diveLog_edit_label_humidity => 'Luchtvochtigheid';
 
   @override
@@ -42631,6 +42634,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Neerslag';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Weersomstandigheden';
 
   @override
   String get diveLog_detail_label_humidity => 'Luchtvochtigheid';
@@ -42703,6 +42709,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hagel';
+
+  @override
+  String get enum_weatherCondition_fog => 'Mist';
+
+  @override
+  String get enum_weatherCondition_haze => 'Nevel';
+
+  @override
+  String get enum_weatherCondition_storm => 'Storm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Onweer';
 
   @override
   String get columnConfig_title => 'Duikdetails lijstvelden';
@@ -49358,6 +49376,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveField_precipitation => 'Neerslag';
 
   @override
+  String get enum_diveField_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get enum_diveField_humidity => 'Luchtvochtigheid';
 
   @override
@@ -49545,6 +49566,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Neersl.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Omstandigh.';
 
   @override
   String get enum_diveField_humidity_short => 'Vocht';
@@ -61409,6 +61433,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Regen, sneeuw en andere neerslag tijdens je duiken';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Weersomstandigheden';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Mist, nevel en storm tijdens je duiken; een duik met meerdere telt bij elk';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Windsnelheid';
 
   @override
@@ -63930,6 +63962,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_exposureProtection => 'Thermische bescherming';
 
   @override
+  String get query_dives_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get query_dives_favorite => 'Favoriet';
 
   @override
@@ -65035,6 +65070,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'neerslag';
+
+  @override
+  String get rules_field_weatherConditions => 'weersomstandigheden';
 
   @override
   String get rules_field_humidity => 'luchtvochtigheid';

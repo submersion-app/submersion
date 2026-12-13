@@ -42782,6 +42782,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Niederschlag';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get diveLog_edit_label_humidity => 'Luftfeuchtigkeit';
 
   @override
@@ -42821,6 +42824,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Niederschlag';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Wettererscheinungen';
 
   @override
   String get diveLog_detail_label_humidity => 'Luftfeuchtigkeit';
@@ -42895,6 +42901,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hagel';
+
+  @override
+  String get enum_weatherCondition_fog => 'Nebel';
+
+  @override
+  String get enum_weatherCondition_haze => 'Dunst';
+
+  @override
+  String get enum_weatherCondition_storm => 'Sturm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Gewitter';
 
   @override
   String get columnConfig_title => 'Tauchdetails-Listenfelder';
@@ -49572,6 +49590,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_diveField_precipitation => 'Niederschlag';
 
   @override
+  String get enum_diveField_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get enum_diveField_humidity => 'Luftfeuchtigkeit';
 
   @override
@@ -49759,6 +49780,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Nieders.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Erscheinungen';
 
   @override
   String get enum_diveField_humidity_short => 'Luftf.';
@@ -61646,6 +61670,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Regen, Schnee und anderer Niederschlag bei deinen Tauchgängen';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Wettererscheinungen';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Nebel, Dunst und Stürme bei deinen Tauchgängen; ein Tauchgang mit mehreren zählt bei jeder';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Windgeschwindigkeit';
 
   @override
@@ -64187,6 +64219,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_exposureProtection => 'Kälteschutz';
 
   @override
+  String get query_dives_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get query_dives_favorite => 'Favorit';
 
   @override
@@ -65292,6 +65327,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'Niederschlag';
+
+  @override
+  String get rules_field_weatherConditions => 'Wettererscheinungen';
 
   @override
   String get rules_field_humidity => 'Luftfeuchtigkeit';

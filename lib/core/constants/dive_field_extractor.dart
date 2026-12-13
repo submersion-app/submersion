@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
@@ -85,6 +86,13 @@ extension DiveFieldExtractor on DiveField {
         return dive.cloudCover?.displayName;
       case DiveField.precipitation:
         return dive.precipitation?.displayName;
+      case DiveField.weatherConditions:
+        return dive.weatherConditions.isEmpty
+            ? null
+            : [
+                for (final c in WeatherCondition.values)
+                  if (dive.weatherConditions.contains(c)) c.displayName,
+              ].join(', ');
       case DiveField.humidity:
         return dive.humidity;
       case DiveField.weatherDescription:

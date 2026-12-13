@@ -41841,6 +41841,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'משקעים';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get diveLog_edit_label_humidity => 'לחות';
 
   @override
@@ -41880,6 +41883,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'משקעים';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get diveLog_detail_label_humidity => 'לחות';
@@ -41951,6 +41957,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ברד';
+
+  @override
+  String get enum_weatherCondition_fog => 'ערפל';
+
+  @override
+  String get enum_weatherCondition_haze => 'אובך';
+
+  @override
+  String get enum_weatherCondition_storm => 'סערה';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'סופת רעמים';
 
   @override
   String get columnConfig_title => 'שדות רשימת פרטי צלילות';
@@ -48490,6 +48508,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveField_precipitation => 'משקעים';
 
   @override
+  String get enum_diveField_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get enum_diveField_humidity => 'לחות';
 
   @override
@@ -48677,6 +48698,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'משקעים';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'תופעות';
 
   @override
   String get enum_diveField_humidity_short => 'לחות';
@@ -60484,6 +60508,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'גשם, שלג ומשקעים אחרים בצלילות שלך';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'תופעות מזג אוויר';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ערפל, אובך וסערות בצלילות שלך; צלילה עם כמה תופעות נספרת בכל אחת';
+
+  @override
   String get insights_conditions_windSpeed_title => 'מהירות רוח';
 
   @override
@@ -62975,6 +63006,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_exposureProtection => 'הגנה תרמית';
 
   @override
+  String get query_dives_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get query_dives_favorite => 'מועדף';
 
   @override
@@ -64073,6 +64107,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'משקעים';
+
+  @override
+  String get rules_field_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get rules_field_humidity => 'לחות';

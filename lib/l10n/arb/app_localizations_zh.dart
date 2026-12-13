@@ -40290,6 +40290,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '天气现象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -40327,6 +40330,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '天气现象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -40397,6 +40403,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => '冰雹';
+
+  @override
+  String get enum_weatherCondition_fog => '雾';
+
+  @override
+  String get enum_weatherCondition_haze => '霾';
+
+  @override
+  String get enum_weatherCondition_storm => '暴风';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷暴';
 
   @override
   String get columnConfig_title => '潜水详情列表字段';
@@ -46730,6 +46748,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '天气现象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -46917,6 +46938,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '现象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -57939,6 +57963,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => '您潜水时的降雨、降雪等降水情况';
 
   @override
+  String get insights_conditions_weatherConditions_title => '天气现象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      '潜水时的雾、霾和风暴；有多种现象的潜水在每一项中都计入';
+
+  @override
   String get insights_conditions_windSpeed_title => '风速';
 
   @override
@@ -60328,6 +60359,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_exposureProtection => '保暖防护';
 
   @override
+  String get query_dives_weatherConditions => '天气现象';
+
+  @override
   String get query_dives_favorite => '收藏';
 
   @override
@@ -61415,6 +61449,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => '降水';
+
+  @override
+  String get rules_field_weatherConditions => '天气现象';
 
   @override
   String get rules_field_humidity => '湿度';
