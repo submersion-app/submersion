@@ -57,6 +57,19 @@ void main() {
     expect(starts[1], otherDay.millisecondsSinceEpoch);
   });
 
+  // As the v442 repair leaves it, so a peer's sync apply agrees.
+  test('a start a whole number of quarter hours from the entry time is kept, '
+      'a time an older import read in the wrong zone', () async {
+    final starts = await importStarts([
+      {
+        'dateTime': dived,
+        'entryTime': dived.subtract(const Duration(hours: 2)),
+      },
+    ]);
+
+    expect(starts[1], dived.millisecondsSinceEpoch);
+  });
+
   test('a plan keeps its own start', () async {
     final starts = await importStarts([
       {'dateTime': planned, 'entryTime': dived, 'isPlanned': true},

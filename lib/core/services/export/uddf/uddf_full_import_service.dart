@@ -1440,8 +1440,11 @@ class UddfFullImportService {
         beforeElement,
         'entrytime',
       );
+      // The wall clock flagged UTC, as <datetime> reads: read as an instant,
+      // a time with no zone came back local and an offset moved it, so the
+      // entry stood hours off the start (issue #5702).
       if (entryTime != null) {
-        diveData['entryTime'] = DateTime.tryParse(entryTime);
+        diveData['entryTime'] = UddfImportParsers.parseDiveDateTime(entryTime);
       }
 
       // Parse altitude for altitude diving

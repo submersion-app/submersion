@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
@@ -3281,14 +3282,10 @@ class UddfEntityImporter {
             );
       // A backup taken after a fill can hold a filled dive's planned start
       // beside the computer's entry time (issue #5702). A logged dive starts
-      // at its entry time where the two fall on the same day, as the v442
-      // repair and every peer's sync apply leave it.
+      // at its entry time by the rule the v442 repair and every peer's sync
+      // apply use, so this device stores what they would leave.
       final start =
-          !isPlanned &&
-              !isDraft &&
-              entryTime.year == dateTime.year &&
-              entryTime.month == dateTime.month &&
-              entryTime.day == dateTime.day
+          !isPlanned && !isDraft && startFollowsEntry(dateTime, entryTime)
           ? entryTime
           : dateTime;
       var dive = Dive(

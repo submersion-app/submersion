@@ -15,8 +15,11 @@ import 'package:submersion/core/database/table_columns.dart';
 ///
 /// Only a dive whose two starts fall on the same calendar day is touched: a
 /// fill on another day already moved both, and a gap of a day or more is not
-/// the shape either write left, so it stays for the diver to look at. Plans
-/// and drafts keep theirs, since neither has been dived yet.
+/// the shape either write left, so it stays for the diver to look at. Nor is
+/// a gap of whole quarter hours: that is a time an older import read in the
+/// wrong zone, where the start is the right one, while a computer's start
+/// carries its seconds. Plans and drafts keep theirs, since neither has been
+/// dived yet.
 ///
 /// Runs again after an inbound sync apply, which is how a dive filled on a
 /// peer below v442, or held in a sync store written before it, gets the same
@@ -55,7 +58,24 @@ Future<int> repairDiveStartTimes(
   return rewritten;
 }
 
+/// Whether a logged dive stored with [start] and [entry] starts at [entry]
+/// instead, by the rule [repairDiveStartTimes] applies: a different time on
+/// the same day, not a whole number of quarter hours off. An importer that
+/// writes a dive applies it too, so the dive it stores is the one a peer's
+/// sync apply would leave. Both are the wall clock flagged UTC.
+bool startFollowsEntry(DateTime start, DateTime entry) {
+  final gapMs = entry.millisecondsSinceEpoch - start.millisecondsSinceEpoch;
+  return gapMs != 0 &&
+      gapMs % _zoneStepMs != 0 &&
+      entry.year == start.year &&
+      entry.month == start.month &&
+      entry.day == start.day;
+}
+
 const _idChunk = 500;
+
+/// The step every zone offset is a multiple of, a quarter hour.
+const _zoneStepMs = 15 * 60 * 1000;
 
 /// Repairs the qualifying dives among [ids], or every one when null.
 ///
@@ -70,7 +90,8 @@ Future<int> _repairDives(DatabaseConnectionUser db, List<String>? ids) {
     'WHERE entry_time IS NOT NULL AND entry_time <> dive_date_time '
     'AND is_planned = 0 AND is_draft = 0 '
     "AND date(entry_time / 1000, 'unixepoch') = "
-    "date(dive_date_time / 1000, 'unixepoch')$scope",
+    "date(dive_date_time / 1000, 'unixepoch') "
+    'AND (entry_time - dive_date_time) % $_zoneStepMs <> 0$scope',
     variables: [
       if (ids != null)
         for (final id in ids) Variable<String>(id),

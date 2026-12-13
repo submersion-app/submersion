@@ -56,6 +56,14 @@ void main() {
           isPlanned: false,
           isDraft: false,
         ),
+        // An entry a zone offset off the start is a time read in the wrong
+        // zone, not a fill: moving the start would put the list wrong too.
+        'zone shift': (
+          start: dived,
+          entry: dived - const Duration(hours: 2).inMilliseconds,
+          isPlanned: false,
+          isDraft: false,
+        ),
         'no entry': (
           start: planned,
           entry: null,
@@ -75,6 +83,7 @@ void main() {
     'plan': planned,
     'draft': planned,
     'other day': at(12, 9, 1),
+    'zone shift': dived,
     'no entry': planned,
     'agreeing': dived,
   };
