@@ -36242,6 +36242,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_visibilityScale_useDefaultSubtitle => '设置中的标准，按水域类型';
 
   @override
+  String get trips_visibilityScale_intro =>
+      '选择此旅行的潜水中哪些测得的距离算作极佳、良好、一般或较差。保存时可重新评定已用选项评定的潜水。';
+
+  @override
   String get trips_visibilityReRate_title => '重新评定能见度？';
 
   @override

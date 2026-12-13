@@ -88,7 +88,7 @@ class VisibilityInput extends StatelessWidget {
             _captionInset,
             0,
             _captionInset,
-            8,
+            Spacing.s8,
           ),
           child: Row(
             children: [

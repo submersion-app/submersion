@@ -38469,6 +38469,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Skalen aus den Einstellungen, je nach Wasserart';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+
+  @override
   String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
 
   @override

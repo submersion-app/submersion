@@ -38309,6 +38309,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je schalen uit Instellingen, per watertype';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+
+  @override
   String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
 
   @override

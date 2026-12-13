@@ -38536,6 +38536,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'As suas escalas das Definições, por tipo de água';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.';
+
+  @override
   String get trips_visibilityReRate_title => 'Reavaliar a visibilidade?';
 
   @override

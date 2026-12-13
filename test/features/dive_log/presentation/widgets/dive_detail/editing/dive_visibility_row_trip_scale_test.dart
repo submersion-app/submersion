@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Visibility;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
@@ -42,6 +44,12 @@ void main() {
   final redSea = trip('red', 'Red Sea', preset: VisibilityScalePreset.tropical);
   final dahab = trip('dahab', 'Dahab', parent: 'red');
   final quarry = trip('quarry', 'Quarry weekend');
+  // A trip whose stored row has not been read yet.
+  final pending = trip(
+    'pending',
+    'Bonaire',
+    preset: VisibilityScalePreset.tropical,
+  );
   final trips = {
     for (final t in [redSea, dahab, quarry]) t.id: t,
   };
@@ -68,6 +76,9 @@ void main() {
           ...overrides,
           for (final t in trips.values)
             tripByIdProvider(t.id).overrideWith((ref) async => t),
+          tripByIdProvider(
+            pending.id,
+          ).overrideWith((ref) => Completer<Trip?>().future),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -164,5 +175,23 @@ void main() {
     );
     expect(chip.selected, isTrue);
     expect(good, isA<VisibilityRange>());
+  });
+
+  testWidgets('a trip picked before its row is read lends its own scale', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(quarry));
+    controller.session!.set(diveTripField, pending);
+    await tester.pump();
+
+    expect(find.text(l.diveLog_visibility_scaleFromTrip(tropical())), findsOne);
+    await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
+    await tester.pump();
+    await tester.tap(find.text(l.enum_visibilityBand_good));
+    await tester.pump();
+    expect(
+      controller.session!.valueOf(diveVisibilityField).range,
+      VisibilityScale.tropical.rangeFor(VisibilityBand.good),
+    );
   });
 }

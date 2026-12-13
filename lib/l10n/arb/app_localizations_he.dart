@@ -37611,6 +37611,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'הסולמות שלך מההגדרות, לפי סוג המים';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.';
+
+  @override
   String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
 
   @override

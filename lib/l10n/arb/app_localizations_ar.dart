@@ -39063,6 +39063,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقاييسك من الإعدادات، حسب نوع المياه';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+
+  @override
   String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override

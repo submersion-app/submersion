@@ -10896,6 +10896,7 @@
   "trips_edit_label_visibilityScale": "Escala de visibilidade",
   "trips_visibilityScale_useDefault": "Usar a minha escala padrão",
   "trips_visibilityScale_useDefaultSubtitle": "As suas escalas das Definições, por tipo de água",
+  "trips_visibilityScale_intro": "Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.",
   "trips_visibilityReRate_title": "Reavaliar a visibilidade?",
   "trips_visibilityReRate_body": "Alguns mergulhos desta viagem foram avaliados com um chip de visibilidade na escala antiga. Reavaliá-los na nova?",
   "trips_visibilityReRate_line": "{band}: {from} passa a {to} ({count, plural, one{{count} mergulho} other{{count} mergulhos}})",

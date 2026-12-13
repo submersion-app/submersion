@@ -10615,6 +10615,7 @@
   "trips_edit_label_visibilityScale": "Látótávolság-skála",
   "trips_visibilityScale_useDefault": "Saját alapértelmezett skálám",
   "trips_visibilityScale_useDefaultSubtitle": "A Beállítások skálái, víztípus szerint",
+  "trips_visibilityScale_intro": "Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.",
   "trips_visibilityReRate_title": "Újraértékeled a látótávolságot?",
   "trips_visibilityReRate_body": "Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?",
   "trips_visibilityReRate_line": "{band}: {from} helyett {to} ({count, plural, one{{count} merülés} other{{count} merülés}})",

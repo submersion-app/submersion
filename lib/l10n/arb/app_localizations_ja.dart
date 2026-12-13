@@ -36824,6 +36824,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_visibilityScale_useDefaultSubtitle => '設定のスケール（水の種類ごと）';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'このトリップのダイブで、どの透明度を「最高」「良好」「普通」「不良」とするか選びます。保存時に、チップで評価済みのダイブを評価し直せます。';
+
+  @override
   String get trips_visibilityReRate_title => '透明度を評価し直しますか？';
 
   @override

@@ -38344,6 +38344,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A Beállítások skálái, víztípus szerint';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.';
+
+  @override
   String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
 
   @override

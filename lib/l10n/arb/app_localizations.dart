@@ -60393,6 +60393,12 @@ abstract class AppLocalizations {
   /// **'Your scales from Settings, by water type'**
   String get trips_visibilityScale_useDefaultSubtitle;
 
+  /// Intro at the top of the trip visibility scale picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  String get trips_visibilityScale_intro;
+
   /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
   ///
   /// In en, this message translates to:

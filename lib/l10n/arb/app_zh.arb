@@ -11054,6 +11054,7 @@
   "trips_edit_label_visibilityScale": "能见度标准",
   "trips_visibilityScale_useDefault": "使用我的默认标准",
   "trips_visibilityScale_useDefaultSubtitle": "设置中的标准，按水域类型",
+  "trips_visibilityScale_intro": "选择此旅行的潜水中哪些测得的距离算作极佳、良好、一般或较差。保存时可重新评定已用选项评定的潜水。",
   "trips_visibilityReRate_title": "重新评定能见度？",
   "trips_visibilityReRate_body": "此旅行中的部分潜水使用旧标准的能见度选项评定。要按新标准重新评定吗？",
   "trips_visibilityReRate_line": "{band}：{from} 变为 {to}（{count, plural, other{{count} 次潜水}}）",

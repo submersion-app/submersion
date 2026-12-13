@@ -14,6 +14,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/visibility_inp
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_scale_line.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/services/trip_visibility_scale.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -209,48 +211,70 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
-      builder: (context, _) {
-        // The trip the sitting holds lends its scale (issue #5543), else
-        // the water type the sitting holds, else its site's (issue #5212):
-        // the chips stand for bands on that scale.
-        final tripId = session.valueOf(diveTripField)?.id;
-        final fromTrip = tripId == null
-            ? null
-            : ref.watch(tripScaleResolutionProvider(tripId)).value;
-        final waterType =
-            session.valueOf(diveWaterTypeField) ??
-            session.valueOf(diveSiteField)?.waterType;
-        final scale = effectiveVisibilityScale(
-          diverScales: scales,
-          waterType: waterType,
-          tripScale: fromTrip?.scale,
-        );
-        final value = session.valueOf(diveVisibilityField);
-        final range = value.range;
-        // The chip whose range the sitting holds. A range stored under
-        // another scale matches none, and shows as the caption instead.
-        final band = range == null ? null : scale.bandMatching(range);
-        return VisibilityInput(
-          mode: _mode,
-          onModeChanged: _setMode,
-          controller: _binding.controller,
-          depthSymbol: units.depthSymbol,
-          inputValidator: numberValidator(context, allowNegative: false),
-          // The binding listens to the controller itself.
-          onPreciseChanged: (_) {},
-          band: band,
-          onBandChanged: (picked) => session.set(
-            diveVisibilityField,
-            visibilityForBand(picked, scale),
-          ),
-          caption: _caption(value, band, scale, units),
-          scaleLine: visibilityScaleLine(
-            context.l10n,
-            fromTrip: fromTrip,
-            ownPreset: diverVisibilityPreset(presets, waterType),
-          ),
-        );
-      },
+      // A Consumer, so the trip's scale is watched in a build of its own
+      // rather than from this builder callback (issue #2367's trap).
+      builder: (context, _) => Consumer(
+        builder: (context, ref, _) {
+          // The trip the sitting holds lends its scale (issue #5543), else
+          // the water type the sitting holds, else its site's (issue #5212):
+          // the chips stand for bands on that scale.
+          final trip = session.valueOf(diveTripField);
+          // Until the stored trip and its parent are read, the picked trip's
+          // own scale stands in, so a chip tapped right after picking a trip
+          // already saves that trip's metres.
+          final fromTrip = trip == null
+              ? null
+              : ref.watch(tripScaleResolutionProvider(trip.id)).value ??
+                    _pickedTripScale(trip);
+          final waterType =
+              session.valueOf(diveWaterTypeField) ??
+              session.valueOf(diveSiteField)?.waterType;
+          final scale = effectiveVisibilityScale(
+            diverScales: scales,
+            waterType: waterType,
+            tripScale: fromTrip?.scale,
+          );
+          final value = session.valueOf(diveVisibilityField);
+          final range = value.range;
+          // The chip whose range the sitting holds. A range stored under
+          // another scale matches none, and shows as the caption instead.
+          final band = range == null ? null : scale.bandMatching(range);
+          return VisibilityInput(
+            mode: _mode,
+            onModeChanged: _setMode,
+            controller: _binding.controller,
+            depthSymbol: units.depthSymbol,
+            inputValidator: numberValidator(context, allowNegative: false),
+            // The binding listens to the controller itself.
+            onPreciseChanged: (_) {},
+            band: band,
+            onBandChanged: (picked) => session.set(
+              diveVisibilityField,
+              visibilityForBand(picked, scale),
+            ),
+            caption: _caption(value, band, scale, units),
+            scaleLine: visibilityScaleLine(
+              context.l10n,
+              fromTrip: fromTrip,
+              ownPreset: diverVisibilityPreset(presets, waterType),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The resolution [trip] lends from its own fields, or null: stands in
+  /// while [tripScaleResolutionProvider] reads the stored trip.
+  static TripScaleResolution? _pickedTripScale(Trip trip) {
+    final scale = trip.visibilityScale;
+    final preset = trip.visibilityScalePreset;
+    if (scale == null || preset == null) return null;
+    return (
+      scale: scale,
+      preset: preset,
+      source: VisibilityScaleSource.trip,
+      tripName: trip.name,
     );
   }
 }

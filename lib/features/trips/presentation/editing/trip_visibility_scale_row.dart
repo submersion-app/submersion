@@ -56,6 +56,7 @@ class TripVisibilityScaleRow extends ConsumerWidget {
           selected: choice.preset,
           units: UnitFormatter(settings),
           custom: _retained(choice),
+          intro: l10n.trips_visibilityScale_intro,
           inheritRow: (
             title: l10n.trips_visibilityScale_useDefault,
             subtitle: l10n.trips_visibilityScale_useDefaultSubtitle,

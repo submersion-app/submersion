@@ -202,7 +202,12 @@ class CsvExportService {
     if (preset != VisibilityScalePreset.custom) return preset.name;
     final scale = trip.visibilityScale;
     if (scale == null) return preset.name;
-    String m(double v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+    // At most two decimals: a threshold typed in feet is stored as an
+    // unrounded metre conversion (25 ft is 7.62 m, 12 ft 3.6576 m).
+    String m(double v) => v
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
     return 'custom ${m(scale.excellentAtOrAboveM)}/'
         '${m(scale.goodAtOrAboveM)}/${m(scale.moderateAtOrAboveM)} m';
   }

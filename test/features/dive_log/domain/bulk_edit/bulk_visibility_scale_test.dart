@@ -127,11 +127,39 @@ void main() {
       expect(bulkVisibilityScale(scales, null), isNull);
     });
 
-    test('a water type set for every dive still decides it', () {
+    // A dive's trip may lend a scale that wins over its water type (issue
+    // #5543), and the trips are read with the water types, so a water type
+    // alone no longer settles it.
+    test('a water type set for every dive claims nothing alone', () {
       expect(
         bulkVisibilityScale(
           scales,
           null,
+          setsWaterType: true,
+          waterType: WaterType.fresh,
+        ),
+        isNull,
+      );
+    });
+
+    test('a trip set for every dive decides it', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          null,
+          setsTrip: true,
+          newTripScale: VisibilityScale.temperate,
+        ),
+        VisibilityScale.temperate,
+      );
+    });
+
+    test('a scale-less trip and a water type set for every dive decide it', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          null,
+          setsTrip: true,
           setsWaterType: true,
           waterType: WaterType.fresh,
         ),

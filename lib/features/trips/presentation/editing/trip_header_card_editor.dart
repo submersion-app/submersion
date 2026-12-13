@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
@@ -539,11 +540,11 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
             hintText: l10n.trips_edit_hint_location,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Spacing.s4),
         // What the trip's dives are rated on (issue #5543): where the trip
         // is decides what Good visibility means.
         TripVisibilityScaleRow(session: _session),
-        const SizedBox(height: 4),
+        const SizedBox(height: Spacing.s4),
         TextField(
           key: const Key('trip-edit-resort'),
           controller: _resort.controller,

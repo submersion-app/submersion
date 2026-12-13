@@ -325,6 +325,11 @@ class VisibilityScalePresetList extends StatelessWidget {
   /// picked as null. Null shows no such row.
   final ({String title, String subtitle})? inheritRow;
 
+  /// The text above the list; null shows the Settings intro. A trip's
+  /// picker says its own (issue #5543), as saving there can offer to
+  /// re-rate dives.
+  final String? intro;
+
   /// Called with the picked preset, or null for "Same as salt".
   final ValueChanged<VisibilityScalePreset?> onSelected;
 
@@ -335,6 +340,7 @@ class VisibilityScalePresetList extends StatelessWidget {
     this.custom,
     this.sameAsSalt,
     this.inheritRow,
+    this.intro,
     required this.onSelected,
   });
 
@@ -348,7 +354,7 @@ class VisibilityScalePresetList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
           child: Text(
-            l10n.settings_visibilityScale_intro,
+            intro ?? l10n.settings_visibilityScale_intro,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

@@ -10896,6 +10896,7 @@
   "trips_edit_label_visibilityScale": "סולם ראות",
   "trips_visibilityScale_useDefault": "הסולם המוגדר שלי",
   "trips_visibilityScale_useDefaultSubtitle": "הסולמות שלך מההגדרות, לפי סוג המים",
+  "trips_visibilityScale_intro": "בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.",
   "trips_visibilityReRate_title": "לדרג מחדש את הראות?",
   "trips_visibilityReRate_body": "חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?",
   "trips_visibilityReRate_line": "{band}: {from} הופך ל־{to} ({count, plural, one{צלילה אחת} other{{count} צלילות}})",

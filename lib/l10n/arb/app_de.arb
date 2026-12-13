@@ -11053,6 +11053,7 @@
   "trips_edit_label_visibilityScale": "Sichtweitenskala",
   "trips_visibilityScale_useDefault": "Meine Standardskala",
   "trips_visibilityScale_useDefaultSubtitle": "Deine Skalen aus den Einstellungen, je nach Wasserart",
+  "trips_visibilityScale_intro": "Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.",
   "trips_visibilityReRate_title": "Sichtweite neu bewerten?",
   "trips_visibilityReRate_body": "Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?",
   "trips_visibilityReRate_line": "{band}: {from} wird zu {to} ({count, plural, one{{count} Tauchgang} other{{count} Tauchgänge}})",

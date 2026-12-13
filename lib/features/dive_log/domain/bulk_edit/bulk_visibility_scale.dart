@@ -42,9 +42,9 @@ WaterType? waterTypeAfterBulkEdit(
 /// water type's. A Trip row in the edit ([setsTrip]) gives every dive
 /// [newTripScale], null when the new trip lends none or the trip is cleared.
 ///
-/// A null [selection], its water types not read yet (or the read failed),
-/// claims no scale unless the edit sets one scale on every dive: a range
-/// shown before then could differ from the one the save writes.
+/// A null [selection], its water types and trips not read yet (or the read
+/// failed), claims no scale unless the edit sets the trip on every dive: a
+/// range shown before then could differ from the one the save writes.
 VisibilityScale? bulkVisibilityScale(
   VisibilityScales scales,
   Iterable<DiveWaterTypes>? selection, {
@@ -57,7 +57,11 @@ VisibilityScale? bulkVisibilityScale(
   VisibilityScale? newTripScale,
 }) {
   if (selection == null) {
-    if (setsTrip && newTripScale != null) return newTripScale;
+    // The dives' trips are read with their water types, so only an edit
+    // that sets the trip on every dive settles the scale: the new trip's,
+    // else the water type the edit also sets.
+    if (!setsTrip) return null;
+    if (newTripScale != null) return newTripScale;
     return setsWaterType && waterType != null
         ? scales.forWaterType(waterType)
         : null;

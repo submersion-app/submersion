@@ -38567,6 +38567,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le tue scale dalle Impostazioni, per tipo di acqua';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un chip.';
+
+  @override
   String get trips_visibilityReRate_title => 'Rivalutare la visibilità?';
 
   @override

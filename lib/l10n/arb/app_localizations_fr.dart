@@ -38657,6 +38657,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos échelles des Réglages, selon le type d’eau';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Choisissez quelles distances mesurées comptent comme Excellente, Bonne, Moyenne ou Mauvaise pour les plongées de ce voyage. L’enregistrement propose de réévaluer les plongées déjà notées avec une puce.';
+
+  @override
   String get trips_visibilityReRate_title => 'Réévaluer la visibilité ?';
 
   @override

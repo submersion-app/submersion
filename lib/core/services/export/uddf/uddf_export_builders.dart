@@ -1798,7 +1798,9 @@ class UddfExportBuilders {
                         t.liveaboardName!.isNotEmpty) ||
                     t.tripType != TripType.shore ||
                     t.visibilityScalePreset != null ||
-                    t.visibilityExcellentM != null,
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(

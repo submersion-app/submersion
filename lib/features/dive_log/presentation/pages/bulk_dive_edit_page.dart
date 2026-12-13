@@ -351,7 +351,14 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
 
   Future<void> _loadSelectionWaterTypes() async {
     final waterTypes = await readDiveWaterTypesFor(widget.diveIds);
-    final tripScales = await readDiveTripVisibilityScalesFor(widget.diveIds);
+    // A failed trip read leaves the water types standing: dives read on
+    // their water type's scale, as before trips lent one (issue #5543).
+    var tripScales = const <String, VisibilityScale>{};
+    try {
+      tripScales = await readDiveTripVisibilityScalesFor(widget.diveIds);
+    } catch (e) {
+      _log.warning('Could not read the selection trip scales: $e');
+    }
     if (!mounted) return;
     _update(() {
       _selectionTripScales = tripScales;

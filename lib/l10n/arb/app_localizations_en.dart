@@ -37926,6 +37926,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your scales from Settings, by water type';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.';
+
+  @override
   String get trips_visibilityReRate_title => 'Re-rate visibility?';
 
   @override

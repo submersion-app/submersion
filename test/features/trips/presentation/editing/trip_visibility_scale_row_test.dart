@@ -47,6 +47,9 @@ void main() {
     );
 
     await openPicker(tester);
+    // The trip's own intro: saving there can offer to re-rate dives.
+    expect(inDialog(find.text(l.trips_visibilityScale_intro)), findsOne);
+    expect(inDialog(find.text(l.settings_visibilityScale_intro)), findsNothing);
     await tester.tap(
       inDialog(find.text(l.settings_visibilityScale_preset_tropical)),
     );

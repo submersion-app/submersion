@@ -86,6 +86,27 @@ void main() {
       },
     );
 
+    test('a custom trip scale typed in feet exports two decimals', () async {
+      final now = DateTime.now();
+      final csvOutput = await readCsvFromPath(
+        await exportService.exportTripsToCsv([
+          Trip(
+            id: 'ft',
+            name: 'Lake',
+            startDate: DateTime(2024, 1, 1),
+            endDate: DateTime(2024, 1, 2),
+            visibilityScalePreset: VisibilityScalePreset.custom,
+            visibilityExcellentM: 7.62,
+            visibilityGoodM: 3.6576,
+            visibilityModerateM: 1.2192,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]),
+      );
+      expect(csvOutput, contains('custom 7.62/3.66/1.22 m'));
+    });
+
     test('exportTripsToCsv writes the trip visibility scale (#5543)', () async {
       final now = DateTime.now();
       Trip trip(String id, VisibilityScalePreset? preset) => Trip(

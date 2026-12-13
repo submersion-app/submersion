@@ -38586,6 +38586,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus escalas de Ajustes, según el tipo de agua';
 
   @override
+  String get trips_visibilityScale_intro =>
+      'Elige qué distancias medidas cuentan como Excelente, Buena, Moderada o Mala en las inmersiones de este viaje. Al guardar podrás volver a valorar las inmersiones ya valoradas con un chip.';
+
+  @override
   String get trips_visibilityReRate_title =>
       '¿Volver a valorar la visibilidad?';
 

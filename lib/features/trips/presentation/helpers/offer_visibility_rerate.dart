@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -96,7 +97,7 @@ class _ReRateDialog extends StatelessWidget {
           Text(l10n.trips_visibilityReRate_body),
           for (final g in groups)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Spacing.s8),
               child: Text(
                 l10n.trips_visibilityReRate_line(
                   visibilityBandName(g.band, l10n),
