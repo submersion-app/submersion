@@ -304,8 +304,10 @@ access to the dives.
 D20. **Where the action shows.** The download is offered where the device can
 download a dive computer (`DeviceCapabilities.diveComputerDownload`, false in
 the browser), and the demo seal for dive computer downloads guards it. It has
-two ways in: a "Seacraft ENC" card in Transfer > Dive Computers, beside the
-Apple Watch card (where divers look to download from a device), and an item in
+two ways in: a "Seacraft ENC" card under a "Navigation consoles" heading in
+Transfer > Dive Computers, beside the Apple Watch card (where divers look to
+download from a device; the heading names the kind of device, so another
+console can join it as a card of its own), and an item in
 the Tracks page's Import menu (where routes live). It has no app bar button of
 its own, so divers without a console see no Bluetooth icon on Tracks.
 

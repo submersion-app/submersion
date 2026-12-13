@@ -36918,14 +36918,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'ייבוא צלילות דרך Apple HealthKit';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => 'קונסולות ניווט';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'הורדת מסלולים';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
   String get transfer_computers_seacraftEncSubtitle =>
-      'מסלולים תת-ימיים מקונסולת הניווט';
+      'הורדת מסלולים תת-ימיים דרך Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle => 'ייבוא מ-Apple Watch';

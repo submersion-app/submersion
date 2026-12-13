@@ -38327,14 +38327,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'استيراد الغطسات عبر Apple HealthKit';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => 'وحدات التحكم الملاحية';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'تنزيل المسارات';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
   String get transfer_computers_seacraftEncSubtitle =>
-      'مسارات تحت الماء من وحدة التحكم الملاحية';
+      'تنزيل المسارات تحت الماء عبر البلوتوث';
 
   @override
   String get transfer_computers_appleWatchTitle => 'الاستيراد من Apple Watch';

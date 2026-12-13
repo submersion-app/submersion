@@ -35587,13 +35587,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_computers_appleWatchSubtitle => '通过 Apple HealthKit 导入潜水';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => '导航控制台';
 
   @override
-  String get transfer_computers_seacraftEncTitle => '下载路线';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle => '来自导航控制台的水下路线';
+  String get transfer_computers_seacraftEncSubtitle => '通过蓝牙下载水下路线';
 
   @override
   String get transfer_computers_appleWatchTitle => '从 Apple Watch 导入';

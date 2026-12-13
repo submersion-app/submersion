@@ -59331,22 +59331,22 @@ abstract class AppLocalizations {
   /// **'Import dives via Apple HealthKit'**
   String get transfer_computers_appleWatchSubtitle;
 
-  /// No description provided for @transfer_computers_seacraftEncHeader.
+  /// No description provided for @transfer_computers_navConsolesHeader.
   ///
   /// In en, this message translates to:
-  /// **'Seacraft ENC'**
-  String get transfer_computers_seacraftEncHeader;
+  /// **'Navigation consoles'**
+  String get transfer_computers_navConsolesHeader;
 
   /// No description provided for @transfer_computers_seacraftEncTitle.
   ///
   /// In en, this message translates to:
-  /// **'Download routes'**
+  /// **'Seacraft ENC'**
   String get transfer_computers_seacraftEncTitle;
 
   /// No description provided for @transfer_computers_seacraftEncSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Underwater routes from the navigation console'**
+  /// **'Download underwater routes over Bluetooth'**
   String get transfer_computers_seacraftEncSubtitle;
 
   /// No description provided for @transfer_computers_appleWatchTitle.

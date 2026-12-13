@@ -264,7 +264,7 @@ const Map<String, String> keptEnglishValues = {
   'tank_al30Stage_displayName': _abbreviation,
   'tank_al40Stage_displayName': _abbreviation,
   'transfer_computers_appleWatchHeader': _brand,
-  'transfer_computers_seacraftEncHeader': _brand,
+  'transfer_computers_seacraftEncTitle': _brand,
   'transfer_export_kmlTitle': _brand,
   'transfer_export_uddfSubtitle@de': _technology,
   'transfer_export_uddfSubtitle@it': _technology,

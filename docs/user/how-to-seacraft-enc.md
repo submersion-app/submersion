@@ -15,7 +15,7 @@ You need:
 
 ## 1. Find the console
 
-1. Open **Transfer**, then **Dive Computers**, and tap **Download routes** under **Seacraft ENC**. Or open **Tracks** (on a phone it is under **More**), tap **Import** at the top and choose **Download from Seacraft ENC**.
+1. Open **Transfer**, then **Dive Computers**, and tap **Seacraft ENC** under **Navigation consoles**. Or open **Tracks** (on a phone it is under **More**), tap **Import** at the top and choose **Download from Seacraft ENC**.
 2. The first time, your device asks to use Bluetooth. Allow it.
 3. The console appears as **SEACRAFT-** followed by its serial number. Tap it.
 

@@ -289,7 +289,7 @@ class _ComputersSectionContentState
             const SizedBox(height: Spacing.s16),
             transferSectionHeader(
               context,
-              context.l10n.transfer_computers_seacraftEncHeader,
+              context.l10n.transfer_computers_navConsolesHeader,
             ),
             const SizedBox(height: Spacing.s8),
             Card(

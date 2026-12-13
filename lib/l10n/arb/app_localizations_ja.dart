@@ -36147,13 +36147,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'Apple HealthKit経由でダイブをインポート';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => 'ナビゲーションコンソール';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'ルートをダウンロード';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle => 'ナビゲーションコンソールの水中ルート';
+  String get transfer_computers_seacraftEncSubtitle => 'Bluetoothで水中ルートをダウンロード';
 
   @override
   String get transfer_computers_appleWatchTitle => 'Apple Watchからインポート';

@@ -37643,14 +37643,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülések importálása az Apple HealthKiten keresztül';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => 'Navigációs konzolok';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Útvonalak letöltése';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
   String get transfer_computers_seacraftEncSubtitle =>
-      'Víz alatti útvonalak a navigációs konzolról';
+      'Víz alatti útvonalak letöltése Bluetooth-on';
 
   @override
   String get transfer_computers_appleWatchTitle => 'Importálás Apple Watch-ról';

@@ -108,7 +108,19 @@ void main() {
       ],
     );
 
-    expect(find.text('Seacraft ENC'), findsOneWidget);
+    // A generic heading, with the console named on the card under it.
+    expect(find.text('Navigation consoles'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('transfer-enc-download')),
+        matching: find.text('Seacraft ENC'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Download underwater routes over Bluetooth'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('transfer-enc-download')));
     await tester.pumpAndSettle();
 

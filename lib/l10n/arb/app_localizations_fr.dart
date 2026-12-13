@@ -37940,14 +37940,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Importer des plongées via Apple HealthKit';
 
   @override
-  String get transfer_computers_seacraftEncHeader => 'Seacraft ENC';
+  String get transfer_computers_navConsolesHeader => 'Consoles de navigation';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Télécharger les routes';
+  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
 
   @override
   String get transfer_computers_seacraftEncSubtitle =>
-      'Routes sous-marines de la console de navigation';
+      'Télécharger les routes sous-marines par Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle =>
