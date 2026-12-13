@@ -282,7 +282,10 @@ class _SiteLocationCardEditorState
         _bind(siteCountryField).controller,
         _bind(siteRegionField).controller,
       ]),
-      builder: (context, _) {
+      // Below the body of water, as the card shows them (issue #5693); built
+      // once, not on every keystroke in the country and region rows.
+      child: SiteTypesRows(session: _session),
+      builder: (context, typesRows) {
         final country = _session.valueOf(siteCountryField) ?? '';
         final region = _session.valueOf(siteRegionField) ?? '';
         final suggested = _suggestionsFor(allSites, country, region, language);
@@ -365,8 +368,7 @@ class _SiteLocationCardEditorState
               l10n.diveSites_edit_field_bodyOfWater_label,
               suggested.waters,
             ),
-            // Below the body of water, as the card shows them (issue #5693).
-            SiteTypesRows(session: _session),
+            ?typesRows,
           ],
         );
       },
