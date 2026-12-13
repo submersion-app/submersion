@@ -79,15 +79,10 @@ class TripRepository {
     ]),
   );
 
-  /// Get all trips ordered by start date (most recent first), trips with
-  /// no dates last (issue #5287).
+  /// Get all trips, most recent first and trips with no dates last.
   Future<List<domain.Trip>> getAllTrips({String? diverId}) async {
     try {
-      final query = _db.select(_db.trips)
-        ..orderBy([
-          (t) => OrderingTerm.asc(t.startDate.isNull()),
-          (t) => OrderingTerm.desc(t.startDate),
-        ]);
+      final query = _db.select(_db.trips)..orderBy(tripsLatestFirst);
 
       VisibilityFilter.applyToTrips(_db, query, diverId);
 
@@ -307,15 +302,13 @@ class TripRepository {
       // A shortened or moved trip drops the plan-only itinerary days it no
       // longer covers (#2325). Cleanup only: the trip is saved, so a
       // failure here is logged rather than reported as a failed save.
-      // A trip whose dates were cleared keeps its days, hidden until it is
-      // dated again (issue #5287).
-      final startDate = trip.startDate, endDate = trip.endDate;
-      if (dropBarePlanDays && startDate != null && endDate != null) {
+      // A trip with no dates keeps its days, hidden (issue #5287).
+      if (dropBarePlanDays && trip.hasDates) {
         try {
           await _itineraryDays.deleteBarePlanDaysOutside(
             trip.id,
-            startDate,
-            endDate,
+            trip.startDate!,
+            trip.endDate!,
           );
         } catch (e, stackTrace) {
           _log.error(

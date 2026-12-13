@@ -86,6 +86,28 @@ void main() {
     expect(day.items.single.block!.reason, BlockReason.invalidValue);
   });
 
+  test('a liveaboard made with no dates gets its days once dated', () async {
+    final id = (await h.run([
+      createOp('trips', {'name': 'Boat', 'trip_type': 'liveaboard'}),
+    ])).created.single.id;
+    final dated = updateOp('trips', id, {
+      'start_date': '2027-03-01',
+      'end_date': '2027-03-07',
+    });
+
+    final plan = await h.preview([dated]);
+    expect(plan.items.single.alsoCreates['trip_itinerary_days'], 7);
+
+    await h.run([dated]);
+    final days = await db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM trip_itinerary_days WHERE trip_id = ?',
+          variables: [Variable.withString(id)],
+        )
+        .getSingle();
+    expect(days.data['n'], 7);
+  });
+
   test('a due date set through the agent drops the template offset', () async {
     final id = await createdUndated();
     final list = (await h.run([

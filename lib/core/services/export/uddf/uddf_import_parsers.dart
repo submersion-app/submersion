@@ -39,15 +39,15 @@ double normalizeUddfTankVolumeToLiters(
   return raw;
 }
 
-/// Static parser methods for UDDF entity elements.
-///
-/// Used by [UddfFullImportService] to parse individual entity types
-/// from UDDF XML elements into maps.
 /// Set on a parsed trip map that Submersion exported with no dates (issue
 /// #5287): it stays undated on import, where a foreign trip with no dates
 /// takes them from its dives, its name or the import day.
 const tripDatesNotSetKey = 'datesNotSet';
 
+/// Static parser methods for UDDF entity elements.
+///
+/// Used by [UddfFullImportService] to parse individual entity types
+/// from UDDF XML elements into maps.
 class UddfImportParsers {
   UddfImportParsers._();
 

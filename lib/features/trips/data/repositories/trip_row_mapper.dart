@@ -1,7 +1,16 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
+
+/// Most recent start first, and trips with no dates (issue #5287) after
+/// every dated one, as the trip list reads them.
+final List<OrderClauseGenerator<$TripsTable>> tripsLatestFirst = [
+  (t) => OrderingTerm.asc(t.startDate.isNull()),
+  (t) => OrderingTerm.desc(t.startDate),
+];
 
 /// The domain trip for a Drift [row].
 domain.Trip tripFromRow(Trip row) {

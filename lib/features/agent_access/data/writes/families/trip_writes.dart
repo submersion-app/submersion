@@ -209,15 +209,36 @@ class TripWrites extends WritableEntry {
       ownerId,
       update.relations['equipment_ids']?.remove ?? const <String>{},
     );
+    final days = (await _daysOnceDated(current, next)).length;
     // updateTrip deletes both: the vessel of a trip no longer a liveaboard,
     // and the days with nothing planned outside the new range.
     return SideEffects(
       fields: {'bag_contents': ?bags},
       touched: assigned,
+      created: {if (days > 0) 'trip_itinerary_days': days},
       parts: {
         if (details > 0) 'liveaboard_detail_records': details,
         if (bare > 0) 'trip_itinerary_days': bare,
       },
+    );
+  }
+
+  /// The days a liveaboard made with no dates gets when [next] dates it
+  /// (issue #5287), as a liveaboard made with dates gets them at create and
+  /// the trip editor's save gives them. None once it has days of its own.
+  Future<List<ItineraryDay>> _daysOnceDated(Trip current, Trip next) async {
+    final start = next.startDate, end = next.endDate;
+    if (current.hasDates ||
+        start == null ||
+        end == null ||
+        next.tripType != TripType.liveaboard ||
+        (await _r.itineraryDays.getByTripId(current.id)).isNotEmpty) {
+      return const [];
+    }
+    return ItineraryDay.generateForTrip(
+      tripId: current.id,
+      startDate: start,
+      endDate: end,
     );
   }
 
@@ -310,7 +331,9 @@ class TripWrites extends WritableEntry {
         ));
     if (update.values.keys.any((k) => k != 'bag_contents')) {
       final next = _applied(current, update.values);
+      final days = await _daysOnceDated(current, next);
       await _r.trips.updateTrip(next, actingDiverId: ownerId);
+      if (days.isNotEmpty) await _r.itineraryDays.saveAll(days);
       if (current.tripType == TripType.liveaboard &&
           next.tripType != TripType.liveaboard) {
         await LiveaboardDetailsRepository().deleteByTripId(id);
