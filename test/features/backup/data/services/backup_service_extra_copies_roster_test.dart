@@ -6,13 +6,17 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
+import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
+import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/extra_copy_destination.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
@@ -20,6 +24,7 @@ import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart
 
 import '../../../../helpers/mock_channels.dart';
 import '../../../../support/fake_cloud_storage_provider.dart';
+import '../../../../support/fake_keychain_storage.dart';
 
 const _folder = 'Submersion Backups';
 
@@ -133,7 +138,7 @@ void main() {
       )).fileId;
 
   Future<BackupRecord> seed(String name, DateTime at) async {
-    final local = File('${folder.path}/$name');
+    final local = File(p.join(folder.path, name));
     await local.writeAsString('old backup');
     final record = BackupRecord(
       id: name,
@@ -262,6 +267,41 @@ void main() {
       expect(git.names, ['submersion_backup_a.db']);
       expect(preferences.getHistory(), isEmpty);
     });
+  });
+
+  // Review of #5681: the roster is asked again for each step, so a row
+  // removed between the upload and the delete must not stop the run.
+  test('re-encryption survives a row removed partway through', () async {
+    await seed('submersion_backup_a.db', DateTime(2026, 1));
+    final backupKeys = BackupEncryptionKeyStore(storage: InMemoryKeychain());
+    await BackupEncryptionService(keyStore: backupKeys).enable(
+      passphrase: 'backuppass1',
+      kdf: const KdfParams(m: 1024, t: 3, p: 1),
+    );
+    await preferences.setBackupEncryptionEnabled(true);
+    var gitLookups = 0;
+
+    final result = await BackupService(
+      dbAdapter: _Adapter(),
+      preferences: preferences,
+      syncRepository: _Sync(),
+      backupEncryptionKeyStore: backupKeys,
+      copyAccountResolver: (id) async {
+        if (id != 'git-row') return roster[id];
+        // Found for the upload, gone by the delete.
+        return ++gitLookups == 1 ? git : null;
+      },
+    ).reencryptExistingBackups();
+
+    // Disclosed as a failure: the old plaintext copy stays in the account
+    // it could no longer reach. The rest of the cleanup still runs.
+    expect(result.failed, 1);
+    expect(git.names, contains('submersion_backup_a.db'));
+    expect(dropbox.names, isNot(contains('submersion_backup_a.db')));
+    expect(
+      File(p.join(folder.path, 'submersion_backup_a.db')).existsSync(),
+      isFalse,
+    );
   });
 
   test('restore fetches a copy from an account no longer copied to', () async {

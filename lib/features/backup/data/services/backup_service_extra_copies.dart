@@ -359,8 +359,16 @@ extension _ExtraCopies on BackupService {
   }) async {
     var residual = false;
     for (final copy in replaced) {
-      // Reached when it was replaced, so reachable still.
-      final provider = (await _copyProviderFor(copy.accountId))!;
+      // Reached when it was replaced, but a copy found through the roster
+      // is looked up again, and its row may have gone since.
+      final provider = await _copyProviderFor(copy.accountId);
+      if (provider == null) {
+        residual = true;
+        _log.error(
+          'Re-encrypt: old extra copy no longer reachable, still present',
+        );
+        continue;
+      }
       touched.putIfAbsent(provider, () => {}).add(recordId);
       try {
         await provider.deleteFile(copy.fileId);
