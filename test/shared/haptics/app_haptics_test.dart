@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,6 +79,42 @@ void main() {
 
       expect(refreshed, 1);
       expect(recorded, [Haptic.medium]);
+    });
+
+    testWidgets('a reorder confirms the lift and ticks the drop', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ReorderableListView(
+                onReorderStart: AppHaptics.of(context).reorderLifted,
+                onReorderEnd: AppHaptics.of(context).reorderDropped,
+                onReorder: (_, _) {},
+                children: [
+                  for (final i in [0, 1, 2])
+                    SizedBox(key: ValueKey(i), height: 60, child: Text('$i')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('0')),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      expect(recorded, [Haptic.medium]);
+
+      await finger.moveBy(const Offset(0, 130));
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(recorded, [Haptic.medium, Haptic.selection]);
     });
 
     testWidgets('a disabled scope stays silent', (tester) async {

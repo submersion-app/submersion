@@ -22,6 +22,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
     show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Widget for displaying and managing plan segments.
 ///
@@ -169,6 +170,9 @@ class SegmentList extends ConsumerWidget {
               )
             else
               ReorderableListView.builder(
+                onReorderStart: AppHaptics.of(context).reorderLifted,
+                onReorderEnd: AppHaptics.of(context).reorderDropped,
+
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: planState.segments.length,

@@ -58,6 +58,12 @@ class AppHaptics {
     return onRefresh();
   };
 
+  /// `onReorderStart` of a reorderable list: the item lifts.
+  void reorderLifted(int index) => confirm();
+
+  /// `onReorderEnd` of a reorderable list: the item drops.
+  void reorderDropped(int index) => selection();
+
   /// An operation failed, or a limit was newly crossed.
   void warning() => _fire(HapticFeedback.heavyImpact);
 
