@@ -204,7 +204,8 @@ void main() {
       // Just below the centre, on the first run.
       final centre = tester.getCenter(find.byType(FlutterMap));
       await tester.tapAt(centre + const Offset(0, 20));
-      await tester.pump();
+      // Past the map's double-tap window, so no gesture timer is left.
+      await tester.pump(const Duration(seconds: 1));
       expect(hitNotifier.value?.hitValues, [0]);
     });
   });
