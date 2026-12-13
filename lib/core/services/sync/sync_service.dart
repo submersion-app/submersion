@@ -19,6 +19,7 @@ import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
 import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
+import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/engine_failure.dart';
@@ -1714,7 +1715,9 @@ class SyncService {
   /// every named cylinder. One below v436 imports a file's starting gas as
   /// a switch at the first sample (issue #5582); that removal reads the
   /// touched dives and [switchDiveIds], the dives whose switches or
-  /// cylinders the payload carried.
+  /// cylinders the payload carried. One below v442 fills a planned dive or
+  /// a draft without moving its start to the computer's (issue #5702); that
+  /// repair reads the touched dives.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
     Iterable<String>? switchDiveIds,
@@ -1725,6 +1728,9 @@ class SyncService {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
       await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
+      if (await repairDiveStartTimes(db, diveIds: touchedDiveIds) > 0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
       await moveComputerTissueScalars(db);
       // Raw SQL, which Drift's streams do not see; tell open screens, as the
       // base-file path runs this after its apply has committed.

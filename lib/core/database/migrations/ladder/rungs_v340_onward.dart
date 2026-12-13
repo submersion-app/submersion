@@ -713,5 +713,15 @@ extension RungsFromV340 on AppDatabase {
     // main holds 440 and open work claims 438 (#5647).
     if (from < 441) await _assertDiveWeatherConditionsColumn();
     if (from < 441) await reportProgress();
+
+    // v442 (issue #5702): a logged dive whose entry time and start disagree
+    // on the same day starts at its entry time. Filling a planned dive or a
+    // draft from a download, and choosing another primary source, moved the
+    // entry time only, so the dive list kept the planned guess. Every device
+    // makes the same rewrite, so nothing is stamped; it runs again after
+    // each inbound sync apply for peers below v442. Data only, so the floor
+    // does not move. Numbered 442: main holds 441.
+    if (from < 442) await repairDiveStartTimes(this);
+    if (from < 442) await reportProgress();
   }
 }

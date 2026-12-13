@@ -24,6 +24,7 @@ import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/dive_rating_repair.dart';
+import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/saved_query_gas_class_repair.dart';
 import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/geography/country_code.dart';

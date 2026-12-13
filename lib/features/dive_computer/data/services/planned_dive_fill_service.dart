@@ -194,15 +194,15 @@ class PlannedDiveFillService {
         computerId: computerId,
       );
 
-      // 4. Promote: clears the flag and takes the next dive number. The date
-      //    stays as planned, the computer's start having gone to entryTime,
-      //    unless the dive happened on another day: a dive pushed back a day
-      //    belongs on the day it was dived (issue #4003).
+      // 4. Promote: clears the flag, takes the next dive number, and starts
+      //    the dive when the computer did. The planned start was a guess, a
+      //    draft's the moment the diver tapped at the site; left on the row
+      //    the dive list showed it beside the computer's entry time on the
+      //    dive's page (issue #5702), and a dive pushed back a day stayed on
+      //    the planned day (issue #4003).
       await _dives.promoteToLoggedDive(
         targetDiveId,
-        actualDateTime: _sameDay(planned.dateTime, dive.startTime)
-            ? null
-            : dive.startTime,
+        actualDateTime: dive.startTime,
       );
       final promoted = await _dives.getDiveById(targetDiveId);
 
@@ -216,10 +216,6 @@ class PlannedDiveFillService {
       );
     });
   }
-
-  /// Both are the dive's wall clock, so their own dates compare as they stand.
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// Restores the planned dive from the snapshot: row, tanks, series,
   /// sources, events, switches and pressure series. The consolidation undo
