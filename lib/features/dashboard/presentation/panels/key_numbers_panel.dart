@@ -210,9 +210,9 @@ class KeyNumbersPanel extends ConsumerWidget {
       case HomeKeyNumber.lastDive:
         final days = n.daysSinceLastDive!;
         final lastDate = n.lastDiveDate;
-        // Its site and date; either may be missing.
+        // Its name or site, and its date; either may be missing.
         final where = [
-          n.lastDiveSite?.trim() ?? '',
+          n.lastDiveTitle?.trim() ?? '',
           if (lastDate != null) units.formatDate(lastDate),
         ].where((part) => part.isNotEmpty).join(' · ');
         return _Tile(
@@ -275,10 +275,10 @@ class KeyNumbersPanel extends ConsumerWidget {
           accentKey: HomeAccentKeys.insights,
           value: depth(n.deepestThisYear!),
           unit: units.depthSymbol,
-          // The dive's site; last year's deepest when it has neither a site
-          // nor a name.
+          // The dive's name or site; last year's deepest when it has
+          // neither.
           comparison:
-              n.deepestDiveSite ??
+              n.deepestDiveTitle ??
               (n.deepestLastYear == null
                   ? null
                   : l10n.dashboard_key_lastYear(

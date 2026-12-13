@@ -62,6 +62,7 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
       );
     }
   }
+  if (_customVisibilityScaleProblem(check) case final block?) return block;
   if (check.relations['dive_ids']?.remove.isNotEmpty ?? false) {
     return const PlanBlock(
       BlockReason.invalidValue,
@@ -69,6 +70,32 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
     );
   }
   return null;
+}
+
+/// A Custom visibility scale its dives cannot read on (issue #5543): the
+/// three thresholds, as written or as stored, must all be there, above 0
+/// and strictly descending, as `Trip.visibilityScale` reads them. Off
+/// Custom the kept thresholds are not read, so they are not judged.
+PlanBlock? _customVisibilityScaleProblem(WriteCheck check) {
+  Object? after(String key) =>
+      check.values.containsKey(key) ? check.values[key] : check.document?[key];
+  if (after('visibility_scale') != 'custom') return null;
+  final excellent = after('visibility_excellent_m');
+  final good = after('visibility_good_m');
+  final moderate = after('visibility_moderate_m');
+  if (excellent is num &&
+      good is num &&
+      moderate is num &&
+      moderate > 0 &&
+      good > moderate &&
+      excellent > good) {
+    return null;
+  }
+  return const PlanBlock(
+    BlockReason.invalidValue,
+    'visibility_scale: a custom scale needs visibility_excellent_m above '
+    'visibility_good_m above visibility_moderate_m, all above 0.',
+  );
 }
 
 /// What assigning [diveIds] to [trip] rewrites beyond the links: the trip's

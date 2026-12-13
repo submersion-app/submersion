@@ -10,6 +10,8 @@ import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/setup_wizard/presentation/widgets/steps/species_model_step.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -82,6 +84,7 @@ void main() {
     Future<void>? refreshDone,
     Future<bool>? engineAnswer,
     bool engineThrows = false,
+    List<Override> extra = const [],
   }) async {
     controller = _RecordingPackController(
       state,
@@ -96,6 +99,7 @@ void main() {
       speciesDownloadPromptDismissedNotifierProvider.overrideWith(
         (ref) => SpeciesDownloadPromptDismissedNotifier.unstored(false),
       ),
+      ...extra,
     ];
     await tester.pumpWidget(
       ProviderScope(
@@ -129,6 +133,26 @@ void main() {
     l10n.settings_setUpDevice_next,
   );
   final skip = find.widgetWithText(TextButton, l10n.settings_setUpDevice_skip);
+
+  testWidgets('on Linux it speaks of videos once ffmpeg is found (#5195)', (
+    tester,
+  ) async {
+    addTearDown(resetLinuxFfmpegFound);
+    await pumpStep(
+      tester,
+      const PackNotInstalled(bytes: bytes, resumable: false),
+      extra: [
+        isLinuxPlatformProvider.overrideWithValue(true),
+        linuxFfmpegCheckProvider.overrideWith((ref) async {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          linuxFfmpegFound = true;
+          return true;
+        }),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text(l10n.setup_speciesModel_intro), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('offers the download with its size, and Skip', (tester) async {
     await pumpStep(

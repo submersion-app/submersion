@@ -517,7 +517,7 @@ void main() {
     });
   });
 
-  test('Linux has no video', () async {
+  test('Linux without ffmpeg has no video', () async {
     final e = await engine(TargetPlatform.linux);
 
     await expectLater(

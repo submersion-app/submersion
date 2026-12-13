@@ -1,8 +1,10 @@
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
@@ -84,6 +86,13 @@ extension DiveFieldExtractor on DiveField {
         return dive.cloudCover?.displayName;
       case DiveField.precipitation:
         return dive.precipitation?.displayName;
+      case DiveField.weatherConditions:
+        return dive.weatherConditions.isEmpty
+            ? null
+            : [
+                for (final c in WeatherCondition.values)
+                  if (dive.weatherConditions.contains(c)) c.displayName,
+              ].join(', ');
       case DiveField.humidity:
         return dive.humidity;
       case DiveField.weatherDescription:
@@ -168,6 +177,8 @@ extension DiveFieldExtractor on DiveField {
         return dive.scrubber?.type;
       case DiveField.scrubberDuration:
         return dive.scrubber?.ratedMinutes;
+      case DiveField.exposureProtection:
+        return dive.effectiveExposureProtection?.displayName;
       case DiveField.notes:
         return dive.notes.isNotEmpty ? markdownToPlainText(dive.notes) : null;
       case DiveField.tags:

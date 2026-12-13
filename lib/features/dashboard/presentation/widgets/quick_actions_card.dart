@@ -67,7 +67,7 @@ class QuickActionsCard extends StatelessWidget {
               child: FilledButton.tonalIcon(
                 onPressed: () => context.push('/planning/dive-planner'),
                 icon: const Icon(Icons.edit_calendar),
-                label: Text(context.l10n.dashboard_quickActions_planDive),
+                label: Text(context.l10n.planning_card_divePlanner_title),
               ),
             ),
             // Swapping cards with a new buddy happens on the boat after a

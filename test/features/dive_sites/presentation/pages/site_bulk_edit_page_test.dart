@@ -13,6 +13,14 @@ import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_re
 import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
+import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -27,6 +35,13 @@ class _FailingService extends BulkSiteEditService {
     SiteBulkEditRequest request, {
     String? actingDiverId,
   }) async => throw StateError('write failed');
+}
+
+/// A rule undo that always fails.
+class _FailingUndo extends RuleUndoService {
+  @override
+  Future<RuleUndoResult> undo(String runId) async =>
+      throw StateError('undo failed');
 }
 
 class _StubStamper extends LibraryEditStamper {
@@ -58,6 +73,7 @@ void main() {
     String? region,
     String? library,
     String? entry,
+    String? owner,
   }) => db
       .into(db.diveSites)
       .insert(
@@ -67,6 +83,7 @@ void main() {
           region: Value(region),
           sharedLibraryId: Value(library),
           entryMethod: Value(entry),
+          diverId: Value(owner),
           createdAt: 1000,
           updatedAt: 1000,
         ),
@@ -81,6 +98,8 @@ void main() {
     List<String> ids, {
     Size size = const Size(1200, 1000),
     BulkSiteEditService? service,
+    String? diverId,
+    List<dynamic> extra = const [],
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
@@ -108,11 +127,12 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
           bulkSiteEditServiceProvider.overrideWithValue(
             service ?? BulkSiteEditService(stamper: _StubStamper()),
           ),
-        ],
+          ...extra,
+        ].cast(),
         child: MaterialApp.router(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -428,5 +448,148 @@ void main() {
     );
     expect(find.textContaining('shared site library'), findsNothing);
     expect(find.byKey(const ValueKey('siteBulk_save')), findsNothing);
+  });
+
+  group('after-edit rules (#4411)', () {
+    /// The diver 'me', the Baja tag, sites a and b (in [region]) and an
+    /// after-edit rule tagging a site in Baja.
+    Future<void> seedBajaRule({String? region}) async {
+      await db.customStatement(
+        "INSERT INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('me', 'me', 0, 0)",
+      );
+      await db.customStatement(
+        "INSERT INTO tags (id, name, created_at, updated_at, applies_to_sites) "
+        "VALUES ('baja', 'Baja', 0, 0, 1)",
+      );
+      await site('a', owner: 'me', region: region);
+      await site('b', owner: 'me', region: region);
+      await RuleRepository().create(
+        diverId: 'me',
+        subject: RuleSubject.sites,
+        name: 'Tag Baja',
+        triggers: const {RuleTrigger.afterEdit},
+        condition: ConditionNode(
+          FieldPath(['region']),
+          QueryOp.eq,
+          const StringValue('Baja'),
+        ),
+        actions: const [
+          SiteMembershipAction(SiteCollection.tags, MembershipMode.add, [
+            'baja',
+          ]),
+        ],
+      );
+    }
+
+    Future<List<String>> tagsOf(String id) async => [
+      for (final r
+          in await db
+              .customSelect(
+                'SELECT tag_id FROM site_tags WHERE site_id = ?',
+                variables: [Variable.withString(id)],
+              )
+              .get())
+        r.read<String>('tag_id'),
+    ];
+
+    Future<void> setRegion(
+      WidgetTester tester, {
+      List<String> ids = const ['a', 'b'],
+      List<dynamic> extra = const [],
+    }) async {
+      await pump(tester, ids, diverId: 'me', extra: extra);
+      await switchOn(tester, 'region');
+      await tester.enterText(
+        find.byKey(const ValueKey('siteBulk_field_region')),
+        'Baja',
+      );
+      await saveAndConfirm(tester);
+    }
+
+    testWidgets('a bulk edit runs the rules and one snackbar names them', (
+      tester,
+    ) async {
+      await seedBajaRule();
+      await setRegion(tester);
+      expect(await tagsOf('a'), ['baja']);
+      expect(await tagsOf('b'), ['baja']);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.text('Updated 2 sites\nRules changed these sites: Tag Baja'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Undo reverses the rules, then the edit', (tester) async {
+      await seedBajaRule();
+      await setRegion(tester);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await tagsOf('a'), isEmpty);
+      expect(await region('a'), isNull);
+      final run = await db
+          .customSelect('SELECT undone_at FROM rule_runs')
+          .getSingle();
+      expect(run.read<int?>('undone_at'), isNotNull);
+    });
+
+    // Review fix: an edit of one site reads "this site".
+    testWidgets('a one-site edit names the rules for this site', (
+      tester,
+    ) async {
+      await seedBajaRule();
+      await setRegion(tester, ids: const ['a']);
+      expect(
+        find.text('Updated 1 site\nRules changed this site: Tag Baja'),
+        findsOneWidget,
+      );
+    });
+
+    // Review fix: a rule undo that fails leaves the edit, and the message
+    // names the Undo rather than the save.
+    testWidgets('a rule undo that fails leaves the edit and says so', (
+      tester,
+    ) async {
+      await seedBajaRule();
+      await setRegion(
+        tester,
+        extra: [ruleUndoServiceProvider.overrideWithValue(_FailingUndo())],
+      );
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await tagsOf('a'), ['baja']);
+      expect(await region('a'), 'Baja');
+      expect(find.text('Could not undo the edit.'), findsOneWidget);
+    });
+
+    // Review fix: a failure line is not a change, so with no site changed
+    // there is nothing for Undo to do.
+    testWidgets('rules that fail when no site changed offer no Undo', (
+      tester,
+    ) async {
+      await seedBajaRule(region: 'Baja');
+      var calls = 0;
+      await setRegion(
+        tester,
+        extra: [
+          ruleEngineProvider.overrideWithValue(
+            RuleEngine(
+              names: (_) async {
+                // The before check resolves names once; the run fails.
+                if (++calls > 1) throw StateError('names failed');
+                return NameIndex(const []);
+              },
+              deviceLabel: () async => 'Test device',
+            ),
+          ),
+        ],
+      );
+      expect(
+        find.text('Updated 0 sites\nSaved, but your rules could not run.'),
+        findsOneWidget,
+      );
+      expect(find.text('Undo'), findsNothing);
+    });
   });
 }

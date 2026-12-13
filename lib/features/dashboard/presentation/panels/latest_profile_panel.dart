@@ -27,11 +27,12 @@ class LatestProfilePanel extends ConsumerWidget {
         ? null
         // Numbers first: a long site name elides, never the numbers. A
         // dive with no site or name adds no empty part and no stray dot.
+        // A named dive goes by its name, as its card does (issue #5470).
         : [
             units.formatDepth(dive.maxDepth),
             if (runtime != null) "${runtime.inMinutes}'",
             if (dive.waterTemp != null) units.formatTemperature(dive.waterTemp),
-            dive.site?.name ?? dive.name ?? '',
+            dive.effectiveName ?? dive.site?.name ?? '',
           ].where((part) => part.isNotEmpty).join(' · ');
     return HomePanel(
       icon: Icons.show_chart,

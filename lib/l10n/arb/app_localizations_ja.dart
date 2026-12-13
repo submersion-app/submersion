@@ -2393,6 +2393,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloudを利用できません。デバイスの設定でiCloudにサインインしてください。';
 
@@ -6715,9 +6718,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'ダイブを記録';
 
   @override
-  String get dashboard_quickActions_planDive => 'ダイブを計画';
-
-  @override
   String get dashboard_recentDives_empty => '記録されたダイブはまだありません';
 
   @override
@@ -7889,6 +7889,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => '流れの強さ';
 
   @override
+  String get diveLog_detail_label_exposureProtection => '保温スーツ';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'ダイブコンピューター';
 
   @override
@@ -8316,6 +8319,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '使用した器材です。ダイブ本数とメンテナンス履歴に使われます。ここに載せたタンクはガスのデータを追加しないため、「タンク」にも追加してください。';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      '着用したスーツ。レンタルなど、器材に登録していないスーツに使います。スーツの統計では器材に登録したスーツが優先されます。';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'このダイブの器材にある$suitで決まります。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'ダイブの種類の読み込み中にエラーが発生しました：$error';
   }
@@ -8422,6 +8434,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => '流れの強さ';
 
   @override
+  String get diveLog_edit_label_exposureProtection => '保温スーツ';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'ダイブの種類';
 
   @override
@@ -8465,6 +8480,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => '数値';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scaleスケール（トリップから）';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scaleスケール（$tripから）';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scaleスケール';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => '水温';
@@ -9499,7 +9529,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'ダイブを手動で記録';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'ダイブを計画';
+  String get diveLog_listPage_bottomSheet_planDive => '事前に記録';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13317,6 +13347,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
 
   @override
@@ -14639,6 +14672,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => '強い';
+
+  @override
+  String get enum_exposureProtection_none => 'なし';
+
+  @override
+  String get enum_exposureProtection_shorty => 'ショーティ';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'ウェットスーツ';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'セミドライ';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'ドライスーツ';
 
   @override
   String get enum_diveMode_ccr => '閉鎖式リブリーザー（CCR）';
@@ -24898,6 +24946,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '衛星データによるサイトの水況';
 
   @override
+  String get siteDetailSection_nearby_description => '近くにあるあなたの他のサイトと組み込みサイト';
+
+  @override
   String get siteDetailSection_marineLife_description => 'このサイトで見られた種';
 
   @override
@@ -30368,6 +30419,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       '写真に写っている種を提案します。処理はこのデバイス上で行われ、写真が外部に送信されることはありません。';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
 
   @override
   String get settings_speciesId_model => 'モデル';
@@ -36773,6 +36828,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例：MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => '透明度スケール';
+
+  @override
+  String get trips_visibilityScale_useDefault => '自分の既定のスケールを使う';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle => '設定のスケール（水の種類ごと）';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'このトリップのダイブで、どの透明度を「最高」「良好」「普通」「不良」とするか選びます。保存時に、チップで評価済みのダイブを評価し直せます。';
+
+  @override
+  String get trips_visibilityReRate_title => '透明度を評価し直しますか？';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'このトリップの一部のダイブは、以前のスケールの透明度チップで評価されています。新しいスケールで評価し直しますか？';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本',
+    );
+    return '$band：$from → $to（$_temp0）';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => '評価し直す';
+
+  @override
+  String get trips_visibilityReRate_keep => '記録のままにする';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブを評価し直しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => '例：エジプト、紅海';
 
   @override
@@ -37022,7 +37128,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_picker_sheetTitle => 'トリップを選択';
 
   @override
-  String get trips_detail_dives_planDive => 'ダイブを計画';
+  String get trips_detail_dives_planDive => 'ダイブを事前に記録';
 
   @override
   String get trips_picker_section_diveDate => 'このダイブの日付';
@@ -40908,6 +41014,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水量';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '気象現象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -40945,6 +41054,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水量';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '気象現象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -41016,6 +41128,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ひょう';
+
+  @override
+  String get enum_weatherCondition_fog => '霧';
+
+  @override
+  String get enum_weatherCondition_haze => 'もや';
+
+  @override
+  String get enum_weatherCondition_storm => '嵐';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷雨';
 
   @override
   String get columnConfig_title => 'ダイブ詳細リストの項目';
@@ -44286,6 +44410,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'セミドライ';
 
   @override
+  String get insights_suitType_none => 'スーツなし';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'スーツの厚さ（mm）';
 
   @override
@@ -47446,6 +47573,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '気象現象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -47633,6 +47763,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '気象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -47892,6 +48025,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'スクラバー分';
+
+  @override
+  String get enum_diveField_exposureProtection => '保温スーツ';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'スーツ';
 
   @override
   String get enum_diveField_weatherDescription_short => '天気';
@@ -54314,6 +54453,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName、$label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteNameでの下書きのダイブ';
   }
@@ -59112,6 +59261,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => 'ダイブ時の雨、雪などの降水';
 
   @override
+  String get insights_conditions_weatherConditions_title => '気象現象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ダイブ時の霧、もや、嵐。複数あるダイブはそれぞれに数えます';
+
+  @override
   String get insights_conditions_windSpeed_title => '風速';
 
   @override
@@ -61539,6 +61695,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_exitMethod => 'エキジット方法';
 
   @override
+  String get query_dives_exposureProtection => '保温スーツ';
+
+  @override
+  String get query_dives_weatherConditions => '気象現象';
+
+  @override
   String get query_dives_favorite => 'お気に入り';
 
   @override
@@ -62441,6 +62603,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'サイトを手動で作成した後';
 
   @override
+  String get rules_trigger_afterEditDive => 'ダイブを編集した後';
+
+  @override
+  String get rules_trigger_afterEditSite => 'サイトを編集した後';
+
+  @override
   String get rules_trigger_onDemandOnly => '手動で実行したときのみ';
 
   @override
@@ -62633,6 +62801,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_field_precipitation => '降水量';
 
   @override
+  String get rules_field_weatherConditions => '気象現象';
+
+  @override
   String get rules_field_humidity => '湿度';
 
   @override
@@ -62724,6 +62895,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules_edit_runNote => 'ルールはいつでも、ルールページから、または選択した項目に対して手動で実行できます。';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      '編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '編集時は、保存によって条件が満たされた場合、または計画したダイブを記録した場合にのみルールが実行されます。ほかの編集後に実行するには条件を追加してください。';
 
   @override
   String get rules_edit_if => '条件';
@@ -62993,6 +63172,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => '手動で作成';
 
   @override
+  String get rules_history_triggerEdited => '手動で編集';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'すべてに手動で実行';
 
   @override
@@ -63088,6 +63270,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'ルールがこれらのサイトを変更しました：$rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'ルールがこれらのダイブを変更しました：$rules';
   }
 
   @override
@@ -64954,6 +65141,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '器材の写真を削除';
 
   @override
+  String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';
 
   @override
@@ -66732,7 +66922,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      '各ダイブでのタンクの構成で、記録されたタンクの役割から数えます。';
+      '各ダイブでのタンクの構成です。各行は記録されたタンクの役割から数えますが、リブリーザーはダイブモードがリブリーザーのダイブも数え、マルチガスは呼吸した混合ガスから数えます。';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      '役割が「減圧」のタンクを携行したダイブを、呼吸したかどうかに関係なく数えます。';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンクを呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -67630,7 +67828,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近のダイブ';
 
   @override
-  String get dashboard_panel_colSite => 'サイト';
+  String get dashboard_panel_colDive => 'ダイブ';
 
   @override
   String get dashboard_panel_colDate => '日付';
@@ -68331,7 +68529,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'この旅行で潜りたいポイントを追加しましょう。どのポイントからでもダイブを計画でき、そこでダイブを記録するとチェックされます。';
+      'この旅行で潜りたいポイントを追加しましょう。どのポイントでも事前にダイブを記録でき、そこでダイブを記録するとチェックされます。';
 
   @override
   String get trips_siteWishes_errorLoading => '潜りたいポイントを読み込めませんでした';
@@ -68369,7 +68567,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'ポイントのオプション';
 
   @override
-  String get trips_siteWishes_planDive => 'ここでダイブを計画';
+  String get trips_siteWishes_planDive => 'ここでダイブを事前に記録';
 
   @override
   String get trips_siteWishes_openDive => 'ダイブを開く';
@@ -68576,6 +68774,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '1ダイブ $amount';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return '1ダイブ $amount〜';
   }
 
   @override

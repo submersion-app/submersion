@@ -2470,6 +2470,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud n\'est pas disponible. Connectez-vous à iCloud dans les réglages de votre appareil.';
 
@@ -6995,9 +6999,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Enregistrer';
 
   @override
-  String get dashboard_quickActions_planDive => 'Planifier';
-
-  @override
   String get dashboard_recentDives_empty => 'Aucune plongée enregistrée';
 
   @override
@@ -8218,6 +8219,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Force du courant';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Protection thermique';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Ordinateur de plongée';
 
   @override
@@ -8659,6 +8663,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le matériel utilisé, pour son nombre de plongées et son historique d\'entretien. Un bloc listé ici n\'apporte aucune donnée de gaz ; ajoutez-le aussi dans Blocs.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Ce que vous portiez. Pour une combinaison absente de votre équipement, comme une location ; les statistiques de combinaison utilisent d’abord une combinaison de votre équipement.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Défini par $suit, dans l\'équipement de cette plongée.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Erreur lors du chargement des types de plongée : $error';
   }
@@ -8770,6 +8783,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'Force du courant';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'Protection thermique';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'Types de plongée';
 
   @override
@@ -8814,6 +8830,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'Précis';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Échelle $scale (du voyage)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Échelle $scale (de $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Échelle $scale';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'Temp eau';
@@ -9906,7 +9937,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistrer manuellement';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Planifier une plongée';
+  String get diveLog_listPage_bottomSheet_planDive => 'Enregistrer à l\'avance';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13879,6 +13910,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer les modifications. Réessayez.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Impossible de charger les sites sélectionnés.';
 
@@ -15235,6 +15270,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Fort';
+
+  @override
+  String get enum_exposureProtection_none => 'Aucune';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Combinaison';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-étanche';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Combinaison étanche';
 
   @override
   String get enum_diveMode_ccr => 'Recycleur à circuit fermé';
@@ -25924,6 +25974,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Conditions de l\'eau par satellite sur le site';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Vos autres sites et les sites intégrés à proximité';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Espèces observées sur ce site';
 
@@ -31824,6 +31878,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Suggère les espèces de vos photos. Fonctionne sur cet appareil. Vos photos ne le quittent jamais.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installez ffmpeg pour identifier aussi les espèces de vos vidéos.';
 
   @override
   String get settings_speciesId_model => 'Modèle';
@@ -38604,6 +38662,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'ex. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Échelle de visibilité';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Utiliser mon échelle par défaut';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Vos échelles des Réglages, selon le type d’eau';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Choisissez quelles distances mesurées comptent comme Excellente, Bonne, Moyenne ou Mauvaise pour les plongées de ce voyage. L’enregistrement propose de réévaluer les plongées déjà notées avec une puce.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Réévaluer la visibilité ?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Certaines plongées de ce voyage ont été notées avec une puce de visibilité sur l’ancienne échelle. Les réévaluer sur la nouvelle ?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$band : $from devient $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Réévaluer';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Garder tel quel';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées réévaluées',
+      one: '$count plongée réévaluée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'ex. Égypte, Mer Rouge';
 
   @override
@@ -38862,7 +38975,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Sélectionner un voyage';
 
   @override
-  String get trips_detail_dives_planDive => 'Planifier une plongée';
+  String get trips_detail_dives_planDive =>
+      'Enregistrer une plongée à l\'avance';
 
   @override
   String get trips_picker_section_diveDate => 'À la date de cette plongée';
@@ -42876,6 +42990,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Précipitations';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Conditions météo';
+
+  @override
   String get diveLog_edit_label_humidity => 'Humidité';
 
   @override
@@ -42916,6 +43033,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Précipitations';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Conditions météo';
 
   @override
   String get diveLog_detail_label_humidity => 'Humidité';
@@ -42990,6 +43110,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Grêle';
+
+  @override
+  String get enum_weatherCondition_fog => 'Brouillard';
+
+  @override
+  String get enum_weatherCondition_haze => 'Brume';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tempête';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Orage';
 
   @override
   String get columnConfig_title => 'Champs de la liste des plongées';
@@ -46385,6 +46517,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semi-étanche';
 
   @override
+  String get insights_suitType_none => 'Sans combinaison';
+
+  @override
   String get diveLog_filter_sectionSuitThickness =>
       'Épaisseur de combinaison (mm)';
 
@@ -49682,6 +49817,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_diveField_precipitation => 'Précipitations';
 
   @override
+  String get enum_diveField_weatherConditions => 'Conditions météo';
+
+  @override
   String get enum_diveField_humidity => 'Humidité';
 
   @override
@@ -49869,6 +50007,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Précip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Conditions';
 
   @override
   String get enum_diveField_humidity_short => 'Humid.';
@@ -50139,6 +50280,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Min scrubber';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Protection thermique';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Combi';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Météo';
@@ -56707,6 +56854,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Brouillon de plongée à $siteName';
   }
@@ -61796,6 +61953,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pluie, neige et autres précipitations lors de vos plongées';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'Conditions météo';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Brouillard, brume et tempêtes lors de vos plongées ; une plongée qui en a plusieurs compte pour chacune';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Vitesse du vent';
 
   @override
@@ -64338,6 +64502,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_exitMethod => 'Mode de sortie';
 
   @override
+  String get query_dives_exposureProtection => 'Protection thermique';
+
+  @override
+  String get query_dives_weatherConditions => 'Conditions météo';
+
+  @override
   String get query_dives_favorite => 'Favori';
 
   @override
@@ -65249,6 +65419,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après la création manuelle d\'un site';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Après la modification d\'une plongée';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Après la modification d\'un site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Uniquement quand vous l\'exécutez';
 
   @override
@@ -65447,6 +65624,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_field_precipitation => 'précipitations';
 
   @override
+  String get rules_field_weatherConditions => 'conditions météo';
+
+  @override
   String get rules_field_humidity => 'humidité';
 
   @override
@@ -65539,6 +65719,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'Vous pouvez toujours exécuter une règle vous-même, depuis la page Règles ou sur des éléments sélectionnés.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie. Ajoutez une condition pour qu\'elle s\'exécute après les modifications.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu\'elle s\'exécute après les autres modifications.';
 
   @override
   String get rules_edit_if => 'Si';
@@ -65815,6 +66003,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Créé manuellement';
 
   @override
+  String get rules_history_triggerEdited => 'Modifié manuellement';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Exécutée manuellement sur tout';
 
@@ -65915,6 +66106,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Les règles ont modifié ces sites : $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Les règles ont modifié ces plongées : $rules';
   }
 
   @override
@@ -67884,6 +68080,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos d\'équipement retirées';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilité réévaluée sur l\'échelle du voyage';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Plongées planifiées mises à jour';
 
@@ -69730,7 +69930,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Comment les blocs étaient configurés à chaque plongée, d\'après les rôles enregistrés des blocs.';
+      'Comment les blocs étaient configurés à chaque plongée. Chaque ligne est comptée d\'après les rôles enregistrés des blocs, sauf que Recycleur compte aussi les plongées dont le mode de plongée est un recycleur et que Multigaz compte les mélanges respirés.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Compte les plongées qui emportaient un bloc avec le rôle Déco, qu\'il ait été respiré ou non.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne ou si sa pression baisse, et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70657,7 +70865,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Plongées récentes';
 
   @override
-  String get dashboard_panel_colSite => 'Site';
+  String get dashboard_panel_colDive => 'Plongée';
 
   @override
   String get dashboard_panel_colDate => 'Date';
@@ -71395,7 +71603,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Ajoutez les sites que vous espérez plonger pendant ce voyage. Planifiez une plongée depuis chacun ; il est coché dès que vous enregistrez une plongée sur place.';
+      'Ajoutez les sites que vous espérez plonger pendant ce voyage. Enregistrez à l\'avance une plongée sur chacun ; il est coché dès que vous enregistrez une plongée sur place.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -71436,7 +71644,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Options du site';
 
   @override
-  String get trips_siteWishes_planDive => 'Planifier une plongée ici';
+  String get trips_siteWishes_planDive =>
+      'Enregistrer une plongée ici à l\'avance';
 
   @override
   String get trips_siteWishes_openDive => 'Ouvrir la plongée';
@@ -71647,6 +71856,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '$amount la plongée';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'dès $amount la plongée';
   }
 
   @override

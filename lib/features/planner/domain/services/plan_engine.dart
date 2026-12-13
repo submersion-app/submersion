@@ -846,7 +846,17 @@ class PlanEngine {
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
   /// ppO2Deco, o2Narcotic, sacFactor, bestMixEndMeters) so every call site
   /// that constructs a `PlanEngine` picks those overrides up automatically.
-  PlanOutcome compute(domain.DivePlan plan, {TissueState? startState}) {
+  ///
+  /// [clockStartSeconds] is the dive's runtime when the plan starts: zero for
+  /// a plan of a whole dive, the branch point's runtime for a Dive Lab
+  /// re-plan seeded with [startState] mid-dive. Held stops end on whole
+  /// minutes of that clock (#5187); every runtime in the outcome still counts
+  /// from the plan's own start.
+  PlanOutcome compute(
+    domain.DivePlan plan, {
+    TissueState? startState,
+    int clockStartSeconds = 0,
+  }) {
     // An overhead plan's exit follows its way in: a caller that changed the
     // segments (a contingency, a solver probe, an agent write) gets the exit
     // of the dive it computes, not the one cached in the plan (issue #5534).
@@ -858,7 +868,11 @@ class PlanEngine {
       ascentRate: resolved.ascentRate,
     );
     if (route == null) {
-      return _computeOverhead(withOverheadSegments(plan), startState);
+      return _computeOverhead(
+        withOverheadSegments(plan),
+        startState,
+        clockStartSeconds: clockStartSeconds,
+      );
     }
     var floor = 0.0;
     if (route.endsWithClimb) {
@@ -870,9 +884,11 @@ class PlanEngine {
       final probePlan = plan.copyWith(
         segments: route.segmentsClimbingTo(double.infinity),
       );
-      final probe = PlanEngine(
-        config: resolved,
-      )._computeInternal(probePlan, startState: startState);
+      final probe = PlanEngine(config: resolved)._computeInternal(
+        probePlan,
+        startState: startState,
+        clockStartSeconds: clockStartSeconds,
+      );
       floor =
           firstAscentStopMeters(
             probe,
@@ -887,6 +903,7 @@ class PlanEngine {
       plan.copyWith(segments: route.segmentsClimbingTo(floor)),
       startState,
       route: route,
+      clockStartSeconds: clockStartSeconds,
     );
   }
 
@@ -896,11 +913,14 @@ class PlanEngine {
     domain.DivePlan inputPlan,
     TissueState? startState, {
     OverheadRoute? route,
+    int clockStartSeconds = 0,
   }) {
     final resolvedConfig = config.resolvedFor(inputPlan);
-    final outcome = PlanEngine(
-      config: resolvedConfig,
-    )._computeInternal(inputPlan, startState: startState);
+    final outcome = PlanEngine(config: resolvedConfig)._computeInternal(
+      inputPlan,
+      startState: startState,
+      clockStartSeconds: clockStartSeconds,
+    );
     // Not an overhead plan: nothing to add, and nothing to resolve for it on
     // a path every solver probe takes.
     if (route == null) return outcome;
@@ -937,6 +957,7 @@ class PlanEngine {
   PlanOutcome _computeInternal(
     domain.DivePlan inputPlan, {
     TissueState? startState,
+    int clockStartSeconds = 0,
   }) {
     // Cylinder roles are derived from the mixes and the segments that breathe
     // them rather than declared by the diver, so resolve them before any of
@@ -1134,7 +1155,7 @@ class PlanEngine {
                   state,
                   currentDepth: leg.endDepth,
                   gases: ascentPlan,
-                  runtimeSeconds: runtime,
+                  runtimeSeconds: clockStartSeconds + runtime,
                 )
                 .ttsSeconds
           : 0;
@@ -1170,7 +1191,7 @@ class PlanEngine {
             state,
             currentDepth: lastDepth,
             gases: ascentPlan,
-            runtimeSeconds: runtime,
+            runtimeSeconds: clockStartSeconds + runtime,
           )
         : const DecoSchedule(stops: [], ttsSeconds: 0);
     final stops = _mapStops(

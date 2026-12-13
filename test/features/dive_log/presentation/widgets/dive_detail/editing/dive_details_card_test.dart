@@ -171,7 +171,6 @@ void main() {
 
       final order = [
         top(tester, find.byType(DiveTypeMultiSelectField)),
-        top(tester, find.text(l.diveLog_diveMode_title)),
         top(tester, find.byType(DiveTripRow)),
         top(tester, find.byType(DiveCenterRow)),
         top(tester, find.text(l.diveLog_edit_row_diveOperator)),
@@ -179,7 +178,6 @@ void main() {
         top(tester, find.text(l.diveLog_edit_row_boatCaptain)),
         top(tester, find.byType(CourseMultiSelectField)),
         top(tester, find.byType(DiveVisibilityRow)),
-        top(tester, find.text(l.diveLog_detail_label_avgDepth)),
         top(tester, find.text(l.diveLog_edit_label_waterType)),
         top(tester, find.byType(DiveDetailsDerivedRows)),
         top(tester, find.byType(FormOverline)),
@@ -227,41 +225,27 @@ void main() {
   });
 
   group('rows that cannot be typed in', () {
-    testWidgets('dive mode is shown and not edited', (tester) async {
+    // The mode is changed on the Cylinders card and the hero shows it: a
+    // row here that looks editable but does nothing read as a bug
+    // (issue #5577).
+    testWidgets('dive mode is not shown', (tester) async {
       await pumpEditor(tester, full.copyWith(diveMode: DiveMode.ccr));
-      final mode = diveModeLabel(l, DiveMode.ccr);
-      expect(find.text(mode), findsOneWidget);
 
-      final fields = tester.widgetList(find.byType(TextFormField)).length;
-
-      await tester.tap(find.text(mode));
-      await tester.pump();
-
-      // No field opened for it.
-      expect(find.byType(TextFormField), findsNWidgets(fields));
+      expect(find.text(l.diveLog_diveMode_title), findsNothing);
+      expect(find.text(diveModeLabel(l, DiveMode.ccr)), findsNothing);
     });
 
-    testWidgets('average depth is shown in the diver\'s unit and not edited', (
-      tester,
-    ) async {
+    // Edited on the Dive card with the other depths and times, and shown by
+    // the read card: a copy here looked editable and did nothing (issue
+    // #5577).
+    testWidgets('average depth is not shown', (tester) async {
       await pumpEditor(tester, full, settings: imperial);
-      const units = UnitFormatter(imperial);
-      final depth = units.formatDepth(18.2);
-      expect(find.text(depth), findsOneWidget);
-
-      final fields = tester.widgetList(find.byType(TextFormField)).length;
-
-      await tester.tap(find.text(depth));
-      await tester.pump();
-
-      // No field opened for it.
-      expect(find.byType(TextFormField), findsNWidgets(fields));
-    });
-
-    testWidgets('a dive with no average depth has no such row', (tester) async {
-      await pumpEditor(tester, bare);
 
       expect(find.text(l.diveLog_detail_label_avgDepth), findsNothing);
+      expect(
+        find.text(const UnitFormatter(imperial).formatDepth(18.2)),
+        findsNothing,
+      );
     });
 
     testWidgets('the rows nothing edits share one label column', (

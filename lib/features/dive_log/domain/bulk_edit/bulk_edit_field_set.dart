@@ -44,6 +44,9 @@ enum BulkField {
   windDirection,
   cloudCover,
   precipitation,
+
+  /// Fog, haze, storm, thunderstorm (#5578): the whole set is replaced.
+  weatherConditions,
   humidity,
   weatherDescription,
   diveMode,
@@ -53,6 +56,10 @@ enum BulkField {
   diluentGas,
   scrubberType,
   scrubberDuration,
+
+  /// What the diver wore, for a suit that is not in their gear (#5144).
+  /// Lives with the equipment in the form, as on a single dive.
+  exposureProtection,
 
   /// The active diver's own roles on the dive. Lives in the Buddies group of
   /// the form, because that is where the single-dive editor puts it (#1220).
@@ -111,6 +118,7 @@ class BulkScalarInputs {
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions,
     this.humidity,
     this.weatherDescription,
     this.diveMode,
@@ -121,6 +129,7 @@ class BulkScalarInputs {
     this.diluentHe,
     this.scrubberType,
     this.scrubberDuration,
+    this.exposureProtection,
     this.notes,
   });
 
@@ -172,6 +181,7 @@ class BulkScalarInputs {
   final String? windDirection;
   final String? cloudCover;
   final String? precipitation;
+  final String? weatherConditions; // the column's JSON, null for none
   final double? humidity;
   final String? weatherDescription;
   final String? diveMode; // .code
@@ -182,6 +192,7 @@ class BulkScalarInputs {
   final double? diluentHe;
   final String? scrubberType;
   final int? scrubberDuration;
+  final String? exposureProtection; // .name
 
   final String? notes;
 }
@@ -283,6 +294,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.precipitation => c.copyWith(
         precipitation: Value(i.precipitation),
       ),
+      BulkField.weatherConditions => c.copyWith(
+        weatherConditions: Value(i.weatherConditions),
+      ),
       BulkField.humidity => c.copyWith(humidity: Value(i.humidity)),
       BulkField.weatherDescription => c.copyWith(
         weatherDescription: Value(i.weatherDescription),
@@ -298,6 +312,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.scrubberType => c.copyWith(scrubberType: Value(i.scrubberType)),
       BulkField.scrubberDuration => c.copyWith(
         scrubberDurationMinutes: Value(i.scrubberDuration),
+      ),
+      BulkField.exposureProtection => c.copyWith(
+        exposureProtection: Value(i.exposureProtection),
       ),
       // Rides DiverRolesOp: a role set lives in dive_diver_roles (#1221).
       BulkField.diverRole => c,
