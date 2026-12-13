@@ -277,6 +277,7 @@ class DiveReimportService {
         await _replaceProfileEvents(
           diveId: diveId,
           diveData: fileData,
+          source: sourceRows.firstOrNull,
           now: now,
         );
 
@@ -1360,9 +1361,15 @@ class DiveReimportService {
   /// [_replaceGasSwitches] follow -- a parse that says nothing about events is
   /// not a parse reporting there are none, and several formats carry their
   /// events under a key the import path does not read.
+  ///
+  /// [source] is the dive's one source, whose file this is. A full backup
+  /// names the computer that logged an event by the ordinal of a `<source>`
+  /// (`computerOrdinal`), which the restore resolved; on the one-source dive
+  /// a resync rewrites that is [source], so the event keeps its computer.
   Future<void> _replaceProfileEvents({
     required String diveId,
     required Map<String, dynamic> diveData,
+    required DiveDataSourcesData? source,
     required DateTime now,
   }) async {
     // Both keys, as the importer reads them: SSRF and DL7 fill `events`, the
@@ -1372,16 +1379,17 @@ class DiveReimportService {
     if (eventsRaw is! List) return;
 
     // The diver's own events (annotations, hand-added bookmarks) are not
-    // the file's to replace (#4109), and keep their clocks. A file's events
-    // carry no computer, so each deleted one is tombstoned by its own id: a
-    // dive-wide scope also took, on a peer, the events of a computer another
-    // device combined into this dive before the two synced. Logged before
-    // the fresh events are staged below, so their clocks are newer.
+    // the file's to replace (#4109), and keep their clocks. The deleted
+    // events of [source]'s computer (a restored backup's) go under one scope
+    // for that computer and every other one under its own tombstone, never a
+    // dive-wide scope, which also took, on a peer, the events of a computer
+    // another device combined into this dive before the two synced. Logged
+    // before the fresh events are staged below, so their clocks are newer.
     await deleteReplacedEvents(
       db: db,
       sync: _syncRepository,
       diveId: diveId,
-      computerId: null,
+      computerId: source?.computerId,
     );
     final kept = await (db.select(
       db.diveProfileEvents,
@@ -1399,7 +1407,13 @@ class DiveReimportService {
 
     final parsed = profileEventsFromParsed(
       diveId: diveId,
-      eventMaps: eventsRaw.cast<Map<String, dynamic>>(),
+      eventMaps: [
+        for (final map in eventsRaw.cast<Map<String, dynamic>>())
+          if (map['computerOrdinal'] != null && source?.computerId != null)
+            {...map, 'computerId': source!.computerId}
+          else
+            map,
+      ],
       now: now,
       onSkipped: _log.warning,
     );
@@ -1439,6 +1453,7 @@ class DiveReimportService {
               depth: Value(event.depth),
               value: Value(event.value),
               tankId: Value(event.tankId),
+              computerId: Value(event.computerId),
               source: Value(event.source.name),
               createdAt: event.createdAt.millisecondsSinceEpoch,
             ),

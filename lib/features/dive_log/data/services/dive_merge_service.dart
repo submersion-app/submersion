@@ -68,9 +68,15 @@ class DiveMergeService {
   /// can later be applied and, if needed, undone.
   Future<DiveMergeSnapshot> captureSnapshot(
     List<String> diveIds,
-    String mergedDiveId,
-  ) async {
-    return DiveMergeSnapshot.capture(_db, diveIds, mergedDiveId);
+    String mergedDiveId, {
+    Map<String, int> foldedDives = const {},
+  }) async {
+    return DiveMergeSnapshot.capture(
+      _db,
+      diveIds,
+      mergedDiveId,
+      foldedDives: foldedDives,
+    );
   }
 
   /// Returns the first non-null [pick] value in chronological order, or
@@ -210,7 +216,16 @@ class DiveMergeService {
       idGenerator: _uuid.v4,
     );
     final mergedId = result.mergedDive.id;
-    final snapshot = await captureSnapshot(diveIds, mergedId);
+    // Each segment, earliest first as the credits move, by its offset on
+    // the merged timeline.
+    final snapshot = await captureSnapshot(
+      diveIds,
+      mergedId,
+      foldedDives: {
+        for (final d in result.sortedSources)
+          d.id: result.segmentOffsetsSeconds[d.id] ?? 0,
+      },
+    );
     final now = DateTime.now().millisecondsSinceEpoch;
     // The events come across under fresh ids (step 5), and an annotation is
     // held together by its id, so the links in the combined Notes follow
@@ -833,6 +848,18 @@ class DiveMergeService {
       // The scenarios the merge moved, as they stand now: deleting the
       // merged dive below cascades them away.
       final scenariosNow = await _scenarios.read([mergedId]);
+      // Its credits and the captured species tags as they stand too, so
+      // what the diver changed since the fold is told from what the fold
+      // left, and kept.
+      final creditsNow = await DiveFoldCredits(
+        _db,
+        _sync,
+      ).readCredits([mergedId]);
+      final tagsNow = await readSightingTagsBeforeUndo(
+        _db,
+        snapshot.speciesTagRows,
+        keptDiveId: mergedId,
+      );
       // Series are tombstoned through the repository (row-level sync), not
       // the raw batch below: a cascade delete from deleteDive further down
       // would remove them without logging a deletion, and the merge's
@@ -1097,6 +1124,7 @@ class DiveMergeService {
         captured: snapshot.scenarioRows,
         current: scenariosNow,
         survivingDiveId: null,
+        offsets: snapshot.foldedDives,
         now: now,
       );
       // Credits, plan links, photo tags' sightings and finding dismissals,
@@ -1105,6 +1133,9 @@ class DiveMergeService {
         credits: snapshot.courseCreditRows,
         planLinks: snapshot.planLinks,
         keptDiveId: mergedId,
+        foldOrder: [...snapshot.foldedDives.keys],
+        keptCreditsBefore: creditsNow,
+        keptDiveSurvives: false,
         now: now,
       );
       await restoreSightingTags(
@@ -1112,6 +1143,7 @@ class DiveMergeService {
         _sync,
         snapshot.speciesTagRows,
         keptDiveId: mergedId,
+        before: tagsNow,
         now: now,
       );
       await snapshot.findings.restore(_db, _sync, now: now);

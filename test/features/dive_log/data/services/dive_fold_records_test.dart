@@ -462,6 +462,59 @@ void main() {
       expect((await planRow('p1')).linkedDiveId, 's');
       expect((await planRow('p2')).linkedDiveId, 't');
     });
+
+    Future<void> uncredit(String requirementId, String diveId) =>
+        (db.delete(db.courseRequirementDives)..where(
+              (t) => t.id.equals(
+                CourseRequirementRepository.linkIdFor(requirementId, diveId),
+              ),
+            ))
+            .go();
+
+    test('combine Undo keeps a credit the diver pointed at another dive '
+        'since', () async {
+      await seedCourse();
+      await dive('a', 9);
+      await dive('b', 10);
+      await dive('c', 14);
+      await credit('r1', 'a');
+      await credit('r3', 'b');
+      final service = DiveMergeService(diveRepo);
+      final outcome = await service.apply(['a', 'b']);
+      final mergedId = outcome.mergedDive.id;
+      // The diver moves the combined dive's r3 credit to dive c.
+      await uncredit('r3', mergedId);
+      await credit('r3', 'c');
+
+      await service.undo(outcome.snapshot);
+
+      expect(await credits(), {
+        'a': {'r1'},
+        'c': {'r3'},
+      });
+    });
+
+    test('consolidation Undo keeps what the diver changed on the target '
+        'since, and moves back what the fold moved', () async {
+      await seedCourse();
+      await dive('t', 9);
+      await dive('s', 9);
+      await credit('r1', 't');
+      await credit('r3', 's');
+      final service = DiveConsolidationService(diveRepo);
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+      // The diver takes the target's own r1 credit off it.
+      await uncredit('r1', 't');
+
+      await service.undo(outcome.snapshot);
+
+      expect(await credits(), {
+        's': {'r3'},
+      });
+    });
   });
 
   group('photo species tags (bug 4)', () {
@@ -570,6 +623,37 @@ void main() {
       expect((await tagRow('tt')).sightingId, 'st');
       expect((await tagRow('ts-turtle')).sightingId, 'ss-turtle');
       expect((await tagRow('ts-ray')).sightingId, 'ss-ray');
+    });
+
+    test('consolidation Undo keeps a tag the diver moved to another sighting '
+        'of the target since', () async {
+      await dive('t', 9);
+      await dive('s', 9);
+      // Two turtle sightings on the target; the fold points at the first.
+      await sighting('st', 't', 'turtle');
+      await sighting('su', 't', 'turtle');
+      await sighting('ss-turtle', 's', 'turtle');
+      await photo('mt', 't');
+      await photo('ms', 's');
+      await tag('tt', 'mt', 'turtle', 'st');
+      await tag('ts-turtle', 'ms', 'turtle', 'ss-turtle');
+      final service = DiveConsolidationService(diveRepo);
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+      expect((await tagRow('ts-turtle')).sightingId, 'st');
+      // The diver moves both tags to the target's other turtle sighting.
+      for (final id in ['tt', 'ts-turtle']) {
+        await (db.update(db.mediaSpecies)..where((t) => t.id.equals(id))).write(
+          const MediaSpeciesCompanion(sightingId: Value('su')),
+        );
+      }
+
+      await service.undo(outcome.snapshot);
+
+      expect((await tagRow('tt')).sightingId, 'su');
+      expect((await tagRow('ts-turtle')).sightingId, 'su');
     });
   });
 

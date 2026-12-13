@@ -50,6 +50,7 @@ class DiveMergeSnapshot {
     this.planLinks = const [],
     this.speciesTagRows = const [],
     this.findings = const DiveFoldFindings(),
+    this.foldedDives = const {},
   });
 
   /// The id assigned to the new merged dive.
@@ -155,6 +156,13 @@ class DiveMergeSnapshot {
   /// which cascade with the dive, for an undo to restore.
   final DiveFoldFindings findings;
 
+  /// The dives a fold moves onto the dive it keeps, in its order of
+  /// precedence (a combine's earliest segment first, a consolidation's
+  /// secondaries as given), each with the seconds it is moved along the
+  /// kept dive's timeline. An undo reads from it what the fold itself left
+  /// on the kept dive, so a change the diver made there since is kept.
+  final Map<String, int> foldedDives;
+
   /// The sync key (entity type, record id) of every data source, tide record,
   /// health record and gear link, the children an undo restores by a verbatim batch insert
   /// and then marks pending (#2670).
@@ -168,11 +176,14 @@ class DiveMergeSnapshot {
 
   /// Reads (does not mutate) every row belonging to [diveIds] so a merge
   /// can later be applied and, if needed, undone.
+  ///
+  /// [foldedDives] is recorded as [DiveMergeSnapshot.foldedDives].
   static Future<DiveMergeSnapshot> capture(
     AppDatabase db,
     List<String> diveIds,
-    String mergedDiveId,
-  ) async {
+    String mergedDiveId, {
+    Map<String, int> foldedDives = const {},
+  }) async {
     final series = ProfileSeriesRepository(
       database: db,
       syncRepository: SyncRepository(database: db),
@@ -255,6 +266,7 @@ class DiveMergeSnapshot {
         for (final r in sightingRows) r.id,
       ]),
       findings: await DiveFoldFindings.read(db, diveIds),
+      foldedDives: foldedDives,
     );
   }
 }

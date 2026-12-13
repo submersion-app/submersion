@@ -112,6 +112,32 @@ void main() {
 
       expect(await scenarios(), {'lab-a': ('a', 600), 'lab-b': ('b', 300)});
     });
+
+    test('its undo keeps an edit made on the merged dive since, the branch '
+        'point moved back by the segment offset', () async {
+      await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+      await seedDive('b', entry: DateTime.utc(2026, 7, 1, 10), runtimeMin: 20);
+      await seedScenario('lab-b', diveId: 'b', branchSeconds: 300);
+      final merge = DiveMergeService(diveRepo);
+      final outcome = await merge.apply(['a', 'b']);
+      // The diver moves the branch point 2 minutes later and renames it.
+      await (db.update(
+        db.diveScenarios,
+      )..where((t) => t.id.equals('lab-b'))).write(
+        const DiveScenariosCompanion(
+          branchSeconds: Value(3600 + 420),
+          name: Value('Later switch'),
+        ),
+      );
+
+      await merge.undo(outcome.snapshot);
+
+      expect(await scenarios(), {'lab-b': ('b', 420)});
+      final row = await (db.select(
+        db.diveScenarios,
+      )..where((t) => t.id.equals('lab-b'))).getSingle();
+      expect(row.name, 'Later switch');
+    });
   });
 
   group('a combine', () {

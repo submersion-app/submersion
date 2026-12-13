@@ -159,7 +159,14 @@ class DiveConsolidationService {
       alignment: alignment,
       classified: classification,
     );
-    final snapshot = await DiveMergeSnapshot.capture(_db, allIds, targetDiveId);
+    final snapshot = await DiveMergeSnapshot.capture(
+      _db,
+      allIds,
+      targetDiveId,
+      foldedDives: {
+        for (final id in secondaryDiveIds) id: plan.offsetsSeconds[id] ?? 0,
+      },
+    );
     final now = DateTime.now().millisecondsSinceEpoch;
     final nowDt = DateTime.now();
 
@@ -1290,6 +1297,18 @@ class DiveConsolidationService {
       // The target's scenarios, its own and those the fold moved, as they
       // stand now: the REPLACE cascades them away too.
       final scenariosNow = await _scenarios.read([mergedId]);
+      // Its credits and the captured species tags as they stand too, so
+      // what the diver changed since the fold is told from what the fold
+      // left, and kept.
+      final creditsNow = await DiveFoldCredits(
+        _db,
+        _sync,
+      ).readCredits([mergedId]);
+      final tagsNow = await readSightingTagsBeforeUndo(
+        _db,
+        snapshot.speciesTagRows,
+        keptDiveId: mergedId,
+      );
 
       // Tombstone the consolidation-created child rows (ids NOT in the
       // snapshot) before deleting them. The target dive survives the undo,
@@ -1712,6 +1731,7 @@ class DiveConsolidationService {
         captured: snapshot.scenarioRows,
         current: scenariosNow,
         survivingDiveId: mergedId,
+        offsets: snapshot.foldedDives,
         now: now,
       );
       // Credits, plan links, photo tags' sightings and finding dismissals,
@@ -1720,6 +1740,9 @@ class DiveConsolidationService {
         credits: snapshot.courseCreditRows,
         planLinks: snapshot.planLinks,
         keptDiveId: mergedId,
+        foldOrder: [...snapshot.foldedDives.keys],
+        keptCreditsBefore: creditsNow,
+        keptDiveSurvives: true,
         now: now,
       );
       await restoreSightingTags(
@@ -1727,6 +1750,7 @@ class DiveConsolidationService {
         _sync,
         snapshot.speciesTagRows,
         keptDiveId: mergedId,
+        before: tagsNow,
         now: now,
       );
       await snapshot.findings.restore(_db, _sync, now: now);

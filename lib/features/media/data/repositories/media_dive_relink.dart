@@ -110,15 +110,56 @@ Future<void> relinkSightingTags(
   }
 }
 
-/// Undoes [relinkSightingTags] once the captured sightings exist again:
-/// each tag in [captured] that is on no sighting, or on one of
-/// [keptDiveId]'s, points at its own again, with its mark. A tag the diver
-/// has linked to another dive's sighting since, or removed, is left alone.
+/// The species tags of [captured] and the kept dive's sightings, as they
+/// stood before an undo touched the dive a fold kept: what
+/// [restoreSightingTags] compares with what the fold left there.
+typedef SightingTagsBeforeUndo = ({
+  Map<String, MediaSpecy> tags,
+  Map<String, String> keptSightingBySpecies,
+});
+
+/// Reads [SightingTagsBeforeUndo] for [captured], a fold's captured tags,
+/// and [keptDiveId], the dive it kept. Call it before the undo writes.
+Future<SightingTagsBeforeUndo> readSightingTagsBeforeUndo(
+  AppDatabase db,
+  List<MediaSpecy> captured, {
+  required String keptDiveId,
+}) async {
+  final tags = <String, MediaSpecy>{};
+  for (final chunk in seriesIdChunks([for (final t in captured) t.id])) {
+    for (final row in await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.id.isIn(chunk))).get()) {
+      tags[row.id] = row;
+    }
+  }
+  final bySpecies = <String, String>{};
+  for (final s
+      in await (db.select(db.sightings)
+            ..where((t) => t.diveId.equals(keptDiveId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get()) {
+    bySpecies.putIfAbsent(s.speciesId, () => s.id);
+  }
+  return (tags: tags, keptSightingBySpecies: bySpecies);
+}
+
+/// Undoes [relinkSightingTags] once the captured sightings exist again.
+///
+/// A tag still as the fold left it ([before], read before the undo wrote)
+/// points at its own sighting again, with its mark: one the fold relinked
+/// to the kept dive's sighting of its species, or one already on the kept
+/// dive that the fold left alone. A tag the diver has changed since, linked
+/// to another sighting (of any dive) or unlinked, keeps that choice while
+/// the sighting it names survives the undo; one naming a sighting the undo
+/// removed (the combined dive's) goes back to its own. A tag removed since
+/// stays removed.
 Future<void> restoreSightingTags(
   AppDatabase db,
   SyncRepository sync,
   List<MediaSpecy> captured, {
   required String keptDiveId,
+  required SightingTagsBeforeUndo before,
   required int now,
 }) async {
   Future<Sighting?> sightingOf(String? id) async => id == null
@@ -127,23 +168,35 @@ Future<void> restoreSightingTags(
           db.sightings,
         )..where((t) => t.id.equals(id))).getSingleOrNull();
   for (final was in captured) {
+    final then = before.tags[was.id];
+    if (then == null) continue;
+    final wasOnKept = (await sightingOf(was.sightingId))?.diveId == keptDiveId;
+    final foldLeft = wasOnKept
+        ? then.sightingId == was.sightingId &&
+              then.createdSighting == was.createdSighting
+        : then.createdSighting == null &&
+              then.sightingId == before.keptSightingBySpecies[was.speciesId];
+    var sightingId = was.sightingId;
+    var createdSighting = was.createdSighting;
+    if (!foldLeft &&
+        (then.sightingId == null ||
+            await sightingOf(then.sightingId) != null)) {
+      sightingId = then.sightingId;
+      createdSighting = then.createdSighting;
+    }
+    if (sightingId != null && await sightingOf(sightingId) == null) continue;
     final current = await (db.select(
       db.mediaSpecies,
     )..where((t) => t.id.equals(was.id))).getSingleOrNull();
-    if (current == null) continue;
-    if (current.sightingId == was.sightingId &&
-        current.createdSighting == was.createdSighting) {
+    if (current == null ||
+        (current.sightingId == sightingId &&
+            current.createdSighting == createdSighting)) {
       continue;
     }
-    // The undo's delete usually clears the link already (FK SET NULL); a
-    // link still naming the kept dive's sighting is the fold's own.
-    final linked = await sightingOf(current.sightingId);
-    if (linked != null && linked.diveId != keptDiveId) continue;
-    if (await sightingOf(was.sightingId) == null) continue;
     await (db.update(db.mediaSpecies)..where((t) => t.id.equals(was.id))).write(
       MediaSpeciesCompanion(
-        sightingId: Value(was.sightingId),
-        createdSighting: Value(was.createdSighting),
+        sightingId: Value(sightingId),
+        createdSighting: Value(createdSighting),
       ),
     );
     await sync.markRecordPending(

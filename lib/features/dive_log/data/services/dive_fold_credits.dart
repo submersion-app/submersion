@@ -96,20 +96,39 @@ class DiveFoldCredits {
     await _movePlanLinks(from, toDiveId, now);
   }
 
-  Future<void> _moveCredits(List<String> from, String toDiveId, int now) async {
-    final rows = await readCredits(from)
+  /// The ids of [rows], the credits of the dives [from] folds, that a fold
+  /// moves onto a dive holding [kept]: in [from]'s order of precedence, then
+  /// oldest first, the first credit for a course the dive does not credit
+  /// yet. The rest go. [move] writes this, and [restore] reads it again to
+  /// tell a credit the fold moved from one it dropped.
+  static Set<String> _plannedMoves(
+    List<CourseRequirementDiveRow> rows,
+    List<CourseRequirementDiveRow> kept,
+    List<String> from,
+    Map<String, String> courseOf,
+  ) {
+    final ordered = [...rows]
       ..sort((a, b) {
         final byDive = from.indexOf(a.diveId).compareTo(from.indexOf(b.diveId));
         return byDive != 0 ? byDive : a.createdAt.compareTo(b.createdAt);
       });
+    final credited = {for (final r in kept) courseOf[r.requirementId]};
+    return {
+      for (final row in ordered)
+        if (credited.add(courseOf[row.requirementId])) row.id,
+    };
+  }
+
+  Future<void> _moveCredits(List<String> from, String toDiveId, int now) async {
+    final rows = await readCredits(from);
     if (rows.isEmpty) return;
     final kept = await readCredits([toDiveId]);
     final courseOf = await _coursesOf({
       for (final r in [...rows, ...kept]) r.requirementId,
     });
-    final credited = {for (final r in kept) courseOf[r.requirementId]};
+    final moved = _plannedMoves(rows, kept, from, courseOf);
     for (final row in rows) {
-      if (credited.add(courseOf[row.requirementId])) {
+      if (moved.contains(row.id)) {
         final id = CourseRequirementRepository.linkIdFor(
           row.requirementId,
           toDiveId,
@@ -185,35 +204,77 @@ class DiveFoldCredits {
   }
 
   /// Puts [credits] and [planLinks], read before a fold onto [keptDiveId],
-  /// back on their own dives, which must exist again. The credits the fold
-  /// gave [keptDiveId] go, tombstoned. A plan link the diver has pointed at
-  /// another dive since stays where it is, and one already back is not
-  /// written again.
+  /// back on their own dives, which must exist again. [foldOrder] is the
+  /// order of precedence the fold moved the credits in.
+  ///
+  /// A credit the fold moved goes back only while the one it made on
+  /// [keptDiveId] still stands in [keptCreditsBefore], the kept dive's
+  /// credits as they were before the undo touched it: one the diver removed
+  /// since, or pointed at another dive, stays as they left it. A credit the
+  /// fold dropped, its course already credited, comes back. When the kept
+  /// dive survives the undo ([keptDiveSurvives], a consolidation's target,
+  /// whose REPLACE cascades its credits away), its credits come back as
+  /// they were before the undo, less the fold's. A plan link the diver has
+  /// pointed at another dive since stays where it is, and one already back
+  /// is not written again.
   Future<void> restore({
     required List<CourseRequirementDiveRow> credits,
     required List<PlanDiveLink> planLinks,
     required String keptDiveId,
+    required List<String> foldOrder,
+    required List<CourseRequirementDiveRow> keptCreditsBefore,
+    required bool keptDiveSurvives,
     required int now,
   }) async {
-    final capturedIds = {for (final r in credits) r.id};
-    for (final row in credits) {
-      if (row.diveId == keptDiveId) continue;
+    final folded = [
+      for (final r in credits)
+        if (r.diveId != keptDiveId) r,
+    ];
+    final keptAtFold = [
+      for (final r in credits)
+        if (r.diveId == keptDiveId) r,
+    ];
+    final courseOf = await _coursesOf({
+      for (final r in [...credits, ...keptCreditsBefore]) r.requirementId,
+    });
+    final moved = _plannedMoves(folded, keptAtFold, [
+      for (final id in foldOrder)
+        if (id != keptDiveId) id,
+    ], courseOf);
+    final standing = {for (final r in keptCreditsBefore) r.id};
+    final foldMade = <String>{};
+    final back = <CourseRequirementDiveRow>[];
+    for (final row in folded) {
+      if (!moved.contains(row.id)) {
+        back.add(row);
+        continue;
+      }
       final movedId = CourseRequirementRepository.linkIdFor(
         row.requirementId,
         keptDiveId,
       );
-      if (capturedIds.contains(movedId)) continue;
+      if (!standing.contains(movedId)) continue;
+      foldMade.add(movedId);
+      back.add(row);
+    }
+    if (keptDiveSurvives) {
+      back.addAll([
+        for (final r in keptCreditsBefore)
+          if (!foldMade.contains(r.id)) r,
+      ]);
+    }
+    for (final id in foldMade) {
       // Tombstoned even when already gone: an undo's dive delete or REPLACE
       // cascades it away locally without telling peers.
       await (_db.delete(
         _db.courseRequirementDives,
-      )..where((t) => t.id.equals(movedId))).go();
+      )..where((t) => t.id.equals(id))).go();
       await _sync.logDeletion(
         entityType: 'courseRequirementDives',
-        recordId: movedId,
+        recordId: id,
       );
     }
-    for (final row in credits) {
+    for (final row in back) {
       if (!await _exists(_db.dives, row.diveId) ||
           !await _exists(_db.courseRequirements, row.requirementId)) {
         continue;

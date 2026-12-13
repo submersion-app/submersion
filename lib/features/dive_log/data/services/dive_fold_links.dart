@@ -151,29 +151,40 @@ class DiveScenarioFold {
     }
   }
 
-  /// Puts each of [captured] back on the dive and branch point it had, as
-  /// it stands now in [current], the scenarios read off the dive that
-  /// received them before the undo touched it. A scenario deleted since
-  /// stays deleted, and an edit made since is kept. One added since stays
-  /// on [survivingDiveId], or goes with the dive when none survives.
+  /// Puts each of [captured] back on the dive it had, as it stands now in
+  /// [current], the scenarios read off the dive that received them before
+  /// the undo touched it. A scenario deleted since stays deleted, and every
+  /// edit made since is kept: a branch point the diver moved on the combined
+  /// timeline goes back by the fold's offset for its dive ([offsets]), and
+  /// one they did not touch returns exactly where it was. One the fold left
+  /// where it was (the kept dive's own), or one added since, stays on
+  /// [survivingDiveId] as it stands, or goes with the dive when none
+  /// survives.
   Future<void> restore({
     required List<DiveScenario> captured,
     required List<DiveScenario> current,
     required String? survivingDiveId,
+    required Map<String, int> offsets,
     required int now,
   }) async {
     final before = {for (final r in captured) r.id: r};
     for (final row in current) {
       final was = before[row.id];
-      if (was == null && row.diveId != survivingDiveId) continue;
+      if (was == null || was.diveId == row.diveId) {
+        if (row.diveId != survivingDiveId) continue;
+        await _write(row, now: now, replace: true);
+        continue;
+      }
+      final offset = offsets[was.diveId] ?? 0;
+      final foldBranch = math.max(0, was.branchSeconds + offset);
       await _write(
-        was == null
-            ? row
-            : row.copyWith(
-                diveId: was.diveId,
-                branchSeconds: was.branchSeconds,
-                updatedAt: now,
-              ),
+        row.copyWith(
+          diveId: was.diveId,
+          branchSeconds: row.branchSeconds == foldBranch
+              ? was.branchSeconds
+              : math.max(0, row.branchSeconds - offset),
+          updatedAt: now,
+        ),
         now: now,
         replace: true,
       );

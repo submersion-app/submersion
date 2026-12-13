@@ -1666,6 +1666,45 @@ void main() {
       });
     });
 
+    test('keeps the computer a backup names an event by: the <source> '
+        'ordinal of the dive it owns', () async {
+      // A full backup names an event's computer by its <source> ordinal, and
+      // the restore resolves it; a resync of that backup reads the same
+      // ordinal, which on the one-source dive it rewrites is that source.
+      final diveId = await seedDive(notes: '', buddy: '');
+      await seedComputer('comp-1');
+      await seedSource(diveId, id: 'src-1', computerId: 'comp-1');
+
+      await service.applyReimport(
+        diveId: diveId,
+        diveData: {
+          'dateTime': DateTime(2026, 9, 1, 9),
+          'profileEvents': [
+            {
+              'eventType': 'ppO2High',
+              'timestamp': 60,
+              'value': 1.7,
+              'computerOrdinal': 0,
+            },
+            {'eventType': 'decoStopStart', 'timestamp': 120},
+          ],
+        },
+        now: DateTime(2026, 9, 3),
+      );
+
+      final events = await (db.select(
+        db.diveProfileEvents,
+      )..where((t) => t.diveId.equals(diveId))).get();
+      expect(
+        events.singleWhere((e) => e.eventType == 'ppO2High').computerId,
+        'comp-1',
+      );
+      expect(
+        events.singleWhere((e) => e.eventType == 'decoStopStart').computerId,
+        isNull,
+      );
+    });
+
     test('keeps a user-authored annotation without re-stamping it', () async {
       // No scope reaches a user event on a peer inside the compatibility
       // floor, and a fresh stamp would let this copy beat a peer's move.
