@@ -30,6 +30,12 @@ Map<String, Object?> tripDocument(Trip t) => {
   'divers_sharing_cylinders': t.diversSharingCylinders,
   'dives_per_day_target': t.divesPerDayTarget,
   'parent_trip_id': t.parentTripId,
+  // The trip's own visibility scale (issue #5543); null is "Use my
+  // default". The thresholds are read only while it is custom.
+  'visibility_scale': t.visibilityScalePreset?.name,
+  'visibility_excellent_m': t.visibilityExcellentM,
+  'visibility_good_m': t.visibilityGoodM,
+  'visibility_moderate_m': t.visibilityModerateM,
 };
 
 Map<String, Object?> itineraryDayDocument(ItineraryDay d) => {

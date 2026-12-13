@@ -8808,6 +8808,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Preciso';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Scala $scale (dal viaggio)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Scala $scale (da $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Scala $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp. acqua';
 
   @override
@@ -31804,6 +31819,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Suggerisce le specie nelle tue foto. Funziona su questo dispositivo. Le tue foto non lo lasciano mai.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installa ffmpeg per identificare le specie anche nei tuoi video.';
+
+  @override
   String get settings_speciesId_model => 'Modello';
 
   @override
@@ -38542,6 +38561,60 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'es. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Scala di visibilità';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Usa la mia scala predefinita';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Le tue scale dalle Impostazioni, per tipo di acqua';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un chip.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Rivalutare la visibilità?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Alcune immersioni di questo viaggio sono state valutate con un chip di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$band: $from diventa $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Rivaluta';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Lascia com’è';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni rivalutate',
+      one: '$count immersione rivalutata',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'es. Egitto, Mar Rosso';
 
   @override
@@ -42813,6 +42886,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitazioni';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get diveLog_edit_label_humidity => 'Umidità';
 
   @override
@@ -42853,6 +42929,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitazioni';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Condizioni meteo';
 
   @override
   String get diveLog_detail_label_humidity => 'Umidità';
@@ -42926,6 +43005,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Grandine';
+
+  @override
+  String get enum_weatherCondition_fog => 'Nebbia';
+
+  @override
+  String get enum_weatherCondition_haze => 'Foschia';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tempesta';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Temporale';
 
   @override
   String get columnConfig_title => 'Campi elenco dettagli immersioni';
@@ -49605,6 +49696,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitazioni';
 
   @override
+  String get enum_diveField_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get enum_diveField_humidity => 'Umidità';
 
   @override
@@ -49792,6 +49886,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Condizioni';
 
   @override
   String get enum_diveField_humidity_short => 'Umid.';
@@ -61719,6 +61816,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pioggia, neve e altre precipitazioni nelle tue immersioni';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'Condizioni meteo';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Nebbia, foschia e tempeste nelle tue immersioni; un\'immersione con più condizioni conta per ciascuna';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Velocità del vento';
 
   @override
@@ -64263,6 +64367,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protezione termica';
 
   @override
+  String get query_dives_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get query_dives_favorite => 'Preferita';
 
   @override
@@ -65371,6 +65478,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'precipitazioni';
+
+  @override
+  String get rules_field_weatherConditions => 'condizioni meteo';
 
   @override
   String get rules_field_humidity => 'umidità';
@@ -67797,6 +67907,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Foto dell\'attrezzatura rimosse';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilità rivalutata sulla scala del viaggio';
 
   @override
   String get changeLog_label_updatePlannedDives =>

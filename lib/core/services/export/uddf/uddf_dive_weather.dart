@@ -4,9 +4,11 @@ import 'package:submersion/core/constants/enum_display_lookup.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 
-/// A dive's wind, cloud cover, precipitation, humidity, weather description
-/// and the code, source and time of a weather fetch in UDDF (#5680).
+/// A dive's wind, cloud cover, precipitation, weather conditions, humidity,
+/// weather description and the code, source and time of a weather fetch in
+/// UDDF (#5578, #5680).
 ///
 /// UDDF has no elements for these. Submersion writes its own inside the
 /// dive's `<informationbeforedive>`, beside the standard `airtemperature`
@@ -20,6 +22,7 @@ abstract final class UddfDiveWeather {
     'winddirection': 'windDirection',
     'cloudcover': 'cloudCover',
     'precipitation': 'precipitation',
+    'weathercondition': 'weatherConditions',
     'humidity': 'humidity',
     'weatherdescription': 'weatherDescription',
     'weathercode': 'weatherCode',
@@ -31,7 +34,8 @@ abstract final class UddfDiveWeather {
   static Iterable<String> get elementNames => elementToMapKey.keys;
 
   /// Writes each of [dive]'s weather fields that is set. Precipitation
-  /// [Precipitation.none] is the same as unset and is not written.
+  /// [Precipitation.none] is the same as unset and is not written. Each
+  /// weather condition gets its own element, in declaration order.
   ///
   /// Wind speed and humidity keep every digit: wind is stored in m/s, so a
   /// speed the diver entered in knots or km/h comes back exactly only
@@ -40,20 +44,22 @@ abstract final class UddfDiveWeather {
     final precipitation = dive.precipitation == Precipitation.none
         ? null
         : dive.precipitation;
-    final values = {
-      'windspeed': dive.windSpeed?.toString(),
-      'winddirection': dive.windDirection?.name,
-      'cloudcover': dive.cloudCover?.name,
-      'precipitation': precipitation?.name,
-      'humidity': dive.humidity?.toString(),
-      'weatherdescription': dive.weatherDescription,
-      'weathercode': dive.weatherCode?.toString(),
-      'weathersource': dive.weatherSource?.name,
-      'weatherfetchedat': dive.weatherFetchedAt?.toUtc().toIso8601String(),
-    };
-    for (final MapEntry(:key, :value) in values.entries) {
+    final values = <(String, String?)>[
+      ('windspeed', dive.windSpeed?.toString()),
+      ('winddirection', dive.windDirection?.name),
+      ('cloudcover', dive.cloudCover?.name),
+      ('precipitation', precipitation?.name),
+      for (final c in WeatherCondition.values)
+        if (dive.weatherConditions.contains(c)) ('weathercondition', c.name),
+      ('humidity', dive.humidity?.toString()),
+      ('weatherdescription', dive.weatherDescription),
+      ('weathercode', dive.weatherCode?.toString()),
+      ('weathersource', dive.weatherSource?.name),
+      ('weatherfetchedat', dive.weatherFetchedAt?.toUtc().toIso8601String()),
+    ];
+    for (final (element, value) in values) {
       if (value == null || value.trim().isEmpty) continue;
-      builder.element(key, nest: value);
+      builder.element(element, nest: value);
     }
   }
 
@@ -62,7 +68,8 @@ abstract final class UddfDiveWeather {
   ///
   /// Enums match by name or English display name ("Partly Cloudy"), in any
   /// case, as the CSV import reads them, and come back as the canonical
-  /// `Enum.name`. The fetch time comes back in UTC. An unknown name, a
+  /// `Enum.name`. Weather conditions come back as a set, matched by name in
+  /// any case. The fetch time comes back in UTC. An unknown name, a
   /// number or time that does not parse, a negative wind speed, a humidity
   /// outside 0 to 100, a weather code outside WMO's 0 to 99 and blank text
   /// are left out.
@@ -74,6 +81,9 @@ abstract final class UddfDiveWeather {
     final humidity = UddfImportParsers.parseUddfDouble(text('humidity'));
     final code = int.tryParse(text('weathercode') ?? '');
     final fetchedAtText = text('weatherfetchedat');
+    final conditions = parseWeatherConditionNames(
+      before.findElements('weathercondition').map((e) => e.innerText),
+    );
     // Keyed by element, so every key read returns is one [elementToMapKey]
     // names.
     final values = <String, Object?>{
@@ -93,6 +103,7 @@ abstract final class UddfDiveWeather {
         (v) => v.displayName,
         text('precipitation'),
       )?.name,
+      'weathercondition': conditions.isEmpty ? null : conditions,
       'humidity': humidity != null && humidity >= 0 && humidity <= 100
           ? humidity
           : null,

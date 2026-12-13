@@ -298,6 +298,10 @@ class Dive extends Equatable {
   final CurrentDirection? windDirection;
   final CloudCover? cloudCover;
   final Precipitation? precipitation;
+
+  /// Fog, haze, storm or thunderstorm, any combination (issue #5578). Empty
+  /// when none was recorded.
+  final Set<WeatherCondition> weatherConditions;
   final double? humidity; // 0-100
   final String? weatherDescription;
 
@@ -420,6 +424,7 @@ class Dive extends Equatable {
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions = const {},
     this.humidity,
     this.weatherDescription,
     this.weatherCode,
@@ -1089,6 +1094,7 @@ class Dive extends Equatable {
     bool clearCloudCover = false,
     Precipitation? precipitation,
     bool clearPrecipitation = false,
+    Set<WeatherCondition>? weatherConditions,
     double? humidity,
     bool clearHumidity = false,
     String? weatherDescription,
@@ -1261,6 +1267,7 @@ class Dive extends Equatable {
       precipitation: clearPrecipitation
           ? null
           : (precipitation ?? this.precipitation),
+      weatherConditions: weatherConditions ?? this.weatherConditions,
       humidity: clearHumidity ? null : (humidity ?? this.humidity),
       weatherDescription: clearWeatherDescription
           ? null
@@ -1388,6 +1395,7 @@ class Dive extends Equatable {
     windDirection,
     cloudCover,
     precipitation,
+    weatherConditions,
     humidity,
     weatherDescription,
     weatherCode,

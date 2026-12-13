@@ -21,6 +21,7 @@ void main() {
     int? weatherCode,
     WeatherSource? weatherSource,
     DateTime? weatherFetchedAt,
+    Set<WeatherCondition> weatherConditions = const {},
   }) => Dive(
     id: 'dive-a',
     diveNumber: 1,
@@ -37,6 +38,7 @@ void main() {
     weatherCode: weatherCode,
     weatherSource: weatherSource,
     weatherFetchedAt: weatherFetchedAt,
+    weatherConditions: weatherConditions,
   );
 
   final writers = <String, Future<String> Function(List<Dive>)>{
@@ -88,6 +90,24 @@ void main() {
         expect(restored['weatherCode'], 95);
         expect(restored['weatherSource'], 'openMeteo');
         expect(restored['weatherFetchedAt'], fetchedAt);
+      });
+
+      test('restores the weather conditions (#5578)', () async {
+        final xml = await write([
+          dive(
+            weatherConditions: const {
+              WeatherCondition.thunderstorm,
+              WeatherCondition.fog,
+            },
+          ),
+        ]);
+
+        expect('<weathercondition>'.allMatches(xml), hasLength(2));
+        final restored = await restore(xml);
+        expect(restored['weatherConditions'], {
+          WeatherCondition.fog,
+          WeatherCondition.thunderstorm,
+        });
       });
 
       test('keeps knots wind and fractional humidity exact', () async {

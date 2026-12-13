@@ -667,6 +667,10 @@ const _submersionNative = CsvPreset(
           targetField: 'swellMaxMeters',
         ),
         ColumnMapping(
+          sourceColumn: DiveCsvColumns.weatherConditions,
+          targetField: 'weatherConditions',
+        ),
+        ColumnMapping(
           sourceColumn: DiveCsvColumns.diveType,
           targetField: 'diveTypeNames',
         ),

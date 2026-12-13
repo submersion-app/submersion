@@ -122,7 +122,7 @@ void main() {
     expect(service.requested, ['v1']);
   });
 
-  testWidgets('on Linux a video is never asked for: it has no player', (
+  testWidgets('on Linux without ffmpeg a video is never asked for', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;

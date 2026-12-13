@@ -8787,6 +8787,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Pontos';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale skála (az útról)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale skála ($trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale skála';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Víz hőm.';
 
   @override
@@ -31628,6 +31643,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
+
+  @override
   String get settings_speciesId_model => 'Modell';
 
   @override
@@ -38320,6 +38339,60 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'pl. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Látótávolság-skála';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Saját alapértelmezett skálám';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'A Beállítások skálái, víztípus szerint';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '$count merülés',
+    );
+    return '$band: $from helyett $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Újraértékelés';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Maradjon, ahogy van';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés újraértékelve',
+      one: '$count merülés újraértékelve',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'pl. Egyiptom, Vörös-tenger';
 
   @override
@@ -42567,6 +42640,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Csapadék';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get diveLog_edit_label_humidity => 'Páratartalom';
 
   @override
@@ -42606,6 +42682,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Csapadék';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Időjárási jelenségek';
 
   @override
   String get diveLog_detail_label_humidity => 'Páratartalom';
@@ -42679,6 +42758,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Jégeső';
+
+  @override
+  String get enum_weatherCondition_fog => 'Köd';
+
+  @override
+  String get enum_weatherCondition_haze => 'Pára';
+
+  @override
+  String get enum_weatherCondition_storm => 'Vihar';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Zivatar';
 
   @override
   String get columnConfig_title => 'Merülési lista mezői';
@@ -49320,6 +49411,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveField_precipitation => 'Csapadék';
 
   @override
+  String get enum_diveField_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get enum_diveField_humidity => 'Páratartalom';
 
   @override
@@ -49507,6 +49601,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Csap.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Jelenségek';
 
   @override
   String get enum_diveField_humidity_short => 'Pára';
@@ -61364,6 +61461,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Eső, hó és egyéb csapadék merüléseid során';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Időjárási jelenségek';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Köd, pára és vihar a merüléseiden; a több jelenséggel járó merülés mindegyiknél számít';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Szélsebesség';
 
   @override
@@ -63897,6 +64002,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_exposureProtection => 'Hővédelem';
 
   @override
+  String get query_dives_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get query_dives_favorite => 'Kedvenc';
 
   @override
@@ -65000,6 +65108,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'csapadék';
+
+  @override
+  String get rules_field_weatherConditions => 'időjárási jelenségek';
 
   @override
   String get rules_field_humidity => 'páratartalom';
@@ -67401,6 +67512,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Felszerelésfotók eltávolítva';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Látótávolság újraértékelve az út skáláján';
 
   @override
   String get changeLog_label_updatePlannedDives =>

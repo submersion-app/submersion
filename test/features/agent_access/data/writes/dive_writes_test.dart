@@ -182,6 +182,7 @@ void main() {
       'wind_direction': 'east',
       'cloud_cover': 'partlyCloudy',
       'precipitation': 'drizzle',
+      'weather_conditions': ['fog', 'storm'],
       'humidity_percent': 80.0,
       'weather_code': 51,
       'surface_pressure_bar': 1.01,

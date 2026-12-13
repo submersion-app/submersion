@@ -8627,6 +8627,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'מדויק';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'סולם $scale (מהטיול)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'סולם $scale (מ$trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'סולם $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'טמפ\' מים';
 
   @override
@@ -31015,6 +31030,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
+
+  @override
   String get settings_speciesId_model => 'מודל';
 
   @override
@@ -37587,6 +37606,60 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'לדוגמה, MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'סולם ראות';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'הסולם המוגדר שלי';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'הסולמות שלך מההגדרות, לפי סוג המים';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.';
+
+  @override
+  String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$band: $from הופך ל־$to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'דירוג מחדש';
+
+  @override
+  String get trips_visibilityReRate_keep => 'להשאיר כפי שנרשם';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות דורגו מחדש',
+      one: 'צלילה אחת דורגה מחדש',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'לדוגמה, מצרים, ים סוף';
 
   @override
@@ -41772,6 +41845,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'משקעים';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get diveLog_edit_label_humidity => 'לחות';
 
   @override
@@ -41811,6 +41887,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'משקעים';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get diveLog_detail_label_humidity => 'לחות';
@@ -41882,6 +41961,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ברד';
+
+  @override
+  String get enum_weatherCondition_fog => 'ערפל';
+
+  @override
+  String get enum_weatherCondition_haze => 'אובך';
+
+  @override
+  String get enum_weatherCondition_storm => 'סערה';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'סופת רעמים';
 
   @override
   String get columnConfig_title => 'שדות רשימת פרטי צלילות';
@@ -48421,6 +48512,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveField_precipitation => 'משקעים';
 
   @override
+  String get enum_diveField_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get enum_diveField_humidity => 'לחות';
 
   @override
@@ -48608,6 +48702,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'משקעים';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'תופעות';
 
   @override
   String get enum_diveField_humidity_short => 'לחות';
@@ -60415,6 +60512,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'גשם, שלג ומשקעים אחרים בצלילות שלך';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'תופעות מזג אוויר';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ערפל, אובך וסערות בצלילות שלך; צלילה עם כמה תופעות נספרת בכל אחת';
+
+  @override
   String get insights_conditions_windSpeed_title => 'מהירות רוח';
 
   @override
@@ -62906,6 +63010,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_exposureProtection => 'הגנה תרמית';
 
   @override
+  String get query_dives_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get query_dives_favorite => 'מועדף';
 
   @override
@@ -64004,6 +64111,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'משקעים';
+
+  @override
+  String get rules_field_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get rules_field_humidity => 'לחות';
@@ -66384,6 +66494,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'הראות דורגה מחדש לפי סולם הטיול';
 
   @override
   String get changeLog_label_updatePlannedDives => 'צלילות מתוכננות עודכנו';

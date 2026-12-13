@@ -128,6 +128,7 @@ class LoadMapTest(unittest.TestCase):
             "libsecret-1.so.0",
             "libstdc++.so.6",
             "libepoxy.so.0",
+            "libmpv.so.2",
             "libfontconfig.so.1",
             "ld-linux-x86-64.so.2",
         ):

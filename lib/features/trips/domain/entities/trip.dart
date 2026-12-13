@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 
 /// Dive trip entity - represents a group of dives at a destination
 class Trip extends Equatable {
@@ -41,6 +42,18 @@ class Trip extends Equatable {
   /// reference: `CoverPhotoRepository` decides whether it still qualifies.
   /// Written only by the cover writer, never by a general save.
   final String? coverMediaId;
+
+  /// The visibility scale every dive on this trip reads on (issue #5543),
+  /// or null for "Use my default", the diver's own per-water-type scales.
+  /// A side trip with none takes its valid parent's.
+  final VisibilityScalePreset? visibilityScalePreset;
+
+  /// The trip's own Custom thresholds in metres. Kept when the preset moves
+  /// off Custom, so switching back restores them; read only while
+  /// [visibilityScalePreset] is [VisibilityScalePreset.custom].
+  final double? visibilityExcellentM;
+  final double? visibilityGoodM;
+  final double? visibilityModerateM;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -63,6 +76,10 @@ class Trip extends Equatable {
     this.divesPerDayTarget,
     this.parentTripId,
     this.coverMediaId,
+    this.visibilityScalePreset,
+    this.visibilityExcellentM,
+    this.visibilityGoodM,
+    this.visibilityModerateM,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -148,6 +165,28 @@ class Trip extends Equatable {
     return diff < 0 ? 0 : diff;
   }
 
+  /// The trip's own usable visibility scale (issue #5543), or null: none
+  /// set, or a Custom scale with a missing threshold or thresholds that do
+  /// not descend. Null lets the dive fall back (to the parent trip, then to
+  /// the diver), as a broken diver override falls back to salt.
+  VisibilityScale? get visibilityScale {
+    final preset = visibilityScalePreset;
+    if (preset == null) return null;
+    if (preset != VisibilityScalePreset.custom) {
+      return VisibilityScale.forPreset(preset);
+    }
+    final excellent = visibilityExcellentM;
+    final good = visibilityGoodM;
+    final moderate = visibilityModerateM;
+    if (excellent == null || good == null || moderate == null) return null;
+    final scale = VisibilityScale(
+      excellentAtOrAboveM: excellent,
+      goodAtOrAboveM: good,
+      moderateAtOrAboveM: moderate,
+    );
+    return scale.isValid ? scale : null;
+  }
+
   Trip copyWith({
     String? id,
     String? diverId,
@@ -167,6 +206,10 @@ class Trip extends Equatable {
     Object? divesPerDayTarget = _undefined,
     Object? parentTripId = _undefined,
     Object? coverMediaId = _undefined,
+    Object? visibilityScalePreset = _undefined,
+    Object? visibilityExcellentM = _undefined,
+    Object? visibilityGoodM = _undefined,
+    Object? visibilityModerateM = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -206,6 +249,18 @@ class Trip extends Equatable {
       coverMediaId: coverMediaId == _undefined
           ? this.coverMediaId
           : coverMediaId as String?,
+      visibilityScalePreset: visibilityScalePreset == _undefined
+          ? this.visibilityScalePreset
+          : visibilityScalePreset as VisibilityScalePreset?,
+      visibilityExcellentM: visibilityExcellentM == _undefined
+          ? this.visibilityExcellentM
+          : (visibilityExcellentM as num?)?.toDouble(),
+      visibilityGoodM: visibilityGoodM == _undefined
+          ? this.visibilityGoodM
+          : (visibilityGoodM as num?)?.toDouble(),
+      visibilityModerateM: visibilityModerateM == _undefined
+          ? this.visibilityModerateM
+          : (visibilityModerateM as num?)?.toDouble(),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -231,6 +286,10 @@ class Trip extends Equatable {
     divesPerDayTarget,
     parentTripId,
     coverMediaId,
+    visibilityScalePreset,
+    visibilityExcellentM,
+    visibilityGoodM,
+    visibilityModerateM,
     createdAt,
     updatedAt,
   ];

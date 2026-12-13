@@ -15,6 +15,7 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/domain/services/sighting_time_bound.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
@@ -104,6 +105,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_cancellat
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/imported_dive_trip.dart';
@@ -484,6 +486,19 @@ class UddfEntityImporter {
     }
     return null;
   }
+
+  /// The weather conditions a source gave (issue #5578): a set already
+  /// parsed, a list of names, or the column's own JSON. Anything else, and
+  /// unknown names, are none.
+  static Set<WeatherCondition> _weatherConditions(Object? value) =>
+      switch (value) {
+        final Set<WeatherCondition> set => set,
+        final String stored => decodeWeatherConditions(stored),
+        final Iterable<Object?> names => parseWeatherConditionNames(
+          names.whereType<String>(),
+        ),
+        _ => const {},
+      };
 
   /// [value] trimmed, or null when it is not a string or is blank.
   static String? _nonBlankString(Object? value) {
@@ -1084,6 +1099,12 @@ class UddfEntityImporter {
             ? TripType.fromName(tripTypeStr)
             : TripType.shore,
         notes: tripData['notes'] as String? ?? '',
+        visibilityScalePreset: tripVisibilityPresetFrom(
+          tripData['visibilityScale'] as String?,
+        ),
+        visibilityExcellentM: tripData['visibilityExcellentM'] as double?,
+        visibilityGoodM: tripData['visibilityGoodM'] as double?,
+        visibilityModerateM: tripData['visibilityModerateM'] as double?,
         createdAt: now,
         updatedAt: now,
       );
@@ -3338,6 +3359,7 @@ class UddfEntityImporter {
           diveData['precipitation'],
           Precipitation.values,
         ),
+        weatherConditions: _weatherConditions(diveData['weatherConditions']),
         humidity: asDoubleOrNull(diveData['humidity']),
         weatherDescription: _nonBlankString(diveData['weatherDescription']),
         weatherCode: switch (diveData['weatherCode']) {

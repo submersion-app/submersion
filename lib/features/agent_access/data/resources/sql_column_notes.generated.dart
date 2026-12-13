@@ -547,6 +547,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'visibility_min_meters': 'low end of a visibility range in meters, inclusive',
     'water_type': 'The dive\'s own water type',
     'weather_code': 'Raw WMO weather code from the forecast provider',
+    'weather_conditions': 'fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition names written by weather_conditions.dart',
     'weather_fetched_at': 'Unix seconds',
     'weather_source': 'enum: WeatherSource.name',
     'weighting_feedback': 'Weighting feedback: \'correct\' | \'overweighted\' | \'underweighted\'',
@@ -928,6 +929,10 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'parent_trip_id': 'the larger trip this one is a side trip of',
     'return_flight_at': 'Return flight departure, wall-clock-as-UTC epoch ms',
     'start_date': 'Unix timestamp',
+    'visibility_excellent_m': 'the trip\'s Custom Excellent threshold in metres, read only while visibilityScale is `custom` and kept when it moves off, as the diver\'s custom thresholds are',
+    'visibility_good_m': 'the trip\'s Custom Good threshold in metres, below the Excellent one',
+    'visibility_moderate_m': 'the trip\'s Custom Moderate threshold in metres, above 0 and below the Good one',
+    'visibility_scale': 'the trip\'s own visibility scale, a `VisibilityScalePreset` name',
   },
   'weight_preset_entries': {
     'label': 'The diver\'s own name for this entry, copied to and from a dive\'s weights',

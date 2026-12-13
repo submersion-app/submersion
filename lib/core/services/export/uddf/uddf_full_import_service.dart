@@ -2198,7 +2198,8 @@ class UddfFullImportService {
         }
       }
 
-      // Wind, cloud, rain, humidity and description (issue #5680).
+      // Wind, cloud, rain, conditions, humidity and description (#5578,
+      // #5680).
       diveData.addAll(UddfDiveWeather.read(beforeElement));
 
       // Check for atmospheric/surface pressure (standard UDDF uses 'atmosphericpressure', Shearwater uses 'surfacepressure')

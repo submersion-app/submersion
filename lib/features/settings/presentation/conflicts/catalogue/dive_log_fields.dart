@@ -506,6 +506,11 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_phone,
     FieldKind.shortText,
   ),
+  'weatherConditions': ConflictField(
+    (l) => l.diveLog_detail_label_weatherConditions,
+    FieldKind.enumValue,
+    enumLabel: weatherConditionsLabeler,
+  ),
   'precipitation': ConflictField(
     (l) => DiveField.precipitation.localizedDisplayName(l),
     FieldKind.enumValue,

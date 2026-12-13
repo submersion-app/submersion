@@ -8809,6 +8809,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Preciso';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Escala $scale (del viaje)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Escala $scale (de $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Escala $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp. del agua';
 
   @override
@@ -31807,6 +31822,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sugiere las especies de tus fotos. Funciona en este dispositivo. Tus fotos nunca salen de él.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Instala ffmpeg para identificar también las especies de tus vídeos.';
+
+  @override
   String get settings_speciesId_model => 'Modelo';
 
   @override
@@ -38561,6 +38580,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'ej., MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Escala de visibilidad';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Usar mi escala predeterminada';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Tus escalas de Ajustes, según el tipo de agua';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Elige qué distancias medidas cuentan como Excelente, Buena, Moderada o Mala en las inmersiones de este viaje. Al guardar podrás volver a valorar las inmersiones ya valoradas con un chip.';
+
+  @override
+  String get trips_visibilityReRate_title =>
+      '¿Volver a valorar la visibilidad?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Algunas inmersiones de este viaje se valoraron con un chip de visibilidad en la escala anterior. ¿Volver a valorarlas en la nueva?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones',
+      one: '$count inmersión',
+    );
+    return '$band: $from pasa a $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Volver a valorar';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Dejar como está';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones valoradas de nuevo',
+      one: '$count inmersión valorada de nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'ej., Egipto, Mar Rojo';
 
   @override
@@ -42833,6 +42908,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitación';
 
   @override
+  String get diveLog_edit_label_weatherConditions =>
+      'Condiciones meteorológicas';
+
+  @override
   String get diveLog_edit_label_humidity => 'Humedad';
 
   @override
@@ -42872,6 +42951,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitación';
+
+  @override
+  String get diveLog_detail_label_weatherConditions =>
+      'Condiciones meteorológicas';
 
   @override
   String get diveLog_detail_label_humidity => 'Humedad';
@@ -42946,6 +43029,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Granizo';
+
+  @override
+  String get enum_weatherCondition_fog => 'Niebla';
+
+  @override
+  String get enum_weatherCondition_haze => 'Calima';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tormenta';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Tormenta eléctrica';
 
   @override
   String get columnConfig_title => 'Campos de la lista de inmersiones';
@@ -49635,6 +49730,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitación';
 
   @override
+  String get enum_diveField_weatherConditions => 'Condiciones meteorológicas';
+
+  @override
   String get enum_diveField_humidity => 'Humedad';
 
   @override
@@ -49822,6 +49920,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Fenómenos';
 
   @override
   String get enum_diveField_humidity_short => 'Hum.';
@@ -61769,6 +61870,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lluvia, nieve y otras precipitaciones en tus inmersiones';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Condiciones meteorológicas';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Niebla, calima y tormentas en tus inmersiones; una inmersión con varias cuenta en cada una';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Velocidad del viento';
 
   @override
@@ -64308,6 +64417,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protección térmica';
 
   @override
+  String get query_dives_weatherConditions => 'Condiciones meteorológicas';
+
+  @override
   String get query_dives_favorite => 'Favorito';
 
   @override
@@ -65416,6 +65528,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'precipitación';
+
+  @override
+  String get rules_field_weatherConditions => 'condiciones meteorológicas';
 
   @override
   String get rules_field_humidity => 'humedad';
@@ -67839,6 +67954,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Fotos del equipo quitadas';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilidad revalorada con la escala del viaje';
 
   @override
   String get changeLog_label_updatePlannedDives =>

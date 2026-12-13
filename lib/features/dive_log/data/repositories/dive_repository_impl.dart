@@ -57,6 +57,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_source_export.dart';
@@ -124,6 +125,8 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
+    show tripVisibilityPresetFrom;
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -158,6 +161,7 @@ typedef ReplacedWeather = ({
   String? precipitation,
   double? humidity,
   int? weatherCode,
+  String? weatherConditions,
 });
 
 /// The weather of [dive] a replace would overwrite, for
@@ -169,6 +173,7 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
   precipitation: dive.precipitation?.name,
   humidity: dive.humidity,
   weatherCode: dive.weatherCode,
+  weatherConditions: encodeWeatherConditions(dive.weatherConditions),
 );
 
 /// A logged dive a conditions fetch has a location for. From
@@ -1619,6 +1624,19 @@ class DiveRepository {
         ].any((value) => value.present);
         if (!filledAny) return false;
 
+        // Fog or thunderstorm the forecast's code implies join the dive's
+        // own conditions, only beside a code this fill writes and only on a
+        // dive with no sky of its own: a code already set, or a cloud cover
+        // or precipitation stored (a sky the diver set drops the code), keeps
+        // the conditions as they are (issue #5578).
+        final skyStored = row.cloudCover != null || row.precipitation != null;
+        final conditions = code.present && !skyStored
+            ? _withConditions(
+                row.weatherConditions,
+                add: weatherConditionsForCode(weatherCode),
+              )
+            : const Value<String?>.absent();
+
         final stampProvenance = row.weatherSource == null;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1629,6 +1647,7 @@ class DiveRepository {
             precipitation: precip,
             humidity: hum,
             weatherCode: code,
+            weatherConditions: conditions,
             airTemp: air,
             surfacePressure: pressure,
             weatherSource: stampProvenance
@@ -1671,6 +1690,22 @@ class DiveRepository {
       (row.entryTime ?? row.diveDateTime) ==
           fetchedFor.entryTime.millisecondsSinceEpoch;
 
+  /// [stored] conditions less [remove] plus [add], as the column's value:
+  /// absent when that changes nothing, so an unchanged column is not
+  /// rewritten.
+  Value<String?> _withConditions(
+    String? stored, {
+    Set<WeatherCondition> remove = const {},
+    Set<WeatherCondition> add = const {},
+  }) {
+    final before = decodeWeatherConditions(stored);
+    final after = {...before.difference(remove), ...add};
+    final encoded = encodeWeatherConditions(after);
+    return encoded == encodeWeatherConditions(before) && encoded == stored
+        ? const Value.absent()
+        : Value(encoded);
+  }
+
   ReplacedWeather _storedReplacedWeather(Dive row) => (
     windSpeed: row.windSpeed,
     windDirection: row.windDirection,
@@ -1678,6 +1713,11 @@ class DiveRepository {
     precipitation: row.precipitation,
     humidity: row.humidity,
     weatherCode: row.weatherCode,
+    // In the form replacedWeatherOf gives it, so a set stored out of order
+    // (a peer, a hand edit) still matches the snapshot.
+    weatherConditions: encodeWeatherConditions(
+      decodeWeatherConditions(row.weatherConditions),
+    ),
   );
 
   /// Replaces a dive's weather with fetched conditions, for a dive the diver
@@ -1733,6 +1773,14 @@ class DiveRepository {
             precipitation: Value(precipitation?.name),
             humidity: Value(humidity),
             weatherCode: Value(weatherCode),
+            // The conditions the old code implied came from the forecast
+            // being replaced: a hand edit to the conditions drops the code.
+            // They go, the new code's come in, the diver's own stay (#5578).
+            weatherConditions: _withConditions(
+              row.weatherConditions,
+              remove: weatherConditionsForCode(row.weatherCode),
+              add: weatherConditionsForCode(weatherCode),
+            ),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
             weatherSource: Value(source.name),
@@ -2737,6 +2785,9 @@ class DiveRepository {
                 windDirection: Value(dive.windDirection?.name),
                 cloudCover: Value(dive.cloudCover?.name),
                 precipitation: Value(dive.precipitation?.name),
+                weatherConditions: Value(
+                  encodeWeatherConditions(dive.weatherConditions),
+                ),
                 humidity: Value(dive.humidity),
                 weatherDescription: Value(dive.weatherDescription),
                 weatherCode: Value(dive.weatherCode),
@@ -3098,6 +3149,9 @@ class DiveRepository {
             windDirection: Value(dive.windDirection?.name),
             cloudCover: Value(dive.cloudCover?.name),
             precipitation: Value(dive.precipitation?.name),
+            weatherConditions: Value(
+              encodeWeatherConditions(dive.weatherConditions),
+            ),
             humidity: Value(dive.humidity),
             weatherDescription: Value(dive.weatherDescription),
             weatherCode: Value(dive.weatherCode),
@@ -5512,6 +5566,12 @@ class DiveRepository {
         notes: trip.notes,
         expectedDives: trip.expectedDives,
         expectedRuntimeMinutes: trip.expectedRuntimeMinutes,
+        // The trip's own visibility scale (issue #5543), which the dive
+        // form stands in while the trip's resolved scale is read.
+        visibilityScalePreset: tripVisibilityPresetFrom(trip.visibilityScale),
+        visibilityExcellentM: trip.visibilityExcellentM,
+        visibilityGoodM: trip.visibilityGoodM,
+        visibilityModerateM: trip.visibilityModerateM,
         createdAt: DateTime.fromMillisecondsSinceEpoch(trip.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(trip.updatedAt),
       );
@@ -5656,6 +5716,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,
@@ -5962,6 +6023,14 @@ class DiveRepository {
           notes: tripRow.notes,
           expectedDives: tripRow.expectedDives,
           expectedRuntimeMinutes: tripRow.expectedRuntimeMinutes,
+          // The trip's own visibility scale (issue #5543), which the dive
+          // form stands in while the trip's resolved scale is read.
+          visibilityScalePreset: tripVisibilityPresetFrom(
+            tripRow.visibilityScale,
+          ),
+          visibilityExcellentM: tripRow.visibilityExcellentM,
+          visibilityGoodM: tripRow.visibilityGoodM,
+          visibilityModerateM: tripRow.visibilityModerateM,
           createdAt: DateTime.fromMillisecondsSinceEpoch(tripRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(tripRow.updatedAt),
         );
@@ -6123,6 +6192,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,

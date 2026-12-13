@@ -6,6 +6,7 @@ import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_text.dart'
     as csv_text;
@@ -168,6 +169,7 @@ class CsvExportService {
       'Resort',
       'Liveaboard',
       'Notes',
+      'Visibility Scale',
     ];
 
     final rows = <List<dynamic>>[headers];
@@ -183,11 +185,31 @@ class CsvExportService {
         sanitizeCsvField(trip.resortName),
         sanitizeCsvField(trip.liveaboardName),
         sanitizeCsvField(markdownToPlainText(trip.notes).replaceAll('\n', ' ')),
+        _tripVisibilityScale(trip),
       ]);
     }
 
     final csvData = const ListToCsvConverter().convert(rows);
     return saveAndShareFile(csvData, 'trips_export.csv', 'text/csv');
+  }
+
+  /// A trip's own visibility scale (issue #5543): the preset's name, a
+  /// custom scale's thresholds in metres ("custom 8/4/1.5 m"), or blank for
+  /// "Use my default".
+  static String _tripVisibilityScale(Trip trip) {
+    final preset = trip.visibilityScalePreset;
+    if (preset == null) return '';
+    if (preset != VisibilityScalePreset.custom) return preset.name;
+    final scale = trip.visibilityScale;
+    if (scale == null) return preset.name;
+    // At most two decimals: a threshold typed in feet is stored as an
+    // unrounded metre conversion (25 ft is 7.62 m, 12 ft 3.6576 m).
+    String m(double v) => v
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+    return 'custom ${m(scale.excellentAtOrAboveM)}/'
+        '${m(scale.goodAtOrAboveM)}/${m(scale.moderateAtOrAboveM)} m';
   }
 
   // ==================== Content Generation ====================
