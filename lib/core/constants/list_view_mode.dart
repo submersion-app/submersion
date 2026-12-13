@@ -12,6 +12,13 @@ enum ListViewMode {
   /// Spreadsheet-style table with configurable columns
   table;
 
+  /// The layout a list row draws for this mode: detailed stays detailed, and
+  /// compact and a dense value stored by an older build draw the compact
+  /// row, now that no list offers dense (#5542). Table never reaches a row.
+  ListViewMode get rowMode => this == ListViewMode.detailed
+      ? ListViewMode.detailed
+      : ListViewMode.compact;
+
   /// Parse from stored string, defaulting to detailed.
   static ListViewMode fromName(String name) {
     return ListViewMode.values.firstWhere(

@@ -14,7 +14,6 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/dense_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -733,7 +732,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Reef'),
-          matching: find.byType(DenseSiteListTile),
+          matching: find.byType(SiteListItem),
         );
         expect(
           find.descendant(

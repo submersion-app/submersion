@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -7,7 +9,6 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
-import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -65,7 +66,7 @@ void main() {
     );
   }
 
-  group('DenseEquipmentListTile', () {
+  group('compact EquipmentListTile', () {
     testWidgets('shows the worst clock kind when the ledger has one', (
       tester,
     ) async {
@@ -76,7 +77,7 @@ void main() {
       );
       await tester.pumpWidget(
         wrap(
-          const DenseEquipmentListTile(item: item),
+          const EquipmentListTile(mode: ListViewMode.compact, item: item),
           worst: {'e1': worstClock(item, ServiceClockSeverity.overdue)},
         ),
       );
@@ -95,7 +96,7 @@ void main() {
       );
       await tester.pumpWidget(
         wrap(
-          const DenseEquipmentListTile(item: item),
+          const EquipmentListTile(mode: ListViewMode.compact, item: item),
           worst: {'e1': worstClock(item, ServiceClockSeverity.dueSoon)},
         ),
       );

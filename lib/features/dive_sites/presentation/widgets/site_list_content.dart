@@ -50,7 +50,6 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_gap_notice.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/search_built_in_sites_row.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_active_filters_bar.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/dense_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_filter_sheet.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_delete_usage.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
@@ -1720,31 +1719,17 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         diversCount >= 2;
 
     final viewMode = ref.watch(siteListViewModeProvider);
-    final locationString = site.locationString.isNotEmpty
-        ? site.locationString
-        : null;
-    final tile = switch (viewMode) {
-      ListViewMode.detailed || ListViewMode.compact => SiteListItem(
-        entry: siteData,
-        mode: viewMode,
-        isSelectionMode: _isSelectionMode,
-        isSelected: isSelected,
-        isChecked: isChecked,
-        showSharedBadge: showSharedBadge,
-        onTap: () => _handleRowTap(site.id, orderedSites),
-      ),
-      ListViewMode.dense || ListViewMode.table => DenseSiteListTile(
-        name: site.name,
-        site: site,
-        location: locationString,
-        diveCount: siteData.diveCount,
-        isSelectionMode: _isSelectionMode,
-        isSelected: isChecked,
-        isHighlighted: !_isSelectionMode && isSelected,
-        showSharedBadge: showSharedBadge,
-        onTap: () => _handleRowTap(site.id, orderedSites),
-      ),
-    };
+    // Detailed draws the full row; compact and a stored dense value
+    // draw the compact one (#5542).
+    final tile = SiteListItem(
+      entry: siteData,
+      mode: viewMode.rowMode,
+      isSelectionMode: _isSelectionMode,
+      isSelected: isSelected,
+      isChecked: isChecked,
+      showSharedBadge: showSharedBadge,
+      onTap: () => _handleRowTap(site.id, orderedSites),
+    );
     return KeyboardListItem(navigationKey: site.id, child: tile);
   }
 

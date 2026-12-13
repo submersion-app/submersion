@@ -9,7 +9,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_map_content.dart';
@@ -64,7 +63,6 @@ void main() {
       'detailed': (c) => DiveCenterListItem(center: c),
       'compact': (c) =>
           DiveCenterListItem(center: c, mode: ListViewMode.compact),
-      'dense': (c) => DenseDiveCenterListTile(center: c, diveCount: 3),
     };
 
     Future<void> pumpTile(WidgetTester tester, Widget tile) async {
@@ -92,14 +90,6 @@ void main() {
       ) async {
         await pumpTile(tester, tiles[name]!(_center()));
         expect(find.byIcon(Icons.store), findsOneWidget);
-      });
-    }
-
-    for (final name in ['dense']) {
-      testWidgets('the $name tile adds nothing with no logo', (tester) async {
-        await pumpTile(tester, tiles[name]!(_center()));
-        expect(find.byType(DiveCenterAvatar), findsNothing);
-        expect(find.byIcon(Icons.store), findsNothing);
       });
     }
   });

@@ -23,7 +23,6 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/trips/domain/constants/trip_field.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
-import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
@@ -1455,7 +1454,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Trip'),
-          matching: find.byType(DenseTripListTile),
+          matching: find.byType(TripListItem),
         );
         expect(
           find.descendant(

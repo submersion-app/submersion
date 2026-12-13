@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -8,7 +10,6 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -100,22 +101,30 @@ void main() {
     expect(find.text('Hose'), findsOneWidget);
   });
 
-  testWidgets('dense tile shows the length in place of Hose', (tester) async {
+  testWidgets('compact tile shows the length in place of Hose', (tester) async {
     final item = hose();
     await pump(
       tester,
-      DenseEquipmentListTile(item: item, showHoseLength: true),
+      EquipmentListTile(
+        mode: ListViewMode.compact,
+        item: item,
+        showHoseLength: true,
+      ),
       item,
     );
     expect(length, findsOneWidget);
     expect(find.text('Hose'), findsNothing);
   });
 
-  testWidgets('dense tile shows Hose when not sorted by length', (
+  testWidgets('compact tile shows Hose when not sorted by length', (
     tester,
   ) async {
     final item = hose();
-    await pump(tester, DenseEquipmentListTile(item: item), item);
+    await pump(
+      tester,
+      EquipmentListTile(mode: ListViewMode.compact, item: item),
+      item,
+    );
     expect(find.text('Hose'), findsOneWidget);
     expect(length, findsNothing);
   });

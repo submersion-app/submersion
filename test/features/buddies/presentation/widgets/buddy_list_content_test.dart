@@ -15,7 +15,6 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_content.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
-import 'package:submersion/features/buddies/presentation/widgets/dense_buddy_list_tile.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -686,39 +685,42 @@ void main() {
         },
       );
 
-      testWidgets('phone dense view highlights buddy via isHighlighted param', (
-        tester,
-      ) async {
-        final buddies = [
-          _makeBuddy(id: 'b1', name: 'Alice'),
-          _makeBuddy(id: 'b2', name: 'Bob'),
-        ];
+      testWidgets(
+        'phone dense view draws compact rows and highlights the buddy',
+        (tester) async {
+          final buddies = [
+            _makeBuddy(id: 'b1', name: 'Alice'),
+            _makeBuddy(id: 'b2', name: 'Bob'),
+          ];
 
-        final overrides = await _buildPhoneOverrides(
-          buddies: buddies,
-          viewMode: ListViewMode.dense,
-          highlightedBuddyId: 'b2',
-        );
+          final overrides = await _buildPhoneOverrides(
+            buddies: buddies,
+            viewMode: ListViewMode.dense,
+            highlightedBuddyId: 'b2',
+          );
 
-        await tester.pumpWidget(
-          testApp(
-            overrides: overrides,
-            child: const BuddyListContent(showAppBar: false),
-          ),
-        );
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(
+            testApp(
+              overrides: overrides,
+              child: const BuddyListContent(showAppBar: false),
+            ),
+          );
+          await tester.pumpAndSettle();
 
-        final tiles = tester
-            .widgetList<DenseBuddyListTile>(find.byType(DenseBuddyListTile))
-            .toList();
-        final alice = tiles.firstWhere((t) => t.buddy.id == 'b1');
-        final bob = tiles.firstWhere((t) => t.buddy.id == 'b2');
+          final tiles = tester
+              .widgetList<BuddyListItem>(find.byType(BuddyListItem))
+              .toList();
+          final alice = tiles.firstWhere((t) => t.buddy.id == 'b1');
+          final bob = tiles.firstWhere((t) => t.buddy.id == 'b2');
 
-        expect(alice.isHighlighted, isFalse);
-        expect(bob.isHighlighted, isTrue);
-        expect(alice.isSelected, isFalse); // not bulk-checked
-        expect(bob.isSelected, isFalse);
-      });
+          // A stored dense mode draws the compact shared row (#5542).
+          expect(bob.mode, ListViewMode.compact);
+          expect(alice.isSelected, isFalse);
+          expect(bob.isSelected, isTrue);
+          expect(alice.isChecked, isFalse); // not bulk-checked
+          expect(bob.isChecked, isFalse);
+        },
+      );
     });
 
     testWidgets('double-tapping a row navigates to buddy detail', (
@@ -796,9 +798,7 @@ void main() {
         ? LogicalKeyboardKey.metaLeft
         : LogicalKeyboardKey.controlLeft;
 
-    Future<DenseBuddyListTile Function(String)> pumpList(
-      WidgetTester tester,
-    ) async {
+    Future<BuddyListItem Function(String)> pumpList(WidgetTester tester) async {
       final overrides = await _buildPhoneOverrides(
         buddies: fourBuddies(),
         viewMode: ListViewMode.dense,
@@ -813,7 +813,7 @@ void main() {
       await tester.pumpAndSettle();
 
       return (String name) => tester
-          .widgetList<DenseBuddyListTile>(find.byType(DenseBuddyListTile))
+          .widgetList<BuddyListItem>(find.byType(BuddyListItem))
           .firstWhere((t) => t.buddy.name == name);
     }
 
@@ -911,7 +911,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final order = tester
-            .widgetList<DenseBuddyListTile>(find.byType(DenseBuddyListTile))
+            .widgetList<BuddyListItem>(find.byType(BuddyListItem))
             .map((w) => w.buddy.name)
             .toList();
 

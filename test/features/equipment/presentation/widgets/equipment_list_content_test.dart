@@ -38,7 +38,6 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_c
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_query_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
-import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
@@ -2184,9 +2183,7 @@ void main() {
 
       expect(find.byType(EquipmentTypeFoldHeader), findsNothing);
       final names = tester
-          .widgetList<DenseEquipmentListTile>(
-            find.byType(DenseEquipmentListTile),
-          )
+          .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
           .map((t) => t.item.name)
           .toList();
       expect(names, ['Alpha Reg', 'Bravo BCD', 'Charlie BCD', 'Delta Suit']);

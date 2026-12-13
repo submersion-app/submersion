@@ -9,7 +9,8 @@ import 'package:path/path.dart' as p;
 /// same spot (#4639). [RecordListChevron] fixes the place once; this keeps a
 /// new or edited record row from going back to a bare icon.
 void main() {
-  // Record cards whose file name does not end in `_list_tile.dart`.
+  // Record rows whose file name does not end in `_list_tile.dart` or
+  // `_list_item.dart` (the shared row and the builders on it, #5542).
   final namedFiles = {
     for (final (feature, folder, file) in [
       ('dive_log', 'pages', 'dive_list_page.dart'),
@@ -18,6 +19,8 @@ void main() {
       ('certifications', 'widgets', 'certification_list_content.dart'),
       ('equipment', 'widgets', 'equipment_list_content.dart'),
       ('courses', 'widgets', 'course_card.dart'),
+      ('marine_life', 'widgets', 'seen_species_tile.dart'),
+      ('tracks', 'widgets', 'track_list_card.dart'),
     ])
       p.join('lib', 'features', feature, 'presentation', folder, file),
   };
@@ -32,7 +35,9 @@ void main() {
       if (entity is! File) continue;
       final path = p.normalize(entity.path);
       final isRecordRow =
-          path.endsWith('_list_tile.dart') || namedFiles.contains(path);
+          path.endsWith('_list_tile.dart') ||
+          path.endsWith('_list_item.dart') ||
+          namedFiles.contains(path);
       if (!isRecordRow) continue;
       scanned++;
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -9,7 +11,6 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -122,11 +123,11 @@ void main() {
     expect(tile.subtitle, isNull);
   });
 
-  testWidgets('dense tile shows the part name for a descendant clock', (
+  testWidgets('compact tile shows the part name for a descendant clock', (
     tester,
   ) async {
     await tester.pumpWidget(
-      wrap(const DenseEquipmentListTile(item: reg), {
+      wrap(const EquipmentListTile(mode: ListViewMode.compact, item: reg), {
         'reg': rollup('hose', 'Necklace hose', ServiceClockSeverity.overdue),
       }),
     );

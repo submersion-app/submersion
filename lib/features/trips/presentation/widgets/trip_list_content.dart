@@ -48,7 +48,6 @@ import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.da
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/query/trip_query_entity.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
-import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_banner.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_list_count_provider.dart';
@@ -926,33 +925,20 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                   );
                   void onCheckChanged(bool _) =>
                       _selection.toggle(tripWithStats.trip.id);
-                  final selectableTile = switch (viewMode) {
-                    ListViewMode.detailed ||
-                    ListViewMode.compact => TripListItem(
-                      tripWithStats: tripWithStats,
-                      mode: viewMode,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
-                    ),
-                    ListViewMode.dense ||
-                    ListViewMode.table => DenseTripListTile(
-                      tripWithStats: tripWithStats,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
-                    ),
-                  };
+                  // Detailed draws the full row; compact and a stored dense value
+                  // draw the compact one (#5542).
+                  final selectableTile = TripListItem(
+                    tripWithStats: tripWithStats,
+                    mode: viewMode.rowMode,
+                    nestingNote: nestingNote,
+                    isSelected: isSelected,
+                    onTap: () => _handleRowTap(tripWithStats.trip),
+                    showSharedBadge: showSharedBadge,
+                    isSelectionMode: _isSelectionMode,
+                    isChecked: isChecked,
+                    onCheckChanged: onCheckChanged,
+                    isUpcoming: isUpcoming(tripWithStats.trip),
+                  );
                   // The banner is the row's header: a click on it moves the
                   // keyboard cursor to the trip (#3224).
                   return KeyboardListItem(

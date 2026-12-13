@@ -6,7 +6,6 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_country.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
-import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_country_flags.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 
@@ -77,10 +76,14 @@ void main() {
     expectThreeFlagsAndMore(tester);
   });
 
-  testWidgets('dense tile', (tester) async {
+  testWidgets('compact tile from a stored dense mode', (tester) async {
     await pumpTile(
       tester,
-      DenseTripListTile(tripWithStats: trip, onTap: () {}),
+      TripListItem(
+        mode: ListViewMode.compact,
+        tripWithStats: trip,
+        onTap: () {},
+      ),
     );
     expectThreeFlagsAndMore(tester);
   });
@@ -105,7 +108,11 @@ void main() {
     );
     await pumpTile(
       tester,
-      DenseTripListTile(tripWithStats: longTrip, onTap: () {}),
+      TripListItem(
+        mode: ListViewMode.compact,
+        tripWithStats: longTrip,
+        onTap: () {},
+      ),
     );
     expect(tester.takeException(), isNull);
     expect(find.byType(CountryFlag), findsNWidgets(3));

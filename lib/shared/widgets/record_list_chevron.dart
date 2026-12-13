@@ -1,15 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// The padding inside a detailed record card, on every side. Every list
-/// shares it so that the chevron sits at the same place in all of them.
-const double kRecordCardDetailedPadding = 12;
-
-/// The padding inside a compact record card, on every side.
-const double kRecordCardCompactPadding = 10;
-
-/// The start and end padding of a dense, borderless record row.
-const double kRecordRowDenseHorizontalPadding = 16;
-
 /// The ">" at the end of a record row in a list, shared so that it sits at
 /// the same place in every list (issue #4639).
 ///
@@ -101,63 +91,6 @@ class RecordListChevronRow extends StatelessWidget {
       children: [
         Expanded(child: child),
         RecordListChevron(size: chevronSize, color: chevronColor),
-      ],
-    );
-  }
-}
-
-/// The content padding for a `ListTile` that fills a detailed record card
-/// under a [RecordListChevronOverlay]: the card's padding at the start, and
-/// at the end the same padding plus room for the chevron.
-const EdgeInsetsDirectional kRecordListTileContentPadding =
-    EdgeInsetsDirectional.only(
-      start: kRecordCardDetailedPadding,
-      end: kRecordCardDetailedPadding + RecordListChevron.detailedExtent,
-    );
-
-/// A detailed [RecordListChevron] laid over a record card built on a
-/// `ListTile`, centred on the card's whole height and
-/// [kRecordCardDetailedPadding] from its end.
-///
-/// A three-line `ListTile` pins its trailing widget to the top, so a chevron
-/// placed there sat level with the title on some lists and in the middle on
-/// others. Laid over the tile instead, it lands where the hand-built cards
-/// put theirs, and the tile keeps its trailing slot for a status or badge.
-/// The chevron ignores pointers, so a tap on it reaches the tile beneath.
-/// The tile reserves the room with [kRecordListTileContentPadding].
-class RecordListChevronOverlay extends StatelessWidget {
-  const RecordListChevronOverlay({
-    super.key,
-    required this.child,
-    this.showChevron = true,
-    this.chevronColor,
-  });
-
-  final Widget child;
-
-  /// False drops the chevron, as in selection mode.
-  final bool showChevron;
-
-  /// Null takes the colour a `ListTile` gives its own icons, as the chevron
-  /// had when it sat in the tile's trailing slot.
-  final Color? chevronColor;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!showChevron) return child;
-    final color =
-        chevronColor ?? Theme.of(context).colorScheme.onSurfaceVariant;
-    return Stack(
-      children: [
-        child,
-        PositionedDirectional(
-          top: 0,
-          bottom: 0,
-          end: kRecordCardDetailedPadding,
-          child: IgnorePointer(
-            child: Center(child: RecordListChevron(color: color)),
-          ),
-        ),
       ],
     );
   }
