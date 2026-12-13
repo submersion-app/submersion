@@ -125,10 +125,12 @@ class EntityListItem extends ConsumerWidget {
 
   bool get _compact => EntityListItemStyle.isCompact(mode);
 
-  /// How a compact row's second line splits between its details (subtitle
-  /// and stats) and its badges.
-  static const int _compactDetailsFlex = 3;
-  static const int _compactBadgesFlex = 2;
+  /// How a compact row's second line shares out: the badges keep their own
+  /// width up to a share of the line, and of what they leave the stats may
+  /// take three parts to the subtitle's one.
+  static const int _compactSubtitleFlex = 1;
+  static const int _compactStatsFlex = 3;
+  static const double _compactBadgesMaxWidthFraction = 0.45;
 
   bool get _tinted => isSelectionMode ? isChecked : isSelected;
 
@@ -412,40 +414,54 @@ class EntityListItem extends ConsumerWidget {
     if (subtitle == null && shown.isEmpty && statBadges.isEmpty) {
       return const SizedBox.shrink();
     }
-    final details = <Widget>[
-      if (subtitle != null)
-        Flexible(flex: 2, child: _subtitle(subtitleStyle, maxLines: 1)),
-      for (final stat in shown) Flexible(child: EntityListStatView(stat: stat)),
-    ];
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.s2),
-      child: Row(
-        children: [
-          Expanded(
-            flex: _compactDetailsFlex,
-            child: Row(
-              children: [
-                for (final (i, part) in details.indexed) ...[
-                  if (i > 0) const SizedBox(width: Spacing.s12),
-                  part,
-                ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          // Stats and badges keep their own width up to a share of the
+          // line, so short figures never ellipsize to leave room the badges
+          // do not use; the subtitle takes what is left.
+          final statsLine = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, stat) in shown.indexed) ...[
+                if (i > 0) const SizedBox(width: Spacing.s12),
+                Flexible(child: EntityListStatView(stat: stat)),
               ],
-            ),
-          ),
-          if (statBadges.isNotEmpty) ...[
-            const SizedBox(width: Spacing.s8),
-            // The badges end at the content edge and take at most their
-            // share of the line, so a badge row collapses (its own "+N")
-            // rather than overflows.
-            Flexible(
-              flex: _compactBadgesFlex,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: _StatBadges(badges: statBadges),
+            ],
+          );
+          return Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    // The figures outrank the place on a compact line: the
+                    // stats may take most of what the badges leave.
+                    if (subtitle != null)
+                      Flexible(
+                        flex: _compactSubtitleFlex,
+                        child: _subtitle(subtitleStyle, maxLines: 1),
+                      ),
+                    if (subtitle != null && shown.isNotEmpty)
+                      const SizedBox(width: Spacing.s12),
+                    if (shown.isNotEmpty)
+                      Flexible(flex: _compactStatsFlex, child: statsLine),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ],
+              if (statBadges.isNotEmpty) ...[
+                const SizedBox(width: Spacing.s8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: width * _compactBadgesMaxWidthFraction,
+                  ),
+                  child: _StatBadges(badges: statBadges),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
