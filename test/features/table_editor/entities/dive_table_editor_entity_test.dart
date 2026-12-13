@@ -209,6 +209,29 @@ void main() {
     },
   );
 
+  // Issue #5578: the weather conditions column reads and writes the set.
+  test('the weather conditions column reads and saves the set', () async {
+    await seed('d1');
+    await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+      const DivesCompanion(weatherConditions: Value('["storm","fog"]')),
+    );
+    final e = await entity();
+    final r = await rows();
+    final column = e.columnFor(DiveField.weatherConditions)!;
+    expect(column.valueOf(r['d1']!), ['fog', 'storm']);
+
+    await e.save({
+      'd1': [
+        draft('d1', DiveField.weatherConditions, ['fog', 'storm'], ['haze']),
+      ],
+    }, r);
+
+    final row = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('d1'))).getSingle();
+    expect(row.weatherConditions, '["haze"]');
+  });
+
   // Issue #5040: a dive with none of its own shows its site's, as every
   // other reader of the dive does.
   test("altitude and water type columns read the site's", () async {

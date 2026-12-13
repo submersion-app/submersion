@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
@@ -37,6 +38,28 @@ CREATE TABLE Logbook (
 }
 
 void main() {
+  test('weather words fill cloud cover and conditions (#5578)', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Weather='bedeckt, Nebel, Gewitter'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['cloudCover'], 'overcast');
+    expect(dive['weatherConditions'], {
+      WeatherCondition.fog,
+      WeatherCondition.thunderstorm,
+    });
+    expect(dive.containsKey('weatherDescription'), isFalse);
+  });
+
+  test('an unrecognised weather word keeps the text (#5578)', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Weather='Nebel, herrlich'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['weatherConditions'], {WeatherCondition.fog});
+    expect(dive['weatherDescription'], 'Nebel, herrlich');
+  });
+
   test('imports recorded conditions alongside the original notes', () async {
     final payload = await _parse([
       "UPDATE Logbook SET Comments='Original note', Water=2, Rating=4, "
