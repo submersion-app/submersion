@@ -15,6 +15,7 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dump_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gradient_factor.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
@@ -31,7 +32,6 @@ import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
-import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
@@ -2198,6 +2198,10 @@ class UddfFullImportService {
         }
       }
 
+      // Wind, cloud, rain, conditions, humidity and description (#5578,
+      // #5680).
+      diveData.addAll(UddfDiveWeather.read(beforeElement));
+
       // Check for atmospheric/surface pressure (standard UDDF uses 'atmosphericpressure', Shearwater uses 'surfacepressure')
       var atmPressureText = UddfImportParsers.getElementText(
         beforeElement,
@@ -2214,12 +2218,6 @@ class UddfFullImportService {
           diveData['surfacePressure'] = pascal / 100000;
         }
       }
-
-      // Weather conditions, one element each (issue #5578).
-      final conditions = parseWeatherConditionNames(
-        beforeElement.findElements('weathercondition').map((e) => e.innerText),
-      );
-      if (conditions.isNotEmpty) diveData['weatherConditions'] = conditions;
 
       // Parse surface interval before dive
       final surfaceIntervalElement = beforeElement

@@ -16,6 +16,7 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
@@ -266,40 +267,7 @@ class UddfExportBuilders {
             }
             // Custom weather extension elements (not UDDF standard, but
             // consistent with existing custom elements in informationbeforedive)
-            if (dive.windSpeed != null) {
-              builder.element(
-                'windspeed',
-                nest: dive.windSpeed!.toStringAsFixed(1),
-              );
-            }
-            if (dive.windDirection != null) {
-              builder.element('winddirection', nest: dive.windDirection!.name);
-            }
-            if (dive.cloudCover != null) {
-              builder.element('cloudcover', nest: dive.cloudCover!.name);
-            }
-            if (dive.precipitation != null &&
-                dive.precipitation != Precipitation.none) {
-              builder.element('precipitation', nest: dive.precipitation!.name);
-            }
-            // One element per weather condition, in their order (#5578).
-            for (final c in WeatherCondition.values) {
-              if (dive.weatherConditions.contains(c)) {
-                builder.element('weathercondition', nest: c.name);
-              }
-            }
-            if (dive.humidity != null) {
-              builder.element(
-                'humidity',
-                nest: dive.humidity!.toStringAsFixed(0),
-              );
-            }
-            if (dive.weatherDescription != null) {
-              builder.element(
-                'weatherdescription',
-                nest: dive.weatherDescription!,
-              );
-            }
+            UddfDiveWeather.write(builder, dive);
             // Surface interval before dive
             if (dive.surfaceInterval != null) {
               builder.element(
