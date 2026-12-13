@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 
+import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -95,13 +96,23 @@ Future<void> restoreStretchedTripDates(
     final restoresEnd =
         endMoved && row.endDate == stretch.end.millisecondsSinceEpoch;
     if (!restoresStart && !restoresEnd) continue;
+    final rowStart = row.startDate, rowEnd = row.endDate;
+    // A trip that had no dates goes back to none, but only when both bounds
+    // still hold what the stretch wrote: never only one date (#5287).
+    if (stretch.priorStart == null || stretch.priorEnd == null) {
+      if (restoresStart && restoresEnd) {
+        await _writeDates(db, sync, stretch.tripId, null, now: now);
+      }
+      continue;
+    }
+    if (rowStart == null || rowEnd == null) continue;
     await _writeDates(db, sync, stretch.tripId, (
       start: restoresStart
-          ? stretch.priorStart
-          : DateTime.fromMillisecondsSinceEpoch(row.startDate),
+          ? stretch.priorStart!
+          : DateTime.fromMillisecondsSinceEpoch(rowStart),
       end: restoresEnd
-          ? stretch.priorEnd
-          : DateTime.fromMillisecondsSinceEpoch(row.endDate),
+          ? stretch.priorEnd!
+          : DateTime.fromMillisecondsSinceEpoch(rowEnd),
     ), now: now);
   }
 }
@@ -152,16 +163,28 @@ Future<void> _writeDates(
   AppDatabase db,
   SyncRepository sync,
   String tripId,
-  TripDateRange range, {
+  TripDateRange? range, {
   required int now,
 }) async {
+  // A null range clears both dates (undoing a stretch of an undated trip).
   await (db.update(db.trips)..where((t) => t.id.equals(tripId))).write(
     TripsCompanion(
-      startDate: Value(range.start.millisecondsSinceEpoch),
-      endDate: Value(range.end.millisecondsSinceEpoch),
+      startDate: Value(range?.start.millisecondsSinceEpoch),
+      endDate: Value(range?.end.millisecondsSinceEpoch),
       updatedAt: Value(now),
     ),
   );
+  // A trip dated from nothing gives its checklist the due dates their
+  // template offsets name (issue #5287).
+  if (range != null) {
+    await fillChecklistDueDatesFromOffsets(
+      db,
+      tripId,
+      range.start,
+      sync: sync,
+      now: now,
+    );
+  }
   await sync.markRecordPending(
     entityType: 'trips',
     recordId: tripId,

@@ -1,5 +1,6 @@
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/side_trips.dart';
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 
 /// One row of the trip list, with how it nests (issue #3658).
 class TripListRow {
@@ -57,7 +58,7 @@ List<TripListRow> nestTripRows(
       ),
     );
     final children = [...?childrenOf[item.trip.id]]
-      ..sort((a, b) => a.trip.startDate.compareTo(b.trip.startDate));
+      ..sort((a, b) => compareTripStarts(a.trip, b.trip));
     rows.addAll([
       for (final child in children) TripListRow(item: child, isSideTrip: true),
     ]);
@@ -77,4 +78,40 @@ List<List<TripListRow>> tripRowGroups(List<TripListRow> rows) {
     }
   }
   return groups;
+}
+
+/// The trip list's three sections (issue #5287): trips not dated yet, then
+/// upcoming (soonest first), then past (in the list's own order).
+typedef TripListSections = ({
+  List<List<TripListRow>> undated,
+  List<List<TripListRow>> upcoming,
+  List<List<TripListRow>> past,
+});
+
+/// Pure. [groups] (from [tripRowGroups]) placed in their section by each
+/// group's top-level trip, judged against one [today].
+TripListSections sectionTripGroups(
+  List<List<TripListRow>> groups,
+  DateTime today,
+) {
+  final undated = <List<TripListRow>>[];
+  final upcoming = <List<TripListRow>>[];
+  final past = <List<TripListRow>>[];
+  for (final group in groups) {
+    final trip = group.first.item.trip;
+    if (!trip.hasDates) {
+      undated.add(group);
+    } else if (trip.endsBefore(today)) {
+      past.add(group);
+    } else {
+      upcoming.add(group);
+    }
+  }
+  undated.sort(
+    (a, b) => compareUndatedTrips(a.first.item.trip, b.first.item.trip),
+  );
+  upcoming.sort(
+    (a, b) => compareTripStarts(a.first.item.trip, b.first.item.trip),
+  );
+  return (undated: undated, upcoming: upcoming, past: past);
 }

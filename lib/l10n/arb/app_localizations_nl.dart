@@ -38112,6 +38112,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_detail_dives_empty => 'Nog geen duiken in deze reis';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Stel de datums van de reis in om duiken toe te voegen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datums instellen';
+
+  @override
   String get trips_sitting_notSaved => 'Nog niet opgeslagen';
 
   @override
@@ -38329,6 +38336,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Niet ingesteld';
 
   @override
+  String get trips_edit_clearDates => 'Datums wissen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Deze reis heeft duiken en houdt dus zijn datums. Verplaats of verwijder eerst de duiken.';
+
+  @override
+  String get trips_edit_label_dates => 'Datums';
+
+  @override
+  String get trips_edit_datesNotSet => 'Niet ingesteld';
+
+  @override
   String get trips_edit_label_startDate => 'Startdatum';
 
   @override
@@ -38416,6 +38436,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Afgelopen reizen';
+
+  @override
+  String get trips_list_undatedSection => 'Nog zonder datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Geen datums ingesteld';
+
+  @override
+  String get trips_list_datesNotSetCell => 'Niet ingesteld';
 
   @override
   String get trips_list_sort_title => 'Reizen sorteren';
@@ -39477,6 +39506,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Nog geen reisschema. Maak er een van de reisdata.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Stel de datums van de reis in om de dagen te plannen';
 
   @override
   String get trips_itinerary_fillMissing => 'Ontbrekende dagen aanvullen';

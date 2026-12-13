@@ -146,6 +146,33 @@ class TripDivesTab extends ConsumerWidget {
                 child: actions(empty: false),
               );
             }
+            if (sortedDives.isEmpty && !(session?.working ?? trip).hasDates) {
+              // A trip not dated yet holds no dives: neither a planned one
+              // nor a scan, which would date it (issue #5287).
+              return Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Column(
+                  children: [
+                    Text(
+                      context.l10n.trips_detail_dives_undated,
+                      textAlign: TextAlign.center,
+                    ),
+                    if (slots != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Spacing.s12),
+                        child: FilledButton.icon(
+                          key: const Key('trip-dives-set-dates'),
+                          onPressed: () => slots.openCard(TripCardId.header),
+                          icon: const Icon(Icons.calendar_today),
+                          label: Text(
+                            context.l10n.trips_detail_dives_undatedAction,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }
             if (sortedDives.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.all(Spacing.s16),

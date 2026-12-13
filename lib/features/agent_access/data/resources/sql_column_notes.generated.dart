@@ -864,6 +864,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'trip_checklist_items': {
     'due_date': 'Absolute due date, resolved from the template offset at apply time',
+    'due_offset_days': 'The template\'s offset, days before the trip start',
     'is_done': 'The tick, ignored while equipment_id names gear the trip can pack, whose trip_equipment row says instead whether it is packed',
     'section_id': 'The section this item is grouped under, if any',
   },
@@ -921,11 +922,11 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'trips': {
     'cover_media_id': 'The photo the diver chose to stand for this trip: a soft reference to a media row, no foreign key',
     'divers_sharing_cylinders': 'the fill forecast\'s inputs: how many divers breathe from the trip\'s cylinders, and a dives-per-day target (null derives it)',
-    'end_date': 'Unix timestamp',
+    'end_date': 'The last day as local midnight epoch ms, or null for a trip not dated yet',
     'expected_dives': 'overrides for the scrubber trip-margin estimate (phase 4)',
     'parent_trip_id': 'the larger trip this one is a side trip of',
     'return_flight_at': 'Return flight departure, wall-clock-as-UTC epoch ms',
-    'start_date': 'Unix timestamp',
+    'start_date': 'The first day as local midnight epoch ms, or null for a trip not dated yet',
   },
   'weight_preset_entries': {
     'label': 'The diver\'s own name for this entry, copied to and from a dive\'s weights',

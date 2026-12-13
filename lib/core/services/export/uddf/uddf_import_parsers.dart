@@ -43,6 +43,11 @@ double normalizeUddfTankVolumeToLiters(
 ///
 /// Used by [UddfFullImportService] to parse individual entity types
 /// from UDDF XML elements into maps.
+/// Set on a parsed trip map that Submersion exported with no dates (issue
+/// #5287): it stays undated on import, where a foreign trip with no dates
+/// takes them from its dives, its name or the import day.
+const tripDatesNotSetKey = 'datesNotSet';
+
 class UddfImportParsers {
   UddfImportParsers._();
 
@@ -712,6 +717,10 @@ class UddfImportParsers {
     final tripType = getElementText(tripExtElement, 'triptype');
     if (tripType != null) {
       trip['tripType'] = tripType;
+    }
+    // A trip Submersion exported with no dates (issue #5287).
+    if (getElementText(tripExtElement, 'datesnotset') == 'true') {
+      trip[tripDatesNotSetKey] = true;
     }
   }
 

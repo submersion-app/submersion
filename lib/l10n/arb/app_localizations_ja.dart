@@ -36637,6 +36637,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_detail_dives_empty => 'このトリップにはまだダイブがありません';
 
   @override
+  String get trips_detail_dives_undated => 'ダイブを追加するには旅行の日程を設定してください';
+
+  @override
+  String get trips_detail_dives_undatedAction => '日程を設定';
+
+  @override
   String get trips_sitting_notSaved => '未保存';
 
   @override
@@ -36845,6 +36851,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => '未設定';
 
   @override
+  String get trips_edit_clearDates => '日程をクリア';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'この旅行にはダイブがあるため、日程は残ります。先にダイブを移動または削除してください。';
+
+  @override
+  String get trips_edit_label_dates => '日程';
+
+  @override
+  String get trips_edit_datesNotSet => '未設定';
+
+  @override
   String get trips_edit_label_startDate => '開始日';
 
   @override
@@ -36928,6 +36947,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => '過去のトリップ';
+
+  @override
+  String get trips_list_undatedSection => '日程未定';
+
+  @override
+  String get trips_list_datesNotSet => '日程未設定';
+
+  @override
+  String get trips_list_datesNotSetCell => '未設定';
 
   @override
   String get trips_list_sort_title => 'トリップを並べ替え';
@@ -37971,6 +37999,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => '行程はまだありません。トリップの日程から作成してください。';
+
+  @override
+  String get trips_itinerary_undated => '日ごとの計画を立てるには旅行の日程を設定してください';
 
   @override
   String get trips_itinerary_fillMissing => '不足している日を追加';

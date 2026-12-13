@@ -37420,6 +37420,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_detail_dives_empty => 'אין עדיין צלילות בטיול זה';
 
   @override
+  String get trips_detail_dives_undated =>
+      'קבעו את תאריכי הטיול כדי להוסיף צלילות';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'קביעת תאריכים';
+
+  @override
   String get trips_sitting_notSaved => 'טרם נשמר';
 
   @override
@@ -37632,6 +37639,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'לא הוגדר';
 
   @override
+  String get trips_edit_clearDates => 'ניקוי תאריכים';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'בטיול הזה יש צלילות, ולכן הוא שומר על התאריכים שלו. העבירו או הסירו קודם את הצלילות.';
+
+  @override
+  String get trips_edit_label_dates => 'תאריכים';
+
+  @override
+  String get trips_edit_datesNotSet => 'לא נקבע';
+
+  @override
   String get trips_edit_label_startDate => 'תאריך התחלה';
 
   @override
@@ -37719,6 +37739,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'טיולים קודמים';
+
+  @override
+  String get trips_list_undatedSection => 'עדיין ללא תאריכים';
+
+  @override
+  String get trips_list_datesNotSet => 'לא נקבעו תאריכים';
+
+  @override
+  String get trips_list_datesNotSetCell => 'לא נקבע';
 
   @override
   String get trips_list_sort_title => 'מיון טיולים';
@@ -38774,6 +38803,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => 'אין עדיין מסלול. צרו אחד מתאריכי הטיול.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'קבעו את תאריכי הטיול כדי לתכנן את ימיו';
 
   @override
   String get trips_itinerary_fillMissing => 'השלמת ימים חסרים';

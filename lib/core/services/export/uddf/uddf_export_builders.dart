@@ -1789,14 +1789,16 @@ class UddfExportBuilders {
               );
             }
 
-            // Trip extended data (resort/liveaboard names, trip type - not in UDDF standard)
+            // Trip extended data (resort/liveaboard names, trip type, and
+            // the mark of a trip not dated yet - not in UDDF standard)
             if (trips != null && trips.isNotEmpty) {
               final tripsWithExtendedData = trips.where(
                 (t) =>
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    !t.hasDates,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1826,6 +1828,11 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // Deliberately undated (issue #5287), told apart
+                          // from a foreign trip that simply has no dates.
+                          if (!trip.hasDates) {
+                            builder.element('datesnotset', nest: 'true');
                           }
                         },
                       );

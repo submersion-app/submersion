@@ -150,11 +150,11 @@ void main() {
     ),
     'start date': (
       sql: 'UPDATE trips SET start_date = 5000',
-      kept: (t) => t.startDate.millisecondsSinceEpoch == 5000,
+      kept: (t) => t.startDate?.millisecondsSinceEpoch == 5000,
     ),
     'end date': (
       sql: 'UPDATE trips SET end_date = 9000',
-      kept: (t) => t.endDate.millisecondsSinceEpoch == 9000,
+      kept: (t) => t.endDate?.millisecondsSinceEpoch == 9000,
     ),
     'location': (
       sql: "UPDATE trips SET location = 'Elsewhere'",

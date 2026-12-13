@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
@@ -5447,8 +5448,8 @@ class DiveRepository {
       domainTrip = domain.Trip(
         id: trip.id,
         name: trip.name,
-        startDate: DateTime.fromMillisecondsSinceEpoch(trip.startDate),
-        endDate: DateTime.fromMillisecondsSinceEpoch(trip.endDate),
+        startDate: storedTripDay(trip.startDate, trip.endDate),
+        endDate: storedTripDay(trip.endDate, trip.startDate),
         location: trip.location,
         resortName: trip.resortName,
         liveaboardName: trip.liveaboardName,
@@ -5897,8 +5898,8 @@ class DiveRepository {
         trip = domain.Trip(
           id: tripRow.id,
           name: tripRow.name,
-          startDate: DateTime.fromMillisecondsSinceEpoch(tripRow.startDate),
-          endDate: DateTime.fromMillisecondsSinceEpoch(tripRow.endDate),
+          startDate: storedTripDay(tripRow.startDate, tripRow.endDate),
+          endDate: storedTripDay(tripRow.endDate, tripRow.startDate),
           location: tripRow.location,
           resortName: tripRow.resortName,
           liveaboardName: tripRow.liveaboardName,

@@ -27,12 +27,17 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
       return block;
     }
   }
-  final start = calendarDay(
-    check.values['start_date'] ?? check.document?['start_date'],
-  );
-  final end = calendarDay(
-    check.values['end_date'] ?? check.document?['end_date'],
-  );
+  // A named null clears a date; an unnamed one keeps the stored one.
+  Object? valueOf(String key) =>
+      check.values.containsKey(key) ? check.values[key] : check.document?[key];
+  final start = calendarDay(valueOf('start_date'));
+  final end = calendarDay(valueOf('end_date'));
+  if ((start == null) != (end == null)) {
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'start_date, end_date: a trip has both dates or neither.',
+    );
+  }
   if (start != null && end != null && end.isBefore(start)) {
     return const PlanBlock(
       BlockReason.invalidValue,
@@ -113,14 +118,17 @@ Future<int> foreignSlotLinks(Set<String> diveIds, String? tripId) async {
 }
 
 /// The itinerary days a date change of [trip] to [next] deletes: those
-/// outside the new range that carry nothing but a plan.
+/// outside the new range that carry nothing but a plan. None when [next]
+/// has no dates: its days are kept, hidden (issue #5287).
 Future<int> bareDaysOutside(
   RecordRepositories r,
   String tripId,
   Trip next,
 ) async {
-  final first = tripDay(next.startDate);
-  final last = tripDay(next.endDate);
+  final nextStart = next.startDate, nextEnd = next.endDate;
+  if (nextStart == null || nextEnd == null) return 0;
+  final first = tripDay(nextStart);
+  final last = tripDay(nextEnd);
   return (await r.itineraryDays.getByTripId(tripId)).where((d) {
     final day = tripDay(d.date);
     return (day.isBefore(first) || day.isAfter(last)) && isBarePlanDay(d);

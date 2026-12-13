@@ -236,12 +236,14 @@ class TripSiteWishSection extends ConsumerWidget {
 
   void _planDive(BuildContext context, WidgetRef ref, DiveSite site) {
     final trip = ref.read(tripByIdProvider(tripId)).value;
-    final date = trip == null
-        ? null
-        : wishPlanDate((
-            startDate: trip.startDate,
-            endDate: trip.endDate,
-          ), clock.now());
+    // A trip with no dates suggests no day (issue #5287).
+    final date = switch ((trip?.startDate, trip?.endDate)) {
+      (final startDate?, final endDate?) => wishPlanDate((
+        startDate: startDate,
+        endDate: endDate,
+      ), clock.now()),
+      _ => null,
+    };
     context.push(
       Uri(path: '/dives/new', queryParameters: {'tripId': tripId}).toString(),
       extra: DivePrefill(isPlanned: true, site: site, dateTime: date),

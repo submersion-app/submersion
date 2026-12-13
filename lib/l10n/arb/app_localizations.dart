@@ -60123,6 +60123,18 @@ abstract class AppLocalizations {
   /// **'No dives in this trip yet'**
   String get trips_detail_dives_empty;
 
+  /// No description provided for @trips_detail_dives_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to add dives'**
+  String get trips_detail_dives_undated;
+
+  /// No description provided for @trips_detail_dives_undatedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set dates'**
+  String get trips_detail_dives_undatedAction;
+
   /// Marks a dive or photo a trip page holds until Save (issue #4527)
   ///
   /// In en, this message translates to:
@@ -60447,6 +60459,30 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get trips_edit_returnFlightNotSet;
 
+  /// No description provided for @trips_edit_clearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get trips_edit_clearDates;
+
+  /// No description provided for @trips_edit_clearDatesRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has dives, so it keeps its dates. Move or remove its dives first.'**
+  String get trips_edit_clearDatesRefused;
+
+  /// No description provided for @trips_edit_label_dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get trips_edit_label_dates;
+
+  /// No description provided for @trips_edit_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get trips_edit_datesNotSet;
+
   /// No description provided for @trips_edit_label_startDate.
   ///
   /// In en, this message translates to:
@@ -60578,6 +60614,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Past Trips'**
   String get trips_list_pastSection;
+
+  /// No description provided for @trips_list_undatedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Dated Yet'**
+  String get trips_list_undatedSection;
+
+  /// No description provided for @trips_list_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates not set'**
+  String get trips_list_datesNotSet;
+
+  /// No description provided for @trips_list_datesNotSetCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get trips_list_datesNotSetCell;
 
   /// No description provided for @trips_list_sort_title.
   ///
@@ -62062,6 +62116,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No itinerary yet. Generate one from the trip dates.'**
   String get trips_itinerary_empty;
+
+  /// No description provided for @trips_itinerary_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to plan its days'**
+  String get trips_itinerary_undated;
 
   /// No description provided for @trips_itinerary_fillMissing.
   ///

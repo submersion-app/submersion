@@ -1193,7 +1193,11 @@ class UddfFullImportService {
     for (final trip in undatedTrips) {
       final uddfId = trip['uddfId'] as String?;
       final range = uddfId == null ? null : ranges[uddfId];
-      final nameDate = trip['_nameDate'] as DateTime?;
+      // A trip exported with no dates takes only its dives' days, since
+      // dives win; with none it stays undated (issue #5287).
+      final nameDate = trip[tripDatesNotSetKey] == true
+          ? null
+          : trip['_nameDate'] as DateTime?;
       final start = range?.earliest ?? nameDate;
       final end = range?.latest ?? nameDate;
       // Trip dates are calendar days in the diver's own frame, while dive

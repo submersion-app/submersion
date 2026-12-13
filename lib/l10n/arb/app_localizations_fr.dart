@@ -38457,6 +38457,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune plongée dans ce voyage pour le moment';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Définissez les dates du voyage pour ajouter des plongées';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Définir les dates';
+
+  @override
   String get trips_sitting_notSaved => 'Pas encore enregistré';
 
   @override
@@ -38677,6 +38684,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Non défini';
 
   @override
+  String get trips_edit_clearDates => 'Effacer les dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ce voyage contient des plongées, il garde donc ses dates. Déplacez ou retirez d’abord ses plongées.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non défini';
+
+  @override
   String get trips_edit_label_startDate => 'Date de début';
 
   @override
@@ -38765,6 +38785,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Voyages passés';
+
+  @override
+  String get trips_list_undatedSection => 'Pas encore datés';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates non définies';
+
+  @override
+  String get trips_list_datesNotSetCell => 'Non défini';
 
   @override
   String get trips_list_sort_title => 'Trier les voyages';
@@ -39831,6 +39860,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Pas encore d\'itinéraire. Générez-en un à partir des dates du voyage.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Définissez les dates du voyage pour planifier ses journées';
 
   @override
   String get trips_itinerary_fillMissing => 'Compléter les jours manquants';

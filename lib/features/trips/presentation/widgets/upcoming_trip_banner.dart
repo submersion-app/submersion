@@ -45,9 +45,13 @@ class UpcomingTripBanner extends ConsumerWidget {
         ? StatusColors.of(context).alert.accent
         : StatusColors.of(context).warn.accent;
 
+    // A trip with no dates has no countdown (issue #5287); the list never
+    // shows it this banner.
+    final startDate = trip.startDate;
+    if (startDate == null) return const SizedBox.shrink();
     final now = today ?? clock.now();
     final inProgress = !trip.startsAfter(now) && !trip.endsBefore(now);
-    final daysUntilStart = calendarDaysBetween(now, trip.startDate);
+    final daysUntilStart = calendarDaysBetween(now, startDate);
     final countdown = inProgress
         ? context.l10n.trips_list_inProgress
         : context.l10n.trips_list_countdown(

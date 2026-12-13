@@ -1,3 +1,4 @@
+import 'package:submersion/features/trips/domain/services/trip_order.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -256,11 +257,20 @@ List<TripWithStats> _applyTripSorting(
     // For text fields, invert direction (user expects descending = A→Z)
     final invertForText = sort.field == TripSortField.name;
 
+    // A date sort puts trips with no dates first in either direction, by
+    // name: the table has no section to hold them (issue #5287).
+    if (sort.field != TripSortField.name &&
+        (!a.trip.hasDates || !b.trip.hasDates)) {
+      if (a.trip.hasDates) return 1;
+      if (b.trip.hasDates) return -1;
+      return compareUndatedTrips(a.trip, b.trip);
+    }
+
     switch (sort.field) {
       case TripSortField.startDate:
-        comparison = a.trip.startDate.compareTo(b.trip.startDate);
+        comparison = a.trip.startDate!.compareTo(b.trip.startDate!);
       case TripSortField.endDate:
-        comparison = a.trip.endDate.compareTo(b.trip.endDate);
+        comparison = a.trip.endDate!.compareTo(b.trip.endDate!);
       case TripSortField.name:
         comparison = collator.compare(a.trip.name, b.trip.name);
     }

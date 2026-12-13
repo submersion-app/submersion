@@ -73,6 +73,7 @@ class _TripPickerState extends ConsumerState<TripPicker> {
 
   String _formatTripDates(Trip trip) {
     final units = ref.watch(unitFormatterProvider);
+    if (!trip.hasDates) return context.l10n.trips_list_datesNotSet;
     return '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
   }
 

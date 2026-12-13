@@ -341,7 +341,7 @@ class FakeTripChecklistItems implements TripChecklistRepository {
   final List<String> writes;
 
   /// The trip start each Save as template was given.
-  final templateStarts = <DateTime>[];
+  final templateStarts = <DateTime?>[];
 
   @override
   Future<List<TripChecklistItem>> getAllItemsForTrip(
@@ -387,7 +387,7 @@ class FakeTripChecklistItems implements TripChecklistRepository {
   @override
   Future<ChecklistTemplate> saveAsTemplate({
     required String checklistId,
-    required DateTime tripStartDate,
+    required DateTime? tripStartDate,
     required String name,
     String? diverId,
     ChecklistRows? rows,

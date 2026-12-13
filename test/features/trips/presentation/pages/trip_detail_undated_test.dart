@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+
+import 'trip_detail_page_unlock_harness.dart';
+
+/// The trip page of a trip not dated yet (issue #5287): its Dives tab asks
+/// for dates rather than offering a planned dive or a scan, and its
+/// Itinerary has no days to plan.
+void main() {
+  final l = AppLocalizationsEn();
+  final undated = Trip(
+    id: 't1',
+    diverId: 'd1',
+    name: 'Raja Ampat',
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+  );
+
+  Future<void> showTab(WidgetTester tester, String name) async {
+    await tester.tap(find.widgetWithText(Tab, name));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the Dives tab asks for dates and offers no dive', (
+    tester,
+  ) async {
+    await pumpTripPage(tester, trip: undated, size: const Size(1000, 1600));
+    await showTab(tester, l.trips_detail_tab_dives);
+
+    expect(find.text(l.trips_detail_dives_undated), findsOneWidget);
+    expect(find.byKey(const Key('trip-dives-plan')), findsNothing);
+    expect(find.byKey(const Key('trip-dives-scan')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('trip-dives-set-dates')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('trip-edit-dates')), findsOneWidget);
+  });
+
+  testWidgets('the Itinerary says to set dates and offers no days', (
+    tester,
+  ) async {
+    await pumpTripPage(tester, trip: undated, size: const Size(1000, 1600));
+    await showTab(tester, l.trips_detail_tab_itinerary);
+
+    expect(find.text(l.trips_itinerary_undated), findsOneWidget);
+    expect(find.text(l.trips_itinerary_empty), findsNothing);
+  });
+
+  testWidgets('a dated trip keeps Plan dive on its Dives tab', (tester) async {
+    await pumpTripPage(tester, size: const Size(1000, 1600));
+    await showTab(tester, l.trips_detail_tab_dives);
+
+    expect(find.text(l.trips_detail_dives_undated), findsNothing);
+    expect(find.byKey(const Key('trip-dives-plan')), findsOneWidget);
+  });
+}

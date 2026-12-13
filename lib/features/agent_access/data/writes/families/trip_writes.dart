@@ -43,8 +43,9 @@ class TripWrites extends WritableEntry {
   late final Map<String, FieldCodec> fields = {
     'name': const FieldCodec.text(maxLength: 200, trim: true),
     'trip_type': FieldCodec.enumName(TripType.values),
-    'start_date': const FieldCodec.calendarDate(),
-    'end_date': const FieldCodec.calendarDate(),
+    // Both or neither: a trip not booked yet has no dates (issue #5287).
+    'start_date': const FieldCodec.calendarDate(nullable: true),
+    'end_date': const FieldCodec.calendarDate(nullable: true),
     for (final key in const ['location', 'resort_name', 'liveaboard_name'])
       key: const FieldCodec.text(maxLength: 200, nullable: true, trim: true),
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
@@ -63,7 +64,7 @@ class TripWrites extends WritableEntry {
   };
 
   @override
-  Set<String> get requiredOnCreate => const {'name', 'start_date', 'end_date'};
+  Set<String> get requiredOnCreate => const {'name'};
 
   @override
   final Map<String, RelationSpec> relations = const {
@@ -141,7 +142,8 @@ class TripWrites extends WritableEntry {
     Map<String, Object?> values,
   ) async => const {'divers_sharing_cylinders': 1, 'trip_type': 'shore'};
 
-  /// A new liveaboard trip gets a day for every day of the trip.
+  /// A new liveaboard trip gets a day for every day of the trip; one with
+  /// no dates gets none until it has them (issue #5287).
   @override
   Future<Map<String, int>> alsoCreates(
     String diverId,
@@ -154,11 +156,17 @@ class TripWrites extends WritableEntry {
   static List<ItineraryDay> _generated(
     String tripId,
     Map<String, Object?> values,
-  ) => ItineraryDay.generateForTrip(
-    tripId: tripId,
-    startDate: calendarDay(values['start_date'])!,
-    endDate: calendarDay(values['end_date'])!,
-  );
+  ) => switch ((
+    calendarDay(values['start_date']),
+    calendarDay(values['end_date']),
+  )) {
+    (final startDate?, final endDate?) => ItineraryDay.generateForTrip(
+      tripId: tripId,
+      startDate: startDate,
+      endDate: endDate,
+    ),
+    _ => const [],
+  };
 
   @override
   Future<SideEffects> sideEffects(
@@ -265,8 +273,8 @@ class TripWrites extends WritableEntry {
       id: '',
       diverId: diverId,
       name: values['name']! as String,
-      startDate: calendarDay(values['start_date'])!,
-      endDate: calendarDay(values['end_date'])!,
+      startDate: calendarDay(values['start_date']),
+      endDate: calendarDay(values['end_date']),
       createdAt: now,
       updatedAt: now,
     );
@@ -336,8 +344,13 @@ class TripWrites extends WritableEntry {
     return trip.copyWith(
       name: values['name'] as String?,
       tripType: type == null ? null : TripType.values.byName(type),
-      startDate: calendarDay(values['start_date']),
-      endDate: calendarDay(values['end_date']),
+      // A named null clears the dates (both, as tripProblem requires).
+      startDate: values.containsKey('start_date')
+          ? calendarDay(values['start_date'])
+          : trip.startDate,
+      endDate: values.containsKey('end_date')
+          ? calendarDay(values['end_date'])
+          : trip.endDate,
       location: kept('location', trip.location),
       resortName: kept('resort_name', trip.resortName),
       liveaboardName: kept('liveaboard_name', trip.liveaboardName),

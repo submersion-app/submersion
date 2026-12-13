@@ -60,7 +60,9 @@ into exports.
    of "clear dates" on one device with "add dive" on another, an MCP dive
    write, a bulk assignment), a repair sets its dates to span its dives
    (first dive's day to last dive's day). The repair runs after a sync
-   apply and after any dive write that sets a trip id.
+   apply; dive writes already run the existing trip date stretch
+   (`stretchTripsToCoverDives`, #3351), which now dates an undated trip
+   from its dives, and undo puts it back to undated.
 8. **Checklist offsets are kept.** A checklist item stores the template's
    due offset alongside its due date. Applied to an undated trip, items
    with an offset get no due date yet; when the trip gets dates, those
@@ -146,8 +148,10 @@ into exports.
 - Section "Not dated yet" first, then Upcoming, then Past. Inside it,
   ordered by name (case-insensitive), ties by creation time.
 - Each row shows "Dates not set" in the date slot, in every list density
-  (compact, dense, table). In the table view, which has no section headers,
-  undated rows come first and the date cell reads "Not set".
+  (compact, dense). In the table view, which has no section headers,
+  undated rows come first under a date sort and the date cells read `--`,
+  as every empty table cell does (builder's call: the table adapter has no
+  localisation, and `--` is its one empty value).
 - No upcoming stripe or countdown banner on an undated row.
 - Side trips: an undated side trip under a dated parent nests under its
   parent as today. A dated side trip of an undated parent nests under the
@@ -224,6 +228,13 @@ dates on a trip with dives, and the two empty states.
 - Clearing dates keeps checklist due dates already set; only
   offset-bearing items without a due date are filled on dating.
 - The dives-win repair spans first to last dive day, in the dive-time
-  (wall-clock-as-UTC) frame used by `findTripForDate`.
+  (wall-clock-as-UTC) frame used by `findTripForDate`. It reuses the trip
+  date stretch, so it is stamped for sync like any stretch rather than a
+  silent local rewrite.
+- An undated trip's Overview uses the prepare layout (as a trip still
+  ahead does), and its date-based photo scans are hidden; adding photos by
+  hand still works.
+- The dive trip picker hides undated trips; the gear passport's picker
+  (packing for a trip) still offers them.
 - Existing itinerary rows on a trip whose dates are cleared are kept and
   hidden, not deleted.

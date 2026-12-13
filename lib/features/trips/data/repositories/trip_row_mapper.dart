@@ -8,8 +8,8 @@ domain.Trip tripFromRow(Trip row) {
     id: row.id,
     diverId: row.diverId,
     name: row.name,
-    startDate: DateTime.fromMillisecondsSinceEpoch(row.startDate),
-    endDate: DateTime.fromMillisecondsSinceEpoch(row.endDate),
+    startDate: storedTripDay(row.startDate, row.endDate),
+    endDate: storedTripDay(row.endDate, row.startDate),
     location: row.location,
     resortName: row.resortName,
     liveaboardName: row.liveaboardName,
@@ -40,8 +40,14 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     id: data['id'] as String,
     diverId: data['diver_id'] as String?,
     name: data['name'] as String,
-    startDate: DateTime.fromMillisecondsSinceEpoch(data['start_date'] as int),
-    endDate: DateTime.fromMillisecondsSinceEpoch(data['end_date'] as int),
+    startDate: storedTripDay(
+      data['start_date'] as int?,
+      data['end_date'] as int?,
+    ),
+    endDate: storedTripDay(
+      data['end_date'] as int?,
+      data['start_date'] as int?,
+    ),
     location: data['location'] as String?,
     resortName: data['resort_name'] as String?,
     liveaboardName: data['liveaboard_name'] as String?,
@@ -66,3 +72,10 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     updatedAt: DateTime.fromMillisecondsSinceEpoch(data['updated_at'] as int),
   );
 }
+
+/// One of a trip's two stored days, or null when the trip has no dates
+/// (issue #5287). A row carrying only one of them (a corrupt or hand-edited
+/// database; no build writes one) reads as undated rather than throwing.
+DateTime? storedTripDay(int? ms, int? otherMs) => ms == null || otherMs == null
+    ? null
+    : DateTime.fromMillisecondsSinceEpoch(ms);

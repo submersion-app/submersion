@@ -111,8 +111,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Red Sea 2026',
-            startDate: now,
-            endDate: now,
+            startDate: Value(now),
+            endDate: Value(now),
             createdAt: now,
             updatedAt: now,
           ),

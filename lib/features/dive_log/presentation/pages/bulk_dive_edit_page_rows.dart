@@ -54,6 +54,7 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
         expand: false,
         builder: (_, scrollController) => TripPickerSheet(
           scrollController: scrollController,
+          datedOnly: true,
           selectedTrip: _selectedTrip,
           onTripSelected: (trip) {
             Navigator.of(sheetContext).pop();
