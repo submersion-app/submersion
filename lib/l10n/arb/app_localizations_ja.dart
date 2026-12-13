@@ -6712,9 +6712,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'ダイブを記録';
 
   @override
-  String get dashboard_quickActions_planDive => 'ダイブを計画';
-
-  @override
   String get dashboard_recentDives_empty => '記録されたダイブはまだありません';
 
   @override
@@ -9511,7 +9508,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'ダイブを手動で記録';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'ダイブを計画';
+  String get diveLog_listPage_bottomSheet_planDive => '事前に記録';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -24925,6 +24922,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '衛星データによるサイトの水況';
 
   @override
+  String get siteDetailSection_nearby_description => '近くにあるあなたの他のサイトと組み込みサイト';
+
+  @override
   String get siteDetailSection_marineLife_description => 'このサイトで見られた種';
 
   @override
@@ -37077,7 +37077,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_picker_sheetTitle => 'トリップを選択';
 
   @override
-  String get trips_detail_dives_planDive => 'ダイブを計画';
+  String get trips_detail_dives_planDive => 'ダイブを事前に記録';
 
   @override
   String get trips_picker_section_diveDate => 'このダイブの日付';
@@ -68409,7 +68409,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'この旅行で潜りたいポイントを追加しましょう。どのポイントからでもダイブを計画でき、そこでダイブを記録するとチェックされます。';
+      'この旅行で潜りたいポイントを追加しましょう。どのポイントでも事前にダイブを記録でき、そこでダイブを記録するとチェックされます。';
 
   @override
   String get trips_siteWishes_errorLoading => '潜りたいポイントを読み込めませんでした';
@@ -68447,7 +68447,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'ポイントのオプション';
 
   @override
-  String get trips_siteWishes_planDive => 'ここでダイブを計画';
+  String get trips_siteWishes_planDive => 'ここでダイブを事前に記録';
 
   @override
   String get trips_siteWishes_openDive => 'ダイブを開く';

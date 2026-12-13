@@ -84,6 +84,26 @@ void main() {
     }
   });
 
+  test('a plan that starts mid-dive snaps its stops to the dive clock', () {
+    // Issue #5187: a Dive Lab what-if re-plans from a branch point, so the
+    // plan's own clock starts at the dive's runtime there, not at zero.
+    const clockStart = 13;
+    final outcome = const PlanEngine().compute(
+      _plan(domain.PlanMode.oc, const []),
+      clockStartSeconds: clockStart,
+    );
+
+    final held = outcome.stops.where((stop) => !stop.isGasSwitchOnly);
+    expect(held, isNotEmpty);
+    for (final stop in held) {
+      expect(
+        (clockStart + stop.arrivalRuntimeSeconds + stop.durationSeconds) % 60,
+        0,
+        reason: 'the ${stop.depthMeters} m stop',
+      );
+    }
+  });
+
   test('the worst-case bailout stops leave on whole minutes of the dive', () {
     final bailout = const BailoutSolver().solve(
       _plan(domain.PlanMode.ccr, const [
