@@ -205,4 +205,25 @@ void main() {
     expect((await dive(db, 'filled'))['dive_date_time'], planned);
     expect(await repairDiveStartTimes(db, diveIds: const []), 0);
   });
+
+  test('the repair reads every dive of a payload past one chunk', () async {
+    final db = memory();
+    final ids = [for (var i = 0; i < 1201; i++) 'peer-$i'];
+    for (final id in ids) {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: id,
+              diveDateTime: planned,
+              entryTime: Value(dived),
+              createdAt: 0,
+              updatedAt: 22,
+            ),
+          );
+    }
+
+    expect(await repairDiveStartTimes(db, diveIds: ids), ids.length);
+    expect((await dive(db, ids.last))['dive_date_time'], dived);
+  });
 }

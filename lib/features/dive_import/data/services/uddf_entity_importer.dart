@@ -3186,7 +3186,9 @@ class UddfEntityImporter {
       final bottomTimeSeed = statedBottomTime(diveData);
       final parsedEntryTime = diveData['entryTime'] as DateTime?;
       final entryTime = parsedEntryTime ?? dateTime;
-      final exitTime = runtime != null ? dateTime.add(runtime) : null;
+      // The runtime runs from the entry, which a filled dive's backup holds
+      // apart from its planned start (issue #5702).
+      final exitTime = runtime != null ? entryTime.add(runtime) : null;
       // Parser-emitted profile events; persisted as ProfileEvents after the
       // dive row is created. SSRF and DL7 fill `events`, the UDDF path fills
       // `profileEvents` (the app's own <profileevents> extension), the same
@@ -3277,6 +3279,18 @@ class UddfEntityImporter {
               asDoubleOrNull(diveData['swellMinMeters']),
               asDoubleOrNull(diveData['swellMaxMeters']),
             );
+      // A backup taken after a fill can hold a filled dive's planned start
+      // beside the computer's entry time (issue #5702). A logged dive starts
+      // at its entry time where the two fall on the same day, as the v442
+      // repair and every peer's sync apply leave it.
+      final start =
+          !isPlanned &&
+              !isDraft &&
+              entryTime.year == dateTime.year &&
+              entryTime.month == dateTime.month &&
+              entryTime.day == dateTime.day
+          ? entryTime
+          : dateTime;
       var dive = Dive(
         id: diveId,
         diverId: diverId,
@@ -3284,7 +3298,7 @@ class UddfEntityImporter {
         diveNumber: nextDiveNumber != null
             ? nextDiveNumber++
             : diveData['diveNumber'] as int?,
-        dateTime: dateTime,
+        dateTime: start,
         entryTime: entryTime,
         exitTime: exitTime,
         bottomTime: bottomTimeSeed,
