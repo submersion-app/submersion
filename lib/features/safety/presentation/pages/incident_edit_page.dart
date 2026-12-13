@@ -725,19 +725,36 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
     final repo = ref.read(incidentRepositoryProvider);
     final id = editorRecordId;
     final stored = await repo.getIncidentById(id);
-    // Read again, as Save does: the diver as it is now, the owner as stored.
     // One another diver's now is kept, and the diver told as Save tells it.
-    if (stored?.diverId != null) {
-      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-      if (!mounted) return false;
-      if (!_isOwnReport(stored!, diverId)) {
+    bool kept() {
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(l10n.incidents_notFound)));
-        return false;
+      }
+      return false;
+    }
+
+    if (stored == null) {
+      // Gone already: the delete has nothing left to check.
+      await repo.deleteIncident(id);
+    } else {
+      // Read again, as Save does: the diver as it is now, the owner as
+      // stored.
+      if (stored.diverId != null) {
+        final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+        if (!mounted) return false;
+        if (!_isOwnReport(stored, diverId)) return kept();
+      }
+      // The owner just checked is checked again by the delete itself: a sync
+      // can give the report to another diver in between.
+      if (!await repo.deleteIncident(
+        id,
+        whileOwnedBy: (diverId: stored.diverId),
+      )) {
+        return kept();
       }
     }
-    await repo.deleteIncident(id);
     if ((stored ?? _existing)?.equipmentId case final item?) {
       scheduleConditionFindingsRefresh([item]);
     }

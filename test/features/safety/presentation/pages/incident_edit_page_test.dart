@@ -43,6 +43,10 @@ class _FakeIncidentRepository extends IncidentRepository {
   IncidentChanges? changes;
   String? deletedId;
 
+  /// The owner the delete finds, when it differs from what the page read:
+  /// a sync between the two.
+  String? ownerAtDelete;
+
   @override
   Future<Incident?> getIncidentById(String id) async {
     if (error != null) throw error!;
@@ -91,8 +95,17 @@ class _FakeIncidentRepository extends IncidentRepository {
   }
 
   @override
-  Future<void> deleteIncident(String id) async {
+  Future<bool> deleteIncident(
+    String id, {
+    ({String? diverId})? whileOwnedBy,
+  }) async {
+    if (whileOwnedBy case (
+      :final diverId,
+    ) when (ownerAtDelete ?? result?.diverId) != diverId) {
+      return false;
+    }
     deletedId = id;
+    return true;
   }
 }
 
@@ -526,6 +539,23 @@ void main() {
       await openDeleteFromMenu(tester);
       // Taken over while the dialog asked (a sync, say).
       repo.result = existingIncident(diverId: 'other');
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repo.deletedId, isNull);
+      expect(find.text('Near-miss report not found'), findsOneWidget);
+    });
+
+    testWidgets('a report taken over between the check and the delete is '
+        'kept', (tester) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      )..ownerAtDelete = 'other';
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await openDeleteFromMenu(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 

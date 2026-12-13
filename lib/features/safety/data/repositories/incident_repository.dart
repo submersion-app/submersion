@@ -202,14 +202,32 @@ class IncidentRepository {
 
   /// Deletes report [id]: its own labelled History entry, as a record
   /// page's Delete is (issue #4527, phase 4), or part of an operation
-  /// already running.
-  Future<void> deleteIncident(String id) => ChangeLogScope.bulk(
+  /// already running. Answers whether it deleted.
+  ///
+  /// With [whileOwnedBy], only while the report's owner is still that
+  /// diver (null: still nobody's), checked in the delete itself: a sync can
+  /// give the report to another diver after a page read it and checked it
+  /// was this diver's. A report kept logs no tombstone.
+  Future<bool> deleteIncident(
+    String id, {
+    ({String? diverId})? whileOwnedBy,
+  }) => ChangeLogScope.bulk(
     DatabaseService.instance.databaseOrNull,
     label: ChangeLogLabels.deletedRecord,
     body: () async {
-      await (_db.delete(_db.incidents)..where((t) => t.id.equals(id))).go();
+      final delete = _db.delete(_db.incidents)..where((t) => t.id.equals(id));
+      if (whileOwnedBy case (:final diverId)) {
+        delete.where(
+          (t) =>
+              diverId == null ? t.diverId.isNull() : t.diverId.equals(diverId),
+        );
+        if (await delete.go() == 0) return false;
+      } else {
+        await delete.go();
+      }
       await _syncRepository.logDeletion(entityType: 'incidents', recordId: id);
       SyncEventBus.notifyLocalChange();
+      return true;
     },
   );
 

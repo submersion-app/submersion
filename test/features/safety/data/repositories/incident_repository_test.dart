@@ -156,6 +156,65 @@ void main() {
     },
   );
 
+  // The owner is checked in the delete itself: a sync can give the report
+  // to another diver between a page's read and its Delete.
+  test(
+    'deleteIncident(whileOwnedBy:) deletes only while the owner is unchanged',
+    () async {
+      await insertDiver('diver-1');
+      await insertDiver('diver-2');
+      final ids = <String?, String>{};
+      for (final owner in ['diver-1', 'diver-2', null]) {
+        ids[owner] = (await repo.createIncident(
+          occurredAt: when,
+          category: IncidentCategory.buoyancy,
+          severity: IncidentSeverity.minor,
+          narrative: 'Owned by $owner.',
+          diverId: owner,
+        )).id;
+      }
+
+      // Read as diver-1's or nobody's, but another diver's or owned by now.
+      expect(
+        await repo.deleteIncident(
+          ids['diver-2']!,
+          whileOwnedBy: (diverId: 'diver-1'),
+        ),
+        isFalse,
+      );
+      expect(
+        await repo.deleteIncident(
+          ids[null]!,
+          whileOwnedBy: (diverId: 'diver-1'),
+        ),
+        isFalse,
+      );
+      expect(
+        await repo.deleteIncident(
+          ids['diver-1']!,
+          whileOwnedBy: (diverId: null),
+        ),
+        isFalse,
+      );
+      expect(await repo.getIncidents(), hasLength(3));
+      expect(await db.select(db.deletionLog).get(), isEmpty);
+
+      expect(
+        await repo.deleteIncident(
+          ids['diver-1']!,
+          whileOwnedBy: (diverId: 'diver-1'),
+        ),
+        isTrue,
+      );
+      expect(
+        await repo.deleteIncident(ids[null]!, whileOwnedBy: (diverId: null)),
+        isTrue,
+      );
+      expect((await repo.getIncidents()).map((i) => i.id), [ids['diver-2']]);
+      expect(await db.select(db.deletionLog).get(), hasLength(2));
+    },
+  );
+
   test('watchChanges emits when the incidents table changes', () async {
     final emissions = repo.watchChanges();
     final firstEmit = emissions.first;
