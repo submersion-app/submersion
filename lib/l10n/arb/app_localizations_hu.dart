@@ -31643,6 +31643,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
+
+  @override
   String get settings_speciesId_model => 'Modell';
 
   @override

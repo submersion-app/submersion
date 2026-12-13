@@ -9198,6 +9198,7 @@
   "speciesId_downloadPrompt_setUp": "设置",
   "settings_speciesId_intro": "为照片和视频中的生物建议物种。在此设备上运行，照片和视频绝不会离开设备。",
   "settings_speciesId_introPhotos": "为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。",
+  "settings_speciesId_linuxFfmpegHint": "安装 ffmpeg 即可同时识别视频中的物种。",
   "settings_speciesId_model": "模型",
   "settings_speciesId_modelNotDownloaded": "未下载",
   "settings_speciesId_modelNotAvailable": "暂不可用",

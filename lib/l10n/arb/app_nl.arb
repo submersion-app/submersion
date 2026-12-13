@@ -9033,6 +9033,7 @@
   "speciesId_downloadPrompt_setUp": "Instellen",
   "settings_speciesId_intro": "Stelt de soorten in je foto's en video's voor. Draait op dit apparaat. Je foto's en video's verlaten het nooit.",
   "settings_speciesId_introPhotos": "Stelt de soorten in je foto's voor. Draait op dit apparaat. Je foto's verlaten het nooit.",
+  "settings_speciesId_linuxFfmpegHint": "Installeer ffmpeg om ook de soorten in je video's te herkennen.",
   "settings_speciesId_model": "Model",
   "settings_speciesId_modelNotDownloaded": "Niet gedownload",
   "settings_speciesId_modelNotAvailable": "Nog niet beschikbaar",

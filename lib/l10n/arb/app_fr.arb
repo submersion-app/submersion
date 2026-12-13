@@ -8751,6 +8751,7 @@
   "speciesId_downloadPrompt_setUp": "Configurer",
   "settings_speciesId_intro": "Suggère les espèces de vos photos et vidéos. Fonctionne sur cet appareil. Vos photos et vidéos ne le quittent jamais.",
   "settings_speciesId_introPhotos": "Suggère les espèces de vos photos. Fonctionne sur cet appareil. Vos photos ne le quittent jamais.",
+  "settings_speciesId_linuxFfmpegHint": "Installez ffmpeg pour identifier aussi les espèces de vos vidéos.",
   "settings_speciesId_model": "Modèle",
   "settings_speciesId_modelNotDownloaded": "Non téléchargé",
   "settings_speciesId_modelNotAvailable": "Pas encore disponible",

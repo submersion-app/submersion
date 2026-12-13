@@ -9033,6 +9033,7 @@
   "speciesId_downloadPrompt_setUp": "Configurar",
   "settings_speciesId_intro": "Sugiere las especies de tus fotos y vídeos. Funciona en este dispositivo. Tus fotos y vídeos nunca salen de él.",
   "settings_speciesId_introPhotos": "Sugiere las especies de tus fotos. Funciona en este dispositivo. Tus fotos nunca salen de él.",
+  "settings_speciesId_linuxFfmpegHint": "Instala ffmpeg para identificar también las especies de tus vídeos.",
   "settings_speciesId_model": "Modelo",
   "settings_speciesId_modelNotDownloaded": "Sin descargar",
   "settings_speciesId_modelNotAvailable": "Aún no disponible",

@@ -9266,6 +9266,7 @@
   "speciesId_downloadPrompt_setUp": "設定する",
   "settings_speciesId_intro": "写真や動画に写っている種を提案します。処理はこのデバイス上で行われ、写真や動画が外部に送信されることはありません。",
   "settings_speciesId_introPhotos": "写真に写っている種を提案します。処理はこのデバイス上で行われ、写真が外部に送信されることはありません。",
+  "settings_speciesId_linuxFfmpegHint": "ffmpeg をインストールすると、動画に写っている種も識別できます。",
   "settings_speciesId_model": "モデル",
   "settings_speciesId_modelNotDownloaded": "未ダウンロード",
   "settings_speciesId_modelNotAvailable": "まだ利用できません",

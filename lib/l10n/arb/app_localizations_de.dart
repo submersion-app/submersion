@@ -31740,6 +31740,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schlägt die Arten in deinen Fotos vor. Läuft auf diesem Gerät. Deine Fotos verlassen es nie.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installiere ffmpeg, um auch die Arten in deinen Videos zu bestimmen.';
+
+  @override
   String get settings_speciesId_model => 'Modell';
 
   @override

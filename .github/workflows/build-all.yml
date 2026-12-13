@@ -645,13 +645,15 @@ jobs:
       # binutils supplies readelf for scripts/release/linux_package_deps.py and
       # scripts/checks/check_glibc_floor.py; the hosted image already has it, and it
       # is named here so a future image change cannot remove it silently.
+      # libmpv-dev is what media_kit plays videos through on Linux (#5195);
+      # the packages then depend on libmpv2 / mpv-libs.
       - name: Install Linux dependencies
         run: |
           sudo python3 scripts/ci/apt_mirror.py
           sudo apt-get update -y
           sudo apt-get install -y \
             clang cmake ninja-build pkg-config \
-            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev libmpv-dev \
             libsqlite3-dev libsecret-1-dev libwebkit2gtk-4.1-dev \
             libssl-dev binutils
 

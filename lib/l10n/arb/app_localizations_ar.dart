@@ -32205,6 +32205,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يقترح الأنواع في صورك. يعمل على هذا الجهاز. لا تغادر صورك الجهاز أبدًا.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+
+  @override
   String get settings_speciesId_model => 'النموذج';
 
   @override

@@ -31614,6 +31614,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stelt de soorten in je foto\'s voor. Draait op dit apparaat. Je foto\'s verlaten het nooit.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installeer ffmpeg om ook de soorten in je video\'s te herkennen.';
+
+  @override
   String get settings_speciesId_model => 'Model';
 
   @override

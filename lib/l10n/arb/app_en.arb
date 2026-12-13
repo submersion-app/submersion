@@ -18623,7 +18623,7 @@
   "settings_speciesId_entrySubtitle": "Suggest the species in your photos and videos",
   "settings_speciesId_entrySubtitlePhotos": "Suggest the species in your photos",
   "@settings_speciesId_entrySubtitlePhotos": {
-    "description": "The settings entry subtitle on Linux, where the app has no video player and only photos are looked at."
+    "description": "The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at."
   },
   "speciesId_downloadPrompt_title": "Identify species in your photos and videos",
   "speciesId_downloadPrompt_titlePhotos": "Identify species in your photos",
@@ -18640,6 +18640,10 @@
   "settings_speciesId_introPhotos": "Suggests the species in your photos. Runs on this device. Your photos never leave it.",
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
+  },
+  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "@settings_speciesId_linuxFfmpegHint": {
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
