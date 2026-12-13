@@ -269,6 +269,58 @@ void main() {
     expect(switches[3]['t'] as int, closeTo(1800, 30));
   });
 
+  group('a second computer that started before the primary', () {
+    // Issue #5500: a merged computer switched on first puts samples before
+    // 0:00. The switch to the cylinder the dive began on still belongs at
+    // 0:00, where the primary's pressures begin, not at the merged
+    // profile's first sample.
+    bool onRight(int t) => t <= 600 || (t > 1200 && t <= 1800);
+    DiveQualityContext ctx({required int lead}) => makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'left', order: 0, role: TankRole.sidemountLeft),
+          tank(id: 'right', order: 1, role: TankRole.sidemountRight),
+        ],
+      ),
+      samples: [
+        for (var t = -lead; t < 0; t += 10) QualitySample(t: t, depth: 0),
+        ...profile(2400, (t) => t == 0 ? 0 : 18),
+      ],
+      pressures: {
+        'left': pressure(
+          end: 2400,
+          startBar: 200,
+          falling: (t) => t > 0 && !onRight(t),
+        ),
+        'right': pressure(end: 2400, startBar: 200, falling: onRight),
+      },
+    );
+
+    List<Map> switchesOf(DiveQualityContext context) => [
+      for (final s
+          in missingSwitchFinding(
+                det.detect(context),
+              )!.params['missingSwitches']
+              as List)
+        s as Map,
+    ];
+
+    test('starts the dive with a switch at 0:00', () {
+      final switches = switchesOf(ctx(lead: 30));
+      expect(switches[0]['tankId'], 'right');
+      expect(switches[0]['t'], 0);
+      expect(switches[1]['t'] as int, closeTo(600, 30));
+    });
+
+    test('keeps the first sample when 0:00 is past the start window', () {
+      // A switch at 0:00 would lie outside the window the gas timeline
+      // reads as the start, and the dive would begin on the left cylinder.
+      final switches = switchesOf(ctx(lead: 90));
+      expect(switches[0]['tankId'], 'right');
+      expect(switches[0]['t'], -90);
+    });
+  });
+
   test('a lone transmitter held at the start puts the diver on the other', () {
     // One-sided sidemount with the transmitter on the left: it holds until
     // 10:00, so the dive began on the right cylinder.
