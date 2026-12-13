@@ -194,7 +194,7 @@ mixin _SiteDetailPageEditing
             siteId: widget.siteId,
             session: session,
             showMediaCard: () =>
-                maybeEditController?.addCard(SiteDetailSectionId.media.name),
+                maybeEditController?.showCard(SiteDetailSectionId.media.name),
           );
     _toldDrop = page;
     Future.microtask(() {
@@ -507,6 +507,16 @@ mixin _SiteDetailPageEditing
     return list.current(session);
   }
 
+  /// [builder], drawn again as the sitting changes: for a block that shows
+  /// what another card holds while that card's editor is open, which the
+  /// page is not told of, such as the header's types, held on the Location
+  /// card (issue #5693). One widget with or without a sitting, so starting
+  /// one never remounts the block.
+  Widget _followingSitting(WidgetBuilder builder) => ListenableBuilder(
+    listenable: Listenable.merge([?maybeEditController?.session]),
+    builder: (context, _) => builder(context),
+  );
+
   /// "Shared with" under the header, for the owner of a site shared with
   /// other profiles (issue #4527, phase 2), offered where the header
   /// block's editor offers sharing: never on a library site, and only with
@@ -684,12 +694,13 @@ mixin _SiteDetailPageEditing
 }
 
 /// The site cards worked out from other data (the dives logged here, the
-/// tide and terrain at the position, the reef's state): nothing to edit, so
-/// they fade while the page is unlocked.
+/// tide and terrain at the position, the reef's state, what lies near):
+/// nothing to edit, so they fade while the page is unlocked.
 const kSiteCalculatedSections = {
   SiteDetailSectionId.diveStatistics,
   SiteDetailSectionId.divePhotos,
   SiteDetailSectionId.tide,
   SiteDetailSectionId.seascape,
   SiteDetailSectionId.reefHealth,
+  SiteDetailSectionId.nearby,
 };

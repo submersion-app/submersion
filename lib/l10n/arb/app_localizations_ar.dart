@@ -7118,9 +7118,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'تسجيل غوصة';
 
   @override
-  String get dashboard_quickActions_planDive => 'تخطيط غوصة';
-
-  @override
   String get dashboard_recentDives_empty => 'لم يتم تسجيل غوصات بعد';
 
   @override
@@ -8360,6 +8357,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'قوة التيار';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'الحماية الحرارية';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'حاسوب الغوص';
 
   @override
@@ -8803,6 +8803,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعدات التي استخدمتها، لعدد غطساتها وسجل صيانتها. الأسطوانة المدرجة هنا لا تضيف بيانات غاز؛ أضفها أيضًا ضمن الأسطوانات.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'ما ارتديته. لبدلة ليست ضمن معداتك، مثل بدلة مستأجرة؛ تستخدم إحصاءات البدلات أولاً بدلة من معداتك.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'تحدده $suit ضمن معدات هذه الغطسة.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'خطأ في تحميل أنواع الغوص: $error';
   }
@@ -8916,6 +8925,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'قوة التيار';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'الحماية الحرارية';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'أنواع الغوص';
 
   @override
@@ -8959,6 +8971,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'دقيق';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'مقياس $scale (من الرحلة)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'مقياس $scale (من $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'مقياس $scale';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'درجة حرارة الماء';
@@ -10038,7 +10065,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'تسجيل غوصة يدويا';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'التخطيط لغوصة';
+  String get diveLog_listPage_bottomSheet_planDive => 'تسجيل مسبق';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -15476,6 +15503,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'قوي';
+
+  @override
+  String get enum_exposureProtection_none => 'بدون';
+
+  @override
+  String get enum_exposureProtection_shorty => 'شورتي';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'بدلة غوص';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'بدلة شبه جافة';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'بدلة جافة';
 
   @override
   String get enum_diveMode_ccr => 'جهاز إعادة تنفس دائرة مغلقة';
@@ -26352,6 +26394,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أحوال المياه عبر الأقمار الصناعية في الموقع';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'مواقعك الأخرى والمواقع المدمجة القريبة';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'الأنواع التي شوهدت في هذا الموقع';
 
@@ -32157,6 +32203,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'يقترح الأنواع في صورك. يعمل على هذا الجهاز. لا تغادر صورك الجهاز أبدًا.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -39008,6 +39058,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'مثال: MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'مقياس الرؤية';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'استخدام مقياسي الافتراضي';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'مقاييسك من الإعدادات، حسب نوع المياه';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+
+  @override
+  String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصة',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+      zero: 'لا غوصات',
+    );
+    return '$band: $from يصبح $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'إعادة التقييم';
+
+  @override
+  String get trips_visibilityReRate_keep => 'الإبقاء كما سُجّل';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُعيد تقييم $count غوصة',
+      many: 'أُعيد تقييم $count غوصة',
+      few: 'أُعيد تقييم $count غوصات',
+      two: 'أُعيد تقييم غوصتين',
+      one: 'أُعيد تقييم غوصة واحدة',
+      zero: 'لم تُعد أي غوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'مثال: مصر، البحر الأحمر';
 
   @override
@@ -39276,7 +39388,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'اختيار رحلة';
 
   @override
-  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+  String get trips_detail_dives_planDive => 'تسجيل غوصة مسبقا';
 
   @override
   String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
@@ -43391,6 +43503,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'هطول الأمطار';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get diveLog_edit_label_humidity => 'الرطوبة';
 
   @override
@@ -43430,6 +43545,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'هطول الأمطار';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'ظواهر جوية';
 
   @override
   String get diveLog_detail_label_humidity => 'الرطوبة';
@@ -43504,6 +43622,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'بَرَد';
+
+  @override
+  String get enum_weatherCondition_fog => 'ضباب';
+
+  @override
+  String get enum_weatherCondition_haze => 'ضباب خفيف';
+
+  @override
+  String get enum_weatherCondition_storm => 'عاصفة';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'عاصفة رعدية';
 
   @override
   String get columnConfig_title => 'حقول قائمة تفاصيل الغوصات';
@@ -46935,6 +47065,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'شبه جافة';
 
   @override
+  String get insights_suitType_none => 'بدون بدلة';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'سماكة البدلة (مم)';
 
   @override
@@ -50329,6 +50462,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveField_precipitation => 'هطول الأمطار';
 
   @override
+  String get enum_diveField_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get enum_diveField_humidity => 'الرطوبة';
 
   @override
@@ -50516,6 +50652,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'الأمطار';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'ظواهر';
 
   @override
   String get enum_diveField_humidity_short => 'الرطوبة';
@@ -50807,6 +50946,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'دقائق الممتص';
+
+  @override
+  String get enum_diveField_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'البدلة';
 
   @override
   String get enum_diveField_weatherDescription_short => 'الطقس';
@@ -57428,6 +57573,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName، $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'مسودة غوصة في $siteName';
   }
@@ -62623,6 +62778,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'المطر والثلج وغيرها من الهطول خلال غطساتك';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'ظواهر جوية';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'الضباب والغبار والعواصف في غطساتك؛ الغطسة التي فيها أكثر من ظاهرة تُحسب في كل منها';
+
+  @override
   String get insights_conditions_windSpeed_title => 'سرعة الرياح';
 
   @override
@@ -65204,6 +65366,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_exitMethod => 'طريقة الخروج';
 
   @override
+  String get query_dives_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get query_dives_weatherConditions => 'ظواهر جوية';
+
+  @override
   String get query_dives_favorite => 'مفضّل';
 
   @override
@@ -66305,6 +66473,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'الهطول';
+
+  @override
+  String get rules_field_weatherConditions => 'ظواهر جوية';
 
   @override
   String get rules_field_humidity => 'الرطوبة';
@@ -68858,6 +69029,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'أُزيلت صور المعدات';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'أُعيد تقييم الرؤية وفق مقياس الرحلة';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'تم تحديث الغطسات المخططة';
 
   @override
@@ -70715,7 +70890,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'كيف رُكّبت الأسطوانات في كل غطسة، محسوبة من الأدوار المسجلة للأسطوانات.';
+      'كيف رُكّبت الأسطوانات في كل غطسة. يُحتسب كل صف من الأدوار المسجلة للأسطوانات، إلا أن جهاز إعادة تنفس يحتسب أيضًا الغطسات التي وضع الغوص فيها جهاز إعادة تنفس، ويحتسب غازات متعددة الخلائط التي تُنفّست.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'يحتسب الغوصات التي حملت أسطوانة دورها تخفيف ضغط، سواء تُنفّس منها أم لا.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -71670,7 +71853,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_recentDives => 'الغطسات الأخيرة';
 
   @override
-  String get dashboard_panel_colSite => 'الموقع';
+  String get dashboard_panel_colDive => 'غطسة';
 
   @override
   String get dashboard_panel_colDate => 'التاريخ';
@@ -72408,7 +72591,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. سجّل غطسة مسبقا في أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
 
   @override
   String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';
@@ -72450,7 +72633,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'خيارات الموقع';
 
   @override
-  String get trips_siteWishes_planDive => 'خطط لغطسة هنا';
+  String get trips_siteWishes_planDive => 'تسجيل غوصة هنا مسبقا';
 
   @override
   String get trips_siteWishes_openDive => 'فتح الغطسة';

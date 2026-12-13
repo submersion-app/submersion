@@ -10,6 +10,7 @@ import 'package:submersion/features/dashboard/presentation/providers/gauge_provi
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
@@ -19,7 +20,7 @@ ProviderContainer _container({
   List<Dive> recent = const [],
   bool gaugesFail = false,
   int species = 0,
-  ({String id, String? site})? deepest,
+  ({String id, String? title})? deepest,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -104,6 +105,28 @@ void main() {
     expect(n.lastDiveRuntime, const Duration(minutes: 52));
   });
 
+  // The last dive goes by its name, as its card does, and by its site
+  // without one (issue #5470).
+  test('the last dive goes by its name, then its site', () async {
+    Future<String?> place(String? name) async {
+      final n = await _container(
+        recent: [
+          Dive(
+            id: 'd',
+            dateTime: DateTime(2026, 11, 16),
+            name: name,
+            site: const DiveSite(id: 's', name: 'Salt Pier'),
+          ),
+        ],
+      ).read(homeKeyNumbersProvider.future);
+      return n.lastDiveTitle;
+    }
+
+    expect(await place('Deep Dive #3'), 'Deep Dive #3');
+    expect(await place('   '), 'Salt Pier');
+    expect(await place(null), 'Salt Pier');
+  });
+
   test('one SAC value gives an average and no comparison', () async {
     final n = await _container(
       sac: const [15],
@@ -136,11 +159,11 @@ void main() {
 
   test('the deepest tile gets its dive and the last dive its date', () async {
     final n = await _container(
-      deepest: (id: 'd9', site: 'Blue Hole'),
+      deepest: (id: 'd9', title: 'Blue Hole'),
       recent: [Dive(id: 'd12', dateTime: DateTime(2026, 11, 9, 10))],
     ).read(homeKeyNumbersProvider.future);
     expect(n.deepestDiveId, 'd9');
-    expect(n.deepestDiveSite, 'Blue Hole');
+    expect(n.deepestDiveTitle, 'Blue Hole');
     expect(n.lastDiveDate, DateTime(2026, 11, 9, 10));
   });
 

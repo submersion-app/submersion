@@ -184,7 +184,7 @@ void main() {
     );
 
     test(
-      'measures from the previous dive whatever its diver, like the detail page',
+      "measures from the diver's own previous dive, like the detail page",
       () async {
         final a = await insertDiver(id: 'diver-a');
         final b = await insertDiver(id: 'diver-b');
@@ -209,9 +209,9 @@ void main() {
 
         final stats = await repository.getSurfaceIntervalStats(diverId: a);
 
-        // a2 measures from b1's exit (30 min), not a1's (90 min).
-        expect(stats.minMinutes, closeTo(30.0, 0.1));
-        expect(stats.maxMinutes, closeTo(30.0, 0.1));
+        // a2 measures from a1's exit (90 min), not b1's (30 min).
+        expect(stats.minMinutes, closeTo(90.0, 0.1));
+        expect(stats.maxMinutes, closeTo(90.0, 0.1));
       },
     );
 

@@ -469,6 +469,24 @@ void main() {
       expect(find.text('Unknown Site'), findsNothing);
     });
 
+    // A named dive goes by its name, as its card beside the panel does
+    // (issue #5470).
+    testWidgets('header names a named dive by its name', (tester) async {
+      const site = DiveSite(id: 'site-1', name: 'Blue Hole');
+      final dive = _makeDiveWithProfile(
+        id: 'named',
+        site: site,
+      ).copyWith(name: 'Deep Dive #3');
+      await tester.pumpWidget(
+        _buildPanel(highlightedDiveId: 'named', diveToReturn: dive),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Blue Hole'), findsNothing);
+    });
+
     // -----------------------------------------------------------------------
     // Header with various dive numbers
     // -----------------------------------------------------------------------

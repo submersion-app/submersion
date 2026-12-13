@@ -6965,9 +6965,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Merülés rögzítése';
 
   @override
-  String get dashboard_quickActions_planDive => 'Merülés tervezése';
-
-  @override
   String get dashboard_recentDives_empty => 'Még nincs rögzített merülés';
 
   @override
@@ -8181,6 +8178,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Áramlat erőssége';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Hővédelem';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Merülésszámítógép';
 
   @override
@@ -8620,6 +8620,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'A használt felszerelés, a merülésszámához és a szervizelési előzményeihez. Az itt felsorolt palack nem ad gázadatot; vegye fel a Palackok közé is.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Amit viseltél. Olyan ruhához, amely nincs a felszerelésed között, például bérelt; a ruhastatisztika először a felszerelésedben lévő ruhát használja.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'A merülés felszerelésében lévő $suit határozza meg.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Hiba a merülés típusok betöltésekor: $error';
   }
@@ -8729,6 +8738,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'Áramlat erőssége';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'Hővédelem';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'Merülés típusok';
 
   @override
@@ -8773,6 +8785,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'Pontos';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale skála (az útról)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale skála ($trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale skála';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'Víz hőm.';
@@ -9856,7 +9883,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülés manuális rögzítése';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Merülés tervezése';
+  String get diveLog_listPage_bottomSheet_planDive => 'Előzetes rögzítés';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -15166,6 +15193,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Erős';
+
+  @override
+  String get enum_exposureProtection_none => 'Nincs';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Neoprén ruha';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Félszáraz ruha';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Száraz ruha';
 
   @override
   String get enum_diveMode_ccr => 'Zárt körű visszalélegeztető';
@@ -25764,6 +25806,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Műholdas vízviszonyok a merülőhelyen';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'A többi merülőhelyed és a közeli beépített merülőhelyek';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Ezen a merülőhelyen látott fajok';
 
@@ -31595,6 +31641,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
 
   @override
   String get settings_speciesId_model => 'Modell';
@@ -38289,6 +38339,60 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'pl. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Látótávolság-skála';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Saját alapértelmezett skálám';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'A Beállítások skálái, víztípus szerint';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+      one: '$count merülés',
+    );
+    return '$band: $from helyett $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Újraértékelés';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Maradjon, ahogy van';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés újraértékelve',
+      one: '$count merülés újraértékelve',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'pl. Egyiptom, Vörös-tenger';
 
   @override
@@ -38545,7 +38649,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Út kiválasztása';
 
   @override
-  String get trips_detail_dives_planDive => 'Merülés tervezése';
+  String get trips_detail_dives_planDive => 'Merülés előzetes rögzítése';
 
   @override
   String get trips_picker_section_diveDate => 'A merülés dátumán';
@@ -42536,6 +42640,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Csapadék';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get diveLog_edit_label_humidity => 'Páratartalom';
 
   @override
@@ -42575,6 +42682,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Csapadék';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Időjárási jelenségek';
 
   @override
   String get diveLog_detail_label_humidity => 'Páratartalom';
@@ -42648,6 +42758,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Jégeső';
+
+  @override
+  String get enum_weatherCondition_fog => 'Köd';
+
+  @override
+  String get enum_weatherCondition_haze => 'Pára';
+
+  @override
+  String get enum_weatherCondition_storm => 'Vihar';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Zivatar';
 
   @override
   String get columnConfig_title => 'Merülési lista mezői';
@@ -46004,6 +46126,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'félszáraz';
 
   @override
+  String get insights_suitType_none => 'Ruha nélkül';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Ruhavastagság (mm)';
 
   @override
@@ -49286,6 +49411,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveField_precipitation => 'Csapadék';
 
   @override
+  String get enum_diveField_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get enum_diveField_humidity => 'Páratartalom';
 
   @override
@@ -49473,6 +49601,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Csap.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Jelenségek';
 
   @override
   String get enum_diveField_humidity_short => 'Pára';
@@ -49742,6 +49873,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Scrubber perc';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Hővédelem';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Ruha';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Időjárás';
@@ -56283,6 +56420,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Merülésvázlat itt: $siteName';
   }
@@ -61324,6 +61471,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Eső, hó és egyéb csapadék merüléseid során';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Időjárási jelenségek';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Köd, pára és vihar a merüléseiden; a több jelenséggel járó merülés mindegyiknél számít';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Szélsebesség';
 
   @override
@@ -63854,6 +64009,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_exitMethod => 'Kiszállás módja';
 
   @override
+  String get query_dives_exposureProtection => 'Hővédelem';
+
+  @override
+  String get query_dives_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get query_dives_favorite => 'Kedvenc';
 
   @override
@@ -64960,6 +65121,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'csapadék';
+
+  @override
+  String get rules_field_weatherConditions => 'időjárási jelenségek';
 
   @override
   String get rules_field_humidity => 'páratartalom';
@@ -67363,6 +67527,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Felszerelésfotók eltávolítva';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Látótávolság újraértékelve az út skáláján';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Tervezett merülések frissítve';
 
@@ -69184,7 +69352,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hogyan voltak a palackok összeállítva az egyes merüléseken, a naplózott szerepeik alapján.';
+      'Hogyan voltak a palackok összeállítva az egyes merüléseken. Minden sor a naplózott szerepek alapján számol, kivéve, hogy a Visszalélegeztető azokat a merüléseket is számolja, amelyek merülési módja visszalélegeztető, a Több gáz pedig a belélegzett keverékeket számolja.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Azokat a merüléseket számolja, amelyeken volt Dekó szerepű palack, akár lélegeztek belőle, akár nem.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Azokat a merüléseket számolja, amelyeken két különböző nyílt körű keveréket lélegeztek. Egy palack belélegzettnek számít, ha a merülés vele kezdődik, egy gázváltás megnevezi, vagy csökken a nyomása, és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70112,7 +70288,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Legutóbbi merülések';
 
   @override
-  String get dashboard_panel_colSite => 'Hely';
+  String get dashboard_panel_colDive => 'Merülés';
 
   @override
   String get dashboard_panel_colDate => 'Dátum';
@@ -70848,7 +71024,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyikből tervezhetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
+      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyiknél előzetesen rögzíthetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -70889,7 +71065,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Hely beállításai';
 
   @override
-  String get trips_siteWishes_planDive => 'Merülés tervezése itt';
+  String get trips_siteWishes_planDive => 'Merülés előzetes rögzítése itt';
 
   @override
   String get trips_siteWishes_openDive => 'Merülés megnyitása';

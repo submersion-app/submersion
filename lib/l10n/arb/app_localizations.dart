@@ -10825,12 +10825,6 @@ abstract class AppLocalizations {
   /// **'Log Dive'**
   String get dashboard_quickActions_logDive;
 
-  /// No description provided for @dashboard_quickActions_planDive.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan Dive'**
-  String get dashboard_quickActions_planDive;
-
   /// No description provided for @dashboard_recentDives_empty.
   ///
   /// In en, this message translates to:
@@ -12700,6 +12694,12 @@ abstract class AppLocalizations {
   /// **'Current Strength'**
   String get diveLog_detail_label_currentStrength;
 
+  /// No description provided for @diveLog_detail_label_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get diveLog_detail_label_exposureProtection;
+
   /// No description provided for @diveLog_detail_label_diveComputer.
   ///
   /// In en, this message translates to:
@@ -13420,6 +13420,18 @@ abstract class AppLocalizations {
   /// **'Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.'**
   String get diveLog_edit_equipmentCaption;
 
+  /// No description provided for @diveLog_edit_exposureProtectionCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.'**
+  String get diveLog_edit_exposureProtectionCaption;
+
+  /// Caption under exposure protection when a suit in the dive's gear sets it
+  ///
+  /// In en, this message translates to:
+  /// **'Set by {suit} in this dive\'s gear.'**
+  String diveLog_edit_exposureProtectionFromGear(String suit);
+
   /// No description provided for @diveLog_edit_errorLoadingDiveTypes.
   ///
   /// In en, this message translates to:
@@ -13582,6 +13594,12 @@ abstract class AppLocalizations {
   /// **'Current Strength'**
   String get diveLog_edit_label_currentStrength;
 
+  /// No description provided for @diveLog_edit_label_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get diveLog_edit_label_exposureProtection;
+
   /// No description provided for @diveLog_edit_label_diveTypes.
   ///
   /// In en, this message translates to:
@@ -13671,6 +13689,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precise'**
   String get diveLog_edit_visibility_modePrecise;
+
+  /// Line under the dive form visibility input naming the visibility scale in use when the dive's trip sets it; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from trip)'**
+  String diveLog_visibility_scaleFromTrip(String scale);
+
+  /// Line under the dive form visibility input when the dive is on a side trip that takes its visibility scale from the larger trip named {trip}; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from {trip})'**
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip);
+
+  /// Line under the dive form visibility input naming the diver's own visibility scale in use, when no trip sets one; {scale} is a scale name such as Cold water
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale'**
+  String diveLog_visibility_scaleOwn(String scale);
 
   /// No description provided for @diveLog_edit_label_waterTemp.
   ///
@@ -15479,7 +15515,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_listPage_bottomSheet_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive'**
+  /// **'Log in advance'**
   String get diveLog_listPage_bottomSheet_planDive;
 
   /// No description provided for @diveLog_listPage_bottomSheet_planDiveSubtitle.
@@ -22276,7 +22312,7 @@ abstract class AppLocalizations {
   /// **'About'**
   String get diveSites_builtInPage_about;
 
-  /// Built-in site page, Nearby card: heading of the diver's own sites
+  /// Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites
   ///
   /// In en, this message translates to:
   /// **'Your sites'**
@@ -23853,6 +23889,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strong'**
   String get enum_currentStrength_strong;
+
+  /// No description provided for @enum_exposureProtection_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get enum_exposureProtection_none;
+
+  /// No description provided for @enum_exposureProtection_shorty.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorty'**
+  String get enum_exposureProtection_shorty;
+
+  /// No description provided for @enum_exposureProtection_wetsuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Wetsuit'**
+  String get enum_exposureProtection_wetsuit;
+
+  /// No description provided for @enum_exposureProtection_semiDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Semi-dry'**
+  String get enum_exposureProtection_semiDry;
+
+  /// No description provided for @enum_exposureProtection_drysuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Drysuit'**
+  String get enum_exposureProtection_drysuit;
 
   /// No description provided for @enum_diveMode_ccr.
   ///
@@ -40419,6 +40485,12 @@ abstract class AppLocalizations {
   /// **'Satellite water conditions at the site'**
   String get siteDetailSection_reefHealth_description;
 
+  /// No description provided for @siteDetailSection_nearby_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other sites and built-in sites close by'**
+  String get siteDetailSection_nearby_description;
+
   /// No description provided for @siteDetailSection_marineLife_description.
   ///
   /// In en, this message translates to:
@@ -50052,7 +50124,7 @@ abstract class AppLocalizations {
   /// **'Suggest the species in your photos and videos'**
   String get settings_speciesId_entrySubtitle;
 
-  /// The settings entry subtitle on Linux, where the app has no video player and only photos are looked at.
+  /// The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at.
   ///
   /// In en, this message translates to:
   /// **'Suggest the species in your photos'**
@@ -50099,6 +50171,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
+
+  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ffmpeg to identify species in your videos too.'**
+  String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
   ///
@@ -60303,6 +60381,71 @@ abstract class AppLocalizations {
   /// **'e.g., MY Blue Force One'**
   String get trips_edit_hint_liveaboardName;
 
+  /// Label of the trip setting choosing which visibility scale (Tropical, Temperate, Cold water, Custom) the trip's dives are rated on
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scale'**
+  String get trips_edit_label_visibilityScale;
+
+  /// Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Use my default'**
+  String get trips_visibilityScale_useDefault;
+
+  /// Explains the Use my default trip visibility scale choice
+  ///
+  /// In en, this message translates to:
+  /// **'Your scales from Settings, by water type'**
+  String get trips_visibilityScale_useDefaultSubtitle;
+
+  /// Intro at the top of the trip visibility scale picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  String get trips_visibilityScale_intro;
+
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate visibility?'**
+  String get trips_visibilityReRate_title;
+
+  /// Body of the dialog offered after a trip's visibility scale changes
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  String get trips_visibilityReRate_body;
+
+  /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})'**
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  );
+
+  /// Button of the re-rate dialog that rewrites the dives' visibility ranges on the trip's new scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate dives'**
+  String get trips_visibilityReRate_apply;
+
+  /// Button of the re-rate dialog that leaves the dives' stored visibility as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as logged'**
+  String get trips_visibilityReRate_keep;
+
+  /// Snackbar after dives were re-rated on a trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Re-rated {count} dive} other{Re-rated {count} dives}}'**
+  String trips_visibilityReRate_done(int count);
+
   /// No description provided for @trips_edit_hint_location.
   ///
   /// In en, this message translates to:
@@ -60702,7 +60845,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_detail_dives_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan dive'**
+  /// **'Log a dive in advance'**
   String get trips_detail_dives_planDive;
 
   /// No description provided for @trips_picker_section_diveDate.
@@ -66557,6 +66700,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get diveLog_edit_label_precipitation;
 
+  /// Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_edit_label_weatherConditions;
+
   /// No description provided for @diveLog_edit_label_humidity.
   ///
   /// In en, this message translates to:
@@ -66634,6 +66783,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precipitation'**
   String get diveLog_detail_label_precipitation;
+
+  /// Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_detail_label_weatherConditions;
 
   /// No description provided for @diveLog_detail_label_humidity.
   ///
@@ -66760,6 +66915,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hail'**
   String get enum_precipitation_hail;
+
+  /// A weather condition on a dive: fog
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get enum_weatherCondition_fog;
+
+  /// A weather condition on a dive: haze (dry, hazy air)
+  ///
+  /// In en, this message translates to:
+  /// **'Haze'**
+  String get enum_weatherCondition_haze;
+
+  /// A weather condition on a dive: storm (strong wind)
+  ///
+  /// In en, this message translates to:
+  /// **'Storm'**
+  String get enum_weatherCondition_storm;
+
+  /// A weather condition on a dive: thunderstorm
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get enum_weatherCondition_thunderstorm;
 
   /// No description provided for @columnConfig_title.
   ///
@@ -72250,6 +72429,12 @@ abstract class AppLocalizations {
   /// **'semi-dry'**
   String get insights_suitType_style_semiDry;
 
+  /// No description provided for @insights_suitType_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No suit'**
+  String get insights_suitType_none;
+
   /// No description provided for @diveLog_filter_sectionSuitThickness.
   ///
   /// In en, this message translates to:
@@ -76967,6 +77152,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get enum_diveField_precipitation;
 
+  /// Dive list column: the weather conditions (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get enum_diveField_weatherConditions;
+
   /// No description provided for @enum_diveField_humidity.
   ///
   /// In en, this message translates to:
@@ -77345,6 +77536,12 @@ abstract class AppLocalizations {
   /// **'Precip'**
   String get enum_diveField_precipitation_short;
 
+  /// Short dive list column header for the weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get enum_diveField_weatherConditions_short;
+
   /// No description provided for @enum_diveField_humidity_short.
   ///
   /// In en, this message translates to:
@@ -77698,6 +77895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scrubber Min'**
   String get enum_diveField_scrubberDuration_short;
+
+  /// No description provided for @enum_diveField_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure Protection'**
+  String get enum_diveField_exposureProtection;
+
+  /// No description provided for @enum_diveField_exposureProtection_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Suit'**
+  String get enum_diveField_exposureProtection_short;
 
   /// No description provided for @enum_diveField_weatherDescription_short.
   ///
@@ -88753,6 +88962,18 @@ abstract class AppLocalizations {
   /// **'{siteName}, {country}'**
   String diveLog_listPage_siteWithCountry(String siteName, String country);
 
+  /// A named dive row's screen-reader label: the dive's name, then the row's usual label (such as "Dive 29 at San Francisco Wall"), so the name is heard first, as the card shows it (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'{diveName}, {label}'**
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label);
+
+  /// The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in "San Francisco Wall · Nov 8, 2026". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'· {date}'**
+  String diveLog_listPage_dateAfterSite(String date);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
@@ -96176,6 +96397,18 @@ abstract class AppLocalizations {
   /// **'Rain, snow and other precipitation on your dives'**
   String get insights_conditions_precipitation_subtitle;
 
+  /// Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get insights_conditions_weatherConditions_title;
+
+  /// Subtitle of the weather conditions card; a dive with more than one condition is counted once under each
+  ///
+  /// In en, this message translates to:
+  /// **'Fog, haze and storms on your dives; a dive with several counts under each'**
+  String get insights_conditions_weatherConditions_subtitle;
+
   /// Title of the card counting dives per wind-speed band
   ///
   /// In en, this message translates to:
@@ -100090,6 +100323,18 @@ abstract class AppLocalizations {
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get query_dives_exposureProtection;
+
+  /// Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather conditions'**
+  String get query_dives_weatherConditions;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
   /// **'Favorite'**
   String get query_dives_favorite;
 
@@ -102180,6 +102425,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'precipitation'**
   String get rules_field_precipitation;
+
+  /// Rule action field: the weather conditions of a dive, in a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'weather conditions'**
+  String get rules_field_weatherConditions;
 
   /// Lower-case dive field name used in rule actions and change lists
   ///
@@ -105468,6 +105719,12 @@ abstract class AppLocalizations {
   /// **'Removed gear photos'**
   String get changeLog_label_removeGearPhotos;
 
+  /// Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543).
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rated visibility on a trip\'s scale'**
+  String get changeLog_label_visibilityReRate;
+
   /// Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries.
   ///
   /// In en, this message translates to:
@@ -108377,8 +108634,20 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_tankConfig_summary.
   ///
   /// In en, this message translates to:
-  /// **'How the cylinders were set up on each dive, counted from the cylinders\' logged roles.'**
+  /// **'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.'**
   String get info_insights_tankConfig_summary;
+
+  /// No description provided for @info_insights_tankConfig_decoGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.'**
+  String get info_insights_tankConfig_decoGasBody;
+
+  /// No description provided for @info_insights_tankConfig_multiGasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
+  String get info_insights_tankConfig_multiGasBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
   ///
@@ -109718,11 +109987,11 @@ abstract class AppLocalizations {
   /// **'Recent dives'**
   String get dashboard_panel_recentDives;
 
-  /// No description provided for @dashboard_panel_colSite.
+  /// Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470).
   ///
   /// In en, this message translates to:
-  /// **'Site'**
-  String get dashboard_panel_colSite;
+  /// **'Dive'**
+  String get dashboard_panel_colDive;
 
   /// No description provided for @dashboard_panel_colDate.
   ///
@@ -110871,7 +111140,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_empty.
   ///
   /// In en, this message translates to:
-  /// **'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.'**
+  /// **'Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.'**
   String get trips_siteWishes_empty;
 
   /// No description provided for @trips_siteWishes_errorLoading.
@@ -110925,7 +111194,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive here'**
+  /// **'Log a dive here in advance'**
   String get trips_siteWishes_planDive;
 
   /// No description provided for @trips_siteWishes_openDive.

@@ -58,6 +58,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
 
+    // v440: a trip's own visibility scale (issue #5543). Every trip read
+    // selects the whole row, for the same reason as the tank columns.
+    await _assertTripVisibilityScaleColumns();
+
     // v330: buddies.excluded_from_rankings (issue #3624). Every buddy read
     // selects the whole row, for the same reason as the tank columns.
     await _assertBuddyExcludedFromRankingsColumn();
@@ -182,5 +186,13 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
+
+    // v437: dives.exposure_protection (issue #5144). Every dive read selects
+    // the whole row.
+    await _assertDiveExposureProtectionColumn();
+
+    // v441: dives.weather_conditions (issue #5578). Every dive read selects
+    // the whole row.
+    await _assertDiveWeatherConditionsColumn();
   }
 }

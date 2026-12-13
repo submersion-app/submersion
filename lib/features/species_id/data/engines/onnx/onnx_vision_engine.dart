@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/data/engines/onnx/device_crash_gu
 import 'package:submersion/features/species_id/data/engines/onnx/device_memory.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/device_memory_io.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/flutter_image_decoder.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_frame_reader.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/frame_reader.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/hardware_engines.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker.dart';
@@ -92,7 +93,7 @@ class OnnxVisionEngine
                : null),
        _customWorker = worker,
        _decode = decode ?? decodeForAnalysis,
-       _frames = frames ?? const ChannelFrameReader(),
+       _frames = frames ?? _defaultFrames(platform ?? defaultTargetPlatform),
        _lifecycle = lifecycle ?? (() => WidgetsBinding.instance.lifecycleState),
        _deviceMemory =
            deviceMemory ??
@@ -520,7 +521,8 @@ class OnnxVisionEngine
     return _workerHandle();
   }
 
-  /// Linux has no video player in the app, so nothing scans a video there.
+  /// Linux reads frames through `ffmpeg`, so it scans videos only where
+  /// that is installed ([visionVideoRuns]).
   void _checkVideoRuns() {
     if (!visionVideoRuns(_platform)) {
       throw const VisionEngineException('unsupported', 'no video here');
@@ -553,6 +555,13 @@ class OnnxVisionEngine
       throw const VisionEngineException(VisionEngineException.tooHot);
     }
   }
+
+  /// Linux reads frames through `ffmpeg` (issue #5195); Android and
+  /// Windows through their native readers.
+  static FrameReader _defaultFrames(TargetPlatform platform) =>
+      platform == TargetPlatform.linux
+      ? FfmpegFrameReader()
+      : const ChannelFrameReader();
 
   static DeviceMemory _defaultMemory(
     TargetPlatform platform,

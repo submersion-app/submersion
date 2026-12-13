@@ -8,6 +8,7 @@ import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_text.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/weekday_filter_selector.dart';
@@ -95,6 +96,10 @@ class AppQueryLabels implements QueryLabels {
         return bucket == null
             ? value
             : timeOfDayDistributionLabel(bucket.key, _l10n);
+      case 'query_dives_exposureProtection':
+        return byName(ExposureProtection.values)?.localizedName(_l10n) ?? value;
+      case 'query_dives_weatherConditions':
+        return byName(WeatherCondition.values)?.localizedName(_l10n) ?? value;
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null

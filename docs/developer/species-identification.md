@@ -103,8 +103,13 @@ merging, cropping, fitting) is Dart, ported step for step from
 mirror species-pack's `merge_check.swift` case for case. The models run in a
 worker isolate; photos are decoded by Flutter's own decoder; video frames
 come from a small native reader on the `submersion_vision/frames` channel
-(Kotlin on Android, Media Foundation on Windows). Linux scans no video, since
-the app has no video player there. Pass 1 on Android decodes each chunk in
+(Kotlin on Android, Media Foundation on Windows). Linux reads frames through
+the `ffmpeg` command instead (`FfmpegFrameReader`): `ffprobe` gives a video's
+size, turn and length, and pass 1 keeps one `ffmpeg` per open video piping
+scaled RGBA to stdout, each frame's time read from the `showinfo` filter on
+stderr. Video scanning on Linux is on only while `ffmpeg` and `ffprobe` are on
+PATH (`linuxFfmpegFound`, looked for at startup and whenever the settings
+pages open). Pass 1 on Android decodes each chunk in
 order with one `MediaCodec` (`SequentialFrames.kt`), turning the decoder's
 YUV into RGBA itself; a video the decoder cannot read that way (a 10-bit
 stream on some phones) falls back to `MediaMetadataRetriever` a frame at a

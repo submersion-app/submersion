@@ -53,6 +53,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     await _assertDerivedMetricsTable();
     // v348 backstop: its gas-use window columns (local, idempotent).
     await _assertDerivedMetricsGasUseColumns();
+    // v439 backstop: its temperature columns (local, idempotent).
+    await _assertDerivedMetricsInWaterTempColumn();
     // v362 backstop: the computed deco verdicts (local, idempotent).
     await _assertDiveDecoStatusTable();
     // v364 backstop: what an equipment set carries besides gear (issue

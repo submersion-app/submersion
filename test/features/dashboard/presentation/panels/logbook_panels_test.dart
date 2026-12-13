@@ -593,6 +593,106 @@ void main() {
     expect(find.textContaining(RegExp(r'^18\.4')), findsOneWidget);
   });
 
+  // Recent dives goes by a dive's name, as its card does, under a Dive
+  // column; a dive with no name keeps its site (issue #5470).
+  group('recent dives by name', () {
+    final dives = [
+      Dive(
+        id: 'd412',
+        diveNumber: 412,
+        dateTime: DateTime.utc(2026, 11, 8),
+        name: 'Deep Dive #3',
+        site: const DiveSite(id: 's', name: 'Salt Pier'),
+      ),
+      Dive(
+        id: 'd411',
+        diveNumber: 411,
+        dateTime: DateTime.utc(2026, 11, 7),
+        name: '   ',
+        site: const DiveSite(id: 'h', name: 'Hilma Hooker'),
+      ),
+    ];
+
+    testWidgets('names the dive under a Dive column', (tester) async {
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [recentDivesProvider.overrideWith((ref) async => dives)],
+      );
+      expect(find.text('DIVE'), findsOneWidget);
+      expect(find.text('SITE'), findsNothing);
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Salt Pier'), findsNothing);
+      expect(find.text('Hilma Hooker'), findsOneWidget);
+    });
+
+    testWidgets('the screen reader hears the name first', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [recentDivesProvider.overrideWith((ref) async => dives)],
+      );
+      expect(
+        find.bySemanticsLabel('Deep Dive #3, Dive 412 at Salt Pier'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Dive 411 at Hilma Hooker'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Recent dives, Deep Dive #3, Hilma Hooker'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a dive with no number or no site reads as its card does', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [
+          recentDivesProvider.overrideWith(
+            (ref) async => [
+              Dive(
+                id: 'plan',
+                dateTime: DateTime.utc(2026, 11, 9),
+                name: 'Planned wreck',
+                site: const DiveSite(id: 'w', name: 'Wreck'),
+              ),
+              Dive(
+                id: 'd5',
+                diveNumber: 5,
+                dateTime: DateTime.utc(2026, 11, 8),
+                name: 'Night drift',
+              ),
+              Dive(
+                id: 'd4',
+                diveNumber: 4,
+                dateTime: DateTime.utc(2026, 11, 7),
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(find.bySemanticsLabel('Planned wreck'), findsOneWidget);
+      // The name leads, and a missing site is said, not left blank.
+      expect(
+        find.bySemanticsLabel('Night drift, Dive 5 at Unknown Site'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Dive 4 at Unknown Site'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
   testWidgets('a recent dive row reads as Dive N at its site', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpPanel(
@@ -744,5 +844,87 @@ void main() {
     );
     expect(find.bySemanticsLabel('Recent dives, Salt Pier'), findsOneWidget);
     handle.dispose();
+  });
+
+  // A named dive goes by its name, as its card does; the site is the
+  // fallback (issue #5470).
+  group('a named dive goes by its name', () {
+    Dive named(String? name) => Dive(
+      id: 'n',
+      dateTime: DateTime.utc(2024, 11, 8, 10),
+      entryTime: DateTime.utc(2024, 11, 8, 10),
+      runtime: const Duration(minutes: 41),
+      maxDepth: 18.2,
+      name: name,
+      site: const DiveSite(id: 'r', name: 'Reef'),
+    );
+
+    testWidgets('in the latest profile', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        locale: const Locale('en'),
+        overrides: [
+          homeLatestDiveProvider.overrideWith(
+            (ref) async => named('Deep Dive #3'),
+          ),
+        ],
+      );
+      expect(find.textContaining('Deep Dive #3'), findsOneWidget);
+      expect(find.textContaining('Reef'), findsNothing);
+    });
+
+    testWidgets('a blank name falls back to the site', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        locale: const Locale('en'),
+        overrides: [
+          homeLatestDiveProvider.overrideWith((ref) async => named('   ')),
+        ],
+      );
+      expect(find.text("18.2m · 41' · Reef"), findsOneWidget);
+    });
+
+    testWidgets('in latest against average', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestVsAveragePanel(),
+        locale: const Locale('en'),
+        overrides: [
+          recentDivesProvider.overrideWith(
+            (ref) async => [named('Deep Dive #3')],
+          ),
+          homeAveragesProvider.overrideWith(
+            (ref) async => (
+              averages: const HomeAverages(
+                maxDepth: 21,
+                runtimeSeconds: 2820,
+                diveCount: 40,
+              ),
+              sac: null,
+            ),
+          ),
+          homeSacSeriesProvider.overrideWith((ref) async => []),
+        ],
+      );
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Reef'), findsNothing);
+    });
+
+    testWidgets('on this day', (tester) async {
+      await pumpPanel(
+        tester,
+        const OnThisDayPanel(),
+        locale: const Locale('en'),
+        overrides: [
+          onThisDayProvider.overrideWith(
+            (ref) async => [named('Deep Dive #3')],
+          ),
+        ],
+      );
+      expect(find.textContaining('Deep Dive #3'), findsOneWidget);
+      expect(find.textContaining('Reef'), findsNothing);
+    });
   });
 }

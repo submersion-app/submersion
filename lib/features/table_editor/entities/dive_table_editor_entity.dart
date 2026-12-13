@@ -14,6 +14,7 @@ import 'package:submersion/features/table_editor/domain/table_editor_column.dart
 import 'package:submersion/features/table_editor/domain/table_editor_entity.dart';
 import 'package:submersion/features/table_editor/entities/dive_table_editor_columns.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 
 /// The dive tab (#3422). Each dive's drafts become one [BulkEditRequest]
 /// applied through [BulkDiveEditService], so sync marks, undo snapshots and
@@ -231,6 +232,12 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
       windDirection: v[DiveField.windDirection] as String?,
       cloudCover: v[DiveField.cloudCover] as String?,
       precipitation: v[DiveField.precipitation] as String?,
+      weatherConditions: encodeWeatherConditions(
+        parseWeatherConditionNames(
+          (v[DiveField.weatherConditions] as List?)?.whereType<String>() ??
+              const [],
+        ),
+      ),
       humidity: v[DiveField.humidity] as double?,
       weatherDescription: v[DiveField.weatherDescription] as String?,
       diveMode: v[DiveField.diveMode] as String?,
@@ -241,6 +248,7 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
       diluentHe: gas?.he,
       scrubberType: v[DiveField.scrubberType] as String?,
       scrubberDuration: v[DiveField.scrubberDuration] as int?,
+      exposureProtection: v[DiveField.exposureProtection] as String?,
       notes: v[DiveField.notes] as String?,
     );
     return BulkEditRequest(
@@ -283,6 +291,7 @@ const Map<DiveField, BulkField> _bulkFieldOf = {
   DiveField.windDirection: BulkField.windDirection,
   DiveField.cloudCover: BulkField.cloudCover,
   DiveField.precipitation: BulkField.precipitation,
+  DiveField.weatherConditions: BulkField.weatherConditions,
   DiveField.humidity: BulkField.humidity,
   DiveField.weatherDescription: BulkField.weatherDescription,
   DiveField.diveMode: BulkField.diveMode,
@@ -292,5 +301,6 @@ const Map<DiveField, BulkField> _bulkFieldOf = {
   DiveField.diluentGas: BulkField.diluentGas,
   DiveField.scrubberType: BulkField.scrubberType,
   DiveField.scrubberDuration: BulkField.scrubberDuration,
+  DiveField.exposureProtection: BulkField.exposureProtection,
   DiveField.notes: BulkField.notes,
 };

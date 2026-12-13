@@ -16,6 +16,7 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
@@ -266,34 +267,7 @@ class UddfExportBuilders {
             }
             // Custom weather extension elements (not UDDF standard, but
             // consistent with existing custom elements in informationbeforedive)
-            if (dive.windSpeed != null) {
-              builder.element(
-                'windspeed',
-                nest: dive.windSpeed!.toStringAsFixed(1),
-              );
-            }
-            if (dive.windDirection != null) {
-              builder.element('winddirection', nest: dive.windDirection!.name);
-            }
-            if (dive.cloudCover != null) {
-              builder.element('cloudcover', nest: dive.cloudCover!.name);
-            }
-            if (dive.precipitation != null &&
-                dive.precipitation != Precipitation.none) {
-              builder.element('precipitation', nest: dive.precipitation!.name);
-            }
-            if (dive.humidity != null) {
-              builder.element(
-                'humidity',
-                nest: dive.humidity!.toStringAsFixed(0),
-              );
-            }
-            if (dive.weatherDescription != null) {
-              builder.element(
-                'weatherdescription',
-                nest: dive.weatherDescription!,
-              );
-            }
+            UddfDiveWeather.write(builder, dive);
             // Surface interval before dive
             if (dive.surfaceInterval != null) {
               builder.element(
@@ -501,6 +475,12 @@ class UddfExportBuilders {
             }
             if (dive.swellHeight != null) {
               builder.element('swellheight', nest: dive.swellHeight.toString());
+            }
+            if (dive.exposureProtection != null) {
+              builder.element(
+                'exposureprotection',
+                nest: dive.exposureProtection!.name,
+              );
             }
             if (dive.exitMethod != null) {
               builder.element('exittype', nest: dive.exitMethod!.name);
@@ -1790,7 +1770,11 @@ class UddfExportBuilders {
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1820,6 +1804,23 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );
