@@ -27,6 +27,16 @@ class PlanRmvBandPainter extends CustomPainter {
   /// does not cover the profile on a short chart.
   static const double height = 8;
 
+  /// The height the band takes in [geometry]: [height], or the headroom
+  /// below the deepest point less a pixel where that is less. Zero when
+  /// there is no headroom to spare: the band is left out rather than drawn
+  /// over the profile.
+  static double heightIn(PlanChartGeometry geometry) {
+    final plot = geometry.plotRect;
+    final headroom = plot.bottom - geometry.yFor(geometry.maxDepthMeters);
+    return math.max(0.0, math.min(height, headroom - 1));
+  }
+
   Color colorOf(BailoutRmvPhaseKind kind) => switch (kind) {
     BailoutRmvPhaseKind.problemSolving => palette.rmvProblemSolving,
     BailoutRmvPhaseKind.hypercapnia => palette.rmvHypercapnia,
@@ -37,9 +47,10 @@ class PlanRmvBandPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (bands.isEmpty) return;
+    final bandHeight = heightIn(geometry);
+    if (bandHeight <= 0) return;
     final plot = geometry.plotRect;
-    final headroom = plot.bottom - geometry.yFor(geometry.maxDepthMeters);
-    final top = plot.bottom - math.max(2.0, math.min(height, headroom - 1));
+    final top = plot.bottom - bandHeight;
     for (final band in bands) {
       final left = geometry
           .xFor(band.startSeconds)

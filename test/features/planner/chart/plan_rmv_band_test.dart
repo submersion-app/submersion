@@ -182,6 +182,7 @@ void main() {
         final plot = geometry.plotRect;
         final headroom = plot.bottom - geometry.yFor(60);
         expect(headroom, lessThan(PlanRmvBandPainter.height));
+        expect(PlanRmvBandPainter.heightIn(geometry), lessThan(headroom));
         // The painter clamps to the headroom; the deepest point stays clear.
         final recorder = ui.PictureRecorder();
         PlanRmvBandPainter(
@@ -192,5 +193,28 @@ void main() {
         expect(recorder.endRecording(), isNotNull);
       },
     );
+
+    test(
+      'no headroom at all leaves the band out instead of over the profile',
+      () {
+        final geometry = PlanChartGeometry(
+          size: const Size(800, 40),
+          maxTimeSeconds: bands.last.endSeconds,
+          maxDepthMeters: 60,
+          depthUnitScale: 1,
+        );
+        expect(PlanRmvBandPainter.heightIn(geometry), 0);
+      },
+    );
+
+    test('a normal chart gets the full band height', () {
+      final geometry = PlanChartGeometry(
+        size: const Size(800, 600),
+        maxTimeSeconds: bands.last.endSeconds,
+        maxDepthMeters: 60,
+        depthUnitScale: 1,
+      );
+      expect(PlanRmvBandPainter.heightIn(geometry), PlanRmvBandPainter.height);
+    });
   });
 }
