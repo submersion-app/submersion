@@ -237,7 +237,9 @@ class DiveListTile extends ConsumerWidget {
     final stat2Slot = slot(stat2Field, 'stat2', DiveField.runtime);
 
     String text(DiveField field, String Function() legacy, DiveField legacyOf) {
-      if (summary == null || field == legacyOf) return legacy();
+      if ((summary == null && fullDive == null) || field == legacyOf) {
+        return legacy();
+      }
       return field.formatValue(_slotValue(field, units), units);
     }
 
@@ -253,10 +255,13 @@ class DiveListTile extends ConsumerWidget {
     );
 
     EntityListStat stat(DiveField field) {
-      final formatted = field.formatValue(_slotValue(field, units), units);
+      final value = _slotValue(field, units);
+      final formatted = field.formatValue(value, units);
       final icon = field.icon;
       return EntityListStat(
         icon: icon,
+        // A missing value reads as absent, not as a figure.
+        muted: value == null,
         text: icon != null
             ? formatted
             : '${field.localizedShortLabel(l10n)}: $formatted',

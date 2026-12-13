@@ -330,6 +330,17 @@ void main() {
       );
     });
 
+    testWidgets('a muted stat takes the secondary colour', (tester) async {
+      await _pump(
+        tester,
+        _item(stats: const [EntityListStat(text: '--', muted: true)]),
+      );
+      expect(
+        _effective(tester, '--').color,
+        _theme(tester).colorScheme.onSurfaceVariant,
+      );
+    });
+
     testWidgets('use primary when accents are off', (tester) async {
       await _pump(tester, _item(stats: _stats), accents: false);
       expect(

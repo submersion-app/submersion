@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
@@ -209,8 +210,17 @@ class EquipmentListTile extends ConsumerWidget {
       statBadges: detailed
           ? const []
           : [
-              if (hasChips) assemblyChips(),
-              if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
+              // One wrapping badge: a lone badge yields room, so a long
+              // owner name wraps instead of overflowing.
+              if (hasChips || hasOwner)
+                Wrap(
+                  spacing: Spacing.s4,
+                  runSpacing: Spacing.s4,
+                  children: [
+                    if (hasChips) assemblyChips(),
+                    if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
+                  ],
+                ),
             ],
       isSelected: isSelected,
       isChecked: isChecked,
