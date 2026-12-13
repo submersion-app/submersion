@@ -263,6 +263,7 @@ final exempt = <String, String>{
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:fillChecklistDueDatesFromOffsets',
     'lib/features/connections/data/repositories/connection_map_repository.dart:restore',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:relinkToEquipment',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:unlinkFromDeletedEquipment',

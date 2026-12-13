@@ -1,3 +1,4 @@
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 
 /// Pure. Earliest start first; a trip with no dates (issue #5287) after
@@ -10,9 +11,9 @@ int compareTripStarts(Trip a, Trip b) {
   return compareUndatedTrips(a, b);
 }
 
-/// Pure. Trips with no dates by name, case ignored, then by when each was
+/// Pure. Trips with no dates by name, case and accents ignored, then by when each was
 /// made, so the order holds still while the diver plans.
 int compareUndatedTrips(Trip a, Trip b) {
-  final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  final byName = compareTextForSort(a.name, b.name);
   return byName != 0 ? byName : a.createdAt.compareTo(b.createdAt);
 }

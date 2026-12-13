@@ -86,11 +86,14 @@ void main() {
 
   test('undated trips sort after dated ones, by name then creation', () {
     final a = undated('a', name: 'Raja Ampat', createdAt: DateTime(2026, 2));
-    final b = undated('b', name: 'raja ampat', createdAt: DateTime(2026, 1));
+    final b = undated('b', name: 'Raja Ampat', createdAt: DateTime(2026, 1));
     final c = undated('c', name: 'Alor');
+    final e = undated('e', name: 'Élan Atoll');
+    final f = undated('f', name: 'Fiji');
     final d = dated('d', DateTime(2027, 3, 1), DateTime(2027, 3, 8));
-    final sorted = [a, b, c, d]..sort(compareTripStarts);
-    expect(sorted.map((t) => t.id), ['d', 'c', 'b', 'a']);
+    final sorted = [a, f, b, e, c, d]..sort(compareTripStarts);
+    // Accents fold: Élan sorts with the E's, before Fiji, not after Raja.
+    expect(sorted.map((t) => t.id), ['d', 'c', 'e', 'f', 'b', 'a']);
   });
 
   group('trip list sections', () {
