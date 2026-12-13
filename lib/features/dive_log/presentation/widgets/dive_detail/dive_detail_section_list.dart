@@ -50,6 +50,7 @@ import 'package:submersion/features/safety/domain/services/altitude_flag.dart';
 import 'package:submersion/features/safety/presentation/widgets/dive_incidents_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/private_content_scope.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_fade.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
@@ -153,11 +154,16 @@ class DiveDetailSectionList extends ConsumerWidget {
       return stored.isGauge;
     }
 
+    // A page captured for an export leaves out what never leaves the
+    // device, folded row and all.
+    final hidesPrivate = PrivateContentScope.hides(context);
+
     // Visible sections in configured order, minus gauge-hidden ones.
     final visible = [
       for (final section in sections)
         if ((section.visible || added.contains(section.id.name)) &&
-            !gaugeHides(section.id))
+            !gaugeHides(section.id) &&
+            !(hidesPrivate && section.id.isPrivate))
           section.id,
     ];
     final visibleIds = visible.toSet();

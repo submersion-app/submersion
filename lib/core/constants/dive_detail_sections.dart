@@ -255,6 +255,10 @@ enum DiveDetailSectionId {
   /// Whether the section is on a new diver's page, and on a saved order
   /// written before the section existed.
   bool get visibleByDefault => this != DiveDetailSectionId.incidents;
+
+  /// Whether the section shows what never leaves the device, so a page
+  /// captured for an export leaves it out (see `PrivateContentScope`).
+  bool get isPrivate => this == DiveDetailSectionId.incidents;
 }
 
 /// Reading a saved section list.

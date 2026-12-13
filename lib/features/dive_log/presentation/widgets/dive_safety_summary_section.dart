@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/safety_review_
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
 import 'package:submersion/features/safety/presentation/widgets/linked_incidents_row.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/private_content_scope.dart';
 
 /// The safety review card and the linked-incidents chip, as one section.
 ///
@@ -46,7 +47,10 @@ class DiveSafetySummarySection extends ConsumerWidget {
         hasProfile &&
         hasVisibleSafetyFindings(review, enabled: enabled, disabled: disabled);
 
-    // Hidden while the Near-misses section is on; it lists the same reports.
+    // Hidden while the Near-misses section is on, which lists the same
+    // reports, and while the page is captured for an export: a report never
+    // leaves the device, nor how many the dive has.
+    final hidesPrivate = PrivateContentScope.hides(context);
     final incidentsSectionShown = ref.watch(
       settingsProvider.select(
         (s) => s.diveDetailSections.shows(
@@ -57,7 +61,10 @@ class DiveSafetySummarySection extends ConsumerWidget {
     );
     final incidents = ref.watch(incidentsForDiveProvider(diveId)).value;
     final incidentsHasContent =
-        !incidentsSectionShown && incidents != null && incidents.isNotEmpty;
+        !hidesPrivate &&
+        !incidentsSectionShown &&
+        incidents != null &&
+        incidents.isNotEmpty;
 
     if (!reviewHasContent && !incidentsHasContent) {
       return const SizedBox.shrink();

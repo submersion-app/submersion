@@ -187,6 +187,13 @@ void main() {
       }
     });
 
+    // A page captured as an image leaves the private sections out.
+    test('only Near-misses is private', () {
+      expect(DiveDetailSectionId.values.where((id) => id.isPrivate), [
+        DiveDetailSectionId.incidents,
+      ]);
+    });
+
     test('an order saved before Near-misses existed gains it hidden, '
         'after the notes', () {
       final saved = [

@@ -9,17 +9,13 @@ import 'package:submersion/features/safety/presentation/formatters/incident_labe
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
 import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/fab_clearance.dart';
 
 /// The near-miss log: newest first, deliberately quiet styling. Each report
 /// shows its category's icon and the same severity badge as the dive page's
 /// Near-misses card.
 class IncidentsListPage extends ConsumerWidget {
   const IncidentsListPage({super.key});
-
-  /// Space under the last report, so the extended Add button never covers
-  /// it: the button's 56 and its 16 margin, with 16 to spare. Off the scale
-  /// as the sum of the button's own measures.
-  static const double _fabClearance = 88;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,7 +54,8 @@ class IncidentsListPage extends ConsumerWidget {
                 ),
               )
             : ListView.builder(
-                padding: const EdgeInsets.only(bottom: _fabClearance),
+                // So the Add button never covers the last report.
+                padding: kFabListPadding,
                 itemCount: incidents.length,
                 itemBuilder: (context, index) =>
                     _IncidentTile(incident: incidents[index]),

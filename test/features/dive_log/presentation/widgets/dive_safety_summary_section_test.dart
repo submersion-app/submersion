@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_safety_summary_section.dart';
+import 'package:submersion/shared/widgets/private_content_scope.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_review_section.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -59,6 +60,7 @@ void main() {
     bool hasProfile = true,
     double topGap = 24,
     AppSettings settings = const AppSettings(),
+    bool capturing = false,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -77,10 +79,13 @@ void main() {
               child: Column(
                 children: [
                   const SizedBox(height: 100, child: Text('ABOVE')),
-                  DiveSafetySummarySection(
-                    diveId: 'dive-1',
-                    hasProfile: hasProfile,
-                    topGap: topGap,
+                  PrivateContentScope(
+                    hidden: capturing,
+                    child: DiveSafetySummarySection(
+                      diveId: 'dive-1',
+                      hasProfile: hasProfile,
+                      topGap: topGap,
+                    ),
                   ),
                 ],
               ),
@@ -209,5 +214,16 @@ void main() {
     await pump(tester, review: null, incidents: [incident()]);
 
     expect(find.byType(LinkedIncidentsRow), findsOneWidget);
+  });
+
+  // A page saved or shared as an image never carries a near-miss, not even
+  // how many the dive has.
+  testWidgets('the chip stands aside while the page is captured', (
+    tester,
+  ) async {
+    await pump(tester, review: null, incidents: [incident()], capturing: true);
+
+    expect(find.byType(LinkedIncidentsRow), findsNothing);
+    expect(tester.getSize(find.byType(DiveSafetySummarySection)), Size.zero);
   });
 }

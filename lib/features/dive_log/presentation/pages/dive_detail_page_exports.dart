@@ -15,6 +15,17 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
   /// Whether a page export is currently in progress
   bool _isExportingPage = false;
 
+  /// Whether the page is being drawn for its image, which leaves out what
+  /// never leaves the device (see [PrivateContentScope]).
+  bool _capturingPage = false;
+
+  /// Puts the page back as the diver sees it once its image is taken.
+  void _endPageCapture() {
+    if (!_capturingPage) return;
+    _capturingPage = false;
+    if (mounted) setState(() {});
+  }
+
   /// Export the profile chart as a PNG image and share it
   Future<void> _exportProfileChart(Dive dive, Rect? shareAnchor) async {
     if (!demoSealGuard(context, DemoSealedFeature.export)) return;
@@ -215,12 +226,15 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
       ),
     );
 
-    if (action == null) return;
+    // Gone while the sheet was open: there is no page left to capture.
+    if (action == null || !mounted) return;
 
     _isExportingPage = true;
+    setState(() => _capturingPage = true);
 
     try {
-      // Wait for the next frame to ensure the content is fully rendered
+      // Wait for the next frame to ensure the content is fully rendered,
+      // private content left out
       await Future.delayed(const Duration(milliseconds: 100));
 
       final boundary =
@@ -240,6 +254,7 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
 
       // Capture at 2x resolution for better quality
       final image = await boundary.toImage(pixelRatio: 2.0);
+      _endPageCapture();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData == null) {
@@ -301,6 +316,7 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
         );
       }
     } finally {
+      _endPageCapture();
       _isExportingPage = false;
     }
   }
