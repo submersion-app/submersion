@@ -38,8 +38,9 @@ Future<List<TripDateStretch>> repairUndatedTripsWithDives(
 
 /// What a save of [trip]'s row leaves to do about its dates (issue #5287):
 /// a trip with dates fills the checklist due dates its template offsets
-/// name, and one with none that still holds dives takes their days, since
-/// dives win. Run inside the save's transaction; stamped for sync.
+/// name. One with none loses those due dates, to be filled again from its
+/// next start, and if it still holds dives takes their days, since dives
+/// win. Run inside the save's transaction; stamped for sync.
 Future<void> afterTripDatesSaved(
   AppDatabase db,
   SyncRepository sync,
@@ -56,6 +57,14 @@ Future<void> afterTripDatesSaved(
     );
     return;
   }
+  // Template due dates count back from a start the trip no longer has.
+  await clearChecklistDueDatesFromOffsets(
+    db,
+    trip.id,
+    null,
+    sync: sync,
+    now: now,
+  );
   // Its own dives and its side trips', the dives it counts.
   final diveIds = [
     for (final row

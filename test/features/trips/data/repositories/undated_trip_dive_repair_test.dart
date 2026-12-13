@@ -251,6 +251,40 @@ void main() {
     expect(await dueOf('mask'), isNull);
   });
 
+  test('clearing a trip\'s dates clears its template due dates, and dating '
+      'it again fills them from the new start', () async {
+    final repo = TripRepository();
+    await addTrip(
+      'dream',
+      start: DateTime(2027, 3, 3),
+      end: DateTime(2027, 3, 10),
+    );
+    final handSet = DateTime(2026, 12, 20).millisecondsSinceEpoch;
+    await addChecklistItem(
+      'flights',
+      offset: 60,
+      due: DateTime(2027, 1, 2).millisecondsSinceEpoch,
+    );
+    await addChecklistItem('passport', due: handSet);
+
+    final dated = (await repo.getTripById('dream'))!;
+    await repo.updateTrip(dated.copyWith(startDate: null, endDate: null));
+
+    expect(await dueOf('flights'), isNull);
+    expect(await dueOf('passport'), handSet);
+
+    final undated = (await repo.getTripById('dream'))!;
+    await repo.updateTrip(
+      undated.copyWith(
+        startDate: DateTime(2027, 6, 1),
+        endDate: DateTime(2027, 6, 8),
+      ),
+    );
+
+    expect(await dueOf('flights'), DateTime(2027, 4, 2).millisecondsSinceEpoch);
+    expect(await dueOf('passport'), handSet);
+  });
+
   test('a stretch that dates a trip fills its checklist too', () async {
     await addTrip('dream');
     await addChecklistItem('flights', offset: 1);

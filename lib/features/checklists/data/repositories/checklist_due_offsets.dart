@@ -53,17 +53,19 @@ Future<int> fillChecklistDueDatesFromOffsets(
   return rows.length;
 }
 
-/// Takes back what [fillChecklistDueDatesFromOffsets] wrote for trip
-/// [tripId] dated from [tripStart], and returns how many it cleared (issue
-/// #5287): an item whose due date is the one its offset gives from that
-/// start goes back to none. Any other due date stays, a date set by hand
-/// included. For undoing a stretch that dated a trip with no dates.
+/// Takes the template due dates of trip [tripId]'s checklist items back to
+/// none, and returns how many it cleared (issue #5287), so dating the trip
+/// later fills them from its new start. With [tripStart] (undoing a stretch
+/// that dated a trip with no dates) only the due dates that start gave are
+/// cleared; without it (the diver cleared the trip's dates) every item with
+/// an offset loses its due date. A due date set by hand has no offset, and
+/// stays.
 ///
 /// Stamped for sync with [sync], as the fill is. Opens no transaction.
 Future<int> clearChecklistDueDatesFromOffsets(
   AppDatabase db,
   String tripId,
-  DateTime tripStart, {
+  DateTime? tripStart, {
   SyncRepository? sync,
   required int now,
 }) async {
@@ -80,8 +82,14 @@ Future<int> clearChecklistDueDatesFromOffsets(
           .get();
   var cleared = 0;
   for (final row in rows) {
-    final filled = dueDateFromOffset(tripStart, row.dueOffsetDays!);
-    if (row.dueDate != filled.millisecondsSinceEpoch) continue;
+    if (tripStart != null &&
+        row.dueDate !=
+            dueDateFromOffset(
+              tripStart,
+              row.dueOffsetDays!,
+            ).millisecondsSinceEpoch) {
+      continue;
+    }
     await (db.update(
       db.tripChecklistItems,
     )..where((t) => t.id.equals(row.id))).write(

@@ -139,9 +139,11 @@ into exports.
 - Trip type change (`tripTypePicked`) leaves undated trips undated.
 - New trip: starts dated (decision 5).
 - Setting dates on a trip fills the due dates of its checklist items that
-  have an offset and no due date (decision 8). Clearing dates leaves
-  existing due dates in place (builder's call: a diver's hand-set due date
-  is never thrown away).
+  have an offset and no due date (decision 8). Clearing dates clears the
+  due dates of items with an offset, so dating the trip again fills them
+  from the new start; a due date set by hand has no offset and stays
+  (decided in review: a template due date counted from a start the trip
+  no longer has would show as overdue on a trip with no dates).
 
 ### Trip list
 
@@ -227,8 +229,9 @@ dates on a trip with dives, and the two empty states.
 
 - Both-or-neither enforced in Dart, not with a SQL CHECK.
 - Undated section ordered by name, ties by creation time.
-- Clearing dates keeps checklist due dates already set; only
-  offset-bearing items without a due date are filled on dating.
+- Clearing dates clears the due dates of offset-bearing checklist items
+  and keeps hand-set ones; dating fills offset-bearing items with no due
+  date. (Changed in review from keeping every due date.)
 - The dives-win repair spans first to last dive day, in the dive-time
   (wall-clock-as-UTC) frame used by `findTripForDate`. It reuses the trip
   date stretch, so it is stamped for sync like any stretch rather than a
