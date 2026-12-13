@@ -110,7 +110,11 @@ void main() {
         "('B', $now, '[\"fog\",\"storm\"]', $now, $now), "
         "('C', $now, '[\"storm\"]', $now, $now), "
         "('D', $now, NULL, $now, $now), "
-        "('E', $now, 'not json', $now, $now)",
+        "('E', $now, 'not json', $now, $now), "
+        // A newer peer's name and a non-string read as none in the app;
+        // a name cased differently reads as that condition.
+        "('F', $now, '[\"mist\",3]', $now, $now), "
+        "('G', $now, '[\" Haze \"]', $now, $now)",
       );
     });
     tearDown(tearDownTestDatabase);
@@ -146,16 +150,20 @@ void main() {
     });
 
     test('neq skips dives with no set', () async {
-      expect(await ids('weatherConditions != fog'), {'C'});
+      expect(await ids('weatherConditions != fog'), {'C', 'G'});
     });
 
-    test('in (haze, storm) finds B and C', () async {
-      expect(await ids('weatherConditions in [haze, storm]'), {'B', 'C'});
+    test('in (haze, storm) finds B, C and G', () async {
+      expect(await ids('weatherConditions in [haze, storm]'), {'B', 'C', 'G'});
     });
 
     test(':none finds D, and a malformed value reads as none', () async {
-      expect(await ids('weatherConditions:none'), {'D', 'E'});
-      expect(await ids('weatherConditions:any'), {'A', 'B', 'C'});
+      expect(await ids('weatherConditions:none'), {'D', 'E', 'F'});
+      expect(await ids('weatherConditions:any'), {'A', 'B', 'C', 'G'});
+    });
+
+    test('unknown names count as none, as the app reads them', () async {
+      expect(await ids('weatherConditions != fog'), {'C', 'G'});
     });
   });
 }
