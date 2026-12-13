@@ -8631,17 +8631,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return 'סולם $scale (מהטיול)';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return 'סולם $scale (מ$trip)';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return 'סולם $scale';
   }
 
   @override
@@ -37601,21 +37601,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'לדוגמה, MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => 'סולם ראות';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault => 'הסולם המוגדר שלי';
 
   @override
   String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+      'הסולמות שלך מההגדרות, לפי סוג המים';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
 
   @override
   String trips_visibilityReRate_line(
@@ -37627,25 +37627,25 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count צלילות',
+      one: 'צלילה אחת',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band: $from הופך ל־$to ($_temp0)';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => 'דירוג מחדש';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => 'להשאיר כפי שנרשם';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: '$count צלילות דורגו מחדש',
+      one: 'צלילה אחת דורגה מחדש',
     );
     return '$_temp0';
   }

@@ -8977,17 +8977,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return 'مقياس $scale (من الرحلة)';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return 'مقياس $scale (من $trip)';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return 'مقياس $scale';
   }
 
   @override
@@ -39053,21 +39053,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'مثال: MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => 'مقياس الرؤية';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault => 'استخدام مقياسي الافتراضي';
 
   @override
   String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+      'مقاييسك من الإعدادات، حسب نوع المياه';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
 
   @override
   String trips_visibilityReRate_line(
@@ -39079,25 +39079,33 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count غوصة',
+      many: '$count غوصة',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+      zero: 'لا غوصات',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band: $from يصبح $to ($_temp0)';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => 'إعادة التقييم';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => 'الإبقاء كما سُجّل';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: 'أُعيد تقييم $count غوصة',
+      many: 'أُعيد تقييم $count غوصة',
+      few: 'أُعيد تقييم $count غوصات',
+      two: 'أُعيد تقييم غوصتين',
+      one: 'أُعيد تقييم غوصة واحدة',
+      zero: 'لم تُعد أي غوصة',
     );
     return '$_temp0';
   }

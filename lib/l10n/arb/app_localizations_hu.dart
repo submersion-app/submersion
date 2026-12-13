@@ -8791,17 +8791,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return '$scale skála (az útról)';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return '$scale skála ($trip)';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return '$scale skála';
   }
 
   @override
@@ -38334,21 +38334,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'pl. MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => 'Látótávolság-skála';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault => 'Saját alapértelmezett skálám';
 
   @override
   String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+      'A Beállítások skálái, víztípus szerint';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?';
 
   @override
   String trips_visibilityReRate_line(
@@ -38360,25 +38360,25 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count merülés',
+      one: '$count merülés',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band: $from helyett $to ($_temp0)';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => 'Újraértékelés';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => 'Maradjon, ahogy van';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: '$count merülés újraértékelve',
+      one: '$count merülés újraértékelve',
     );
     return '$_temp0';
   }

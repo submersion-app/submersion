@@ -8360,17 +8360,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return '$scale标准（来自旅行）';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return '$scale标准（来自$trip）';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return '$scale标准';
   }
 
   @override
@@ -36233,21 +36233,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例如：MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => '能见度标准';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault => '使用我的默认标准';
 
   @override
-  String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+  String get trips_visibilityScale_useDefaultSubtitle => '设置中的标准，按水域类型';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => '重新评定能见度？';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      '此旅行中的部分潜水使用旧标准的能见度选项评定。要按新标准重新评定吗？';
 
   @override
   String trips_visibilityReRate_line(
@@ -36259,25 +36258,23 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count 次潜水',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band：$from 变为 $to（$_temp0）';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => '重新评定';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => '保持原记录';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: '已重新评定 $count 次潜水',
     );
     return '$_temp0';
   }

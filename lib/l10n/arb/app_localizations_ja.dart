@@ -8480,17 +8480,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return '$scaleスケール（トリップから）';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return '$scaleスケール（$tripから）';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return '$scaleスケール';
   }
 
   @override
@@ -36815,21 +36815,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例：MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => '透明度スケール';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault => '自分の既定のスケールを使う';
 
   @override
-  String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+  String get trips_visibilityScale_useDefaultSubtitle => '設定のスケール（水の種類ごと）';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => '透明度を評価し直しますか？';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'このトリップの一部のダイブは、以前のスケールの透明度チップで評価されています。新しいスケールで評価し直しますか？';
 
   @override
   String trips_visibilityReRate_line(
@@ -36841,25 +36840,23 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count本',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band：$from → $to（$_temp0）';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => '評価し直す';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => '記録のままにする';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: '$count本のダイブを評価し直しました',
     );
     return '$_temp0';
   }

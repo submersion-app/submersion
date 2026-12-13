@@ -8765,17 +8765,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String diveLog_visibility_scaleFromTrip(String scale) {
-    return '$scale scale (from trip)';
+    return '$scale-schaal (van de reis)';
   }
 
   @override
   String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
-    return '$scale scale (from $trip)';
+    return '$scale-schaal (van $trip)';
   }
 
   @override
   String diveLog_visibility_scaleOwn(String scale) {
-    return '$scale scale';
+    return '$scale-schaal';
   }
 
   @override
@@ -38298,21 +38298,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'bijv. MY Blue Force One';
 
   @override
-  String get trips_edit_label_visibilityScale => 'Visibility scale';
+  String get trips_edit_label_visibilityScale => 'Zichtschaal';
 
   @override
-  String get trips_visibilityScale_useDefault => 'Use my default';
+  String get trips_visibilityScale_useDefault =>
+      'Mijn standaardschaal gebruiken';
 
   @override
   String get trips_visibilityScale_useDefaultSubtitle =>
-      'Your scales from Settings, by water type';
+      'Je schalen uit Instellingen, per watertype';
 
   @override
-  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+  String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
 
   @override
   String trips_visibilityReRate_line(
@@ -38324,25 +38325,25 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives',
-      one: '$count dive',
+      other: '$count duiken',
+      one: '$count duik',
     );
-    return '$band: $from becomes $to ($_temp0)';
+    return '$band: $from wordt $to ($_temp0)';
   }
 
   @override
-  String get trips_visibilityReRate_apply => 'Re-rate dives';
+  String get trips_visibilityReRate_apply => 'Opnieuw beoordelen';
 
   @override
-  String get trips_visibilityReRate_keep => 'Keep as logged';
+  String get trips_visibilityReRate_keep => 'Laten zoals gelogd';
 
   @override
   String trips_visibilityReRate_done(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Re-rated $count dives',
-      one: 'Re-rated $count dive',
+      other: '$count duiken opnieuw beoordeeld',
+      one: '$count duik opnieuw beoordeeld',
     );
     return '$_temp0';
   }
