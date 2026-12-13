@@ -20641,6 +20641,7 @@
   "diveCenters_prices_checkedToday": "Controllati oggi",
   "diveCenters_prices_clearAsOf": "Cancella data",
   "diveCenters_prices_perDive": "{amount} a immersione",
+  "diveCenters_prices_fromPerDive": "da {amount} a immersione",
   "diveCenters_prices_packageName": "{count, plural, =1{Pacchetto da {count} immersione} other{Pacchetto da {count} immersioni}}",
   "diveCenters_prices_sheetTitleNew": "Nuovo prezzo",
   "diveCenters_prices_sheetTitleEdit": "Modifica prezzo",

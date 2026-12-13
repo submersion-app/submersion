@@ -20766,6 +20766,7 @@
   "diveCenters_prices_checkedToday": "Heute geprüft",
   "diveCenters_prices_clearAsOf": "Datum entfernen",
   "diveCenters_prices_perDive": "{amount} pro Tauchgang",
+  "diveCenters_prices_fromPerDive": "ab {amount} pro Tauchgang",
   "diveCenters_prices_packageName": "{count, plural, =1{Paket mit {count} Tauchgang} other{Paket mit {count} Tauchgängen}}",
   "diveCenters_prices_sheetTitleNew": "Neuer Preis",
   "diveCenters_prices_sheetTitleEdit": "Preis bearbeiten",

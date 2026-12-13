@@ -20641,6 +20641,7 @@
   "diveCenters_prices_checkedToday": "Vandaag gecontroleerd",
   "diveCenters_prices_clearAsOf": "Datum wissen",
   "diveCenters_prices_perDive": "{amount} per duik",
+  "diveCenters_prices_fromPerDive": "vanaf {amount} per duik",
   "diveCenters_prices_packageName": "{count, plural, =1{Pakket van {count} duik} other{Pakket van {count} duiken}}",
   "diveCenters_prices_sheetTitleNew": "Nieuwe prijs",
   "diveCenters_prices_sheetTitleEdit": "Prijs bewerken",

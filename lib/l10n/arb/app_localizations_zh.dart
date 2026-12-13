@@ -67208,6 +67208,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return '每潜 $amount 起';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67321,7 +67326,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => '单次潜水价格';
+  String get enum_sortField_singleDivePrice => '每潜价格';
 
   @override
   String get diveLog_edit_row_cost => '费用';
