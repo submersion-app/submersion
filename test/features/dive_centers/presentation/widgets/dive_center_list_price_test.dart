@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +86,47 @@ void main() {
       centerListPricesProvider.overrideWith((ref) async => {}),
     ]);
     expect(find.textContaining('a dive'), findsNothing);
+  });
+
+  testWidgets('the detailed tile keeps its rating, affiliations and count '
+      'spinner beside a price', (tester) async {
+    final center = DiveCenter(
+      id: 'c1',
+      name: 'Blue Marlin',
+      city: 'Gozo',
+      rating: 4.5,
+      affiliations: const ['PADI', 'SSI'],
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          // The count never arrives, so the tile shows its spinner.
+          diveCenterDiveCountProvider(
+            'c1',
+          ).overrideWith((ref) => Completer<int>().future),
+          centerListPricesProvider.overrideWith(
+            (ref) async => {'c1': _single(45, 'EUR')},
+          ),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: DiveCenterListTile(center: center)),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('€45.00 a dive'), findsOneWidget);
+    expect(find.text('PADI, SSI'), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('the compact tile shows the price beside the place', (
