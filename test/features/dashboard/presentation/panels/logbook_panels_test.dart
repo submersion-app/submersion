@@ -648,6 +648,39 @@ void main() {
       );
       handle.dispose();
     });
+
+    testWidgets('a dive with no number or no site still reads its name', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const RecentDivesPanel(),
+        width: 900,
+        locale: const Locale('en'),
+        overrides: [
+          recentDivesProvider.overrideWith(
+            (ref) async => [
+              Dive(
+                id: 'plan',
+                dateTime: DateTime.utc(2026, 11, 9),
+                name: 'Planned wreck',
+                site: const DiveSite(id: 'w', name: 'Wreck'),
+              ),
+              Dive(
+                id: 'd5',
+                diveNumber: 5,
+                dateTime: DateTime.utc(2026, 11, 8),
+                name: 'Night drift',
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(find.bySemanticsLabel('Planned wreck'), findsOneWidget);
+      expect(find.bySemanticsLabel('Dive 5 at Night drift'), findsOneWidget);
+      handle.dispose();
+    });
   });
 
   testWidgets('a recent dive row reads as Dive N at its site', (tester) async {
