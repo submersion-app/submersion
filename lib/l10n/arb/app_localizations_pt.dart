@@ -8807,6 +8807,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Preciso';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Escala $scale (da viagem)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Escala $scale (de $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Escala $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp da Água';
 
   @override
@@ -38520,6 +38535,60 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'ex., MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Escala de visibilidade';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Usar a minha escala padrão';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'As suas escalas das Definições, por tipo de água';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Reavaliar a visibilidade?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Alguns mergulhos desta viagem foram avaliados com um chip de visibilidade na escala antiga. Reavaliá-los na nova?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$band: $from passa a $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Reavaliar';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Manter como registado';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos reavaliados',
+      one: '$count mergulho reavaliado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'ex., Egito, Mar Vermelho';
 
   @override
@@ -67795,6 +67864,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Fotos do equipamento removidas';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilidade reavaliada na escala da viagem';
 
   @override
   String get changeLog_label_updatePlannedDives =>

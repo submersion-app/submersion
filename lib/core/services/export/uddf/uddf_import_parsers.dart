@@ -722,6 +722,19 @@ class UddfImportParsers {
     if (getElementText(tripExtElement, 'datesnotset') == 'true') {
       trip[tripDatesNotSetKey] = true;
     }
+    // A trip's own visibility scale (issue #5543).
+    final scale = getElementText(tripExtElement, 'visibilityscale');
+    if (scale != null) trip['visibilityScale'] = scale;
+    for (final (element, key) in const [
+      ('visibilityexcellent', 'visibilityExcellentM'),
+      ('visibilitygood', 'visibilityGoodM'),
+      ('visibilitymoderate', 'visibilityModerateM'),
+    ]) {
+      final value = double.tryParse(
+        getElementText(tripExtElement, element) ?? '',
+      );
+      if (value != null) trip[key] = value;
+    }
   }
 
   static Map<String, dynamic> parseTag(XmlElement tagElement) {

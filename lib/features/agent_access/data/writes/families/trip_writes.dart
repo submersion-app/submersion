@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Variable;
 
 import 'package:submersion/core/constants/enums.dart' show TripType;
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart'
     show SharedItemKind;
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/agent_access/data/records/families/trip_bag_contents.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/item_share_rules.dart';
@@ -60,6 +62,18 @@ class TripWrites extends WritableEntry {
       key: const FieldCodec.integer(min: 1, max: 100000, nullable: true),
     'divers_sharing_cylinders': const FieldCodec.integer(min: 1, max: 100),
     'parent_trip_id': const FieldCodec.reference('trips', nullable: true),
+    // The trip's own visibility scale (issue #5543), and its Custom
+    // thresholds in metres.
+    'visibility_scale': FieldCodec.enumName(
+      VisibilityScalePreset.values,
+      nullable: true,
+    ),
+    for (final key in const [
+      'visibility_excellent_m',
+      'visibility_good_m',
+      'visibility_moderate_m',
+    ])
+      key: const FieldCodec.number(min: 0, max: 200, nullable: true),
     'bag_contents': const FieldCodec.idLists(maxItems: 500, dropEmpty: true),
   };
 
@@ -365,6 +379,18 @@ class TripWrites extends WritableEntry {
       diversSharingCylinders: values['divers_sharing_cylinders'] as int?,
       divesPerDayTarget: kept('dives_per_day_target', trip.divesPerDayTarget),
       parentTripId: kept('parent_trip_id', trip.parentTripId),
+      visibilityScalePreset: values.containsKey('visibility_scale')
+          ? tripVisibilityPresetFrom(values['visibility_scale'] as String?)
+          : trip.visibilityScalePreset,
+      visibilityExcellentM: kept(
+        'visibility_excellent_m',
+        trip.visibilityExcellentM,
+      ),
+      visibilityGoodM: kept('visibility_good_m', trip.visibilityGoodM),
+      visibilityModerateM: kept(
+        'visibility_moderate_m',
+        trip.visibilityModerateM,
+      ),
     );
   }
 }

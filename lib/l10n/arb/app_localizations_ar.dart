@@ -8973,6 +8973,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'دقيق';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'مقياس $scale (من الرحلة)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'مقياس $scale (من $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'مقياس $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'درجة حرارة الماء';
 
   @override
@@ -39045,6 +39060,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'مثال: MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'مقياس الرؤية';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'استخدام مقياسي الافتراضي';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'مقاييسك من الإعدادات، حسب نوع المياه';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+
+  @override
+  String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصة',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+      zero: 'لا غوصات',
+    );
+    return '$band: $from يصبح $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'إعادة التقييم';
+
+  @override
+  String get trips_visibilityReRate_keep => 'الإبقاء كما سُجّل';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُعيد تقييم $count غوصة',
+      many: 'أُعيد تقييم $count غوصة',
+      few: 'أُعيد تقييم $count غوصات',
+      two: 'أُعيد تقييم غوصتين',
+      one: 'أُعيد تقييم غوصة واحدة',
+      zero: 'لم تُعد أي غوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'مثال: مصر، البحر الأحمر';
 
   @override
@@ -68924,6 +69001,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'أُزيلت صور المعدات';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'أُعيد تقييم الرؤية وفق مقياس الرحلة';
 
   @override
   String get changeLog_label_updatePlannedDives => 'تم تحديث الغطسات المخططة';

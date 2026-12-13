@@ -8803,6 +8803,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Genau';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale-Skala (von der Reise)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale-Skala (von $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale-Skala';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Wassertemp.';
 
   @override
@@ -38452,6 +38467,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'z.B. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Sichtweitenskala';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Meine Standardskala';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Deine Skalen aus den Einstellungen, je nach Wasserart';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '$count Tauchgang',
+    );
+    return '$band: $from wird zu $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Neu bewerten';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Wie erfasst lassen';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge neu bewertet',
+      one: '$count Tauchgang neu bewertet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'z.B. Ägypten, Rotes Meer';
 
   @override
@@ -67679,6 +67748,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Ausrüstungsfotos entfernt';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Sichtweite auf der Skala der Reise neu bewertet';
 
   @override
   String get changeLog_label_updatePlannedDives =>

@@ -20,7 +20,7 @@ class Trips extends Table {
   TextColumn get name => text()();
 
   /// The first day as local midnight epoch ms, or null for a trip not dated
-  /// yet. Null only with end_date (v440, issue #5287).
+  /// yet. Null only with end_date (v441, issue #5287).
   IntColumn get startDate => integer().nullable()();
 
   /// The last day as local midnight epoch ms, or null for a trip not dated
@@ -63,6 +63,24 @@ class Trips extends Table {
   /// a soft reference to a media row, no foreign key. A reader treats an id
   /// that no longer names a qualifying photo as no cover.
   TextColumn get coverMediaId => text().nullable()();
+
+  /// v440: the trip's own visibility scale (issue #5543), a
+  /// `VisibilityScalePreset` name; null is "Use my default", the diver's
+  /// scales. A side trip with none reads its valid parent's.
+  TextColumn get visibilityScale => text().nullable()();
+
+  /// v440: the trip's Custom Excellent threshold in metres, read only while
+  /// [visibilityScale] is `custom` and kept when it moves off, as the
+  /// diver's custom thresholds are.
+  RealColumn get visibilityExcellentM => real().nullable()();
+
+  /// v440: the trip's Custom Good threshold in metres, below the Excellent
+  /// one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityGoodM => real().nullable()();
+
+  /// v440: the trip's Custom Moderate threshold in metres, above 0 and
+  /// below the Good one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityModerateM => real().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -414,9 +432,9 @@ class TripChecklistItems extends Table {
   /// Absolute due date, resolved from the template offset at apply time.
   IntColumn get dueDate => integer().nullable()();
 
-  /// The template's offset, days before the trip start (v440, issue
+  /// The template's offset, days before the trip start (v441, issue
   /// #5287). Kept so an item applied to an undated trip gets its due date
-  /// once the trip is dated; null for an item made by hand or before v440.
+  /// once the trip is dated; null for an item made by hand or before v441.
   IntColumn get dueOffsetDays => integer().nullable()();
 
   /// The tick, ignored while equipment_id names gear the trip can pack,

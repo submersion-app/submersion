@@ -24,6 +24,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_itinerary_si
 import 'package:submersion/features/trips/presentation/editing/trip_photos_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_site_wishes_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_vessel_sitting.dart';
+import 'package:submersion/features/trips/presentation/helpers/offer_visibility_rerate.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_equipment_providers.dart';
@@ -286,6 +287,18 @@ mixin TripSittingHost<W extends ConsumerStatefulWidget>
       }
       messenger?.showSnackBar(
         SnackBar(content: Text(l10n.trips_diveScan_added(assigned.count))),
+      );
+    }
+    // A changed visibility scale offers to re-rate the trip's chip-rated
+    // dives (issue #5543); best effort, as the photo review below.
+    if (result case final saved? when mounted) {
+      unawaited(
+        offerVisibilityReRate(
+          context,
+          before: saved.before,
+          after: saved.after,
+          messenger: messenger,
+        ),
       );
     }
     if (photoDiveIds.isNotEmpty && mounted) {

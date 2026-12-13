@@ -58,6 +58,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
 
+    // v440: a trip's own visibility scale (issue #5543). Every trip read
+    // selects the whole row, for the same reason as the tank columns.
+    await _assertTripVisibilityScaleColumns();
+
     // v330: buddies.excluded_from_rankings (issue #3624). Every buddy read
     // selects the whole row, for the same reason as the tank columns.
     await _assertBuddyExcludedFromRankingsColumn();

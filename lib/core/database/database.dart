@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 440;
+  static const int currentSchemaVersion = 441;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -604,13 +604,13 @@ class AppDatabase extends _$AppDatabase {
   /// payloads still arrive here: the old columns keep their JSON keys, and
   /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
   ///
-  /// Raised 433 -> 440 by trips without dates (#5287): from v440 a trip may
-  /// have no start or end date. A reader below 440 holds both columns as
+  /// Raised 433 -> 441 by trips without dates (#5287): from v441 a trip may
+  /// have no start or end date. A reader below 441 holds both columns as
   /// NOT NULL, so it would reject such a row or fail to map it. Peers below
-  /// 440 are held until they update. Their own payloads still arrive here:
+  /// 441 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 440;
+  static const int minimumCompatibleSchemaVersion = 441;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2098,10 +2098,14 @@ class AppDatabase extends _$AppDatabase {
     // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
     // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
     439,
-    // v440: trips without dates (issue #5287): nullable trip dates (a
-    // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
-    // Numbered 440: main holds 439 and open work (#5647) claims 438.
+    // v440: a trip's own visibility scale (issue #5543). Nullable columns an
+    // older peer omits, so the floor does not move. Numbered 440: main holds
+    // 439 and open work claims 438 (#5647).
     440,
+    // v441: trips without dates (issue #5287): nullable trip dates (a
+    // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
+    // Numbered 441: main holds 440 (#5543) and open work (#5647) claims 438.
+    441,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -700,12 +700,19 @@ extension RungsFromV340 on AppDatabase {
     if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
     if (from < 439) await reportProgress();
 
-    // v440: trips without dates (issue #5287). trips.start_date and
+    // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
+    // and three custom thresholds. Columns only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 440: main holds 439
+    // and open work claims 438 (#5647).
+    if (from < 440) await _assertTripVisibilityScaleColumns();
+    if (from < 440) await reportProgress();
+
+    // v441: trips without dates (issue #5287). trips.start_date and
     // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
     // due_offset_days. Schema only, no backfill: every existing trip keeps
     // its dates. Raises the compatibility floor (see AppDatabase). Numbered
-    // 440: main holds 439 and open work (#5647) claims 438.
-    if (from < 440) await _assertUndatedTripsSchema();
-    if (from < 440) await reportProgress();
+    // 441: main holds 440 (#5543) and open work (#5647) claims 438.
+    if (from < 441) await _assertUndatedTripsSchema();
+    if (from < 441) await reportProgress();
   }
 }

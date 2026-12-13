@@ -1798,7 +1798,11 @@ class UddfExportBuilders {
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
                     t.tripType != TripType.shore ||
-                    !t.hasDates,
+                    !t.hasDates ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1833,6 +1837,23 @@ class UddfExportBuilders {
                           // from a foreign trip that simply has no dates.
                           if (!trip.hasDates) {
                             builder.element('datesnotset', nest: 'true');
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );

@@ -8808,6 +8808,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Preciso';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Scala $scale (dal viaggio)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Scala $scale (da $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Scala $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp. acqua';
 
   @override
@@ -38549,6 +38564,60 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'es. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Scala di visibilità';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Usa la mia scala predefinita';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Le tue scale dalle Impostazioni, per tipo di acqua';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un chip.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Rivalutare la visibilità?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Alcune immersioni di questo viaggio sono state valutate con un chip di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$band: $from diventa $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Rivaluta';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Lascia com’è';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni rivalutate',
+      one: '$count immersione rivalutata',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'es. Egitto, Mar Rosso';
 
   @override
@@ -67827,6 +67896,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Foto dell\'attrezzatura rimosse';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilità rivalutata sulla scala del viaggio';
 
   @override
   String get changeLog_label_updatePlannedDives =>

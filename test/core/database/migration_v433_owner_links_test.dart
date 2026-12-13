@@ -75,7 +75,7 @@ void main() {
   test('v433 is in the ladder and is the sync floor', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(433));
     expect(AppDatabase.migrationVersions, contains(433));
-    // The floor moved on to 440 with trips without dates (#5287); this
+    // The floor moved on to 441 with trips without dates (#5287); this
     // rung raised it to at least 433.
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,

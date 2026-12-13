@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dar
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_dives_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_visibility_scale_row.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_new_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_field.dart';
@@ -104,6 +106,12 @@ class TripHeaderRows extends ConsumerWidget {
           icon: Icons.sailing,
           label: l10n.trips_edit_label_liveaboardName,
           value: boat,
+        ),
+      if (trip.visibilityScalePreset case final preset?)
+        _HeaderItem(
+          icon: Icons.visibility_outlined,
+          label: l10n.trips_edit_label_visibilityScale,
+          value: tripVisibilityChoiceLabel(l10n, preset),
         ),
       ?sharing,
     ];
@@ -605,7 +613,11 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
             hintText: l10n.trips_edit_hint_location,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s4),
+        // What the trip's dives are rated on (issue #5543): where the trip
+        // is decides what Good visibility means.
+        TripVisibilityScaleRow(session: _session),
+        const SizedBox(height: Spacing.s4),
         TextField(
           key: const Key('trip-edit-resort'),
           controller: _resort.controller,
