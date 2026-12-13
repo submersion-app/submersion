@@ -171,11 +171,13 @@ void main() {
       expect(ids.add(id), isTrue, reason: 'duplicate id $id');
       expect(site['name'], isNotEmpty, reason: id);
       expect(sources.containsKey(site['source']), isTrue, reason: id);
-      // Gathered by research (curated and researched sites) or read from
-      // a register: the app marks the first "Not verified".
+      // Gathered by research (curated and researched sites, or a position
+      // read off a counting page's map) or read from a register: the app
+      // marks the first "Not verified".
       expect(
         site['trust'],
-        const {'curated', 'research'}.contains(site['source'])
+        const {'curated', 'research'}.contains(site['source']) ||
+                site['position_from'] == 'map'
             ? 'researched'
             : 'verified',
         reason: id,
