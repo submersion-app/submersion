@@ -101,6 +101,7 @@ void main() {
     SpeciesPackState state, {
     List<dynamic> extra = const [],
     bool settle = true,
+    bool linux = false,
   }) async {
     final controller = _Controller(state);
     final overrides = await getBaseOverrides();
@@ -110,6 +111,9 @@ void main() {
         overrides: [
           ...overrides,
           speciesPackControllerProvider.overrideWith(() => controller),
+          // Pinned, so the host the suite runs on (Linux in CI) does not
+          // decide whether the ffmpeg hint shows (#5195).
+          isLinuxPlatformProvider.overrideWithValue(linux),
           identificationCleanupProvider.overrideWithValue(cleanup),
           mediaIdentificationServiceProvider.overrideWithValue(
             _SettlingService(),
@@ -161,10 +165,8 @@ void main() {
       await pump(
         tester,
         const PackNotInstalled(bytes: 660000000, resumable: false),
-        extra: [
-          isLinuxPlatformProvider.overrideWithValue(true),
-          linuxFfmpegCheckProvider.overrideWith((ref) async => false),
-        ],
+        linux: true,
+        extra: [linuxFfmpegCheckProvider.overrideWith((ref) async => false)],
       );
       expect(find.text(hint), findsOneWidget);
       expect(find.textContaining('photos and videos'), findsNothing);
@@ -180,8 +182,8 @@ void main() {
       await pump(
         tester,
         const PackNotInstalled(bytes: 660000000, resumable: false),
+        linux: true,
         extra: [
-          isLinuxPlatformProvider.overrideWithValue(true),
           linuxFfmpegCheckProvider.overrideWith((ref) async {
             linuxFfmpegFound = true;
             return true;
@@ -247,8 +249,8 @@ void main() {
       await pump(
         tester,
         const PackNotInstalled(bytes: 660000000, resumable: false),
+        linux: true,
         extra: [
-          isLinuxPlatformProvider.overrideWithValue(true),
           ffmpegProbeProvider.overrideWithValue(() async {
             probes++;
             return false;
@@ -262,10 +264,7 @@ void main() {
       await pump(
         tester,
         const PackNotInstalled(bytes: 660000000, resumable: false),
-        extra: [
-          isLinuxPlatformProvider.overrideWithValue(false),
-          linuxFfmpegCheckProvider.overrideWith((ref) async => false),
-        ],
+        extra: [linuxFfmpegCheckProvider.overrideWith((ref) async => false)],
       );
       expect(find.text(hint), findsNothing);
     });
@@ -420,6 +419,9 @@ void main() {
         overrides: [
           ...overrides,
           speciesPackControllerProvider.overrideWith(() => controller),
+          // Pinned, so the host the suite runs on (Linux in CI) does not
+          // decide whether the ffmpeg hint shows (#5195).
+          isLinuxPlatformProvider.overrideWithValue(false),
           identificationCleanupProvider.overrideWithValue(cleanup),
           mediaIdentificationServiceProvider.overrideWithValue(
             _SettlingService(),
@@ -867,7 +869,10 @@ void main() {
       await tester.pumpWidget(
         testApp(
           locale: const Locale('en'),
-          overrides: overrides,
+          overrides: [
+            ...overrides,
+            isLinuxPlatformProvider.overrideWithValue(false),
+          ],
           child: const PhotosVideosPage(),
         ),
       );
