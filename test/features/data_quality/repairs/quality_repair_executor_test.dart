@@ -435,6 +435,9 @@ void main() {
       tank = (await diveRepo.getDiveById('d1'))!.tanks.single;
       expect(tank.startPressure, 50);
       expect(tank.endPressure, 200);
+      // The computer's reading is back, and so is its claim to it: a mark
+      // left behind would keep these values through a later re-parse.
+      expect(await tankMarks('t1'), isEmpty);
     },
   );
 
@@ -488,6 +491,40 @@ void main() {
       tank = (await diveRepo.getDiveById('d1'))!.tanks.single;
       expect(tank.startPressure, 50);
       expect(tank.endPressure, 200);
+      expect(await tankMarks('t1'), isEmpty);
+    });
+
+    test('undo puts back the marks the cylinder had before', () async {
+      await diveRepo.createDive(
+        domain.Dive(
+          id: 'd1',
+          dateTime: DateTime.utc(2026, 7, 1),
+          tanks: const [
+            domain.DiveTank(id: 't1', startPressure: 50, endPressure: 200),
+          ],
+        ),
+      );
+      // The diver had set the end pressure and the gas by hand.
+      final db = DatabaseService.instance.database;
+      await (db.update(db.diveTanks)..where((t) => t.id.equals('t1'))).write(
+        DiveTanksCompanion(
+          handSetFields: Value(HandSetMarks.encode({'endPressure', 'gasMix'})),
+        ),
+      );
+      final finding = await seedFindingForDive('d1');
+
+      final result = await executor.setTankRecordEndpoint(
+        diveId: 'd1',
+        tankId: 't1',
+        endpoint: 'start',
+        bar: 210,
+        findingId: finding.id,
+      );
+      expect(await tankMarks('t1'), {'startPressure', 'endPressure', 'gasMix'});
+
+      await result.undo!();
+      // Only the repair's own mark goes; the diver's stay.
+      expect(await tankMarks('t1'), {'endPressure', 'gasMix'});
     });
 
     test('sets the end endpoint only, undo restores prior', () async {

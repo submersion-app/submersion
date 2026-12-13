@@ -33,6 +33,8 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
 
+part 'download_reparse_owner_settings.dart';
+
 /// Provider for the dive computer repository.
 final diveComputerRepositoryProvider = Provider<DiveComputerRepository>((ref) {
   return DiveComputerRepository();
@@ -147,30 +149,6 @@ Future<TankPresetEntity?> loadDefaultTankPresetForDownloads(
 /// (issue #3668).
 Future<TankPresetEntity?> loadDefaultTankPresetForCleanup(Ref ref) =>
     loadDefaultTankPresetForDownloads(ref, ignoreImportOptIn: true);
-
-/// The settings a re-parse applies to a dive of [diverId], each read the way
-/// a download reads it for the diver it imports for, so a re-parse from a
-/// shared computer's page applies each dive owner's settings rather than the
-/// active diver's.
-Future<ReparseOwnerSettings> loadReparseOwnerSettings(
-  Ref ref,
-  String? diverId,
-) async => ReparseOwnerSettings(
-  trimTankPressureAtSurfacing:
-      await loadTrimTankPressureAtSurfacingForDownloads(ref, diverId: diverId),
-  omitUnusedOcGases: await loadOmitUnusedOcGasesForDownloads(
-    ref,
-    diverId: diverId,
-  ),
-  cleanupTankPresetLoader: () => loadDefaultTankPresetForDownloads(
-    ref,
-    diverId: diverId,
-    ignoreImportOptIn: true,
-  ),
-  defaultTankPresetLoader: () =>
-      loadDefaultTankPresetForDownloads(ref, diverId: diverId),
-  transmitterMatcherLoader: () => loadTransmitterMatcher(ref, diverId: diverId),
-);
 
 /// Whether a rebreather download leaves out unused open-circuit gases (issue
 /// #3668), from the settings of the diver the dives are imported for, read the

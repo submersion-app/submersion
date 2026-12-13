@@ -125,7 +125,13 @@ void main() {
     expect(row.gradientFactorLow, 40);
     expect(row.gradientFactorHigh, isNull, reason: "dc-b's set, not dc-a's");
     expect(row.decoConservatism, isNull, reason: "dc-a's, which left");
-    expect(row.avgDepth, 10.0, reason: "the mean of dc-b's own samples");
+    // 0, 20, 20 and 0 m a minute apart: weighted by time, as a download
+    // derives it, not the plain mean of the four samples (10 m).
+    expect(
+      row.avgDepth,
+      closeTo(40 / 3, 0.001),
+      reason: "the time-weighted mean of dc-b's own samples",
+    );
   }
 
   test('the dive a split makes from a source takes its summary', () async {

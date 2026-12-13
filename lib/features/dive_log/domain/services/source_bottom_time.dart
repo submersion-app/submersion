@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 
@@ -31,9 +32,10 @@ int? sourceBottomTimeSeconds(
   ], totalDurationSeconds: runtimeSeconds);
 }
 
-/// The average depth one data source's own profile yields: the plain mean
-/// of its samples, as a dive whose samples speak for it stores (see
-/// `profileDepthSummary`). The series is chosen as for
+/// The average depth one data source's own profile yields: the
+/// time-weighted mean of its samples, as a download and a re-parse derive
+/// one the computer does not report, so a rebuilt dive shows what its
+/// download did however unevenly it sampled. The series is chosen as for
 /// [sourceBottomTimeSeconds]; null when there is none or it has no samples.
 /// A dive rebuilt from a source whose row reports no average takes this,
 /// never the average of the recording that left.
@@ -48,7 +50,11 @@ double? sourceAvgDepth(
     computerId: computerId,
   )?.samples;
   if (samples == null || samples.isEmpty) return null;
-  return samples.fold<double>(0, (sum, s) => sum + s.depth) / samples.length;
+  return timeWeightedMean(
+    samples,
+    time: (s) => s.timestamp,
+    value: (s) => s.depth,
+  );
 }
 
 /// The series [sourceId] owns, or that predates the owning-source column and

@@ -506,10 +506,11 @@ void main() {
       // a: samples 0/900/1800 at depths 0/10/0, threshold 6 m.
       expect(kept.maxDepth, 10);
       expect(kept.bottomTime, 900);
-      // Neither row carries an average, so each is its own samples' mean,
-      // never the combined dive's.
-      expect(restored.avgDepth, closeTo(20 / 3, 0.001));
-      expect(kept.avgDepth, closeTo(10 / 3, 0.001));
+      // Neither row carries an average, so each is its own samples'
+      // time-weighted mean, as a download derives it, never the combined
+      // dive's.
+      expect(restored.avgDepth, closeTo(10, 0.001));
+      expect(kept.avgDepth, closeTo(5, 0.001));
     });
 
     test('a restored dive keeps a glitched temperature off and takes its '

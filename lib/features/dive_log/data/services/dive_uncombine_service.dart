@@ -11,6 +11,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/markdown/notes_markdown.dart';
+import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
@@ -1122,14 +1123,17 @@ class DiveUncombineService {
   _ProfileSummary? _summaryOf(List<ProfileSample> samples) {
     if (samples.isEmpty) return null;
     var maxDepth = 0.0;
-    var depthSum = 0.0;
     for (final sample in samples) {
       if (sample.depth > maxDepth) maxDepth = sample.depth;
-      depthSum += sample.depth;
     }
     return _ProfileSummary(
       maxDepth: maxDepth > 0 ? maxDepth : null,
-      avgDepth: depthSum / samples.length,
+      // In time order: [samples] can hold more than one strand.
+      avgDepth: timeWeightedMean(
+        [...samples]..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
+        time: (s) => s.timestamp,
+        value: (s) => s.depth,
+      ),
       bottomTime: BottomTimeCalculator.secondsFromSamples([
         for (final sample in samples)
           (timestamp: sample.timestamp, depth: sample.depth),
@@ -1152,8 +1156,8 @@ class _ProfileSummary {
 
   final double? maxDepth;
 
-  /// The plain mean of the samples, as a dive whose samples speak for it
-  /// stores (see `profileDepthSummary`).
-  final double avgDepth;
+  /// The time-weighted mean of the samples, as a download derives an
+  /// average its computer does not report.
+  final double? avgDepth;
   final int? bottomTime;
 }

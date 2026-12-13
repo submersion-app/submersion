@@ -19,6 +19,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/source_clock_repository.dart';
 import 'package:submersion/features/dive_log/data/services/source_timeline_shift.dart';
 import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
@@ -422,7 +423,7 @@ class QualityRepairExecutor {
     required double newEndBar,
     required String findingId,
   }) async {
-    await _writeTankPressures(
+    final priorMarks = await _writeTankPressures(
       diveId: diveId,
       tankId: tankId,
       startPressure: newStartBar,
@@ -431,11 +432,12 @@ class QualityRepairExecutor {
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);
     return RepairResult.applied(() async {
-      await _writeTankPressures(
+      await _undoTankPressures(
         diveId: diveId,
         tankId: tankId,
         startPressure: newEndBar,
         endPressure: newStartBar,
+        priorMarks: priorMarks,
       );
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
@@ -446,8 +448,9 @@ class QualityRepairExecutor {
   /// the values it changes as set by hand: a re-parse or resync then keeps
   /// them rather than writing back the source values the repair corrected
   /// (issue #5057). The mark is in the write's transaction, as the dive
-  /// page's Save puts it.
-  Future<void> _writeTankPressures({
+  /// page's Save puts it. Returns the cylinder's marks as they were before,
+  /// for [_undoTankPressures].
+  Future<Set<String>> _writeTankPressures({
     required String diveId,
     required String tankId,
     double? startPressure,
@@ -465,7 +468,54 @@ class QualityRepairExecutor {
     await markCylinderHandSetChanges(
       _db,
       before,
-      issueRowClock: SyncRepository().issueRowClock,
+      issueRowClock: SyncRepository(database: _db).issueRowClock,
+    );
+    return {
+      for (final row in before) ...HandSetMarks.decode(row.handSetFields),
+    };
+  });
+
+  /// Undoes [_writeTankPressures]: writes [startPressure] and [endPressure]
+  /// back, and gives the pressures it writes the marks [priorMarks] gave
+  /// them. The values are the source's reading again, so the marks the
+  /// repair added go, or a later re-parse or resync would keep them as the
+  /// diver's. A mark on any other value, one set since included, stays.
+  Future<void> _undoTankPressures({
+    required String diveId,
+    required String tankId,
+    double? startPressure,
+    double? endPressure,
+    required Set<String> priorMarks,
+  }) => _db.transaction(() async {
+    await _diveRepo.updateTankRecordPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: startPressure,
+      endPressure: endPressure,
+    );
+    final row = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.id.equals(tankId))).getSingleOrNull();
+    if (row == null) return;
+    final written = {
+      if (startPressure != null) CylinderHandSetField.startPressure.name,
+      if (endPressure != null) CylinderHandSetField.endPressure.name,
+    };
+    final current = HandSetMarks.decode(row.handSetFields);
+    final restored = {
+      ...current.difference(written),
+      ...priorMarks.intersection(written),
+    };
+    if (restored.length == current.length && restored.containsAll(current)) {
+      return;
+    }
+    await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+      DiveTanksCompanion(
+        handSetFields: Value(HandSetMarks.encode(restored)),
+        // A fresh clock, so a peer's copy with the repair's marks cannot
+        // put them back (#2644).
+        hlc: Value(await SyncRepository(database: _db).issueRowClock()),
+      ),
     );
   });
 
@@ -482,18 +532,23 @@ class QualityRepairExecutor {
     final tank = dive?.tanks.where((t) => t.id == tankId).firstOrNull;
     if (tank == null) return const RepairResult.noChange();
     final prior = endpoint == 'start' ? tank.startPressure : tank.endPressure;
-    Future<void> write(double? value) => _writeTankPressures(
+    final priorMarks = await _writeTankPressures(
       diveId: diveId,
       tankId: tankId,
-      startPressure: endpoint == 'start' ? value : null,
-      endPressure: endpoint == 'end' ? value : null,
+      startPressure: endpoint == 'start' ? bar : null,
+      endPressure: endpoint == 'end' ? bar : null,
     );
-    await write(bar);
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);
     if (prior == null) return const RepairResult.applied();
     return RepairResult.applied(() async {
-      await write(prior);
+      await _undoTankPressures(
+        diveId: diveId,
+        tankId: tankId,
+        startPressure: endpoint == 'start' ? prior : null,
+        endPressure: endpoint == 'end' ? prior : null,
+        priorMarks: priorMarks,
+      );
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
     });

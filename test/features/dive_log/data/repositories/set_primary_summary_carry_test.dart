@@ -148,7 +148,13 @@ void main() {
         isNull,
         reason: "dc-a's, which is not shown",
       );
-      expect(row.avgDepth, 10.0, reason: "the mean of dc-b's own samples");
+      // 0, 20, 20 and 0 m a minute apart: weighted by time, as a download
+      // derives it, not the plain mean of the four samples (10 m).
+      expect(
+        row.avgDepth,
+        closeTo(40 / 3, 0.001),
+        reason: "the time-weighted mean of dc-b's own samples",
+      );
       expect(row.maxDepth, 21.7, reason: 'dc-b reports none');
       expect(row.surfaceIntervalSeconds, 3600, reason: 'dc-b reports none');
       expect(row.cnsEnd, 30.0, reason: 'dc-b reports none');

@@ -140,6 +140,77 @@ void main() {
       )..where((t) => t.diveId.equals(mergedId))).get();
       expect(record.reconciled, {for (final s in mergedSources) s.id});
     });
+
+    test("consolidation adds each folded dive's record to the target's, its "
+        'accounted sources renamed to their copies', () async {
+      await dive('t', 9);
+      await dive('s', 9);
+      for (final id in ['t', 's']) {
+        await db.customStatement(
+          'INSERT INTO dive_computers (id, name, created_at, updated_at) '
+          'VALUES (?, ?, 1, 1)',
+          ['comp-$id', 'comp-$id'],
+        );
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion.insert(
+                id: 'src-$id',
+                diveId: id,
+                importedAt: DateTime.utc(2026, 9, 3),
+                createdAt: DateTime.utc(2026, 9, 3),
+              ).copyWith(
+                isPrimary: const Value(true),
+                computerId: Value('comp-$id'),
+              ),
+            );
+        await (db.update(db.dives)..where((t) => t.id.equals(id))).write(
+          DivesCompanion(computerId: Value('comp-$id')),
+        );
+      }
+      await (db.update(db.dives)..where((t) => t.id.equals('t'))).write(
+        DivesCompanion(
+          removedCylinders: Value(
+            const RemovedCylinders(
+              reconciled: {'src-t'},
+              removed: [
+                RemovedCylinder(
+                  tankOrder: 1,
+                  o2Percent: 50,
+                  computerId: 'comp-t',
+                ),
+              ],
+            ).encode(),
+          ),
+        ),
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals('s'))).write(
+        DivesCompanion(
+          removedCylinders: Value(
+            const RemovedCylinders(
+              reconciled: {'src-s'},
+              removed: [RemovedCylinder(tankOrder: 2, o2Percent: 32)],
+            ).encode(),
+          ),
+        ),
+      );
+
+      await DiveConsolidationService(
+        diveRepo,
+      ).apply(targetDiveId: 't', secondaryDiveIds: ['s']);
+
+      final record = RemovedCylinders.decode((await row('t')).removedCylinders);
+      // The folded entry naming no computer takes its dive's, or it would
+      // hide the target computer's cylinder at that order.
+      expect([
+        for (final c in record.removed) (c.o2Percent, c.computerId),
+      ], unorderedEquals([(50.0, 'comp-t'), (32.0, 'comp-s')]));
+      final sources = await (db.select(
+        db.diveDataSources,
+      )..where((t) => t.diveId.equals('t'))).get();
+      expect(sources, hasLength(2));
+      expect(record.reconciled, {for (final s in sources) s.id});
+    });
   });
 
   test('combine drops a computer-less removal of a segment with no '

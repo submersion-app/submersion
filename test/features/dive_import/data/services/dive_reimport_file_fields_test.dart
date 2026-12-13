@@ -124,6 +124,38 @@ void main() {
       expect(added.o2Percent, 32);
       expect(added.volume, isNull);
     });
+
+    test('reads the import\'s defaults once for every cylinder it adds, and '
+        'not at all when it adds none', () async {
+      var reads = 0;
+      Future<void> resyncCounting(List<Map<String, dynamic>> fileTanks) =>
+          DiveReimportService(
+            db: db,
+            tankDefaultsLoader: () async {
+              reads++;
+              return null;
+            },
+          ).applyReimport(
+            diveId: diveId,
+            diveData: {'tanks': fileTanks},
+            now: now,
+          );
+
+      await resyncCounting([
+        for (var i = 0; i < 3; i++)
+          {'order': i, 'gasMix': GasMix(o2: 21.0 + 10 * i)},
+      ]);
+      expect(await tanks(), hasLength(3));
+      expect(reads, 1);
+
+      reads = 0;
+      await resyncCounting([
+        for (var i = 0; i < 3; i++)
+          {'order': i, 'gasMix': GasMix(o2: 21.0 + 10 * i)},
+      ]);
+      expect(await tanks(), hasLength(3));
+      expect(reads, 0);
+    });
   });
 
   group('a stored cylinder', () {

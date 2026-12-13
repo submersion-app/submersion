@@ -270,6 +270,27 @@ void main() {
     expect(record.isReconciled('src-1'), isFalse);
   });
 
+  test('a cylinder the parse gained never shares the order of a stored one '
+      'the diver moved there', () async {
+    await storeBackGas();
+    // The diver moved the back gas down the list, to the order the
+    // computer's cylinder 1 would take; it is still paired by its index.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tank-back')))
+        .write(const DiveTanksCompanion(tankOrder: Value(1)));
+    await record(accounted);
+
+    await reparse();
+
+    final all = await rows();
+    expect(all, hasLength(2));
+    expect(all.singleWhere((t) => t.id == 'tank-back').tankOrder, 1);
+    final gained = all.singleWhere((t) => t.sourceTankIndex == 1);
+    expect(gained.o2Percent, 50.0);
+    // Listed after it, as a Replace Source appends one, so no two
+    // cylinders share a number.
+    expect(gained.tankOrder, 2);
+  });
+
   group('a cylinder the diver added at an order the computer reads', () {
     // The download wrote the back gas only (its EAN50 was left out as an
     // unused gas); the diver then added a stage, which the editor numbers 1,

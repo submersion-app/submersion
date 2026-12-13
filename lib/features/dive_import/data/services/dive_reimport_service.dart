@@ -917,6 +917,8 @@ class DiveReimportService {
       removed: _removedRows(record, diveId),
     );
     final newlyRemoved = <RemovedCylinder>[];
+    // The import's tank defaults, read once and only if a cylinder is added.
+    Future<ResyncTankDefaults?>? tankDefaults;
     // A file cylinder left unplaced because a stored or removed cylinder
     // may be it: the dive cannot be accounted for until that is settled.
     var undecided = false;
@@ -1028,7 +1030,7 @@ class DiveReimportService {
         written.add(newId);
         // The file's own cylinder spec, filled from the import's tank
         // defaults where it has none, as the import built its cylinders.
-        final defaults = await _loadTankDefaults();
+        final defaults = await (tankDefaults ??= _loadTankDefaults());
         final spec = defaults == null
             ? t
             : applyTankDefaults(

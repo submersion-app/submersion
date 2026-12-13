@@ -66,7 +66,7 @@ Future<void> writeRestoredRemovedCylinders(
     if (merged.encode() == stored.encode()) return;
     await merged.write(
       db,
-      syncRepository ?? SyncRepository(),
+      syncRepository ?? SyncRepository(database: db),
       diveId: diveId,
       now: now,
     );

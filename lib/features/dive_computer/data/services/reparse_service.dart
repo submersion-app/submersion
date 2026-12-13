@@ -1979,21 +1979,20 @@ class ReparseService {
     // earlier download's, and stays.
     final defaultPreset = await _loadDefaultTankPreset();
 
-    // A cylinder this parse adds sits at its index, unless a stored row the
-    // parse left unpaired, which stays, already holds that order (one the
-    // diver added in the editor): then after every stored row and parsed
-    // index, as a Replace Source download appends one, so no two cylinders
-    // share a number.
+    // A cylinder this parse adds sits at its index, unless a stored row
+    // already holds that order: one the diver added in the editor, one the
+    // parse paired that the diver moved there, or one the pre-v200 rule
+    // below keeps. Then it goes after every stored row and parsed index, as
+    // a Replace Source download appends one, so no two cylinders share a
+    // number. A row merged away below frees its order too late to matter:
+    // the cylinder is appended instead, still under a number of its own.
     var lastOrder = [
       for (final row in existingTanks) row.tankOrder,
       for (final tank in parsedTanks) tank.index,
     ].fold(-1, math.max);
-    final keptOrders = {
-      for (final row in existingTanks)
-        if (!matchedIds.contains(row.id) && row.sourceTankIndex == null)
-          row.tankOrder,
-    };
-    int orderFor(int index) => keptOrders.contains(index) ? ++lastOrder : index;
+    final storedOrders = {for (final row in existingTanks) row.tankOrder};
+    int orderFor(int index) =>
+        storedOrders.contains(index) ? ++lastOrder : index;
 
     // Claimed cylinders are gone from [claim.tanks]; a role overlaid above
     // is only on rows whose role this loop leaves alone.
@@ -2341,15 +2340,6 @@ class ReparseService {
     ], totalDurationSeconds: totalDurationSeconds);
   }
 
-  /// Minimum water temperature for this parse, in Celsius.
-  ///
-  /// Some computers (Shearwater among them) report no top-level minimum and
-  /// carry temperature only in the per-sample stream, so the download path
-  /// derives the minimum from the samples when the header value is missing
-  /// (`parsed_dive_mapper.dart`, and the profile import in
-  /// `dive_computer_repository_impl.dart`). Re-parse mirrors that path; taking
-  /// `minTemperatureCelsius` at face value here blanked the water temp of any
-  /// already-downloaded dive from such a computer.
   /// The average depth [parsed] gives, as the download stores it: the
   /// reported value, or the time-weighted mean of the samples when the
   /// parser reports none. libdivecomputer zero-fills the field, and most of
@@ -2381,6 +2371,15 @@ class ReparseService {
       ? Value(value)
       : const Value.absent();
 
+  /// Minimum water temperature for this parse, in Celsius.
+  ///
+  /// Some computers (Shearwater among them) report no top-level minimum and
+  /// carry temperature only in the per-sample stream, so the download path
+  /// derives the minimum from the samples when the header value is missing
+  /// (`parsed_dive_mapper.dart`, and the profile import in
+  /// `dive_computer_repository_impl.dart`). Re-parse mirrors that path; taking
+  /// `minTemperatureCelsius` at face value here blanked the water temp of any
+  /// already-downloaded dive from such a computer.
   static double? _minWaterTemp(pigeon.ParsedDive parsed) {
     final headerTemp = parsed.minTemperatureCelsius;
     if (headerTemp != null) return headerTemp;

@@ -21,6 +21,8 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_fi
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
@@ -354,6 +356,9 @@ class DiveConsolidationService {
         targetTankSeries: targetTankSeries ?? const [],
       );
 
+      // Each folded source row's copy on the target, by the folded row's
+      // id, so the folded dives' removed-cylinder records name the copies.
+      final foldedSourceIds = <String, String>{};
       for (final secondary in plan.secondaries) {
         final secRow = snapshot.diveRows.firstWhere(
           (r) => r.id == secondary.id,
@@ -473,6 +478,9 @@ class DiveConsolidationService {
             orElse: () => secSources.first,
           );
           sourceIdMap[null] = sourceIdMap[fallback.id]!;
+          for (final row in secSources) {
+            foldedSourceIds[row.id] = sourceIdMap[row.id]!;
+          }
         }
 
         // Tanks: merged ones map, kept ones copy with attribution: their
@@ -986,12 +994,39 @@ class DiveConsolidationService {
         );
       }
 
+      // The cylinders the diver removed from each folded dive (issue #5520)
+      // join the target's record, as Combine unions its segments': deleted
+      // with the folded dive, a re-parse of its computer's source here
+      // added a removed cylinder back. A folded entry naming no computer
+      // takes its dive's ([combinedRemovedCylinders]); the target's own
+      // record is kept as it stands.
+      final foldedRows = [
+        for (final secondary in plan.secondaries)
+          snapshot.diveRows.firstWhere((r) => r.id == secondary.id),
+      ];
+      final foldedRemoved = combinedRemovedCylinders([
+        for (final r in foldedRows)
+          (record: r.removedCylinders, computerId: r.computerId),
+      ], foldedSourceIds);
+      final storedRemoved =
+          await (_db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.removedCylinders])
+                ..where(_db.dives.id.equals(targetDiveId)))
+              .map((r) => r.read(_db.dives.removedCylinders))
+              .getSingleOrNull();
+      final removedCylinders = RemovedCylinders.union(
+        storedRemoved,
+        foldedRemoved,
+      );
+
       // Touch the target so sync carries the consolidation.
       await (_db.update(
         _db.dives,
       )..where((t) => t.id.equals(targetDiveId))).write(
         RawValuesInsertable<Dive>({
           ...fieldFill,
+          if (removedCylinders != null && removedCylinders != storedRemoved)
+            _db.dives.removedCylinders.name: Variable<String>(removedCylinders),
           _db.dives.updatedAt.name: Variable<int>(now),
         }),
       );

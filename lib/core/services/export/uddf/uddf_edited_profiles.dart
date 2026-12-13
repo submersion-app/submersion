@@ -13,8 +13,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive_source_export.
 /// with the computer's samples. A dive with two or more sources already
 /// writes its series; one whose live profile is no edit needs none.
 ///
-/// One identity read per lone-source dive, with no blob; only the dives
-/// with an edit have their series read whole.
+/// The identities of the lone-source dives are read in one pass, with no
+/// blob; only the dives with an edit have their series read whole.
 Future<Map<String, List<UddfEditedProfileSeries>>> loadEditedProfiles(
   ProfileSeriesRepository series,
   List<DiveSourceExport> sources,
@@ -24,11 +24,7 @@ Future<Map<String, List<UddfEditedProfileSeries>>> loadEditedProfiles(
         in UddfSourceAttribution.groupByDive(sources).entries)
       if (rows.length == 1) diveId: rows.single,
   };
-  final editIdsByDive = <String, Set<String>>{};
-  for (final diveId in loneSource.keys) {
-    final editIds = await series.liveEditIds(diveId);
-    if (editIds.isNotEmpty) editIdsByDive[diveId] = editIds;
-  }
+  final editIdsByDive = await series.liveEditIdsForDives([...loneSource.keys]);
   if (editIdsByDive.isEmpty) return const {};
   final rowsByDive = <String, List<DiveProfileSeriesRow>>{};
   for (final row in await series.getRowsForDives([...editIdsByDive.keys])) {
