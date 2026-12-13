@@ -37,10 +37,11 @@ final siteCoverField = EditField<DiveSite, String?>(
 );
 
 /// The dive types the site adds to a dive it is assigned to (issue #2026),
-/// edited on the header block. Null follows the site's types.
+/// edited on the Location card, which shows it (issue #5693). Null follows
+/// the site's types.
 final siteDiveTypeIdsField = EditField<DiveSite, List<String>?>(
   id: 'diveTypeIds',
-  cardId: siteHeaderCardId,
+  cardId: _card(SiteDetailSectionId.location),
   read: (site) => site.diveTypeIds,
   write: (site, ids) => ids == null
       ? site.copyWith(clearDiveTypeIds: true)
