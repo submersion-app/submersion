@@ -65591,6 +65591,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie. Ajoutez une condition pour qu\'elle s\'exécute après les modifications.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu\'elle s\'exécute après les autres modifications.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override

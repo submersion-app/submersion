@@ -464,7 +464,8 @@ void main() {
     (tester) async {
       const note =
           'On an edit, a rule runs only when the save makes its condition '
-          'true. Add a condition for it to run after edits.';
+          'true, or when a planned dive is logged. Add a condition for it to '
+          'run after other edits.';
       await pumpEditor(tester);
       expect(find.text(note), findsNothing);
       await tester.ensureVisible(find.text('After editing a dive'));

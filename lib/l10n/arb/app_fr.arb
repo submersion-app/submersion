@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Quand elle s'exécute",
   "rules_edit_runNote": "Vous pouvez toujours exécuter une règle vous-même, depuis la page Règles ou sur des éléments sélectionnés.",
   "rules_edit_afterEditNoCondition": "Lors d'une modification, une règle ne s'exécute que si l'enregistrement rend sa condition vraie. Ajoutez une condition pour qu'elle s'exécute après les modifications.",
+  "rules_edit_afterEditNoConditionDive": "Lors d'une modification, une règle ne s'exécute que si l'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu'elle s'exécute après les autres modifications.",
   "rules_edit_if": "Si",
   "rules_edit_then": "Alors",
   "rules_edit_matchCountDives": "Correspond à {count} de vos plongées",

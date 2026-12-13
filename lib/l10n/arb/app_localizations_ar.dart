@@ -66450,6 +66450,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا. أضف شرطًا لتعمل بعد التعديلات.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا، أو عند تسجيل غطسة مخططة. أضف شرطًا لتعمل بعد التعديلات الأخرى.';
+
+  @override
   String get rules_edit_if => 'إذا';
 
   @override

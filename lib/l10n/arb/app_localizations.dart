@@ -102457,6 +102457,12 @@ abstract class AppLocalizations {
   /// **'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.'**
   String get rules_edit_afterEditNoCondition;
 
+  /// Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.'**
+  String get rules_edit_afterEditNoConditionDive;
+
   /// Header above a rule's condition
   ///
   /// In en, this message translates to:

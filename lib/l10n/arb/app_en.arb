@@ -39134,6 +39134,8 @@
   "@rules_edit_runNote": {"description": "Note under a rule's trigger checkboxes"},
   "rules_edit_afterEditNoCondition": "On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.",
   "@rules_edit_afterEditNoCondition": {"description": "Note under a rule's trigger checkboxes when it runs after edits but has no condition"},
+  "rules_edit_afterEditNoConditionDive": "On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.",
+  "@rules_edit_afterEditNoConditionDive": {"description": "Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it"},
   "rules_edit_if": "If",
   "@rules_edit_if": {"description": "Header above a rule's condition"},
   "rules_edit_then": "Then",

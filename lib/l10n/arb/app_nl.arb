@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Wanneer hij wordt uitgevoerd",
   "rules_edit_runNote": "Je kunt een regel altijd zelf uitvoeren, via de pagina Regels of op geselecteerde items.",
   "rules_edit_afterEditNoCondition": "Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.",
+  "rules_edit_afterEditNoConditionDive": "Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt, of als een geplande duik wordt gelogd. Voeg een voorwaarde toe om hem na andere bewerkingen te laten draaien.",
   "rules_edit_if": "Als",
   "rules_edit_then": "Dan",
   "rules_edit_matchCountDives": "Komt overeen met {count} van je duiken",

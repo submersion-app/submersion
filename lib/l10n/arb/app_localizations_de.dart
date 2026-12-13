@@ -65330,6 +65330,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt oder ein geplanter Tauchgang erfasst wird. Füge eine Bedingung hinzu, damit sie nach anderen Bearbeitungen läuft.';
+
+  @override
   String get rules_edit_if => 'Wenn';
 
   @override

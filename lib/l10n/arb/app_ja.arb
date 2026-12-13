@@ -19130,6 +19130,7 @@
   "rules_edit_whenRuns": "実行タイミング",
   "rules_edit_runNote": "ルールはいつでも、ルールページから、または選択した項目に対して手動で実行できます。",
   "rules_edit_afterEditNoCondition": "編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。",
+  "rules_edit_afterEditNoConditionDive": "編集時は、保存によって条件が満たされた場合、または計画したダイブを記録した場合にのみルールが実行されます。ほかの編集後に実行するには条件を追加してください。",
   "rules_edit_if": "条件",
   "rules_edit_then": "実行内容",
   "rules_edit_matchCountDives": "{count}本のダイブに一致",

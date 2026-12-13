@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Cuándo se ejecuta",
   "rules_edit_runNote": "Siempre puedes ejecutar una regla manualmente, desde la página de reglas o sobre elementos seleccionados.",
   "rules_edit_afterEditNoCondition": "Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla. Añade una condición para que se ejecute tras las ediciones.",
+  "rules_edit_afterEditNoConditionDive": "Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla o cuando se registra una inmersión planificada. Añade una condición para que se ejecute tras otras ediciones.",
   "rules_edit_if": "Si",
   "rules_edit_then": "Entonces",
   "rules_edit_matchCountDives": "Coincide con {count} de tus inmersiones",

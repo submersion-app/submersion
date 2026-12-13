@@ -194,6 +194,17 @@ void main() {
     expect(r.changedAnything, isFalse);
   });
 
+  test('a planned dive saved as logged fires its edit rules', () async {
+    // Planned dives never run rules, so logging one is when its edit rules
+    // first see it: they fire, even with no condition (decided in #4411).
+    await seedRuleDive(db, 'p', planned: true, maxDepth: 40);
+    await rule('Cold always', null, tagCold);
+    final was = await before({'p'});
+    await db.customStatement("UPDATE dives SET is_planned = 0 WHERE id = 'p'");
+    await engine.run(edited({'p'}, was));
+    expect(await tagsOf('p'), ['cold']);
+  });
+
   test('with no after-edit rule the before check reads no names', () async {
     await rule(
       'Import only',

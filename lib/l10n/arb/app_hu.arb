@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Mikor fut",
   "rules_edit_runNote": "A szabályt bármikor magad is futtathatod a Szabályok oldalon vagy a kijelölt elemeken.",
   "rules_edit_afterEditNoCondition": "Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét. Adj meg feltételt, hogy szerkesztések után fusson.",
+  "rules_edit_afterEditNoConditionDive": "Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét, vagy ha egy tervezett merülést rögzítesz. Adj meg feltételt, hogy más szerkesztések után is fusson.",
   "rules_edit_if": "Ha",
   "rules_edit_then": "Akkor",
   "rules_edit_matchCountDives": "{count} merülésedre illik",

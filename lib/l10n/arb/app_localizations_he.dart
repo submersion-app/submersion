@@ -64109,6 +64109,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.';
+
+  @override
   String get rules_edit_if => 'אם';
 
   @override

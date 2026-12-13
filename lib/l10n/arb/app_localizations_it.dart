@@ -65477,6 +65477,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione. Aggiungi una condizione perché venga eseguita dopo le modifiche.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione o quando si registra un\'immersione pianificata. Aggiungi una condizione perché venga eseguita dopo le altre modifiche.';
+
+  @override
   String get rules_edit_if => 'Se';
 
   @override

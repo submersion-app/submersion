@@ -19184,6 +19184,7 @@
   "rules_edit_whenRuns": "Wann sie läuft",
   "rules_edit_runNote": "Du kannst eine Regel jederzeit selbst ausführen, auf der Regelseite oder für ausgewählte Einträge.",
   "rules_edit_afterEditNoCondition": "Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.",
+  "rules_edit_afterEditNoConditionDive": "Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt oder ein geplanter Tauchgang erfasst wird. Füge eine Bedingung hinzu, damit sie nach anderen Bearbeitungen läuft.",
   "rules_edit_if": "Wenn",
   "rules_edit_then": "Dann",
   "rules_edit_matchCountDives": "Trifft auf {count} deiner Tauchgänge zu",

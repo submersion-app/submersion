@@ -62775,6 +62775,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '編集時は、保存によって条件が満たされた場合、または計画したダイブを記録した場合にのみルールが実行されます。ほかの編集後に実行するには条件を追加してください。';
+
+  @override
   String get rules_edit_if => '条件';
 
   @override

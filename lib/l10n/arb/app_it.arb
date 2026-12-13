@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Quando viene eseguita",
   "rules_edit_runNote": "Puoi sempre eseguire una regola da solo, dalla pagina Regole o sugli elementi selezionati.",
   "rules_edit_afterEditNoCondition": "Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione. Aggiungi una condizione perché venga eseguita dopo le modifiche.",
+  "rules_edit_afterEditNoConditionDive": "Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione o quando si registra un'immersione pianificata. Aggiungi una condizione perché venga eseguita dopo le altre modifiche.",
   "rules_edit_if": "Se",
   "rules_edit_then": "Allora",
   "rules_edit_matchCountDives": "Corrisponde a {count} delle tue immersioni",

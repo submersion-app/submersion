@@ -54,6 +54,10 @@ the rule's condition as stored, through `RuleTargetScope.matches`.
   then fires. Only the before check is taken ahead of the save.
 - Planned dives and shared library sites are out of scope as everywhere
   else (`RuleTargetScope` eligibility), so they never fire.
+- A planned dive saved as logged was in no rule's before set, so every
+  after-edit rule it now matches fires, conditionless rules included.
+  Decided: logging a planned dive is when it first becomes a real dive.
+  The dive rule editor's no-condition note says so.
 - A save that writes nothing, or fails, runs nothing.
 - Skipped rules (broken, or an action with a missing reference) are not
   reported after an edit, unlike after-create: edits are frequent, and one

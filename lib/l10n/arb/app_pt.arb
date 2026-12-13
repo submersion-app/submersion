@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "Quando é executada",
   "rules_edit_runNote": "Pode sempre executar uma regra manualmente, a partir da página Regras ou em itens selecionados.",
   "rules_edit_afterEditNoCondition": "Numa edição, uma regra só é executada quando a gravação torna a sua condição verdadeira. Adicione uma condição para que seja executada após edições.",
+  "rules_edit_afterEditNoConditionDive": "Numa edição, uma regra só é executada quando a gravação torna a sua condição verdadeira ou quando um mergulho planeado é registado. Adicione uma condição para que seja executada após outras edições.",
   "rules_edit_if": "Se",
   "rules_edit_then": "Então",
   "rules_edit_matchCountDives": "Corresponde a {count} dos seus mergulhos",

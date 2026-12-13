@@ -65520,6 +65520,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla. Añade una condición para que se ejecute tras las ediciones.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla o cuando se registra una inmersión planificada. Añade una condición para que se ejecute tras otras ediciones.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override

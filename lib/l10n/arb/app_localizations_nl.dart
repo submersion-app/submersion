@@ -65070,6 +65070,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt, of als een geplande duik wordt gelogd. Voeg een voorwaarde toe om hem na andere bewerkingen te laten draaien.';
+
+  @override
   String get rules_edit_if => 'Als';
 
   @override

@@ -65446,6 +65446,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Numa edição, uma regra só é executada quando a gravação torna a sua condição verdadeira. Adicione uma condição para que seja executada após edições.';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Numa edição, uma regra só é executada quando a gravação torna a sua condição verdadeira ou quando um mergulho planeado é registado. Adicione uma condição para que seja executada após outras edições.';
+
+  @override
   String get rules_edit_if => 'Se';
 
   @override

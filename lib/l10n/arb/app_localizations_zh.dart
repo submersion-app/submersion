@@ -61454,6 +61454,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '编辑时，只有保存使条件成立时规则才会运行。添加条件即可在编辑后运行。';
 
   @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '编辑时，只有保存使条件成立或记录计划潜水时规则才会运行。添加条件即可在其他编辑后运行。';
+
+  @override
   String get rules_edit_if => '如果';
 
   @override

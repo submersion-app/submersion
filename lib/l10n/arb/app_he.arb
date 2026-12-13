@@ -19020,6 +19020,7 @@
   "rules_edit_whenRuns": "מתי הוא רץ",
   "rules_edit_runNote": "תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.",
   "rules_edit_afterEditNoCondition": "בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.",
+  "rules_edit_afterEditNoConditionDive": "בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.",
   "rules_edit_if": "אם",
   "rules_edit_then": "אז",
   "rules_edit_matchCountDives": "תואם ל־{count} מהצלילות שלך",
