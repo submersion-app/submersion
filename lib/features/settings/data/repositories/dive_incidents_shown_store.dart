@@ -24,10 +24,23 @@ class DiveIncidentsShownStore {
 
   final AppSettingsRepository _settings;
 
-  /// The divers with the section on. Empty for no key, or one that does not
-  /// parse.
-  Future<Set<String>> read() async {
-    final raw = await _settings.getRawSetting(settingKey);
+  /// The divers with the section on. Empty for no key, one that does not
+  /// parse, or a read that fails, which is logged.
+  Future<Set<String>> read() async =>
+      _decode(await _settings.getRawSetting(settingKey));
+
+  /// [read] for a write that builds on what is stored. A read that fails
+  /// throws here: taken for an empty key, it would have the write save over
+  /// every other diver the key names.
+  Future<Set<String>> _readForWrite() async {
+    final db = DatabaseService.instance.database;
+    final row = await (db.select(
+      db.settings,
+    )..where((t) => t.key.equals(settingKey))).getSingleOrNull();
+    return _decode(row?.value);
+  }
+
+  static Set<String> _decode(String? raw) {
     if (raw == null || raw.isEmpty) return const {};
     try {
       return (jsonDecode(raw) as List).whereType<String>().toSet();
@@ -49,7 +62,8 @@ class DiveIncidentsShownStore {
         shown: sections.shows(DiveDetailSectionId.incidents, gauge: false),
       );
 
-  /// Takes [diverId] out of the key, for a diver whose settings are deleted.
+  /// Takes [diverId] out of the key, for a diver who is deleted, or whose
+  /// settings are.
   Future<void> forget(String diverId) => _set(diverId, shown: false);
 
   /// Brings the key in step with the divers' saved lists, which [lists]
@@ -67,7 +81,7 @@ class DiveIncidentsShownStore {
   Future<void> reconcile(Future<Map<String, String?>> Function() lists) =>
       DatabaseService.instance.database.transaction(() async {
         const incidents = DiveDetailSectionId.incidents;
-        final divers = await read();
+        final divers = await _readForWrite();
         final decided = {
           for (final MapEntry(key: diverId, value: json)
               in (await lists()).entries)
@@ -90,7 +104,7 @@ class DiveIncidentsShownStore {
   /// the other's change.
   Future<void> _set(String diverId, {required bool shown}) =>
       DatabaseService.instance.database.transaction(() async {
-        final divers = await read();
+        final divers = await _readForWrite();
         if (divers.contains(diverId) == shown) return;
         final next = shown
             ? {...divers, diverId}

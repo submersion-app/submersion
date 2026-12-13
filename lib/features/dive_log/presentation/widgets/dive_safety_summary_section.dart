@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/dive_detail_sections.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_review_section.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
@@ -71,7 +72,7 @@ class DiveSafetySummarySection extends ConsumerWidget {
           if (reviewHasContent) SafetyReviewSection(diveId: diveId),
           if (incidentsHasContent)
             Padding(
-              padding: EdgeInsets.only(top: reviewHasContent ? 12 : 0),
+              padding: EdgeInsets.only(top: reviewHasContent ? Spacing.s12 : 0),
               child: LinkedIncidentsRow(diveId: diveId),
             ),
         ],

@@ -16,6 +16,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 class IncidentsListPage extends ConsumerWidget {
   const IncidentsListPage({super.key});
 
+  /// Space under the last report, so the extended Add button never covers
+  /// it: the button's 56 and its 16 margin, with 16 to spare. Off the scale
+  /// as the sum of the button's own measures.
+  static const double _fabClearance = 88;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -32,7 +37,7 @@ class IncidentsListPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Spacing.s24),
             child: Text(
               l10n.common_error_tryAgain,
               textAlign: TextAlign.center,
@@ -42,7 +47,7 @@ class IncidentsListPage extends ConsumerWidget {
         data: (incidents) => incidents.isEmpty
             ? Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(Spacing.s32),
                   child: Text(
                     l10n.incidents_empty,
                     textAlign: TextAlign.center,
@@ -53,7 +58,7 @@ class IncidentsListPage extends ConsumerWidget {
                 ),
               )
             : ListView.builder(
-                padding: const EdgeInsets.only(bottom: 88),
+                padding: const EdgeInsets.only(bottom: _fabClearance),
                 itemCount: incidents.length,
                 itemBuilder: (context, index) =>
                     _IncidentTile(incident: incidents[index]),

@@ -46,6 +46,8 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+part 'diver_settings_incidents_shown.dart';
+
 class DiverSettingsRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
@@ -93,25 +95,6 @@ class DiverSettingsRepository {
     (t) => OrderingTerm.asc(t.id),
   ];
 
-  /// Every diver's saved section list, from the row [_rowFor] would read.
-  /// Only the two columns it needs: a settings row is a wide one.
-  Future<Map<String, String?>> _savedSectionLists() async {
-    final table = _db.diverSettings;
-    final rows =
-        await (_db.selectOnly(table)
-              ..addColumns([table.diverId, table.diveDetailSections])
-              ..orderBy([for (final term in _newestFirst) term(table)]))
-            .get();
-    final lists = <String, String?>{};
-    for (final row in rows) {
-      lists.putIfAbsent(
-        row.read(table.diverId)!,
-        () => row.read(table.diveDetailSections),
-      );
-    }
-    return lists;
-  }
-
   /// The diver's settings row, or null when there is none. See
   /// [_rowsNewestFirst] for which row wins when sync has left two.
   Future<DiverSetting?> _rowFor(String diverId) =>
@@ -155,23 +138,9 @@ class DiverSettingsRepository {
     try {
       final row = await _rowFor(diverId);
       if (row == null) return null;
-      final settings = _mapRowToAppSettings(row);
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
-      const incidents = DiveDetailSectionId.incidents;
-      if (DiveDetailSectionConfig.savedListHas(
-            row.diveDetailSections,
-            incidents,
-          ) ||
-          !await _incidentsShown.shownFor(diverId)) {
-        return settings;
-      }
-      return settings.copyWith(
-        diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
-          row.diveDetailSections,
-          shownWhenMissing: const {incidents},
-        ),
-      );
+      return await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row));
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -719,41 +688,6 @@ class DiverSettingsRepository {
     }
   }
 
-  /// Brings the Near-misses key in step with every diver's saved list (see
-  /// [DiveIncidentsShownStore.reconcile]), which puts back a diver a synced
-  /// copy of the key lost. Run after each sync apply, where that happens,
-  /// and never from a read: a read-only window reads settings too. A
-  /// failure is logged and the key stays as it stands.
-  Future<void> reconcileIncidentsShown() async {
-    try {
-      await _incidentsShown.reconcile(_savedSectionLists);
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to reconcile the Near-misses choices',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Keeps [sections]' Near-misses choice where an older build cannot drop
-  /// it (see [DiveIncidentsShownStore]). The list itself is already saved,
-  /// so a failure here is logged rather than failing the save.
-  Future<void> _recordIncidentsShown(
-    String diverId,
-    List<DiveDetailSectionConfig> sections,
-  ) async {
-    try {
-      await _incidentsShown.record(diverId, sections);
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to record the Near-misses choice for diver: $diverId',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
   /// Queues the diver's settings row for sync after a write at [now], and
   /// unless [notify] is false (a caller inside a transaction notifies after
   /// its commit) tells the sync scheduler.
@@ -1132,17 +1066,7 @@ class DiverSettingsRepository {
         );
       }
       SyncEventBus.notifyLocalChange();
-      try {
-        await _incidentsShown.forget(diverId);
-      } catch (e, stackTrace) {
-        // The rows are gone already; a name left in the key only costs a
-        // few bytes, so the delete still succeeds.
-        _log.error(
-          'Failed to forget the Near-misses choice for diver: $diverId',
-          error: e,
-          stackTrace: stackTrace,
-        );
-      }
+      await forgetIncidentsShown(diverId);
       _log.info('Deleted settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(

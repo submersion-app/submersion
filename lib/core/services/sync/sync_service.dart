@@ -1798,10 +1798,6 @@ class SyncService {
           TableUpdate.onTable(db.sightings),
         });
       }
-      // Every diver shares the Near-misses key, so a merge can keep one
-      // device's copy and lose a diver the other named; the diver's own
-      // section list still has the choice. Logs its own failure.
-      await DiverSettingsRepository().reconcileIncidentsShown();
     } catch (e, st) {
       // The applied rows are already in place; losing this repair costs only
       // the old values, never the sync.
@@ -1811,6 +1807,11 @@ class SyncService {
         stackTrace: st,
       );
     }
+    // Every diver shares the Near-misses key, so a merge can keep one
+    // device's copy and lose a diver the other named; the diver's own
+    // section list still has the choice. Outside the repairs above, so that
+    // one of them failing does not skip it; logs its own failure.
+    await DiverSettingsRepository().reconcileIncidentsShown();
   }
 
   Future<_MergeResult> _applyRemotePayloadInner(
@@ -5385,6 +5386,11 @@ class SyncService {
         );
         await _markPendingForConflict(entityType, recordId);
         break;
+    }
+    // A peer's settings row kept here writes its section list past the
+    // repository, so the Near-misses key follows it as after an apply.
+    if (entityType == 'diverSettings') {
+      await DiverSettingsRepository().reconcileIncidentsShown();
     }
   }
 
