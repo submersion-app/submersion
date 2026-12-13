@@ -72145,18 +72145,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum quase acidente ligado a este mergulho.';
 
   @override
-  String get diveIncidents_layout => 'Layout';
-
-  @override
-  String get diveIncidents_layout_cards => 'Cartões';
-
-  @override
-  String get diveIncidents_layout_compact => 'Lista compacta';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Agrupados por gravidade';
-
-  @override
   String get diveIncidents_contributingFactors => 'O que contribuiu';
 
   @override

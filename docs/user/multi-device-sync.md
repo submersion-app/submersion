@@ -134,9 +134,7 @@ sites, certifications and equipment, including how gear is arranged). Sort the
 dive list on your phone and it is sorted that way on your computer too. These
 travel separately from your other settings, so sorting a list on a device that
 has not synced for a while never puts back an older setting, such as gradient
-factors or units, that you changed on another device. The layout of the dive
-page's Near-misses section also syncs, but it is one choice for the whole
-library, shared by every diver profile.
+factors or units, that you changed on another device.
 
 Some things stay with each device, because the right answer differs from one
 device to the next:

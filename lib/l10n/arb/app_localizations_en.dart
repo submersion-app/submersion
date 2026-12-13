@@ -71084,18 +71084,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveIncidents_empty => 'No near-misses linked to this dive.';
 
   @override
-  String get diveIncidents_layout => 'Layout';
-
-  @override
-  String get diveIncidents_layout_cards => 'Cards';
-
-  @override
-  String get diveIncidents_layout_compact => 'Compact list';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Grouped by severity';
-
-  @override
   String get diveIncidents_contributingFactors => 'What contributed';
 
   @override

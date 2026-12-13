@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "Quasi incidenti",
   "diveDetailSection_incidents_description": "Quasi incidenti dell'immersione, per categoria e gravità",
   "diveIncidents_empty": "Nessun quasi incidente collegato a questa immersione.",
-  "diveIncidents_layout": "Layout",
-  "diveIncidents_layout_cards": "Schede",
-  "diveIncidents_layout_compact": "Elenco compatto",
-  "diveIncidents_layout_bySeverity": "Raggruppati per gravità",
   "diveIncidents_contributingFactors": "Cosa ha contribuito",
   "diveIncidents_lessonsLearned": "Cosa aiuterebbe la prossima volta"
 }

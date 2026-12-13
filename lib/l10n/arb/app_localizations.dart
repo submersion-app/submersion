@@ -112140,37 +112140,13 @@ abstract class AppLocalizations {
   /// **'No near-misses linked to this dive.'**
   String get diveIncidents_empty;
 
-  /// Dive page Near-misses section: tooltip of the header button that opens the menu choosing how the reports are laid out
-  ///
-  /// In en, this message translates to:
-  /// **'Layout'**
-  String get diveIncidents_layout;
-
-  /// Dive page Near-misses section: layout menu option that shows each report as its own card with all its details
-  ///
-  /// In en, this message translates to:
-  /// **'Cards'**
-  String get diveIncidents_layout_cards;
-
-  /// Dive page Near-misses section: layout menu option that shows each report as one line
-  ///
-  /// In en, this message translates to:
-  /// **'Compact list'**
-  String get diveIncidents_layout_compact;
-
-  /// Dive page Near-misses section: layout menu option that groups the one-line reports under a heading per severity, most serious first
-  ///
-  /// In en, this message translates to:
-  /// **'Grouped by severity'**
-  String get diveIncidents_layout_bySeverity;
-
-  /// Dive page Near-misses section, card layout: label above the factors that contributed to the near-miss
+  /// Dive page Near-misses section: label above the factors that contributed to the near-miss
   ///
   /// In en, this message translates to:
   /// **'What contributed'**
   String get diveIncidents_contributingFactors;
 
-  /// Dive page Near-misses section, card layout: label above what the diver noted would help avoid it next time
+  /// Dive page Near-misses section: label above what the diver noted would help avoid it next time
   ///
   /// In en, this message translates to:
   /// **'What would help next time'**

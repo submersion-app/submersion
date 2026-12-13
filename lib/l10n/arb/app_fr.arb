@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "Presque-accidents",
   "diveDetailSection_incidents_description": "Presque-accidents de la plongée, par catégorie et gravité",
   "diveIncidents_empty": "Aucun presque-accident lié à cette plongée.",
-  "diveIncidents_layout": "Disposition",
-  "diveIncidents_layout_cards": "Cartes",
-  "diveIncidents_layout_compact": "Liste compacte",
-  "diveIncidents_layout_bySeverity": "Groupés par gravité",
   "diveIncidents_contributingFactors": "Ce qui a contribué",
   "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois"
 }

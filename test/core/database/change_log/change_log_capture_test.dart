@@ -197,17 +197,15 @@ void main() {
     expect(await logEvents(db), isEmpty);
   });
 
-  for (final key in ['dive_incidents_layout', 'dive_incidents_shown_divers']) {
-    test('the $key setting logs nothing', () async {
-      await db.customStatement(
-        'INSERT INTO settings (key, value, updated_at) '
-        "VALUES ('$key', 'a', 0)",
-      );
-      await db.customStatement("UPDATE settings SET value = 'b'");
+  test('the dive_incidents_shown_divers setting logs nothing', () async {
+    await db.customStatement(
+      'INSERT INTO settings (key, value, updated_at) '
+      "VALUES ('dive_incidents_shown_divers', 'a', 0)",
+    );
+    await db.customStatement("UPDATE settings SET value = 'b'");
 
-      expect(await logEvents(db), isEmpty);
-    });
-  }
+    expect(await logEvents(db), isEmpty);
+  });
 
   test('a suppressed window logs nothing', () async {
     final until = DateTime.now().millisecondsSinceEpoch + 60000;

@@ -69190,18 +69190,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveIncidents_empty => 'このダイブに紐づくヒヤリハットはありません。';
 
   @override
-  String get diveIncidents_layout => 'レイアウト';
-
-  @override
-  String get diveIncidents_layout_cards => 'カード';
-
-  @override
-  String get diveIncidents_layout_compact => 'コンパクトリスト';
-
-  @override
-  String get diveIncidents_layout_bySeverity => '深刻度別';
-
-  @override
   String get diveIncidents_contributingFactors => '要因';
 
   @override

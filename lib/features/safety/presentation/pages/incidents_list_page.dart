@@ -6,9 +6,12 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
+import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The near-miss log: newest first, deliberately quiet styling.
+/// The near-miss log: newest first, deliberately quiet styling. Each report
+/// shows its category's icon and the same severity badge as the dive page's
+/// Near-misses card.
 class IncidentsListPage extends ConsumerWidget {
   const IncidentsListPage({super.key});
 
@@ -77,10 +80,8 @@ class _IncidentTile extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
         leading: Icon(
-          Icons.flag_outlined,
-          color: incident.severity == IncidentSeverity.serious
-              ? theme.colorScheme.tertiary
-              : theme.colorScheme.onSurfaceVariant,
+          incidentCategoryIcon(incident.category),
+          color: theme.colorScheme.onSurfaceVariant,
         ),
         title: Text(
           incident.narrative,
@@ -91,11 +92,11 @@ class _IncidentTile extends ConsumerWidget {
           [
             dateText,
             incidentCategoryLabel(l10n, incident.category),
-            incidentSeverityLabel(l10n, incident.severity),
             if (incident.diveId != null) l10n.incidents_linkedDive,
             if (incident.observationId != null) l10n.incidents_linkedCheckIn,
           ].join(' - '),
         ),
+        trailing: IncidentSeverityBadge(severity: incident.severity),
         onTap: () => context.push('/incidents/${incident.id}'),
       ),
     );

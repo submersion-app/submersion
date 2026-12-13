@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "Quase acidentes",
   "diveDetailSection_incidents_description": "Quase acidentes do mergulho, por categoria e gravidade",
   "diveIncidents_empty": "Nenhum quase acidente ligado a este mergulho.",
-  "diveIncidents_layout": "Layout",
-  "diveIncidents_layout_cards": "Cartões",
-  "diveIncidents_layout_compact": "Lista compacta",
-  "diveIncidents_layout_bySeverity": "Agrupados por gravidade",
   "diveIncidents_contributingFactors": "O que contribuiu",
   "diveIncidents_lessonsLearned": "O que ajudaria da próxima vez"
 }

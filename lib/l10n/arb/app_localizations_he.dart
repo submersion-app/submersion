@@ -70700,18 +70700,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveIncidents_empty => 'אין כמעט-תאונות המקושרות לצלילה זו.';
 
   @override
-  String get diveIncidents_layout => 'פריסה';
-
-  @override
-  String get diveIncidents_layout_cards => 'כרטיסים';
-
-  @override
-  String get diveIncidents_layout_compact => 'רשימה מצומצמת';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'מקובצות לפי חומרה';
-
-  @override
   String get diveIncidents_contributingFactors => 'מה תרם';
 
   @override

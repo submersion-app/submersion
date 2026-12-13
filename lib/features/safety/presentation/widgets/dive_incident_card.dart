@@ -7,7 +7,7 @@ import 'package:submersion/features/safety/presentation/formatters/incident_labe
 import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// One near-miss in the cards layout: its category and severity, what
+/// One near-miss on the dive page: its category and severity, what
 /// happened, and, when the diver wrote them, what contributed and what would
 /// help next time. Tapping it opens the report.
 class IncidentCard extends StatelessWidget {
@@ -109,45 +109,6 @@ class _Note extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// One near-miss on a single line: what happened, its category below, and
-/// its severity at the end. Used by the compact and grouped layouts.
-class IncidentCompactTile extends StatelessWidget {
-  const IncidentCompactTile({
-    super.key,
-    required this.incident,
-    this.showSeverity = true,
-  });
-
-  final Incident incident;
-
-  /// Off under a severity heading, which already names it.
-  final bool showSeverity;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: Icon(
-        incidentCategoryIcon(incident.category),
-        color: scheme.onSurfaceVariant,
-      ),
-      title: Text(
-        incident.narrative,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(incidentCategoryLabel(l10n, incident.category)),
-      trailing: showSeverity
-          ? IncidentSeverityBadge(severity: incident.severity)
-          : null,
-      onTap: () => context.push('/incidents/${incident.id}'),
     );
   }
 }

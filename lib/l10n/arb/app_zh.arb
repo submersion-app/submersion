@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "未遂事件",
   "diveDetailSection_incidents_description": "本次潜水的未遂事件，按类别和严重程度显示",
   "diveIncidents_empty": "此潜水没有关联的未遂事件。",
-  "diveIncidents_layout": "布局",
-  "diveIncidents_layout_cards": "卡片",
-  "diveIncidents_layout_compact": "紧凑列表",
-  "diveIncidents_layout_bySeverity": "按严重程度分组",
   "diveIncidents_contributingFactors": "促成因素",
   "diveIncidents_lessonsLearned": "下次有帮助的做法"
 }

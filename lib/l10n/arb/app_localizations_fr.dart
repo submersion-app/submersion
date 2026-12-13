@@ -72313,18 +72313,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun presque-accident lié à cette plongée.';
 
   @override
-  String get diveIncidents_layout => 'Disposition';
-
-  @override
-  String get diveIncidents_layout_cards => 'Cartes';
-
-  @override
-  String get diveIncidents_layout_compact => 'Liste compacte';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Groupés par gravité';
-
-  @override
   String get diveIncidents_contributingFactors => 'Ce qui a contribué';
 
   @override

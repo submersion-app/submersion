@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "Bijna-ongevallen",
   "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
   "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
-  "diveIncidents_layout": "Weergave",
-  "diveIncidents_layout_cards": "Kaarten",
-  "diveIncidents_layout_compact": "Compacte lijst",
-  "diveIncidents_layout_bySeverity": "Gegroepeerd op ernst",
   "diveIncidents_contributingFactors": "Wat bijdroeg",
   "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
 }

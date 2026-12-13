@@ -73349,18 +73349,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveIncidents_empty => 'لا توجد حوادث وشيكة مرتبطة بهذه الغطسة.';
 
   @override
-  String get diveIncidents_layout => 'التخطيط';
-
-  @override
-  String get diveIncidents_layout_cards => 'بطاقات';
-
-  @override
-  String get diveIncidents_layout_compact => 'قائمة مختصرة';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'مجمّعة حسب الخطورة';
-
-  @override
   String get diveIncidents_contributingFactors => 'ما الذي ساهم';
 
   @override

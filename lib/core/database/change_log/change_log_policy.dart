@@ -559,7 +559,6 @@ const Set<String> _displaySettingsKeys = {
   'media_library_view_mode',
   'media_library_sort',
   'equipment_arrangement',
-  'dive_incidents_layout',
   'dive_incidents_shown_divers',
 };
 

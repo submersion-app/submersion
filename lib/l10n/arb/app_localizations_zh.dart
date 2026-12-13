@@ -67646,18 +67646,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveIncidents_empty => '此潜水没有关联的未遂事件。';
 
   @override
-  String get diveIncidents_layout => '布局';
-
-  @override
-  String get diveIncidents_layout_cards => '卡片';
-
-  @override
-  String get diveIncidents_layout_compact => '紧凑列表';
-
-  @override
-  String get diveIncidents_layout_bySeverity => '按严重程度分组';
-
-  @override
   String get diveIncidents_contributingFactors => '促成因素';
 
   @override

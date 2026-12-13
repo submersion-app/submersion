@@ -20862,10 +20862,6 @@
   "diveDetailSection_incidents_name": "Beinahe-Unfälle",
   "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
   "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
-  "diveIncidents_layout": "Darstellung",
-  "diveIncidents_layout_cards": "Karten",
-  "diveIncidents_layout_compact": "Kompakte Liste",
-  "diveIncidents_layout_bySeverity": "Nach Schweregrad gruppiert",
   "diveIncidents_contributingFactors": "Was beigetragen hat",
   "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
 }

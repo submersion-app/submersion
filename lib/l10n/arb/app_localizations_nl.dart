@@ -71748,18 +71748,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen bijna-ongevallen gekoppeld aan deze duik.';
 
   @override
-  String get diveIncidents_layout => 'Weergave';
-
-  @override
-  String get diveIncidents_layout_cards => 'Kaarten';
-
-  @override
-  String get diveIncidents_layout_compact => 'Compacte lijst';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Gegroepeerd op ernst';
-
-  @override
   String get diveIncidents_contributingFactors => 'Wat bijdroeg';
 
   @override

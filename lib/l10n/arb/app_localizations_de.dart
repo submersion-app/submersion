@@ -72029,18 +72029,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.';
 
   @override
-  String get diveIncidents_layout => 'Darstellung';
-
-  @override
-  String get diveIncidents_layout_cards => 'Karten';
-
-  @override
-  String get diveIncidents_layout_compact => 'Kompakte Liste';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Nach Schweregrad gruppiert';
-
-  @override
   String get diveIncidents_contributingFactors => 'Was beigetragen hat';
 
   @override

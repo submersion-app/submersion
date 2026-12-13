@@ -72179,18 +72179,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun quasi incidente collegato a questa immersione.';
 
   @override
-  String get diveIncidents_layout => 'Layout';
-
-  @override
-  String get diveIncidents_layout_cards => 'Schede';
-
-  @override
-  String get diveIncidents_layout_compact => 'Elenco compatto';
-
-  @override
-  String get diveIncidents_layout_bySeverity => 'Raggruppati per gravità';
-
-  @override
   String get diveIncidents_contributingFactors => 'Cosa ha contribuito';
 
   @override

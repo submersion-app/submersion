@@ -71736,19 +71736,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ehhez a merüléshez nem kapcsolódik kvázibaleset.';
 
   @override
-  String get diveIncidents_layout => 'Elrendezés';
-
-  @override
-  String get diveIncidents_layout_cards => 'Kártyák';
-
-  @override
-  String get diveIncidents_layout_compact => 'Tömör lista';
-
-  @override
-  String get diveIncidents_layout_bySeverity =>
-      'Súlyosság szerint csoportosítva';
-
-  @override
   String get diveIncidents_contributingFactors => 'Mi járult hozzá';
 
   @override

@@ -20737,10 +20737,6 @@
   "diveDetailSection_incidents_name": "Kvázibalesetek",
   "diveDetailSection_incidents_description": "A merülés kvázibalesetei kategória és súlyosság szerint",
   "diveIncidents_empty": "Ehhez a merüléshez nem kapcsolódik kvázibaleset.",
-  "diveIncidents_layout": "Elrendezés",
-  "diveIncidents_layout_cards": "Kártyák",
-  "diveIncidents_layout_compact": "Tömör lista",
-  "diveIncidents_layout_bySeverity": "Súlyosság szerint csoportosítva",
   "diveIncidents_contributingFactors": "Mi járult hozzá",
   "diveIncidents_lessonsLearned": "Mi segítene legközelebb"
 }
