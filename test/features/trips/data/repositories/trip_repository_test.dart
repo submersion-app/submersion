@@ -211,10 +211,10 @@ void main() {
         await repository.updateTrip(updatedTrip);
         final result = await repository.getTripById(trip.id);
 
-        expect(result!.startDate.year, equals(2024));
-        expect(result.startDate.month, equals(2));
-        expect(result.startDate.day, equals(1));
-        expect(result.endDate.day, equals(14));
+        expect(result!.startDate!.year, equals(2024));
+        expect(result.startDate!.month, equals(2));
+        expect(result.startDate!.day, equals(1));
+        expect(result.endDate!.day, equals(14));
       });
     });
 

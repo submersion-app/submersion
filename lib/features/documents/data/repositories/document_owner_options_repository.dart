@@ -109,7 +109,7 @@ class DocumentOwnerOptionsRepository {
         ? ', agency, level'
         : '';
     final order = trip
-        ? 'start_date DESC, name COLLATE NOCASE'
+        ? 'start_date IS NULL, start_date DESC, name COLLATE NOCASE'
         : 'name COLLATE NOCASE';
     final rows = await _db
         .customSelect(
@@ -138,7 +138,11 @@ class DocumentOwnerOptionsRepository {
           r.read<String>('name'),
           subtitle: gear ? make(r) : null,
           date: trip
-              ? DateTime.fromMillisecondsSinceEpoch(r.read<int>('start_date'))
+              // Null for a trip not dated yet (issue #5287).
+              ? switch (r.readNullable<int>('start_date')) {
+                  final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+                  null => null,
+                }
               : null,
           certification: cert ? _certificationFields(r) : null,
         ),

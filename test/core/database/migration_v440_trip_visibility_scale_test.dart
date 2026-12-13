@@ -47,7 +47,9 @@ void main() {
   });
 
   test('the new columns kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(440));
+    // The floor moved to 442 with trips without dates (#5287); this rung
+    // still did not set it.
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(440));
   });
 
   test('upgrading from v437 adds null columns and keeps the trip', () async {

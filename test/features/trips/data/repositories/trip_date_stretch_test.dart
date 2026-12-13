@@ -33,8 +33,10 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: (start ?? DateTime(2026, 3, 5)).millisecondsSinceEpoch,
-          endDate: (end ?? DateTime(2026, 3, 10)).millisecondsSinceEpoch,
+          startDate: Value(
+            (start ?? DateTime(2026, 3, 5)).millisecondsSinceEpoch,
+          ),
+          endDate: Value((end ?? DateTime(2026, 3, 10)).millisecondsSinceEpoch),
           parentTripId: Value(parent),
           createdAt: 1,
           updatedAt: 1,
@@ -64,8 +66,8 @@ void main() {
       db.trips,
     )..where((t) => t.id.equals(id))).getSingle();
     return (
-      start: DateTime.fromMillisecondsSinceEpoch(row.startDate),
-      end: DateTime.fromMillisecondsSinceEpoch(row.endDate),
+      start: DateTime.fromMillisecondsSinceEpoch(row.startDate!),
+      end: DateTime.fromMillisecondsSinceEpoch(row.endDate!),
       updatedAt: row.updatedAt,
     );
   }

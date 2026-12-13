@@ -60,6 +60,7 @@ void main() {
     Future<(AppLocalizations, List<Trip>)> pump(
       WidgetTester tester, {
       Set<String>? packedTripIds,
+      bool undatedA = false,
     }) async {
       final scrollController = ScrollController();
       addTearDown(scrollController.dispose);
@@ -69,7 +70,12 @@ void main() {
           locale: const Locale('en'),
           overrides: [
             allTripsProvider.overrideWith(
-              (ref) async => [trip('a'), trip('b')],
+              (ref) async => [
+                undatedA
+                    ? trip('a').copyWith(startDate: null, endDate: null)
+                    : trip('a'),
+                trip('b'),
+              ],
             ),
           ],
           child: packedTripIds == null
@@ -135,6 +141,28 @@ void main() {
           find.bySemanticsLabel(
             RegExp(
               '^${RegExp.escape(l10n.trips_picker_tileSemanticsPacked('Trip a', 'Nov 1, 2026', 'Nov 7, 2026'))}',
+            ),
+          ),
+          findsOneWidget,
+        );
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('a packed trip not dated yet still reads as already packed '
+        '(issue #5287)', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        final (l10n, _) = await pump(
+          tester,
+          packedTripIds: {'a'},
+          undatedA: true,
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp(
+              '^${RegExp.escape('Trip a, ${l10n.trips_list_datesNotSet}, ${l10n.trips_picker_alreadyPacked}')}',
             ),
           ),
           findsOneWidget,
@@ -397,6 +425,8 @@ void main() {
         find.byType(TripPickerSheet),
       );
       expect(sheet.diveDate, DateTime(2026, 3, 10));
+      // A dive is never put on a trip not dated yet (issue #5287).
+      expect(sheet.datedOnly, isTrue);
       expect(
         tester.getTopLeft(find.text('Red Sea')).dy,
         lessThan(tester.getTopLeft(find.text('Bonaire')).dy),

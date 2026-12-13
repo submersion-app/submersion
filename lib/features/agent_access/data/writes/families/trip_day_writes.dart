@@ -256,9 +256,16 @@ class ItineraryDayWrites extends WritableEntry {
     }
     final day = calendarDay(check.values['day_date'])!;
     final trip = await _r.trips.getTripById(tripId);
-    if (trip != null &&
-        (day.isBefore(tripDay(trip.startDate)) ||
-            day.isAfter(tripDay(trip.endDate)))) {
+    final tripStart = trip?.startDate, tripEnd = trip?.endDate;
+    if (trip != null && (tripStart == null || tripEnd == null)) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'Trip has no dates; set its dates before adding days.',
+      );
+    }
+    if (tripStart != null &&
+        tripEnd != null &&
+        (day.isBefore(tripDay(tripStart)) || day.isAfter(tripDay(tripEnd)))) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'day_date: a day of the trip, from its start to its end.',
@@ -332,7 +339,8 @@ class ItineraryDayWrites extends WritableEntry {
       id: '',
       tripId: tripId,
       // By date, so a day daylight saving shortens still counts as one.
-      dayNumber: calendarDaysBetween(tripDay(trip.startDate), date) + 1,
+      // The plan refused a trip with no dates (issue #5287).
+      dayNumber: calendarDaysBetween(tripDay(trip.startDate!), date) + 1,
       date: date,
       dayType: DayType.values.byName(type),
       portName: values['port_name'] as String?,
