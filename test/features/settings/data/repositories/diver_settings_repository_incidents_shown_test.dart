@@ -4,7 +4,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -21,13 +20,6 @@ bool _incidentsShown(AppSettings settings) => settings.diveDetailSections.shows(
   DiveDetailSectionId.incidents,
   gauge: false,
 );
-
-/// Reads every key as unset, as [AppSettingsRepository.getRawSetting] does
-/// when its read fails: it logs the error and returns null.
-class _UnreadableSettings extends AppSettingsRepository {
-  @override
-  Future<String?> getRawSetting(String key) async => null;
-}
 
 void main() {
   late AppDatabase db;
@@ -143,11 +135,15 @@ void main() {
   test('a failed read of the key never saves over it', () async {
     await setShown('d1', shown: true);
 
-    await DiveIncidentsShownStore(
-      _UnreadableSettings(),
-    ).record('d2', _sections(shown: true));
+    await expectLater(
+      // The read a write builds on fails, as on a disk I/O error.
+      DiveIncidentsShownStore(
+        readStored: () async => throw StateError('disk I/O error'),
+      ).record('d2', _sections(shown: true)),
+      throwsStateError,
+    );
 
-    expect(await DiveIncidentsShownStore().read(), {'d1', 'd2'});
+    expect(await DiveIncidentsShownStore().read(), {'d1'});
   });
 
   test("deleting a diver's settings takes them out of the key", () async {

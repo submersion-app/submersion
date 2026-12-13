@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
@@ -17,12 +19,18 @@ import 'package:submersion/features/settings/data/repositories/app_settings_repo
 /// One key for every diver, so it joins the change log's skipped display
 /// keys like any other setting that mirrors a logged one.
 class DiveIncidentsShownStore {
-  DiveIncidentsShownStore([AppSettingsRepository? settings])
-    : _settings = settings ?? AppSettingsRepository();
+  /// [readStored] stands in for the database read that a write builds on,
+  /// so a test can make it fail.
+  DiveIncidentsShownStore({
+    AppSettingsRepository? settings,
+    @visibleForTesting Future<String?> Function()? readStored,
+  }) : _settings = settings ?? AppSettingsRepository(),
+       _readStored = readStored ?? _readStoredValue;
 
   static const String settingKey = 'dive_incidents_shown_divers';
 
   final AppSettingsRepository _settings;
+  final Future<String?> Function() _readStored;
 
   /// The divers with the section on. Empty for no key, one that does not
   /// parse, or a read that fails, which is logged.
@@ -32,12 +40,16 @@ class DiveIncidentsShownStore {
   /// [read] for a write that builds on what is stored. A read that fails
   /// throws here: taken for an empty key, it would have the write save over
   /// every other diver the key names.
-  Future<Set<String>> _readForWrite() async {
+  Future<Set<String>> _readForWrite() async => _decode(await _readStored());
+
+  /// The stored value, read straight from the table: unlike
+  /// [AppSettingsRepository.getRawSetting], a failed read throws.
+  static Future<String?> _readStoredValue() async {
     final db = DatabaseService.instance.database;
     final row = await (db.select(
       db.settings,
     )..where((t) => t.key.equals(settingKey))).getSingleOrNull();
-    return _decode(row?.value);
+    return row?.value;
   }
 
   static Set<String> _decode(String? raw) {
