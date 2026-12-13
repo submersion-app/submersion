@@ -95,6 +95,36 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
     if (saved == true) await _controller.markSaved(route.number);
   }
 
+  /// Connects [console], first asking when that would drop routes another
+  /// console downloaded that the diver has not reviewed.
+  Future<void> _connect(EncConsoleSighting console) async {
+    if (_controller.wouldDropUnreviewed(console)) {
+      final l10n = context.l10n;
+      final previous = _controller.console?.name ?? '';
+      final switchConsole = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.seacraftEnc_download_switchTitle),
+          content: Text(l10n.seacraftEnc_download_switchMessage(previous)),
+          actions: [
+            TextButton(
+              key: const ValueKey('enc-switch-stay'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.seacraftEnc_download_stay),
+            ),
+            FilledButton(
+              key: const ValueKey('enc-switch-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.seacraftEnc_download_switch),
+            ),
+          ],
+        ),
+      );
+      if (switchConsole != true || !mounted) return;
+    }
+    await _controller.connect(console);
+  }
+
   Future<bool> _confirmLeave() async {
     final l10n = context.l10n;
     final leave = await showDialog<bool>(
@@ -172,7 +202,7 @@ class _EncDownloadPageState extends ConsumerState<EncDownloadPage> {
             onAction: c.rescan,
           );
         }
-        return _Scanning(controller: c);
+        return _Scanning(controller: c, onConnect: _connect);
       case EncDownloadPhase.connecting:
         return _Message(
           icon: Icons.bluetooth_searching,
@@ -250,9 +280,10 @@ class _Message extends StatelessWidget {
 }
 
 class _Scanning extends StatelessWidget {
-  const _Scanning({required this.controller});
+  const _Scanning({required this.controller, required this.onConnect});
 
   final EncDownloadController controller;
+  final void Function(EncConsoleSighting console) onConnect;
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +312,7 @@ class _Scanning extends StatelessWidget {
             leading: const Icon(Icons.bluetooth),
             title: Text(console.name),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => controller.connect(console),
+            onTap: () => onConnect(console),
           ),
       ],
     );

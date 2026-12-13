@@ -15,7 +15,7 @@ You need:
 
 ## 1. Find the console
 
-1. Open **Transfer**, then **Dive Computers**, and tap **Seacraft ENC** under **Navigation consoles**. Or open **Tracks** (on a phone it is under **More**), tap **Import** at the top and choose **Download from Seacraft ENC**.
+1. Open **Transfer**, then **Navigation consoles**, and tap **Seacraft ENC**. Or open **Tracks** (on a phone it is under **More**), tap **Import** at the top and choose **Download from a navigation console**, which opens the same section.
 2. The first time, your device asks to use Bluetooth. Allow it.
 3. The console appears as **SEACRAFT-** followed by its serial number. Tap it.
 
@@ -65,4 +65,4 @@ The time on the console is world time (UTC). Submersion converts it to the time 
 
 - **The console does not appear**: check that it is on and that the Seacraft app is closed, also on other phones. Switch the console off and on, then tap **Search again**.
 - **A route failed**: the row says why. Damaged data or a console that stopped answering usually works the second time: tick the route and tap **Download** again. Its other routes are not affected.
-- **The connection was lost**: tap **Search again** and connect once more. Routes already saved stay saved.
+- **The connection was lost**: tap **Search again** and connect once more. Routes already saved stay saved, and routes downloaded but not yet reviewed come back when you reconnect to the same console. Connecting a different console first asks you, because it drops those routes; they are still on the first console.

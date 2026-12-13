@@ -168,6 +168,48 @@ void main() {
     controller.dispose();
   });
 
+  test('knows when another console would drop unreviewed routes', () async {
+    final connector = FakeConnector(FakeConnection(files()));
+    final controller = controllerFor(connector);
+    const other = EncConsoleSighting(deviceId: 'other', name: 'SEACRAFT-B');
+    await controller.start();
+    expect(controller.wouldDropUnreviewed(other), isFalse);
+    await controller.connect(_console);
+    expect(controller.wouldDropUnreviewed(other), isFalse);
+
+    await controller.downloadSelected();
+
+    expect(controller.wouldDropUnreviewed(other), isTrue);
+    expect(controller.wouldDropUnreviewed(_console), isFalse);
+    await controller.markSaved('001');
+    await controller.markSaved('002');
+    expect(controller.wouldDropUnreviewed(other), isFalse);
+    controller.dispose();
+  });
+
+  test(
+    'the same console again does not offer a route it still holds',
+    () async {
+      final connector = FakeConnector(FakeConnection(files()));
+      final controller = controllerFor(connector);
+      await controller.start();
+      await controller.connect(_console);
+      await controller.downloadSelected();
+      expect(controller.downloadOf('001')!.status, EncRouteStatus.ready);
+
+      await controller.rescan();
+      connector.connection = FakeConnection(files());
+      await controller.connect(_console);
+
+      // Downloaded, not yet reviewed: kept, and neither selected nor counted
+      // on the Download button.
+      expect(controller.downloadOf('001')!.status, EncRouteStatus.ready);
+      expect(controller.downloadOf('002')!.status, EncRouteStatus.ready);
+      expect(controller.selected, isEmpty);
+      controller.dispose();
+    },
+  );
+
   test('a saved route shows as imported', () async {
     var stored = <String, Set<int>>{};
     final controller = EncDownloadController(

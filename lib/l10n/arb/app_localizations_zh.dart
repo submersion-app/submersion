@@ -35587,13 +35587,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_computers_appleWatchSubtitle => '通过 Apple HealthKit 导入潜水';
 
   @override
-  String get transfer_computers_navConsolesHeader => '导航控制台';
+  String get transfer_section_navConsolesTitle => '导航控制台';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle => '从控制台下载水下路线';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle => '通过蓝牙下载水下路线';
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle => '通过蓝牙下载水下路线';
 
   @override
   String get transfer_computers_appleWatchTitle => '从 Apple Watch 导入';
@@ -67651,7 +67654,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_detail_menuExportOriginalFiles => '导出原始文件';
 
   @override
-  String get seacraftEnc_download_action => '从 Seacraft ENC 下载';
+  String get tracks_import_fromNavConsole => '从导航控制台下载';
 
   @override
   String get seacraftEnc_download_title => '从 Seacraft ENC 下载';
@@ -67755,6 +67758,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => '留下';
+
+  @override
+  String get seacraftEnc_download_switchTitle => '切换控制台？';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return '你从 $console 下载但尚未查看的路线将被丢弃。它们仍保存在该控制台上。';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => '切换';
 
   @override
   String get seacraftEnc_download_stop => '停止';

@@ -38327,13 +38327,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'استيراد الغطسات عبر Apple HealthKit';
 
   @override
-  String get transfer_computers_navConsolesHeader => 'وحدات التحكم الملاحية';
+  String get transfer_section_navConsolesTitle => 'وحدات التحكم الملاحية';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle =>
+      'تنزيل المسارات تحت الماء من وحدة تحكم';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle =>
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
       'تنزيل المسارات تحت الماء عبر البلوتوث';
 
   @override
@@ -73355,7 +73359,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navTrack_detail_menuExportOriginalFiles => 'تصدير الملفات الأصلية';
 
   @override
-  String get seacraftEnc_download_action => 'تنزيل من Seacraft ENC';
+  String get tracks_import_fromNavConsole => 'تنزيل من وحدة تحكم ملاحية';
 
   @override
   String get seacraftEnc_download_title => 'تنزيل من Seacraft ENC';
@@ -73467,6 +73471,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'البقاء';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'تبديل وحدة التحكم؟';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'سيتم تجاهل المسارات التي نزّلتها من $console ولم تراجعها بعد. لا تزال موجودة على وحدة التحكم تلك.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'تبديل';
 
   @override
   String get seacraftEnc_download_stop => 'إيقاف';

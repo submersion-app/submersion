@@ -36147,13 +36147,17 @@ class AppLocalizationsJa extends AppLocalizations {
       'Apple HealthKit経由でダイブをインポート';
 
   @override
-  String get transfer_computers_navConsolesHeader => 'ナビゲーションコンソール';
+  String get transfer_section_navConsolesTitle => 'ナビゲーションコンソール';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle => 'コンソールから水中ルートをダウンロード';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle => 'Bluetoothで水中ルートをダウンロード';
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Bluetoothで水中ルートをダウンロード';
 
   @override
   String get transfer_computers_appleWatchTitle => 'Apple Watchからインポート';
@@ -69195,7 +69199,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navTrack_detail_menuExportOriginalFiles => '元のファイルをエクスポート';
 
   @override
-  String get seacraftEnc_download_action => 'Seacraft ENCからダウンロード';
+  String get tracks_import_fromNavConsole => 'ナビゲーションコンソールからダウンロード';
 
   @override
   String get seacraftEnc_download_title => 'Seacraft ENCからダウンロード';
@@ -69303,6 +69307,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => '続ける';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'コンソールを切り替えますか？';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return '$console からダウンロードしてまだ確認していないルートは破棄されます。ルートはそのコンソールに残っています。';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => '切り替える';
 
   @override
   String get seacraftEnc_download_stop => '停止';

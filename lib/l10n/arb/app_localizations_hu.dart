@@ -37643,13 +37643,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülések importálása az Apple HealthKiten keresztül';
 
   @override
-  String get transfer_computers_navConsolesHeader => 'Navigációs konzolok';
+  String get transfer_section_navConsolesTitle => 'Navigációs konzolok';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle =>
+      'Víz alatti útvonalak letöltése konzolról';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle =>
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
       'Víz alatti útvonalak letöltése Bluetooth-on';
 
   @override
@@ -71742,7 +71746,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Eredeti fájlok exportálása';
 
   @override
-  String get seacraftEnc_download_action => 'Letöltés Seacraft ENC-ről';
+  String get tracks_import_fromNavConsole => 'Letöltés navigációs konzolról';
 
   @override
   String get seacraftEnc_download_title => 'Letöltés Seacraft ENC-ről';
@@ -71853,6 +71857,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'Maradok';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Konzolt vált?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'A(z) $console konzolról letöltött, még át nem nézett útvonalak elvesznek. A konzolon megmaradnak.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Váltás';
 
   @override
   String get seacraftEnc_download_stop => 'Leállítás';

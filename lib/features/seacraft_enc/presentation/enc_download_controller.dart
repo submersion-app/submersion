@@ -159,6 +159,16 @@ class EncDownloadController extends ChangeNotifier {
       _downloading ||
       _downloads.values.any((d) => d.status == EncRouteStatus.ready);
 
+  /// True when connecting [sighting] would drop routes downloaded and not
+  /// yet reviewed: they belong to another console, and route numbers repeat
+  /// on every console, so [connect] cannot keep them. The page asks first.
+  bool wouldDropUnreviewed(EncConsoleSighting sighting) {
+    final current = _console;
+    return current != null &&
+        current.deviceId != sighting.deviceId &&
+        _downloads.values.any((d) => d.status == EncRouteStatus.ready);
+  }
+
   /// Checks Bluetooth and starts looking for consoles.
   Future<void> start() async {
     _set(EncDownloadPhase.preparing);
@@ -220,9 +230,16 @@ class EncDownloadController extends ChangeNotifier {
       _stored = await _storedPointCounts();
       if (_disposed) return;
       _routes = encRoutesFrom(entries);
+      // A route still held from before the link dropped (downloaded, not yet
+      // reviewed) is not offered again.
+      final preselected = preselectedEncRoutes(_routes, _stored);
       _selected
         ..clear()
-        ..addAll(preselectedEncRoutes(_routes, _stored));
+        ..addAll([
+          for (final route in _routes)
+            if (preselected.contains(route.number) && isSelectable(route))
+              route.number,
+        ]);
       _set(EncDownloadPhase.connected);
     } catch (e, stackTrace) {
       _log.error('Console connect failed', error: e, stackTrace: stackTrace);

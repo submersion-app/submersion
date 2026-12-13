@@ -123,6 +123,72 @@ void main() {
     await leavePage(tester);
   });
 
+  testWidgets('asks before another console drops unreviewed routes', (
+    tester,
+  ) async {
+    final connection = FakeConnection(files());
+    final connector = FakeConnector(connection);
+    await pumpPage(tester, connector);
+    await connect(tester, connector);
+
+    // 001 downloads and waits for its review.
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(find.byKey(const ValueKey('enc-route-review-001')), findsOneWidget);
+
+    // The link drops on the next route.
+    connection.dropOnNextRead = true;
+    await tester.tap(find.byKey(const ValueKey('enc-route-002')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('enc-download-start')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('enc-disconnected')),
+        matching: find.text('Search again'),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    connector.connection = FakeConnection(files());
+    connector.sightings.add(
+      const EncConsoleSighting(deviceId: 'other', name: 'SEACRAFT-OTHER'),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('enc-console-other')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Switch console?'), findsOneWidget);
+    expect(find.textContaining('SEACRAFT-TEST'), findsOneWidget);
+
+    // Staying keeps the search, and the route it would have dropped.
+    await tester.tap(find.byKey(const ValueKey('enc-switch-stay')));
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Switch console?'), findsNothing);
+    expect(find.byKey(const ValueKey('enc-console-other')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('enc-console-other')));
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.tap(find.byKey(const ValueKey('enc-switch-confirm')));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('SEACRAFT-OTHER'), findsOneWidget);
+    expect(find.byKey(const ValueKey('enc-route-review-001')), findsNothing);
+    await leavePage(tester);
+  });
+
   testWidgets('downloads, offers the review and asks before leaving', (
     tester,
   ) async {

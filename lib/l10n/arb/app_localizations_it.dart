@@ -37856,13 +37856,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Importa immersioni tramite Apple HealthKit';
 
   @override
-  String get transfer_computers_navConsolesHeader => 'Console di navigazione';
+  String get transfer_section_navConsolesTitle => 'Console di navigazione';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle =>
+      'Scarica i percorsi subacquei da una console';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle =>
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
       'Scarica i percorsi subacquei via Bluetooth';
 
   @override
@@ -72186,7 +72190,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Esporta i file originali';
 
   @override
-  String get seacraftEnc_download_action => 'Scarica da Seacraft ENC';
+  String get tracks_import_fromNavConsole =>
+      'Scarica da una console di navigazione';
 
   @override
   String get seacraftEnc_download_title => 'Scarica da Seacraft ENC';
@@ -72298,6 +72303,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'Resta';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Cambiare console?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'I percorsi scaricati da $console e non ancora rivisti verranno scartati. Restano su quella console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Cambia';
 
   @override
   String get seacraftEnc_download_stop => 'Interrompi';

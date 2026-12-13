@@ -36918,13 +36918,17 @@ class AppLocalizationsHe extends AppLocalizations {
       'ייבוא צלילות דרך Apple HealthKit';
 
   @override
-  String get transfer_computers_navConsolesHeader => 'קונסולות ניווט';
+  String get transfer_section_navConsolesTitle => 'קונסולות ניווט';
 
   @override
-  String get transfer_computers_seacraftEncTitle => 'Seacraft ENC';
+  String get transfer_section_navConsolesSubtitle =>
+      'הורדת מסלולים תת-ימיים מקונסולה';
 
   @override
-  String get transfer_computers_seacraftEncSubtitle =>
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
       'הורדת מסלולים תת-ימיים דרך Bluetooth';
 
   @override
@@ -70706,7 +70710,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get navTrack_detail_menuExportOriginalFiles => 'ייצוא הקבצים המקוריים';
 
   @override
-  String get seacraftEnc_download_action => 'הורדה מ-Seacraft ENC';
+  String get tracks_import_fromNavConsole => 'הורדה מקונסולת ניווט';
 
   @override
   String get seacraftEnc_download_title => 'הורדה מ-Seacraft ENC';
@@ -70815,6 +70819,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get seacraftEnc_download_stay => 'הישאר';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'להחליף קונסולה?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'מסלולים שהורדת מ-$console ועדיין לא בדקת יימחקו. הם עדיין שמורים בקונסולה ההיא.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'החלפה';
 
   @override
   String get seacraftEnc_download_stop => 'עצירה';

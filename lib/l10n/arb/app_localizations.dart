@@ -59331,23 +59331,29 @@ abstract class AppLocalizations {
   /// **'Import dives via Apple HealthKit'**
   String get transfer_computers_appleWatchSubtitle;
 
-  /// No description provided for @transfer_computers_navConsolesHeader.
+  /// No description provided for @transfer_section_navConsolesTitle.
   ///
   /// In en, this message translates to:
   /// **'Navigation consoles'**
-  String get transfer_computers_navConsolesHeader;
+  String get transfer_section_navConsolesTitle;
 
-  /// No description provided for @transfer_computers_seacraftEncTitle.
+  /// No description provided for @transfer_section_navConsolesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download underwater routes from a console'**
+  String get transfer_section_navConsolesSubtitle;
+
+  /// No description provided for @transfer_navConsoles_seacraftEncTitle.
   ///
   /// In en, this message translates to:
   /// **'Seacraft ENC'**
-  String get transfer_computers_seacraftEncTitle;
+  String get transfer_navConsoles_seacraftEncTitle;
 
-  /// No description provided for @transfer_computers_seacraftEncSubtitle.
+  /// No description provided for @transfer_navConsoles_seacraftEncSubtitle.
   ///
   /// In en, this message translates to:
   /// **'Download underwater routes over Bluetooth'**
-  String get transfer_computers_seacraftEncSubtitle;
+  String get transfer_navConsoles_seacraftEncSubtitle;
 
   /// No description provided for @transfer_computers_appleWatchTitle.
   ///
@@ -112152,11 +112158,11 @@ abstract class AppLocalizations {
   /// **'Export original files'**
   String get navTrack_detail_menuExportOriginalFiles;
 
-  /// Tooltip of the Tracks page button that opens the Seacraft ENC Bluetooth download
+  /// Tracks page Import menu item that opens Transfer > Navigation consoles
   ///
   /// In en, this message translates to:
-  /// **'Download from Seacraft ENC'**
-  String get seacraftEnc_download_action;
+  /// **'Download from a navigation console'**
+  String get tracks_import_fromNavConsole;
 
   /// Title of the Seacraft ENC download page
   ///
@@ -112325,6 +112331,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay'**
   String get seacraftEnc_download_stay;
+
+  /// No description provided for @seacraftEnc_download_switchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch console?'**
+  String get seacraftEnc_download_switchTitle;
+
+  /// Asked before connecting another console while routes downloaded from the first are not yet reviewed
+  ///
+  /// In en, this message translates to:
+  /// **'Routes you downloaded from {console} and have not reviewed yet will be dropped. They are still on that console.'**
+  String seacraftEnc_download_switchMessage(String console);
+
+  /// No description provided for @seacraftEnc_download_switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get seacraftEnc_download_switch;
 
   /// No description provided for @seacraftEnc_download_stop.
   ///

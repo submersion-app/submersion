@@ -5,10 +5,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/app_router.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
-import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_computer/presentation/navigation/dive_computer_location.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/auto_connect_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/utils/last_download_formatter.dart';
@@ -16,7 +13,6 @@ import 'package:submersion/features/dive_computer/presentation/widgets/auto_conn
 import 'package:submersion/features/dive_computer/presentation/widgets/clock_sync_global_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
-import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/features/transfer/presentation/widgets/transfer_list_content.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -282,37 +278,6 @@ class _ComputersSectionContentState
             ),
             error: (_, _) => const SizedBox.shrink(),
           ),
-
-          // A navigation console, not a dive computer: libdivecomputer does
-          // not know it, so it has a download of its own (issue #5586).
-          if (ref.watch(deviceCapabilitiesProvider).diveComputerDownload) ...[
-            const SizedBox(height: Spacing.s16),
-            transferSectionHeader(
-              context,
-              context.l10n.transfer_computers_navConsolesHeader,
-            ),
-            const SizedBox(height: Spacing.s8),
-            Card(
-              child: ListTile(
-                key: const ValueKey('transfer-enc-download'),
-                leading: const Icon(Icons.route),
-                title: Text(context.l10n.transfer_computers_seacraftEncTitle),
-                subtitle: Text(
-                  context.l10n.transfer_computers_seacraftEncSubtitle,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  if (!demoSealGuard(
-                    context,
-                    DemoSealedFeature.diveComputerDownload,
-                  )) {
-                    return;
-                  }
-                  openEncDownloadPage(context);
-                },
-              ),
-            ),
-          ],
 
           if (HostPlatform.isIOS &&
               ref.watch(deviceCapabilitiesProvider).healthImport) ...[

@@ -304,12 +304,14 @@ access to the dives.
 D20. **Where the action shows.** The download is offered where the device can
 download a dive computer (`DeviceCapabilities.diveComputerDownload`, false in
 the browser), and the demo seal for dive computer downloads guards it. It has
-two ways in: a "Seacraft ENC" card under a "Navigation consoles" heading in
-Transfer > Dive Computers, beside the Apple Watch card (where divers look to
-download from a device; the heading names the kind of device, so another
-console can join it as a card of its own), and an item in
-the Tracks page's Import menu (where routes live). It has no app bar button of
-its own, so divers without a console see no Bluetooth icon on Tracks.
+two ways in: a "Seacraft ENC" card in Transfer's own Navigation consoles
+section, listed after Dive Computers (where divers look to download from a
+device; the section names the kind of device, so another console can join
+it as a card of its own, and a browser leaves it out with Dive Computers),
+and a "Download from a navigation console" item in
+the Tracks page's Import menu (where routes live), which opens that section
+rather than one console's page. It has no app bar button of its own, so
+divers without a console see no Bluetooth icon on Tracks.
 
 D21. **Leaving pops at once.** After the diver confirms leaving, the page closes
 immediately; disposing its controller cancels the transfer, sends `@BRK#` and
@@ -366,8 +368,10 @@ recording two hours apart). Two Seacraft ENC routes of the same key therefore
 also count as the same recording when they start a whole number of quarter
 hours apart, at most 14 hours, give or take a minute, and their samples agree:
 over the stretch both recordings cover, at least nine in ten of the first 120
-samples of one find a sample of the other at the same moment (after the shift)
-with the same depth and distance, within the CSV's rounding. The start alone
+samples of one find a sample of the other at the same moment, moved by the
+zone (the start shift rounded to the nearest quarter hour, so a copy that
+starts a record later still lines up), with the same depth and distance,
+within the CSV's rounding. The start alone
 accepts about one shift in seven, and a match proposes replacing the stored
 route's data, so the samples guard against a reused route number. This applies
 to the import review and to "Update from file". *Alternative:* compare
@@ -393,6 +397,14 @@ only "Failed".
 
 D34. **Downloads follow the list.** Routes download in the order they are
 listed (newest first), so the row in progress is the one the eye starts at.
+
+D35. **Another console asks first.** Route numbers repeat on every console, so
+downloads cannot follow the diver from one console to another. Reconnecting
+the same console keeps every route downloaded and not yet reviewed (and
+does not select it again); connecting a different one while such routes are
+held asks before dropping them, naming the first console, where they still
+are. *Alternative:* keep them under the new console's rows; rejected because
+a row would then review another console's recording under its number.
 
 ## Architecture
 

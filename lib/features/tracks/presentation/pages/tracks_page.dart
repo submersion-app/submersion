@@ -6,12 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
-import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
-import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/features/tracks/application/tracks_match_controller.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/domain/track_list_item.dart';
@@ -171,10 +168,10 @@ class _TracksPageState extends ConsumerState<TracksPage> {
       FeatureAppBarTitle(featureId: 'tracks', title: context.l10n.nav_tracks);
 
   /// Imports a track file and, where a dive computer download is offered
-  /// (it needs Bluetooth, so not in the browser), downloads routes straight
-  /// from a Seacraft ENC console. One action rather than two, so the many
-  /// divers without a console see no Bluetooth button; Transfer > Dive
-  /// Computers offers the same download.
+  /// (it needs Bluetooth, so not in the browser), opens Transfer >
+  /// Navigation consoles, where routes download straight from a console.
+  /// One action rather than two, so the many divers without a console see
+  /// no Bluetooth button.
   Widget _importAction() {
     final l10n = context.l10n;
     if (!ref.watch(deviceCapabilitiesProvider).diveComputerDownload) {
@@ -191,7 +188,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
       tooltip: l10n.gpsTrack_import_action,
       onSelected: (source) => switch (source) {
         _ImportSource.file => importTrackFile(context, ref),
-        _ImportSource.seacraftEnc => _openEncDownload(),
+        _ImportSource.navConsole => context.go(_navConsolesLocation),
       },
       itemBuilder: (context) => [
         PopupMenuItem(
@@ -204,23 +201,16 @@ class _TracksPageState extends ConsumerState<TracksPage> {
           ),
         ),
         PopupMenuItem(
-          key: const ValueKey('tracks-import-enc'),
-          value: _ImportSource.seacraftEnc,
+          key: const ValueKey('tracks-import-nav-console'),
+          value: _ImportSource.navConsole,
           child: ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.bluetooth_searching),
-            title: Text(l10n.seacraftEnc_download_action),
+            leading: const Icon(Icons.route),
+            title: Text(l10n.tracks_import_fromNavConsole),
           ),
         ),
       ],
     );
-  }
-
-  void _openEncDownload() {
-    if (!demoSealGuard(context, DemoSealedFeature.diveComputerDownload)) {
-      return;
-    }
-    openEncDownloadPage(context);
   }
 
   @override
@@ -273,4 +263,8 @@ class _TracksPageState extends ConsumerState<TracksPage> {
 }
 
 /// Where the Tracks import action brings a track in from.
-enum _ImportSource { file, seacraftEnc }
+enum _ImportSource { file, navConsole }
+
+/// Transfer's Navigation consoles section, which lists every console the app
+/// downloads from.
+const _navConsolesLocation = '/transfer?selected=navConsoles';
