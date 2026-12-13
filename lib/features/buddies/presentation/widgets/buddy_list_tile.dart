@@ -91,9 +91,10 @@ class BuddyListTile extends ConsumerWidget {
         buddy.name;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
     final subtitle = slotText(subtitleField);
-    // The buddy's flag is a badge on the avatar, whatever the subtitle shows
-    // (issue #5001), so the subtitle draws none and the row never shows two.
-    // With no country text to name there is no badge.
+    // The buddy's flag follows the name, as a trip's does, whatever the
+    // subtitle shows (issue #5542, in place of #5001's avatar badge), so the
+    // subtitle draws none and the row never shows two. With no country text
+    // to name there is no flag.
     final country = buddy.country?.trim() ?? '';
     final flagCode = country.isEmpty
         ? null
@@ -103,7 +104,7 @@ class BuddyListTile extends ConsumerWidget {
             country: country,
             code: buddy.countryCode,
           );
-    // The badge may be the row's only sign of the country, so the label
+    // The flag may be the row's only sign of the country, so the label
     // names it, unless a spoken slot or extra field already shows it.
     final rowShowsCountry =
         [
@@ -182,6 +183,16 @@ class BuddyListTile extends ConsumerWidget {
         ),
     ];
 
+    final statLine = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 6,
+      children: [
+        stat('stat1', BuddyField.diveCount),
+        stat('stat2', BuddyField.lastDive),
+      ],
+    );
+
     return EntityListItem(
       color: isChecked
           ? colorScheme.primaryContainer.withValues(alpha: 0.3)
@@ -206,26 +217,15 @@ class BuddyListTile extends ConsumerWidget {
                   child: SizedBox(
                     width: 40,
                     height: 40,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Center(
-                          child: _BuddyAvatar(
-                            buddy: buddy,
-                            backgroundColor:
-                                accent?.withValues(alpha: 0.15) ??
-                                colorScheme.primaryContainer,
-                            foregroundColor:
-                                accent ?? colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                        if (flagCode != null)
-                          PositionedDirectional(
-                            end: -4,
-                            bottom: -2,
-                            child: _AvatarFlagBadge(code: flagCode),
-                          ),
-                      ],
+                    child: Center(
+                      child: _BuddyAvatar(
+                        buddy: buddy,
+                        backgroundColor:
+                            accent?.withValues(alpha: 0.15) ??
+                            colorScheme.primaryContainer,
+                        foregroundColor:
+                            accent ?? colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ),
@@ -234,13 +234,29 @@ class BuddyListTile extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
+                      // The flag rides inline after the name's last word,
+                      // as on a trip row, so a name that wraps keeps it on
+                      // its last line rather than cutting it off.
+                      Text.rich(
+                        TextSpan(
+                          text: title,
+                          children: [
+                            if (flagCode != null)
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  key: const ValueKey('buddy-name-flag'),
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 6,
+                                  ),
+                                  child: CountryFlag(code: flagCode),
+                                ),
+                              ),
+                          ],
+                        ),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: 2),
@@ -252,6 +268,12 @@ class BuddyListTile extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
+                      ],
+                      // With no subtitle the stat line takes its place
+                      // beside the avatar, so the row has no blank line.
+                      if (subtitle == null) ...[
+                        const SizedBox(height: 2),
+                        statLine,
                       ],
                     ],
                   ),
@@ -267,20 +289,14 @@ class BuddyListTile extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            SelectionInset(
-              isSelectionMode: isSelectionMode,
-              start: _contentInset,
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 6,
-                children: [
-                  stat('stat1', BuddyField.diveCount),
-                  stat('stat2', BuddyField.lastDive),
-                ],
+            if (subtitle != null) ...[
+              const SizedBox(height: 6),
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: _contentInset,
+                child: statLine,
               ),
-            ),
+            ],
             if (trailer.isNotEmpty) ...[
               const SizedBox(height: 6),
               SelectionInset(
@@ -343,29 +359,6 @@ class _BuddyAvatar extends ConsumerWidget {
       initials: buddy.initials,
       backgroundColor: backgroundColor,
       foregroundColor: foregroundColor,
-    );
-  }
-}
-
-/// The buddy's flag on the lower trailing corner of the avatar (issue
-/// #5001). A ring in the surface colour parts it from a photo behind it.
-class _AvatarFlagBadge extends StatelessWidget {
-  const _AvatarFlagBadge({required this.code});
-
-  final String code;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      key: const ValueKey('buddy-avatar-flag'),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(3.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(1.5),
-        child: CountryFlag(code: code),
-      ),
     );
   }
 }

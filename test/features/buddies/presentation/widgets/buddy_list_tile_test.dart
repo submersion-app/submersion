@@ -256,6 +256,26 @@ void main() {
     );
   });
 
+  testWidgets('puts the stat line right under the name with no subtitle', (
+    tester,
+  ) async {
+    // With no email to show, the stat line takes the subtitle's place
+    // beside the avatar instead of leaving a blank line (issue #5542).
+    final entry = BuddyWithDiveCount(buddy: _buddy(email: null), diveCount: 3);
+    await tester.pumpWidget(
+      testApp(
+        overrides: await _overrides(),
+        locale: const Locale('en'),
+        child: BuddyListTile(entry: entry, onTap: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final name = tester.getRect(find.textContaining('Jane Doe'));
+    final stat = tester.getRect(find.text('3 dives'));
+    expect(stat.top - name.bottom, lessThanOrEqualTo(4));
+  });
+
   testWidgets('keeps the stat line under the title in selection mode', (
     tester,
   ) async {
