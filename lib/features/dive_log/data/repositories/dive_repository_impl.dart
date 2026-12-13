@@ -11140,12 +11140,6 @@ class DiveRepository {
             : const Value.absent(),
         runtime: Value(runtime),
         waterTemp: Value(carriedWaterTemp(newPrimary, diveRow)),
-        // The start moves with the entry, as every other write keeps them:
-        // the dive list reads the start (issue #5702). A source with no
-        // timing leaves it where it was.
-        diveDateTime: timing.entryMs != null
-            ? Value(timing.entryMs!)
-            : const Value.absent(),
         entryTime: Value(timing.entryMs),
         exitTime: Value(timing.exitMs),
         surfaceIntervalSeconds: Value(

@@ -64,6 +64,14 @@ void main() {
           isPlanned: false,
           isDraft: false,
         ),
+        // Set as primary keeps the zero and puts the new primary at its
+        // offset, its start the entry time; the zero is right.
+        'offset source': (
+          start: planned,
+          entry: dived,
+          isPlanned: false,
+          isDraft: false,
+        ),
         'no entry': (
           start: planned,
           entry: null,
@@ -84,6 +92,7 @@ void main() {
     'draft': planned,
     'other day': at(12, 9, 1),
     'zone shift': dived,
+    'offset source': planned,
     'no entry': planned,
     'agreeing': dived,
   };
@@ -105,6 +114,18 @@ void main() {
             ),
           );
     }
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion(
+            id: const Value('offset-source'),
+            diveId: const Value('offset source'),
+            isPrimary: const Value(true),
+            timeOffsetSeconds: const Value(30),
+            importedAt: Value(DateTime.utc(2026, 12, 13)),
+            createdAt: Value(DateTime.utc(2026, 12, 13)),
+          ),
+        );
   }
 
   /// A database file holding the seeded dives, stamped at [userVersion] and

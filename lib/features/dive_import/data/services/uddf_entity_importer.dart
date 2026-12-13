@@ -11,6 +11,7 @@ import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
@@ -3281,14 +3282,6 @@ class UddfEntityImporter {
               asDoubleOrNull(diveData['swellMinMeters']),
               asDoubleOrNull(diveData['swellMaxMeters']),
             );
-      // A backup taken after a fill can hold a filled dive's planned start
-      // beside the computer's entry time (issue #5702). A logged dive starts
-      // at its entry time by the rule the v442 repair and every peer's sync
-      // apply use, so this device stores what they would leave.
-      final start =
-          !isPlanned && !isDraft && startFollowsEntry(dateTime, entryTime)
-          ? entryTime
-          : dateTime;
       var dive = Dive(
         id: diveId,
         diverId: diverId,
@@ -3296,7 +3289,7 @@ class UddfEntityImporter {
         diveNumber: nextDiveNumber != null
             ? nextDiveNumber++
             : diveData['diveNumber'] as int?,
-        dateTime: start,
+        dateTime: dateTime,
         entryTime: entryTime,
         exitTime: exitTime,
         bottomTime: bottomTimeSeed,
@@ -3909,6 +3902,15 @@ class UddfEntityImporter {
     // arrives configured, filling what the file left empty (issue #4388),
     // as a download's does.
     await settleTransmittersForDives(importedDiveIds);
+
+    // A backup taken after a fill can hold a filled dive's planned start
+    // beside the computer's entry time (issue #5702). Its sources are back
+    // by now, so the v442 repair reads the dives as a peer's sync apply
+    // would, and this device keeps what every other one leaves.
+    await repairDiveStartTimes(
+      DatabaseService.instance.database,
+      diveIds: importedDiveIds,
+    );
 
     return _DiveImportResult(
       count,

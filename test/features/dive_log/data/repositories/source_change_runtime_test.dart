@@ -110,45 +110,6 @@ void main() {
   });
 
   group('Set as primary', () {
-    // The dive list reads the start, the dive's page the entry time; moving
-    // only the entry left the list on the old computer's start (issue #5702).
-    test('starts the dive when the new primary did', () async {
-      final laterEntry = entry.add(const Duration(minutes: 2));
-      await insertSourceA();
-      await insertSource(
-        'src-b',
-        'dc-b',
-        isPrimary: false,
-        duration: 3000,
-        entryTime: laterEntry,
-        exitTime: laterEntry.add(const Duration(seconds: 3000)),
-      );
-
-      await repository.setPrimaryDataSource(
-        diveId: 'dive-1',
-        computerReadingId: 'src-b',
-      );
-
-      final row = await getDive('dive-1');
-      expect(row.entryTime, laterEntry.millisecondsSinceEpoch);
-      expect(row.diveDateTime, laterEntry.millisecondsSinceEpoch);
-    });
-
-    test('keeps the start when the new primary has no timing', () async {
-      await insertSourceA();
-      await insertSource('src-b', 'dc-b', isPrimary: false);
-
-      await repository.setPrimaryDataSource(
-        diveId: 'dive-1',
-        computerReadingId: 'src-b',
-      );
-
-      expect(
-        (await getDive('dive-1')).diveDateTime,
-        entry.millisecondsSinceEpoch,
-      );
-    });
-
     test('takes the runtime the new primary reports', () async {
       await insertSourceA();
       await insertSource(
