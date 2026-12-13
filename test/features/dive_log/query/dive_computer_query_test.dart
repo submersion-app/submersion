@@ -1,0 +1,117 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/query/compiler/query_compiler.dart';
+import 'package:submersion/core/query/compiler/query_validator.dart';
+import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/query/syntax/query_parser.dart';
+import 'package:submersion/core/query/units/unit_prefs.dart';
+import 'package:submersion/features/query/app_query_registry.dart';
+
+import '../../../helpers/test_database.dart';
+
+/// `computer` on dives counts every computer the dive shows (#5703): the
+/// attributed one, a computer whose recording the dive carries, and
+/// dive-computer gear on the dive.
+void main() {
+  late AppDatabase db;
+  const now = 1735689600000;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    Future<void> sql(String s) => db.customStatement(s);
+    await sql(
+      'INSERT INTO divers (id, name, created_at, updated_at) '
+      "VALUES ('me', 'Me', $now, $now)",
+    );
+    await sql(
+      'INSERT INTO equipment (id, diver_id, name, type, created_at, '
+      "updated_at) VALUES ('perdixGear', 'me', 'Shearwater Perdix 2', "
+      "'computer', $now, $now), ('looseGear', 'me', 'Old wrist computer', "
+      "'computer', $now, $now), ('fins', 'me', 'Fins', 'fins', $now, $now)",
+    );
+    await sql(
+      'INSERT INTO dive_computers (id, diver_id, name, equipment_id, '
+      "created_at, updated_at) VALUES ('perdix', 'me', 'Perdix 2', "
+      "'perdixGear', $now, $now), ('teric', 'me', 'Teric', NULL, $now, $now)",
+    );
+    // attributed: computer_id. gearTwin: the Perdix's gear item only.
+    // looseGear: a dive-computer item no registered computer owns.
+    // secondary: Teric only as a recording source. bare: fins only.
+    // dangling: a computer_id whose row is gone.
+    await sql(
+      'INSERT INTO dives (id, diver_id, dive_date_time, computer_id, '
+      "created_at, updated_at) VALUES "
+      "('attributed', 'me', $now, 'perdix', $now, $now), "
+      "('gearTwin', 'me', $now, NULL, $now, $now), "
+      "('looseGear', 'me', $now, NULL, $now, $now), "
+      "('secondary', 'me', $now, NULL, $now, $now), "
+      "('bare', 'me', $now, NULL, $now, $now)",
+    );
+    await sql('PRAGMA foreign_keys = OFF');
+    await sql(
+      'INSERT INTO dives (id, diver_id, dive_date_time, computer_id, '
+      "created_at, updated_at) VALUES "
+      "('dangling', 'me', $now, 'gone', $now, $now)",
+    );
+    await sql('PRAGMA foreign_keys = ON');
+    await sql(
+      'INSERT INTO dive_equipment (dive_id, equipment_id) VALUES '
+      "('gearTwin', 'perdixGear'), ('gearTwin', 'fins'), "
+      "('looseGear', 'looseGear'), ('bare', 'fins')",
+    );
+    await sql(
+      'INSERT INTO dive_data_sources (id, dive_id, computer_id, is_primary, '
+      "imported_at, created_at) VALUES ('src', 'secondary', 'teric', 0, "
+      '$now, $now)',
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  final dives = appQueryRegistry.entityFor(QuerySubject.dives);
+  final parser = QueryParser(
+    appQueryRegistry,
+    dives,
+    ParseContext(
+      prefs: kMetricPrefs,
+      now: DateTime(2026, 12, 13),
+      names: const MapNameResolver({}),
+    ),
+  );
+
+  Future<Set<String>> ids(String text) async {
+    final parsed = parser.parse(text);
+    expect(parsed, isA<ParseOk>(), reason: '$parsed');
+    final node = (parsed as ParseOk).node;
+    expect(validateQuery(node, dives, appQueryRegistry), isEmpty);
+    final q = compileQuery(node, dives, appQueryRegistry);
+    final rows = await db
+        .customSelect(
+          q.idSubquery(),
+          variables: [for (final p in q.params) Variable(p)],
+        )
+        .get();
+    return rows.map((r) => r.read<String>('id')).toSet();
+  }
+
+  test('computer:none leaves out a dive whose gear holds a computer', () async {
+    expect(await ids('computer:none'), {'bare', 'dangling'});
+  });
+
+  test('computer:any is the exact complement of computer:none', () async {
+    expect(await ids('computer:any'), {
+      'attributed',
+      'gearTwin',
+      'looseGear',
+      'secondary',
+    });
+  });
+
+  test('a computer matches through its gear twin on the dive', () async {
+    expect(await ids('computer.name = "Perdix 2"'), {'attributed', 'gearTwin'});
+  });
+
+  test('a computer matches a dive it recorded as a second source', () async {
+    expect(await ids('computer.name = "Teric"'), {'secondary'});
+  });
+}

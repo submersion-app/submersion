@@ -58,6 +58,29 @@ const _day =
 /// [recordedWeightKgSql] so neither can disagree with the value (#3914).
 final kDiveNoWeightSql = '(${recordedWeightKgSql('{r}')} IS NULL)';
 
+/// The computers a dive shows (#5703): the one it is attributed to, any
+/// whose recording it carries (a second computer of a multi-computer dive),
+/// and a registered computer whose gear twin is on the dive's gear list.
+const kDiveComputersJoinSql =
+    '({to}.id = {from}.computer_id OR {to}.id IN ('
+    'SELECT s.computer_id FROM dive_data_sources s '
+    'WHERE s.dive_id = {from}.id AND s.computer_id IS NOT NULL '
+    'UNION SELECT ps.computer_id FROM dive_profile_series ps '
+    'WHERE ps.dive_id = {from}.id AND ps.computer_id IS NOT NULL) '
+    'OR {to}.equipment_id IN (SELECT de.equipment_id FROM dive_equipment de '
+    'WHERE de.dive_id = {from}.id))';
+
+/// `computer:none`: no computer [kDiveComputersJoinSql] names, and no
+/// dive-computer gear on the dive at all, so an item no registered computer
+/// owns still counts as the dive having a computer. `computer:any` is its
+/// negation, so the two always split the log between them.
+final kDiveNoComputerSql =
+    '(NOT EXISTS (SELECT 1 FROM dive_computers nc WHERE '
+    '${kDiveComputersJoinSql.replaceAll('{to}', 'nc')}) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_equipment de '
+    'JOIN equipment e ON e.id = de.equipment_id '
+    "WHERE de.dive_id = {from}.id AND e.type = 'computer'))";
+
 /// The gear union the equipment axes have always used: items linked
 /// through `dive_equipment`, cylinders the transmitter registry matched
 /// through `dive_tanks.equipment_id`, and the regulators on the dive's
@@ -699,7 +722,21 @@ final QueryEntity diveQueryEntity = QueryEntity(
       'dive_center_id',
       aliases: ['diveCenter'],
     ),
-    _fk('computer', QuerySubject.computers, 'computer_id'),
+    QueryRelation(
+      key: 'computer',
+      target: QuerySubject.computers,
+      shape: RelationShape.custom,
+      joinSql: kDiveComputersJoinSql,
+      isMany: true,
+      labelKey: _label('computer'),
+      emptySql: kDiveNoComputerSql,
+      tables: const [
+        'dive_data_sources',
+        'dive_profile_series',
+        'dive_equipment',
+        'equipment',
+      ],
+    ),
     // A dive's courses live in dive_courses (#2515); the key stays 'course'
     // so saved queries keep working.
     _junction(
