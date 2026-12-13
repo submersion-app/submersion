@@ -59,8 +59,8 @@ void main() {
           TripsCompanion.insert(
             id: 'row',
             name: 'Row',
-            startDate: t,
-            endDate: t,
+            startDate: const Value(t),
+            endDate: const Value(t),
             createdAt: t,
             updatedAt: t,
             diverId: const Value(kDiverA),

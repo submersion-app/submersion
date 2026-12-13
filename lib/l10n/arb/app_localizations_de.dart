@@ -2460,6 +2460,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud ist nicht verfügbar. Bitte melde dich in den Geräteeinstellungen bei iCloud an.';
 
@@ -13856,6 +13860,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -38293,6 +38301,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Tauchgänge in dieser Reise';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Lege das Datum der Reise fest, um Tauchgänge hinzuzufügen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datum festlegen';
+
+  @override
   String get trips_sitting_notSaved => 'Noch nicht gespeichert';
 
   @override
@@ -38564,6 +38579,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Nicht festgelegt';
 
   @override
+  String get trips_edit_clearDates => 'Datum entfernen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Diese Reise hat Tauchgänge und behält daher ihr Datum. Verschiebe oder entferne zuerst ihre Tauchgänge.';
+
+  @override
+  String get trips_edit_label_dates => 'Datum';
+
+  @override
+  String get trips_edit_datesNotSet => 'Nicht festgelegt';
+
+  @override
   String get trips_edit_label_startDate => 'Startdatum';
 
   @override
@@ -38654,6 +38682,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Vergangene Reisen';
+
+  @override
+  String get trips_list_undatedSection => 'Noch ohne Datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Kein Datum festgelegt';
 
   @override
   String get trips_list_sort_title => 'Reisen sortieren';
@@ -39722,6 +39756,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Noch keine Reiseroute. Erstelle eine aus den Reisedaten.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Lege das Datum der Reise fest, um ihre Tage zu planen';
 
   @override
   String get trips_itinerary_fillMissing => 'Fehlende Tage ergänzen';
@@ -43664,6 +43702,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält diesen Tauchgang mehrfach, und bei diesem Tauchgang ist nicht gespeichert, aus welcher Kopie er stammt';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Resynchronisierung fehlgeschlagen: Der Tauchgang wurde geändert, während die Originaldatei gelesen wurde, daher wurde nichts geschrieben. Versuche es gleich noch einmal';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -65146,6 +65188,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach manuellem Anlegen eines Tauchplatzes';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Nach dem Bearbeiten eines Tauchgangs';
+
+  @override
+  String get rules_trigger_afterEditSite =>
+      'Nach dem Bearbeiten eines Tauchplatzes';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Nur wenn du sie ausführst';
 
   @override
@@ -65440,6 +65490,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du kannst eine Regel jederzeit selbst ausführen, auf der Regelseite oder für ausgewählte Einträge.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt oder ein geplanter Tauchgang erfasst wird. Füge eine Bedingung hinzu, damit sie nach anderen Bearbeitungen läuft.';
+
+  @override
   String get rules_edit_if => 'Wenn';
 
   @override
@@ -65715,6 +65773,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Manuell angelegt';
 
   @override
+  String get rules_history_triggerEdited => 'Manuell bearbeitet';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Manuell auf alles angewendet';
 
   @override
@@ -65813,6 +65874,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regeln haben diese Tauchplätze geändert: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regeln haben diese Tauchgänge geändert: $rules';
   }
 
   @override

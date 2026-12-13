@@ -2459,6 +2459,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'Az iCloud nem érhető el. Jelentkezz be az iCloudba a készülék beállításaiban.';
 
@@ -13832,6 +13836,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Nem sikerült menteni a módosításokat. Próbáld újra.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -38175,6 +38183,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_detail_dives_empty => 'Még nincsenek merülések ezen az úton';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Add meg az út dátumait, hogy merüléseket adhass hozzá';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Dátumok megadása';
+
+  @override
   String get trips_sitting_notSaved => 'Még nincs mentve';
 
   @override
@@ -38439,6 +38454,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Nincs megadva';
 
   @override
+  String get trips_edit_clearDates => 'Dátumok törlése';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ehhez az úthoz merülések tartoznak, ezért megtartja a dátumait. Előbb helyezd át vagy távolítsd el a merüléseit.';
+
+  @override
+  String get trips_edit_label_dates => 'Dátumok';
+
+  @override
+  String get trips_edit_datesNotSet => 'Nincs megadva';
+
+  @override
   String get trips_edit_label_startDate => 'Kezdés dátuma';
 
   @override
@@ -38527,6 +38555,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Korábbi utak';
+
+  @override
+  String get trips_list_undatedSection => 'Még dátum nélkül';
+
+  @override
+  String get trips_list_datesNotSet => 'Nincs dátum megadva';
 
   @override
   String get trips_list_sort_title => 'Utak rendezése';
@@ -39590,6 +39624,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Még nincs útiterv. Készíts egyet az utazás dátumaiból.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Add meg az út dátumait a napok megtervezéséhez';
 
   @override
   String get trips_itinerary_fillMissing => 'Hiányzó napok kitöltése';
@@ -43514,6 +43552,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Nem sikerült újraszinkronizálni: a merülés megváltozott az eredeti fájl olvasása közben, ezért semmi sem lett felülírva. Próbáld újra egy pillanat múlva';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -64924,6 +64966,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Helyszín kézi létrehozása után';
 
   @override
+  String get rules_trigger_afterEditDive => 'Merülés szerkesztése után';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Helyszín szerkesztése után';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Csak ha te futtatod';
 
   @override
@@ -65217,6 +65265,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szabályt bármikor magad is futtathatod a Szabályok oldalon vagy a kijelölt elemeken.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét. Adj meg feltételt, hogy szerkesztések után fusson.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét, vagy ha egy tervezett merülést rögzítesz. Adj meg feltételt, hogy más szerkesztések után is fusson.';
+
+  @override
   String get rules_edit_if => 'Ha';
 
   @override
@@ -65490,6 +65546,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Kézzel létrehozva';
 
   @override
+  String get rules_history_triggerEdited => 'Kézzel szerkesztve';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Kézzel futtatva mindenre';
 
   @override
@@ -65587,6 +65646,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'A szabályok módosították ezeket a helyszíneket: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'A szabályok módosították ezeket a merüléseket: $rules';
   }
 
   @override

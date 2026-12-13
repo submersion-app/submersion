@@ -2390,6 +2390,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloudを利用できません。デバイスの設定でiCloudにサインインしてください。';
 
@@ -13339,6 +13342,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
 
   @override
   String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
@@ -36656,6 +36662,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_detail_dives_empty => 'このトリップにはまだダイブがありません';
 
   @override
+  String get trips_detail_dives_undated => 'ダイブを追加するには旅行の日程を設定してください';
+
+  @override
+  String get trips_detail_dives_undatedAction => '日程を設定';
+
+  @override
   String get trips_sitting_notSaved => '未保存';
 
   @override
@@ -36915,6 +36927,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => '未設定';
 
   @override
+  String get trips_edit_clearDates => '日程をクリア';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'この旅行にはダイブがあるため、日程は残ります。先にダイブを移動または削除してください。';
+
+  @override
+  String get trips_edit_label_dates => '日程';
+
+  @override
+  String get trips_edit_datesNotSet => '未設定';
+
+  @override
   String get trips_edit_label_startDate => '開始日';
 
   @override
@@ -36998,6 +37023,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => '過去のトリップ';
+
+  @override
+  String get trips_list_undatedSection => '日程未定';
+
+  @override
+  String get trips_list_datesNotSet => '日程未設定';
 
   @override
   String get trips_list_sort_title => 'トリップを並べ替え';
@@ -38041,6 +38072,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => '行程はまだありません。トリップの日程から作成してください。';
+
+  @override
+  String get trips_itinerary_undated => '日ごとの計画を立てるには旅行の日程を設定してください';
 
   @override
   String get trips_itinerary_fillMissing => '不足している日を追加';
@@ -41848,6 +41882,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       '再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      '再同期できませんでした：元のファイルの読み込み中にダイブが変更されたため、何も書き込まれませんでした。しばらくしてからもう一度お試しください';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -62594,6 +62632,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'サイトを手動で作成した後';
 
   @override
+  String get rules_trigger_afterEditDive => 'ダイブを編集した後';
+
+  @override
+  String get rules_trigger_afterEditSite => 'サイトを編集した後';
+
+  @override
   String get rules_trigger_onDemandOnly => '手動で実行したときのみ';
 
   @override
@@ -62882,6 +62926,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_edit_runNote => 'ルールはいつでも、ルールページから、または選択した項目に対して手動で実行できます。';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      '編集時は、保存によって条件が満たされた場合にのみルールが実行されます。編集後に実行するには条件を追加してください。';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '編集時は、保存によって条件が満たされた場合、または計画したダイブを記録した場合にのみルールが実行されます。ほかの編集後に実行するには条件を追加してください。';
+
+  @override
   String get rules_edit_if => '条件';
 
   @override
@@ -63149,6 +63201,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => '手動で作成';
 
   @override
+  String get rules_history_triggerEdited => '手動で編集';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'すべてに手動で実行';
 
   @override
@@ -63244,6 +63299,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'ルールがこれらのサイトを変更しました：$rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'ルールがこれらのダイブを変更しました：$rules';
   }
 
   @override

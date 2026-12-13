@@ -676,7 +676,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                 },
                 highlightedId: ref.watch(highlightedTripIdProvider),
                 rowStartDecorator: (t, row, filled) => UpcomingTripStripe(
-                  show: !t.trip.endsBefore(today),
+                  show: t.trip.hasDates && !t.trip.endsBefore(today),
                   onFill: filled,
                   child: row,
                 ),
@@ -850,19 +850,21 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     // One clock read decides the sections, the banners and the stripes, so a
     // row built lazily after midnight still matches the section it sits in.
     final today = clock.now();
-    bool isUpcoming(Trip trip) => !trip.endsBefore(today);
-    final upcoming = groups.where((g) => isUpcoming(g.first.item.trip)).toList()
-      ..sort(
-        (a, b) =>
-            a.first.item.trip.startDate.compareTo(b.first.item.trip.startDate),
-      );
-    final past = groups.where((g) => !isUpcoming(g.first.item.trip)).toList();
+    final (:undated, :upcoming, :past) = sectionTripGroups(groups, today);
+    // A trip with no dates is neither upcoming nor past: no stripe, banner
+    // or countdown.
+    bool isUpcoming(Trip trip) => trip.hasDates && !trip.endsBefore(today);
     // Flatten into one item list: header sentinels + trips, so the
-    // existing ListView.builder/itemBuilder structure is preserved.
+    // existing ListView.builder/itemBuilder structure is preserved. Trips
+    // not dated yet come first, under their own header (issue #5287); a
+    // list of past trips alone keeps no header, as before.
     final rows = <Object>[
+      if (undated.isNotEmpty) _SectionHeader.undated,
+      ...undated.expand((g) => g),
       if (upcoming.isNotEmpty) _SectionHeader.upcoming,
       ...upcoming.expand((g) => g),
-      if (upcoming.isNotEmpty && past.isNotEmpty) _SectionHeader.past,
+      if (past.isNotEmpty && (upcoming.isNotEmpty || undated.isNotEmpty))
+        _SectionHeader.past,
       ...past.expand((g) => g),
     ];
     final tripsById = {for (final t in trips) t.trip.id: t.trip};
@@ -900,9 +902,14 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                       child: Text(
-                        row == _SectionHeader.upcoming
-                            ? context.l10n.trips_list_upcomingSection
-                            : context.l10n.trips_list_pastSection,
+                        switch (row) {
+                          _SectionHeader.undated =>
+                            context.l10n.trips_list_undatedSection,
+                          _SectionHeader.upcoming =>
+                            context.l10n.trips_list_upcomingSection,
+                          _SectionHeader.past =>
+                            context.l10n.trips_list_pastSection,
+                        },
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.bold,
@@ -1154,8 +1161,9 @@ class TripListTile extends ConsumerWidget {
     // The two dates are joined with a dash rather than a connector word, both
     // to match the compact tile and because a translated "to" would need an
     // ARB key per locale to read correctly.
-    final dateRangeStr =
-        '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
+    final dateRangeStr = trip.hasDates
+        ? '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}'
+        : context.l10n.trips_list_datesNotSet;
     final tripLabel =
         '${trip.name}, $dateRangeStr$subtitleStr, $diveCountStr$runtimeStr';
     // The cover the diver chose, behind the card (issue #2023), with the
@@ -1283,9 +1291,7 @@ class TripListTile extends ConsumerWidget {
               children: [
                 // Date range takes the subtitle role from the ListTile above,
                 // matching the dive card's date line.
-                Text(
-                  '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}',
-                ),
+                Text(dateRangeStr),
                 if (trip.subtitle != null)
                   Text(
                     trip.subtitle!,
@@ -1337,4 +1343,4 @@ class TripListTile extends ConsumerWidget {
       : DiveCardPhotoBackground(photo: cover, child: child);
 }
 
-enum _SectionHeader { upcoming, past }
+enum _SectionHeader { undated, upcoming, past }

@@ -59,7 +59,9 @@ class DenseTripListTile extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final startStr = units.formatMonthDayWithYear(trip.startDate);
     final endStr = units.formatMonthDayWithYear(trip.endDate);
-    final dateRangeStr = '$startStr - $endStr';
+    final dateRangeStr = trip.hasDates
+        ? '$startStr - $endStr'
+        : context.l10n.trips_list_datesNotSet;
 
     return EntityListItem(
       layout: EntityListItemLayout.dense,

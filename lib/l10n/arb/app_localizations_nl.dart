@@ -2452,6 +2452,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is niet beschikbaar. Log in bij iCloud in de instellingen van je apparaat.';
 
@@ -13782,6 +13786,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -38132,6 +38140,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_detail_dives_empty => 'Nog geen duiken in deze reis';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Stel de datums van de reis in om duiken toe te voegen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datums instellen';
+
+  @override
   String get trips_sitting_notSaved => 'Nog niet opgeslagen';
 
   @override
@@ -38404,6 +38419,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Niet ingesteld';
 
   @override
+  String get trips_edit_clearDates => 'Datums wissen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Deze reis heeft duiken en houdt dus zijn datums. Verplaats of verwijder eerst de duiken.';
+
+  @override
+  String get trips_edit_label_dates => 'Datums';
+
+  @override
+  String get trips_edit_datesNotSet => 'Niet ingesteld';
+
+  @override
   String get trips_edit_label_startDate => 'Startdatum';
 
   @override
@@ -38491,6 +38519,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Afgelopen reizen';
+
+  @override
+  String get trips_list_undatedSection => 'Nog zonder datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Geen datums ingesteld';
 
   @override
   String get trips_list_sort_title => 'Reizen sorteren';
@@ -39552,6 +39586,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Nog geen reisschema. Maak er een van de reisdata.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Stel de datums van de reis in om de dagen te plannen';
 
   @override
   String get trips_itinerary_fillMissing => 'Ontbrekende dagen aanvullen';
@@ -43473,6 +43511,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Kan niet opnieuw synchroniseren: het originele bestand bevat deze duik meer dan eens, en bij deze duik is niet vastgelegd van welke kopie hij afkomstig is';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Kan niet opnieuw synchroniseren: de duik is gewijzigd terwijl het originele bestand werd gelezen, dus er is niets geschreven. Probeer het zo opnieuw';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -64888,6 +64930,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Na het handmatig aanmaken van een duikstek';
 
   @override
+  String get rules_trigger_afterEditDive => 'Na het bewerken van een duik';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Na het bewerken van een duikstek';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Alleen als je hem uitvoert';
 
   @override
@@ -65183,6 +65231,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je kunt een regel altijd zelf uitvoeren, via de pagina Regels of op geselecteerde items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt, of als een geplande duik wordt gelogd. Voeg een voorwaarde toe om hem na andere bewerkingen te laten draaien.';
+
+  @override
   String get rules_edit_if => 'Als';
 
   @override
@@ -65457,6 +65513,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Handmatig aangemaakt';
 
   @override
+  String get rules_history_triggerEdited => 'Handmatig bewerkt';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Handmatig uitgevoerd op alles';
 
@@ -65556,6 +65615,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regels hebben deze duikstekken gewijzigd: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regels hebben deze duiken gewijzigd: $rules';
   }
 
   @override

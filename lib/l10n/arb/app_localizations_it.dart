@@ -2469,6 +2469,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossibile annullare la modifica.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud non è disponibile. Accedi a iCloud nelle impostazioni del dispositivo.';
 
@@ -13866,6 +13870,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Impossibile salvare le modifiche. Riprova.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossibile annullare la modifica.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -38389,6 +38397,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna immersione in questo viaggio ancora';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Imposta le date del viaggio per aggiungere immersioni';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Imposta le date';
+
+  @override
   String get trips_sitting_notSaved => 'Non ancora salvato';
 
   @override
@@ -38662,6 +38677,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Non impostato';
 
   @override
+  String get trips_edit_clearDates => 'Rimuovi le date';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Questo viaggio ha delle immersioni, quindi mantiene le sue date. Sposta o rimuovi prima le sue immersioni.';
+
+  @override
+  String get trips_edit_label_dates => 'Date';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non impostato';
+
+  @override
   String get trips_edit_label_startDate => 'Data di inizio';
 
   @override
@@ -38750,6 +38778,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Viaggi passati';
+
+  @override
+  String get trips_list_undatedSection => 'Ancora senza date';
+
+  @override
+  String get trips_list_datesNotSet => 'Date non impostate';
 
   @override
   String get trips_list_sort_title => 'Ordina viaggi';
@@ -39819,6 +39853,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Nessun itinerario ancora. Generane uno dalle date del viaggio.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Imposta le date del viaggio per pianificarne i giorni';
 
   @override
   String get trips_itinerary_fillMissing => 'Completa i giorni mancanti';
@@ -43766,6 +43804,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Impossibile risincronizzare: il file originale contiene questa immersione più di una volta e questa immersione non registra da quale copia provenga';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Impossibile risincronizzare: l\'immersione è cambiata durante la lettura del file originale, quindi non è stato scritto nulla. Riprova tra poco';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -65292,6 +65334,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Dopo aver creato un sito a mano';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Dopo aver modificato un\'immersione';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Dopo aver modificato un sito';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Solo quando la esegui';
 
   @override
@@ -65587,6 +65636,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Puoi sempre eseguire una regola da solo, dalla pagina Regole o sugli elementi selezionati.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione. Aggiungi una condizione perché venga eseguita dopo le modifiche.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione o quando si registra un\'immersione pianificata. Aggiungi una condizione perché venga eseguita dopo le altre modifiche.';
+
+  @override
   String get rules_edit_if => 'Se';
 
   @override
@@ -65862,6 +65919,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Creato a mano';
 
   @override
+  String get rules_history_triggerEdited => 'Modificato a mano';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Eseguita a mano su tutto';
 
   @override
@@ -65961,6 +66021,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Le regole hanno modificato questi siti: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Le regole hanno modificato queste immersioni: $rules';
   }
 
   @override

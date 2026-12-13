@@ -2429,6 +2429,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.';
 
@@ -13567,6 +13570,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'לא ניתן היה לשמור את השינויים. נסו שוב.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -37440,6 +37446,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_detail_dives_empty => 'אין עדיין צלילות בטיול זה';
 
   @override
+  String get trips_detail_dives_undated =>
+      'קבעו את תאריכי הטיול כדי להוסיף צלילות';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'קביעת תאריכים';
+
+  @override
   String get trips_sitting_notSaved => 'טרם נשמר';
 
   @override
@@ -37706,6 +37719,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'לא הוגדר';
 
   @override
+  String get trips_edit_clearDates => 'ניקוי תאריכים';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'בטיול הזה יש צלילות, ולכן הוא שומר על התאריכים שלו. העבירו או הסירו קודם את הצלילות.';
+
+  @override
+  String get trips_edit_label_dates => 'תאריכים';
+
+  @override
+  String get trips_edit_datesNotSet => 'לא נקבע';
+
+  @override
   String get trips_edit_label_startDate => 'תאריך התחלה';
 
   @override
@@ -37793,6 +37819,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'טיולים קודמים';
+
+  @override
+  String get trips_list_undatedSection => 'עדיין ללא תאריכים';
+
+  @override
+  String get trips_list_datesNotSet => 'לא נקבעו תאריכים';
 
   @override
   String get trips_list_sort_title => 'מיון טיולים';
@@ -38848,6 +38880,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => 'אין עדיין מסלול. צרו אחד מתאריכי הטיול.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'קבעו את תאריכי הטיול כדי לתכנן את ימיו';
 
   @override
   String get trips_itinerary_fillMissing => 'השלמת ימים חסרים';
@@ -42706,6 +42742,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'לא ניתן היה לסנכרן מחדש: הצלילה השתנתה בזמן קריאת הקובץ המקורי, ולכן לא נכתב דבר. נסה שוב בעוד רגע';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -63928,6 +63968,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'אחרי יצירת אתר ידנית';
 
   @override
+  String get rules_trigger_afterEditDive => 'אחרי עריכת צלילה';
+
+  @override
+  String get rules_trigger_afterEditSite => 'אחרי עריכת אתר';
+
+  @override
   String get rules_trigger_onDemandOnly => 'רק כשאתה מריץ אותו';
 
   @override
@@ -64220,6 +64266,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.';
+
+  @override
   String get rules_edit_if => 'אם';
 
   @override
@@ -64489,6 +64543,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'נוצר ידנית';
 
   @override
+  String get rules_history_triggerEdited => 'נערך ידנית';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'הורץ ידנית על הכול';
 
   @override
@@ -64585,6 +64642,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'הכללים שינו את האתרים האלה: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'הכללים שינו את הצלילות האלה: $rules';
   }
 
   @override

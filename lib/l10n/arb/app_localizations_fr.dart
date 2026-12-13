@@ -2467,6 +2467,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud n\'est pas disponible. Connectez-vous à iCloud dans les réglages de votre appareil.';
 
@@ -13901,6 +13905,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Impossible d\'enregistrer les modifications. Réessayez.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -38477,6 +38485,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune plongée dans ce voyage pour le moment';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Définissez les dates du voyage pour ajouter des plongées';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Définir les dates';
+
+  @override
   String get trips_sitting_notSaved => 'Pas encore enregistré';
 
   @override
@@ -38752,6 +38767,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Non défini';
 
   @override
+  String get trips_edit_clearDates => 'Effacer les dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ce voyage contient des plongées, il garde donc ses dates. Déplacez ou retirez d’abord ses plongées.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non défini';
+
+  @override
   String get trips_edit_label_startDate => 'Date de début';
 
   @override
@@ -38840,6 +38868,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Voyages passés';
+
+  @override
+  String get trips_list_undatedSection => 'Pas encore datés';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates non définies';
 
   @override
   String get trips_list_sort_title => 'Trier les voyages';
@@ -39907,6 +39941,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Pas encore d\'itinéraire. Générez-en un à partir des dates du voyage.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Définissez les dates du voyage pour planifier ses journées';
 
   @override
   String get trips_itinerary_fillMissing => 'Compléter les jours manquants';
@@ -43863,6 +43901,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Impossible de resynchroniser : la plongée a changé pendant la lecture du fichier original, rien n\'a donc été écrit. Réessayez dans un instant';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -65408,6 +65450,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après la création manuelle d\'un site';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Après la modification d\'une plongée';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Après la modification d\'un site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Uniquement quand vous l\'exécutez';
 
   @override
@@ -65703,6 +65752,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous pouvez toujours exécuter une règle vous-même, depuis la page Règles ou sur des éléments sélectionnés.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie. Ajoutez une condition pour qu\'elle s\'exécute après les modifications.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu\'elle s\'exécute après les autres modifications.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override
@@ -65977,6 +66034,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Créé manuellement';
 
   @override
+  String get rules_history_triggerEdited => 'Modifié manuellement';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Exécutée manuellement sur tout';
 
@@ -66077,6 +66137,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Les règles ont modifié ces sites : $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Les règles ont modifié ces plongées : $rules';
   }
 
   @override

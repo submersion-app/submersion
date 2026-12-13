@@ -2442,6 +2442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'Could not undo the edit.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is not available. Please sign in to iCloud in your device settings.';
 
@@ -13658,6 +13661,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Could not save the changes. Try again.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'Could not undo the edit.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -37754,6 +37760,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_detail_dives_empty => 'No dives in this trip yet';
 
   @override
+  String get trips_detail_dives_undated => 'Set the trip\'s dates to add dives';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Set dates';
+
+  @override
   String get trips_sitting_notSaved => 'Not saved yet';
 
   @override
@@ -38021,6 +38033,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Not set';
 
   @override
+  String get trips_edit_clearDates => 'Clear dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'This trip has dives, so it keeps its dates. Move or remove its dives first.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Not set';
+
+  @override
   String get trips_edit_label_startDate => 'Start Date';
 
   @override
@@ -38107,6 +38132,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Past Trips';
+
+  @override
+  String get trips_list_undatedSection => 'Not Dated Yet';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates not set';
 
   @override
   String get trips_list_sort_title => 'Sort Trips';
@@ -39164,6 +39195,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'No itinerary yet. Generate one from the trip dates.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Set the trip\'s dates to plan its days';
 
   @override
   String get trips_itinerary_fillMissing => 'Fill in missing days';
@@ -43044,6 +43079,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Could not resync: the dive changed while its original file was being read, so nothing was written. Try again in a moment';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -64293,6 +64332,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'After creating a site by hand';
 
   @override
+  String get rules_trigger_afterEditDive => 'After editing a dive';
+
+  @override
+  String get rules_trigger_afterEditSite => 'After editing a site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Only when you run it';
 
   @override
@@ -64585,6 +64630,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can always run a rule yourself, from the Rules page or on selected items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.';
+
+  @override
   String get rules_edit_if => 'If';
 
   @override
@@ -64858,6 +64911,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Created by hand';
 
   @override
+  String get rules_history_triggerEdited => 'Edited by hand';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Run by hand on everything';
 
   @override
@@ -64954,6 +65010,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Rules changed these sites: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Rules changed these dives: $rules';
   }
 
   @override

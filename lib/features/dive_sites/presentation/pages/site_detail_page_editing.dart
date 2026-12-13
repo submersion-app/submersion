@@ -381,6 +381,14 @@ mixin _SiteDetailPageEditing
     final actingDiver = ref.read(validatedCurrentDiverIdProvider.future);
     final siteId = session.stored.id;
     final shownId = widget.siteId;
+    // The diver's after-edit rules (#4411), checked against the site as it
+    // stands before the write. Never throws: a failed check runs no rules.
+    final rulesAfterEdit = await captureRulesAfterEdit(
+      context,
+      ref,
+      subject: RuleSubject.sites,
+      ids: {siteId},
+    );
     final result = await saveSiteSitting(
       session,
       service,
@@ -388,6 +396,8 @@ mixin _SiteDetailPageEditing
     );
     if (result == null) return;
     if (result.after.id == shownId) justSavedRecord = result.after;
+    // Before the refresh, so it reads what the rules wrote too.
+    await rulesAfterEdit.runAndReport();
     await _refreshSiteList(sites, siteId);
   }
 

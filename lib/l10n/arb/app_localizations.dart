@@ -3719,6 +3719,12 @@ abstract class AppLocalizations {
   /// **'Updated {count} dives'**
   String diveLog_bulkEdit_applied(int count);
 
+  /// Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveLog_bulkEdit_undoFailed;
+
   /// No description provided for @settings_cloudSync_error_icloudSignedOut.
   ///
   /// In en, this message translates to:
@@ -21688,6 +21694,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the changes. Try again.'**
   String get diveSites_bulkEdit_failed;
+
+  /// Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveSites_bulkEdit_undoFailed;
 
   /// No description provided for @diveSites_bulkEdit_loadFailed.
   ///
@@ -60147,6 +60159,18 @@ abstract class AppLocalizations {
   /// **'No dives in this trip yet'**
   String get trips_detail_dives_empty;
 
+  /// No description provided for @trips_detail_dives_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to add dives'**
+  String get trips_detail_dives_undated;
+
+  /// No description provided for @trips_detail_dives_undatedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set dates'**
+  String get trips_detail_dives_undatedAction;
+
   /// Marks a dive or photo a trip page holds until Save (issue #4527)
   ///
   /// In en, this message translates to:
@@ -60536,6 +60560,30 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get trips_edit_returnFlightNotSet;
 
+  /// No description provided for @trips_edit_clearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get trips_edit_clearDates;
+
+  /// No description provided for @trips_edit_clearDatesRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has dives, so it keeps its dates. Move or remove its dives first.'**
+  String get trips_edit_clearDatesRefused;
+
+  /// No description provided for @trips_edit_label_dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get trips_edit_label_dates;
+
+  /// No description provided for @trips_edit_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get trips_edit_datesNotSet;
+
   /// No description provided for @trips_edit_label_startDate.
   ///
   /// In en, this message translates to:
@@ -60667,6 +60715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Past Trips'**
   String get trips_list_pastSection;
+
+  /// No description provided for @trips_list_undatedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Dated Yet'**
+  String get trips_list_undatedSection;
+
+  /// No description provided for @trips_list_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates not set'**
+  String get trips_list_datesNotSet;
 
   /// No description provided for @trips_list_sort_title.
   ///
@@ -62151,6 +62211,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No itinerary yet. Generate one from the trip dates.'**
   String get trips_itinerary_empty;
+
+  /// No description provided for @trips_itinerary_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to plan its days'**
+  String get trips_itinerary_undated;
 
   /// No description provided for @trips_itinerary_fillMissing.
   ///
@@ -68034,6 +68100,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
   String get diveLog_detail_resyncFailed_ambiguousCopy;
+
+  /// Snackbar shown when the dive's start or primary source changed while the original file was being read, twice in a row, so the resync wrote nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the dive changed while its original file was being read, so nothing was written. Try again in a moment'**
+  String get diveLog_detail_resyncFailed_diveChanged;
 
   /// Snackbar shown when reading or parsing the stored original file threw
   ///
@@ -102066,6 +102138,18 @@ abstract class AppLocalizations {
   /// **'After creating a site by hand'**
   String get rules_trigger_afterManualSite;
 
+  /// Rule trigger: runs when a saved edit makes a dive newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a dive'**
+  String get rules_trigger_afterEditDive;
+
+  /// Rule trigger: runs when a saved edit makes a site newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a site'**
+  String get rules_trigger_afterEditSite;
+
   /// Shown for a rule with no automatic trigger
   ///
   /// In en, this message translates to:
@@ -102612,6 +102696,18 @@ abstract class AppLocalizations {
   /// **'You can always run a rule yourself, from the Rules page or on selected items.'**
   String get rules_edit_runNote;
 
+  /// Note under a rule's trigger checkboxes when it runs after edits but has no condition
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.'**
+  String get rules_edit_afterEditNoCondition;
+
+  /// Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.'**
+  String get rules_edit_afterEditNoConditionDive;
+
   /// Header above a rule's condition
   ///
   /// In en, this message translates to:
@@ -102929,6 +103025,12 @@ abstract class AppLocalizations {
   /// **'Created by hand'**
   String get rules_history_triggerCreatedByHand;
 
+  /// History: a run started by saving an edit to a dive or site
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by hand'**
+  String get rules_history_triggerEdited;
+
   /// History: a run started from the Rules page
   ///
   /// In en, this message translates to:
@@ -103054,6 +103156,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rules changed these sites: {rules}'**
   String rules_create_changedSites(String rules);
+
+  /// Line in a bulk edit snackbar naming the rules that then changed the edited dives
+  ///
+  /// In en, this message translates to:
+  /// **'Rules changed these dives: {rules}'**
+  String rules_create_changedDives(String rules);
 
   /// Snackbar action that opens what the rules changed
   ///
