@@ -62,6 +62,7 @@ import 'package:submersion/features/tags/presentation/widgets/tag_picker_sheet.d
 import 'package:submersion/features/trips/data/repositories/selection_trip_facts.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/trip_draft.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_date_stretch_message.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -230,6 +231,10 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   /// dive. Null until loaded, which claims no single scale.
   Map<String, DiveWaterTypes>? _selectionWaterTypes;
 
+  /// Each selected dive's trip scale (issue #5543), read with the water
+  /// types; a dive whose trip lends none is absent.
+  Map<String, VisibilityScale> _selectionTripScales = const {};
+
   /// Precise swell, in the diver's depth unit. The Range pick lives in
   /// [_swellBand] (issue #5197).
   final _swellHeightController = TextEditingController();
@@ -349,8 +354,19 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
 
   Future<void> _loadSelectionWaterTypes() async {
     final waterTypes = await readDiveWaterTypesFor(widget.diveIds);
+    // A failed trip read leaves the water types standing: dives read on
+    // their water type's scale, as before trips lent one (issue #5543).
+    var tripScales = const <String, VisibilityScale>{};
+    try {
+      tripScales = await readDiveTripVisibilityScalesFor(widget.diveIds);
+    } catch (e) {
+      _log.warning('Could not read the selection trip scales: $e');
+    }
     if (!mounted) return;
-    _update(() => _selectionWaterTypes = waterTypes);
+    _update(() {
+      _selectionTripScales = tripScales;
+      _selectionWaterTypes = waterTypes;
+    });
   }
 
   Future<void> _loadDefaultPreset() async {

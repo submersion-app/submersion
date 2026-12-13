@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -102,6 +103,35 @@ final tripLiveaboardNameField = EditField<Trip, String?>(
   read: (t) => t.liveaboardName,
   write: (t, v) => t.copyWith(liveaboardName: _orNone(v)),
   equals: _sameText,
+);
+
+/// A trip's visibility scale choice (issue #5543): its preset, null for
+/// "Use my default", and its Custom thresholds, kept while another preset
+/// is chosen.
+typedef TripVisibilityScaleChoice = ({
+  VisibilityScalePreset? preset,
+  double? excellentM,
+  double? goodM,
+  double? moderateM,
+});
+
+/// The trip's visibility scale, edited on the header as one value.
+final tripVisibilityScaleField = EditField<Trip, TripVisibilityScaleChoice>(
+  id: 'visibilityScale',
+  cardId: _header,
+  read: (t) => (
+    preset: t.visibilityScalePreset,
+    excellentM: t.visibilityExcellentM,
+    goodM: t.visibilityGoodM,
+    moderateM: t.visibilityModerateM,
+  ),
+  write: (t, v) => t.copyWith(
+    visibilityScalePreset: v.preset,
+    visibilityExcellentM: v.excellentM,
+    visibilityGoodM: v.goodM,
+    visibilityModerateM: v.moderateM,
+  ),
+  equals: (a, b) => a == b,
 );
 
 /// A planning number held as the number row's value: zero or below stores

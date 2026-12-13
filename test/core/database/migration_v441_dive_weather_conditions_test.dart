@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v440: dives.weather_conditions, the weather conditions of
+/// Schema v441: dives.weather_conditions, the weather conditions of
 /// a dive (issue #5578). Nullable, no backfill, so the sync floor holds.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -33,19 +33,19 @@ void main() {
     );
   }
 
-  test('v440 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(440));
-    expect(AppDatabase.migrationVersions, contains(440));
+  test('v441 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(441));
+    expect(AppDatabase.migrationVersions, contains(441));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(440));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(441));
   });
 
   test(
-    'upgrading from v439 adds a null conditions and keeps the row',
+    'upgrading from v440 adds a null conditions and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(439));
+      final db = AppDatabase(dbAt(440));
       addTearDown(db.close);
       final row = await storedRow(db);
       expect(row.id, 'd1');
@@ -54,7 +54,7 @@ void main() {
   );
 
   test('a database already carrying the column keeps its value', () async {
-    final db = AppDatabase(dbAt(439, withColumn: true));
+    final db = AppDatabase(dbAt(440, withColumn: true));
     addTearDown(db.close);
     expect((await storedRow(db)).conditions, '["fog"]');
   });
