@@ -312,4 +312,31 @@ void main() {
       handle.dispose();
     });
   });
+
+  test('a child that owns the ink takes the gestures too', () {
+    // The frame builds no InkWell for such a child, so a callback handed to
+    // the frame would never fire.
+    void open() {}
+    expect(
+      () =>
+          EntityListItem(ownsInk: false, onTap: open, child: const Text('row')),
+      throwsAssertionError,
+    );
+    expect(
+      () => EntityListItem(
+        ownsInk: false,
+        onDoubleTap: open,
+        child: const Text('row'),
+      ),
+      throwsAssertionError,
+    );
+    expect(
+      () => EntityListItem(
+        ownsInk: false,
+        onLongPress: open,
+        child: const Text('row'),
+      ),
+      throwsAssertionError,
+    );
+  });
 }

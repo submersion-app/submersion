@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_centers/presentation/price_labels.dart'
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
@@ -104,7 +105,7 @@ class CompactDiveCenterListTile extends StatelessWidget {
                         ),
                         const SizedBox(width: Spacing.s8),
                         Text(
-                          '$diveCount dives',
+                          context.l10n.diveCenters_label_diveCount(diveCount),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: secondaryTextColor),
                         ),

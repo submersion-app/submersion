@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
@@ -185,8 +186,8 @@ class BuddyListTile extends ConsumerWidget {
 
     final statLine = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 6,
+      spacing: Spacing.s16,
+      runSpacing: Spacing.s6,
       children: [
         stat('stat1', BuddyField.diveCount),
         stat('stat2', BuddyField.lastDive),
@@ -229,14 +230,16 @@ class BuddyListTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Spacing.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // The flag rides inline after the name's last word,
                       // as on a trip row, so a name that wraps keeps it on
-                      // its last line rather than cutting it off.
+                      // its last line rather than cutting it off. The title
+                      // slot takes any field, a long note too, so it stops
+                      // at three lines.
                       Text.rich(
                         TextSpan(
                           text: title,
@@ -247,7 +250,7 @@ class BuddyListTile extends ConsumerWidget {
                                 child: Padding(
                                   key: const ValueKey('buddy-name-flag'),
                                   padding: const EdgeInsetsDirectional.only(
-                                    start: 6,
+                                    start: Spacing.s6,
                                   ),
                                   child: CountryFlag(code: flagCode),
                                 ),
@@ -257,9 +260,11 @@ class BuddyListTile extends ConsumerWidget {
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: Spacing.s2),
                         Text(
                           subtitle,
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -272,7 +277,7 @@ class BuddyListTile extends ConsumerWidget {
                       // With no subtitle the stat line takes its place
                       // beside the avatar, so the row has no blank line.
                       if (subtitle == null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: Spacing.s2),
                         statLine,
                       ],
                     ],
@@ -290,7 +295,7 @@ class BuddyListTile extends ConsumerWidget {
               ],
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: Spacing.s6),
               SelectionInset(
                 isSelectionMode: isSelectionMode,
                 start: _contentInset,
@@ -298,20 +303,20 @@ class BuddyListTile extends ConsumerWidget {
               ),
             ],
             if (trailer.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: Spacing.s6),
               SelectionInset(
                 isSelectionMode: isSelectionMode,
                 start: _contentInset,
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: Spacing.s8,
+                  runSpacing: Spacing.s4,
                   children: trailer,
                 ),
               ),
             ],
             if (config.extraFields.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: Spacing.s4),
               SelectionInset(
                 isSelectionMode: isSelectionMode,
                 start: _contentInset,

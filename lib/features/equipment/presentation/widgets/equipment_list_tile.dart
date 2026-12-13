@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owner_sections.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/selection_inset.dart';
@@ -23,7 +24,11 @@ import 'package:submersion/shared/widgets/record_list_chevron.dart';
 /// An [EquipmentListTile]'s card margin in the assembly view (issue #5071):
 /// the row's chevron gutter stands in for the start side.
 const EdgeInsetsGeometry kFramedEquipmentTileMargin =
-    EdgeInsetsDirectional.only(end: 16, top: 4, bottom: 4);
+    EdgeInsetsDirectional.only(
+      end: Spacing.s16,
+      top: Spacing.s4,
+      bottom: Spacing.s4,
+    );
 
 /// List item widget for displaying equipment
 class EquipmentListTile extends ConsumerWidget {
@@ -136,14 +141,14 @@ class EquipmentListTile extends ConsumerWidget {
     final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
 
     return EntityListItem(
-      margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: margin,
       color: isSelected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
-      addSemantics: false,
-      // One node for the whole card, as the ListTile it replaces read: a
-      // screen reader hears the name, its detail and every badge together.
+      // One button node for the whole card, as the ListTile it replaces
+      // read: a screen reader hears the name, its detail and every badge
+      // together.
       wrapInk: (ink) => MergeSemantics(child: ink),
       child: RecordListChevronRow(
         chevronColor: secondaryTextColor,
@@ -172,7 +177,7 @@ class EquipmentListTile extends ConsumerWidget {
                         : accent ?? theme.colorScheme.onTertiaryContainer,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Spacing.s12),
                 // The type ends the name line and a badge the line under
                 // it, as a site's rating ends its title line. Each is capped
                 // at a share of the row, so a rollup label naming a long part
@@ -191,8 +196,11 @@ class EquipmentListTile extends ConsumerWidget {
                         end: trailing.type,
                       ),
                       if (detail != null || trailing.badge != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: Spacing.s2),
                         EquipmentEndAlignedLine(
+                          // The detail wraps, as the ListTile subtitle did,
+                          // so a tie-break at its end that tells identical
+                          // items apart always shows (issue #1549).
                           lead: detail == null
                               ? const SizedBox.shrink()
                               : Text(
@@ -200,8 +208,6 @@ class EquipmentListTile extends ConsumerWidget {
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: secondaryTextColor,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                           end: trailing.badge,
                         ),
@@ -226,12 +232,12 @@ class EquipmentListTile extends ConsumerWidget {
                       ),
                     if (hasTags)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: Spacing.s4),
                         child: TagChips(tags: tags, maxTags: 3),
                       ),
                     if (hasOwner)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: Spacing.s4),
                         child: EquipmentOwnerChip(ownerId: item.diverId),
                       ),
                   ],

@@ -114,4 +114,16 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('reads as a button, like the other compact cards', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, retired);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('Hollis drysuit'))),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
 }

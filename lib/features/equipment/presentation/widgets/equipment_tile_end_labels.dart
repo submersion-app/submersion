@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/presentation/utils/hose_length_label.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
@@ -123,8 +124,9 @@ EquipmentEndLabels equipmentEndLabels(
   return (type: typeLabel, badge: secondLine, isOverdue: isOverdue);
 }
 
-/// One line of an equipment card: [lead] takes the room, and [end], when there is
-/// one, sits at the line's end, capped at a share of it (issue #1981).
+/// One line of an equipment card: [lead] takes the room, and [end], when
+/// there is one, sits at the line's end, capped at a share of it (issue
+/// #1981).
 class EquipmentEndAlignedLine extends StatelessWidget {
   const EquipmentEndAlignedLine({super.key, required this.lead, this.end});
 
@@ -141,7 +143,7 @@ class EquipmentEndAlignedLine extends StatelessWidget {
       builder: (context, constraints) => Row(
         children: [
           Expanded(child: lead),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: constraints.maxWidth),
             child: MaxWidthFraction(

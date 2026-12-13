@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
@@ -512,5 +513,47 @@ void main() {
     final avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar));
     expect(avatar.backgroundColor, accent.withValues(alpha: 0.15));
     expect(avatar.foregroundColor, accent);
+  });
+
+  testWidgets('caps a long title slot at a few lines', (tester) async {
+    // The title slot takes any field, so a long note can land there; the
+    // row stays a list row rather than printing the whole note.
+    const config = EntityCardViewConfig<BuddyField>(
+      slots: [
+        EntityCardSlotConfig(slotId: 'title', field: BuddyField.notes),
+        EntityCardSlotConfig(slotId: 'subtitle', field: BuddyField.email),
+        EntityCardSlotConfig(slotId: 'stat1', field: BuddyField.diveCount),
+        EntityCardSlotConfig(slotId: 'stat2', field: BuddyField.lastDive),
+      ],
+    );
+    final note = List.filled(60, 'Met on the Red Sea liveaboard.').join(' ');
+    await tester.pumpWidget(
+      testApp(
+        overrides: await _overrides(config: config),
+        locale: const Locale('en'),
+        child: BuddyListTile(
+          entry: BuddyWithDiveCount(
+            buddy: _buddy().copyWith(notes: note),
+            diveCount: 3,
+          ),
+          onTap: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final title = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.textContaining('Met on the Red Sea'),
+        matching: find.byType(RichText),
+      ),
+    );
+    final line = TextPainter(
+      text: TextSpan(text: 'X', style: (title.text as TextSpan).style),
+      textDirection: TextDirection.ltr,
+      textScaler: title.textScaler,
+    )..layout();
+    addTearDown(line.dispose);
+    expect(title.size.height, lessThan(line.height * 3.5));
   });
 }

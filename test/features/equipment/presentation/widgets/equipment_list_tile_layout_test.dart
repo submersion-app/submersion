@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -30,9 +32,14 @@ void main() {
     status: EquipmentStatus.retired,
   );
 
-  Future<void> pump(WidgetTester tester, EquipmentItem item) async {
+  Future<void> pump(
+    WidgetTester tester,
+    EquipmentItem item, {
+    EquipmentRowLabel? label,
+    double width = 400,
+  }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(400, 600);
+    tester.view.physicalSize = Size(width, 600);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
@@ -50,7 +57,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: EquipmentListTile(item: item, onTap: () {}),
+              child: EquipmentListTile(item: item, label: label, onTap: () {}),
             ),
           ),
         ),
@@ -117,5 +124,41 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('reads as a button, as the ListTile it replaced did', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, retired);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('Hollis drysuit'))),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('wraps a long detail so its tie-break still shows (#1549)', (
+    tester,
+  ) async {
+    const detail =
+        'Scubapro MK25 EVO \u00b7 S/N 4471924 \u00b7 Purchased 12 Mar 2023';
+    await pump(
+      tester,
+      retired,
+      width: 360,
+      label: const EquipmentRowLabel(
+        title: 'Hollis drysuit',
+        subtitleParts: [
+          'Scubapro MK25 EVO',
+          'S/N 4471924',
+          'Purchased 12 Mar 2023',
+        ],
+      ),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(detail), matching: find.byType(RichText)),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 }

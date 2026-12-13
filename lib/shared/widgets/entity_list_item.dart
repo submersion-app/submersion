@@ -49,7 +49,12 @@ class EntityListItem extends StatelessWidget {
     this.padding,
     this.ownsInk = true,
     this.wrapInk,
-  });
+  }) : assert(
+         ownsInk ||
+             (onTap == null && onDoubleTap == null && onLongPress == null),
+         'A child that owns its ink takes its own gestures: the frame builds '
+         'no InkWell for them.',
+       );
 
   final Widget child;
   final EntityListItemLayout layout;
@@ -81,7 +86,8 @@ class EntityListItem extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   /// False when [child] draws its own ink, as a ListTile does: the frame
-  /// then adds no InkWell and no padding, and taps go to [child].
+  /// then adds no InkWell and no padding, and taps go to [child], so
+  /// [onTap], [onDoubleTap] and [onLongPress] must stay null.
   final bool ownsInk;
 
   /// Wraps the ink inside the frame, for a decoration the content sits on,

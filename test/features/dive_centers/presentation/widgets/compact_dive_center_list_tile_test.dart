@@ -37,6 +37,23 @@ void main() {
       expect(find.textContaining('12'), findsWidgets);
     });
 
+    testWidgets('counts one dive in the singular, from the translations', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          child: CompactDiveCenterListTile(
+            center: _makeCenter(),
+            diveCount: 1,
+            onTap: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('1 dive'), findsOneWidget);
+      expect(find.text('1 dives'), findsNothing);
+    });
+
     testWidgets('handles null location gracefully', (tester) async {
       final center = _makeCenter();
 

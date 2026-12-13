@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 Color recordCardSelectionFill(ColorScheme scheme) =>
     scheme.primaryContainer.withValues(alpha: 0.5);
 
-/// Text and accent colours for the content of an [EntityListItem] card, picked by
-/// how dark the card's fill is.
+/// Text and accent colours for the content of an entity list card, picked
+/// by how dark the card's fill is.
 class RecordCardColors {
   const RecordCardColors._({
     required this.primaryText,

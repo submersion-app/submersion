@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
@@ -13,7 +14,11 @@ import 'package:submersion/shared/widgets/record_list_chevron.dart';
 /// row's chevron gutter stands in for the start side, as for the detailed
 /// card, with the compact card's 2 dp between rows.
 const EdgeInsetsGeometry kFramedCompactEquipmentTileMargin =
-    EdgeInsetsDirectional.only(end: 16, top: 2, bottom: 2);
+    EdgeInsetsDirectional.only(
+      end: Spacing.s16,
+      top: Spacing.s2,
+      bottom: Spacing.s2,
+    );
 
 /// Two-line compact card for the equipment list (issue #5542), laid out like
 /// the compact site and dive cards.
@@ -86,8 +91,7 @@ class CompactEquipmentListTile extends ConsumerWidget {
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
-      addSemantics: false,
-      // One node for the whole card, as on the detailed card.
+      // One button node for the whole card, as on the detailed card.
       wrapInk: (ink) => MergeSemantics(child: ink),
       child: RecordListChevronRow(
         chevronSize: RecordListChevron.compactSize,
@@ -98,7 +102,7 @@ class CompactEquipmentListTile extends ConsumerWidget {
               isSelectionMode: isSelectionMode,
               isChecked: isChecked,
               onChanged: onCheckChanged,
-              gap: 8,
+              gap: Spacing.s8,
             ),
             Expanded(
               child: Column(
@@ -116,7 +120,7 @@ class CompactEquipmentListTile extends ConsumerWidget {
                     end: ends.type,
                   ),
                   if (detail != null || ends.badge != null) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: Spacing.s2),
                     EquipmentEndAlignedLine(
                       lead: detail == null
                           ? const SizedBox.shrink()
