@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -229,7 +230,7 @@ void main() {
       expect(
         find.ancestor(
           of: find.byType(DiveListItem),
-          matching: find.byType(Card),
+          matching: find.byType(EntityListItem),
         ),
         findsNothing,
       );
@@ -251,7 +252,7 @@ void main() {
         find
             .descendant(
               of: find.byType(DiveListItem).first,
-              matching: find.byType(Card),
+              matching: find.byType(EntityListItem),
             )
             .first,
       );
