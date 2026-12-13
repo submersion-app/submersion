@@ -48,7 +48,9 @@ void main() {
     expect(dive['waterType'], 'fresh');
     expect(dive['rating'], 4);
     expect(dive['entryMethod'], 'shore');
-    expect(dive['weatherDescription'], 'Regen');
+    // A recognised weather word fills the structured field (#5578).
+    expect(dive['precipitation'], 'rain');
+    expect(dive.containsKey('weatherDescription'), isFalse);
     expect(dive['currentStrength'], 'moderate');
     expect(dive['surfaceConditions'], 'Kleine Wellen');
     expect(dive['surfaceInterval'], const Duration(hours: 1, minutes: 54));
