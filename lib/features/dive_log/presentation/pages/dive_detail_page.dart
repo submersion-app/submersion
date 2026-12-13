@@ -133,7 +133,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
-import 'package:submersion/shared/widgets/private_content_scope.dart';
+import 'package:submersion/shared/widgets/private_capture_boundary.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:uuid/uuid.dart';
 
@@ -599,46 +599,43 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
         layout.pagePadding,
         layout.pagePadding,
       ),
-      child: RepaintBoundary(
+      // Near-miss reports never leave the device, so they stand aside while
+      // the page is captured as an image.
+      child: PrivateCaptureBoundary(
         key: _pageExportKey,
-        // Near-miss reports never leave the device, so they stand aside
-        // while the page is captured as an image.
-        child: PrivateContentScope(
-          hidden: _capturingPage,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DiveDetailHeaderBlock(
-                stored: dive,
-                shown: shown,
-                embedded: widget.embedded,
-                creating: isCreating,
-                onMarkLogged: () => _runOperation(() => _markAsLogged(dive)),
-                onDownloadDraft: _downloadForDraft,
-                onSurfaceDraft: () => _runOperation(() => _surfaceDraft(dive)),
-              ),
-              // No gap here: the section list puts one card gap above every
-              // section, the first included (issue #5539).
-              // Configurable sections in user-defined order, the dive profile
-              // chart among them, with the card pairs (Deco+Tissue,
-              // Cylinders+Gas consumption, Details+Conditions, GPS+Tide,
-              // Weights+Buoyancy, Buddies+Signatures) laid out side by side
-              // when the pane is wide enough. Gauge dives hide
-              // gas/deco sections (deco status, tissue loading, SAC segments,
-              // cylinders). The list layout folds each section to a header row.
-              // They build in the same frame as the header, on a phone as in
-              // the desktop pane, so the visible page appears at once (#3538).
-              DiveDetailSectionList(
-                dive: shown,
-                profileSection: _profileSectionFor(dive.id),
-                safetyReviewKey: _safetyReviewSectionKey,
-                notesKey: _notesSectionKey,
-                retention: _analysisRetention,
-                actions: _sectionActions,
-              ),
-              const SizedBox(height: 32),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DiveDetailHeaderBlock(
+              stored: dive,
+              shown: shown,
+              embedded: widget.embedded,
+              creating: isCreating,
+              onMarkLogged: () => _runOperation(() => _markAsLogged(dive)),
+              onDownloadDraft: _downloadForDraft,
+              onSurfaceDraft: () => _runOperation(() => _surfaceDraft(dive)),
+            ),
+            // No gap here: the section list puts one card gap above every
+            // section, the first included (issue #5539).
+            // Configurable sections in user-defined order, the dive profile
+            // chart among them, with the card pairs (Deco+Tissue,
+            // Cylinders+Gas consumption, Details+Conditions, GPS+Tide,
+            // Weights+Buoyancy, Buddies+Signatures) laid out side by side
+            // when the pane is wide enough. Gauge dives hide
+            // gas/deco sections (deco status, tissue loading, SAC segments,
+            // cylinders). The list layout folds each section to a header row.
+            // They build in the same frame as the header, on a phone as in
+            // the desktop pane, so the visible page appears at once (#3538).
+            DiveDetailSectionList(
+              dive: shown,
+              profileSection: _profileSectionFor(dive.id),
+              safetyReviewKey: _safetyReviewSectionKey,
+              notesKey: _notesSectionKey,
+              retention: _analysisRetention,
+              actions: _sectionActions,
+            ),
+            const SizedBox(height: 32),
+          ],
         ),
       ),
     );
