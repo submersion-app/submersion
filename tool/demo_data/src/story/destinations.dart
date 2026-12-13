@@ -444,7 +444,7 @@ const tripDestinations = <Destination>[
     label: 'San Andrés',
     country: 'Colombia',
     siteCountryCode: 'CO',
-    region: 'Archipelago of Saint Andréws',
+    region: 'San Andrés and Providencia',
     waterTempC: (26.0, 29.0),
     freshwater: false,
     nameRegion: 'es',

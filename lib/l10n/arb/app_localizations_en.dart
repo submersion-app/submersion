@@ -6876,9 +6876,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Log Dive';
 
   @override
-  String get dashboard_quickActions_planDive => 'Plan Dive';
-
-  @override
   String get dashboard_recentDives_empty => 'No dives logged yet';
 
   @override
@@ -9741,7 +9738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'Log Dive Manually';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Plan a dive';
+  String get diveLog_listPage_bottomSheet_planDive => 'Log in advance';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25528,6 +25525,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Satellite water conditions at the site';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Your other sites and built-in sites close by';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Species seen at this site';
 
@@ -38154,7 +38155,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Select Trip';
 
   @override
-  String get trips_detail_dives_planDive => 'Plan dive';
+  String get trips_detail_dives_planDive => 'Log a dive in advance';
 
   @override
   String get trips_picker_section_diveDate => 'On this dive\'s date';
@@ -70270,7 +70271,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.';
+      'Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -70311,7 +70312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Site options';
 
   @override
-  String get trips_siteWishes_planDive => 'Plan a dive here';
+  String get trips_siteWishes_planDive => 'Log a dive here in advance';
 
   @override
   String get trips_siteWishes_openDive => 'Open dive';

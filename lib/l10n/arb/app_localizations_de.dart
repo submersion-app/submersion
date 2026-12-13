@@ -6979,9 +6979,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Tauchgang erfassen';
 
   @override
-  String get dashboard_quickActions_planDive => 'Tauchgang planen';
-
-  @override
   String get dashboard_recentDives_empty => 'Noch keine Tauchgänge erfasst';
 
   @override
@@ -9881,7 +9878,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchgang manuell erfassen';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Tauchgang planen';
+  String get diveLog_listPage_bottomSheet_planDive => 'Vorab erfassen';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25865,6 +25862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Satellitengestützte Wasserbedingungen am Tauchplatz';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Deine anderen Tauchplätze und eingebaute Tauchplätze in der Nähe';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'An diesem Tauchplatz gesichtete Arten';
 
@@ -38702,7 +38703,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reise auswählen';
 
   @override
-  String get trips_detail_dives_planDive => 'Tauchgang planen';
+  String get trips_detail_dives_planDive => 'Tauchgang vorab erfassen';
 
   @override
   String get trips_picker_section_diveDate => 'Am Datum dieses Tauchgangs';
@@ -71203,7 +71204,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
+      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Erfasse an jedem vorab einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -71244,7 +71245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Optionen für den Platz';
 
   @override
-  String get trips_siteWishes_planDive => 'Hier einen Tauchgang planen';
+  String get trips_siteWishes_planDive => 'Hier einen Tauchgang vorab erfassen';
 
   @override
   String get trips_siteWishes_openDive => 'Tauchgang öffnen';
