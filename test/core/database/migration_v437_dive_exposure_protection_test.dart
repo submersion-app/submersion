@@ -39,7 +39,7 @@ void main() {
   });
 
   test('the new column kept the floor', () {
-    // The floor moved to 441 with trips without dates (#5287); this rung
+    // The floor moved to 442 with trips without dates (#5287); this rung
     // still did not move it.
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(437));
   });

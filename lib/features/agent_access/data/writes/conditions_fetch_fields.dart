@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase, Dive;
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
     show conditionsGapColumns;
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// The dive fields, by document key, that fetched [weather] gives the dive
@@ -65,12 +67,49 @@ Map<String, Object?>? conditionsFetchFields(
       if (stored[key] == null && value != null) key: value,
   };
 
+  // Fog and thunderstorm from the code, as the app's writers derive them
+  // (issue #5578): named only when the set changes.
+  final storedConditions = decodeWeatherConditions(row.weatherConditions);
+  Map<String, Object?> conditions(Set<WeatherCondition> next) =>
+      setEquals(next, storedConditions)
+      ? const {}
+      : {
+          'weather_conditions': [
+            for (final c in WeatherCondition.values)
+              if (next.contains(c)) c.name,
+          ],
+        };
+
   if (refetch) {
     if (fetched.values.every((value) => value == null)) return null;
-    return {...fetched, ...filled(fillOnly), ...stamp};
+    // A replace swaps what the old code implied for what the new one does;
+    // the diver's own picks stay.
+    return {
+      ...fetched,
+      ...filled(fillOnly),
+      ...stamp,
+      ...conditions({
+        ...storedConditions.difference(
+          weatherConditionsForCode(row.weatherCode),
+        ),
+        ...weatherConditionsForCode(weather.weatherCode),
+      }),
+    };
   }
   final fields = filled({...fetched, ...fillOnly});
   if (fields.isEmpty) return const {};
+  // A fill adds them only beside a code it writes, on a dive without a sky
+  // of its own (a sky the diver set drops the code).
+  if (fields.containsKey('weather_code') &&
+      row.cloudCover == null &&
+      row.precipitation == null) {
+    fields.addAll(
+      conditions({
+        ...storedConditions,
+        ...weatherConditionsForCode(weather.weatherCode),
+      }),
+    );
+  }
   // A sky the planner sees change clears the code, as the editor's does; a
   // fill keeps the stored one, as the app's fill does, so it names it.
   final keepsCode =

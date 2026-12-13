@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/suggested_text_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/weather_conditions_row.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -320,6 +321,14 @@ class _DiveEnvironmentCardEditorState
         displayName: (value) => value.localizedName(l10n),
         onChanged: (value) {
           session.set(divePrecipitationField, value);
+          weatherSkyEdited(session);
+        },
+      ),
+      WeatherConditionsRow(
+        label: l10n.diveLog_edit_label_weatherConditions,
+        value: session.valueOf(diveWeatherConditionsField),
+        onChanged: (value) {
+          session.set(diveWeatherConditionsField, value);
           weatherSkyEdited(session);
         },
       ),

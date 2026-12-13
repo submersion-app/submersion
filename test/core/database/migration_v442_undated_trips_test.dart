@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
-/// Schema v441 (issue #5287): a trip can have no dates. `trips.start_date`
+/// Schema v442 (issue #5287): a trip can have no dates. `trips.start_date`
 /// and `trips.end_date` lose NOT NULL (a table rebuild), and checklist items
 /// keep their template offset in `due_offset_days` so an item applied to an
 /// undated trip gets its due date once the trip is dated.
@@ -75,12 +75,12 @@ void main() {
     };
   }
 
-  test('v441 is in the ladder and raises the sync floor to 441', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(441));
-    expect(AppDatabase.migrationVersions, contains(441));
+  test('v442 is in the ladder and raises the sync floor to 442', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(442));
+    expect(AppDatabase.migrationVersions, contains(442));
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(441),
+      greaterThanOrEqualTo(442),
     );
   });
 
@@ -165,7 +165,7 @@ void main() {
     expect(item.data['due_offset_days'], isNull);
   });
 
-  test('running the v441 helpers again changes nothing', () async {
+  test('running the v442 helpers again changes nothing', () async {
     final db = open();
     addTearDown(db.close);
     await db.assertUndatedTripsSchemaForTest();

@@ -277,6 +277,8 @@ class ExcelExportService {
       'Boat Captain',
       'Surface Conditions',
       ...swellHeaders(depthUnit),
+      // Appended after every earlier column (issue #5578).
+      'Weather Conditions',
     ];
 
     for (var col = 0; col < headers.length; col++) {
@@ -329,6 +331,10 @@ class ExcelExportService {
         dive.boatCaptain ?? '',
         dive.surfaceConditions ?? '',
         ...swellCells(dive, depthUnit),
+        [
+          for (final c in WeatherCondition.values)
+            if (dive.weatherConditions.contains(c)) c.displayName,
+        ].join(', '),
       ];
 
       for (var col = 0; col < rowData.length; col++) {

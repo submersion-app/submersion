@@ -4,7 +4,7 @@
 
 **Goal:** A trip can have no dates (both or neither), listed in its own "Not dated yet" section, with every date reader making a deliberate choice for it.
 
-**Architecture:** `trips.start_date`/`end_date` become nullable (schema v441, table rebuild through the existing `_dropNotNullByRebuild` helper) and `Trip.startDate`/`endDate` become `DateTime?`, so the compiler finds every Dart reader. Raw SQL readers are swept by grep. A convergent repair dates any undated trip that has dives; checklist items keep their template offset so they get due dates once the trip is dated.
+**Architecture:** `trips.start_date`/`end_date` become nullable (schema v442, table rebuild through the existing `_dropNotNullByRebuild` helper) and `Trip.startDate`/`endDate` become `DateTime?`, so the compiler finds every Dart reader. Raw SQL readers are swept by grep. A convergent repair dates any undated trip that has dives; checklist items keep their template offset so they get due dates once the trip is dated.
 
 **Tech Stack:** Flutter, Drift (SQLite), Riverpod, flutter_test, ARB l10n (12 locales).
 
@@ -12,8 +12,8 @@
 
 ## Global Constraints
 
-- Schema version 441 (`currentSchemaVersion` 440 to 441). Planned as 440; main then took 439 (#5653) and 440 (#5543), and #5647 claims 438. Append 441 to `migrationVersions`.
-- `minimumCompatibleSchemaVersion` 433 to 441, with a doc paragraph in the existing style.
+- Schema version 442 (`currentSchemaVersion` 441 to 442). Planned as 440; main then took 439 (#5653), 440 (#5543) and 441 (#5578), and #5647 claims 438. Append 442 to `migrationVersions`.
+- `minimumCompatibleSchemaVersion` 433 to 442, with a doc paragraph in the existing style.
 - Both or neither: a trip has both dates or none, never one.
 - No placeholder dates anywhere, in storage or in memory.
 - Trip dates stay in their current frame (local midnight epoch ms, as `tripFromRow` decodes them); dives stay wall-clock-as-UTC.
@@ -32,12 +32,12 @@
 
 ---
 
-### Task 1: Schema v441 and sync floor
+### Task 1: Schema v442 and sync floor
 
 **Files:**
 - Modify: `lib/core/database/tables/trip_tables.dart` (`Trips.startDate`, `Trips.endDate` to `integer().nullable()()`; `TripChecklistItems` gains `IntColumn get dueOffsetDays => integer().nullable()();` with a doc line: days before the trip start, from the template, kept so an item applied to an undated trip gets its due date once dated)
 - Create: `lib/core/database/migrations/helpers/undated_trip_migrations.dart` (part file, extension on the database like its neighbours)
-- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (rung 441 after 440), `lib/core/database/database.dart` (version, floor, `migrationVersions`, part directive), `lib/core/database/migrations/before_open_table_backstops.dart` only if it asserts the trips shape
+- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (rung 442 after 441), `lib/core/database/database.dart` (version, floor, `migrationVersions`, part directive), `lib/core/database/migrations/before_open_table_backstops.dart` only if it asserts the trips shape
 - Test: `test/core/database/migrations/undated_trips_migration_test.dart`
 
 **Interfaces:**
@@ -45,10 +45,10 @@
 
 - [ ] **Step 1: Write failing tests**: open a v437-shaped DB fixture (follow the nearest existing rung test for how fixtures are built), insert a trip and a checklist item, migrate; assert `PRAGMA table_info(trips)` reports `notnull = 0` for both date columns, the trip row's values are unchanged, an `INSERT` with NULL dates succeeds, the trips indexes and triggers listed in `sqlite_master` before the rung are all still present, a child row referencing the trip survives, and `trip_checklist_items` has `due_offset_days`. Run the rung twice: no error (idempotent).
 - [ ] **Step 2: Run** `flutter test test/core/database/migrations/undated_trips_migration_test.dart`; expect FAIL.
-- [ ] **Step 3: Implement** the helper, the rung (`if (from < 441) await _assertTripDatesNullable(); await _assertChecklistItemDueOffsetColumn(); await reportProgress();` with a comment naming #5287 and the claimed numbers), the table changes, the version and floor. `_dropNotNullByRebuild` is library-private to the database library; the new part file can call it.
+- [ ] **Step 3: Implement** the helper, the rung (`if (from < 442) await _assertTripDatesNullable(); await _assertChecklistItemDueOffsetColumn(); await reportProgress();` with a comment naming #5287 and the claimed numbers), the table changes, the version and floor. `_dropNotNullByRebuild` is library-private to the database library; the new part file can call it.
 - [ ] **Step 4: Regenerate** `dart run build_runner build --delete-conflicting-outputs` (unfiltered, in the background with a timeout); fix `tripFromRow`/`tripFromData` compile only as far as needed to build (Task 2 owns their behaviour).
 - [ ] **Step 5: Run** the test; expect PASS. Also run any existing schema-version pin test that fails on the version bump (find with grep for `437` under `test/core/database`).
-- [ ] **Step 6: Commit** `feat(trips): make trip dates nullable in schema v441`.
+- [ ] **Step 6: Commit** `feat(trips): make trip dates nullable in schema v442`.
 
 ### Task 2: Nullable trip dates in the domain and repository
 

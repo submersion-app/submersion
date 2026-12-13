@@ -32,6 +32,8 @@ import 'package:submersion/features/species_id/data/repositories/dive_place_repo
 import 'package:submersion/features/species_id/data/services/unfinished_scan_sweep.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 import '../../../helpers/temp_dir.dart';
@@ -364,6 +366,24 @@ void main() {
       await initCarryOnCutoffAtLaunch(container);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getInt(carryOnCutoffKey), isNotNull);
+    });
+
+    test('on Linux it looks for ffmpeg before deciding (#5195)', () async {
+      final prefs = await SharedPreferences.getInstance();
+      var probes = 0;
+      final container = make(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          installedSpeciesPackProvider.overrideWith((ref) async => null),
+          isLinuxPlatformProvider.overrideWithValue(true),
+          ffmpegProbeProvider.overrideWithValue(() async {
+            probes++;
+            return false;
+          }),
+        ],
+      );
+      expect(await container.read(unfinishedScanResumerProvider)(), 0);
+      expect(probes, 1);
     });
 
     test('with no pack installed nothing is carried on', () async {

@@ -220,7 +220,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
 
-    // v441 backstop: nullable trip dates and checklist due offsets (issue
+    // v442 backstop: nullable trip dates and checklist due offsets (issue
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
   }

@@ -30,6 +30,7 @@ extension DiveFieldLabels on DiveField {
     DiveField.windSpeed => l10n.enum_diveField_windSpeed,
     DiveField.cloudCover => l10n.enum_diveField_cloudCover,
     DiveField.precipitation => l10n.enum_diveField_precipitation,
+    DiveField.weatherConditions => l10n.enum_diveField_weatherConditions,
     DiveField.humidity => l10n.enum_diveField_humidity,
     DiveField.weatherDescription => l10n.enum_diveField_weatherDescription,
     DiveField.primaryGas => l10n.enum_diveField_primaryGas,
@@ -103,6 +104,7 @@ extension DiveFieldLabels on DiveField {
     DiveField.windSpeed => l10n.enum_diveField_windSpeed_short,
     DiveField.cloudCover => l10n.enum_diveField_cloudCover_short,
     DiveField.precipitation => l10n.enum_diveField_precipitation_short,
+    DiveField.weatherConditions => l10n.enum_diveField_weatherConditions_short,
     DiveField.humidity => l10n.enum_diveField_humidity_short,
     DiveField.weatherDescription =>
       l10n.enum_diveField_weatherDescription_short,

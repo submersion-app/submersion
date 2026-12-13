@@ -1,6 +1,6 @@
 part of '../app_database_migrations.dart';
 
-/// Trips without dates (issue #5287, v441). Idempotent, so it serves as the
+/// Trips without dates (issue #5287, v442). Idempotent, so it serves as the
 /// rung and the beforeOpen backstop.
 extension UndatedTripMigrations on AppDatabase {
   Future<void> _assertUndatedTripsSchema() async {
@@ -19,7 +19,7 @@ extension UndatedTripMigrations on AppDatabase {
     });
   }
 
-  /// Test hook: re-assert the v441 schema on demand, to prove it is
+  /// Test hook: re-assert the v442 schema on demand, to prove it is
   /// idempotent.
   Future<void> assertUndatedTripsSchemaForTest() => _assertUndatedTripsSchema();
 }

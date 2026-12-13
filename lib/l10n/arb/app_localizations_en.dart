@@ -31293,6 +31293,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suggests the species in your photos. Runs on this device. Your photos never leave it.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Install ffmpeg to identify species in your videos too.';
+
+  @override
   String get settings_speciesId_model => 'Model';
 
   @override
@@ -42206,6 +42210,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitation';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Weather Conditions';
+
+  @override
   String get diveLog_edit_label_humidity => 'Humidity';
 
   @override
@@ -42245,6 +42252,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitation';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Weather Conditions';
 
   @override
   String get diveLog_detail_label_humidity => 'Humidity';
@@ -42316,6 +42326,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hail';
+
+  @override
+  String get enum_weatherCondition_fog => 'Fog';
+
+  @override
+  String get enum_weatherCondition_haze => 'Haze';
+
+  @override
+  String get enum_weatherCondition_storm => 'Storm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Thunderstorm';
 
   @override
   String get columnConfig_title => 'Dive Details List Fields';
@@ -48904,6 +48926,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitation';
 
   @override
+  String get enum_diveField_weatherConditions => 'Weather Conditions';
+
+  @override
   String get enum_diveField_humidity => 'Humidity';
 
   @override
@@ -49091,6 +49116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Conditions';
 
   @override
   String get enum_diveField_humidity_short => 'Humid';
@@ -60868,6 +60896,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rain, snow and other precipitation on your dives';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Weather Conditions';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Fog, haze and storms on your dives; a dive with several counts under each';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Wind Speed';
 
   @override
@@ -63368,6 +63404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_exposureProtection => 'Exposure protection';
 
   @override
+  String get query_dives_weatherConditions => 'Weather conditions';
+
+  @override
   String get query_dives_favorite => 'Favorite';
 
   @override
@@ -64466,6 +64505,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'precipitation';
+
+  @override
+  String get rules_field_weatherConditions => 'weather conditions';
 
   @override
   String get rules_field_humidity => 'humidity';

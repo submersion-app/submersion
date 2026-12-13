@@ -171,8 +171,9 @@ class MediaIdentificationService {
   /// the identify-on-open toggle, since the diver asked for the run.
   final bool Function() _runEnabled;
 
-  /// Whether videos are scanned here: not on Linux, which has no video
-  /// player, so neither the viewer nor a Find species run reads a video.
+  /// Whether videos are scanned here: not on the web, nor on Linux without
+  /// `ffmpeg`, so there neither the viewer nor a Find species run reads a
+  /// video.
   final bool Function() _videoRuns;
 
   /// Moves when another logbook is opened: what an analysis found for the

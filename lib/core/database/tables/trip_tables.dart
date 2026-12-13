@@ -20,7 +20,7 @@ class Trips extends Table {
   TextColumn get name => text()();
 
   /// The first day as local midnight epoch ms, or null for a trip not dated
-  /// yet. Null only with end_date (v441, issue #5287).
+  /// yet. Null only with end_date (v442, issue #5287).
   IntColumn get startDate => integer().nullable()();
 
   /// The last day as local midnight epoch ms, or null for a trip not dated
@@ -432,9 +432,9 @@ class TripChecklistItems extends Table {
   /// Absolute due date, resolved from the template offset at apply time.
   IntColumn get dueDate => integer().nullable()();
 
-  /// The template's offset, days before the trip start (v441, issue
+  /// The template's offset, days before the trip start (v442, issue
   /// #5287). Kept so an item applied to an undated trip gets its due date
-  /// once the trip is dated; null for an item made by hand or before v441.
+  /// once the trip is dated; null for an item made by hand or before v442.
   IntColumn get dueOffsetDays => integer().nullable()();
 
   /// The tick, ignored while equipment_id names gear the trip can pack,

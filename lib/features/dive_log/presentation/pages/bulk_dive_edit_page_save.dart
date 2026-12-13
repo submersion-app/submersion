@@ -38,6 +38,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       windDirection: _windDirection?.name,
       cloudCover: _cloudCover?.name,
       precipitation: _precipitation?.name,
+      weatherConditions: encodeWeatherConditions(_weatherConditions),
       humidity: _savedNumber(_humidityController),
       weatherDescription: _weatherDescriptionController.text.isNotEmpty
           ? _weatherDescriptionController.text

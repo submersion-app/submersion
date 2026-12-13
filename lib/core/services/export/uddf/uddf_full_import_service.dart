@@ -31,6 +31,7 @@ import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
@@ -2217,6 +2218,12 @@ class UddfFullImportService {
           diveData['surfacePressure'] = pascal / 100000;
         }
       }
+
+      // Weather conditions, one element each (issue #5578).
+      final conditions = parseWeatherConditionNames(
+        beforeElement.findElements('weathercondition').map((e) => e.innerText),
+      );
+      if (conditions.isNotEmpty) diveData['weatherConditions'] = conditions;
 
       // Parse surface interval before dive
       final surfaceIntervalElement = beforeElement
