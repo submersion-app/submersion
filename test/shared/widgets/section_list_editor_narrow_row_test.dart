@@ -12,6 +12,8 @@ void main() {
     final moved = <(String, String?, List<String>)>[];
     await tester.pumpWidget(
       MaterialApp(
+        // The menu labels asserted below are the English framework strings.
+        locale: const Locale('en'),
         home: Scaffold(
           body: Center(
             child: SizedBox(
