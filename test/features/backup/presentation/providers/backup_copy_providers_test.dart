@@ -19,7 +19,10 @@ import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/encrypting_cloud_storage_provider.dart';
 import 'package:submersion/core/services/sync/crypto/encryption_key_store.dart';
+import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
+import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/extra_copy_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -425,5 +428,28 @@ void main() {
         isA<EncryptingCloudStorageProvider>(),
       );
     });
+  });
+
+  // Issue #5675: the backup service the app uses is handed the resolver, so
+  // an old extra copy in an account no longer copied to is reached.
+  test('backupServiceProvider reaches old extra copies by roster', () async {
+    final c = await container(
+      const {},
+      roster: _Roster([_row('acct-b', AccountKind.s3)]),
+    );
+    final old = BackupRecord(
+      id: 'old',
+      filename: 'submersion_backup_old.db',
+      timestamp: DateTime(2026),
+      sizeBytes: 3,
+      location: BackupLocation.local,
+      extraCloudCopies: const [
+        ExtraCloudCopy(accountId: 'acct-b', fileId: 'f'),
+      ],
+    );
+
+    await c.read(backupServiceProvider).deleteBackup(old);
+
+    expect(adapter.built, ['acct-b']);
   });
 }

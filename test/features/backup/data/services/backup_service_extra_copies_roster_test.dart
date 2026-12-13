@@ -161,6 +161,46 @@ void main() {
     return record;
   }
 
+  // Review of #5681: a destination whose row was still being looked up
+  // when the service was built is confirmed by the roster at upload time,
+  // rather than missed.
+  group('writing a backup', () {
+    test('copies to a destination still being looked up', () async {
+      final record = await service(
+        extras: const [
+          ExtraCopyDestination('git-row', null),
+          ExtraCopyDestination('db-row', null),
+        ],
+        // The accounts themselves, which take uploads, not handles.
+        resolver: (id) async => roster[id],
+      ).performBackup();
+
+      expect(record.extraCloudCopies.map((c) => c.accountId), [
+        'git-row',
+        'db-row',
+      ]);
+      expect(git.names, [record.filename]);
+      expect(dropbox.names, [record.filename]);
+      expect(preferences.getSettings().lastExtraCopyMissingIds, isEmpty);
+    });
+
+    test('a destination the roster no longer has is still missed', () async {
+      roster.remove('git-row');
+
+      final record = await service(
+        extras: const [
+          ExtraCopyDestination('git-row', null),
+          ExtraCopyDestination('db-row', null),
+        ],
+        resolver: (id) async => roster[id],
+      ).performBackup();
+
+      expect(record.extraCloudCopies.map((c) => c.accountId), ['db-row']);
+      expect(git.names, isEmpty);
+      expect(preferences.getSettings().lastExtraCopyMissingIds, ['git-row']);
+    });
+  });
+
   group('removing a backup', () {
     test('a copy in an account no longer copied to is deleted', () async {
       final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
@@ -368,6 +408,19 @@ void main() {
     expect(deleted, 2);
     expect(git.names, ['submersion_backup_b.sbe']);
     expect(dropbox.names, isEmpty);
+  });
+
+  test('an unreadable history still clears the extra destinations', () async {
+    await stored(git, 'submersion_backup_x.db');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('backup_history', '[{"truncated');
+
+    final deleted = await service(
+      extras: [ExtraCopyDestination('git-row', git)],
+    ).deletePlaintextCloudBackups();
+
+    expect(deleted, 1);
+    expect(git.names, isEmpty);
   });
 
   test('restore fetches a copy from an account no longer copied to', () async {

@@ -10,7 +10,9 @@ class ExtraCopyDestination {
   final String accountId;
 
   /// Null when this device cannot reach the account (a row the roster no
-  /// longer has, or no adapter for its kind): its copy is then missed.
+  /// longer has, still being looked up, or no adapter for its kind). The
+  /// backup service then asks its [CopyAccountResolver]; a row the roster
+  /// does not confirm gets no copy.
   final CloudStorageProvider? provider;
 }
 

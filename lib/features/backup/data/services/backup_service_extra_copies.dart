@@ -25,7 +25,11 @@ extension _ExtraCopies on BackupService {
     for (final destination in _extraCopies) {
       final accountId = destination.accountId;
       if (accountId == mainAccountId) continue;
-      final provider = destination.provider;
+      // A destination built while its row was still being looked up comes
+      // with no provider: the roster confirms the row now (issue #5675), so
+      // the copy is not missed, and a row it no longer has still gets none.
+      final provider =
+          destination.provider ?? await _copyProviderFor(accountId);
       if (provider == null) {
         _log.warning('Extra backup copy skipped, account unreachable');
         missed.add(accountId);
@@ -171,12 +175,25 @@ extension _ExtraCopies on BackupService {
   }
 
   /// Every account old copies in the history went to that this device can
-  /// still reach, beside the extra destinations, one provider each.
+  /// still reach, beside the extra destinations, one provider each. An
+  /// unreadable history leaves the extra destinations alone, so the caller
+  /// still clears them and the main copy.
   Future<Iterable<CloudStorageProvider>> _accountsHoldingExtraCopies() async {
     final accounts = Set<CloudStorageProvider>.identity()
       ..addAll(_reachableExtraProviders);
+    final List<BackupRecord> history;
+    try {
+      history = _preferences.getHistory();
+    } catch (e, stack) {
+      _log.warning(
+        'Could not read the backup history for the accounts of its copies',
+        error: e,
+        stackTrace: stack,
+      );
+      return accounts;
+    }
     final ids = {
-      for (final record in _preferences.getHistory())
+      for (final record in history)
         for (final copy in record.extraCloudCopies) copy.accountId,
     };
     for (final id in ids) {

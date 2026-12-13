@@ -319,6 +319,28 @@ void main() {
       expect(pinned, isEmpty);
     });
 
+    test('with sync encryption on and the key here it is sealed', () async {
+      final prefs = await prefsWith({});
+      await SyncPreferences(prefs).setSyncEncryptionEnabled(true);
+      await keyStore.saveKey(
+        libraryKeyId: 'lib-1',
+        mlkBytes: List<int>.generate(32, (i) => i),
+      );
+
+      final provider = await headlessCopyAccountResolver(
+        prefs: prefs,
+        encryptionKeyStore: keyStore,
+        forAccount: forAccount,
+        kindOnRoster: (_) async => AccountKind.git,
+      )('acct-git');
+
+      expect(provider, isA<EncryptingCloudStorageProvider>());
+      expect(
+        (provider as EncryptingCloudStorageProvider).inner.providerId,
+        'copy:acct-git',
+      );
+    });
+
     test('an unreadable roster throws for the service to log', () async {
       final resolve = headlessCopyAccountResolver(
         prefs: await prefsWith({}),
