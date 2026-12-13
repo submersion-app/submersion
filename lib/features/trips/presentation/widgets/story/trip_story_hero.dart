@@ -81,9 +81,14 @@ class TripStoryHero extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${units.formatDate(trip.startDate)}'
-          ' - ${units.formatDate(trip.endDate)}'
-          ' (${context.l10n.trips_detail_durationDays(trip.durationDays)})',
+          switch (trip.durationDays) {
+            final days? =>
+              '${units.formatDate(trip.startDate)}'
+                  ' - ${units.formatDate(trip.endDate)}'
+                  ' (${context.l10n.trips_detail_durationDays(days)})',
+            // A trip not dated yet (issue #5287).
+            null => context.l10n.trips_list_datesNotSet,
+          },
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

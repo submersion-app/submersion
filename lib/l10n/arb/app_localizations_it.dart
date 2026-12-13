@@ -38397,6 +38397,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna immersione in questo viaggio ancora';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Imposta le date del viaggio per aggiungere immersioni';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Imposta le date';
+
+  @override
   String get trips_sitting_notSaved => 'Non ancora salvato';
 
   @override
@@ -38670,6 +38677,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Non impostato';
 
   @override
+  String get trips_edit_clearDates => 'Rimuovi le date';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Questo viaggio ha delle immersioni, quindi mantiene le sue date. Sposta o rimuovi prima le sue immersioni.';
+
+  @override
+  String get trips_edit_label_dates => 'Date';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non impostato';
+
+  @override
   String get trips_edit_label_startDate => 'Data di inizio';
 
   @override
@@ -38758,6 +38778,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Viaggi passati';
+
+  @override
+  String get trips_list_undatedSection => 'Ancora senza date';
+
+  @override
+  String get trips_list_datesNotSet => 'Date non impostate';
 
   @override
   String get trips_list_sort_title => 'Ordina viaggi';
@@ -39827,6 +39853,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Nessun itinerario ancora. Generane uno dalle date del viaggio.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Imposta le date del viaggio per pianificarne i giorni';
 
   @override
   String get trips_itinerary_fillMissing => 'Completa i giorni mancanti';
