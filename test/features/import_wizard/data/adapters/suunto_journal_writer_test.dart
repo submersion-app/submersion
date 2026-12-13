@@ -195,6 +195,17 @@ void main() {
       expect(row['visibility_max_meters'], good.maxM);
     });
 
+    test('a failed trip scale read falls back to the water type', () async {
+      final failing = SuuntoJournalWriter(
+        readTripScales: (_) async => throw StateError('read failed'),
+      );
+      await failing.attach('d1', parsed(), diverId, scales: scales);
+      final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
     test('a dive on a trip reads on the trip scale (#5543)', () async {
       await db.customStatement(
         'INSERT INTO trips (id, name, start_date, end_date, '

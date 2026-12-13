@@ -86,6 +86,31 @@ void main() {
       },
     );
 
+    test(
+      'a custom trip scale with a missing threshold exports custom',
+      () async {
+        final now = DateTime.now();
+        final csvOutput = await readCsvFromPath(
+          await exportService.exportTripsToCsv([
+            Trip(
+              id: 'half',
+              name: 'Half',
+              startDate: DateTime(2024, 1, 1),
+              endDate: DateTime(2024, 1, 2),
+              visibilityScalePreset: VisibilityScalePreset.custom,
+              visibilityExcellentM: 8,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          ]),
+        );
+        expect(
+          csvOutput.trim().split(RegExp(r'\r?\n'))[1],
+          endsWith(',custom'),
+        );
+      },
+    );
+
     test('a custom trip scale typed in feet exports two decimals', () async {
       final now = DateTime.now();
       final csvOutput = await readCsvFromPath(

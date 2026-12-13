@@ -86,4 +86,11 @@ void main() {
     expect(scales, hasLength(1200));
     expect(scales.values.toSet(), {VisibilityScale.tropical});
   });
+
+  test('the app database wrapper reads the same', () async {
+    await insert('red', scale: 'tropical');
+    expect(await readTripVisibilityScalesFor(['red']), {
+      'red': VisibilityScale.tropical,
+    });
+  });
 }
