@@ -150,8 +150,8 @@ void main() {
           TripsCompanion.insert(
             id: 'trip-1',
             name: 'Roatan',
-            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
-            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            startDate: Value(DateTime(2026, 3, 5).millisecondsSinceEpoch),
+            endDate: Value(DateTime(2026, 3, 10).millisecondsSinceEpoch),
             createdAt: 1,
             updatedAt: 1,
           ),
