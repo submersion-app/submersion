@@ -24632,7 +24632,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver => 'own cylinder not used';
+  String get diveLog_tooltip_gasSharing_receiver => 'cylinder not used';
 
   @override
   String get info_term_gasSharing_body =>

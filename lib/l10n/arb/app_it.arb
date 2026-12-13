@@ -13330,7 +13330,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "{ratio}x il consumo abituale",
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x consumo normale",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13338,7 +13338,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "bombola propria non usata",
+  "diveLog_tooltip_gasSharing_receiver": "bombola non usata",
   "info_term_gasSharing_body": "Due subacquei respirano da una sola bombola, per esempio in un esercizio di esaurimento gas o per pareggiare il gas della squadra. L'analisi lo rileva quando due profili subacqueo hanno registrato la stessa immersione con la pressione della bombola: una bombola smette di scendere mentre l'altra scende molto più in fretta del solito, e i due subacquei sono alla stessa profondità.",
   "safetySettings_rule_highSurfaceGf": "Fattore di gradiente alto in emersione",
   "safetySettings_analyzeAll": "Analizza tutte le immersioni",

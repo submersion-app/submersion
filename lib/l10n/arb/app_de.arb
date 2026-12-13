@@ -13500,7 +13500,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "{ratio}x üblicher Gasverbrauch",
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x Normalverbrauch",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13508,7 +13508,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "eigene Flasche nicht genutzt",
+  "diveLog_tooltip_gasSharing_receiver": "Flasche ungenutzt",
   "info_term_gasSharing_body": "Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe.",
   "safetySettings_rule_highSurfaceGf": "Hoher Gradientenfaktor beim Auftauchen",
   "safetySettings_analyzeAll": "Alle Tauchgänge analysieren",

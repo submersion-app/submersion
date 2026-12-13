@@ -24891,12 +24891,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return 'a szokásos gázfogyasztás $ratio-szerese';
+    return '${ratio}x a szokásos';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver =>
-      'saját palack nem volt használatban';
+  String get diveLog_tooltip_gasSharing_receiver => 'palack használatlan';
 
   @override
   String get info_term_gasSharing_body =>

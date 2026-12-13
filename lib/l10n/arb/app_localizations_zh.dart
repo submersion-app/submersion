@@ -23706,11 +23706,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '平时耗气量的 $ratio 倍';
+    return '平时的 $ratio 倍';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver => '未使用自己的气瓶';
+  String get diveLog_tooltip_gasSharing_receiver => '气瓶未使用';
 
   @override
   String get info_term_gasSharing_body =>

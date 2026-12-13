@@ -16021,7 +16021,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "own cylinder not used",
+  "diveLog_tooltip_gasSharing_receiver": "cylinder not used",
   "info_term_gasSharing_body": "Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team's gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.",
   "safetySettings_rule_highSurfaceGf": "High surfacing gradient factor",
   "safetySettings_analyzeAll": "Analyze all dives",

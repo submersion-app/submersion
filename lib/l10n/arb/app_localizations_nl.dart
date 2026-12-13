@@ -24847,11 +24847,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '${ratio}x gebruikelijk gasverbruik';
+    return '${ratio}x normaal verbruik';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver => 'eigen fles niet gebruikt';
+  String get diveLog_tooltip_gasSharing_receiver => 'fles niet gebruikt';
 
   @override
   String get info_term_gasSharing_body =>

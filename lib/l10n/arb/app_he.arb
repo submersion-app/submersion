@@ -13330,7 +13330,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "פי {ratio} מצריכת הגז הרגילה",
+  "diveLog_tooltip_gasSharing_donor": "פי {ratio} מהרגיל",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13338,7 +13338,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "המכל האישי לא היה בשימוש",
+  "diveLog_tooltip_gasSharing_receiver": "המכל לא בשימוש",
   "info_term_gasSharing_body": "שני צוללים נושמים ממכל אחד, למשל בתרגול אוזל גז או כדי לאזן את הגז בצוות. הסקירה מזהה זאת כאשר שני פרופילי צולל תיעדו את אותה צלילה עם לחץ מכל: לחץ מכל אחד מפסיק לרדת בעוד השני יורד מהר בהרבה מהרגיל, ושני הצוללים באותו עומק.",
   "safetySettings_rule_highSurfaceGf": "פקטור גרדיאנט גבוה בעלייה לפני השטח",
   "safetySettings_analyzeAll": "נתח את כל הצלילות",

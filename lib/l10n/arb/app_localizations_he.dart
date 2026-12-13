@@ -24449,11 +24449,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return 'פי $ratio מצריכת הגז הרגילה';
+    return 'פי $ratio מהרגיל';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver => 'המכל האישי לא היה בשימוש';
+  String get diveLog_tooltip_gasSharing_receiver => 'המכל לא בשימוש';
 
   @override
   String get info_term_gasSharing_body =>

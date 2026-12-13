@@ -24962,12 +24962,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '${ratio}x üblicher Gasverbrauch';
+    return '${ratio}x Normalverbrauch';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver =>
-      'eigene Flasche nicht genutzt';
+  String get diveLog_tooltip_gasSharing_receiver => 'Flasche ungenutzt';
 
   @override
   String get info_term_gasSharing_body =>

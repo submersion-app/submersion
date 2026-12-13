@@ -111,7 +111,7 @@ void main() {
         scheme: light,
       );
 
-      expect(rows.single.value, 'own cylinder not used');
+      expect(rows.single.value, 'cylinder not used');
     });
 
     test('outside the period there is no row', () {

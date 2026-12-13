@@ -13330,7 +13330,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "{ratio}x gebruikelijk gasverbruik",
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x normaal verbruik",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13338,7 +13338,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "eigen fles niet gebruikt",
+  "diveLog_tooltip_gasSharing_receiver": "fles niet gebruikt",
   "info_term_gasSharing_body": "Twee duikers ademen uit één fles, bijvoorbeeld bij een zonder-gas-oefening of om het gas van het team gelijk te trekken. De analyse vindt dit wanneer twee duikerprofielen dezelfde duik met flesdruk hebben gelogd: de ene fles daalt niet meer terwijl de andere veel sneller daalt dan gewoonlijk, en beide duikers zijn op dezelfde diepte.",
   "safetySettings_rule_highSurfaceGf": "Hoge gradiëntfactor bij opduiken",
   "safetySettings_analyzeAll": "Alle duiken analyseren",

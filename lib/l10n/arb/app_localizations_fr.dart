@@ -25045,12 +25045,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '${ratio}x la consommation habituelle';
+    return '${ratio}x conso normale';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver =>
-      'bloc personnel non utilisé';
+  String get diveLog_tooltip_gasSharing_receiver => 'bloc non utilisé';
 
   @override
   String get info_term_gasSharing_body =>

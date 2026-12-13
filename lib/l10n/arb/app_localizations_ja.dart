@@ -24052,11 +24052,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '通常のガス消費の$ratio倍';
+    return '通常の$ratio倍';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver => '自分のシリンダーは未使用';
+  String get diveLog_tooltip_gasSharing_receiver => 'シリンダー未使用';
 
   @override
   String get info_term_gasSharing_body =>

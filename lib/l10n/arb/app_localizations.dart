@@ -39030,7 +39030,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_tooltip_gasSharing_receiver.
   ///
   /// In en, this message translates to:
-  /// **'own cylinder not used'**
+  /// **'cylinder not used'**
   String get diveLog_tooltip_gasSharing_receiver;
 
   /// No description provided for @info_term_gasSharing_body.

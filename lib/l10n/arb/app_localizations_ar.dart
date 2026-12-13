@@ -25462,12 +25462,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String diveLog_tooltip_gasSharing_donor(String ratio) {
-    return '$ratio ضعف الاستهلاك المعتاد';
+    return '$ratio ضعف المعتاد';
   }
 
   @override
-  String get diveLog_tooltip_gasSharing_receiver =>
-      'الأسطوانة الخاصة غير مستخدمة';
+  String get diveLog_tooltip_gasSharing_receiver => 'الأسطوانة غير مستخدمة';
 
   @override
   String get info_term_gasSharing_body =>

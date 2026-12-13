@@ -7189,7 +7189,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "通常のガス消費の{ratio}倍",
+  "diveLog_tooltip_gasSharing_donor": "通常の{ratio}倍",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -7197,7 +7197,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "自分のシリンダーは未使用",
+  "diveLog_tooltip_gasSharing_receiver": "シリンダー未使用",
   "info_term_gasSharing_body": "2人のダイバーが1本のシリンダーから呼吸することで、ガス切れの練習やチームのガスをそろえる場合などに行います。2つのダイバープロファイルが同じダイビングをシリンダー圧付きで記録していて、一方のシリンダーの圧力が下がらなくなり、もう一方が通常よりずっと速く下がり、2人が同じ深度にいる場合に、レビューがこれを検出します。",
   "safetySettings_rule_highSurfaceGf": "浮上時の高いグラディエントファクター",
   "safetySettings_analyzeAll": "すべてのダイブを解析",

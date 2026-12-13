@@ -13330,7 +13330,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "{ratio}x el consumo habitual",
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x consumo normal",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13338,7 +13338,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "botella propia sin usar",
+  "diveLog_tooltip_gasSharing_receiver": "botella sin usar",
   "info_term_gasSharing_body": "Dos buceadores respiran de una botella, por ejemplo en un ejercicio de falta de gas o para igualar el gas del equipo. La revisión lo detecta cuando dos perfiles de buceador registraron la misma inmersión con presión de botella: una botella deja de bajar mientras la otra baja mucho más rápido de lo habitual, y ambos buceadores están a la misma profundidad.",
   "safetySettings_rule_highSurfaceGf": "Factor de gradiente alto al salir a superficie",
   "safetySettings_analyzeAll": "Analizar todas las inmersiones",

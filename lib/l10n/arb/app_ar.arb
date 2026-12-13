@@ -13330,7 +13330,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_donor": "{ratio} ضعف الاستهلاك المعتاد",
+  "diveLog_tooltip_gasSharing_donor": "{ratio} ضعف المعتاد",
   "@diveLog_tooltip_gasSharing_donor": {
     "placeholders": {
       "ratio": {
@@ -13338,7 +13338,7 @@
       }
     }
   },
-  "diveLog_tooltip_gasSharing_receiver": "الأسطوانة الخاصة غير مستخدمة",
+  "diveLog_tooltip_gasSharing_receiver": "الأسطوانة غير مستخدمة",
   "info_term_gasSharing_body": "يتنفس غواصان من أسطوانة واحدة، مثلاً في تمرين نفاد الغاز أو لموازنة غاز الفريق. تكتشف المراجعة ذلك عندما يسجل ملفا غواصين الغطسة نفسها مع ضغط الأسطوانة: يتوقف ضغط إحدى الأسطوانتين عن الهبوط بينما يهبط ضغط الأخرى أسرع بكثير من المعتاد، والغواصان على العمق نفسه.",
   "safetySettings_rule_highSurfaceGf": "عامل تدرج مرتفع عند الصعود",
   "safetySettings_analyzeAll": "تحليل جميع الغطسات",
