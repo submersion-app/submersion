@@ -130,7 +130,7 @@ Future<int> eventCount(AppDatabase db) async {
 /// body started (a Save tap, a provider re-read a pump began) runs in the
 /// fake zone, moving only when a pump flushes it. A call awaited inside
 /// `runAsync` behind such work waits forever, because nothing pumps while
-/// `runAsync` waits (attachment_details_page_test hung so after its Save).
+/// `runAsync` waits (attachment_details_page_test hung after its Save).
 /// So the call starts in the real zone, and real time alternates with pumps
 /// until it is done. When nothing is ahead of it, the first wait is enough
 /// and nothing is pumped.
