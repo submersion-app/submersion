@@ -164,10 +164,8 @@ class LightroomScanService {
     required LightroomConnectorState state,
   }) async {
     final until = _now();
-    final dives = await _diveRepository.getDivesInRange(
-      until.subtract(pollLookback),
-      until,
-    );
+    final (:start, :end) = ConnectorScanCore.pollRange(until, pollLookback);
+    final dives = await _diveRepository.getDivesInRange(start, end);
     final summary = await scanDives(
       account: account,
       dives: dives,

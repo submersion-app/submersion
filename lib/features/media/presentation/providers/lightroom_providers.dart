@@ -15,6 +15,7 @@ import 'package:submersion/features/media/data/services/connector_scan_state.dar
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
@@ -32,6 +33,26 @@ final lightroomAuthManagerProvider = Provider<AdobeImsAuthManager>(
 final lightroomRedirectCaptureProvider = Provider<LightroomRedirectCapture>(
   (ref) => const FlutterWebAuthRedirectCapture(),
 );
+
+/// The lightroom.adobe.com page of [item], a connector row of [lightroom]
+/// or of no account (from before accounts), as the resolver reads them: a
+/// row of any other account (an Immich one, a removed one) is never
+/// Lightroom's. Null without the account here, where the catalog id lives.
+String? lightroomWebUrlOf(
+  domain.ConnectedAccount? lightroom,
+  domain.MediaItem item,
+) {
+  final assetId = item.remoteAssetId;
+  final catalogId = lightroom?.accountIdentifier;
+  final accountId = item.connectorAccountId;
+  if (item.sourceType != MediaSourceType.serviceConnector ||
+      assetId == null ||
+      catalogId == null ||
+      (accountId != null && accountId != lightroom?.id)) {
+    return null;
+  }
+  return LightroomApiClient.assetWebUrl(catalogId, assetId);
+}
 
 /// The library's Lightroom account (synced roster row), or null when none
 /// exists. Invalidate after connect/disconnect.

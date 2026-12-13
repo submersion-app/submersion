@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -481,6 +482,54 @@ void main() {
       expect(returned, isTrue);
       expect(result?.accountIdentifier, _server);
       expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('leaving while the server answers still saves the key', (
+      tester,
+    ) async {
+      final answer = Completer<void>();
+      await pumpPage(
+        tester,
+        respond: (request) async {
+          await answer.future;
+          return _ada(request);
+        },
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showImmichSignInPage(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await fillForm(tester);
+      await tester.tap(_saveButton());
+      await tester.pump();
+
+      // The diver leaves before the server answers.
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.byType(ImmichSettingsPage), findsNothing);
+      answer.complete();
+      await settle(tester);
+      await settle(tester);
+
+      // An account saved without its key would ask every device to sign in.
+      final rows = await tester.runAsync(
+        () => ConnectedAccountsRepository().getAll(),
+      );
+      expect(
+        jsonDecode(
+          keychain.values[AccountCredentialsStore.keyFor(rows!.single.id)]!,
+        ),
+        {'apiKey': _key},
+      );
     });
   });
 

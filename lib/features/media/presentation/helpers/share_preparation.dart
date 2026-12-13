@@ -249,18 +249,22 @@ Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
 
 /// [item] named for the [bytes] it shares. A photo service's preview
 /// stands in where its original cannot be had (a key without
-/// `asset.download`, the server offline): those bytes are a JPEG and go out
-/// as one, under the original's name with `.jpg`, never as the HEIC or RAW
-/// the original's name says. Any other item, or bytes that are not a JPEG,
-/// keep the original's name.
+/// `asset.download`, the server offline): those bytes are a JPEG, or a WebP
+/// where the server makes its previews so, and go out as one, under the
+/// original's name with `.jpg` or `.webp`, never as the HEIC or RAW the
+/// original's name says. Any other item, or bytes of neither kind, keep the
+/// original's name.
 MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
-  if (item.sourceType != MediaSourceType.serviceConnector ||
-      item.shareMimeType == 'image/jpeg' ||
-      !_isJpeg(bytes)) {
-    return item;
-  }
+  if (item.sourceType != MediaSourceType.serviceConnector) return item;
+  final (extension, mime) = _isJpeg(bytes)
+      ? ('.jpg', 'image/jpeg')
+      : _isWebp(bytes)
+      ? ('.webp', 'image/webp')
+      : (null, null);
+  if (extension == null || item.shareMimeType == mime) return item;
   return item.copyWith(
-    originalFilename: '${p.basenameWithoutExtension(item.shareFilename)}.jpg',
+    originalFilename:
+        '${p.basenameWithoutExtension(item.shareFilename)}$extension',
   );
 }
 
@@ -270,6 +274,12 @@ bool _isJpeg(Uint8List bytes) =>
     bytes[0] == 0xFF &&
     bytes[1] == 0xD8 &&
     bytes[2] == 0xFF;
+
+/// A RIFF container whose form type is `WEBP`.
+bool _isWebp(Uint8List bytes) =>
+    bytes.length >= 12 &&
+    String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+    String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
 
 Future<String?> _filePathFor(WidgetRef ref, MediaItem item) async {
   try {

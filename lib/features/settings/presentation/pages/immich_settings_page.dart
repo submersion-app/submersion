@@ -110,36 +110,35 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
       _urlError = null;
       _keyError = null;
     });
+    // Everything the save reads, read now: the diver may leave while the
+    // server answers, and a closed page's ref throws, which would keep the
+    // synced account without its key.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final accounts = ref.read(connectedAccountsRepositoryProvider);
+    final adapter = ref.read(immichAccountAdapterProvider);
+    final httpClient = ref.read(httpClientProvider);
     try {
-      final user = await ImmichApiClient(
-        url,
-        apiKey,
-        client: ref.read(httpClientProvider),
-      ).me();
-      final account = await ref
-          .read(connectedAccountsRepositoryProvider)
-          .ensureById(
-            id: accountIdFor(
-              kind: AccountKind.immich,
-              naturalKey: immichNaturalKey(url, user.id),
-            ),
-            kind: AccountKind.immich,
-            label: Uri.parse(url).host,
-            accountIdentifier: url,
-          );
-      await ref
-          .read(immichAccountAdapterProvider)
-          .saveApiKey(account.id, apiKey);
+      final user = await ImmichApiClient(url, apiKey, client: httpClient).me();
+      final account = await accounts.ensureById(
+        id: accountIdFor(
+          kind: AccountKind.immich,
+          naturalKey: immichNaturalKey(url, user.id),
+        ),
+        kind: AccountKind.immich,
+        label: Uri.parse(url).host,
+        accountIdentifier: url,
+      );
+      await adapter.saveApiKey(account.id, apiKey);
       // The new key answered: a refusal or failure kept from an earlier
       // check no longer stands, so its health mark goes too.
-      await ref
+      await container
           .read(immichConnectorStateProvider(account.id))
           .setLastError(null);
-      ref.invalidate(immichPollProblemsProvider);
+      container.invalidate(immichPollProblemsProvider);
       // A key save changes no account row, so refresh by hand.
-      refreshAccountState(ref.invalidate);
-      _key.clear();
+      refreshAccountState(container.invalidate);
       if (!mounted) return;
+      _key.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.settings_immich_connectedAs(user.displayName)),

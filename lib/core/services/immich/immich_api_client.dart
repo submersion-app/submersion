@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/services/immich/immich_models.dart';
+import 'package:submersion/core/services/logger_service.dart';
 
 /// Why a request to an Immich server failed; the UI words it.
 enum ImmichErrorKind {
@@ -94,6 +95,8 @@ class ImmichApiClient {
   /// Ends a search whose server keeps answering with more pages.
   static const _maxPages = 50;
 
+  static final _log = LoggerService.forClass(ImmichApiClient);
+
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl/api$path').replace(queryParameters: query);
 
@@ -150,6 +153,12 @@ class ImmichApiClient {
       assets.addAll(items.map(ImmichAsset.fromJson).nonNulls);
       // Immich sends the next page number as a string, null on the last.
       page = int.tryParse('${result['nextPage']}');
+    }
+    if (page != null) {
+      // The rest is unread: say so, as the scan reports what it found.
+      _log.warning(
+        'Immich search stopped after $_maxPages pages of $_pageSize assets',
+      );
     }
     return assets;
   }

@@ -134,11 +134,11 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
   Future<void> _editAlbums() async {
     final l10n = context.l10n;
     final account = widget.account;
+    // Read before the first await: a closed page's ref throws.
     final state = ref.read(immichConnectorStateProvider(account.id));
+    final adapter = ref.read(immichAccountAdapterProvider);
     final selected = (await state.albumIds()).toSet();
-    final client = await ref
-        .read(immichAccountAdapterProvider)
-        .clientFor(account);
+    final client = await adapter.clientFor(account);
     if (!mounted || client == null) return;
     final albums = client.allAlbums();
     final result = await showDialog<Set<String>>(

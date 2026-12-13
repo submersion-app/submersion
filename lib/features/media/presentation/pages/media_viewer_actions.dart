@@ -144,17 +144,7 @@ extension _ViewerActions on _MediaViewerPageState {
     // (lightroomUiEnabled). Returning null here suppresses both the toolbar
     // button and the video-poster overlay, which are gated on this URL.
     if (!lightroomUiEnabled) return null;
-    if (item.sourceType != MediaSourceType.serviceConnector ||
-        item.remoteAssetId == null ||
-        ref.watch(immichAccountIdsProvider).contains(item.connectorAccountId)) {
-      return null;
-    }
-    final catalogId = ref
-        .watch(lightroomAccountProvider)
-        .value
-        ?.accountIdentifier;
-    if (catalogId == null) return null;
-    return LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!);
+    return lightroomWebUrlOf(ref.watch(lightroomAccountProvider).value, item);
   }
 
   /// Offered on every device: the browser signs in itself.

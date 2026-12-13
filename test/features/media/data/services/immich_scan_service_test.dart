@@ -8,6 +8,8 @@ import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/connector_scan_state.dart';
@@ -97,6 +99,21 @@ class _FakeImmich {
     200,
     headers: {'content-type': 'application/json'},
   );
+}
+
+/// Records the range a poll asks for, and holds no dives.
+class _RangeRecordingDives extends Fake implements DiveRepository {
+  DateTime? end;
+
+  @override
+  Future<List<Dive>> getDivesInRange(
+    DateTime start,
+    DateTime end, {
+    String? diverId,
+  }) async {
+    this.end = end;
+    return const [];
+  }
 }
 
 Map<String, Object?> _asset(
@@ -420,6 +437,60 @@ void main() {
       {'during-second': second.id, 'during-first': first.id},
     );
     expect(server.searches, hasLength(1));
+  });
+
+  test('prepareForDives places a photo on a dive read without its profile, '
+      'as a trip lists its dives', () async {
+    final dive = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    await ProfileSeriesRepository().insertSeries(
+      diveId: dive.id,
+      samples: [
+        for (final (ts, depth) in const [(0, 0.0), (1800, 18.0), (3600, 0.0)])
+          ProfileSample(timestamp: ts, depth: depth),
+      ],
+    );
+    expect(dive.profile, isEmpty);
+    final server = _FakeImmich(
+      timeline: [_asset('a1', '2026-07-01T10:30:00.000Z')],
+    );
+
+    final rows = await service(
+      server,
+    ).prepareForDives(account: account, dives: [dive]);
+
+    expect(rows.single.enrichment?.depthMeters, 18.0);
+  });
+
+  test('poll reads the dives up to now on the wall clock', () async {
+    SharedPreferences.setMockInitialValues({});
+    final dives = _RangeRecordingDives();
+    final scan = ImmichScanService(
+      clientFor: (_) async => ImmichApiClient(
+        'https://photos.example.com',
+        'test-key',
+        client: _FakeImmich().client,
+      ),
+      mediaRepository: mediaRepository,
+      diveRepository: dives,
+      enqueueUpload: enqueued.add,
+      // 15:00 on this device, in whatever zone it runs.
+      now: () => DateTime(2026, 12, 11, 15),
+    );
+
+    await scan.poll(
+      account: account,
+      state: ImmichConnectorState(
+        prefs: await SharedPreferences.getInstance(),
+        accountId: account.id,
+      ),
+    );
+
+    // Dive times are wall clock stored as UTC: a true instant would end
+    // the range hours early east of UTC, before the day's dives.
+    expect(dives.end, DateTime.utc(2026, 12, 11, 15));
   });
 
   test(

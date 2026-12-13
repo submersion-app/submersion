@@ -555,6 +555,24 @@ void main() {
       );
     });
 
+    test('a WebP preview (a server set to make them) goes out as a WebP', () {
+      final webp = Uint8List.fromList([
+        ...'RIFF'.codeUnits,
+        0x24, 0, 0, 0, // chunk size
+        ...'WEBPVP8 '.codeUnits,
+      ]);
+
+      final named = namedForShareBytes(
+        photo(MediaSourceType.serviceConnector),
+        webp,
+      );
+
+      expect(
+        (named.shareFilename, named.shareMimeType),
+        ('IMG_1.webp', 'image/webp'),
+      );
+    });
+
     test('an original, or another source, keeps its name', () {
       expect(
         namedForShareBytes(

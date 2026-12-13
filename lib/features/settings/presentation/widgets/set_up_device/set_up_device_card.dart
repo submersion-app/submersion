@@ -126,8 +126,8 @@ class SetUpDeviceCard extends ConsumerWidget {
     }
   }
 
-  /// The account's own sign-in when this build can run it; otherwise (a
-  /// connector, a row no account holds, a kind this build cannot sign in
+  /// The account's own sign-in when this build can run it; otherwise
+  /// (Lightroom, a row no account holds, a kind this build cannot sign in
   /// to, a lookup that failed) the page that resolves the item.
   Future<void> _signIn(
     BuildContext context,
@@ -136,7 +136,10 @@ class SetUpDeviceCard extends ConsumerWidget {
   ) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final kind = item.accountKind;
-    final group = kind == null || kind.isMediaConnector
+    // Lightroom signs in on its own page. An Immich account signs in here,
+    // to its own server: its page shows only the newest account signed in,
+    // which with two in the library may be the other one.
+    final group = kind == null || kind == AccountKind.adobeLightroom
         ? null
         : await _groupOf(container, item, kind);
     if (!context.mounted) return;

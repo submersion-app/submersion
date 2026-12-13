@@ -121,10 +121,8 @@ class ImmichScanService {
     required ConnectorScanState state,
   }) async {
     final until = _now();
-    final dives = await _diveRepository.getDivesInRange(
-      until.subtract(pollLookback),
-      until,
-    );
+    final (:start, :end) = ConnectorScanCore.pollRange(until, pollLookback);
+    final dives = await _diveRepository.getDivesInRange(start, end);
     final albumIds = await state.albumIds();
     final includePartners = await state.includePartners();
     // A background job: its links are the app's, not the diver's.
@@ -246,7 +244,7 @@ class ImmichScanService {
     final ownerId = readTimeline && !includePartners
         ? (await api.me()).id
         : null;
-    for (final span in readTimeline ? _widened(spans) : const []) {
+    for (final span in readTimeline ? widenedSearchSpans(spans) : const []) {
       final found = await api.searchByTakenRange(span.start, span.end);
       addAll([
         for (final asset in found)
@@ -307,21 +305,32 @@ class ImmichScanService {
     return false;
   }
 
+  /// The longest a merged search span grows. Dives a day apart overlap once
+  /// widened, so a diver who dives daily would otherwise chain years into
+  /// one search, which the client reads only so many pages of.
+  static const Duration maxSearchSpan = Duration(days: 7);
+
   /// [spans] each widened by [utcOffsetMargin], then merged: dives on
   /// consecutive days overlap once widened, and one search reads them all
-  /// instead of each reading its neighbour's hours again.
-  static List<ConnectorScanSpan> _widened(List<ConnectorScanSpan> spans) {
+  /// instead of each reading its neighbour's hours again. A span that would
+  /// pass [maxSearchSpan] starts a new one where the last ended, so no hour
+  /// is read twice.
+  static List<ConnectorScanSpan> widenedSearchSpans(
+    List<ConnectorScanSpan> spans,
+  ) {
     final merged = <ConnectorScanSpan>[];
     for (final span in spans) {
       final start = span.start.subtract(utcOffsetMargin);
       final end = span.end.add(utcOffsetMargin);
       final last = merged.isEmpty ? null : merged.last;
-      if (last != null && !start.isAfter(last.end)) {
-        if (end.isAfter(last.end)) {
-          merged[merged.length - 1] = (start: last.start, end: end);
-        }
-      } else {
+      if (last == null || start.isAfter(last.end)) {
         merged.add((start: start, end: end));
+      } else if (!end.isAfter(last.end)) {
+        // Read already.
+      } else if (end.difference(last.start) <= maxSearchSpan) {
+        merged[merged.length - 1] = (start: last.start, end: end);
+      } else {
+        merged.add((start: last.end, end: end));
       }
     }
     return merged;

@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -111,6 +112,18 @@ class ConnectorScanCore {
       }
     }
     return merged;
+  }
+
+  /// The dive times a poll at [now] reads, the [lookback] before it. Dive
+  /// times are wall clock stored as UTC, so the range is too: a true
+  /// instant would end it hours early east of UTC, before the dives of the
+  /// day so far.
+  static ({DateTime start, DateTime end}) pollRange(
+    DateTime now,
+    Duration lookback,
+  ) {
+    final end = asWallClockUtc(now.toLocal());
+    return (start: end.subtract(lookback), end: end);
   }
 
   /// Dive bounds with the gallery scanner's fallbacks: entry falls back to
@@ -245,12 +258,23 @@ class ConnectorScanCore {
     return rows;
   }
 
-  /// Null when [dive] has no profile.
-  Future<ConnectorDivePlacement?> _placementIn(Dive dive) async =>
-      dive.profile.isEmpty
+  /// Null when [dive] has no profile, here or stored. A list of dives (a
+  /// trip's) is read without their profiles, so an empty one is looked up;
+  /// the clock stays [dive]'s, as the sitting has it.
+  Future<ConnectorDivePlacement?> _placementIn(Dive dive) async {
+    if (dive.profile.isNotEmpty) return _placed(dive, dive.profile);
+    final stored = await _diveRepository.getDiveById(dive.id);
+    return stored == null ? null : _placed(dive, stored.profile);
+  }
+
+  /// [dive] placed by [profile]; null when the profile is empty.
+  Future<ConnectorDivePlacement?> _placed(
+    Dive dive,
+    List<DiveProfilePoint> profile,
+  ) async => profile.isEmpty
       ? null
       : (
-          profile: dive.profile,
+          profile: profile,
           clock: DiveMediaClock.forDive(
             dive,
             primarySourceEntry: await _diveRepository.getPrimarySourceEntry(
@@ -308,7 +332,7 @@ class ConnectorScanCore {
   /// Null when the dive is gone or has no profile.
   Future<ConnectorDivePlacement?> placementFor(String diveId) async {
     final dive = await _diveRepository.getDiveById(diveId);
-    return dive == null ? null : _placementIn(dive);
+    return dive == null ? null : _placed(dive, dive.profile);
   }
 
   /// [placements] caches [placementFor] per dive for one scan.

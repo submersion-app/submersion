@@ -425,15 +425,9 @@ class _ConnectorVideoItem extends ConsumerWidget {
     final isImmich = ref
         .watch(immichAccountIdsProvider)
         .contains(item.connectorAccountId);
-    final catalogId = ref
-        .watch(lightroomAccountProvider)
-        .value
-        ?.accountIdentifier;
     final url = isImmich
         ? immichWebUrlOf(immichAccounts, item)
-        : (catalogId != null && item.remoteAssetId != null)
-        ? LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!)
-        : null;
+        : lightroomWebUrlOf(ref.watch(lightroomAccountProvider).value, item);
     final openLabel = isImmich
         ? context.l10n.media_immich_openInImmich
         : context.l10n.media_lightroom_openInLightroom;
