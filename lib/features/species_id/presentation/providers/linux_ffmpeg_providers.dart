@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -12,11 +14,15 @@ final ffmpegProbeProvider = Provider<Future<bool> Function()>(
 
 /// Whether video scanning on Linux has the `ffmpeg` it needs, looked for
 /// again each time a page watching this opens (it is disposed when the page
-/// goes), so installing ffmpeg takes effect without a restart. Pages watch
-/// it to rebuild once the look is done: [visionVideoRuns] then reads the
-/// fresh [linuxFfmpegFound]. Off Linux it never looks and is false.
+/// goes) and each time the app comes back to the front, so ffmpeg installed
+/// meanwhile, typically from a terminal, counts even on a settings page that
+/// stayed open underneath. Pages watch it to rebuild once the look is done:
+/// [visionVideoRuns] then reads the fresh [linuxFfmpegFound]. Off Linux it
+/// never looks and is false.
 final linuxFfmpegCheckProvider = FutureProvider.autoDispose<bool>((ref) async {
   if (!ref.watch(isLinuxPlatformProvider)) return false;
+  final backInFront = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(backInFront.dispose);
   await ref.watch(ffmpegProbeProvider)();
   return linuxFfmpegFound;
 });

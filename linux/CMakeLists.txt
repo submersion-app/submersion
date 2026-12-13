@@ -77,7 +77,10 @@ set(OPENSSL_USE_STATIC_LIBS OFF CACHE BOOL "Whether to prefer linking to OpenSSL
 
 # media_kit_libs_linux would otherwise download mimalloc at build time and
 # replace the whole app's allocator with it (#5195). The app keeps the
-# system allocator, and the build downloads nothing.
+# system allocator, and the build downloads nothing. With this off, the
+# plugin only records a host libmimalloc.so in MIMALLOC_LIB, which nothing
+# here links; an unexpected link would also fail packaging, since
+# linux_package_deps.py refuses any soname missing from the map.
 set(MIMALLOC_USE_STATIC_LIBS OFF CACHE BOOL "" FORCE)
 
 # Generated plugin build rules, which manage building the plugins and adding
