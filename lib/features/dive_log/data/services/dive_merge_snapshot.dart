@@ -47,6 +47,7 @@ class DiveMergeSnapshot {
     this.linkedRows = const [],
     this.scenarioRows = const [],
     this.courseCreditRows = const [],
+    this.creditCourses = const {},
     this.planLinks = const [],
     this.speciesTagRows = const [],
     this.findings = const DiveFoldFindings(),
@@ -146,6 +147,10 @@ class DiveMergeSnapshot {
   /// The dives' course requirement credits and the plan links to them,
   /// which a fold moves to the dive it keeps, for an undo to put back.
   final List<CourseRequirementDiveRow> courseCreditRows;
+
+  /// The course of each requirement [courseCreditRows] credit, as it was
+  /// when captured (see `DiveFoldCredits.restore`).
+  final Map<String, String> creditCourses;
   final List<PlanDiveLink> planLinks;
 
   /// The photo species tags on [sightingRows], whose link a fold moves to
@@ -192,6 +197,7 @@ class DiveMergeSnapshot {
       db.sightings,
     )..where((t) => t.diveId.isIn(diveIds))).get();
     final credits = DiveFoldCredits(db, SyncRepository(database: db));
+    final creditRows = await credits.readCredits(diveIds);
 
     return DiveMergeSnapshot(
       mergedDiveId: mergedDiveId,
@@ -260,7 +266,10 @@ class DiveMergeSnapshot {
       scenarioRows: await (db.select(
         db.diveScenarios,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
-      courseCreditRows: await credits.readCredits(diveIds),
+      courseCreditRows: creditRows,
+      creditCourses: await credits.coursesOf({
+        for (final r in creditRows) r.requirementId,
+      }),
       planLinks: await credits.readPlanLinks(diveIds),
       speciesTagRows: await readSightingTags(db, [
         for (final r in sightingRows) r.id,

@@ -1309,6 +1309,8 @@ class DiveConsolidationService {
         snapshot.speciesTagRows,
         keptDiveId: mergedId,
       );
+      // Its findings too, whose dismissals the diver may have changed.
+      final findingsNow = await DiveFoldFindings.read(_db, [mergedId]);
 
       // Tombstone the consolidation-created child rows (ids NOT in the
       // snapshot) before deleting them. The target dive survives the undo,
@@ -1738,6 +1740,7 @@ class DiveConsolidationService {
       // the target's own included: its REPLACE above cascades those too.
       await DiveFoldCredits(_db, _sync).restore(
         credits: snapshot.courseCreditRows,
+        creditCourses: snapshot.creditCourses,
         planLinks: snapshot.planLinks,
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
@@ -1753,7 +1756,7 @@ class DiveConsolidationService {
         before: tagsNow,
         now: now,
       );
-      await snapshot.findings.restore(_db, _sync, now: now);
+      await snapshot.findings.restore(_db, _sync, now: now, since: findingsNow);
     });
 
     SyncEventBus.notifyLocalChange();

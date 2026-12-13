@@ -65,7 +65,10 @@ Future<DiveClockShift> shiftDiveClocks(
 }
 
 /// [shiftDiveClocks] as one bulk edit in its own transaction, telling sync
-/// once it has committed, for a caller that owns neither.
+/// once it has committed, for a caller that owns neither. The log's context
+/// is database-wide, so the entry is opened and closed inside the
+/// transaction: no other writer, such as a sync apply, can be filed under
+/// it.
 Future<void> shiftDiveClocksAndNotify({
   required List<String> diveIds,
   required Duration offset,
@@ -74,11 +77,11 @@ Future<void> shiftDiveClocksAndNotify({
 }) async {
   if (diveIds.isEmpty || offset == Duration.zero) return;
   final db = DatabaseService.instance.database;
-  await ChangeLogScope.bulk(
-    db,
-    label: ChangeLogLabels.bulkEdit,
-    body: () => db.transaction(
-      () => shiftDiveClocks(
+  await db.transaction(
+    () => ChangeLogScope.bulk(
+      db,
+      label: ChangeLogLabels.bulkEdit,
+      body: () => shiftDiveClocks(
         db,
         diveIds: diveIds,
         offset: offset,
@@ -90,27 +93,32 @@ Future<void> shiftDiveClocksAndNotify({
   SyncEventBus.notifyLocalChange();
 }
 
-/// Moves dive [diveId] by [offset] as the diver's own change, as the
+/// Moves dive [diveId] to start at [when] as the diver's own change, as the
 /// editor's Save does: its primary source moves with it ([shiftDiveClocks]),
 /// and its start is marked set by hand, so a resync keeps it rather than
-/// writing the file's start back (#4909). The trip is the caller's.
+/// writing the file's start back (#4909). The trip is the caller's. Nothing
+/// is written for a dive that is gone.
 ///
 /// Opens no transaction and notifies nobody.
-Future<void> moveDiveClockByHand(
-  AppDatabase db, {
-  required String diveId,
-  required Duration offset,
+Future<void> moveDiveClockTo(
+  String diveId,
+  DateTime when, {
   required DiveRowShift shiftDiveRows,
+  AppDatabase? db,
 }) async {
-  final before = await _diveRows(db, [diveId]);
+  final database = db ?? DatabaseService.instance.database;
+  final before = await _diveRows(database, [diveId]);
+  if (before.isEmpty) return;
   await shiftDiveClocks(
-    db,
+    database,
     diveIds: [diveId],
-    offset: offset,
+    offset: Duration(
+      milliseconds: when.millisecondsSinceEpoch - before.single.diveDateTime,
+    ),
     shiftDiveRows: shiftDiveRows,
     stretchTrips: false,
   );
-  await markHandSetChanges(db, before);
+  await markHandSetChanges(database, before);
 }
 
 Future<List<Dive>> _diveRows(AppDatabase db, List<String> diveIds) async => [

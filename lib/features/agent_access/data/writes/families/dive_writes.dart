@@ -562,8 +562,7 @@ class DiveWrites extends WritableEntry {
       // A revert restores the rows, and its media needs the blobs still there.
       _r.dives.bulkDeleteDives([id], holdRemoteMedia: true);
 
-  /// The clock moves as a shift, so entry and exit keep their place in it,
-  /// with the primary source and a hand-set mark, as the editor's Save.
+  /// The clock moves as the editor's Save moves it ([moveDiveClockTo]).
   Future<void> _moveTo(String id, DateTime when) async {
     final times = await _r.dives.getDiveTimesSnapshot([id]);
     if (times.isEmpty) {
@@ -573,15 +572,8 @@ class DiveWrites extends WritableEntry {
         details: {'id': id},
       );
     }
-    final offset = Duration(
-      milliseconds: when.millisecondsSinceEpoch - times.single.diveDateTime,
-    );
-    await moveDiveClockByHand(
-      DatabaseService.instance.database,
-      diveId: id,
-      offset: offset,
-      shiftDiveRows: _r.dives.bulkShiftDiveTimes,
-    );
+    final dives = _r.dives;
+    await moveDiveClockTo(id, when, shiftDiveRows: dives.bulkShiftDiveTimes);
   }
 
   /// The runtime a named exit gives the dive, measured from its entry as

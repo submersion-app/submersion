@@ -1,6 +1,8 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart'
+    show BooleanExpressionOperators, OrderingTerm, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -11,9 +13,11 @@ import 'package:submersion/features/settings/data/services/dive_time_migration_s
 import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_database.dart';
 
-/// Records the dives the service asks to relink, and links nothing.
+/// Records the dives the service asks to relink, and the Change Log entry
+/// each ask is filed under, and links nothing.
 class _RecordingLinker implements ChecklistDiveLinker {
   final calls = <({String diveId, String? diverId, DateTime diveStart})>[];
+  final operationIds = <String?>[];
 
   @override
   Future<bool> autoLinkForDive({
@@ -22,6 +26,7 @@ class _RecordingLinker implements ChecklistDiveLinker {
     required DateTime diveStart,
   }) async {
     calls.add((diveId: diveId, diverId: diverId, diveStart: diveStart));
+    operationIds.add(ChangeLogScope.currentOperationId);
     return false;
   }
 
@@ -180,6 +185,29 @@ void main() {
           ),
           isTrue,
         );
+      });
+
+      test('files the relinks under the move\'s Change Log entry', () async {
+        final linker = _RecordingLinker();
+
+        await DiveTimeMigrationService(
+          db,
+          checklistLinker: linker,
+          scheduleRefresh: (_) {},
+        ).applyOffset(diveIds: ['d1'], hours: 2);
+
+        // The newest event of the dive is the move; the first, its creation.
+        final events =
+            await (db.select(db.changeLogEvents)
+                  ..where(
+                    (t) =>
+                        t.tableName_.equals('dives') & t.recordId.equals('d1'),
+                  )
+                  ..orderBy([(t) => OrderingTerm.desc(t.id)]))
+                .get();
+        final moveEntry = events.first.operationId;
+        expect(moveEntry, isNotNull);
+        expect(linker.operationIds, [moveEntry]);
       });
     });
   });

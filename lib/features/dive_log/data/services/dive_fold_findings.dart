@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart'
+    show QualityStatus;
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 
@@ -114,11 +116,30 @@ class DiveFoldFindings {
   /// these rows and keeps their state (SafetyFindingsRepository.saveReview,
   /// QualityFindingsRepository.applyScanResults). A row whose dive is gone
   /// stays gone; a link to a dive or computer gone since is left empty.
+  ///
+  /// [since] are the findings of the dive the fold kept, read before the
+  /// undo touched it. A consolidation's target keeps its findings through
+  /// the fold, under the same ids a rescan writes, so a dismissal the diver
+  /// made or took back there since is theirs and stays. A rescan keeps a
+  /// finding's dismissal, so only the diver changes it; it can reopen a
+  /// resolved finding, which comes back resolved.
   Future<void> restore(
     AppDatabase db,
     SyncRepository sync, {
     required int now,
+    DiveFoldFindings since = const DiveFoldFindings(),
   }) async {
+    final safetyNow = {for (final r in since.safetyFindings) r.id: r};
+    final qualityNow = {for (final r in since.qualityFindings) r.id: r};
+    String statusOf(QualityFindingRow captured) {
+      final current = qualityNow[captured.id]?.status;
+      final dismissed = QualityStatus.dismissed.name;
+      return current != null &&
+              (current == dismissed || captured.status == dismissed)
+          ? current
+          : captured.status;
+    }
+
     Future<bool> exists(TableInfo table, String? id) async =>
         id != null &&
         (await db
@@ -151,9 +172,16 @@ class DiveFoldFindings {
     }
     for (final r in safetyFindings) {
       if (!await exists(db.dives, r.diveId)) continue;
+      final current = safetyNow[r.id];
       await db
           .into(db.diveSafetyFindings)
-          .insert(r.toCompanion(false), mode: InsertMode.insertOrReplace);
+          .insert(
+            (current == null
+                    ? r
+                    : r.copyWith(dismissedAt: Value(current.dismissedAt)))
+                .toCompanion(false),
+            mode: InsertMode.insertOrReplace,
+          );
       await stage('diveSafetyFindings', r.id);
     }
     for (final r in qualityFindings) {
@@ -168,6 +196,7 @@ class DiveFoldFindings {
             r
                 .toCompanion(false)
                 .copyWith(
+                  status: Value(statusOf(r)),
                   relatedDiveId: Value(
                     await exists(db.dives, r.relatedDiveId)
                         ? r.relatedDiveId

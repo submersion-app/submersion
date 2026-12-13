@@ -860,6 +860,8 @@ class DiveMergeService {
         snapshot.speciesTagRows,
         keptDiveId: mergedId,
       );
+      // Its findings too, whose dismissals the diver may have changed.
+      final findingsNow = await DiveFoldFindings.read(_db, [mergedId]);
       // Series are tombstoned through the repository (row-level sync), not
       // the raw batch below: a cascade delete from deleteDive further down
       // would remove them without logging a deletion, and the merge's
@@ -1131,6 +1133,7 @@ class DiveMergeService {
       // which the merge moved or cascaded away.
       await DiveFoldCredits(_db, _sync).restore(
         credits: snapshot.courseCreditRows,
+        creditCourses: snapshot.creditCourses,
         planLinks: snapshot.planLinks,
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
@@ -1146,7 +1149,7 @@ class DiveMergeService {
         before: tagsNow,
         now: now,
       );
-      await snapshot.findings.restore(_db, _sync, now: now);
+      await snapshot.findings.restore(_db, _sync, now: now, since: findingsNow);
     });
 
     SyncEventBus.notifyLocalChange();

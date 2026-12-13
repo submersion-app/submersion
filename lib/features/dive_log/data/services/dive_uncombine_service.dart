@@ -877,10 +877,6 @@ class DiveUncombineService {
   static double? _remainingOtu(double? combinedOtu, double departedOtu) =>
       combinedOtu == null ? null : math.max(0, combinedOtu - departedOtu);
 
-  /// An annotation is the passage its link names, and the Notes stay on the
-  /// kept dive. So one that left with its segment takes its words along as a
-  /// linked paragraph of the restored dive's Notes, and on the kept dive
-  /// they are plain words again (#4109).
   /// The part of the combined dive's computer tissue snapshot one separated
   /// dive keeps: [start] and/or [end] state, null when that leaves none.
   static String? _tissuePart(
@@ -897,6 +893,10 @@ class DiveUncombineService {
     return part.start == null && part.end == null ? null : part.encode();
   }
 
+  /// An annotation is the passage its link names, and the Notes stay on the
+  /// kept dive. So one that left with its segment takes its words along as a
+  /// linked paragraph of the restored dive's Notes, and on the kept dive
+  /// they are plain words again (#4109).
   Future<void> _carryAnnotationWords({
     required String fromDiveId,
     required String toDiveId,

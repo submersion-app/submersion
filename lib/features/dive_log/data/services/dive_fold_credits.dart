@@ -123,7 +123,7 @@ class DiveFoldCredits {
     final rows = await readCredits(from);
     if (rows.isEmpty) return;
     final kept = await readCredits([toDiveId]);
-    final courseOf = await _coursesOf({
+    final courseOf = await coursesOf({
       for (final r in [...rows, ...kept]) r.requirementId,
     });
     final moved = _plannedMoves(rows, kept, from, courseOf);
@@ -164,7 +164,10 @@ class DiveFoldCredits {
     }
   }
 
-  Future<Map<String, String>> _coursesOf(Set<String> requirementIds) async {
+  /// The course of each of [requirementIds] that still exists. A fold's
+  /// snapshot records it for its credits, so its undo tells the credits the
+  /// fold moved from those it dropped by the courses they had then.
+  Future<Map<String, String>> coursesOf(Set<String> requirementIds) async {
     final out = <String, String>{};
     for (final chunk in seriesIdChunks(requirementIds.toList())) {
       for (final r in await (_db.select(
@@ -205,7 +208,10 @@ class DiveFoldCredits {
 
   /// Puts [credits] and [planLinks], read before a fold onto [keptDiveId],
   /// back on their own dives, which must exist again. [foldOrder] is the
-  /// order of precedence the fold moved the credits in.
+  /// order of precedence the fold moved the credits in, and [creditCourses]
+  /// the course of each of [credits]' requirements when the fold ran: a
+  /// requirement deleted or moved since must not change which credits the
+  /// fold is taken to have moved, or one it dropped would not come back.
   ///
   /// A credit the fold moved goes back only while the one it made on
   /// [keptDiveId] still stands in [keptCreditsBefore], the kept dive's
@@ -225,6 +231,7 @@ class DiveFoldCredits {
     required List<CourseRequirementDiveRow> keptCreditsBefore,
     required bool keptDiveSurvives,
     required int now,
+    Map<String, String> creditCourses = const {},
   }) async {
     final folded = [
       for (final r in credits)
@@ -234,9 +241,10 @@ class DiveFoldCredits {
       for (final r in credits)
         if (r.diveId == keptDiveId) r,
     ];
-    final courseOf = await _coursesOf({
-      for (final r in [...credits, ...keptCreditsBefore]) r.requirementId,
-    });
+    final courseOf = {
+      ...await coursesOf({for (final r in credits) r.requirementId}),
+      ...creditCourses,
+    };
     final moved = _plannedMoves(folded, keptAtFold, [
       for (final id in foldOrder)
         if (id != keptDiveId) id,

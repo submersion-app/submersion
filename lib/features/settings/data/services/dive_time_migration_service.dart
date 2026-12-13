@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
@@ -102,16 +101,11 @@ class DiveTimeMigrationService {
   /// pending so the fix reaches the diver's other devices. A dive moved to
   /// another day stretches its trip, as a resync does; then its checklist
   /// runs are relinked and its derived state is queued again.
+  ///
+  /// The move is one bulk edit, its Change Log entry opened and closed
+  /// inside the write's transaction: the log's context is database-wide,
+  /// so no other writer, such as a sync apply, can be filed under it.
   Future<void> applyOffset({
-    required List<String> diveIds,
-    required int hours,
-  }) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.bulkEdit,
-    body: () => _applyOffsetInner(diveIds: diveIds, hours: hours),
-  );
-
-  Future<void> _applyOffsetInner({
     required List<String> diveIds,
     required int hours,
   }) async {
@@ -153,12 +147,19 @@ class DiveTimeMigrationService {
       }
     }
 
-    await _db.transaction(
-      () => shiftDiveClocks(
+    final operationId = await _db.transaction(
+      () => ChangeLogScope.bulk(
         _db,
-        diveIds: diveIds,
-        offset: Duration(hours: hours),
-        shiftDiveRows: shiftRows,
+        label: ChangeLogLabels.bulkEdit,
+        body: () async {
+          await shiftDiveClocks(
+            _db,
+            diveIds: diveIds,
+            offset: Duration(hours: hours),
+            shiftDiveRows: shiftRows,
+          );
+          return ChangeLogScope.currentOperationId;
+        },
       ),
     );
     SyncEventBus.notifyLocalChange();
@@ -166,15 +167,27 @@ class DiveTimeMigrationService {
 
     // Checklist runs were linked against the old start; link them again
     // against the moved one, as the Apple Watch time repair does.
-    // Best-effort, as on import.
+    // Best-effort, as on import. Filed under the move's entry, reopened in
+    // a transaction of its own, so reverting the move takes these back too.
     final linker = _checklistLinker ?? ChecklistDiveLinker();
-    for (final dive in moved) {
-      await linker.autoLinkForDive(
-        diveId: dive.id,
-        diverId: dive.diverId,
-        diveStart: wallClockUtcFromMillis(dive.entryTime ?? dive.diveDateTime),
-      );
-    }
+    await _db.transaction(
+      () => ChangeLogScope.bulk(
+        _db,
+        label: ChangeLogLabels.bulkEdit,
+        reopenId: operationId,
+        body: () async {
+          for (final dive in moved) {
+            await linker.autoLinkForDive(
+              diveId: dive.id,
+              diverId: dive.diverId,
+              diveStart: wallClockUtcFromMillis(
+                dive.entryTime ?? dive.diveDateTime,
+              ),
+            );
+          }
+        },
+      ),
+    );
     _scheduleRefresh([for (final dive in moved) dive.id]);
   }
 }
