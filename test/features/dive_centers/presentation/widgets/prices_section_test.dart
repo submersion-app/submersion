@@ -19,6 +19,7 @@ DiveCenterPrice _price(
   int? dives,
   String? label,
   int order = 0,
+  String currency = 'EUR',
 }) => DiveCenterPrice(
   id: id,
   diveCenterId: 'dc1',
@@ -27,7 +28,7 @@ DiveCenterPrice _price(
   diveCount: dives,
   unit: kind.defaultUnit,
   amount: amount,
-  currency: 'EUR',
+  currency: currency,
   sortOrder: order,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
@@ -80,6 +81,29 @@ void main() {
     expect(find.text('Full kit'), findsOneWidget);
     expect(find.text('€25.00 per day'), findsOneWidget);
     expect(find.text('as of Mar 2026'), findsOneWidget);
+  });
+
+  testWidgets('dollar prices in different currencies read apart (#5657)', (
+    tester,
+  ) async {
+    // intl gives MXN the same bare "$" as USD, so a peso rental beside
+    // dollar dives read as dollars too.
+    await pumpDiveCenterPage(
+      tester,
+      extraOverrides: pricesOverride([
+        _price('a', PriceKind.singleDive, 81.2, currency: 'USD'),
+        _price(
+          'b',
+          PriceKind.gearRental,
+          20,
+          label: 'Full kit',
+          currency: 'MXN',
+          order: 1,
+        ),
+      ]),
+    );
+    expect(find.text(r'$81.20 per dive'), findsOneWidget);
+    expect(find.text(r'MX$20.00 per day'), findsOneWidget);
   });
 
   testWidgets('a price added in the sitting is saved with the card', (
