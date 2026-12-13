@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -117,7 +118,7 @@ void main() {
   ) async {
     await tester.pumpWidget(wrap(const EquipmentListTile(item: reg), const {}));
     await tester.pumpAndSettle();
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
+    final tile = tester.widget<EntityListItem>(find.byType(EntityListItem));
     expect(tile.subtitle, isNull);
   });
 

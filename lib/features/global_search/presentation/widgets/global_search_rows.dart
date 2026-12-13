@@ -382,6 +382,8 @@ class _EquipmentRows extends ConsumerWidget {
           EquipmentListTile(
             key: globalSearchRowKey(GlobalSearchKind.equipment, item.id),
             item: item,
+            // Compact, as every other kind of search result.
+            mode: ListViewMode.compact,
             label: labels[item.id],
             onTap: () => onOpen(item.id),
           ),

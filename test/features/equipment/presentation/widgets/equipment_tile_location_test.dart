@@ -10,7 +10,6 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_locat
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
-import 'package:submersion/shared/widgets/max_width_fraction.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -64,8 +63,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder inTrailing(Finder finder) =>
-      find.descendant(of: find.byType(MaxWidthFraction), matching: finder);
+  Finder inTrailing(Finder finder) => find.descendant(
+    of: find.byKey(EquipmentListTile.trailingKey),
+    matching: finder,
+  );
 
   testWidgets('names the place under the type, with its kind icon', (
     tester,
@@ -99,7 +100,7 @@ void main() {
   testWidgets('no recorded place leaves the type alone', (tester) async {
     await pumpTile(tester);
     final labels = find.descendant(
-      of: find.byType(MaxWidthFraction),
+      of: find.byKey(EquipmentListTile.trailingKey),
       matching: find.byType(Text),
     );
     expect(labels, findsOneWidget);

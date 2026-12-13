@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -11,7 +14,6 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
-import 'package:submersion/shared/widgets/max_width_fraction.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -100,7 +102,7 @@ void main() {
           '(${severity.name}, ${width.toInt()}px)', (tester) async {
         await pumpAt(tester, width, severity);
 
-        final tileWidth = tester.getSize(find.byType(ListTile)).width;
+        final tileWidth = tester.getSize(find.byType(EntityListItem)).width;
         final titleWidth = tester.getSize(find.text(title)).width;
         final statusWidth = tester
             .getSize(find.textContaining('Regulator service'))
@@ -109,7 +111,14 @@ void main() {
         // Before the fix the status took the row (a debug build asserted
         // that trailing consumed the tile) and the title got a sliver.
         expect(tester.takeException(), isNull);
-        expect(statusWidth, lessThanOrEqualTo(tileWidth / 3));
+        // The shared row caps any trailing block at a share of the line
+        // (#5542), as the equipment tile's own cap did (#1981).
+        expect(
+          statusWidth,
+          lessThanOrEqualTo(
+            tileWidth * EntityListItemStyle.trailingMaxWidthFraction,
+          ),
+        );
         expect(titleWidth, greaterThan(statusWidth));
       });
     }
@@ -137,8 +146,10 @@ void main() {
 
     // The cap is a ceiling, not a reservation: the type label alone
     // shrink-wraps and the title keeps the rest.
-    final trailingWidth = tester.getSize(find.byType(MaxWidthFraction)).width;
-    final tileWidth = tester.getSize(find.byType(ListTile)).width;
+    final trailingWidth = tester
+        .getSize(find.byKey(EquipmentListTile.trailingKey))
+        .width;
+    final tileWidth = tester.getSize(find.byType(EntityListItem)).width;
     expect(trailingWidth, tester.getSize(find.text('Regulator')).width);
     expect(trailingWidth, lessThan(tileWidth / 3));
   });
@@ -155,7 +166,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final labels = find.descendant(
-        of: find.byType(MaxWidthFraction),
+        of: find.byKey(EquipmentListTile.trailingKey),
         matching: find.byType(Text),
       );
       expect(labels, findsWidgets);
@@ -191,14 +202,10 @@ void main() {
   testWidgets('a chevron follows the status at the card edge', (tester) async {
     await pumpAt(tester, 560, ServiceClockSeverity.overdue);
 
-    final card = recordCardBounds(tester);
-    expectChevronAtEndPadding(
-      tester,
-      bounds: card,
-      padding: kRecordCardDetailedPadding,
-    );
+    final card = tester.getRect(find.byType(EntityListItem));
+    expectChevronAtEndPadding(tester, bounds: card, padding: Spacing.s16);
     expect(
-      tester.getRect(find.byType(MaxWidthFraction)).right,
+      tester.getRect(find.byKey(EquipmentListTile.trailingKey)).right,
       lessThanOrEqualTo(tester.getRect(find.byType(RecordListChevron)).left),
       reason: 'the status ends before the chevron',
     );

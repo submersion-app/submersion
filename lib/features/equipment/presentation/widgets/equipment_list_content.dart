@@ -1481,6 +1481,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
               ListViewMode.detailed ||
               ListViewMode.compact => EquipmentListTile(
                 item: item,
+                mode: viewMode,
                 isSelected: isSelected,
                 onTap: onRowTap,
                 isSelectionMode: _isSelectionMode,
@@ -1497,7 +1498,6 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                     : row.partCount,
                 hideParentId: row.parentId,
                 rollupInstalledParts: framed,
-                margin: framed ? kFramedEquipmentTileMargin : null,
                 showHoseLength: showHoseLength,
               ),
               ListViewMode.dense ||
