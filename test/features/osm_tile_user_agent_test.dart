@@ -17,7 +17,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_map_content.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
@@ -110,8 +110,8 @@ void main() {
     );
   });
 
-  // -- SiteListTile (covers 1 patch line: site_list_content.dart:1245) --
-  group('SiteListTile TileLayer', () {
+  // -- SiteListItem (covers 1 patch line: site_list_content.dart:1245) --
+  group('SiteListItem TileLayer', () {
     testWidgets('renders TileLayer when map background is enabled', (
       tester,
     ) async {
@@ -124,7 +124,7 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: SiteListTile(
+              body: SiteListItem(
                 entry: SiteWithDiveCount(
                   site: DiveSite(
                     id: 'blue-hole',

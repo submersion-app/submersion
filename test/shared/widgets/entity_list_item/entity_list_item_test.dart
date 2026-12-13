@@ -132,27 +132,31 @@ void main() {
       expect(style.fontWeight, FontWeight.w600);
     });
 
-    testWidgets('a long title ellipsises beside badges and trailing at 320 '
-        'wide', (tester) async {
-      await _pump(
-        tester,
-        _item(
-          title: 'Ras Mohammed, Shark and Yolanda Reef via the Anemone City',
-          titleBadges: const [
-            Icon(Icons.star, size: 16),
-            Icon(Icons.share, size: 16),
-            Icon(Icons.public, size: 16),
-          ],
-          trailing: const Text('14 Nov 2026'),
-        ),
-        width: 320,
-      );
-      expect(tester.takeException(), isNull);
-      final paragraph = tester.renderObject<RenderParagraph>(
-        find.textContaining('Ras Mohammed'),
-      );
-      expect(paragraph.didExceedMaxLines, isTrue);
-    });
+    for (final mode in [ListViewMode.detailed, ListViewMode.compact]) {
+      testWidgets('a long ${mode.name} title beside badges and trailing fits '
+          'at 320 wide', (tester) async {
+        await _pump(
+          tester,
+          _item(
+            mode: mode,
+            title: 'Ras Mohammed, Shark and Yolanda Reef via the Anemone City',
+            titleBadges: const [
+              Icon(Icons.star, size: 16),
+              Icon(Icons.share, size: 16),
+              Icon(Icons.public, size: 16),
+            ],
+            trailing: const Text('14 Nov 2026'),
+          ),
+          width: 320,
+        );
+        expect(tester.takeException(), isNull);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.textContaining('Ras Mohammed'),
+        );
+        // A detailed row wraps the whole name; a compact one ellipsizes.
+        expect(paragraph.didExceedMaxLines, mode == ListViewMode.compact);
+      });
+    }
   });
 
   group('container', () {

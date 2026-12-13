@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -27,7 +28,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_l
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
@@ -292,7 +292,7 @@ void main() {
 
   final tiles = <GlobalSearchKind, Type>{
     GlobalSearchKind.dives: CompactDiveListTile,
-    GlobalSearchKind.sites: CompactSiteListTile,
+    GlobalSearchKind.sites: SiteListItem,
     GlobalSearchKind.trips: TripListItem,
     GlobalSearchKind.equipment: EquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
@@ -543,7 +543,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(CompactSiteListTile), findsOneWidget);
+    expect(find.byType(SiteListItem), findsOneWidget);
   });
 
   testWidgets('shows the shared badge a household would see', (tester) async {
@@ -561,9 +561,7 @@ void main() {
     await tester.pump();
 
     expect(
-      tester
-          .widget<CompactSiteListTile>(find.byType(CompactSiteListTile))
-          .showSharedBadge,
+      tester.widget<SiteListItem>(find.byType(SiteListItem)).showSharedBadge,
       isTrue,
     );
   });

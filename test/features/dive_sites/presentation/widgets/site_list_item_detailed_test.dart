@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_stat.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
@@ -13,7 +17,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -22,7 +26,6 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
-import 'package:submersion/shared/widgets/entity_card/entity_card_stat.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -83,7 +86,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: SiteListTile(entry: _richEntry, onTap: () {}),
+        child: SiteListItem(entry: _richEntry, onTap: () {}),
       ),
     );
     await tester.pump();
@@ -113,7 +116,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: SiteListTile(entry: _bareEntry, onTap: () {}),
+        child: SiteListItem(entry: _bareEntry, onTap: () {}),
       ),
     );
     await tester.pump();
@@ -138,7 +141,7 @@ void main() {
       testApp(
         overrides: await _overrides(config: config),
         locale: const Locale('en'),
-        child: SiteListTile(entry: _richEntry, onTap: () {}),
+        child: SiteListItem(entry: _richEntry, onTap: () {}),
       ),
     );
     await tester.pump();
@@ -165,7 +168,7 @@ void main() {
       testApp(
         overrides: await _overrides(),
         locale: const Locale('en'),
-        child: SiteListTile(entry: entry, onTap: () {}),
+        child: SiteListItem(entry: entry, onTap: () {}),
       ),
     );
     await tester.pumpAndSettle();
@@ -189,7 +192,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: SiteListTile(
+        child: SiteListItem(
           entry: _richEntry,
           isSelectionMode: true,
           isChecked: true,
@@ -208,7 +211,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: SiteListTile(
+        child: SiteListItem(
           entry: _richEntry,
           isSelectionMode: true,
           isChecked: false,
@@ -225,7 +228,9 @@ void main() {
     );
     expect(
       tester.getTopRight(find.byType(Checkbox)).dx,
-      lessThanOrEqualTo(tester.getTopLeft(find.byType(CircleAvatar)).dx),
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byKey(EntityListLeading.boxKey)).dx,
+      ),
     );
   });
 
@@ -237,7 +242,7 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: SiteListTile(
+          child: SiteListItem(
             entry: _richEntry,
             isSelectionMode: selecting,
             isChecked: false,
@@ -273,7 +278,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(mapBackground: true),
-        child: SiteListTile(entry: located, onTap: () {}),
+        child: SiteListItem(entry: located, onTap: () {}),
       ),
     );
     await tester.pump();
@@ -291,7 +296,7 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: SiteListTile(
+        child: SiteListItem(
           entry: _richEntry,
           isSelectionMode: true,
           isChecked: false,
@@ -327,7 +332,7 @@ void main() {
             data: Theme.of(
               context,
             ).copyWith(extensions: const [FeatureAccentColors.light]),
-            child: SiteListTile(entry: _richEntry, onTap: () {}),
+            child: SiteListItem(entry: _richEntry, onTap: () {}),
           ),
         ),
       ),
@@ -335,11 +340,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final accent = FeatureAccentColors.light.of('sites')!;
+    final box = tester.widget<Container>(find.byKey(EntityListLeading.boxKey));
     expect(
-      tester.widget<CircleAvatar>(find.byType(CircleAvatar)).backgroundColor,
+      (box.decoration! as BoxDecoration).color,
       accent.withValues(alpha: 0.15),
     );
-    expect(tester.widget<Icon>(find.byIcon(Icons.location_on)).color, accent);
+    expect(
+      IconTheme.of(tester.element(find.byIcon(Icons.location_on))).color,
+      accent,
+    );
   });
 
   group('site types and tags (issue #1765)', () {
@@ -388,7 +397,7 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: SiteListTile(entry: classified, onTap: () {}),
+          child: SiteListItem(entry: classified, onTap: () {}),
         ),
       );
       await tester.pump();
@@ -433,7 +442,7 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: SiteListTile(entry: typed, onTap: () {}),
+          child: SiteListItem(entry: typed, onTap: () {}),
         ),
       );
       await tester.pump();
@@ -505,7 +514,9 @@ void main() {
       final colorScheme = Theme.of(
         tester.element(find.text('Mooring')),
       ).colorScheme;
-      for (final label in ['Salt Water', 'Mooring']) {
+      // The water type is a stat now (#5542); the feature pins keep their
+      // muted outline.
+      for (final label in ['Mooring']) {
         final chip = tester.widget<Container>(
           find
               .ancestor(
@@ -539,7 +550,7 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: SiteListTile(entry: korea, onTap: () {}),
+          child: SiteListItem(entry: korea, onTap: () {}),
         ),
       );
       await tester.pumpAndSettle();
@@ -559,7 +570,7 @@ void main() {
             showCountryFlagsProvider.overrideWithValue(flags),
           ],
           locale: const Locale('en'),
-          child: SiteListTile(entry: _richEntry, onTap: () {}),
+          child: SiteListItem(entry: _richEntry, onTap: () {}),
         ),
       );
       await tester.pumpAndSettle();
@@ -636,7 +647,7 @@ void main() {
           child: Column(
             children: [
               for (final entry in entries)
-                SiteListTile(key: ValueKey(entry.site.id), entry: entry),
+                SiteListItem(key: ValueKey(entry.site.id), entry: entry),
             ],
           ),
         ),
@@ -710,33 +721,17 @@ void main() {
       );
       await pumpEntries(tester, [unvisited, visited]);
 
-      // Each stat is an icon and text, and the chip pads its label, so
-      // measure the widgets themselves: the gap after the depth stat must be
-      // the single stat gap the visited card shows before its dive count.
+      // Each stat is an icon and text, so measure the stat widgets: the gap
+      // after the depth stat must be the single stat gap the visited row
+      // shows before its dive count.
       Rect statRect(Finder text) => tester.getRect(
         find
-            .ancestor(
-              of: text,
-              matching: find.byWidgetPredicate((w) => w is EntityCardStat),
-            )
+            .ancestor(of: text, matching: find.byType(EntityListStatView))
             .first,
       );
       final depths = find.text('5-50m');
-      final chip = tester.getRect(
-        find
-            .ancestor(
-              of: find.text('Fresh Water'),
-              matching: find.byWidgetPredicate(
-                (w) =>
-                    w is Container &&
-                    w.decoration is BoxDecoration &&
-                    (w.decoration! as BoxDecoration).border != null,
-              ),
-            )
-            .first,
-      );
       expect(
-        chip.left - statRect(depths.at(0)).right,
+        statRect(find.text('Fresh Water')).left - statRect(depths.at(0)).right,
         moreOrLessEquals(
           statRect(find.text('2 dives')).left - statRect(depths.at(1)).right,
           epsilon: 0.5,
@@ -752,15 +747,15 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: SiteListTile(entry: _richEntry, onTap: () {}),
+        child: SiteListItem(entry: _richEntry, onTap: () {}),
       ),
     );
     await tester.pump();
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardDetailedPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 
@@ -779,7 +774,7 @@ void main() {
             mediaByIdProvider.overrideWith((ref, id) async => null),
           ],
           locale: const Locale('en'),
-          child: SiteListTile(
+          child: SiteListItem(
             entry: _richEntry,
             isSelected: isSelected,
             onTap: () {},

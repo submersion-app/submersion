@@ -14,10 +14,9 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/dense_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
@@ -574,10 +573,14 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<SiteListTile>(find.byType(SiteListTile))
+            .widgetList<SiteListItem>(find.byType(SiteListItem))
             .toList();
-        final alpha = tiles.firstWhere((t) => t.name == 'Alpha Site');
-        final bravo = tiles.firstWhere((t) => t.name == 'Bravo Site');
+        final alpha = tiles.firstWhere(
+          (t) => t.entry.site.name == 'Alpha Site',
+        );
+        final bravo = tiles.firstWhere(
+          (t) => t.entry.site.name == 'Bravo Site',
+        );
 
         expect(alpha.isSelected, isFalse);
         expect(bravo.isSelected, isTrue);
@@ -607,15 +610,19 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<CompactSiteListTile>(find.byType(CompactSiteListTile))
+            .widgetList<SiteListItem>(find.byType(SiteListItem))
             .toList();
-        final alpha = tiles.firstWhere((t) => t.name == 'Alpha Site');
-        final bravo = tiles.firstWhere((t) => t.name == 'Bravo Site');
+        final alpha = tiles.firstWhere(
+          (t) => t.entry.site.name == 'Alpha Site',
+        );
+        final bravo = tiles.firstWhere(
+          (t) => t.entry.site.name == 'Bravo Site',
+        );
 
-        expect(alpha.isHighlighted, isFalse);
-        expect(bravo.isHighlighted, isTrue);
         expect(alpha.isSelected, isFalse);
-        expect(bravo.isSelected, isFalse);
+        expect(bravo.isSelected, isTrue);
+        expect(alpha.isChecked, isFalse);
+        expect(bravo.isChecked, isFalse);
       },
     );
   });
@@ -650,7 +657,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Reef'),
-          matching: find.byType(SiteListTile),
+          matching: find.byType(SiteListItem),
         );
         expect(
           find.descendant(
@@ -688,7 +695,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Reef'),
-          matching: find.byType(CompactSiteListTile),
+          matching: find.byType(SiteListItem),
         );
         expect(
           find.descendant(
@@ -963,7 +970,7 @@ void main() {
         ),
         selectMenu: overflowMenuButton,
         selectButton: find.byKey(selectItemsMenuKey),
-        rowRoot: find.byType(SiteListTile).first,
+        rowRoot: find.byType(SiteListItem).first,
         firstRow: find.text('Aaa Site'),
         applyFilter: (tester) async {
           final container = ProviderScope.containerOf(
@@ -1338,11 +1345,11 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // Mini-map background (SiteListTile renders a FlutterMap when the site has a
+  // Mini-map background (SiteListItem renders a FlutterMap when the site has a
   // location and the showMapBackgroundOnSiteCards setting is enabled).
   // ---------------------------------------------------------------------------
   group('site card mini-map', () {
-    testWidgets('SiteListTile renders a FlutterMap for a located site when map '
+    testWidgets('SiteListItem renders a FlutterMap for a located site when map '
         'background is enabled', (tester) async {
       await tester.pumpWidget(
         testApp(
@@ -1350,7 +1357,7 @@ void main() {
             ...await getBaseOverrides(),
             showMapBackgroundOnSiteCardsProvider.overrideWithValue(true),
           ],
-          child: const SiteListTile(
+          child: const SiteListItem(
             entry: SiteWithDiveCount(
               site: DiveSite(
                 id: 'blue-hole',
@@ -1365,7 +1372,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(SiteListTile), findsOneWidget);
+      expect(find.byType(SiteListItem), findsOneWidget);
       expect(find.byType(FlutterMap), findsWidgets);
     });
 
@@ -1440,9 +1447,7 @@ void main() {
         ? LogicalKeyboardKey.metaLeft
         : LogicalKeyboardKey.controlLeft;
 
-    Future<CompactSiteListTile Function(String)> pumpList(
-      WidgetTester tester,
-    ) async {
+    Future<SiteListItem Function(String)> pumpList(WidgetTester tester) async {
       _setMobileTestSurfaceSize(tester);
       final overrides = await _buildPhoneOverrides(
         sites: fourSites(),
@@ -1458,8 +1463,8 @@ void main() {
       await tester.pumpAndSettle();
 
       return (String name) => tester
-          .widgetList<CompactSiteListTile>(find.byType(CompactSiteListTile))
-          .firstWhere((t) => t.name == name);
+          .widgetList<SiteListItem>(find.byType(SiteListItem))
+          .firstWhere((t) => t.entry.site.name == name);
     }
 
     testWidgets('shift-tap extends from the highlighted site', (tester) async {
@@ -1470,10 +1475,10 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pumpAndSettle();
 
-      expect(tile('Alpha Site').isSelected, isFalse);
-      expect(tile('Bravo Site').isSelected, isTrue);
-      expect(tile('Charlie Site').isSelected, isTrue);
-      expect(tile('Delta Site').isSelected, isTrue);
+      expect(tile('Alpha Site').isChecked, isFalse);
+      expect(tile('Bravo Site').isChecked, isTrue);
+      expect(tile('Charlie Site').isChecked, isTrue);
+      expect(tile('Delta Site').isChecked, isTrue);
     });
 
     testWidgets('modifier-tap checks the highlighted site too', (tester) async {
@@ -1484,13 +1489,13 @@ void main() {
       await tester.sendKeyUpEvent(modifierKey);
       await tester.pumpAndSettle();
 
-      expect(tile('Bravo Site').isSelected, isTrue);
-      expect(tile('Delta Site').isSelected, isTrue);
-      expect(tile('Alpha Site').isSelected, isFalse);
-      expect(tile('Charlie Site').isSelected, isFalse);
+      expect(tile('Bravo Site').isChecked, isTrue);
+      expect(tile('Delta Site').isChecked, isTrue);
+      expect(tile('Alpha Site').isChecked, isFalse);
+      expect(tile('Charlie Site').isChecked, isFalse);
     });
 
-    // Detailed mode paints the highlight through SiteListTile.isSelected,
+    // Detailed mode paints the highlight through SiteListItem.isSelected,
     // which -- unlike the compact and dense tiles -- is not gated on being
     // outside selection mode. A highlight left set there is what the user
     // sees as "highlighted, but not selected".
@@ -1516,14 +1521,14 @@ void main() {
       await tester.sendKeyUpEvent(modifierKey);
       await tester.pumpAndSettle();
 
-      for (final tile in tester.widgetList<SiteListTile>(
-        find.byType(SiteListTile),
+      for (final tile in tester.widgetList<SiteListItem>(
+        find.byType(SiteListItem),
       )) {
         expect(
           tile.isSelected && !tile.isChecked,
           isFalse,
           reason:
-              '${tile.name} reads as highlighted while no bulk action '
+              '${tile.entry.site.name} reads as highlighted while no bulk action '
               'would touch it',
         );
       }

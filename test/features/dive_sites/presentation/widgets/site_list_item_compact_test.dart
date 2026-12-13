@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -48,7 +50,7 @@ const _entry = SiteWithDiveCount(
 );
 
 void main() {
-  group('CompactSiteListTile', () {
+  group('SiteListItem', () {
     testWidgets('renders title, subtitle, both stats and the rating', (
       tester,
     ) async {
@@ -56,7 +58,11 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: CompactSiteListTile(entry: _entry, onTap: () {}),
+          child: SiteListItem(
+            mode: ListViewMode.compact,
+            entry: _entry,
+            onTap: () {},
+          ),
         ),
       );
       await tester.pump();
@@ -74,7 +80,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: await _overrides(),
-          child: CompactSiteListTile(
+          child: SiteListItem(
+            mode: ListViewMode.compact,
             entry: _entry,
             isSelectionMode: true,
             isSelected: true,
@@ -92,7 +99,8 @@ void main() {
         testApp(
           overrides: await _overrides(),
           locale: const Locale('en'),
-          child: CompactSiteListTile(
+          child: SiteListItem(
+            mode: ListViewMode.compact,
             entry: const SiteWithDiveCount(
               site: DiveSite(id: 's', name: 'Unknown Site'),
               diveCount: 0,
@@ -121,7 +129,11 @@ void main() {
             ...await _overrides(),
             showCountryFlagsProvider.overrideWithValue(true),
           ],
-          child: CompactSiteListTile(entry: korea, onTap: () {}),
+          child: SiteListItem(
+            mode: ListViewMode.compact,
+            entry: korea,
+            onTap: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -135,7 +147,11 @@ void main() {
             ...await _overrides(),
             showCountryFlagsProvider.overrideWithValue(flags),
           ],
-          child: CompactSiteListTile(entry: _entry, onTap: () {}),
+          child: SiteListItem(
+            mode: ListViewMode.compact,
+            entry: _entry,
+            onTap: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -158,15 +174,19 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: await _overrides(),
-        child: CompactSiteListTile(entry: _entry, onTap: () {}),
+        child: SiteListItem(
+          mode: ListViewMode.compact,
+          entry: _entry,
+          onTap: () {},
+        ),
       ),
     );
     await tester.pump();
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardCompactPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 }

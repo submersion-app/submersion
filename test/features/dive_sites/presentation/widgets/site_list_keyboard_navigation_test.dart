@@ -11,7 +11,7 @@ import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_grouping_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/grouped_site_list_view.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -94,12 +94,12 @@ void main() {
   ) async {
     final opened = <String?>[];
     final container = await _pump(tester, opened: opened);
-    expect(find.byType(SiteListTile), findsNothing);
+    expect(find.byType(SiteListItem), findsNothing);
 
     // A click on the header opens Australia and puts the cursor on it.
     await tester.tap(_header('Australia'));
     await tester.pumpAndSettle();
-    expect(find.byType(SiteListTile), findsNWidgets(2));
+    expect(find.byType(SiteListItem), findsNWidgets(2));
 
     await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(container.read(highlightedSiteIdProvider), 'au1');
@@ -108,7 +108,7 @@ void main() {
 
     // Left folds the country the site is in, leaving the cursor on it.
     await _press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(find.byType(SiteListTile), findsNothing);
+    expect(find.byType(SiteListItem), findsNothing);
 
     // Down reaches the next country, Right opens it, Down enters it.
     await _press(tester, LogicalKeyboardKey.arrowDown);
@@ -139,18 +139,18 @@ void main() {
     await tester.tap(_header('Australia'));
     await tester.pumpAndSettle();
     expect(_header('Queensland'), findsOneWidget);
-    expect(find.byType(SiteListTile), findsNothing);
+    expect(find.byType(SiteListItem), findsNothing);
 
     // The region header is a stop of its own: Right opens it, Down enters.
     await _press(tester, LogicalKeyboardKey.arrowDown);
     await _press(tester, LogicalKeyboardKey.arrowRight);
-    expect(find.byType(SiteListTile), findsNWidgets(2));
+    expect(find.byType(SiteListItem), findsNWidgets(2));
     await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(container.read(highlightedSiteIdProvider), 'q1');
 
     // Left folds the region the site is in, leaving the cursor on it.
     await _press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(find.byType(SiteListTile), findsNothing);
+    expect(find.byType(SiteListItem), findsNothing);
     expect(_header('Queensland'), findsOneWidget);
 
     // Left on the folded region climbs to the country without folding it,

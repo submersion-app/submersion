@@ -252,9 +252,10 @@ class EntityListItem extends ConsumerWidget {
                 fontWeight: FontWeight.w600,
                 color: colors.primaryText,
               ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          softWrap: false,
+          // A detailed row wraps a long name rather than hide part of it, as
+          // the site rows always did; a compact row keeps to one line.
+          maxLines: _compact ? 1 : null,
+          overflow: _compact ? TextOverflow.ellipsis : null,
         );
         final described = semanticsLabel != null;
         final titleLine = LayoutBuilder(
@@ -330,7 +331,9 @@ class EntityListItem extends ConsumerWidget {
         if (stats.isNotEmpty || statBadges.isNotEmpty) ...[
           const SizedBox(height: Spacing.s4),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            // Badges stay on the first stat line when the stats wrap, rather
+            // than floating between the lines.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Wrap(
@@ -341,12 +344,23 @@ class EntityListItem extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (statBadges.isNotEmpty)
-                Wrap(
-                  spacing: Spacing.s4,
-                  runSpacing: Spacing.s4,
-                  children: statBadges,
+              if (statBadges.isNotEmpty) ...[
+                const SizedBox(width: Spacing.s8),
+                // Badges take what the stats leave, up to half the line, so a
+                // long run of them collapses (a badge row's own "+N") rather
+                // than pushing off the row.
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Wrap(
+                      spacing: Spacing.s4,
+                      runSpacing: Spacing.s4,
+                      alignment: WrapAlignment.end,
+                      children: statBadges,
+                    ),
+                  ),
                 ),
+              ],
             ],
           ),
         ],
