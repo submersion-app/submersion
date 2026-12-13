@@ -3,7 +3,9 @@ import 'package:submersion/core/query/domain/query_node.dart';
 
 /// How a dive table column's menus filter it (#2984).
 enum DiveColumnFilterKind {
-  /// One related row (site, trip, center, computer).
+  /// One related row (site, trip, center, computer). The `computer` relation
+  /// is many-valued (#5703), but its cell shows and offers only the dive's
+  /// attributed computer.
   relation,
 
   /// Several related rows (dive types, buddies, tags): With / Without each.

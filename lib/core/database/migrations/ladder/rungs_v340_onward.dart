@@ -719,5 +719,13 @@ extension RungsFromV340 on AppDatabase {
     // main holds 440 and open work claims 438 (#5647).
     if (from < 441) await _assertDiveWeatherConditionsColumn();
     if (from < 441) await reportProgress();
+
+    // v442: trips without dates (issue #5287). trips.start_date and
+    // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
+    // due_offset_days. Schema only, no backfill: every existing trip keeps
+    // its dates. Raises the compatibility floor (see AppDatabase). Numbered
+    // 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    if (from < 442) await _assertUndatedTripsSchema();
+    if (from < 442) await reportProgress();
   }
 }

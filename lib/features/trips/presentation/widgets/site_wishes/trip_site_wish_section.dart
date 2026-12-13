@@ -82,6 +82,10 @@ class TripSiteWishSection extends ConsumerWidget {
             if (d.isPlanned) d.id,
         };
     final canEdit = slots != null;
+    // A planned dive would date a trip not dated yet (issue #5287).
+    final canPlan =
+        (slots?.shown ?? ref.watch(tripByIdProvider(tripId)).value)?.hasDates ??
+        true;
     final statuses = {
       for (final w in wishes ?? const <TripSiteWish>[])
         w.id: tripSiteWishStatus(w, dives, undived),
@@ -166,7 +170,9 @@ class TripSiteWishSection extends ConsumerWidget {
                       (list) => withoutWish(list, wish.id),
                     )
                   : null,
-              onPlanDive: (site) => _planDive(context, ref, site),
+              onPlanDive: canPlan
+                  ? (site) => _planDive(context, ref, site)
+                  : null,
               onOpenDive: (dive) => context.push('/dives/${dive.id}'),
               onOpenSite: () => context.push('/sites/${wish.siteId}'),
             ),
@@ -236,13 +242,20 @@ class TripSiteWishSection extends ConsumerWidget {
   }
 
   void _planDive(BuildContext context, WidgetRef ref, DiveSite site) {
-    final trip = ref.read(tripByIdProvider(tripId)).value;
-    final date = trip == null
-        ? null
-        : wishPlanDate((
-            startDate: trip.startDate,
-            endDate: trip.endDate,
-          ), clock.now());
+    // Dated from the trip as the page shows it, as Plan dive is offered
+    // from it: the sitting's dates while unlocked, which may not be saved
+    // yet (issue #5287).
+    final trip =
+        TripCardSlotsScope.maybeOf(context)?.shown ??
+        ref.read(tripByIdProvider(tripId)).value;
+    // A trip with no dates suggests no day (issue #5287).
+    final date = switch ((trip?.startDate, trip?.endDate)) {
+      (final startDate?, final endDate?) => wishPlanDate((
+        startDate: startDate,
+        endDate: endDate,
+      ), clock.now()),
+      _ => null,
+    };
     context.push(
       Uri(path: '/dives/new', queryParameters: {'tripId': tripId}).toString(),
       extra: DivePrefill(isPlanned: true, site: site, dateTime: date),

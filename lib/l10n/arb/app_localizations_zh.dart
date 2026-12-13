@@ -36092,6 +36092,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_detail_dives_empty => '此旅行暂无潜水记录';
 
   @override
+  String get trips_detail_dives_undated => '设置行程日期后即可添加潜水';
+
+  @override
+  String get trips_detail_dives_undatedAction => '设置日期';
+
+  @override
   String get trips_sitting_notSaved => '尚未保存';
 
   @override
@@ -36341,6 +36347,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => '未设置';
 
   @override
+  String get trips_edit_clearDates => '清除日期';
+
+  @override
+  String get trips_edit_clearDatesRefused => '此行程包含潜水记录，因此保留其日期。请先移动或移除这些潜水。';
+
+  @override
+  String get trips_edit_label_dates => '日期';
+
+  @override
+  String get trips_edit_datesNotSet => '未设置';
+
+  @override
   String get trips_edit_label_startDate => '开始日期';
 
   @override
@@ -36424,6 +36442,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => '过往旅行';
+
+  @override
+  String get trips_list_undatedSection => '尚未定日期';
+
+  @override
+  String get trips_list_datesNotSet => '未设置日期';
 
   @override
   String get trips_list_sort_title => '排序旅行';
@@ -37436,6 +37460,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => '还没有行程。根据旅行日期生成一个。';
+
+  @override
+  String get trips_itinerary_undated => '设置行程日期后即可规划每日安排';
 
   @override
   String get trips_itinerary_fillMissing => '补全缺少的天数';
@@ -41129,6 +41156,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       '无法重新同步：原始文件中多次包含此潜水记录，而此潜水记录未保存它来自哪一份副本';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      '无法重新同步：读取原始文件时潜水记录已被更改，因此未写入任何内容。请稍后重试';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

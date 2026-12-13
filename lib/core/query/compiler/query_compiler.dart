@@ -304,11 +304,10 @@ class _Ctx {
         // `:any` is the exact complement of `:none`, so a relation whose
         // emptiness counts a legacy scalar (buddies, weights) counts it as
         // present too.
-        if (rel.emptySql != null && res.hops.length == 1) {
-          tables.add(target.table);
-          tables.addAll(rel.tables);
-          return '(NOT ${substituteJoin(rel.emptySql!, alias, '_unused')})';
-        }
+        // Past the first hop the same test applies at the last row, so
+        // `dives.computer:any` on a site reads a dive's computer as
+        // `computer:any` does on Dives (#5703).
+        if (rel.emptySql != null) return '(${_presentAtLeaf(res, alias)})';
         return '(${_hops(res.hops, alias, null)})';
       case QueryOp.isEmpty:
         if (rel.emptySql != null && res.hops.length == 1) {
@@ -316,10 +315,25 @@ class _Ctx {
           tables.addAll(rel.tables);
           return '(${substituteJoin(rel.emptySql!, alias, '_unused')})';
         }
+        if (rel.emptySql != null) return '(NOT ${_presentAtLeaf(res, alias)})';
         return '(NOT ${_hops(res.hops, alias, null)})';
       default:
         throw QueryCompileError('$op on relation $path');
     }
+  }
+
+  /// The terminal relation of [res] is present on some row its path reaches:
+  /// the hops before it, then the negation of its [QueryRelation.emptySql]
+  /// on the last row. With one hop that is the relation's own `:any`.
+  String _presentAtLeaf(PathResolution res, String alias) {
+    final rel = res.terminalRelation!;
+    tables.add(registry.entityFor(rel.target).table);
+    tables.addAll(rel.tables);
+    return _hops(
+      res.hops.sublist(0, res.hops.length - 1),
+      alias,
+      (a) => 'NOT ${substituteJoin(rel.emptySql!, a, '_unused')}',
+    );
   }
 
   PathResolution _resolve(FieldPath path, QueryEntity entity) {

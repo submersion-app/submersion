@@ -223,7 +223,9 @@ void main() {
         hasLength(1),
         reason: 'every replaced event is gone',
       );
-      // One tombstone for the dive's events, not one per event (#1926).
+      // One tombstone for the computer's events, not one per event
+      // (#1926), and not one for the whole dive, which a peer would also
+      // apply to another computer's events there.
       final tombstones = await db.select(db.deletionLog).get();
       expect(
         tombstones.where((d) => d.entityType == 'diveProfileEvents'),
@@ -233,7 +235,7 @@ void main() {
         tombstones
             .where((d) => d.entityType == EventScopeTombstone.entityType)
             .map((d) => d.recordId),
-        ['d1'],
+        ['d1|c1'],
       );
     },
   );
@@ -289,7 +291,7 @@ void main() {
         (deletions[entity] ?? const []).map((d) => d.id).toList();
     expect(ids('diveTanks'), ['gone']);
     expect(ids('diveProfileEvents'), isEmpty);
-    expect(ids(EventScopeTombstone.entityType), ['d1']);
+    expect(ids(EventScopeTombstone.entityType), ['d1|c1']);
     expect(ids('gasSwitches'), ['old-switch']);
   });
 
@@ -312,8 +314,9 @@ void main() {
     }
   });
 
-  test('keeps a user-authored annotation and re-stamps it newer than the '
-      'events tombstone', () async {
+  test('keeps a user-authored annotation without re-stamping it', () async {
+    // No scope reaches a user event on a peer inside the compatibility
+    // floor, and a fresh stamp would let this copy beat a peer's move of it.
     await seedPublishedDive();
     await db
         .into(db.diveProfileEvents)
@@ -329,18 +332,19 @@ void main() {
           ),
         );
     await publishEverything();
+    final before = await (db.select(
+      db.diveProfileEvents,
+    )..where((e) => e.id.equals('ann-1'))).getSingle();
 
     await reparse();
 
     final events = await db.select(db.diveProfileEvents).get();
     expect(events.map((e) => e.id), isNot(contains('old-event')));
     final kept = events.singleWhere((e) => e.id == 'ann-1');
-    final scope = (await db.select(db.deletionLog).get()).singleWhere(
-      (d) => d.entityType == EventScopeTombstone.entityType,
-    );
+    expect(kept.hlc, before.hlc);
     expect(
-      Hlc.parse(kept.hlc!).compareTo(Hlc.parse(scope.originHlc!)),
-      greaterThan(0),
+      (await db.select(db.syncRecords).get()).map((r) => r.recordId),
+      isNot(contains('ann-1')),
     );
   });
 

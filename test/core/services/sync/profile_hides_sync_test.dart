@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -34,8 +35,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Bonaire',
-            startDate: t,
-            endDate: t,
+            startDate: const Value(t),
+            endDate: const Value(t),
             createdAt: t,
             updatedAt: t,
           ),

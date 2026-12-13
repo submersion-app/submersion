@@ -38415,6 +38415,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_detail_dives_empty => 'No hay inmersiones en este viaje aún';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Define las fechas del viaje para añadir inmersiones';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Definir fechas';
+
+  @override
   String get trips_sitting_notSaved => 'Aún no guardado';
 
   @override
@@ -38692,6 +38699,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Sin definir';
 
   @override
+  String get trips_edit_clearDates => 'Quitar fechas';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Este viaje tiene inmersiones, así que conserva sus fechas. Mueve o quita primero sus inmersiones.';
+
+  @override
+  String get trips_edit_label_dates => 'Fechas';
+
+  @override
+  String get trips_edit_datesNotSet => 'Sin definir';
+
+  @override
   String get trips_edit_label_startDate => 'Fecha de inicio';
 
   @override
@@ -38780,6 +38800,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Viajes pasados';
+
+  @override
+  String get trips_list_undatedSection => 'Aún sin fechas';
+
+  @override
+  String get trips_list_datesNotSet => 'Fechas sin definir';
 
   @override
   String get trips_list_sort_title => 'Ordenar viajes';
@@ -39848,6 +39874,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Aún no hay itinerario. Genera uno a partir de las fechas del viaje.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Define las fechas del viaje para planificar sus días';
 
   @override
   String get trips_itinerary_fillMissing => 'Completar los días que faltan';
@@ -43803,6 +43833,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'No se pudo resincronizar: el archivo original contiene esta inmersión más de una vez y esta inmersión no registra de qué copia procede';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'No se pudo resincronizar: la inmersión cambió mientras se leía el archivo original, así que no se escribió nada. Inténtalo de nuevo en un momento';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>

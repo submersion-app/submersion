@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -35,12 +35,10 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     show DiveSite;
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_observation_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
@@ -99,6 +97,8 @@ import 'package:submersion/features/universal_import/presentation/providers/univ
 import 'package:submersion/features/universal_import/presentation/widgets/field_mapping_step.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/file_selection_step.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/file_triage_step.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 
 part 'universal_import_repositories.dart';
 
@@ -1416,9 +1416,10 @@ class UniversalAdapter implements ImportSourceAdapter {
     }
 
     // Queue a data-quality scan of the imported dives (fire-and-forget).
-    scheduleQualityScan(netImportedDiveIds);
-    scheduleSensorSummaryRefresh(netImportedDiveIds);
-    scheduleDerivedMetricsRefresh(netImportedDiveIds);
+    scheduleImportRefresh(
+      importedIds: netImportedDiveIds,
+      updatedExistingIds: consolidatedIntoDiveIds,
+    );
     // Check-ins ride inside imported equipment, with or without new dives;
     // merged into the batch above when there is one, so no extra pass.
     scheduleAllConditionFindingsRefresh();
@@ -1623,7 +1624,12 @@ class UniversalAdapter implements ImportSourceAdapter {
       // The importer creates no trip without a name.
       sourceTrip: sourceName == null || sourceName.isEmpty
           ? null
-          : (name: sourceName, start: startDate, end: endDate),
+          : (
+              name: sourceName,
+              start: startDate,
+              end: endDate,
+              undated: data[tripDatesNotSetKey] == true,
+            ),
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart' hide TankPresets;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/cylinder_spec_attributes.dart';
@@ -177,12 +178,22 @@ class CylinderFromTankService {
   /// Writes the link (and [spec], when the diver corrected it) onto the
   /// tank, only where the tank has no link yet. Returns whether it was
   /// written.
+  ///
+  /// A corrected value is one the diver typed on the review sheet, so each
+  /// cylinder value it changes is marked as set by hand and a re-parse or
+  /// resync keeps it (issue #5057). The mark is written in the caller's
+  /// transaction, with the value.
   Future<bool> _writeLink(
     String tankId,
     String equipmentId,
     int now, {
     CylinderDraft? spec,
   }) async {
+    final before = spec == null
+        ? null
+        : await (_db.select(
+            _db.diveTanks,
+          )..where((t) => t.id.equals(tankId))).getSingleOrNull();
     final query = _db.update(_db.diveTanks)
       ..where((t) => t.id.equals(tankId) & t.equipmentId.isNull());
     final written = await query.write(
@@ -201,6 +212,11 @@ class CylinderFromTankService {
       ),
     );
     if (written == 0) return false;
+    if (before != null) {
+      await markCylinderHandSetChanges(_db, [
+        before,
+      ], issueRowClock: _sync.issueRowClock);
+    }
     await _sync.markRecordPending(
       entityType: 'diveTanks',
       recordId: tankId,
