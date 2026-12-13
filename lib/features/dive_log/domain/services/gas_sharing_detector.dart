@@ -1,0 +1,340 @@
+import 'dart:math' as math;
+
+/// One reading of a series on a dive's own timeline: seconds from the start
+/// of the dive, and a depth in metres or a cylinder pressure in bar.
+typedef GasSharingSample = ({int t, double value});
+
+/// What the detector reads of one diver's dive: the depth profile and the
+/// pressure series of the one cylinder the diver breathed.
+class GasSharingSeries {
+  const GasSharingSeries({required this.depths, required this.pressures});
+
+  /// Depth in metres, ordered by time.
+  final List<GasSharingSample> depths;
+
+  /// Cylinder pressure in bar, ordered by time.
+  final List<GasSharingSample> pressures;
+}
+
+/// A stretch of a dive in which two divers breathed from one cylinder.
+class GasSharingPeriod {
+  const GasSharingPeriod({
+    required this.startTimestamp,
+    required this.endTimestamp,
+    required this.rateRatio,
+  });
+
+  /// Seconds from the start of the diver's own dive.
+  final int startTimestamp;
+  final int endTimestamp;
+
+  /// The diver's depth-corrected consumption in the period over their usual
+  /// consumption on this dive: about 2 for the donor, about 0 for the diver
+  /// on the buddy's gas.
+  final double rateRatio;
+
+  /// Whether the diver's own cylinder supplied both divers.
+  bool get isDonor => rateRatio >= GasSharingDetector.roleSplitRatio;
+}
+
+/// Finds the periods in which two divers of one dive shared a cylinder
+/// (issue #5709).
+///
+/// The sign is in the two pressure series together: one cylinder stops
+/// dropping while the other drops at well above that diver's usual rate, and
+/// the two divers are at the same depth. One series alone cannot tell a
+/// donation from hard work, so a dive with no buddy data has no finding.
+///
+/// Pure: no IO, and the same series always give the same periods, so two
+/// devices reviewing one dive agree.
+class GasSharingDetector {
+  const GasSharingDetector();
+
+  /// Width of the window a consumption rate is fitted over. A transmitter
+  /// reports whole bar every few seconds, so a shorter window reads steps,
+  /// not a rate.
+  static const int rateWindowSeconds = 90;
+
+  /// The least a fitted window must span, and the longest gap it may hold.
+  /// A dropout reads as a flat cylinder, so a window with one is not judged.
+  static const int minWindowSpanSeconds = 60;
+  static const int maxSampleGapSeconds = 30;
+
+  /// Samples shallower than this are not judged: at the surface a diver may
+  /// breathe from a snorkel, and the cylinder is flat for that reason.
+  static const double minDepthMeters = 3.0;
+
+  /// The receiver's cylinder drops at no more than this share of their usual
+  /// rate, and the donor's at no less than this multiple of theirs.
+  static const double flatRatio = 0.25;
+  static const double donorRatio = 1.5;
+
+  /// Below this ratio the diver was on the buddy's gas, above it the donor.
+  static const double roleSplitRatio = 0.75;
+
+  /// Two divers sharing a cylinder are within a hose length of each other.
+  static const double maxDepthDifferenceMeters = 3.0;
+
+  /// The shortest period reported, and the longest break that does not split
+  /// one period in two.
+  static const int minPeriodSeconds = 120;
+  static const int maxGapSeconds = 45;
+
+  /// The least time a usual rate is taken from.
+  static const int minBaselineSeconds = 300;
+
+  /// A cylinder that gains more than this in a period was refilled or its
+  /// sensor is at fault. A cylinder that is not breathed warms by a bar or
+  /// two, which is under it.
+  static const double maxPressureRiseBar = 5.0;
+
+  /// How far the two computers' clocks may disagree, and the step the
+  /// search for the offset takes.
+  static const int maxClockOffsetSeconds = 120;
+  static const int _offsetStepSeconds = 10;
+  static const int _stepSeconds = 10;
+
+  /// The periods of [own]'s dive in which [own] and [buddy] shared a
+  /// cylinder. [buddyStartOffsetSeconds] is how long after [own]'s dive the
+  /// buddy's started, by the two computers' clocks.
+  List<GasSharingPeriod> detect({
+    required GasSharingSeries own,
+    required GasSharingSeries buddy,
+    required int buddyStartOffsetSeconds,
+  }) {
+    if (own.depths.length < 2 ||
+        buddy.depths.length < 2 ||
+        own.pressures.length < 2 ||
+        buddy.pressures.length < 2) {
+      return const [];
+    }
+    final offset = _alignedOffset(own, buddy, buddyStartOffsetSeconds);
+    final buddyDepths = _shifted(buddy.depths, offset);
+    final buddyPressures = _shifted(buddy.pressures, offset);
+
+    final start = math.max(own.depths.first.t, buddyDepths.first.t);
+    final end = math.min(own.depths.last.t, buddyDepths.last.t);
+    if (end - start < minBaselineSeconds) return const [];
+
+    final times = [for (var t = start; t <= end; t += _stepSeconds) t];
+    final ownRates = _rates(times, own.depths, own.pressures);
+    final buddyRates = _rates(times, buddyDepths, buddyPressures);
+    final ownBase = _baseline(ownRates);
+    final buddyBase = _baseline(buddyRates);
+    if (ownBase == null || buddyBase == null) return const [];
+
+    // +1 where the diver's own cylinder supplies both, -1 where the diver is
+    // on the buddy's gas, 0 elsewhere.
+    final roles = List<int>.filled(times.length, 0);
+    for (var i = 0; i < times.length; i++) {
+      final mine = ownRates[i];
+      final theirs = buddyRates[i];
+      if (mine == null || theirs == null) continue;
+      final ownDepth = _interpolate(own.depths, times[i]);
+      final buddyDepth = _interpolate(buddyDepths, times[i]);
+      if (ownDepth == null || buddyDepth == null) continue;
+      if ((ownDepth - buddyDepth).abs() > maxDepthDifferenceMeters) continue;
+      final ownRatio = mine / ownBase;
+      final buddyRatio = theirs / buddyBase;
+      if (ownRatio >= donorRatio && buddyRatio <= flatRatio) {
+        roles[i] = 1;
+      } else if (ownRatio <= flatRatio && buddyRatio >= donorRatio) {
+        roles[i] = -1;
+      }
+    }
+
+    final periods = <GasSharingPeriod>[];
+    for (final run in _runs(times, roles)) {
+      if (run.end - run.start < minPeriodSeconds) continue;
+      final flat = run.role == 1 ? buddyPressures : own.pressures;
+      if (_rise(flat, run.start, run.end) > maxPressureRiseBar) continue;
+      final ratios = [
+        for (var i = 0; i < times.length; i++)
+          if (times[i] >= run.start &&
+              times[i] <= run.end &&
+              ownRates[i] != null)
+            ownRates[i]! / ownBase,
+      ];
+      if (ratios.isEmpty) continue;
+      final mean = ratios.reduce((a, b) => a + b) / ratios.length;
+      periods.add(
+        GasSharingPeriod(
+          startTimestamp: run.start,
+          endTimestamp: run.end,
+          // Two decimals: the stored value is part of a finding's identity
+          // across devices, and floating-point noise must not split it.
+          rateRatio: math.max(0, (mean * 100).round() / 100),
+        ),
+      );
+    }
+    return periods;
+  }
+
+  /// [startOffset] corrected by up to [maxClockOffsetSeconds] to the shift at
+  /// which the two depth profiles agree best. Two computers on one dive
+  /// start a few seconds apart and their clocks drift by more.
+  int _alignedOffset(
+    GasSharingSeries own,
+    GasSharingSeries buddy,
+    int startOffset,
+  ) {
+    var best = startOffset;
+    var bestError = double.infinity;
+    for (
+      var delta = -maxClockOffsetSeconds;
+      delta <= maxClockOffsetSeconds;
+      delta += _offsetStepSeconds
+    ) {
+      final candidate = startOffset + delta;
+      var sum = 0.0;
+      var count = 0;
+      for (final sample in own.depths) {
+        final other = _interpolate(buddy.depths, sample.t - candidate);
+        if (other == null) continue;
+        sum += (sample.value - other).abs();
+        count++;
+      }
+      if (count < own.depths.length ~/ 2) continue;
+      final error = sum / count;
+      // A tie keeps the offset nearest the clocks' own.
+      if (error < bestError - 1e-9 ||
+          ((error - bestError).abs() <= 1e-9 &&
+              delta.abs() < (best - startOffset).abs())) {
+        bestError = error;
+        best = candidate;
+      }
+    }
+    return best;
+  }
+
+  List<GasSharingSample> _shifted(List<GasSharingSample> series, int by) => [
+    for (final s in series) (t: s.t + by, value: s.value),
+  ];
+
+  /// The consumption rate at each of [times] in bar per second at the
+  /// surface: the fitted pressure drop over the window, divided by the
+  /// ambient pressure at the window's mean depth. Null where the window
+  /// cannot be judged.
+  List<double?> _rates(
+    List<int> times,
+    List<GasSharingSample> depths,
+    List<GasSharingSample> pressures,
+  ) {
+    const half = rateWindowSeconds ~/ 2;
+    final rates = List<double?>.filled(times.length, null);
+    var from = 0;
+    for (var i = 0; i < times.length; i++) {
+      final lo = times[i] - half;
+      final hi = times[i] + half;
+      while (from < pressures.length && pressures[from].t < lo) {
+        from++;
+      }
+      var to = from;
+      while (to < pressures.length && pressures[to].t <= hi) {
+        to++;
+      }
+      if (to - from < 3) continue;
+      final window = pressures.sublist(from, to);
+      if (window.last.t - window.first.t < minWindowSpanSeconds) continue;
+      var gapped = false;
+      for (var k = 1; k < window.length; k++) {
+        if (window[k].t - window[k - 1].t > maxSampleGapSeconds) gapped = true;
+      }
+      if (gapped) continue;
+      final depth = _meanDepth(depths, lo, hi);
+      if (depth == null || depth < minDepthMeters) continue;
+      rates[i] = -_slope(window) / (1 + depth / 10);
+    }
+    return rates;
+  }
+
+  /// Least-squares slope of [window] in bar per second.
+  double _slope(List<GasSharingSample> window) {
+    final n = window.length;
+    final meanT = window.fold<double>(0, (a, s) => a + s.t) / n;
+    final meanP = window.fold<double>(0, (a, s) => a + s.value) / n;
+    var num = 0.0;
+    var den = 0.0;
+    for (final s in window) {
+      num += (s.t - meanT) * (s.value - meanP);
+      den += (s.t - meanT) * (s.t - meanT);
+    }
+    return den == 0 ? 0 : num / den;
+  }
+
+  double? _meanDepth(List<GasSharingSample> depths, int lo, int hi) {
+    var sum = 0.0;
+    var count = 0;
+    for (final s in depths) {
+      if (s.t < lo) continue;
+      if (s.t > hi) break;
+      sum += s.value;
+      count++;
+    }
+    return count == 0 ? null : sum / count;
+  }
+
+  /// The diver's usual rate: the median of the judged windows. A shared
+  /// period is the smaller part of a dive, so it does not move the median.
+  double? _baseline(List<double?> rates) {
+    final judged = [for (final r in rates) ?r]..sort();
+    if (judged.length * _stepSeconds < minBaselineSeconds) return null;
+    final median = judged[judged.length ~/ 2];
+    return median > 0 ? median : null;
+  }
+
+  double? _interpolate(List<GasSharingSample> series, int t) {
+    if (series.isEmpty || t < series.first.t || t > series.last.t) return null;
+    var lo = 0;
+    var hi = series.length - 1;
+    while (hi - lo > 1) {
+      final mid = (lo + hi) ~/ 2;
+      if (series[mid].t <= t) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    final a = series[lo];
+    final b = series[hi];
+    if (b.t == a.t) return a.value;
+    return a.value + (b.value - a.value) * (t - a.t) / (b.t - a.t);
+  }
+
+  /// Stretches of one role, with breaks of up to [maxGapSeconds] closed.
+  List<({int start, int end, int role})> _runs(
+    List<int> times,
+    List<int> roles,
+  ) {
+    final runs = <({int start, int end, int role})>[];
+    for (var i = 0; i < times.length; i++) {
+      final role = roles[i];
+      if (role == 0) continue;
+      if (runs.isNotEmpty &&
+          runs.last.role == role &&
+          times[i] - runs.last.end <= maxGapSeconds) {
+        runs[runs.length - 1] = (
+          start: runs.last.start,
+          end: times[i],
+          role: role,
+        );
+      } else {
+        runs.add((start: times[i], end: times[i], role: role));
+      }
+    }
+    return runs;
+  }
+
+  /// The most [series] gains between a reading in the period and a later one.
+  double _rise(List<GasSharingSample> series, int start, int end) {
+    var lowest = double.infinity;
+    var rise = 0.0;
+    for (final s in series) {
+      if (s.t < start) continue;
+      if (s.t > end) break;
+      lowest = math.min(lowest, s.value);
+      rise = math.max(rise, s.value - lowest);
+    }
+    return rise;
+  }
+}

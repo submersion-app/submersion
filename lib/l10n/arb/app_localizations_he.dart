@@ -24435,6 +24435,31 @@ class AppLocalizationsHe extends AppLocalizations {
       'החלפת גז הפרה את כלל החמישיות';
 
   @override
+  String get safetySettings_rule_gasSharing => 'שיתוף גז';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'נתן גז לבן זוג למשך $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'נשם מהגז של בן זוג למשך $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return 'פי $ratio מצריכת הגז הרגילה';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'המכל האישי לא היה בשימוש';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'שני צוללים נושמים ממכל אחד, למשל בתרגול אוזל גז או כדי לאזן את הגז בצוות. הסקירה מזהה זאת כאשר שני פרופילי צולל תיעדו את אותה צלילה עם לחץ מכל: לחץ מכל אחד מפסיק לרדת בעוד השני יורד מהר בהרבה מהרגיל, ושני הצוללים באותו עומק. פס על הפרופיל מסמן את פרק הזמן.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'פקטור גרדיאנט גבוה בעלייה לפני השטח';
 

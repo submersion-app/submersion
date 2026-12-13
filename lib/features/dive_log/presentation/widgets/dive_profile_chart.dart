@@ -88,6 +88,7 @@ import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_event_labels.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_highlight_range.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_sharing_overlay.dart';
 import 'package:submersion/features/dive_log/domain/entities/counterdiffusion_analysis.dart';
 import 'package:submersion/core/ui/trackpad_zoom_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
@@ -2997,6 +2998,21 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       ]);
     }
 
+    // Gas sharing period under the cursor (#5709).
+    rows.addAll([
+      for (final row in gasSharingTooltip(
+        widget.safetyFindings,
+        point.timestamp,
+        l10n: l10n,
+        scheme: Theme.of(context).colorScheme,
+      ))
+        TooltipRow(
+          label: row.label,
+          value: row.value,
+          bulletColor: row.bulletColor,
+        ),
+    ]);
+
     // Marker info (if touching near a marker)
     if (widget.markers != null && widget.markers!.isNotEmpty) {
       final timestamp = point.timestamp;
@@ -5069,6 +5085,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 ),
                 ...speciesMomentLines(
                   widget.speciesHighlight,
+                  visibleMinX: visibleMinX,
+                  visibleMaxX: visibleMaxX,
+                ),
+                ...gasSharingEdgeLines(
+                  widget.safetyFindings,
+                  scheme: colorScheme,
                   visibleMinX: visibleMinX,
                   visibleMaxX: visibleMaxX,
                 ),
@@ -7977,6 +7999,15 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         ),
       );
     }
+    // Gas sharing periods (#5709), under a selected finding like the rest.
+    annotations.addAll(
+      gasSharingBands(
+        widget.safetyFindings,
+        scheme: Theme.of(context).colorScheme,
+        visibleMinX: visibleMinX,
+        visibleMaxX: visibleMaxX,
+      ),
+    );
     if (_showO2Cells) {
       for (final range in widget.secondaryRanges) {
         final visible = visibleHighlightSpan(

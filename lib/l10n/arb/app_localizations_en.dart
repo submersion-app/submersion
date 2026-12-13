@@ -24614,6 +24614,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'A gas switch broke the rule of fifths';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gas sharing';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gave gas to a buddy for $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Breathed a buddy\'s gas for $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x usual gas use';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'own cylinder not used';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with tank pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth. A band on the profile marks the period.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'High surfacing gradient factor';
 

@@ -24038,6 +24038,31 @@ class AppLocalizationsJa extends AppLocalizations {
       'ガススイッチが5分の1ルールに反しています';
 
   @override
+  String get safetySettings_rule_gasSharing => 'ガスシェア';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'バディにガスを$duration供給';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'バディのガスを$duration呼吸';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '通常のガス消費の$ratio倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => '自分のシリンダーは未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '2人のダイバーが1本のシリンダーから呼吸することです。ガス切れの練習やチームのガスをそろえる場合などに行います。2つのダイバープロファイルが同じダイビングをタンク圧付きで記録していると、レビューがこれを検出します。一方のシリンダーの圧力が下がらなくなり、もう一方が通常よりずっと速く下がり、2人が同じ深度にいる場合です。プロファイル上の帯がその期間を示します。';
+
+  @override
   String get safetySettings_rule_highSurfaceGf => '浮上時の高いグラディエントファクター';
 
   @override

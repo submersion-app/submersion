@@ -24833,6 +24833,31 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een gaswissel brak de vijfderegel';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gas delen';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gas gegeven aan een buddy gedurende $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Gas van een buddy geademd gedurende $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x gebruikelijk gasverbruik';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'eigen fles niet gebruikt';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Twee duikers ademen uit één fles, bijvoorbeeld bij een zonder-gas-oefening of om het gas van het team gelijk te trekken. De analyse vindt dit wanneer twee duikerprofielen dezelfde duik met flesdruk hebben gelogd: de ene fles daalt niet meer terwijl de andere veel sneller daalt dan gewoonlijk, en beide duikers zijn op dezelfde diepte. Een band in het profiel markeert de periode.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Hoge gradiëntfactor bij opduiken';
 

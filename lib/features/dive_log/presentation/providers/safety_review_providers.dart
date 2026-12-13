@@ -1,10 +1,12 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/data/repositories/gas_sharing_inputs_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_sharing_detector.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -13,6 +15,13 @@ final safetyFindingsRepositoryProvider = Provider<SafetyFindingsRepository>((
 ) {
   return SafetyFindingsRepository();
 });
+
+final gasSharingInputsRepositoryProvider = Provider<GasSharingInputsRepository>(
+  (ref) => GasSharingInputsRepository(
+    diveRepository: ref.watch(diveRepositoryProvider),
+    tankPressureRepository: ref.watch(tankPressureRepositoryProvider),
+  ),
+);
 
 /// Compute-through-cache: returns the stored review when it is current,
 /// otherwise runs the engine over the profile analysis and persists the
@@ -93,9 +102,15 @@ Future<SafetyReview?> _reviewDive(
   final currentInputs = ref.watch(diverAnalysisSettingsProvider).fingerprint;
 
   final stored = await repo.getReview(diveId);
+  // The dive a buddy logged in another profile, which the gas sharing rule
+  // reads (#5709). Its revision is part of the inputs, so an edit to the
+  // buddy's dive recomputes this review.
+  final gasSharingInputs = ref.watch(gasSharingInputsRepositoryProvider);
+  final companion = await gasSharingInputs.findCompanion(diveId);
   final reviewInputs = safetyReviewInputsHash(
     currentInputs,
     await ref.watch(diveRepositoryProvider).getResidualHistoryRevision(diveId),
+    companionRevision: companion?.revision,
   );
   if (stored != null &&
       (recompute
@@ -126,6 +141,13 @@ Future<SafetyReview?> _reviewDive(
   // cancel the awaits, so this build has to stand down itself.
   if (superseded) return stored;
 
+  final gasSharing = await _gasSharingPeriods(
+    gasSharingInputs,
+    diveId,
+    companion,
+  );
+  if (superseded) return stored;
+
   final now = DateTime.now();
   // Return what was stored, not the engine's raw output: a kept finding
   // keeps its stored id and dismissal, and a dismiss must address that id.
@@ -139,21 +161,50 @@ Future<SafetyReview?> _reviewDive(
         diveId: diveId,
         analysis: analysis,
         now: now,
+        gasSharing: gasSharing,
       ),
     ),
   );
 }
 
+/// The periods in which [diveId]'s diver and the diver of [companion] shared
+/// a cylinder; none when there is no companion or either dive cannot be
+/// judged.
+Future<List<GasSharingPeriod>> _gasSharingPeriods(
+  GasSharingInputsRepository inputs,
+  String diveId,
+  GasSharingCompanion? companion,
+) async {
+  if (companion == null) return const [];
+  final own = await inputs.loadSeries(diveId);
+  if (own == null) return const [];
+  final buddy = await inputs.loadSeries(companion.diveId);
+  if (buddy == null) return const [];
+  return const GasSharingDetector().detect(
+    own: own,
+    buddy: buddy,
+    buddyStartOffsetSeconds: companion.startOffsetSeconds,
+  );
+}
+
 /// The inputs a review records: the settings [fingerprint], plus
-/// [historyRevision] when it has a residual history to record.
+/// [historyRevision] when it has a residual history to record, plus
+/// [companionRevision] when a buddy logged the dive in another profile.
 ///
 /// Stored here rather than beside the review so no synced column has to carry
 /// it. The fingerprint stays the prefix, which is what
 /// [AnalysisSettings.isNewerFormat] reads.
-String safetyReviewInputsHash(String fingerprint, int historyRevision) =>
-    historyRevision == 0
-    ? fingerprint
-    : '$fingerprint;history=$historyRevision';
+String safetyReviewInputsHash(
+  String fingerprint,
+  int historyRevision, {
+  String? companionRevision,
+}) {
+  final history = historyRevision == 0 ? '' : ';history=$historyRevision';
+  final companion = companionRevision == null
+      ? ''
+      : ';buddy=$companionRevision';
+  return '$fingerprint$history$companion';
+}
 
 /// Whether [stored] may be served as is under [currentInputs].
 ///

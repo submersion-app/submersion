@@ -13304,6 +13304,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "خالف تبديل غاز قاعدة الأخماس",
+  "safetySettings_rule_gasSharing": "مشاركة الغاز",
+  "safetyReview_gasSharing_donor_title": "أعطى الغاز لرفيق لمدة {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "تنفّس من غاز رفيق لمدة {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio} ضعف الاستهلاك المعتاد",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "الأسطوانة الخاصة غير مستخدمة",
+  "info_term_gasSharing_body": "يتنفس غواصان من أسطوانة واحدة، مثلاً في تمرين نفاد الغاز أو لموازنة غاز الفريق. تكتشف المراجعة ذلك عندما يسجل ملفا غواصين الغطسة نفسها مع ضغط الأسطوانة: يتوقف ضغط إحدى الأسطوانتين عن الهبوط بينما يهبط ضغط الأخرى أسرع بكثير من المعتاد، والغواصان على العمق نفسه. يحدد شريط على منحنى الغطسة هذه الفترة.",
   "safetySettings_rule_highSurfaceGf": "عامل تدرج مرتفع عند الصعود",
   "safetySettings_analyzeAll": "تحليل جميع الغطسات",
   "safetySettings_analyzeAll_subtitle": "تشغيل مراجعة السلامة على كل غطسة ذات ملف لم تُحلل بعد",

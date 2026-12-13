@@ -15996,6 +15996,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "A gas switch broke the rule of fifths",
+  "safetySettings_rule_gasSharing": "Gas sharing",
+  "safetyReview_gasSharing_donor_title": "Gave gas to a buddy for {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Breathed a buddy's gas for {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x usual gas use",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "own cylinder not used",
+  "info_term_gasSharing_body": "Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team's gas. The review finds it when two diver profiles logged the same dive with tank pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth. A band on the profile marks the period.",
   "safetySettings_rule_highSurfaceGf": "High surfacing gradient factor",
   "safetySettings_analyzeAll": "Analyze all dives",
   "safetySettings_analyzeAll_subtitle": "Run the safety review over every dive with a profile that has not been analyzed yet",

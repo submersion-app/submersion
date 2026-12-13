@@ -24948,6 +24948,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Gaswechsel verletzte die Fünftelregel';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gemeinsame Gasnutzung';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gas an Buddy abgegeben für $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Gas des Buddys geatmet für $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x üblicher Gasverbrauch';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver =>
+      'eigene Flasche nicht genutzt';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe. Ein Band im Profil markiert den Zeitraum.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Hoher Gradientenfaktor beim Auftauchen';
 
