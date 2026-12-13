@@ -2,8 +2,17 @@ part of 'backup_service.dart';
 
 /// The pins of the accounts one prune reaches outside the main folder
 /// (issue #5675), each account listed once however many records it holds.
+/// [known] holds pins read already, the main folder's when the prune
+/// listed it, so that folder is not listed again.
 class _AccountPins {
-  _AccountPins(this._read);
+  _AccountPins(
+    this._read, {
+    Map<CloudStorageProvider, Set<String>> known = const {},
+  }) {
+    for (final MapEntry(:key, :value) in known.entries) {
+      _pins[key] = Future.value(value);
+    }
+  }
 
   final Future<Set<String>?> Function(CloudStorageProvider account) _read;
   final _pins = Map<CloudStorageProvider, Future<Set<String>?>>.identity();
@@ -189,7 +198,7 @@ extension _ExtraCopies on BackupService {
   }
 
   /// Every account the history's copies went to that this device can still
-  /// reach, extra copies and main copies left in a former account alike,
+  /// reach, extra copies and main copies the main provider misses alike,
   /// beside the extra destinations, one provider each. An unreadable
   /// history leaves the extra destinations alone, so the caller still
   /// clears them and the main copy.
@@ -256,11 +265,11 @@ extension _ExtraCopies on BackupService {
     if (deferFlushTo == null) await _flushExtraDeletes(touched);
   }
 
-  /// Deletes [record]'s main cloud copy when it is in an account the copy
-  /// no longer goes to (the diver moved it to another account), reaching
-  /// that account through the roster as for an extra copy (issue #5675).
-  /// Never throws; the copy is forgotten with its record either way, and
-  /// [deferFlushTo] and [pins] work as for [_deleteExtraCopies].
+  /// Deletes [record]'s main cloud copy when the main provider does not
+  /// reach it ([_mainCopyElsewhereAccount]), reaching its account through
+  /// the roster as for an extra copy (issue #5675). Never throws; the copy
+  /// is forgotten with its record either way, and [deferFlushTo] and [pins]
+  /// work as for [_deleteExtraCopies].
   ///
   /// Only a record that noted its account is touched, and only while the
   /// account the copy goes to now is known: a copy from before accounts
@@ -271,69 +280,71 @@ extension _ExtraCopies on BackupService {
     Set<CloudStorageProvider>? deferFlushTo,
     _AccountPins? pins,
   }) async {
-    final accountId = await _formerMainAccountOf(record);
+    final accountId = await _mainCopyElsewhereAccount(record);
     if (accountId == null) return;
+    final moved = accountId != await _copyAccountIdOrNull();
     final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
     await _deleteCopyIn(
       accountId,
       record.cloudFileId!,
       record: record,
-      what: 'Old main backup copy',
+      what: moved ? 'Old main backup copy' : 'Main backup copy',
       touched: touched,
       pins: pins,
     );
     if (deferFlushTo == null) await _flushExtraDeletes(touched);
   }
 
-  /// The account [record]'s main copy is in when that is not the account
-  /// the copy goes to now (the diver moved it, issue #5675); null for a copy
-  /// in the current account, a record that noted no account, or while the
-  /// current account cannot be read.
-  Future<String?> _formerMainAccountOf(BackupRecord record) async {
+  /// The account [record]'s main copy is in when the main provider does not
+  /// reach it there (issue #5675): an account the copy no longer goes to
+  /// (the diver moved it), or the one it goes to now while no main provider
+  /// is here (that row's roster check still running, or sync signed out).
+  /// Null for a copy the main provider reaches, a record that noted no
+  /// account, or while the current account cannot be read.
+  Future<String?> _mainCopyElsewhereAccount(BackupRecord record) async {
     final accountId = record.cloudAccountId;
     if (record.cloudFileId == null || accountId == null) return null;
     final now = await _copyAccountIdOrNull();
-    return now == null || accountId == now ? null : accountId;
+    if (now == null) return null;
+    return accountId == now && _cloudProvider != null ? null : accountId;
   }
 
-  /// The provider for [record]'s main copy left in a former account, through
-  /// the roster ([_formerMainAccountOf]); null when there is none or it
-  /// cannot be reached.
-  Future<CloudStorageProvider?> _formerMainProviderFor(
+  /// The provider for [record]'s main copy the main provider does not reach,
+  /// through the roster ([_mainCopyElsewhereAccount]); null when there is
+  /// none or it cannot be reached.
+  Future<CloudStorageProvider?> _mainCopyElsewhereProvider(
     BackupRecord record,
   ) async {
-    final accountId = await _formerMainAccountOf(record);
+    final accountId = await _mainCopyElsewhereAccount(record);
     return accountId == null ? null : _copyProviderFor(accountId);
   }
 
-  /// [record]'s main copy left in a former account, fetched through the
-  /// roster; null when it cannot be.
-  Future<PreparedBackupFile?> _fetchFromFormerMain(BackupRecord record) async {
-    final provider = await _formerMainProviderFor(record);
+  /// [record]'s main copy the main provider does not reach, fetched through
+  /// the roster; null when no provider reaches it. A failed download throws:
+  /// the account is connected, so that failure, not the account, is what
+  /// went wrong.
+  Future<PreparedBackupFile?> _fetchMainCopyElsewhere(
+    BackupRecord record,
+  ) async {
+    final provider = await _mainCopyElsewhereProvider(record);
     if (provider == null) return null;
-    try {
-      final fetched = await _fetchToTemp(
-        record,
-        (dest) => provider.downloadToFile(record.cloudFileId!, dest),
-      );
-      _log.info('Fetched the backup from its copy in a former account');
-      return fetched;
-    } catch (e, stack) {
-      _log.warning(
-        'Backup copy in a former account could not be fetched',
-        error: e,
-        stackTrace: stack,
-      );
-      return null;
-    }
+    final fetched = await _fetchToTemp(
+      record,
+      (dest) => provider.downloadToFile(record.cloudFileId!, dest),
+    );
+    _log.info('Fetched the backup from its main copy through the roster');
+    return fetched;
   }
 
   /// The [_AccountPins] for one prune: the stems devices other than
   /// [deviceId] have pinned in each account, since an account outside the
   /// main folder can be another device's own backup folder (the old sync
   /// folder, most often) and its pins keep their copies as the main
-  /// folder's keep theirs.
-  _AccountPins _accountPins(String? deviceId) => _AccountPins((account) async {
+  /// folder's keep theirs. [known] holds pins read already.
+  _AccountPins _accountPins(
+    String? deviceId, {
+    Map<CloudStorageProvider, Set<String>> known = const {},
+  }) => _AccountPins(known: known, (account) async {
     try {
       final listing = await _readCloudFolder(
         account,
@@ -358,7 +369,7 @@ extension _ExtraCopies on BackupService {
   /// its copy can never be reached from here.
   Future<bool> _heldForPins(BackupRecord record, _AccountPins pins) async {
     final accounts = [
-      ?await _formerMainAccountOf(record),
+      ?await _mainCopyElsewhereAccount(record),
       for (final copy in record.extraCloudCopies) copy.accountId,
     ];
     for (final accountId in accounts) {

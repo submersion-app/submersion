@@ -170,9 +170,9 @@ class BackupService {
   final List<ExtraCopyDestination> _extraCopies;
 
   /// Reaches an old backup's copy in an account no extra destination or the
-  /// main copy reaches now (issue #5675): an extra copy, or a main copy left
-  /// in a former account. So it is read, re-encrypted or deleted rather than
-  /// left behind.
+  /// main copy reaches now (issue #5675): an extra copy, or a main copy in a
+  /// former account, or in the current one while no main provider is here.
+  /// So it is read, re-encrypted or deleted rather than left behind.
   final CopyAccountResolver? _copyAccountResolver;
 
   /// The providers [_copyAccountResolver] gave, reused while the roster
@@ -689,8 +689,9 @@ class BackupService {
         // the record still points at the intact plaintext .db and its old cloud
         // object, so the next run re-encrypts it -- resumability is preserved.
         String? newCloudFileId = record.cloudFileId;
-        // A main copy left in a former account is replaced there, through
-        // the roster (issue #5675), and pushed with the extra copies.
+        // A main copy the main provider does not reach (a former account,
+        // or no main provider here) is replaced where it is, through the
+        // roster (issue #5675), and pushed with the extra copies.
         CloudStorageProvider? formerAccount;
         if (record.cloudFileId != null) {
           // The record has a cloud copy that must be re-encrypted too. If the
@@ -699,7 +700,7 @@ class BackupService {
           // cloud copy stays plaintext -- otherwise the success tally would
           // falsely imply that copy is protected.
           if (!await _cloudCopyHere(record)) {
-            formerAccount = await _formerMainProviderFor(record);
+            formerAccount = await _mainCopyElsewhereProvider(record);
             if (formerAccount == null) {
               throw const BackupException(
                 'Cloud copy cannot be re-encrypted: its account is not '
@@ -1529,7 +1530,7 @@ class BackupService {
 
     await _deleteLocalCopy(record);
 
-    // Delete cloud file; a copy in another account is deleted below.
+    // Delete cloud file; one the main provider does not reach goes below.
     if (deleteCloud && await _cloudCopyHere(record)) {
       try {
         await _cloudProvider!.deleteFile(record.cloudFileId!);
@@ -1547,9 +1548,9 @@ class BackupService {
       }
     }
 
-    // A main copy left in an account the copy no longer goes to, and the
-    // extra copies, go with the record whoever removes it: pruning batches
-    // only the deletes in the current account (issues #3782, #5675).
+    // A main copy the main provider does not reach, and the extra copies,
+    // go with the record whoever removes it: pruning batches only the
+    // main provider's deletes (issues #3782, #5675).
     await _deleteMainCopyElsewhere(
       record,
       deferFlushTo: extraFlushes,

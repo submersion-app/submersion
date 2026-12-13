@@ -259,6 +259,52 @@ void main() {
     expect(extra.names, isEmpty);
   });
 
+  // Review of #5681: the main copy now goes to a former extra account, so
+  // an old backup's extra copy is in the main folder, which the prune has
+  // listed already.
+  test('the main folder is listed once for a copy in it', () async {
+    Future<BackupRecord> add(BackupRecord record) async {
+      await preferences.addRecord(record);
+      return record;
+    }
+
+    await add(
+      BackupRecord(
+        id: 'a',
+        filename: 'submersion_backup_a.db',
+        timestamp: DateTime(2026, 1),
+        sizeBytes: 10,
+        location: BackupLocation.cloud,
+        cloudFileId: await stored(current, 'submersion_backup_a.db'),
+        cloudAccountId: 'new-row',
+      ),
+    );
+    await add(
+      BackupRecord(
+        id: 'b',
+        filename: 'submersion_backup_b.db',
+        timestamp: DateTime(2026, 2),
+        sizeBytes: 10,
+        location: BackupLocation.cloud,
+        cloudFileId: await stored(former, 'submersion_backup_b.db'),
+        cloudAccountId: 'old-row',
+        extraCloudCopies: [
+          ExtraCloudCopy(
+            accountId: 'new-row',
+            fileId: await stored(current, 'submersion_backup_b.db'),
+          ),
+        ],
+      ),
+    );
+
+    await service().pruneOldBackups(0);
+
+    expect(current.listings, 1);
+    expect(current.names, isEmpty);
+    expect(former.names, isEmpty);
+    expect(preferences.getHistory(), isEmpty);
+  });
+
   test(
     'removing one backup by hand ignores pins, as the main folder does',
     () async {

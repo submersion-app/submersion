@@ -21,6 +21,7 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_copy_guard.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
+import 'package:submersion/features/backup/data/services/backup_saf_port.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 
@@ -39,6 +40,39 @@ class _Account extends FakeCloudStorageProvider
 
   @override
   Future<void> flush({Duration? timeout}) async => flushes++;
+}
+
+/// An account this device reaches whose downloads fail, as when offline.
+class _Offline extends _Account {
+  @override
+  Future<void> downloadToFile(String fileId, String destinationPath) async =>
+      throw const SocketException('offline (test)');
+}
+
+/// A folder grant revoked: the document cannot even be checked.
+class _RevokedSaf implements BackupSafPort {
+  @override
+  Future<bool> exists(String documentUri) async =>
+      throw PlatformException(code: 'PERMISSION_DENIED');
+
+  @override
+  Future<void> readBackup({
+    required String documentUri,
+    required String destPath,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<String> writeBackup({
+    required String treeUri,
+    required String fileName,
+    required String sourcePath,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<bool> delete(String documentUri) async => true;
+
+  @override
+  Future<String?> resolveTree(String treeUri) async => null;
 }
 
 class _Adapter implements BackupDatabaseAdapter {
@@ -129,10 +163,13 @@ void main() {
     String? copyAccountId = 'new-row',
     String? syncAccountId = 'new-row',
     bool withResolver = true,
+    bool withMain = true,
+    BackupSafPort? safPort,
   }) => BackupService(
     dbAdapter: _Adapter(),
     preferences: preferences,
-    cloudProvider: current,
+    cloudProvider: withMain ? current : null,
+    safPort: safPort,
     syncRepository: _Sync(syncAccountId),
     copyAccountId: copyAccountId,
     copyAccountResolver: withResolver ? fromRoster : null,
@@ -294,6 +331,48 @@ void main() {
     expect(preferences.getHistory(), isEmpty);
   });
 
+  // Review of #5681: with no main provider here (its account's roster check
+  // still pending, or sync signed out), a copy in the current account is
+  // reached through the roster too, not forgotten with its record.
+  group('with no main provider', () {
+    test('removing a backup deletes its copy in the current account', () async {
+      final record = await seed(
+        'submersion_backup_a.db',
+        DateTime(2026, 1),
+        account: current,
+        accountId: 'new-row',
+      );
+
+      await service(withMain: false).deleteBackup(record);
+
+      expect(current.names, isEmpty);
+      expect(current.flushes, 1);
+      expect(lookups, ['new-row']);
+      expect(preferences.getHistory(), isEmpty);
+    });
+
+    test('pruning deletes old copies in the current account', () async {
+      for (final (i, name) in [
+        'submersion_backup_a.db',
+        'submersion_backup_b.db',
+      ].indexed) {
+        await seed(
+          name,
+          DateTime(2026, i + 1),
+          account: current,
+          accountId: 'new-row',
+        );
+      }
+
+      await service(withMain: false).pruneOldBackups(1);
+
+      expect(current.names, ['submersion_backup_b.db']);
+      expect(preferences.getHistory().map((r) => r.filename), [
+        'submersion_backup_b.db',
+      ]);
+    });
+  });
+
   // Review of #5681: a copy the roster reaches for deleting is reached for
   // reading, clearing and re-encrypting too.
   group('the rest of the copy in a former account', () {
@@ -320,6 +399,37 @@ void main() {
         service().prepareBackupCopy(record, purpose: BackupCopyPurpose.save),
         throwsA(isA<BackupCopyInOtherAccountException>()),
       );
+    });
+
+    // Review of #5681: the account is connected, so the download's own
+    // failure is the cause; "choose that account" could not help.
+    test('a failed download is that error, not another account', () async {
+      final offline = _Offline();
+      roster['old-row'] = offline;
+      final record = await seed(
+        'submersion_backup_a.db',
+        DateTime(2026, 1),
+        account: offline,
+      );
+      File(record.localPath!).deleteSync();
+
+      await expectLater(
+        service().prepareBackupCopy(record, purpose: BackupCopyPurpose.save),
+        throwsA(isA<SocketException>()),
+      );
+    });
+
+    test('a revoked folder grant falls back to it', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      final onSaf = record.copyWith(localPath: 'content://tree/document');
+      await preferences.updateRecord(onSaf);
+
+      final copy = await service(
+        safPort: _RevokedSaf(),
+      ).prepareBackupCopy(onSaf, purpose: BackupCopyPurpose.save);
+      addTearDown(copy.discard);
+
+      expect(await File(copy.path).readAsBytes(), [1, 2, 3]);
     });
 
     test('clearing plaintext reaches the former account', () async {

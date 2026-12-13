@@ -229,6 +229,25 @@ void main() {
       expect(await locked.isCloudBackupBlockedByEncryptionLock(), isFalse);
     });
 
+    test('a destination whose lookup fails is not locked', () async {
+      final syncPreferences = SyncPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      await syncPreferences.setSyncEncryptionEnabled(true);
+
+      final locked = BackupService(
+        dbAdapter: _Adapter(),
+        preferences: preferences,
+        syncRepository: _Sync(),
+        extraCopies: const [ExtraCopyDestination('git-row', null)],
+        copyAccountResolver: (_) async => throw StateError('closed (test)'),
+        syncPreferences: syncPreferences,
+        encryptionKeyStore: EncryptionKeyStore(storage: InMemoryKeychain()),
+      );
+
+      expect(await locked.isCloudBackupBlockedByEncryptionLock(), isFalse);
+    });
+
     test('a destination the roster no longer has is still missed', () async {
       roster.remove('git-row');
 

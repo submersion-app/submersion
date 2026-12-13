@@ -79,7 +79,7 @@ extension _CopyOut on BackupService {
         cloudHere = await _cloudCopyHere(record);
         if (!cloudHere &&
             !await _extraCopyReachable(record) &&
-            await _formerMainProviderFor(record) == null) {
+            await _mainCopyElsewhereProvider(record) == null) {
           rethrow;
         }
         safFailure = (e, stack);
@@ -114,9 +114,10 @@ extension _CopyOut on BackupService {
     }
     final extra = await _fetchFromExtra(record);
     if (extra != null) return extra;
-    // A main copy left in a former account the roster still has (#5675).
-    final former = await _fetchFromFormerMain(record);
-    if (former != null) return former;
+    // A main copy the main provider does not reach, through the roster
+    // (#5675). Its account is connected, so a failed download is thrown.
+    final elsewhere = await _fetchMainCopyElsewhere(record);
+    if (elsewhere != null) return elsewhere;
     if (safFailure case (final error, final stack)) {
       Error.throwWithStackTrace(error, stack);
     }

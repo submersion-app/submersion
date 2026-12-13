@@ -171,12 +171,13 @@ CloudStorageProvider? watchAccountCopyProvider(
 }
 
 /// Reaches an old backup's copy through the roster (issue #5675), an extra
-/// copy or a main copy left in a former account: the provider for any row
-/// this device still has, built as [watchAccountCopyProvider] builds one,
-/// whether or not the row is an extra destination now. Each call reads the roster afresh, so a row still
-/// being looked up when the backup service was built is found, and one
-/// removed since is not. An unreadable roster throws; the backup service
-/// logs it and leaves the copy.
+/// copy or a main copy the main provider does not reach: the provider for
+/// any row this device still has, built as [watchAccountCopyProvider]
+/// builds one, whether or not the row is an extra destination now. Each
+/// call reads the roster afresh, so a row still being looked up when the
+/// backup service was built is found, and one removed since is not. An
+/// unreadable roster throws; the backup service logs it and leaves the
+/// copy.
 final copyAccountResolverProvider = Provider<CopyAccountResolver>((ref) {
   final repository = ref.watch(connectedAccountsRepositoryProvider);
   final registry = ref.watch(accountProviderRegistryProvider);

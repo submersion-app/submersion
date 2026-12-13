@@ -119,7 +119,9 @@ extension BackupServicePruning on BackupService {
     final deleted = await _pruneOwnHistory(
       toDelete,
       here: here,
-      pinnedElsewhere: _stemsPinnedElsewhere(listing, deviceId: deviceId),
+      pinnedElsewhere: listing == null
+          ? null
+          : _stemsPinnedElsewhere(listing, deviceId: deviceId),
       deviceId: deviceId,
       // Without a listing the pins of other devices are unknown, so no cloud
       // copy goes this round; its record waits for the next prune.
@@ -207,7 +209,8 @@ extension BackupServicePruning on BackupService {
   /// [pruneOldBackups] for this device's own history: deletes [toDelete],
   /// whose local copies [_pruneLocalCopies] has already deleted where it
   /// could, and their cloud copies, except a cloud copy whose stem is in
-  /// [pinnedElsewhere], which stays in the folder. [here] says whether a
+  /// [pinnedElsewhere] (null when the folder was not listed), which stays
+  /// in the folder. [here] says whether a
   /// record's cloud copy is in this folder. With [holdCloudCopies],
   /// a record with a cloud copy here is left for the next prune. Copies in
   /// other accounts go with their records unless another device than
@@ -217,7 +220,7 @@ extension BackupServicePruning on BackupService {
   Future<Set<String>> _pruneOwnHistory(
     List<BackupRecord> toDelete, {
     required bool Function(BackupRecord) here,
-    required Set<String> pinnedElsewhere,
+    required Set<String>? pinnedElsewhere,
     required bool holdCloudCopies,
     required String? deviceId,
   }) async {
@@ -232,8 +235,16 @@ extension BackupServicePruning on BackupService {
       ];
     }
     // The same for a copy in another account (issue #5675), before anything
-    // is deleted: its pins must be read, or the record stays as it is.
-    final pins = _accountPins(deviceId);
+    // is deleted: its pins must be read, or the record stays as it is. The
+    // main folder's, read above, are not read again.
+    final provider = _cloudProvider;
+    final pins = _accountPins(
+      deviceId,
+      known: {
+        if (provider != null && pinnedElsewhere != null)
+          provider: pinnedElsewhere,
+      },
+    );
     final ready = <BackupRecord>[];
     for (final record in toDelete) {
       if (!await _heldForPins(record, pins)) ready.add(record);
@@ -244,17 +255,18 @@ extension BackupServicePruning on BackupService {
     // deletes (Git). A record goes only after that push: if it fails, the
     // records whose cloud copy it covered stay, cloud-only, and the next
     // prune deletes them again.
-    final provider = _cloudProvider;
     var cloudPushed = true;
     final deleted = <String>{};
     if (provider != null) {
       for (final record in toDelete) {
         final id = record.cloudFileId;
-        // A copy in another account is left to _deleteBackup, which reaches
-        // it through the roster and checks that account's pins (issue
-        // #5675); one another device has pinned here stays.
+        // A copy the main provider does not reach is left to _deleteBackup,
+        // which reaches it through the roster and checks that account's
+        // pins (issue #5675); one another device has pinned here stays.
         if (id == null || !here(record)) continue;
-        if (pinnedElsewhere.contains(backupStem(record.filename))) continue;
+        if (pinnedElsewhere?.contains(backupStem(record.filename)) ?? false) {
+          continue;
+        }
         try {
           await provider.deleteFile(id);
           deleted.add(id);
