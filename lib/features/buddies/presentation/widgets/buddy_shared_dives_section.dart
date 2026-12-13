@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_section_header.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
@@ -38,42 +39,24 @@ class BuddySharedDivesSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // A full-width wrap, not a row: the link sits at the card's
-            // trailing edge, and drops under the heading when a narrow phone
-            // or a large text size leaves no room beside it, instead of
-            // running off the card.
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    context.l10n.buddies_section_sharedDives,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  diveIdsAsync.when(
-                    data: (ids) => TextButton(
-                      onPressed: ids.isEmpty
-                          ? null
-                          : () {
-                              // Set filter to show only shared dives with this buddy
-                              openDiveList(
-                                context,
-                                ref,
-                                DiveFilterState(diveIds: ids, buddyId: buddyId),
-                              );
-                            },
-                      child: Text(
-                        context.l10n.buddies_action_viewAll(ids.length),
-                      ),
-                    ),
-                    loading: () => const SizedBox.shrink(),
-                    error: (e, st) => const SizedBox.shrink(),
-                  ),
-                ],
+            BuddySectionHeader(
+              title: context.l10n.buddies_section_sharedDives,
+              action: diveIdsAsync.when(
+                data: (ids) => TextButton(
+                  onPressed: ids.isEmpty
+                      ? null
+                      : () {
+                          // Set filter to show only shared dives with this buddy
+                          openDiveList(
+                            context,
+                            ref,
+                            DiveFilterState(diveIds: ids, buddyId: buddyId),
+                          );
+                        },
+                  child: Text(context.l10n.buddies_action_viewAll(ids.length)),
+                ),
+                loading: () => null,
+                error: (e, st) => null,
               ),
             ),
             const SizedBox(height: 8),
