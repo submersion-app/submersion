@@ -375,7 +375,11 @@ class EquipmentFieldAdapter
       EquipmentField.status => entity.status,
       EquipmentField.isActive => entity.isActive,
       EquipmentField.purchaseDate => entity.purchaseDate,
-      EquipmentField.purchasePrice => entity.purchasePrice,
+      // With its currency: gear can be bought in any currency (#5657).
+      EquipmentField.purchasePrice => switch (entity.purchasePrice) {
+        final price? => MoneyAmount(price, entity.purchaseCurrency),
+        null => null,
+      },
       EquipmentField.lastServiceDate => entity.lastServiceDate,
       // Forecast columns come from the clock ledger, not the legacy interval.
       EquipmentField.nextServiceDue => worstClocks[entity.id]?.dueDate,
@@ -407,7 +411,7 @@ class EquipmentFieldAdapter
       EquipmentField.status => (value as EquipmentStatus).displayName,
       EquipmentField.isActive => (value as bool) ? 'Yes' : 'No',
       EquipmentField.purchaseDate => units.formatDate(value as DateTime),
-      EquipmentField.purchasePrice => _formatPrice(value as double, units),
+      EquipmentField.purchasePrice => _formatPrice(value, units),
       EquipmentField.lastServiceDate => units.formatDate(value as DateTime),
       EquipmentField.nextServiceDue => units.formatDate(value as DateTime),
       EquipmentField.daysUntilService => _formatDaysUntilService(value as int),
@@ -421,10 +425,18 @@ class EquipmentFieldAdapter
     };
   }
 
-  String _formatPrice(double price, UnitFormatter units) {
-    // No per-item currency in this configurable-column context; use the
-    // diver's default currency instead of a hardcoded '$'.
-    return formatMoney(price, units.settings.defaultCurrency);
+  /// A price in its item's currency, or in the diver's default when the
+  /// item has none recorded (a bare number, or a blank legacy code).
+  String _formatPrice(Object value, UnitFormatter units) {
+    final fallback = units.settings.defaultCurrency;
+    return switch (value) {
+      MoneyAmount(:final amount, :final currency) => formatMoney(
+        amount,
+        normalizeCurrencyCode(currency, fallback: fallback),
+      ),
+      num() => formatMoney(value.toDouble(), fallback),
+      _ => '$value',
+    };
   }
 
   /// A comma list for the table cell; an item with no tags shows the same

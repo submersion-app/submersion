@@ -303,6 +303,34 @@ void main() {
     }
   });
 
+  test('no region carries a name Natural Earth gets wrong in English', () {
+    // Natural Earth's English names for these units, which the catalogue
+    // replaces (issue #5158): Pyrénées-Atlantiques, San Andrés and
+    // Providencia, Plzeň and Bocas del Toro.
+    const misnamed = {
+      'Pyrenees-Atlantics',
+      'Archipelago of Saint Andréws',
+      'Plzeň-',
+      'comarca Ngäbe-Buglé',
+    };
+    final found = [
+      for (final site in sites)
+        if (misnamed.contains(site['region']))
+          '${site['id']}: ${site['region']}',
+    ];
+    expect(found, isEmpty);
+    final regions = {for (final site in sites) site['region']};
+    expect(
+      regions,
+      containsAll(const [
+        'Pyrénées-Atlantiques',
+        'San Andrés and Providencia',
+        'Plzeň',
+        'Bocas del Toro',
+      ]),
+    );
+  });
+
   test('the file is one record to a line', () {
     // A refresh then shows in a diff as the records that changed.
     // Line endings folded, so a checkout that rewrites them still agrees.

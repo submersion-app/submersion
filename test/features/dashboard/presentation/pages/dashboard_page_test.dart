@@ -31,6 +31,31 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'home_page_harness.dart';
 
 void main() {
+  testWidgets(
+    'bottom safe area clears content without shortening the viewport',
+    (tester) async {
+      await pumpHome(tester, width: 394, height: 678);
+      final scrollView = find.byType(CustomScrollView);
+      final scrollable = find
+          .descendant(of: scrollView, matching: find.byType(Scrollable))
+          .first;
+      final withoutInset = tester
+          .state<ScrollableState>(scrollable)
+          .position
+          .maxScrollExtent;
+
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      await tester.pump();
+
+      expect(tester.getRect(scrollView).bottom, 678);
+      expect(
+        tester.state<ScrollableState>(scrollable).position.maxScrollExtent,
+        closeTo(withoutInset + 34, 0.01),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   // The Key numbers row is sized from the numbers as they stand each frame,
   // the same value the panel draws from, so no tile count overflows it on a
   // phone, while loading or after.

@@ -38,6 +38,7 @@ import 'package:submersion/features/dive_types/presentation/dive_type_display.da
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_nearby_card.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
@@ -604,6 +605,10 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? (_) =>
                 ReefSection(location: site.location!, waterType: site.waterType)
           : null,
+      // What lies near: left out when nothing is (issue #5159), and while
+      // the site is being made, which has no stored position to look from.
+      SiteDetailSectionId.nearby: () =>
+          isCreating ? null : siteNearbyCardBuilder(ref, site.id),
       SiteDetailSectionId.marineLife: () =>
           (_) => SiteMarineLifeSection(
             siteId: site.id,

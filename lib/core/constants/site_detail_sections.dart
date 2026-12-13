@@ -48,6 +48,11 @@ enum SiteDetailSectionId {
   features,
   marineLife,
   reefHealth,
+
+  /// The diver's other sites and the built-in sites close by (issue
+  /// #5159), as a built-in site's page lists them, so a site added from
+  /// the catalogue keeps the list it had there.
+  nearby,
   media,
   diveStatistics,
   notes,
@@ -71,6 +76,7 @@ enum SiteDetailSectionId {
       features => Icons.place_outlined,
       tide => Icons.waves,
       reefHealth => Icons.water_outlined,
+      nearby => Icons.near_me_outlined,
       marineLife => Icons.pets,
       media => Icons.photo_library_outlined,
       tags => Icons.label_outline,
@@ -98,6 +104,7 @@ enum SiteDetailSectionId {
       features => l10n.siteFeature_sectionTitle,
       tide => l10n.tides_title,
       reefHealth => l10n.reef_section_title,
+      nearby => l10n.diveSites_picker_nearby,
       marineLife => l10n.marineLife_siteSection_title,
       media => l10n.media_siteMediaSection_title,
       tags => l10n.diveLog_detail_section_tags,
@@ -125,6 +132,7 @@ enum SiteDetailSectionId {
       features => l10n.siteDetailSection_features_description,
       tide => l10n.siteDetailSection_tide_description,
       reefHealth => l10n.siteDetailSection_reefHealth_description,
+      nearby => l10n.siteDetailSection_nearby_description,
       marineLife => l10n.siteDetailSection_marineLife_description,
       media => l10n.siteDetailSection_media_description,
       tags => l10n.siteDetailSection_tags_description,
@@ -212,6 +220,7 @@ class SiteDetailSectionConfig {
     SiteDetailSectionConfig(id: SiteDetailSectionId.features, visible: true),
     SiteDetailSectionConfig(id: SiteDetailSectionId.marineLife, visible: true),
     SiteDetailSectionConfig(id: SiteDetailSectionId.reefHealth, visible: true),
+    SiteDetailSectionConfig(id: SiteDetailSectionId.nearby, visible: true),
     SiteDetailSectionConfig(id: SiteDetailSectionId.media, visible: true),
     SiteDetailSectionConfig(
       id: SiteDetailSectionId.diveStatistics,
