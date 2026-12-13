@@ -690,10 +690,20 @@ extension RungsFromV340 on AppDatabase {
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
 
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, the profile's coldest reading, which
+    // the Coldest dive record falls back to (issue #5663). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
+
     // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
     // and three custom thresholds. Columns only, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Numbered 440: open work claims
-    // 438 (#5647) and 439 (#5653).
+    // beforeOpen. The floor does not move. Numbered 440: main holds 439
+    // and open work claims 438 (#5647).
     if (from < 440) await _assertTripVisibilityScaleColumns();
     if (from < 440) await reportProgress();
   }

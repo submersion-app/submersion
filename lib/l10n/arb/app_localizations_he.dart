@@ -6831,9 +6831,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'רישום צלילה';
 
   @override
-  String get dashboard_quickActions_planDive => 'תכנון צלילה';
-
-  @override
   String get dashboard_recentDives_empty => 'אין צלילות רשומות עדיין';
 
   @override
@@ -9693,7 +9690,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'רישום צלילה ידנית';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'תכנון צלילה';
+  String get diveLog_listPage_bottomSheet_planDive => 'רישום מראש';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25362,6 +25359,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'תנאי מים לווייניים באתר';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'האתרים האחרים שלך ואתרים מובנים בקרבת מקום';
+
+  @override
   String get siteDetailSection_marineLife_description => 'מינים שנצפו באתר זה';
 
   @override
@@ -37910,7 +37911,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'בחר טיול';
 
   @override
-  String get trips_detail_dives_planDive => 'תכנון צלילה';
+  String get trips_detail_dives_planDive => 'רישום צלילה מראש';
 
   @override
   String get trips_picker_section_diveDate => 'בתאריך הצלילה הזו';
@@ -69921,7 +69922,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. תכנן צלילה מכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
+      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. רשום צלילה מראש בכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
 
   @override
   String get trips_siteWishes_errorLoading => 'לא ניתן לטעון את האתרים לצלילה';
@@ -69960,7 +69961,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'אפשרויות אתר';
 
   @override
-  String get trips_siteWishes_planDive => 'תכנן צלילה כאן';
+  String get trips_siteWishes_planDive => 'רישום צלילה כאן מראש';
 
   @override
   String get trips_siteWishes_openDive => 'פתח צלילה';

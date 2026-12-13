@@ -6965,9 +6965,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Merülés rögzítése';
 
   @override
-  String get dashboard_quickActions_planDive => 'Merülés tervezése';
-
-  @override
   String get dashboard_recentDives_empty => 'Még nincs rögzített merülés';
 
   @override
@@ -9886,7 +9883,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülés manuális rögzítése';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Merülés tervezése';
+  String get diveLog_listPage_bottomSheet_planDive => 'Előzetes rögzítés';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25809,6 +25806,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Műholdas vízviszonyok a merülőhelyen';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'A többi merülőhelyed és a közeli beépített merülőhelyek';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Ezen a merülőhelyen látott fajok';
 
@@ -38644,7 +38645,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Út kiválasztása';
 
   @override
-  String get trips_detail_dives_planDive => 'Merülés tervezése';
+  String get trips_detail_dives_planDive => 'Merülés előzetes rögzítése';
 
   @override
   String get trips_picker_section_diveDate => 'A merülés dátumán';
@@ -70964,7 +70965,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyikből tervezhetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
+      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyiknél előzetesen rögzíthetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -71005,7 +71006,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Hely beállításai';
 
   @override
-  String get trips_siteWishes_planDive => 'Merülés tervezése itt';
+  String get trips_siteWishes_planDive => 'Merülés előzetes rögzítése itt';
 
   @override
   String get trips_siteWishes_openDive => 'Merülés megnyitása';
