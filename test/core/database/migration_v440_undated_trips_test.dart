@@ -28,6 +28,15 @@ void main() {
       CREATE TRIGGER trips_touch AFTER UPDATE ON trips
       BEGIN SELECT 1; END
     ''');
+    // A trigger on another table that names trips, as the v433 owner fold
+    // triggers on media and documents do: the rebuild's rename must not
+    // trip over it while trips is briefly gone.
+    raw.execute('CREATE TABLE media (id TEXT PRIMARY KEY, trip_id TEXT)');
+    raw.execute('''
+      CREATE TRIGGER media_owner_fold_i AFTER INSERT ON media
+      WHEN NEW.trip_id IN (SELECT id FROM trips)
+      BEGIN SELECT 1; END
+    ''');
     raw.execute('''
       CREATE TABLE trip_checklists (
         id TEXT NOT NULL PRIMARY KEY,
@@ -101,6 +110,22 @@ void main() {
         .customSelect("SELECT start_date FROM trips WHERE id = 't2'")
         .getSingle();
     expect(undated.data['start_date'], isNull);
+  });
+
+  test('a trigger on another table that names trips survives', () async {
+    final db = open();
+    addTearDown(db.close);
+
+    final trigger = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE name = 'media_owner_fold_i'",
+        )
+        .get();
+    // Opening ran the rung: before the legacy rename, it threw "error in
+    // trigger media_owner_fold_i: no such table: main.trips".
+    expect(trigger, hasLength(1));
+    final cols = await notNullOf(db, 'trips');
+    expect(cols['start_date'], 0);
   });
 
   test('the rebuild keeps indexes, triggers and child rows', () async {
