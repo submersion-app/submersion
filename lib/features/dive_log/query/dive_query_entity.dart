@@ -346,6 +346,18 @@ final QueryEntity diveQueryEntity = QueryEntity(
         "WHERE search_fold(tcmp.name) LIKE ? ESCAPE '\\' "
         "OR search_fold(tcmp.manufacturer) LIKE ? ESCAPE '\\' "
         "OR search_fold(tcmp.model) LIKE ? ESCAPE '\\')",
+    // A computer that recorded the dive as a second source, as `computer`
+    // reads it (#5703).
+    '{r}.id IN (SELECT tsrc.dive_id FROM dive_data_sources tsrc '
+        'WHERE tsrc.computer_id IN (SELECT tscm.id FROM dive_computers tscm '
+        "WHERE search_fold(tscm.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tscm.manufacturer) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tscm.model) LIKE ? ESCAPE '\\') "
+        'UNION SELECT tpsr.dive_id FROM dive_profile_series tpsr '
+        'WHERE tpsr.computer_id IN (SELECT tpcm.id FROM dive_computers tpcm '
+        "WHERE search_fold(tpcm.name) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tpcm.manufacturer) LIKE ? ESCAPE '\\' "
+        "OR search_fold(tpcm.model) LIKE ? ESCAPE '\\'))",
   ],
   textSearchTables: const [
     'dive_sites',
@@ -366,6 +378,8 @@ final QueryEntity diveQueryEntity = QueryEntity(
     'dive_courses',
     'courses',
     'dive_computers',
+    'dive_data_sources',
+    'dive_profile_series',
   ],
   textSearchExpansions: [
     kDiveTypeTranslatedTextSearch,

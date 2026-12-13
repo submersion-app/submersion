@@ -142,6 +142,10 @@ void main() {
     expect(await ids('computer.name = "Teric"'), {'secondary', 'recorded'});
   });
 
+  test('a plain word finds a dive its computer recorded as a source', () async {
+    expect(await ids('Teric'), {'secondary', 'recorded'});
+  });
+
   test('a site reads dives.computer the way Dives reads computer', () async {
     final sites = appQueryRegistry.entityFor(QuerySubject.sites);
     expect(await ids('dives.computer:none', root: sites), {'wall'});
