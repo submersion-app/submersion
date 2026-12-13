@@ -83,12 +83,27 @@ class DiverSettingsRepository {
     String diverId,
   ) => _db.select(_db.diverSettings)
     ..where((t) => t.diverId.equals(diverId))
-    ..orderBy([
-      (t) => OrderingTerm.asc(t.hlc.isNull()),
-      (t) => OrderingTerm.desc(t.hlc),
-      (t) => OrderingTerm.desc(t.updatedAt),
-      (t) => OrderingTerm.asc(t.id),
-    ]);
+    ..orderBy(_newestFirst);
+
+  /// The order [_rowsNewestFirst] reads a diver's rows in.
+  static final List<OrderClauseGenerator<$DiverSettingsTable>> _newestFirst = [
+    (t) => OrderingTerm.asc(t.hlc.isNull()),
+    (t) => OrderingTerm.desc(t.hlc),
+    (t) => OrderingTerm.desc(t.updatedAt),
+    (t) => OrderingTerm.asc(t.id),
+  ];
+
+  /// Every diver's saved section list, from the row [_rowFor] would read.
+  Future<Map<String, String?>> _savedSectionLists() async {
+    final rows = await (_db.select(
+      _db.diverSettings,
+    )..orderBy(_newestFirst)).get();
+    final lists = <String, String?>{};
+    for (final row in rows) {
+      lists.putIfAbsent(row.diverId, () => row.diveDetailSections);
+    }
+    return lists;
+  }
 
   /// The diver's settings row, or null when there is none. See
   /// [_rowsNewestFirst] for which row wins when sync has left two.
@@ -133,6 +148,7 @@ class DiverSettingsRepository {
     try {
       final row = await _rowFor(diverId);
       if (row == null) return null;
+      await _reconcileIncidentsShown();
       final settings = _mapRowToAppSettings(row);
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
@@ -694,6 +710,22 @@ class DiverSettingsRepository {
         stackTrace: stackTrace,
       );
       rethrow;
+    }
+  }
+
+  /// Brings the Near-misses key in step with every diver's saved list (see
+  /// [DiveIncidentsShownStore.reconcile]), which puts back a diver a synced
+  /// copy of the key lost. A failure is logged and the read goes on with
+  /// the key as it stands.
+  Future<void> _reconcileIncidentsShown() async {
+    try {
+      await _incidentsShown.reconcile(_savedSectionLists);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to reconcile the Near-misses choices',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
   }
 

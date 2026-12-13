@@ -52,6 +52,39 @@ class DiveIncidentsShownStore {
   /// Takes [diverId] out of the key, for a diver whose settings are deleted.
   Future<void> forget(String diverId) => _set(diverId, shown: false);
 
+  /// Brings the key in step with the divers' saved lists, which [lists]
+  /// reads as diver id to saved JSON, one list per diver.
+  ///
+  /// A list with a Near-misses entry decides its diver. A list without one,
+  /// an older build's save, leaves the key's answer for that diver alone:
+  /// that is the case the key is for. Every diver shares the key, so two
+  /// devices that change different divers before syncing each send a whole
+  /// copy of it, and sync keeps one copy. The lists are a row per diver and
+  /// keep both changes, so this puts back the diver the other copy had.
+  ///
+  /// [lists] runs inside the transaction, so a save landing between the
+  /// list read and the key write cannot be undone here.
+  Future<void> reconcile(Future<Map<String, String?>> Function() lists) =>
+      DatabaseService.instance.database.transaction(() async {
+        const incidents = DiveDetailSectionId.incidents;
+        final divers = await read();
+        final decided = {
+          for (final MapEntry(key: diverId, value: json)
+              in (await lists()).entries)
+            if (DiveDetailSectionConfig.savedListHas(json, incidents))
+              diverId: DiveDetailSectionConfig.sectionsFromJson(
+                json,
+              ).shows(incidents, gauge: false),
+        };
+        final next = {
+          ...divers.where((id) => decided[id] ?? true),
+          for (final MapEntry(key: diverId, value: shown) in decided.entries)
+            if (shown) diverId,
+        };
+        if (next.length == divers.length && next.containsAll(divers)) return;
+        await _write(next);
+      });
+
   /// Read and write in one transaction: every diver shares the key, so two
   /// divers' saves overlapping would otherwise each write back a set missing
   /// the other's change.
@@ -62,9 +95,9 @@ class DiveIncidentsShownStore {
         final next = shown
             ? {...divers, diverId}
             : divers.where((id) => id != diverId).toSet();
-        await _settings.setRawSetting(
-          settingKey,
-          jsonEncode(next.toList()..sort()),
-        );
+        await _write(next);
       });
+
+  Future<void> _write(Set<String> divers) =>
+      _settings.setRawSetting(settingKey, jsonEncode(divers.toList()..sort()));
 }

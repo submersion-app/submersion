@@ -141,6 +141,53 @@ void main() {
     expect(await DiveIncidentsShownStore().read(), {'d2'});
   });
 
+  /// Overwrites the key the way a sync does when another device's copy of
+  /// it wins.
+  Future<void> syncKey(Set<String> divers) => db
+      .into(db.settings)
+      .insertOnConflictUpdate(
+        SettingsCompanion.insert(
+          key: DiveIncidentsShownStore.settingKey,
+          value: Value(jsonEncode(divers.toList())),
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
+
+  test('a diver a synced copy of the key lost comes back on a read', () async {
+    await setShown('d1', shown: true);
+    await setShown('d2', shown: true);
+    // Another device turned on only d2 before syncing, and its copy won.
+    await syncKey({'d2'});
+
+    await repository.getSettingsForDiver('d2');
+    await saveAsOlderBuild('d1');
+
+    expect(await DiveIncidentsShownStore().read(), {'d1', 'd2'});
+    expect(
+      _incidentsShown((await repository.getSettingsForDiver('d1'))!),
+      isTrue,
+    );
+  });
+
+  test('a read drops a diver whose list has the section off', () async {
+    await setShown('d1', shown: false);
+    await syncKey({'d1'});
+
+    await repository.getSettingsForDiver('d2');
+
+    expect(await DiveIncidentsShownStore().read(), isEmpty);
+  });
+
+  test('a read leaves a diver whose list lacks the entry alone', () async {
+    await setShown('d1', shown: true);
+    await saveAsOlderBuild('d1');
+    await syncKey({});
+
+    await repository.getSettingsForDiver('d1');
+
+    expect(await DiveIncidentsShownStore().read(), isEmpty);
+  });
+
   test('a change to the key reloads the diver settings watchers', () async {
     var ticks = 0;
     final subscription = repository.watchSettingsChanges().listen(
