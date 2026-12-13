@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
 import 'package:submersion/core/query/compiler/query_validator.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/syntax/query_parser.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -73,6 +74,14 @@ void main() {
       'last_depth, codec_version, samples, created_at, updated_at) VALUES '
       "('ps', 'recorded', 'teric', 0, 0, 0, 0, 0, 0, 1, X'', $now, $now)",
     );
+    // Reef: only the loose-gear dive. Wall: only the bare dive.
+    await sql(
+      'INSERT INTO dive_sites (id, diver_id, name, created_at, updated_at) '
+      "VALUES ('reef', 'me', 'Reef', $now, $now), "
+      "('wall', 'me', 'Wall', $now, $now)",
+    );
+    await sql("UPDATE dives SET site_id = 'reef' WHERE id = 'looseGear'");
+    await sql("UPDATE dives SET site_id = 'wall' WHERE id = 'bare'");
   });
   tearDown(tearDownTestDatabase);
 
@@ -87,12 +96,21 @@ void main() {
     ),
   );
 
-  Future<Set<String>> ids(String text) async {
-    final parsed = parser.parse(text);
+  Future<Set<String>> ids(String text, {QueryEntity? root}) async {
+    final entity = root ?? dives;
+    final parsed = QueryParser(
+      appQueryRegistry,
+      entity,
+      ParseContext(
+        prefs: kMetricPrefs,
+        now: DateTime(2026, 12, 13),
+        names: const MapNameResolver({}),
+      ),
+    ).parse(text);
     expect(parsed, isA<ParseOk>(), reason: '$parsed');
     final node = (parsed as ParseOk).node;
-    expect(validateQuery(node, dives, appQueryRegistry), isEmpty);
-    final q = compileQuery(node, dives, appQueryRegistry);
+    expect(validateQuery(node, entity, appQueryRegistry), isEmpty);
+    final q = compileQuery(node, entity, appQueryRegistry);
     final rows = await db
         .customSelect(
           q.idSubquery(),
@@ -122,6 +140,12 @@ void main() {
 
   test('a computer matches a dive it recorded as a second source', () async {
     expect(await ids('computer.name = "Teric"'), {'secondary', 'recorded'});
+  });
+
+  test('a site reads dives.computer the way Dives reads computer', () async {
+    final sites = appQueryRegistry.entityFor(QuerySubject.sites);
+    expect(await ids('dives.computer:none', root: sites), {'wall'});
+    expect(await ids('dives.computer:any', root: sites), {'reef'});
   });
 
   test('computer:none probes each source by its dive index', () async {
