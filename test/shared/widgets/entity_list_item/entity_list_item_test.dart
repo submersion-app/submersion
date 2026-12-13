@@ -227,6 +227,18 @@ void main() {
       );
     });
 
+    testWidgets('a tinted row reads its text against the blended tint', (
+      tester,
+    ) async {
+      await _pump(tester, _item(isSelected: true));
+      final scheme = _theme(tester).colorScheme;
+      final expected = RecordCardColors.forFill(
+        scheme,
+        Color.alphaBlend(recordCardSelectionFill(scheme), scheme.surface),
+      );
+      expect(_effective(tester, 'Blue Corner').color, expected.primaryText);
+    });
+
     testWidgets('a selected row in selection mode is not tinted', (
       tester,
     ) async {

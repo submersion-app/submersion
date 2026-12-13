@@ -151,6 +151,15 @@ class EntityListItem extends ConsumerWidget {
         ? recordCardSelectionFill(scheme)
         : (this.background == null ? fill : null);
     final onFill = !_tinted && fill != null;
+    // A tinted row's text reads against the tint as drawn: blended over the
+    // surface, since the selection fill is translucent. Its stats keep the
+    // feature accent.
+    final tintColors = _tinted
+        ? RecordCardColors.forFill(
+            scheme,
+            Color.alphaBlend(recordCardSelectionFill(scheme), scheme.surface),
+          )
+        : null;
     final fillColors = onFill ? RecordCardColors.forFill(scheme, fill) : null;
     // Over a light photo scrim the faded secondary colour washes into the
     // picture, so the details take the title's colour there, as the dive
@@ -162,7 +171,7 @@ class EntityListItem extends ConsumerWidget {
         fill!.computeLuminance() >= 0.5;
     final secondaryOnFill = washedOut
         ? fillColors.primaryText
-        : fillColors?.secondaryText;
+        : fillColors?.secondaryText ?? tintColors?.secondaryText;
 
     Widget content = Padding(
       key: contentPaddingKey,
@@ -211,7 +220,10 @@ class EntityListItem extends ConsumerWidget {
     }
 
     Widget row = EntityListItemColors(
-      primaryText: fillColors?.primaryText ?? scheme.onSurface,
+      primaryText:
+          fillColors?.primaryText ??
+          tintColors?.primaryText ??
+          scheme.onSurface,
       secondaryText: secondaryOnFill ?? scheme.onSurfaceVariant,
       accent: fillColors?.accent ?? featureAccent ?? scheme.primary,
       child: Semantics(

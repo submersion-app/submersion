@@ -52,9 +52,11 @@ class DiveCenterListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // `value` keeps the last count through a reload, so the stat does not
+    // blink out; before the first count it shows nothing rather than zero.
     final diveCount =
         this.diveCount ??
-        ref.watch(diveCenterDiveCountProvider(center.id)).valueOrNull;
+        ref.watch(diveCenterDiveCountProvider(center.id)).value;
     final price = singleDivePriceLabel(
       ref.watch(singleDivePricesProvider).value?[center.id],
       ref.watch(defaultCurrencyProvider),
