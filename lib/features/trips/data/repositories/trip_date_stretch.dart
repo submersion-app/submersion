@@ -48,9 +48,12 @@ Future<List<TripDateStretch>> stretchTripsToCoverDives(
   };
   for (final trip in trips.values) {
     final dates = divesByTrip[trip.id]!;
-    if (_cover(trip, dates) == null) continue;
     final parentId = effectiveParentId(trip, known);
-    if (parentId != null) (needed[parentId] ??= []).addAll(dates);
+    if (parentId == null) continue;
+    // A larger trip with no dates takes them from its side trip's dives
+    // too, moved or not: dives win, and it counts them (issue #5287).
+    if (_cover(trip, dates) == null && known[parentId]!.hasDates) continue;
+    (needed[parentId] ??= []).addAll(dates);
   }
 
   final stretches = <TripDateStretch>[];

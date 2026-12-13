@@ -30,7 +30,12 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  Future<void> addTrip(String id, {DateTime? start, DateTime? end}) => db
+  Future<void> addTrip(
+    String id, {
+    DateTime? start,
+    DateTime? end,
+    String? parent,
+  }) => db
       .into(db.trips)
       .insert(
         TripsCompanion.insert(
@@ -38,6 +43,7 @@ void main() {
           name: id,
           startDate: Value(start?.millisecondsSinceEpoch),
           endDate: Value(end?.millisecondsSinceEpoch),
+          parentTripId: Value(parent),
           createdAt: 1,
           updatedAt: 1,
         ),
@@ -118,6 +124,55 @@ void main() {
     );
     expect(await repairUndatedTripsWithDives(db, sync, now: now), isEmpty);
   });
+
+  test(
+    'an undated larger trip takes the days of its side trip\'s dives',
+    () async {
+      await addTrip('dream');
+      await addTrip(
+        'side',
+        start: DateTime(2027, 3, 3),
+        end: DateTime(2027, 3, 4),
+        parent: 'dream',
+      );
+      await addDive('side', DateTime.utc(2027, 3, 3, 10));
+
+      final moved = await repairUndatedTripsWithDives(db, sync, now: now);
+
+      expect(moved.single.tripId, 'dream');
+      expect(await stored('dream'), (
+        start: DateTime(2027, 3, 3).millisecondsSinceEpoch,
+        end: DateTime(2027, 3, 3).millisecondsSinceEpoch,
+      ));
+      // The side trip already covered its dive and keeps its own days.
+      expect(await stored('side'), (
+        start: DateTime(2027, 3, 3).millisecondsSinceEpoch,
+        end: DateTime(2027, 3, 4).millisecondsSinceEpoch,
+      ));
+    },
+  );
+
+  test(
+    'saving an undated larger trip dates it from its side trip\'s dives',
+    () async {
+      final repo = TripRepository();
+      await addTrip('dream');
+      await addTrip(
+        'side',
+        start: DateTime(2027, 3, 3),
+        end: DateTime(2027, 3, 4),
+        parent: 'dream',
+      );
+      await addDive('side', DateTime.utc(2027, 3, 4, 10));
+
+      await repo.updateTrip((await repo.getTripById('dream'))!);
+
+      expect(
+        (await repo.getTripById('dream'))!.startDate,
+        DateTime(2027, 3, 4),
+      );
+    },
+  );
 
   test('dated trips and undated trips without dives are left alone', () async {
     await addTrip('dream');

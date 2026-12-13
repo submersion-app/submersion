@@ -7,6 +7,7 @@ import 'package:submersion/features/agent_access/data/writes/families/dive_link_
 import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_links.dart';
+import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 
@@ -38,8 +39,9 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
       'start_date, end_date: a trip has both dates or neither.',
     );
   }
-  // Dives win: a trip holding dives would take their days back at once,
-  // so clearing its dates is refused, as the edit page refuses it.
+  // Dives win: a trip holding dives, its own or its side trips', would
+  // take their days back at once, so clearing its dates is refused, as the
+  // edit page refuses it.
   final tripId = check.id;
   if (check.kind == ChangeKind.update &&
       tripId != null &&
@@ -48,7 +50,8 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
           check.values.containsKey('end_date')) &&
       await DatabaseService.instance.database
               .customSelect(
-                'SELECT 1 FROM dives WHERE trip_id = ? LIMIT 1',
+                'SELECT 1 FROM dives d '
+                'WHERE ${tripDivesScopeSql('d', '?1')} LIMIT 1',
                 variables: [Variable.withString(tripId)],
               )
               .getSingleOrNull() !=

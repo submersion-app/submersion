@@ -147,6 +147,7 @@ class TripRepository {
   Future<domain.Trip> createTrip(domain.Trip trip) async {
     try {
       _log.info('Creating trip: ${trip.name}');
+      checkTripDates(trip);
       final id = trip.id.isEmpty ? _uuid.v4() : trip.id;
       final now = DateTime.now();
       // The link is checked inside the insert's transaction, as updateTrip
@@ -225,6 +226,7 @@ class TripRepository {
   }) async {
     try {
       _log.info('Updating trip: ${trip.id}');
+      checkTripDates(trip);
       final now = DateTime.now().millisecondsSinceEpoch;
       // Only the owner changes sharing (issue #2594): another profile's save
       // keeps the stored flag, whatever its page state says.

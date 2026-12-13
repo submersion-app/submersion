@@ -115,6 +115,8 @@ void main() {
     Trip? trip,
   }) {
     return testApp(
+      // The assertions read English text.
+      locale: const Locale('en'),
       overrides: overrides,
       child: SingleChildScrollView(
         child: TripChecklistBlock(

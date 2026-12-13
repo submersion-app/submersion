@@ -12,6 +12,15 @@ final List<OrderClauseGenerator<$TripsTable>> tripsLatestFirst = [
   (t) => OrderingTerm.desc(t.startDate),
 ];
 
+/// Refuses [trip] with only one of its dates (issue #5287): the entity's
+/// assert is gone in a release build, and a stored half pair reads as
+/// undated, so a write never makes one.
+void checkTripDates(domain.Trip trip) {
+  if ((trip.startDate == null) != (trip.endDate == null)) {
+    throw ArgumentError.value(trip.id, 'trip', 'has both dates or neither');
+  }
+}
+
 /// The domain trip for a Drift [row].
 domain.Trip tripFromRow(Trip row) {
   return domain.Trip(

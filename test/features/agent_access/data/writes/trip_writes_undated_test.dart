@@ -153,4 +153,30 @@ void main() {
 
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
   });
+
+  test('a larger trip whose side trip has dives keeps its dates', () async {
+    final ids = [
+      for (final name in ['Red Sea', 'Wreck week'])
+        (await h.run([
+          createOp('trips', {
+            'name': name,
+            'start_date': '2024-03-10',
+            'end_date': '2024-03-12',
+          }),
+        ])).created.single.id,
+    ];
+    await db.customStatement(
+      'UPDATE trips SET parent_trip_id = ? WHERE id = ?',
+      [ids.first, ids.last],
+    );
+    await db.customStatement("UPDATE dives SET trip_id = ? WHERE id = 'd1'", [
+      ids.last,
+    ]);
+
+    final plan = await h.preview([
+      updateOp('trips', ids.first, {'start_date': null, 'end_date': null}),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
 }

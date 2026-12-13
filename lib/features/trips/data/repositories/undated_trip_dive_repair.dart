@@ -1,6 +1,9 @@
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:drift/drift.dart' show Variable;
+
 import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
+import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart';
@@ -20,9 +23,10 @@ Future<List<TripDateStretch>> repairUndatedTripsWithDives(
   SyncRepository sync, {
   required int now,
 }) async {
+  // The dives each trip counts: its own and its side trips' (issue #5287).
   final rows = await db.customSelect('''
-    SELECT d.id AS id FROM dives d
-    JOIN trips t ON t.id = d.trip_id
+    SELECT DISTINCT d.id AS id FROM trips t
+    JOIN dives d ON ${tripDivesScopeSql('d', 't.id')}
     WHERE t.start_date IS NULL OR t.end_date IS NULL
   ''').get();
   if (rows.isEmpty) return const [];
@@ -51,13 +55,17 @@ Future<void> afterTripDatesSaved(
     );
     return;
   }
+  // Its own dives and its side trips', the dives it counts.
   final diveIds = [
     for (final row
-        in await (db.selectOnly(db.dives)
-              ..addColumns([db.dives.id])
-              ..where(db.dives.tripId.equals(trip.id)))
+        in await db
+            .customSelect(
+              'SELECT d.id AS id FROM dives d '
+              'WHERE ${tripDivesScopeSql('d', '?1')}',
+              variables: [Variable.withString(trip.id)],
+            )
             .get())
-      row.read(db.dives.id)!,
+      row.read<String>('id'),
   ];
   await stretchTripsToCoverDives(db, sync, diveIds, now: now);
 }
