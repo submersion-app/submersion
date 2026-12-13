@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
@@ -50,6 +52,17 @@ String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
 /// translation such as "a partir de R\$ 1.500,00 por mergulho" leaves room
 /// for the centre's name and place (issue #5671).
 const double kListPriceLabelMaxWidth = 160;
+
+/// The most of a list tile's row a price label takes, so on a narrow phone
+/// or list pane the centre's name and place keep most of it (issue #5671).
+const double kListPriceLabelMaxShare = 0.35;
+
+/// How wide a price label may grow on a list tile whose row is [rowWidth]
+/// wide: [kListPriceLabelMaxWidth], or [kListPriceLabelMaxShare] of a row
+/// too narrow for that.
+double listPriceLabelMaxWidth(double rowWidth) => rowWidth.isFinite
+    ? math.min(kListPriceLabelMaxWidth, rowWidth * kListPriceLabelMaxShare)
+    : kListPriceLabelMaxWidth;
 
 /// A centre's price per dive as the list shows it, in its own currency or
 /// [defaultCurrency]: "€45.00 a dive", or "from €35.00 a dive" when it is a

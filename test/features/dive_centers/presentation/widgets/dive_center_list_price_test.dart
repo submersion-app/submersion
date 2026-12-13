@@ -234,7 +234,13 @@ void main() {
     final paragraph = tester.renderObject<RenderParagraph>(
       find.byKey(const ValueKey('center-price-c1')),
     );
-    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(paragraph.maxLines, isNull);
+    // On a 360-wide phone the label takes at most its share of the row, so
+    // the name keeps the rest (issue #5671).
+    expect(
+      tester.getSize(find.byKey(const ValueKey('center-price-c1'))).width,
+      lessThan(kListPriceLabelMaxWidth),
+    );
   });
 
   testWidgets('with large text the compact price wraps in full rather than '
@@ -250,17 +256,69 @@ void main() {
           size: Size(360, 800),
           textScaler: TextScaler.linear(3),
         ),
-        child: CompactDiveCenterListTile(
-          center: _center('c1', 'Blue Marlin'),
-          diveCount: 2,
-          priceLabel: label,
+        // In a scroll view, as in the list, where a row may grow as tall
+        // as its wrapped label needs.
+        child: SingleChildScrollView(
+          child: CompactDiveCenterListTile(
+            center: _center('c1', 'Blue Marlin'),
+            diveCount: 2,
+            priceLabel: label,
+          ),
         ),
       ),
       const [],
     );
     expect(tester.takeException(), isNull);
     final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
-    expect(paragraph.didExceedMaxLines, isFalse);
     expect(paragraph.maxLines, isNull);
+  });
+
+  // At 2x, Android's largest font scale: the test font draws every glyph a
+  // full em wide, so at 3x the dive count alone outgrows a 360-wide card.
+  testWidgets('with large text the detailed card price wraps in full', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(360, 1200),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: SingleChildScrollView(
+          child: DiveCenterListTile(center: _center('c1', 'Blue Marlin')),
+        ),
+      ),
+      [
+        diveCenterDiveCountProvider('c1').overrideWith((ref) async => 2),
+        centerListPricesProvider.overrideWith(
+          (ref) async => {
+            'c1': const CenterListPrice(
+              perDive: 1500,
+              currency: 'BRL',
+              fromPackage: true,
+            ),
+          },
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.byKey(const ValueKey('center-price-c1')),
+    );
+    expect(paragraph.maxLines, isNull);
+  });
+
+  test('the price label cap is a share of a narrow row, and the full cap '
+      'on a wide one', () {
+    expect(
+      listPriceLabelMaxWidth(300),
+      closeTo(300 * kListPriceLabelMaxShare, 1e-9),
+    );
+    expect(listPriceLabelMaxWidth(1200), kListPriceLabelMaxWidth);
+    expect(listPriceLabelMaxWidth(double.infinity), kListPriceLabelMaxWidth);
   });
 }

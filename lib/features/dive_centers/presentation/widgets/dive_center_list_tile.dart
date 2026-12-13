@@ -59,126 +59,132 @@ class DiveCenterListTile extends ConsumerWidget {
         borderRadius: BorderRadius.circular(Radii.r12),
         child: Padding(
           padding: const EdgeInsets.all(kRecordCardDetailedPadding),
-          child: Row(
-            children: [
-              // Logo or store icon, which becomes the checkbox in selection
-              // mode.
-              SelectionLeading(
-                isSelectionMode: isSelectionMode,
-                isChecked: isChecked,
-                onChanged: onCheckChanged,
-                child: DiveCenterAvatar(
-                  logo: center.logo,
-                  radius: 24,
-                  shape: DiveCenterAvatarShape.roundedSquare,
+          // The row's width caps the price label, so a narrow phone keeps
+          // room for the name (issue #5671).
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                // Logo or store icon, which becomes the checkbox in selection
+                // mode.
+                SelectionLeading(
+                  isSelectionMode: isSelectionMode,
+                  isChecked: isChecked,
+                  onChanged: onCheckChanged,
+                  child: DiveCenterAvatar(
+                    logo: center.logo,
+                    radius: 24,
+                    shape: DiveCenterAvatarShape.roundedSquare,
+                  ),
                 ),
-              ),
-              const SizedBox(width: Spacing.s16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DiveCenterNameWithTag(
-                      closed: center.isPermanentlyClosed,
-                      name: Text(
-                        center.name,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    if (center.fullLocationString != null) ...[
-                      const SizedBox(height: Spacing.s4),
-                      // The flag takes the pin's place; the pin returns when
-                      // there is no flag (issue #5333).
-                      LocationWithFlag(
-                        section: FlagSection.diveCenters,
-                        country: center.country,
-                        fallbackLeading: Icon(
-                          Icons.location_on_outlined,
-                          size: 16,
-                          color: theme.colorScheme.outline,
+                const SizedBox(width: Spacing.s16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DiveCenterNameWithTag(
+                        closed: center.isPermanentlyClosed,
+                        name: Text(
+                          center.name,
+                          style: theme.textTheme.titleMedium,
                         ),
-                        text: Text(
-                          center.fullLocationString!,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                      ),
+                      if (center.fullLocationString != null) ...[
+                        const SizedBox(height: Spacing.s4),
+                        // The flag takes the pin's place; the pin returns when
+                        // there is no flag (issue #5333).
+                        LocationWithFlag(
+                          section: FlagSection.diveCenters,
+                          country: center.country,
+                          fallbackLeading: Icon(
+                            Icons.location_on_outlined,
+                            size: 16,
                             color: theme.colorScheme.outline,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                    if (center.affiliations.isNotEmpty) ...[
-                      const SizedBox(height: Spacing.s4),
-                      Text(
-                        center.affiliationsDisplay,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (center.rating != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star,
-                          size: 16,
-                          color: Colors.amber.shade700,
-                        ),
-                        const SizedBox(width: Spacing.s4),
-                        Text(
-                          formatRatingForDisplay(center.rating!),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          text: Text(
+                            center.fullLocationString!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.outline,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
-                    ),
-                  const SizedBox(height: Spacing.s4),
-                  diveCountAsync.when(
-                    data: (count) => Text(
-                      context.l10n.diveCenters_label_diveCount(count),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline,
-                      ),
-                    ),
-                    loading: () => const SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    error: (e, s) => const SizedBox(),
+                      if (center.affiliations.isNotEmpty) ...[
+                        const SizedBox(height: Spacing.s4),
+                        Text(
+                          center.affiliationsDisplay,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  // Its price per dive, for comparing centres (#5286).
-                  if (priceLabel case final label?) ...[
-                    const SizedBox(height: Spacing.s4),
-                    // Capped and wrapped, never cut, so a long translated
-                    // "from" label neither squeezes the name nor loses its
-                    // amount at a large text size (issue #5671).
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: kListPriceLabelMaxWidth,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (center.rating != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star,
+                            size: 16,
+                            color: Colors.amber.shade700,
+                          ),
+                          const SizedBox(width: Spacing.s4),
+                          Text(
+                            formatRatingForDisplay(center.rating!),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        label,
-                        key: ValueKey('center-price-${center.id}'),
-                        textAlign: TextAlign.end,
+                    const SizedBox(height: Spacing.s4),
+                    diveCountAsync.when(
+                      data: (count) => Text(
+                        context.l10n.diveCenters_label_diveCount(count),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.outline,
                         ),
                       ),
+                      loading: () => const SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      error: (e, s) => const SizedBox(),
                     ),
+                    // Its price per dive, for comparing centres (#5286).
+                    if (priceLabel case final label?) ...[
+                      const SizedBox(height: Spacing.s4),
+                      // Capped and wrapped, never cut, so a long translated
+                      // "from" label neither squeezes the name nor loses its
+                      // amount at a large text size (issue #5671).
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: listPriceLabelMaxWidth(
+                            constraints.maxWidth,
+                          ),
+                        ),
+                        child: Text(
+                          label,
+                          key: ValueKey('center-price-${center.id}'),
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              RecordListChevron(color: theme.colorScheme.outline),
-            ],
+                ),
+                RecordListChevron(color: theme.colorScheme.outline),
+              ],
+            ),
           ),
         ),
       ),
