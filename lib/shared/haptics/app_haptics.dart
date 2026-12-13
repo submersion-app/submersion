@@ -58,6 +58,24 @@ class AppHaptics {
     return onRefresh();
   };
 
+  /// [onChanged] for a `Slider` between [min] and [max], ticking with
+  /// [selection]: on every step when [stepped] (the slider has divisions), at
+  /// the ends only when it slides freely. A slider reports a change only when
+  /// its value moves, so a thumb held at an end ticks once. Null stays null,
+  /// so a disabled slider stays disabled.
+  ValueChanged<double>? slider(
+    ValueChanged<double>? onChanged, {
+    double min = 0,
+    double max = 1,
+    bool stepped = false,
+  }) {
+    if (onChanged == null) return null;
+    return (value) {
+      if (stepped || value <= min || value >= max) selection();
+      onChanged(value);
+    };
+  }
+
   /// `onReorderStart` of a reorderable list: the item lifts.
   void reorderLifted(int index) => confirm();
 

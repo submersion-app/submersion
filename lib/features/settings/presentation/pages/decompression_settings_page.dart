@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -699,9 +700,14 @@ class DecompressionSettingsContent extends ConsumerWidget {
                 max: 50.0,
                 divisions: 30,
                 label: units.formatDepth(currentValue, decimals: 0),
-                onChanged: (value) {
-                  setDialogState(() => currentValue = value);
-                },
+                onChanged: AppHaptics.of(context).slider(
+                  (value) {
+                    setDialogState(() => currentValue = value);
+                  },
+                  min: 20.0,
+                  max: 50.0,
+                  stepped: true,
+                ),
               ),
             ],
           ),

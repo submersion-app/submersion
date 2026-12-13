@@ -117,6 +117,83 @@ void main() {
       expect(recorded, [Haptic.medium, Haptic.selection]);
     });
 
+    group('slider', () {
+      Future<List<double>> slide(
+        WidgetTester tester, {
+        int? divisions,
+        double dx = 1000,
+      }) async {
+        final values = <double>[];
+        var value = 0.5;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 400,
+                  child: StatefulBuilder(
+                    builder: (context, setState) => Slider(
+                      value: value,
+                      divisions: divisions,
+                      onChanged: AppHaptics.of(context).slider(
+                        (v) => setState(() {
+                          values.add(v);
+                          value = v;
+                        }),
+                        stepped: divisions != null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final finger = await tester.startGesture(
+          tester.getCenter(find.byType(Slider)),
+        );
+        for (var i = 0; i < 20; i++) {
+          await finger.moveBy(Offset(dx / 20, 0));
+          await tester.pump();
+        }
+        await finger.up();
+        await tester.pumpAndSettle();
+        return values;
+      }
+
+      testWidgets('a stepped slider ticks on every step', (tester) async {
+        final recorded = recordHaptics();
+        final values = await slide(tester, divisions: 10);
+
+        expect(values, isNotEmpty);
+        expect(recorded, List.filled(values.length, Haptic.selection));
+      });
+
+      testWidgets('a free slider ticks only on reaching an end', (
+        tester,
+      ) async {
+        final recorded = recordHaptics();
+        final values = await slide(tester);
+
+        expect(values.length, greaterThan(2));
+        expect(values.last, 1.0);
+        expect(recorded, [Haptic.selection]);
+      });
+
+      testWidgets('a disabled slider stays disabled', (tester) async {
+        late ValueChanged<double>? onChanged;
+        await tester.pumpWidget(
+          Builder(
+            builder: (context) {
+              onChanged = AppHaptics.of(context).slider(null);
+              return const SizedBox();
+            },
+          ),
+        );
+        expect(onChanged, isNull);
+      });
+    });
+
     testWidgets('a disabled scope stays silent', (tester) async {
       final recorded = recordHaptics();
       final haptics = await hapticsUnder(tester, scopeEnabled: false);

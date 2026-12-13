@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_lab/presentation/providers/lab_request_
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
@@ -637,7 +638,12 @@ class _LabAddInterventionSheetState
                 min: 10,
                 max: 100,
                 divisions: 18,
-                onChanged: (v) => onChanged(v.round()),
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => onChanged(v.round()),
+                  min: 10,
+                  max: 100,
+                  stepped: true,
+                ),
               ),
             ],
           ),

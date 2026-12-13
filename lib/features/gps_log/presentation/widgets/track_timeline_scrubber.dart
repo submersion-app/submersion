@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Whether the scrubber picks a range (trim) or a single instant (split).
 enum TrackScrubberMode { range, single }
@@ -133,10 +134,14 @@ class _TrackTimelineScrubberState extends ConsumerState<TrackTimelineScrubber> {
             min: min,
             max: max,
             label: _label(_single),
-            onChanged: (v) {
-              setState(() => _single = v);
-              widget.onChanged(v.toInt(), v.toInt());
-            },
+            onChanged: AppHaptics.of(context).slider(
+              (v) {
+                setState(() => _single = v);
+                widget.onChanged(v.toInt(), v.toInt());
+              },
+              min: min,
+              max: max,
+            ),
             onChangeEnd: widget.onChangeEnd == null
                 ? null
                 : (v) => widget.onChangeEnd!(v.toInt(), v.toInt()),

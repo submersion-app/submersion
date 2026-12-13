@@ -3,6 +3,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Gas mix selector with presets and custom O2/He sliders.
 class GasMixSelector extends ConsumerStatefulWidget {
@@ -251,7 +252,9 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
             min: min,
             max: max,
             divisions: (max - min).toInt(),
-            onChanged: onChanged,
+            onChanged: AppHaptics.of(
+              context,
+            ).slider(onChanged, min: min, max: max, stepped: true),
           ),
         ),
       ],
