@@ -73,13 +73,23 @@ const kDiveComputersJoinSql =
 /// `computer:none`: no computer [kDiveComputersJoinSql] names, and no
 /// dive-computer gear on the dive at all, so an item no registered computer
 /// owns still counts as the dive having a computer. `computer:any` is its
-/// negation, so the two always split the log between them.
-final kDiveNoComputerSql =
-    '(NOT EXISTS (SELECT 1 FROM dive_computers nc WHERE '
-    '${kDiveComputersJoinSql.replaceAll('{to}', 'nc')}) '
+/// negation, so the two always split the log between them. One NOT EXISTS
+/// per source, each probing its indexed `dive_id`: the OR'd join form would
+/// scan dive_computers and re-run its subqueries for every dive.
+const kDiveNoComputerSql =
+    '(NOT EXISTS (SELECT 1 FROM dive_computers nc '
+    'WHERE nc.id = {from}.computer_id) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_data_sources s '
+    'JOIN dive_computers nc ON nc.id = s.computer_id '
+    'WHERE s.dive_id = {from}.id) '
+    'AND NOT EXISTS (SELECT 1 FROM dive_profile_series ps '
+    'JOIN dive_computers nc ON nc.id = ps.computer_id '
+    'WHERE ps.dive_id = {from}.id) '
     'AND NOT EXISTS (SELECT 1 FROM dive_equipment de '
     'JOIN equipment e ON e.id = de.equipment_id '
-    "WHERE de.dive_id = {from}.id AND e.type = 'computer'))";
+    "WHERE de.dive_id = {from}.id AND (e.type = 'computer' OR e.id IN "
+    '(SELECT nc.equipment_id FROM dive_computers nc '
+    'WHERE nc.equipment_id IS NOT NULL))))';
 
 /// The gear union the equipment axes have always used: items linked
 /// through `dive_equipment`, cylinders the transmitter registry matched

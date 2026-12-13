@@ -37,7 +37,8 @@ void main() {
     );
     // attributed: computer_id. gearTwin: the Perdix's gear item only.
     // looseGear: a dive-computer item no registered computer owns.
-    // secondary: Teric only as a recording source. bare: fins only.
+    // secondary: Teric only as a recording source. recorded: Teric only
+    // through a profile series. bare: fins only.
     // dangling: a computer_id whose row is gone.
     await sql(
       'INSERT INTO dives (id, diver_id, dive_date_time, computer_id, '
@@ -46,6 +47,7 @@ void main() {
       "('gearTwin', 'me', $now, NULL, $now, $now), "
       "('looseGear', 'me', $now, NULL, $now, $now), "
       "('secondary', 'me', $now, NULL, $now, $now), "
+      "('recorded', 'me', $now, NULL, $now, $now), "
       "('bare', 'me', $now, NULL, $now, $now)",
     );
     await sql('PRAGMA foreign_keys = OFF');
@@ -64,6 +66,12 @@ void main() {
       'INSERT INTO dive_data_sources (id, dive_id, computer_id, is_primary, '
       "imported_at, created_at) VALUES ('src', 'secondary', 'teric', 0, "
       '$now, $now)',
+    );
+    await sql(
+      'INSERT INTO dive_profile_series (id, dive_id, computer_id, '
+      'sample_count, start_timestamp, end_timestamp, max_depth, first_depth, '
+      'last_depth, codec_version, samples, created_at, updated_at) VALUES '
+      "('ps', 'recorded', 'teric', 0, 0, 0, 0, 0, 0, 1, X'', $now, $now)",
     );
   });
   tearDown(tearDownTestDatabase);
@@ -104,6 +112,7 @@ void main() {
       'gearTwin',
       'looseGear',
       'secondary',
+      'recorded',
     });
   });
 
@@ -112,6 +121,32 @@ void main() {
   });
 
   test('a computer matches a dive it recorded as a second source', () async {
-    expect(await ids('computer.name = "Teric"'), {'secondary'});
+    expect(await ids('computer.name = "Teric"'), {'secondary', 'recorded'});
+  });
+
+  test('computer:none probes each source by its dive index', () async {
+    final parsed = parser.parse('computer:none') as ParseOk;
+    final q = compileQuery(
+      parsed.node,
+      dives,
+      appQueryRegistry,
+      rootAlias: 'd',
+    );
+    final plan = await db
+        .customSelect(
+          'EXPLAIN QUERY PLAN SELECT d.id FROM dives d WHERE ${q.where}',
+          variables: [for (final p in q.params) Variable(p)],
+        )
+        .get();
+    final lines = plan.map((r) => r.data['detail'].toString()).toList();
+    // Every correlated subquery runs once per dive, so none may scan: each
+    // probes an index. An uncorrelated list (the gear twins) runs once.
+    final scans = [
+      for (var i = 1; i < lines.length; i++)
+        if (lines[i].startsWith('SCAN') &&
+            lines[i - 1].startsWith('CORRELATED'))
+          lines[i],
+    ];
+    expect(scans, isEmpty, reason: lines.join('\n'));
   });
 }
