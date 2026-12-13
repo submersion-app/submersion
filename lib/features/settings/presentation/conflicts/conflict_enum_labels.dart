@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
@@ -95,6 +96,14 @@ final ConflictEnumLabeler precipitationLabeler = enumLabeler(
   Precipitation.values,
   (l, v) => v.localizedName(l),
 );
+
+/// A stored weather conditions list (issue #5578) as the diver's words,
+/// "Fog, Storm"; null when it names nothing this build knows.
+String? weatherConditionsLabeler(AppLocalizations l10n, String stored) {
+  final conditions = decodeWeatherConditions(stored);
+  if (conditions.isEmpty) return null;
+  return localizedWeatherConditions(l10n, conditions);
+}
 
 final ConflictEnumLabeler diveModeLabeler = enumLabeler(
   DiveMode.values,

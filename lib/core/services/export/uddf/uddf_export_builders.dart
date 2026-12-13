@@ -282,6 +282,12 @@ class UddfExportBuilders {
                 dive.precipitation != Precipitation.none) {
               builder.element('precipitation', nest: dive.precipitation!.name);
             }
+            // One element per weather condition, in their order (#5578).
+            for (final c in WeatherCondition.values) {
+              if (dive.weatherConditions.contains(c)) {
+                builder.element('weathercondition', nest: c.name);
+              }
+            }
             if (dive.humidity != null) {
               builder.element(
                 'humidity',
@@ -1796,7 +1802,11 @@ class UddfExportBuilders {
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1826,6 +1836,23 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );

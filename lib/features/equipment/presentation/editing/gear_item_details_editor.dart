@@ -333,7 +333,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _currency,
                     builder: (context, value, _) {
-                      final symbol = currencySymbol(value.text);
+                      final symbol = moneySymbol(value.text);
                       return TextField(
                         key: const ValueKey('equipment-purchase-price'),
                         controller: _price,

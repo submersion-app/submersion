@@ -40,6 +40,18 @@ void main() {
     expect(bad.costCurrency.value, isNull);
   });
 
+  test('the weather conditions gate writes its column (#5578)', () {
+    final set = buildScalarCompanion({
+      BulkField.weatherConditions,
+    }, BulkScalarInputs(weatherConditions: '["haze"]'));
+    expect(set.weatherConditions.value, '["haze"]');
+    final cleared = buildScalarCompanion({
+      BulkField.weatherConditions,
+    }, BulkScalarInputs());
+    expect(cleared.weatherConditions.present, isTrue);
+    expect(cleared.weatherConditions.value, isNull);
+  });
+
   test('the exposure protection gate writes its column (#5144)', () {
     final set = buildScalarCompanion({
       BulkField.exposureProtection,

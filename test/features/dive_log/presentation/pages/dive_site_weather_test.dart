@@ -152,6 +152,30 @@ void main() {
       );
     });
 
+    test('asks for a dive whose only weather is its conditions (#5578)', () {
+      final foggy = dive.copyWith(weatherConditions: {WeatherCondition.fog});
+      expect(
+        shouldAskToReplaceWeather(
+          stored: foggy.copyWith(site: located),
+          working: foggy.copyWith(site: otherLocated),
+        ),
+        isTrue,
+      );
+    });
+
+    test('does not ask when the sitting changed the conditions (#5578)', () {
+      expect(
+        shouldAskToReplaceWeather(
+          stored: withWeather.copyWith(site: located),
+          working: withWeather.copyWith(
+            site: otherLocated,
+            weatherConditions: {WeatherCondition.storm},
+          ),
+        ),
+        isFalse,
+      );
+    });
+
     test('does not ask when the old site had no location', () {
       expect(
         shouldAskToReplaceWeather(

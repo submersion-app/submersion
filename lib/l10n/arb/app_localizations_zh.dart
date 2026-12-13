@@ -6610,9 +6610,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_quickActions_logDive => '记录潜水';
 
   @override
-  String get dashboard_quickActions_planDive => '计划潜水';
-
-  @override
   String get dashboard_recentDives_empty => '尚未记录潜水';
 
   @override
@@ -8362,6 +8359,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => '精确';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale标准（来自旅行）';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale标准（来自$trip）';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale标准';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => '水温';
 
   @override
@@ -9380,7 +9392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => '手动记录潜水';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => '计划一次潜水';
+  String get diveLog_listPage_bottomSheet_planDive => '提前记录';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -24575,6 +24587,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '潜水点的卫星水况';
 
   @override
+  String get siteDetailSection_nearby_description => '附近您的其他潜水点和内置潜水点';
+
+  @override
   String get siteDetailSection_marineLife_description => '在此潜水点见到的物种';
 
   @override
@@ -29944,6 +29959,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -36221,6 +36239,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例如：MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => '能见度标准';
+
+  @override
+  String get trips_visibilityScale_useDefault => '使用我的默认标准';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle => '设置中的标准，按水域类型';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      '选择此旅行的潜水中哪些测得的距离算作极佳、良好、一般或较差。保存时可重新评定已用选项评定的潜水。';
+
+  @override
+  String get trips_visibilityReRate_title => '重新评定能见度？';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      '此旅行中的部分潜水使用旧标准的能见度选项评定。要按新标准重新评定吗？';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+    );
+    return '$band：$from 变为 $to（$_temp0）';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => '重新评定';
+
+  @override
+  String get trips_visibilityReRate_keep => '保持原记录';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已重新评定 $count 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => '例如：埃及，红海';
 
   @override
@@ -36467,7 +36536,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_picker_sheetTitle => '选择旅行';
 
   @override
-  String get trips_detail_dives_planDive => '计划潜水';
+  String get trips_detail_dives_planDive => '提前记录潜水';
 
   @override
   String get trips_picker_section_diveDate => '在此潜水日期';
@@ -40227,6 +40296,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '天气现象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -40264,6 +40336,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '天气现象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -40334,6 +40409,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => '冰雹';
+
+  @override
+  String get enum_weatherCondition_fog => '雾';
+
+  @override
+  String get enum_weatherCondition_haze => '霾';
+
+  @override
+  String get enum_weatherCondition_storm => '暴风';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷暴';
 
   @override
   String get columnConfig_title => '潜水详情列表字段';
@@ -46667,6 +46754,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '天气现象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -46854,6 +46944,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '现象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -57876,6 +57969,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_precipitation_subtitle => '您潜水时的降雨、降雪等降水情况';
 
   @override
+  String get insights_conditions_weatherConditions_title => '天气现象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      '潜水时的雾、霾和风暴；有多种现象的潜水在每一项中都计入';
+
+  @override
   String get insights_conditions_windSpeed_title => '风速';
 
   @override
@@ -60265,6 +60365,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_exposureProtection => '保暖防护';
 
   @override
+  String get query_dives_weatherConditions => '天气现象';
+
+  @override
   String get query_dives_favorite => '收藏';
 
   @override
@@ -61358,6 +61461,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => '降水';
+
+  @override
+  String get rules_field_weatherConditions => '天气现象';
 
   @override
   String get rules_field_humidity => '湿度';
@@ -63653,6 +63759,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
+
+  @override
+  String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
   String get changeLog_label_updatePlannedDives => '已更新计划潜水';
@@ -66866,7 +66975,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      '添加你希望在这次旅行中潜水的潜点。可以从任意潜点计划潜水；在那里记录潜水后即会勾选。';
+      '添加你希望在这次旅行中潜水的潜点。可以在任意潜点提前记录潜水；在那里记录潜水后即会勾选。';
 
   @override
   String get trips_siteWishes_errorLoading => '无法加载想潜的潜点';
@@ -66904,7 +67013,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => '潜点选项';
 
   @override
-  String get trips_siteWishes_planDive => '在此计划潜水';
+  String get trips_siteWishes_planDive => '在此提前记录潜水';
 
   @override
   String get trips_siteWishes_openDive => '打开潜水';

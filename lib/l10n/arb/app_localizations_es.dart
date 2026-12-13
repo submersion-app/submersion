@@ -6988,9 +6988,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Registrar inmersión';
 
   @override
-  String get dashboard_quickActions_planDive => 'Planificar inmersión';
-
-  @override
   String get dashboard_recentDives_empty =>
       'Aún no hay inmersiones registradas';
 
@@ -8815,6 +8812,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Preciso';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'Escala $scale (del viaje)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'Escala $scale (de $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'Escala $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Temp. del agua';
 
   @override
@@ -9898,7 +9910,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_listPage_bottomSheet_planDive =>
-      'Planificar una inmersión';
+      'Registrar por adelantado';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25899,6 +25911,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Condiciones del agua por satélite en el sitio';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Tus otros sitios y sitios integrados cercanos';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Especies vistas en este sitio';
 
@@ -31807,6 +31823,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Sugiere las especies de tus fotos. Funciona en este dispositivo. Tus fotos nunca salen de él.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Instala ffmpeg para identificar también las especies de tus vídeos.';
 
   @override
   String get settings_speciesId_model => 'Modelo';
@@ -38563,6 +38583,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'ej., MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Escala de visibilidad';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Usar mi escala predeterminada';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Tus escalas de Ajustes, según el tipo de agua';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Elige qué distancias medidas cuentan como Excelente, Buena, Moderada o Mala en las inmersiones de este viaje. Al guardar podrás volver a valorar las inmersiones ya valoradas con un chip.';
+
+  @override
+  String get trips_visibilityReRate_title =>
+      '¿Volver a valorar la visibilidad?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Algunas inmersiones de este viaje se valoraron con un chip de visibilidad en la escala anterior. ¿Volver a valorarlas en la nueva?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones',
+      one: '$count inmersión',
+    );
+    return '$band: $from pasa a $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Volver a valorar';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Dejar como está';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones valoradas de nuevo',
+      one: '$count inmersión valorada de nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'ej., Egipto, Mar Rojo';
 
   @override
@@ -38821,7 +38897,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Seleccionar viaje';
 
   @override
-  String get trips_detail_dives_planDive => 'Planificar inmersión';
+  String get trips_detail_dives_planDive =>
+      'Registrar una inmersión por adelantado';
 
   @override
   String get trips_picker_section_diveDate => 'En la fecha de esta inmersión';
@@ -42834,6 +42911,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitación';
 
   @override
+  String get diveLog_edit_label_weatherConditions =>
+      'Condiciones meteorológicas';
+
+  @override
   String get diveLog_edit_label_humidity => 'Humedad';
 
   @override
@@ -42873,6 +42954,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitación';
+
+  @override
+  String get diveLog_detail_label_weatherConditions =>
+      'Condiciones meteorológicas';
 
   @override
   String get diveLog_detail_label_humidity => 'Humedad';
@@ -42947,6 +43032,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Granizo';
+
+  @override
+  String get enum_weatherCondition_fog => 'Niebla';
+
+  @override
+  String get enum_weatherCondition_haze => 'Calima';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tormenta';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Tormenta eléctrica';
 
   @override
   String get columnConfig_title => 'Campos de la lista de inmersiones';
@@ -49636,6 +49733,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitación';
 
   @override
+  String get enum_diveField_weatherConditions => 'Condiciones meteorológicas';
+
+  @override
   String get enum_diveField_humidity => 'Humedad';
 
   @override
@@ -49823,6 +49923,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Fenómenos';
 
   @override
   String get enum_diveField_humidity_short => 'Hum.';
@@ -61770,6 +61873,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lluvia, nieve y otras precipitaciones en tus inmersiones';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Condiciones meteorológicas';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Niebla, calima y tormentas en tus inmersiones; una inmersión con varias cuenta en cada una';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Velocidad del viento';
 
   @override
@@ -64309,6 +64420,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protección térmica';
 
   @override
+  String get query_dives_weatherConditions => 'Condiciones meteorológicas';
+
+  @override
   String get query_dives_favorite => 'Favorito';
 
   @override
@@ -65423,6 +65537,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'precipitación';
+
+  @override
+  String get rules_field_weatherConditions => 'condiciones meteorológicas';
 
   @override
   String get rules_field_humidity => 'humedad';
@@ -67862,6 +67979,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Fotos del equipo quitadas';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Visibilidad revalorada con la escala del viaje';
 
   @override
   String get changeLog_label_updatePlannedDives =>
@@ -71373,7 +71494,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Añade los sitios que esperas bucear en este viaje. Planifica una inmersión desde cualquiera de ellos; se marca en cuanto registres una inmersión allí.';
+      'Añade los sitios que esperas bucear en este viaje. Registra por adelantado una inmersión en cualquiera de ellos; se marca en cuanto registres una inmersión allí.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -71414,7 +71535,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opciones del sitio';
 
   @override
-  String get trips_siteWishes_planDive => 'Planificar una inmersión aquí';
+  String get trips_siteWishes_planDive =>
+      'Registrar una inmersión aquí por adelantado';
 
   @override
   String get trips_siteWishes_openDive => 'Abrir inmersión';

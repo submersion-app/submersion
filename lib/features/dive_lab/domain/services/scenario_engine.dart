@@ -372,7 +372,13 @@ class ScenarioEngine {
         scrVo2Lpm: request.replanScrVo2,
       ),
     );
-    var planOutcome = engine.compute(plan, startState: branch.tissueState);
+    // The re-plan starts at the branch, so its stops end on whole minutes of
+    // the dive counted from there, as a plan's do (#5187).
+    var planOutcome = engine.compute(
+      plan,
+      startState: branch.tissueState,
+      clockStartSeconds: branchT,
+    );
     // Only a decompression stop is extended: a stop held only to switch gas
     // (issue #4160) owes nothing, and lengthening one would turn it into
     // deco the diver does not owe. The last deco stop can sit deeper than a
@@ -388,7 +394,11 @@ class ScenarioEngine {
               last.durationSeconds + compiled.extraLastStopSeconds,
         },
       );
-      planOutcome = engine.compute(plan, startState: branch.tissueState);
+      planOutcome = engine.compute(
+        plan,
+        startState: branch.tissueState,
+        clockStartSeconds: branchT,
+      );
     }
     if (!isReplanCompletable(planOutcome)) {
       flags.add(const ScenarioFlag(ScenarioFlagKind.replanNotCompletable));

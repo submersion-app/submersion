@@ -290,6 +290,18 @@ void main() {
         expect(filled(fill, 'weather_source'), isNull);
       });
 
+      test('weather conditions ride with the weather block (#5578)', () {
+        final fill = fillOf(row('t'), [
+          row('s').copyWith(
+            windSpeed: const Value(9),
+            weatherConditions: const Value('["fog"]'),
+          ),
+        ]);
+
+        expect(filled(fill, 'wind_speed'), 9);
+        expect(filled(fill, 'weather_conditions'), '["fog"]');
+      });
+
       test('a target with any weather keeps its block', () {
         final fill = fillOf(
           row('t').copyWith(cloudCover: const Value('clear')),

@@ -522,7 +522,7 @@ final diveRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   // Every table the query reads, so a site rename refreshes each record's
   // site name without waiting for a dive write.
   ref.invalidateSelfWhen(
-    repository.watchTables(DiveRepository.statisticsTickTables),
+    repository.watchTables(DiveRepository.recordsTickTables),
   );
   return repository.getRecords(diverId: currentDiverId);
 });

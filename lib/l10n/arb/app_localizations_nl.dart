@@ -6946,9 +6946,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Duik loggen';
 
   @override
-  String get dashboard_quickActions_planDive => 'Duik plannen';
-
-  @override
   String get dashboard_recentDives_empty => 'Nog geen duiken gelogd';
 
   @override
@@ -8768,6 +8765,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Exact';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale-schaal (van de reis)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale-schaal (van $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale-schaal';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Watertemp.';
 
   @override
@@ -9839,7 +9851,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Duik handmatig loggen';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Duik plannen';
+  String get diveLog_listPage_bottomSheet_planDive => 'Vooraf loggen';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25752,6 +25764,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Satellietwateromstandigheden bij de duikstek';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Je andere duikstekken en ingebouwde duikstekken in de buurt';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Soorten gezien bij deze duikstek';
 
@@ -31600,6 +31616,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Stelt de soorten in je foto\'s voor. Draait op dit apparaat. Je foto\'s verlaten het nooit.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installeer ffmpeg om ook de soorten in je video\'s te herkennen.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -38287,6 +38307,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'bijv. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Zichtschaal';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Mijn standaardschaal gebruiken';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Je schalen uit Instellingen, per watertype';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$band: $from wordt $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Opnieuw beoordelen';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Laten zoals gelogd';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken opnieuw beoordeeld',
+      one: '$count duik opnieuw beoordeeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'bijv. Egypte, Rode Zee';
 
   @override
@@ -38542,7 +38617,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reis selecteren';
 
   @override
-  String get trips_detail_dives_planDive => 'Duik plannen';
+  String get trips_detail_dives_planDive => 'Duik vooraf loggen';
 
   @override
   String get trips_picker_section_diveDate => 'Op de datum van deze duik';
@@ -42525,6 +42600,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Neerslag';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get diveLog_edit_label_humidity => 'Luchtvochtigheid';
 
   @override
@@ -42564,6 +42642,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Neerslag';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Weersomstandigheden';
 
   @override
   String get diveLog_detail_label_humidity => 'Luchtvochtigheid';
@@ -42636,6 +42717,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hagel';
+
+  @override
+  String get enum_weatherCondition_fog => 'Mist';
+
+  @override
+  String get enum_weatherCondition_haze => 'Nevel';
+
+  @override
+  String get enum_weatherCondition_storm => 'Storm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Onweer';
 
   @override
   String get columnConfig_title => 'Duikdetails lijstvelden';
@@ -49291,6 +49384,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveField_precipitation => 'Neerslag';
 
   @override
+  String get enum_diveField_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get enum_diveField_humidity => 'Luchtvochtigheid';
 
   @override
@@ -49478,6 +49574,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Neersl.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Omstandigh.';
 
   @override
   String get enum_diveField_humidity_short => 'Vocht';
@@ -61342,6 +61441,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Regen, sneeuw en andere neerslag tijdens je duiken';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Weersomstandigheden';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Mist, nevel en storm tijdens je duiken; een duik met meerdere telt bij elk';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Windsnelheid';
 
   @override
@@ -63863,6 +63970,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_exposureProtection => 'Thermische bescherming';
 
   @override
+  String get query_dives_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get query_dives_favorite => 'Favoriet';
 
   @override
@@ -64974,6 +65084,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get rules_field_precipitation => 'neerslag';
+
+  @override
+  String get rules_field_weatherConditions => 'weersomstandigheden';
 
   @override
   String get rules_field_humidity => 'luchtvochtigheid';
@@ -67409,6 +67522,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Uitrustingsfoto\'s verwijderd';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Zicht opnieuw beoordeeld op de schaal van de reis';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';
@@ -70914,7 +71031,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.';
+      'Voeg de stekken toe die je op deze reis hoopt te duiken. Log bij elk vooraf een duik; hij wordt afgevinkt zodra je er een duik logt.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -70955,7 +71072,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opties voor de stek';
 
   @override
-  String get trips_siteWishes_planDive => 'Hier een duik plannen';
+  String get trips_siteWishes_planDive => 'Hier een duik vooraf loggen';
 
   @override
   String get trips_siteWishes_openDive => 'Duik openen';
