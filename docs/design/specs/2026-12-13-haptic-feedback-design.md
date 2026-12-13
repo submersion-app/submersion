@@ -99,21 +99,23 @@ Consequences, each intended:
   (`onReorderEnd`).
 - **Sliders:** `selection()` per step for sliders with divisions, and at the
   min and max only for continuous sliders, through one helper
-  (`hapticSliderChanged`) applied to the shared slider widgets (`UnitSlider`,
-  planner ppO₂/END/density/depth/time sliders) and the remaining sliders that
-  set `divisions`.
-- **Dive computer download:** `selection()` when the download starts after
-  connecting, `success()` when complete, `warning()` on error.
+  (`AppHaptics.slider`) wrapping the `onChanged` of every `Slider` in the app
+  (65 sites, shared wrappers such as `UnitSlider` included).
+- **Dive computer download:** `selection()` when dives start to arrive
+  (the phase turns to downloading), `success()` when complete, `warning()` on
+  error, in `DownloadStepWidget`, the one screen that shows a download.
 - **Import wizard:** `success()` when the import result arrives, `warning()`
   when it carries an error.
 - **Backup and restore:** `success()` on `success` / `restoreComplete`,
   `warning()` on `error`.
-- **Manual sync:** `success()` / `warning()` when a sync the user started from
-  the sync settings finishes.
-- **Planner:** `warning()` when the active plan outcome gains an issue type of
+- **Manual sync:** in `runSyncNow`, the one entry for a sync the diver
+  starts: `success()` when it ends idle or successful, `warning()` on an error
+  or conflicts.
+- **Planner:** `warning()` when the live plan's outcome gains an issue type of
   severity warning or worse that it did not have before, for the same plan.
   Not on opening a plan or switching plans.
-- **Delete with undo:** `confirm()` where a delete shows its undo snackbar.
+- **Delete with undo:** `confirm()` where a bulk delete of dives or sites
+  shows its undo snackbar.
 
 ## Decisions
 
@@ -162,6 +164,21 @@ Cross-examination of the concept against the code (13.12.2026).
     lists, horizontal lists), the slider helper and the setting; plus one
     widget test per kind of call site rather than per file, since the call
     sites share the helpers.
+
+13. **Planner: live plan, not the previewed contingency.** The warning follows
+    `planOutcomeProvider`, the plan as edited. Rejected:
+    `activePlanOutcomeProvider`, which also changes when the diver merely
+    previews a contingency, and would buzz for a tap that edits nothing.
+14. **Sync conflicts.** A sync that ends with conflicts warns: it went
+    through, but it needs the diver. A sync queued behind one in flight ends
+    still running and stays silent, since its result comes later.
+15. **Which deletes.** Only the dive and site bulk deletes show a delete with
+    Undo; the other undo snack bars follow a merge, a reset, a retype or a
+    view change, which are not deletes. They keep their snack bar alone.
+16. **Sliders all at once.** The helper wraps every `Slider` rather than a
+    chosen few: a slider that ticks next to one that does not would feel
+    broken. Continuous ones (scrubbers, volume) tick only at their ends, so
+    they stay quiet while sliding.
 
 ## Out of scope
 
