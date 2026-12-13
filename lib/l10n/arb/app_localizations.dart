@@ -88962,6 +88962,18 @@ abstract class AppLocalizations {
   /// **'{siteName}, {country}'**
   String diveLog_listPage_siteWithCountry(String siteName, String country);
 
+  /// A named dive row's screen-reader label: the dive's name, then the row's usual label (such as "Dive 29 at San Francisco Wall"), so the name is heard first, as the card shows it (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'{diveName}, {label}'**
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label);
+
+  /// The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in "San Francisco Wall · Nov 8, 2026". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'· {date}'**
+  String diveLog_listPage_dateAfterSite(String date);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
@@ -109969,11 +109981,11 @@ abstract class AppLocalizations {
   /// **'Recent dives'**
   String get dashboard_panel_recentDives;
 
-  /// No description provided for @dashboard_panel_colSite.
+  /// Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470).
   ///
   /// In en, this message translates to:
-  /// **'Site'**
-  String get dashboard_panel_colSite;
+  /// **'Dive'**
+  String get dashboard_panel_colDive;
 
   /// No description provided for @dashboard_panel_colDate.
   ///

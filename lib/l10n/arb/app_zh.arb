@@ -16554,6 +16554,8 @@
   "explore_unresolved_noCandidates": "日志中没有匹配项",
   "diveLog_listPage_semanticsDiveAtSite": "第 {diveNumber} 次潜水，地点 {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}、{country}",
+  "diveLog_listPage_semanticsNamedDive": "{diveName}，{label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "在 {siteName} 的计划潜水",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {
     "placeholders": {
@@ -20375,7 +20377,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "最近潜水",
-  "dashboard_panel_colSite": "潜点",
+  "dashboard_panel_colDive": "潜水",
   "dashboard_panel_colDate": "日期",
   "dashboard_panel_colDepth": "深度",
   "dashboard_panel_colTime": "时间",

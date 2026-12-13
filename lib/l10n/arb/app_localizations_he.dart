@@ -55527,6 +55527,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'טיוטת צלילה ב-$siteName';
   }
@@ -69247,7 +69257,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'צלילות אחרונות';
 
   @override
-  String get dashboard_panel_colSite => 'אתר';
+  String get dashboard_panel_colDive => 'צלילה';
 
   @override
   String get dashboard_panel_colDate => 'תאריך';

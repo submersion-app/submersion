@@ -53274,6 +53274,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName，$label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteName 的潜水草稿';
   }
@@ -66260,7 +66270,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近潜水';
 
   @override
-  String get dashboard_panel_colSite => '潜点';
+  String get dashboard_panel_colDive => '潜水';
 
   @override
   String get dashboard_panel_colDate => '日期';

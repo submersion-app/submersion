@@ -55905,6 +55905,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Draft dive at $siteName';
   }
@@ -69622,7 +69632,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Recent dives';
 
   @override
-  String get dashboard_panel_colSite => 'Site';
+  String get dashboard_panel_colDive => 'Dive';
 
   @override
   String get dashboard_panel_colDate => 'Date';

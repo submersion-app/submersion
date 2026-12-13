@@ -56387,6 +56387,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Conceptduik bij $siteName';
   }
@@ -70269,7 +70279,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Recente duiken';
 
   @override
-  String get dashboard_panel_colSite => 'Plek';
+  String get dashboard_panel_colDive => 'Duik';
 
   @override
   String get dashboard_panel_colDate => 'Datum';

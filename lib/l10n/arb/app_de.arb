@@ -16731,6 +16731,8 @@
   "explore_unresolved_noCandidates": "Kein Treffer in deinem Logbuch",
   "diveLog_listPage_semanticsDiveAtSite": "Tauchgang {diveNumber} bei {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
+  "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "Geplanter Tauchgang bei {siteName}",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {
     "placeholders": {
@@ -20500,7 +20502,7 @@
   "dashboard_panel_sac": "Druckverbrauch",
   "dashboard_panel_rmv": "AMV",
   "dashboard_panel_recentDives": "Letzte Tauchgänge",
-  "dashboard_panel_colSite": "Platz",
+  "dashboard_panel_colDive": "Tauchgang",
   "dashboard_panel_colDate": "Datum",
   "dashboard_panel_colDepth": "Tiefe",
   "dashboard_panel_colTime": "Zeit",

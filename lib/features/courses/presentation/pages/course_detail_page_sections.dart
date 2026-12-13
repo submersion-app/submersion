@@ -202,6 +202,14 @@ extension _CourseDetailSections on _CourseDetailContent {
                 }
                 return Column(
                   children: dives.map((dive) {
+                    // A named dive goes by its name, as its card does, and
+                    // its site joins the date line (issue #5470).
+                    final namedTitle = namedDiveTitle(
+                      titleField: DiveField.siteName,
+                      effectiveName: dive.effectiveName,
+                      siteName: dive.site?.name,
+                    );
+                    final date = formatter.formatDate(dive.dateTime);
                     return ListTile(
                       leading: CircleAvatar(
                         backgroundColor: colorScheme.primary.withValues(
@@ -213,12 +221,16 @@ extension _CourseDetailSections on _CourseDetailContent {
                         ),
                       ),
                       title: Text(
-                        dive.site?.name ??
+                        namedTitle?.name ??
+                            dive.site?.name ??
                             context.l10n.diveLog_listPage_unknownSite,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      subtitle: Text(formatter.formatDate(dive.dateTime)),
+                      subtitle: DiveSiteDateLine(
+                        site: namedTitle?.site,
+                        date: date,
+                      ),
                       trailing: Icon(
                         Icons.chevron_right,
                         color: colorScheme.onSurfaceVariant,

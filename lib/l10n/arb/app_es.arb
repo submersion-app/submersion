@@ -16554,6 +16554,8 @@
   "explore_unresolved_noCandidates": "Sin coincidencias en tu bitácora",
   "diveLog_listPage_semanticsDiveAtSite": "Inmersión {diveNumber} en {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
+  "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "Inmersión planificada en {siteName}",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {
     "placeholders": {
@@ -20375,7 +20377,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Inmersiones recientes",
-  "dashboard_panel_colSite": "Sitio",
+  "dashboard_panel_colDive": "Inmersión",
   "dashboard_panel_colDate": "Fecha",
   "dashboard_panel_colDepth": "Prof.",
   "dashboard_panel_colTime": "Tiempo",

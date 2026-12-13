@@ -16554,6 +16554,8 @@
   "explore_unresolved_noCandidates": "Nincs egyezés a naplójában",
   "diveLog_listPage_semanticsDiveAtSite": "{diveNumber}. merülés itt: {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
+  "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "Tervezett merülés itt: {siteName}",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {
     "placeholders": {
@@ -20375,7 +20377,7 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Legutóbbi merülések",
-  "dashboard_panel_colSite": "Hely",
+  "dashboard_panel_colDive": "Merülés",
   "dashboard_panel_colDate": "Dátum",
   "dashboard_panel_colDepth": "Mélység",
   "dashboard_panel_colTime": "Idő",
