@@ -31,12 +31,16 @@ Future<void> scanForTripDivesInSitting(
 ) async {
   final trips = ref.read(tripRepositoryProvider);
   final trip = session.working;
+  // Dives are found in the trip's dates; one with none has no dives to
+  // find (issue #5287).
+  final startDate = trip.startDate, endDate = trip.endDate;
+  if (startDate == null || endDate == null) return;
   final chosen = await chooseTripDives(
     context,
     ref,
     tripId: trip.id,
-    startDate: trip.startDate,
-    endDate: trip.endDate,
+    startDate: startDate,
+    endDate: endDate,
     exclude: {for (final d in scannedDivesOf(session).dives) d.id},
   );
   if (chosen == null || session.isDisposed) return;
@@ -64,6 +68,8 @@ Future<void> scanTripPhotosInSitting(
   EditSession<Trip> session,
 ) async {
   if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return;
+  // Photos are found by the trip's dates (issue #5287).
+  if (!session.working.hasDates) return;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final importService = ref.read(mediaImportServiceProvider);

@@ -498,4 +498,32 @@ void main() {
     expect(find.text('Discard changes?'), findsNothing);
     expect(_focused(tester, _secondField), isFalse);
   });
+
+  testWidgets('Keep editing gives the field back, and the Back that comes '
+      'with its keyboard reopening asks nothing (#5161)', (tester) async {
+    final controller = await _open(tester, inNestedNavigator: true);
+    controller.unlock(const _Rec());
+    controller.session!.set(_notes, 'changed');
+    await _typeIn(tester, _field);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    // The question takes focus, and the keyboard goes.
+    await _keyboardGoes(tester);
+
+    await tester.tap(find.text('Keep editing'));
+    // The question has gone, well inside the keyboard's settling time.
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsNothing);
+    // The field has focus again; its keyboard has not moved the window yet.
+    expect(_focused(tester, _field), isTrue);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Record'), findsOneWidget);
+    expect(_focused(tester, _field), isTrue);
+    expect(controller.isDirty, isTrue);
+  });
 }

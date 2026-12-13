@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart' show ExposureProtection;
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -54,6 +55,7 @@ void main() {
       DiveField.maxDepth,
     ],
     void Function(String)? onDiveTap,
+    Dive? row,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 800);
@@ -78,7 +80,7 @@ void main() {
           queryNameIndexProvider.overrideWith((ref) async => NameIndex.empty),
         ],
         child: DiveTableView(
-          dives: [dive],
+          dives: [row ?? dive],
           diveTypeLabelResolver: Dive.diveTypeDisplayName,
           onDiveTap: onDiveTap ?? (_) {},
         ),
@@ -180,5 +182,27 @@ void main() {
     await tester.pumpAndSettle();
     final tabs = tester.widget<TabBar>(find.byType(TabBar).first);
     expect(tabs.controller!.index, 1, reason: 'opens on the Builder tab');
+  });
+
+  testWidgets('right-click a suit cell, Only Drysuit adds the rule', (
+    tester,
+  ) async {
+    final container = await pumpDiveTable(
+      tester,
+      columns: const [DiveField.diveNumber, DiveField.exposureProtection],
+      row: dive.copyWith(exposureProtection: ExposureProtection.drysuit),
+    );
+    expect(find.text('Exposure Protection'), findsOneWidget);
+    await rightClick(tester, find.text('Drysuit'));
+    await tester.tap(find.text('Only Drysuit'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(diveFilterProvider).query,
+      ConditionNode(
+        FieldPath(['exposureProtection']),
+        QueryOp.eq,
+        const EnumValue('drysuit'),
+      ),
+    );
   });
 }

@@ -270,18 +270,11 @@ void main() {
       );
     });
 
-    test('a video needs a ready player off Linux and off a connector', () {
+    test('a video needs a ready player, off a connector', () {
       const size = Size(16, 9);
+      expect(canPlaceSpot(video(), videoReady: true, imageSize: size), isTrue);
       expect(
-        canPlaceSpot(video(), videoReady: true, imageSize: size, linux: false),
-        isTrue,
-      );
-      expect(
-        canPlaceSpot(video(), videoReady: false, imageSize: size, linux: false),
-        isFalse,
-      );
-      expect(
-        canPlaceSpot(video(), videoReady: true, imageSize: size, linux: true),
+        canPlaceSpot(video(), videoReady: false, imageSize: size),
         isFalse,
       );
       expect(
@@ -289,7 +282,6 @@ void main() {
           video(source: MediaSourceType.serviceConnector),
           videoReady: true,
           imageSize: size,
-          linux: false,
         ),
         isFalse,
       );

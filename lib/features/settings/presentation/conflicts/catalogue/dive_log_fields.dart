@@ -160,6 +160,11 @@ final Map<String, ConflictField> diveLogFields = {
     FieldKind.dateTime,
   ),
   // Insights observation dismissals (#2381): the facts a dismissal matches.
+  'exposureProtection': ConflictField(
+    (l) => l.diveLog_detail_label_exposureProtection,
+    FieldKind.enumValue,
+    enumLabel: exposureProtectionLabeler,
+  ),
   'fingerprint': ConflictField(
     (l) => l.settings_conflict_field_fingerprint,
     FieldKind.opaque,
@@ -500,6 +505,11 @@ final Map<String, ConflictField> diveLogFields = {
   'phone': ConflictField(
     (l) => l.settings_conflict_field_phone,
     FieldKind.shortText,
+  ),
+  'weatherConditions': ConflictField(
+    (l) => l.diveLog_detail_label_weatherConditions,
+    FieldKind.enumValue,
+    enumLabel: weatherConditionsLabeler,
   ),
   'precipitation': ConflictField(
     (l) => DiveField.precipitation.localizedDisplayName(l),

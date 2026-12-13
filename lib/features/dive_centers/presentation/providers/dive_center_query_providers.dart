@@ -34,7 +34,7 @@ final sortedDiveCentersProvider = Provider<AsyncValue<List<DiveCenter>>>((ref) {
   if (sort.field == DiveCenterSortField.singleDivePrice) {
     // A sort by price waits for the prices, as one by count waits for the
     // counts (issue #5286).
-    final prices = ref.watch(singleDivePricesProvider);
+    final prices = ref.watch(centerListPricesProvider);
     if (!prices.hasValue && !prices.hasError) return const AsyncValue.loading();
     final defaultCurrency = ref.watch(defaultCurrencyProvider);
     return centers.whenData(
@@ -42,7 +42,7 @@ final sortedDiveCentersProvider = Provider<AsyncValue<List<DiveCenter>>>((ref) {
         rows,
         sort,
         const {},
-        singleDivePrices: prices.value ?? const {},
+        listPrices: prices.value ?? const {},
         defaultCurrency: defaultCurrency,
       ),
     );

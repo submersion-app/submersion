@@ -149,6 +149,11 @@ class _ChecklistItemEditSheetState
           sectionId: sectionId,
           notes: _notesController.text.trim(),
           dueDate: _dueDate,
+          // A due date the diver set by hand is theirs: dating the trip
+          // later fills none in (issue #5287).
+          dueOffsetDays: _dueDate == existing.dueDate
+              ? existing.dueOffsetDays
+              : null,
         ),
       );
     }

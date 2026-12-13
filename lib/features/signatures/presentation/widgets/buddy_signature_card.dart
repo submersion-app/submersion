@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/signatures/presentation/widgets/signature_ink_image.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 
@@ -133,7 +134,7 @@ class BuddySignatureCard extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(3),
         child: sig.hasImage
-            ? Image.memory(sig.imageData!, fit: BoxFit.contain)
+            ? SignatureInkImage(bytes: sig.imageData!)
             : const Icon(Icons.image_not_supported, size: 16),
       ),
     );

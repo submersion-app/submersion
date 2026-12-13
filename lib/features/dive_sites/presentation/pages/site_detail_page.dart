@@ -38,6 +38,7 @@ import 'package:submersion/features/dive_types/presentation/dive_type_display.da
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_nearby_card.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
@@ -106,6 +107,7 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
@@ -124,6 +126,7 @@ import 'package:submersion/shared/widgets/record_editing/record_operation_gate.d
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -421,12 +424,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ],
           RecordCardFrame<DiveSite>(
             card: siteHeaderCard,
-            child: SiteDetailHeader(
-              site: site,
-              types: _heldList(siteTypesList),
-              // The header block's editor reviews the offer.
-              offerReviewable: false,
-              showOffer: !_catalogueReviewed(),
+            child: _followingSitting(
+              (context) => SiteDetailHeader(
+                site: site,
+                types: _heldList(siteTypesList),
+                // The header block's editor reviews the offer.
+                offerReviewable: false,
+                showOffer: !_catalogueReviewed(),
+              ),
             ),
           ),
           ?_sharedWithLine(context, site),
@@ -603,6 +608,10 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? (_) =>
                 ReefSection(location: site.location!, waterType: site.waterType)
           : null,
+      // What lies near: left out when nothing is (issue #5159), and while
+      // the site is being made, which has no stored position to look from.
+      SiteDetailSectionId.nearby: () =>
+          isCreating ? null : siteNearbyCardBuilder(ref, site.id),
       SiteDetailSectionId.marineLife: () =>
           (_) => SiteMarineLifeSection(
             siteId: site.id,
@@ -1132,68 +1141,68 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         child: Stack(
           children: [
             LockedMapScrollPassthrough(
-              child: FlutterMap(
-                key: ValueKey(
-                  '${site.location!.latitude}_${site.location!.longitude}',
-                ),
-                options: MapOptions(
-                  initialCenter: siteLocation,
-                  initialZoom: 14.0,
-                  minZoom: 2.0,
-                  maxZoom: 18.0,
-                  // Locked: the preview sits in the scrolling detail page, and
-                  // a map that takes gestures there catches the wheel or drag
-                  // as soon as it scrolls under the pointer (issue #3156). The
-                  // fullscreen button opens the interactive map.
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
+              child: LockedMapInteraction(
+                builder: (locked) => FlutterMap(
+                  key: ValueKey(
+                    '${site.location!.latitude}_${site.location!.longitude}',
                   ),
-                ),
-                children: [
-                  const SubmersionMapLayers(
-                    overlays: MapOverlayScope.depthOnly,
+                  options: MapOptions(
+                    initialCenter: siteLocation,
+                    initialZoom: 14.0,
+                    minZoom: 2.0,
+                    maxZoom: 18.0,
+                    // Locked: the preview sits in the scrolling detail page, and
+                    // a map that takes gestures there catches the wheel or drag
+                    // as soon as it scrolls under the pointer (issue #3156). The
+                    // fullscreen button opens the interactive map.
+                    interactionOptions: locked,
                   ),
-                  SiteFeatureMarkerLayer(
-                    siteId: site.id,
-                    // The page edits features only in their open card.
-                    readOnly: true,
-                    features: _heldList(siteFeaturesList),
-                  ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: siteLocation,
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colorScheme.onPrimary,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+                  children: [
+                    const SubmersionMapLayers(
+                      overlays: MapOverlayScope.depthOnly,
+                    ),
+                    SiteFeatureMarkerLayer(
+                      siteId: site.id,
+                      // The page edits features only in their open card.
+                      readOnly: true,
+                      features: _heldList(siteFeaturesList),
+                    ),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: siteLocation,
+                          width: 50,
+                          height: 50,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colorScheme.onPrimary,
+                                width: 2,
                               ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.scuba_diving,
-                              size: 24,
-                              color: colorScheme.onPrimary,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.scuba_diving,
+                                size: 24,
+                                color: colorScheme.onPrimary,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const MapAttribution(overlays: MapOverlayScope.none),
-                ],
+                      ],
+                    ),
+                    const MapAttribution(overlays: MapOverlayScope.none),
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -1267,7 +1276,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   }
 
   /// The site's types as one Location row, in the order they were picked,
-  /// or "Not set" like the rows around it.
+  /// or "Not set" like the rows around it: those held for Save once the
+  /// diver has changed them on this card (issue #5693).
   Widget _buildSiteTypesRow(
     BuildContext context,
     WidgetRef ref,
@@ -1275,7 +1285,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   ) {
     final l10n = context.l10n;
     final types =
-        ref.watch(siteTypesForSiteProvider(site.id)).value ?? const [];
+        _heldList(siteTypesList) ??
+        ref.watch(siteTypesForSiteProvider(site.id)).value ??
+        const [];
     return _buildDetailRow(
       context,
       Icons.category_outlined,

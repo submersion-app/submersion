@@ -158,6 +158,21 @@ enum CurrentStrength {
   const CurrentStrength(this.displayName);
 }
 
+/// The exposure protection worn on a dive, recorded on the dive itself
+/// (issue #5144) so a rented or borrowed suit counts without a gear item.
+/// Stored by [name]; the gear on the dive, when it has a suit, still says
+/// what the suit was.
+enum ExposureProtection {
+  none('None'),
+  shorty('Shorty'),
+  wetsuit('Wetsuit'),
+  semiDry('Semi-dry'),
+  drysuit('Drysuit');
+
+  final String displayName;
+  const ExposureProtection(this.displayName);
+}
+
 /// Water type
 enum WaterType {
   salt('Salt Water'),
@@ -656,6 +671,19 @@ enum Precipitation {
 
   final String displayName;
   const Precipitation(this.displayName);
+}
+
+/// Weather that is neither cloud cover nor precipitation (issue #5578). A
+/// dive holds any combination of these, or none. The declaration order is
+/// the order they are stored and shown in.
+enum WeatherCondition {
+  fog('Fog'),
+  haze('Haze'),
+  storm('Storm'),
+  thunderstorm('Thunderstorm');
+
+  final String displayName;
+  const WeatherCondition(this.displayName);
 }
 
 /// Source of weather data

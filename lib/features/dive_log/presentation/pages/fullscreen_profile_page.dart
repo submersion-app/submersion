@@ -104,7 +104,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   /// Width the chart header leaves for the legend and its zoom controls
   /// (plus the page's side padding) before the title starts to ellipsize.
-  static const double _legendReservedWidth = 150;
+  /// The controls, with the series filter's badge, need about 166 of it.
+  static const double _legendReservedWidth = 176;
 
   late final AppLifecycleListener _lifecycleListener;
 
@@ -169,7 +170,10 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     }
     _removePlaybackListener();
     _lifecycleListener.dispose();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    // Hand orientation back to the platform. Nothing locks the app at
+    // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
+    // it still applies, and lifts again if the phone unfolds later.
+    SystemChrome.setPreferredOrientations(const []);
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.edgeToEdge,
       overlays: SystemUiOverlay.values,
@@ -549,11 +553,15 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             // room beside it on the narrowest phones: there the
                             // title ellipsizes rather than the header
                             // overflowing (#1577 added the range toggle here).
+                            // The chart sits inside the SafeArea, so a side
+                            // inset (the folded iPhone Duo's bar column)
+                            // narrows the header too.
                             legendLeading: ConstrainedBox(
                               constraints: BoxConstraints(
                                 maxWidth: math.max(
                                   0,
                                   MediaQuery.sizeOf(context).width -
+                                      MediaQuery.paddingOf(context).horizontal -
                                       _legendReservedWidth,
                                 ),
                               ),

@@ -658,6 +658,29 @@ void main() {
       expect(onDiveClock['maxDepth'], 18.2);
     });
 
+    test('after a whole-hour repair, the file\'s next dive at the corrected '
+        'start is not taken for this one when the file still holds its '
+        'UUID', () async {
+      // A computer three hours off on a liveaboard with dives three hours
+      // apart: the repair moves dive 1 onto the time the file gives dive 2.
+      final corrected = when.add(const Duration(hours: 3));
+      await seedDive(
+        'd1',
+        dateTime: corrected,
+        sourceEntryTime: corrected,
+        sourceUuid: 'uuid-1',
+      );
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-1'),
+        parsedAt(corrected, uuid: 'uuid-2'),
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.parsedDive!['sourceUuid'], 'uuid-1');
+      expect(lookup.clockShift, const Duration(hours: 3));
+    });
+
     test('a repair backwards matches too', () async {
       final corrected = when.subtract(const Duration(hours: 10));
       await seedDive('d1', dateTime: corrected, sourceEntryTime: corrected);

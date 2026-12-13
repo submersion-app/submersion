@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/services/images/transparent_backing.dart';
+
 /// How a stored image blob is bounded.
 ///
 /// Sizing is enforced HERE, in Dart, and never through `ImagePicker`'s
@@ -16,6 +18,7 @@ class ImageEncodeSpec {
     required this.maxDimension,
     required this.jpegQuality,
     required this.square,
+    this.contrastBacking = false,
   });
 
   /// Longest edge of the output, in pixels. A source already within this is
@@ -28,6 +31,11 @@ class ImageEncodeSpec {
   /// avatar render site can assume a 1:1 aspect and never letterbox.
   final bool square;
 
+  /// When true, a source with transparency is stored on a dark or light
+  /// backing chosen by [backingForImage] rather than the encoder's white, so
+  /// a white logo on a transparent background keeps its contrast (#5153).
+  final bool contrastBacking;
+
   /// Profile photo for a diver or buddy: 512x512, roughly 50-80 KB. The
   /// largest avatar in the app draws at radius 50, so 300 physical pixels at
   /// 3x. 512 is deliberate headroom for a future enlarged view, since the
@@ -36,6 +44,7 @@ class ImageEncodeSpec {
     maxDimension: 512,
     jpegQuality: 85,
     square: true,
+    contrastBacking: true,
   );
 
   /// Certification card face. Card text must stay readable, so the ceiling is
@@ -55,6 +64,7 @@ class ImageEncodeRequest {
     required this.spec,
     this.cropRect,
     this.declaredName,
+    this.transparentBacking,
     this.maxSourcePixels = defaultMaxSourcePixels,
   });
 
@@ -75,6 +85,11 @@ class ImageEncodeRequest {
   /// probe tries every format and the permissive ones accept arbitrary bytes,
   /// so pass this whenever the source name is known.
   final String? declaredName;
+
+  /// What transparent pixels are stored on, overriding the automatic choice.
+  /// The crop dialog passes the backing it previewed, so the stored avatar
+  /// matches what the diver saw. Ignored for an opaque source.
+  final Color? transparentBacking;
 
   final int maxSourcePixels;
 }
@@ -170,16 +185,51 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
         )
       : cropped;
 
+  // JPEG has no alpha. Left alone, the encoder blends transparency onto
+  // white, which hid a white logo (#5153).
+  final backing = resized.hasAlpha
+      ? request.transparentBacking ??
+            (request.spec.contrastBacking ? backingForImage(resized) : null)
+      : null;
+  final flattened = backing == null ? resized : _flatten(resized, backing);
+
   // Re-encoding drops EXIF, so GPS embedded in a gallery or contact photo
   // cannot ride into a blob that syncs to every device and cloud provider.
   final jpeg = Uint8List.fromList(
-    img.encodeJpg(resized, quality: request.spec.jpegQuality),
+    img.encodeJpg(flattened, quality: request.spec.jpegQuality),
   );
   return ImageEncodeResult(
     ImageEncodeOutcome.encoded,
     bytes: jpeg,
     sizeBytes: jpeg.length,
   );
+}
+
+/// [source] blended over an opaque [backing], as a new RGB image.
+///
+/// Blended by hand through the normalised pixel accessors, which resolve
+/// palettes, 16-bit samples and grey+alpha alike. package:image's own paths
+/// do not: its JPEG encoder blends alpha only for pixels with more than 3
+/// channels, and compositeImage ignores a 2-channel image's alpha, so a
+/// grey+alpha PNG (common for monochrome logos) kept its raw grey.
+img.Image _flatten(img.Image source, Color backing) {
+  final argb = backing.toARGB32();
+  final backR = (argb >> 16) & 0xFF;
+  final backG = (argb >> 8) & 0xFF;
+  final backB = argb & 0xFF;
+  final canvas = img.Image(width: source.width, height: source.height);
+  for (final pixel in source) {
+    final a = pixel.aNormalized;
+    final keep = 1 - a;
+    canvas.setPixelRgb(
+      pixel.x,
+      pixel.y,
+      (pixel.rNormalized * 255 * a + backR * keep).round(),
+      (pixel.gNormalized * 255 * a + backG * keep).round(),
+      (pixel.bNormalized * 255 * a + backB * keep).round(),
+    );
+  }
+  return canvas;
 }
 
 img.Image _crop(img.Image source, ImageEncodeRequest request) {

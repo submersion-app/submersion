@@ -528,6 +528,26 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_vesselType,
     FieldKind.shortText,
   ),
+  // A trip's own visibility scale (issue #5543), on the labels the
+  // diver's own scale uses.
+  'visibilityExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScale': ConflictField(
+    (l) => l.trips_edit_label_visibilityScale,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.trips_visibilityScale_useDefault,
+  ),
   'volumeLiters': ConflictField(
     (l) => l.settings_conflict_field_volumeLiters,
     FieldKind.volume,

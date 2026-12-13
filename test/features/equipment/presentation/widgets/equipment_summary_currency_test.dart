@@ -209,7 +209,8 @@ void main() {
   ) async {
     // The reported bug (#1519): intl renders both USD and CAD as a bare "$",
     // so two "Total Value" cards read as "$900" and "$400" with nothing to
-    // say which pile of gear was bought in which country's dollars.
+    // say which pile of gear was bought in which country's dollars. The
+    // label names the code, and the amount carries CAD's own prefix (#5657).
     await pumpSummary(tester, [
       _priced('a', 900.0, 'USD'),
       _priced('b', 400.0, 'CAD'),
@@ -218,6 +219,8 @@ void main() {
     expect(currencySymbol('CAD'), currencySymbol('USD'));
     expect(find.text('Total Value (USD)'), findsOneWidget);
     expect(find.text('Total Value (CAD)'), findsOneWidget);
+    expect(find.text(r'$900'), findsOneWidget);
+    expect(find.text(r'CA$400'), findsOneWidget);
   });
 
   testWidgets('the currency reaches the stat card semantics', (tester) async {
@@ -227,7 +230,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpSummary(tester, [_priced('a', 900.0, 'CAD')]);
 
-    expect(find.bySemanticsLabel('Total Value (CAD): \$900'), findsWidgets);
+    expect(find.bySemanticsLabel(r'Total Value (CAD): CA$900'), findsWidgets);
     handle.dispose();
   });
 

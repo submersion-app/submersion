@@ -6,6 +6,7 @@ import 'package:submersion/core/services/accounts/account_provider_adapter.dart'
 import 'package:submersion/core/services/accounts/account_sync_providers.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/features/backup/data/services/extra_copy_destination.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -168,3 +169,25 @@ CloudStorageProvider? watchAccountCopyProvider(
   if (raw == null) return null;
   return wrapForLibrary(raw, ref.watch(encryptionKeyNotifierProvider));
 }
+
+/// Reaches an old backup's copy through the roster (issue #5675), an extra
+/// copy or a main copy the main provider does not reach: the provider for
+/// any row this device still has, built as [watchAccountCopyProvider]
+/// builds one, whether or not the row is an extra destination now. Each
+/// call reads the roster afresh, so a row still being looked up when the
+/// backup service was built is found, and one removed since is not. An
+/// unreadable roster throws; the backup service logs it and leaves the
+/// copy.
+final copyAccountResolverProvider = Provider<CopyAccountResolver>((ref) {
+  final repository = ref.watch(connectedAccountsRepositoryProvider);
+  final registry = ref.watch(accountProviderRegistryProvider);
+  final session = ref.watch(encryptionKeyNotifierProvider);
+  return (accountId) async {
+    final row = await repository.getById(accountId);
+    if (row == null) return null;
+    final raw = registry
+        .capabilityFor<SyncCapable>(row.kind)
+        ?.syncProvider(row);
+    return raw == null ? null : wrapForLibrary(raw, session);
+  };
+});

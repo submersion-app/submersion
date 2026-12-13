@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -27,6 +28,12 @@ final reparseServiceProvider = Provider<ReparseService>((ref) {
     ),
     cleanupTankPresetLoader: () => loadDefaultTankPresetForCleanup(ref),
     transmitterMatcherLoader: () => loadTransmitterMatcher(ref),
+    // Each dive takes its owner's settings, as its download did: a computer's
+    // page re-parses every dive it recorded, whoever logged it.
+    ownerSettingsLoader: (diverId) => loadReparseOwnerSettings(ref, diverId),
+    // Recorded on each source a re-parse rewrites, as a download records it.
+    libdivecomputerVersionLoader: () =>
+        ref.read(diveComputerServiceProvider).getVersion(),
   );
 });
 

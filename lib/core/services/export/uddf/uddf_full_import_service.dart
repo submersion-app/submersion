@@ -15,6 +15,7 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dump_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gradient_factor.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.
 import 'package:submersion/features/universal_import/data/services/import_site_fold.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
 import 'package:submersion/core/services/export/uddf/uddf_operator_centers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_species.dart';
 import 'package:submersion/core/services/export/uddf/uddf_source_attribution.dart';
@@ -1193,7 +1195,11 @@ class UddfFullImportService {
     for (final trip in undatedTrips) {
       final uddfId = trip['uddfId'] as String?;
       final range = uddfId == null ? null : ranges[uddfId];
-      final nameDate = trip['_nameDate'] as DateTime?;
+      // A trip exported with no dates takes only its dives' days, since
+      // dives win; with none it stays undated (issue #5287).
+      final nameDate = trip[tripDatesNotSetKey] == true
+          ? null
+          : trip['_nameDate'] as DateTime?;
       final start = range?.earliest ?? nameDate;
       final end = range?.latest ?? nameDate;
       // Trip dates are calendar days in the diver's own frame, while dive
@@ -1590,6 +1596,17 @@ class UddfFullImportService {
         );
       }
 
+      final exposureProtection = UddfImportParsers.getElementText(
+        afterElement,
+        'exposureprotection',
+      );
+      if (exposureProtection != null) {
+        diveData['exposureProtection'] = UddfImportParsers.parseEnumValue(
+          exposureProtection,
+          enums.ExposureProtection.values,
+        );
+      }
+
       final swellHeight = UddfImportParsers.getElementText(
         afterElement,
         'swellheight',
@@ -1767,6 +1784,12 @@ class UddfFullImportService {
           DiveMediaClock.isValidOffset(mediaTimeOffset)) {
         diveData['mediaTimeOffsetSeconds'] = mediaTimeOffset;
       }
+      // The cylinders the diver removed (issue #5520), resolved against the
+      // restored sources by the importer.
+      final removedCylinders = UddfRemovedCylinders.read(afterElement);
+      if (removedCylinders != null) {
+        diveData['removedCylinders'] = removedCylinders;
+      }
 
       // Parse additional weights (app-specific, beyond single weight)
       final weightsElement = afterElement.findElements('weights').firstOrNull;
@@ -1856,6 +1879,15 @@ class UddfFullImportService {
             eventElement,
             'tankref',
           );
+          // Which <source> recorded the computer that logged it, resolved
+          // once the source rows are restored, as for a gas switch.
+          final computer = UddfImportParsers.getElementText(
+            eventElement,
+            'computer',
+          );
+          if (computer != null) {
+            event['computerOrdinal'] = int.tryParse(computer);
+          }
           eventsList.add(event);
         }
         if (eventsList.isNotEmpty) {
@@ -2186,6 +2218,10 @@ class UddfFullImportService {
         }
       }
 
+      // Wind, cloud, rain, conditions, humidity and description (#5578,
+      // #5680).
+      diveData.addAll(UddfDiveWeather.read(beforeElement));
+
       // Check for atmospheric/surface pressure (standard UDDF uses 'atmosphericpressure', Shearwater uses 'surfacepressure')
       var atmPressureText = UddfImportParsers.getElementText(
         beforeElement,
@@ -2501,6 +2537,17 @@ class UddfFullImportService {
       );
       if (transmitterSerial != null) {
         tankInfo['transmitterSerial'] = transmitterSerial;
+      }
+
+      // The computer's index of this cylinder (app-specific, written by our
+      // own export), so a re-parse of the restored dive pairs it as the
+      // original was paired. -1 is a row that takes no computer cylinder.
+      final sourceTankIndex = int.tryParse(
+        UddfImportParsers.getElementText(tankDataElement, 'sourcetankindex') ??
+            '',
+      );
+      if (sourceTankIndex != null && sourceTankIndex >= -1) {
+        tankInfo['sourceTankIndex'] = sourceTankIndex;
       }
 
       // The values the diver set by hand (app-specific, issue #5057)
