@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/services/bulk_tank_undo_writer
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
+import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_sky_weather_code.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_regulator_gear.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_snapshot.dart';
@@ -259,6 +260,16 @@ class BulkDiveEditService {
         )..where((t) => t.id.isIn(ids))).get();
         if (req.hasScalarChanges) {
           await _diveRepo.bulkUpdateFields(ids, req.scalars);
+          // A sky this edit changes drops that dive's forecast code, as the
+          // dive editor does (issue #5683); undo restores the whole row.
+          final skyChanged = [
+            for (final row in rowsBefore)
+              if (clearsWeatherCode(req.scalars, row)) row.id,
+          ];
+          await _diveRepo.bulkUpdateFields(
+            skyChanged,
+            const DivesCompanion(weatherCode: Value(null)),
+          );
         }
         // After the site and the scalars, so a water type either one set
         // decides the scale (issue #5212).

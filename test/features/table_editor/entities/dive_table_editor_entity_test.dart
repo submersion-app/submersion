@@ -232,6 +232,34 @@ void main() {
     expect(row.weatherConditions, '["haze"]');
   });
 
+  // Issue #5683: a sky changed in the table drops the forecast's weather
+  // code on that dive, as the dive editor does, and leaves the other's.
+  test('a sky change drops the weather code on that dive only', () async {
+    await seed('d1');
+    await seed('d2');
+    await (db.update(db.dives)).write(
+      const DivesCompanion(
+        weatherConditions: Value('["fog"]'),
+        weatherCode: Value(45),
+      ),
+    );
+    final e = await entity();
+    final r = await rows();
+    await e.save({
+      'd1': [
+        draft('d1', DiveField.weatherConditions, ['fog'], <String>[]),
+      ],
+      'd2': [draft('d2', DiveField.humidity, null, 80.0)],
+    }, r);
+
+    final after = {
+      for (final row in await db.select(db.dives).get()) row.id: row,
+    };
+    expect(after['d1']!.weatherConditions, isNull);
+    expect(after['d1']!.weatherCode, isNull);
+    expect(after['d2']!.weatherCode, 45);
+  });
+
   // Issue #5040: a dive with none of its own shows its site's, as every
   // other reader of the dive does.
   test("altitude and water type columns read the site's", () async {
