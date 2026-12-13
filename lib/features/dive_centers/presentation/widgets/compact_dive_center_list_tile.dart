@@ -145,8 +145,6 @@ class CompactDiveCenterListTile extends StatelessWidget {
                                     style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(fontWeight: FontWeight.w600),
                                     textAlign: TextAlign.end,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                             ],

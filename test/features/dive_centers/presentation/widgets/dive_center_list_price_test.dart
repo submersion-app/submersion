@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -230,10 +231,14 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Blue Marlin'), findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.byKey(const ValueKey('center-price-c1')),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 
-  testWidgets('with large text the compact price wraps rather than losing '
-      'its amount', (tester) async {
+  testWidgets('with large text the compact price wraps in full rather than '
+      'losing its amount', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -243,7 +248,7 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(
           size: Size(360, 800),
-          textScaler: TextScaler.linear(2),
+          textScaler: TextScaler.linear(3),
         ),
         child: CompactDiveCenterListTile(
           center: _center('c1', 'Blue Marlin'),
@@ -254,8 +259,8 @@ void main() {
       const [],
     );
     expect(tester.takeException(), isNull);
-    final price = tester.widget<Text>(find.text(label));
-    expect(price.maxLines, 2);
-    expect(price.textAlign, TextAlign.end);
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(paragraph.maxLines, isNull);
   });
 }

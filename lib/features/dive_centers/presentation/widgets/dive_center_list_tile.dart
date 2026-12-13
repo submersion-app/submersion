@@ -158,8 +158,9 @@ class DiveCenterListTile extends ConsumerWidget {
                   // Its price per dive, for comparing centres (#5286).
                   if (priceLabel case final label?) ...[
                     const SizedBox(height: Spacing.s4),
-                    // Capped and wrapped, so a long translated "from" label
-                    // does not squeeze the name (issue #5671).
+                    // Capped and wrapped, never cut, so a long translated
+                    // "from" label neither squeezes the name nor loses its
+                    // amount at a large text size (issue #5671).
                     ConstrainedBox(
                       constraints: const BoxConstraints(
                         maxWidth: kListPriceLabelMaxWidth,
@@ -168,8 +169,6 @@ class DiveCenterListTile extends ConsumerWidget {
                         label,
                         key: ValueKey('center-price-${center.id}'),
                         textAlign: TextAlign.end,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
