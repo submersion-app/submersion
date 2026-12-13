@@ -153,13 +153,13 @@ void main() {
         ),
       );
 
-  test('a diver a synced copy of the key lost comes back on a read', () async {
+  test('a diver a synced copy of the key lost comes back', () async {
     await setShown('d1', shown: true);
     await setShown('d2', shown: true);
     // Another device turned on only d2 before syncing, and its copy won.
     await syncKey({'d2'});
 
-    await repository.getSettingsForDiver('d2');
+    await repository.reconcileIncidentsShown();
     await saveAsOlderBuild('d1');
 
     expect(await DiveIncidentsShownStore().read(), {'d1', 'd2'});
@@ -169,18 +169,28 @@ void main() {
     );
   });
 
-  test('a read drops a diver whose list has the section off', () async {
+  test('the reconcile drops a diver whose list has it off', () async {
     await setShown('d1', shown: false);
     await syncKey({'d1'});
 
-    await repository.getSettingsForDiver('d2');
+    await repository.reconcileIncidentsShown();
 
     expect(await DiveIncidentsShownStore().read(), isEmpty);
   });
 
-  test('a read leaves a diver whose list lacks the entry alone', () async {
+  test('the reconcile leaves a list without the entry alone', () async {
     await setShown('d1', shown: true);
     await saveAsOlderBuild('d1');
+    await syncKey({});
+
+    await repository.reconcileIncidentsShown();
+
+    expect(await DiveIncidentsShownStore().read(), isEmpty);
+  });
+
+  // A desktop pop-out window reads settings and must never write them.
+  test('reading settings never rewrites the key', () async {
+    await setShown('d1', shown: true);
     await syncKey({});
 
     await repository.getSettingsForDiver('d1');

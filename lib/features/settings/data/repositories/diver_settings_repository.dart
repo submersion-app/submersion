@@ -94,13 +94,20 @@ class DiverSettingsRepository {
   ];
 
   /// Every diver's saved section list, from the row [_rowFor] would read.
+  /// Only the two columns it needs: a settings row is a wide one.
   Future<Map<String, String?>> _savedSectionLists() async {
-    final rows = await (_db.select(
-      _db.diverSettings,
-    )..orderBy(_newestFirst)).get();
+    final table = _db.diverSettings;
+    final rows =
+        await (_db.selectOnly(table)
+              ..addColumns([table.diverId, table.diveDetailSections])
+              ..orderBy([for (final term in _newestFirst) term(table)]))
+            .get();
     final lists = <String, String?>{};
     for (final row in rows) {
-      lists.putIfAbsent(row.diverId, () => row.diveDetailSections);
+      lists.putIfAbsent(
+        row.read(table.diverId)!,
+        () => row.read(table.diveDetailSections),
+      );
     }
     return lists;
   }
@@ -148,7 +155,6 @@ class DiverSettingsRepository {
     try {
       final row = await _rowFor(diverId);
       if (row == null) return null;
-      await _reconcileIncidentsShown();
       final settings = _mapRowToAppSettings(row);
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
@@ -715,9 +721,10 @@ class DiverSettingsRepository {
 
   /// Brings the Near-misses key in step with every diver's saved list (see
   /// [DiveIncidentsShownStore.reconcile]), which puts back a diver a synced
-  /// copy of the key lost. A failure is logged and the read goes on with
-  /// the key as it stands.
-  Future<void> _reconcileIncidentsShown() async {
+  /// copy of the key lost. Run after each sync apply, where that happens,
+  /// and never from a read: a read-only window reads settings too. A
+  /// failure is logged and the key stays as it stands.
+  Future<void> reconcileIncidentsShown() async {
     try {
       await _incidentsShown.reconcile(_savedSectionLists);
     } catch (e, stackTrace) {

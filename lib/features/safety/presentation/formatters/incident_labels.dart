@@ -30,8 +30,8 @@ String incidentSeverityLabel(AppLocalizations l10n, IncidentSeverity s) {
   };
 }
 
-/// Icon standing for an [IncidentCategory] on the dive page's Near-misses
-/// card.
+/// Icon standing for an [IncidentCategory] wherever a report is shown: the
+/// dive page's Near-misses card and the near-miss log.
 IconData incidentCategoryIcon(IncidentCategory c) {
   return switch (c) {
     IncidentCategory.buoyancy => Icons.swap_vert,
