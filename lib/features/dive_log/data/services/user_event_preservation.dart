@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 
 /// Keeps the diver's own profile events through the paths that replace a
@@ -11,10 +12,13 @@ import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.
 /// fresh parse, but a row with `source = user` (an annotation, a hand-added
 /// bookmark) is nobody's to replace.
 ///
-/// Each path logs one dive-wide scope tombstone (#1926), and a peer applying
-/// it deletes every event whose clock is older. So the survivors are
-/// re-stamped right after the tombstone, with [restampUserEvents], and carry
-/// a newer clock to every peer.
+/// No scope tombstone reaches a user row on any peer this device syncs with:
+/// both the merge (`EventScopeCoverage.covers`) and the applier exempt
+/// `source = user` from v337 (#4114), and the compatibility floor
+/// (`AppDatabase.minimumCompatibleSchemaVersion`, 433) holds every older
+/// reader. So [deleteReplacedEvents] leaves the user rows' clocks alone: a
+/// fresh stamp would only make this device's stale copy beat an annotation
+/// another device moved or deleted.
 
 /// The where clause that leaves user-authored rows alone.
 Expression<bool> nonUserEvent($DiveProfileEventsTable t) =>
@@ -55,26 +59,58 @@ Future<Set<String>> takenProfileEventIds(
   return taken;
 }
 
-/// Marks every user-authored event of the dive pending, so each carries a
-/// clock newer than a scope tombstone logged just before.
-Future<void> restampUserEvents({
+/// Deletes the computer-written events of [diveId] that a rewrite replaces,
+/// and tombstones exactly those, returning how many went.
+///
+/// Every non-user event goes, or with [onlyComputer] only those [computerId]
+/// recorded (a dive another computer shares). The diver's own rows stay
+/// (#4109). The tombstones cover what was deleted and nothing more: one scope
+/// for [computerId]'s events (#1926), and one tombstone per deleted row that
+/// carries another computer or none. A dive-wide scope also took, on a peer,
+/// the events of a computer this device never saw on the dive, such as one
+/// another device combined into it before the two synced, and the rewrite
+/// had replaced none of them.
+///
+/// The caller inserts the fresh events after this, so their clocks are newer
+/// than the scope and a peer applying it keeps them.
+Future<int> deleteReplacedEvents({
   required AppDatabase db,
   required SyncRepository sync,
   required String diveId,
-  required int now,
+  required String? computerId,
+  bool onlyComputer = false,
 }) async {
-  final rows =
-      await (db.select(db.diveProfileEvents)..where(
-            (t) =>
-                t.diveId.equals(diveId) &
-                t.source.equals(EventSource.user.name),
-          ))
-          .get();
-  for (final row in rows) {
-    await sync.markRecordPending(
-      entityType: 'diveProfileEvents',
-      recordId: row.id,
-      localUpdatedAt: now,
+  final events = db.diveProfileEvents;
+  final query = db.selectOnly(events)
+    ..addColumns([events.id, events.computerId])
+    ..where(
+      events.diveId.equals(diveId) &
+          nonUserEvent(events) &
+          (onlyComputer
+              ? events.computerId.equalsNullable(computerId)
+              : const Constant(true)),
+    );
+  final rows = [
+    for (final row in await query.get())
+      (id: row.read(events.id)!, computerId: row.read(events.computerId)),
+  ];
+  if (rows.isEmpty) return 0;
+  for (final chunk in seriesIdChunks([for (final r in rows) r.id])) {
+    await (db.delete(events)..where((t) => t.id.isIn(chunk))).go();
+  }
+  final scoped =
+      computerId != null && rows.any((r) => r.computerId == computerId);
+  if (scoped) {
+    await sync.logScopedDeletion(
+      EventScopeTombstone(diveId: diveId, computerId: computerId),
     );
   }
+  await sync.logDeletions(
+    entityType: 'diveProfileEvents',
+    recordIds: [
+      for (final r in rows)
+        if (!scoped || r.computerId != computerId) r.id,
+    ],
+  );
+  return rows.length;
 }

@@ -43,7 +43,9 @@ import 'package:submersion/features/dive_log/data/repositories/source_profile_gr
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
@@ -10252,6 +10254,7 @@ class DiveRepository {
                 isPrimary: s.isPrimary,
                 sourceId: s.sourceId,
                 computerId: s.computerId,
+                isEdit: s.isEdit == true,
               ),
           ];
         }
@@ -10675,6 +10678,36 @@ class DiveRepository {
     >
     series,
   ) async {
+    await restoreProfileSeries(diveId, [
+      for (final s in series)
+        (
+          sourceId: s.sourceId,
+          computerId: s.computerId,
+          isPrimary: s.isPrimary,
+          isEdit: null,
+          samples: s.samples,
+        ),
+    ]);
+  }
+
+  /// [restoreSourceProfiles] with each series' edit mark, as the backup
+  /// recorded it: a dive whose live profile was the diver's edit comes back
+  /// with that edit marked, so a re-parse keeps it rather than replacing it
+  /// as the computer's recording. A null mark leaves the series' kind to its
+  /// shape, as for a series written before the mark existed (issue #4386).
+  Future<void> restoreProfileSeries(
+    String diveId,
+    List<
+      ({
+        String? sourceId,
+        String? computerId,
+        bool isPrimary,
+        bool? isEdit,
+        List<ProfileSample> samples,
+      })
+    >
+    series,
+  ) async {
     if (series.isEmpty) return;
     try {
       await _db.transaction(() async {
@@ -10684,6 +10717,7 @@ class DiveRepository {
             computerId: s.computerId,
             sourceId: s.sourceId,
             isPrimary: s.isPrimary,
+            isEdit: s.isEdit,
             samples: s.samples,
           );
         }
@@ -11064,36 +11098,65 @@ class DiveRepository {
     // Bottom time is derived from the new primary's own profile, never
     // taken from its duration, which is the runtime it measured (issue
     // #2421). With no profile to derive from, the dive keeps its own.
+    final allSeries = await _profileSeries.getSeriesForDive(diveId);
     final derivedBottomTime = sourceBottomTimeSeconds(
-      await _profileSeries.getSeriesForDive(diveId),
+      allSeries,
       sourceId: newPrimary.id,
       computerId: newPrimary.computerId,
       runtimeSeconds: runtime,
     );
+
+    // The summary follows the rules a promotion, split and uncombine share
+    // (source_summary_carry.dart): a glitched temperature stays off the
+    // dive, the deco settings and the CNS with its OTU each come as one
+    // computer's set (#1798), an average the row lacks comes from its own
+    // samples, and a value the row does not report stays the dive's. The
+    // timeline is not re-zeroed, unlike a
+    // promotion's: every strand stays on the dive and diveDateTime, the
+    // zero they are measured from, is not moved.
+    final diveRow = await (_db.select(
+      _db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingle();
+    final deco = carriedDecoSettings(newPrimary, diveRow);
+    final exposure = carriedExposure(newPrimary, diveRow);
 
     // Update the dives record with the new primary's metadata.
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
       DivesCompanion(
         diveComputerModel: Value(newPrimary.computerModel),
         diveComputerSerial: Value(newPrimary.computerSerial),
-        maxDepth: Value(newPrimary.maxDepth),
-        avgDepth: Value(newPrimary.avgDepth),
+        maxDepth: Value(newPrimary.maxDepth ?? diveRow.maxDepth),
+        avgDepth: Value(
+          newPrimary.avgDepth ??
+              sourceAvgDepth(
+                allSeries,
+                sourceId: newPrimary.id,
+                computerId: newPrimary.computerId,
+              ) ??
+              diveRow.avgDepth,
+        ),
         bottomTime: derivedBottomTime != null
             ? Value(derivedBottomTime)
             : const Value.absent(),
         runtime: Value(runtime),
-        waterTemp: Value(newPrimary.waterTemp),
+        waterTemp: Value(carriedWaterTemp(newPrimary, diveRow)),
         entryTime: Value(timing.entryMs),
         exitTime: Value(timing.exitMs),
-        surfaceIntervalSeconds: Value(newPrimary.surfaceInterval),
-        cnsEnd: Value(newPrimary.cns),
-        otu: Value(newPrimary.otu),
-        decoAlgorithm: Value(newPrimary.decoAlgorithm),
-        gradientFactorLow: Value(newPrimary.gradientFactorLow),
-        gradientFactorHigh: Value(newPrimary.gradientFactorHigh),
+        surfaceIntervalSeconds: Value(
+          newPrimary.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
+        ),
+        cnsEnd: exposure.cnsEnd,
+        otu: exposure.otu,
+        decoAlgorithm: deco.algorithm,
+        gradientFactorLow: deco.gfLow,
+        gradientFactorHigh: deco.gfHigh,
+        decoConservatism: deco.conservatism,
         updatedAt: Value(now),
       ),
     );
+    // A value the switch replaced is no longer the one the diver set, so
+    // its mark goes, as after a promotion (issue #4909).
+    await carryHandSetMarks(_db, diveId, [diveRow]);
 
     // Publish the change: nothing was marked here, so a primary chosen
     // on this device never reached another one (#2644). Every source of

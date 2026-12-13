@@ -43524,6 +43524,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Nem sikerült újraszinkronizálni: a merülés megváltozott az eredeti fájl olvasása közben, ezért semmi sem lett felülírva. Próbáld újra egy pillanat múlva';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Nem sikerült újraszinkronizálni: váratlan hiba történt az eredeti fájl olvasása közben';
 

@@ -14,6 +14,7 @@ class SourceSeriesExport extends Equatable {
     required this.isPrimary,
     this.sourceId,
     this.computerId,
+    this.isEdit = false,
   });
 
   final Uint8List blob;
@@ -25,8 +26,14 @@ class SourceSeriesExport extends Equatable {
   final String? sourceId;
   final String? computerId;
 
+  /// Whether the series is the diver's own edit of the profile, so a
+  /// restore stores it as one and a re-parse keeps it rather than taking it
+  /// for the computer's recording. Only a series stored as an edit counts:
+  /// a Combine's surface filler also names no computer and is no edit.
+  final bool isEdit;
+
   @override
-  List<Object?> get props => [blob, isPrimary, sourceId, computerId];
+  List<Object?> get props => [blob, isPrimary, sourceId, computerId, isEdit];
 }
 
 /// One `dive_data_sources` row as the UDDF exporter needs to see it.

@@ -149,6 +149,82 @@ void main() {
     expect((await rows()).map((t) => t.id), ['tank-back']);
   });
 
+  test('a cylinder the diver added where they removed one is not taken '
+      'over by the removed one', () async {
+    // The diver removed the EAN50 cylinder and added a stage of their own,
+    // which the editor numbers 2, at the removed one's order. Only its order
+    // would pair it with the computer's cylinder 2, the removed one.
+    await storeBackGas();
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-stage'),
+            diveId: Value('dive-1'),
+            o2Percent: Value(32.0),
+            volume: Value(11.1),
+            startPressure: Value(200.0),
+            tankOrder: Value(1),
+          ),
+        );
+    await record(
+      accounted.withRemoved([
+        const RemovedCylinder(
+          tankOrder: 1,
+          sourceTankIndex: 1,
+          computerId: 'comp-1',
+          o2Percent: 50,
+        ),
+      ]),
+    );
+
+    await reparse();
+
+    final all = await rows();
+    expect(all.map((t) => t.id), unorderedEquals(['tank-back', 'tank-stage']));
+    final stage = all.singleWhere((t) => t.id == 'tank-stage');
+    expect(stage.o2Percent, 32.0);
+    expect(stage.volume, 11.1);
+    expect(stage.startPressure, 200.0);
+    expect(stage.computerId, isNull);
+    expect(stage.sourceTankIndex, isNull);
+  });
+
+  test('the review offers no change to a cylinder the diver added where '
+      'they removed one', () async {
+    await storeBackGas();
+    await db
+        .into(db.diveTanks)
+        .insert(
+          const DiveTanksCompanion(
+            id: Value('tank-stage'),
+            diveId: Value('dive-1'),
+            o2Percent: Value(32.0),
+            tankOrder: Value(1),
+            handSetFields: Value('["gasMix"]'),
+          ),
+        );
+    await record(
+      accounted.withRemoved([
+        const RemovedCylinder(
+          tankOrder: 1,
+          sourceTankIndex: 1,
+          computerId: 'comp-1',
+          o2Percent: 50,
+        ),
+      ]),
+    );
+
+    final changes = await ReparseService(db: db).previewHandSetChanges(
+      diveId: 'dive-1',
+      sourceRowId: 'src-1',
+      parsed: parse(),
+      descriptorVendor: 'Shearwater',
+    );
+
+    expect(changes, isEmpty);
+  });
+
   test('a cylinder the parse gained is added once the dive is accounted '
       'for', () async {
     await storeBackGas();
@@ -192,5 +268,182 @@ void main() {
     expect(record.removed, isEmpty);
     // Nor does the dive count as accounted for yet.
     expect(record.isReconciled('src-1'), isFalse);
+  });
+
+  test('a cylinder the parse gained never shares the order of a stored one '
+      'the diver moved there', () async {
+    await storeBackGas();
+    // The diver moved the back gas down the list, to the order the
+    // computer's cylinder 1 would take; it is still paired by its index.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tank-back')))
+        .write(const DiveTanksCompanion(tankOrder: Value(1)));
+    await record(accounted);
+
+    await reparse();
+
+    final all = await rows();
+    expect(all, hasLength(2));
+    expect(all.singleWhere((t) => t.id == 'tank-back').tankOrder, 1);
+    final gained = all.singleWhere((t) => t.sourceTankIndex == 1);
+    expect(gained.o2Percent, 50.0);
+    // Listed after it, as a Replace Source appends one, so no two
+    // cylinders share a number.
+    expect(gained.tankOrder, 2);
+  });
+
+  group('a cylinder the diver added at an order the computer reads', () {
+    // The download wrote the back gas only (its EAN50 was left out as an
+    // unused gas); the diver then added a stage, which the editor numbers 1,
+    // the order of the computer's cylinder 1.
+    Future<void> storeStage({String? handSet}) => db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion(
+            id: const Value('tank-stage'),
+            diveId: const Value('dive-1'),
+            o2Percent: const Value(32.0),
+            volume: const Value(11.1),
+            startPressure: const Value(200.0),
+            tankOrder: const Value(1),
+            handSetFields: Value(handSet),
+          ),
+        );
+
+    Future<void> expectStageUntouched() async {
+      final all = await rows();
+      final stage = all.singleWhere((t) => t.id == 'tank-stage');
+      expect(stage.o2Percent, 32.0);
+      expect(stage.volume, 11.1);
+      expect(stage.startPressure, 200.0);
+      expect(stage.sourceTankIndex, isNull);
+      expect(stage.computerId, isNull);
+      // The computer's EAN50 is a cylinder of its own, after the stage.
+      final gained = all.singleWhere((t) => t.sourceTankIndex == 1);
+      expect(gained.o2Percent, 50.0);
+      expect(gained.tankOrder, 2);
+      expect(all, hasLength(3));
+    }
+
+    test('is not taken over on a dive accounted for', () async {
+      await storeBackGas();
+      await storeStage();
+      await record(accounted);
+
+      await reparse();
+
+      await expectStageUntouched();
+    });
+
+    test('is not taken over on a dive downloaded before the record, whose '
+        'cylinders carry their source index', () async {
+      await storeBackGas();
+      await storeStage();
+
+      await reparse();
+
+      await expectStageUntouched();
+    });
+
+    test('is not taken over once the source\'s computer was deleted', () async {
+      // The delete leaves the download's rows their source index and no
+      // computer, the shape the diver's own row has but for the index.
+      await storeBackGas();
+      await storeStage();
+      await record(accounted);
+      await db.customStatement(
+        "UPDATE dive_data_sources SET computer_id = NULL WHERE id = 'src-1'",
+      );
+      await db.customStatement('UPDATE dive_tanks SET computer_id = NULL');
+
+      await reparse();
+
+      await expectStageUntouched();
+    });
+
+    test('is offered no change in the review', () async {
+      await storeBackGas();
+      await storeStage(handSet: '["gasMix"]');
+      await record(accounted);
+
+      final changes = await ReparseService(db: db).previewHandSetChanges(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parse(),
+        descriptorVendor: 'Shearwater',
+      );
+
+      expect(changes, isEmpty);
+    });
+
+    test('a legacy row listed before an indexed one an older Replace Source '
+        'appended is still paired by its order', () async {
+      // A legacy download's back gas, then the gas it omitted, which an
+      // older Replace Source appended with its index without indexing the
+      // row it paired by order.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('legacy-0'),
+              diveId: Value('dive-1'),
+              o2Percent: Value(21.0),
+              tankOrder: Value(0),
+            ),
+          );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('appended-1'),
+              diveId: Value('dive-1'),
+              computerId: Value('comp-1'),
+              o2Percent: Value(50.0),
+              tankOrder: Value(1),
+              sourceTankIndex: Value(1),
+            ),
+          );
+
+      await reparse();
+
+      final all = await rows();
+      expect(
+        all.map((t) => t.id),
+        unorderedEquals(['legacy-0', 'appended-1']),
+        reason: 'no second back gas',
+      );
+      expect(all.singleWhere((t) => t.id == 'legacy-0').sourceTankIndex, 0);
+    });
+
+    test('a legacy row with no source index on a dive not accounted for is '
+        'still paired by its order', () async {
+      // A download from before source indexes (pre-v200) and computer ids
+      // on cylinders: only the order pairs its rows with the computer's.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('legacy-0'),
+              diveId: Value('dive-1'),
+              o2Percent: Value(21.0),
+              tankOrder: Value(0),
+            ),
+          );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('legacy-1'),
+              diveId: Value('dive-1'),
+              o2Percent: Value(50.0),
+              tankOrder: Value(1),
+            ),
+          );
+
+      await reparse();
+
+      final all = await rows();
+      expect(all.map((t) => t.id), unorderedEquals(['legacy-0', 'legacy-1']));
+      expect(all.singleWhere((t) => t.id == 'legacy-1').sourceTankIndex, 1);
+    });
   });
 }
