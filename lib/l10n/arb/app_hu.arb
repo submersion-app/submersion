@@ -13330,7 +13330,7 @@
     }
   },
   "diveLog_tooltip_gasSharing_receiver": "saját palack nem volt használatban",
-  "info_term_gasSharing_body": "Két búvár egy palackból lélegzik, például gázhiány-gyakorlat során vagy a csapat gázának kiegyenlítésére. Az elemzés akkor találja meg, ha két búvárprofil ugyanazt a merülést palacknyomással rögzítette: az egyik palack nyomása nem csökken tovább, a másiké a szokásosnál sokkal gyorsabban csökken, és a két búvár azonos mélységben van. A profilon egy sáv jelöli az időszakot.",
+  "info_term_gasSharing_body": "Két búvár egy palackból lélegzik, például gázhiány-gyakorlat során vagy a csapat gázának kiegyenlítésére. Az elemzés akkor találja meg, ha két búvárprofil ugyanazt a merülést palacknyomással rögzítette: az egyik palack nyomása nem csökken tovább, a másiké a szokásosnál sokkal gyorsabban csökken, és a két búvár azonos mélységben van.",
   "safetySettings_rule_highSurfaceGf": "Magas gradiens faktor felszínre érkezéskor",
   "safetySettings_analyzeAll": "Összes merülés elemzése",
   "safetySettings_analyzeAll_subtitle": "A biztonsági áttekintés futtatása minden olyan profillal rendelkező merülésen, amely még nincs elemezve",

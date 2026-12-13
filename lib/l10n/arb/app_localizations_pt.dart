@@ -24996,7 +24996,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_term_gasSharing_body =>
-      'Dois mergulhadores respiram de uma só garrafa, por exemplo num exercício de falta de gás ou para igualar o gás da equipa. A análise deteta-o quando dois perfis de mergulhador registaram o mesmo mergulho com pressão da garrafa: uma garrafa deixa de descer enquanto a outra desce muito mais depressa do que o habitual, e os dois mergulhadores estão à mesma profundidade. Uma faixa no perfil marca o período.';
+      'Dois mergulhadores respiram de uma só garrafa, por exemplo num exercício de falta de gás ou para igualar o gás da equipa. A análise deteta-o quando dois perfis de mergulhador registaram o mesmo mergulho com pressão da garrafa: uma garrafa deixa de descer enquanto a outra desce muito mais depressa do que o habitual, e os dois mergulhadores estão à mesma profundidade.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>

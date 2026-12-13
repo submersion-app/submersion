@@ -23714,7 +23714,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_gasSharing_body =>
-      '两名潜水员从同一个气瓶呼吸，例如在缺气练习中，或为了平衡队伍的气量。当两个潜水员档案都记录了同一次潜水并带有气瓶压力时，审查会发现它：一个气瓶的压力不再下降，另一个下降得比平时快得多，并且两名潜水员处于相同深度。潜水曲线上的色带标出这段时间。';
+      '两名潜水员从同一个气瓶呼吸，例如在缺气练习中，或为了平衡队伍的气量。当两个潜水员档案都记录了同一次潜水并带有气瓶压力时，审查会发现它：一个气瓶的压力不再下降，另一个下降得比平时快得多，并且两名潜水员处于相同深度。';
 
   @override
   String get safetySettings_rule_highSurfaceGf => '出水时梯度因子过高';

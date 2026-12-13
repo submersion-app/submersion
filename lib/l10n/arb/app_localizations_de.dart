@@ -24971,7 +24971,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_gasSharing_body =>
-      'Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe. Ein Band im Profil markiert den Zeitraum.';
+      'Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>

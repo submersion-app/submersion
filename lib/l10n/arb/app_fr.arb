@@ -13330,7 +13330,7 @@
     }
   },
   "diveLog_tooltip_gasSharing_receiver": "bloc personnel non utilisé",
-  "info_term_gasSharing_body": "Deux plongeurs respirent sur un seul bloc, par exemple lors d'un exercice de panne de gaz ou pour équilibrer le gaz de l'équipe. L'analyse le détecte quand deux profils de plongeur ont enregistré la même plongée avec la pression du bloc : un bloc cesse de baisser tandis que l'autre baisse bien plus vite que d'habitude, et les deux plongeurs sont à la même profondeur. Une bande sur le profil marque la période.",
+  "info_term_gasSharing_body": "Deux plongeurs respirent sur un seul bloc, par exemple lors d'un exercice de panne de gaz ou pour équilibrer le gaz de l'équipe. L'analyse le détecte quand deux profils de plongeur ont enregistré la même plongée avec la pression du bloc : un bloc cesse de baisser tandis que l'autre baisse bien plus vite que d'habitude, et les deux plongeurs sont à la même profondeur.",
   "safetySettings_rule_highSurfaceGf": "Facteur de gradient élevé en surface",
   "safetySettings_analyzeAll": "Analyser toutes les plongées",
   "safetySettings_analyzeAll_subtitle": "Exécuter le bilan de sécurité sur toutes les plongées avec profil pas encore analysées",

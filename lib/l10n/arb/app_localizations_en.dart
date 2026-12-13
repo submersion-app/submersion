@@ -24636,7 +24636,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_gasSharing_body =>
-      'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with tank pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth. A band on the profile marks the period.';
+      'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>
