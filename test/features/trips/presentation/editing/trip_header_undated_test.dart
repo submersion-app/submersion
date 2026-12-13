@@ -79,6 +79,17 @@ void main() {
     expect(find.text(l.trips_edit_clearDatesRefused), findsOneWidget);
   });
 
+  testWidgets('a shared trip with only another diver\'s dives keeps its '
+      'dates', (tester) async {
+    await pumpTripPage(tester, otherDiversDiveIds: const ['dv-other']);
+    await openHeader(tester);
+
+    await tapClear(tester);
+
+    expect(sessionOf(tester).working.hasDates, isTrue);
+    expect(find.text(l.trips_edit_clearDatesRefused), findsOneWidget);
+  });
+
   testWidgets('an undated trip gets a week from the start picked', (
     tester,
   ) async {

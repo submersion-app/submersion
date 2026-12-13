@@ -323,12 +323,14 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
   /// Takes the trip's dates away (issue #5287), with its return flight,
   /// which is anchored to them. Refused while the trip has dives, stored or
   /// held by this sitting: dives win, and a trip with no dates holds none.
+  /// The stored dives are every diver's, not only the active one's: a shared
+  /// trip's dates are shared too.
   Future<void> _clearDates() async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final stored = await ref.read(
-      diveIdsForTripProvider(_session.stored.id).future,
-    );
+    final stored = await ref
+        .read(tripRepositoryProvider)
+        .getDiveIdsForTrip(_session.stored.id);
     if (!mounted || _session.isDisposed) return;
     if (stored.isNotEmpty || scannedDivesOf(_session).dives.isNotEmpty) {
       messenger.showSnackBar(
