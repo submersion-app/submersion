@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
@@ -21,6 +22,13 @@ Future<void> runSyncNow(BuildContext context, WidgetRef ref) async {
     return;
   }
   final notifier = ref.read(syncStateProvider.notifier);
+  // Read before any await: the diver started this sync and watches it end.
+  final haptics = AppHaptics.of(context);
+  Future<void> syncAndReport() async {
+    await notifier.performSync();
+    syncOutcomeHaptics(haptics, ref.read(syncStateProvider).status);
+  }
+
   final replaceInfo = await notifier.libraryReplaceInfo();
   if (replaceInfo != null) {
     if (!context.mounted) return;
@@ -29,7 +37,7 @@ Future<void> runSyncNow(BuildContext context, WidgetRef ref) async {
   }
   final info = await notifier.firstSyncMergeInfo();
   if (info == null) {
-    await notifier.performSync();
+    await syncAndReport();
     return;
   }
   if (!context.mounted) return;
@@ -70,6 +78,22 @@ Future<void> runSyncNow(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (confirmed == true) {
-    await notifier.performSync();
+    await syncAndReport();
+  }
+}
+
+/// The haptic for a sync the diver started, by the [status] it ended in
+/// (issue #5715): the success taps when it went through, a warning when it
+/// failed or left conflicts to resolve. A sync still running (one queued
+/// behind another) gives nothing yet.
+@visibleForTesting
+void syncOutcomeHaptics(AppHaptics haptics, SyncStatus status) {
+  switch (status) {
+    case SyncStatus.idle || SyncStatus.success:
+      haptics.success();
+    case SyncStatus.error || SyncStatus.hasConflicts:
+      haptics.warning();
+    case SyncStatus.syncing:
+      break;
   }
 }
