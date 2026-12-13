@@ -214,13 +214,35 @@ class ConnectorScanCore {
     List<(ConnectorAsset, TimestampMatch)> matched, {
     required Dive dive,
     required ConnectedAccount account,
+  }) => prepareForDives(matched, dives: [dive], account: account);
+
+  /// As [prepareForDive], for [matched] against all of [dives] at once (a
+  /// trip's): each confident match is placed on the dive it matched. An
+  /// asset that fits more than one dive is left out, as a one-dive scan
+  /// suggests nothing. Matching the dives together is what puts a photo
+  /// taken early in a dive on that dive, not on the one before it, whose
+  /// window runs an hour past its exit.
+  Future<List<PreparedMedia>> prepareForDives(
+    List<(ConnectorAsset, TimestampMatch)> matched, {
+    required List<Dive> dives,
+    required ConnectedAccount account,
   }) async {
-    final placement = matched.isEmpty ? null : await _placementIn(dive);
-    return [
-      for (final (asset, match) in matched)
-        if (match.kind == TimestampMatchKind.confident)
-          prepare(asset, diveId: dive.id, account: account, at: placement),
-    ];
+    final byId = {for (final dive in dives) dive.id: dive};
+    final placements = <String, Future<ConnectorDivePlacement?>>{};
+    final rows = <PreparedMedia>[];
+    for (final (asset, match) in matched) {
+      if (match.kind != TimestampMatchKind.confident) continue;
+      final dive = byId[match.diveId];
+      if (dive == null) continue;
+      final placement = await placements.putIfAbsent(
+        dive.id,
+        () => _placementIn(dive),
+      );
+      rows.add(
+        prepare(asset, diveId: dive.id, account: account, at: placement),
+      );
+    }
+    return rows;
   }
 
   /// Null when [dive] has no profile.

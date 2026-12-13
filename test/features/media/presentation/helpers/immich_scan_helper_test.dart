@@ -33,7 +33,9 @@ class _FakeScanService extends ImmichScanService {
       );
 
   final scanned = <({String account, List<String> dives})>[];
-  final prepared = <({String account, String dive})>[];
+
+  /// Each prepare: the account, and the dives asked for, by id.
+  final prepared = <({String account, String dives})>[];
   final albumsAsked = <List<String>>[];
   final partnersAsked = <bool>[];
   Object? throwOnScan;
@@ -44,7 +46,7 @@ class _FakeScanService extends ImmichScanService {
   /// Held open until completed, so a test can close the page mid-scan.
   Completer<void>? gate;
 
-  /// What [prepareForDive] finds for the dive, per account id.
+  /// What [prepareForDives] finds for the dives, per account id.
   Map<String, List<PreparedMedia>> found = const {};
 
   @override
@@ -65,15 +67,19 @@ class _FakeScanService extends ImmichScanService {
       ..skippedExisting = 2;
   }
 
+  // One dive's prepare goes through this too.
   @override
-  Future<List<PreparedMedia>> prepareForDive({
+  Future<List<PreparedMedia>> prepareForDives({
     required domain.ConnectedAccount account,
-    required Dive dive,
+    required List<Dive> dives,
     List<String> albumIds = const [],
     bool includePartners = true,
   }) async {
     partnersAsked.add(includePartners);
-    prepared.add((account: account.id, dive: dive.id));
+    prepared.add((
+      account: account.id,
+      dives: [for (final dive in dives) dive.id].join(','),
+    ));
     albumsAsked.add(albumIds);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
@@ -139,6 +145,9 @@ void main() {
     Map<String, List<String>> albums = const {},
     Set<String> withoutPartners = const {},
     List<Dive>? scanned,
+
+    /// Scans [sitting] for these dives, as a trip's Photos card does.
+    List<Dive>? sittingDives,
   }) async {
     final service = _FakeScanService();
     await tester.pumpWidget(
@@ -169,7 +178,14 @@ void main() {
                         _account('acc-1'),
                         scanned ?? dives,
                       )
-                    : runImmichScanInSitting(context, ref, sitting),
+                    : sittingDives == null
+                    ? runImmichScanInSitting(context, ref, sitting)
+                    : runImmichScanForDivesInSitting(
+                        context,
+                        ref,
+                        sitting,
+                        sittingDives,
+                      ),
                 child: const Text('scan'),
               ),
             ),
@@ -335,7 +351,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Only the account with a key here is asked, and nothing is written.
-      expect(service.prepared, [(account: 'acc-1', dive: 'd1')]);
+      expect(service.prepared, [(account: 'acc-1', dives: 'd1')]);
       expect(service.scanned, isEmpty);
       expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
         'im1',
@@ -481,6 +497,58 @@ void main() {
       expect(service.prepared, hasLength(1));
       expect(tester.takeException(), isNull);
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets("a trip's dives are read and matched together", (tester) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1')],
+        signedIn: {'acc-1'},
+        sittingDives: dives,
+      );
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.prepared, [(account: 'acc-1', dives: 'd1,d2')]);
+    });
+
+    testWidgets('a page closed between two accounts is left alone', (
+      tester,
+    ) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..gate = Completer<void>()
+        ..found = {
+          'acc-2': [
+            (item: _found('m2', 'im2', account: 'acc-2'), enrichment: null),
+          ],
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pump();
+      await tester.pump();
+      expect(service.prepared, hasLength(1));
+
+      // The second account's scan runs after the page that started it is
+      // gone, with nothing read through its ref.
+      await tester.pumpWidget(const SizedBox());
+      service.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(service.prepared.map((p) => p.account), ['acc-1', 'acc-2']);
+      expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
+        'im2',
+      ]);
     });
 
     testWidgets('a page closed mid-scan is left alone', (tester) async {

@@ -386,6 +386,25 @@ void main() {
       }
     });
 
+    test('a size is one source\'s pair, never half of each', () {
+      // EXIF lacks the height: the asset's own pair stands, turned or not.
+      ImmichAsset asset(Object? orientation) => ImmichAsset.fromJson({
+        'id': 'p1',
+        'type': 'IMAGE',
+        'localDateTime': '2026-05-01T10:00:00.000Z',
+        'width': 3024,
+        'height': 4032,
+        'exifInfo': {'exifImageWidth': 4032, 'orientation': orientation},
+      })!;
+
+      for (final orientation in ['6', '1']) {
+        expect(
+          (asset(orientation).width, asset(orientation).height),
+          (3024, 4032),
+        );
+      }
+    });
+
     test('an offset-less localDateTime keeps its digits', () {
       final a = ImmichAsset.fromJson({
         'id': 'p1',
@@ -442,6 +461,12 @@ void main() {
     // The /api paths would land in the query or fragment.
     expect(normalizeImmichBaseUrl('https://photos.example.com/?tab=1'), isNull);
     expect(normalizeImmichBaseUrl('https://photos.example.com/#/'), isNull);
+    // A password in the address would sync and show; requests never send it.
+    expect(
+      normalizeImmichBaseUrl('https://me:secret@photos.example.com'),
+      isNull,
+    );
+    expect(normalizeImmichBaseUrl('https://me@photos.example.com'), isNull);
   });
 
   test('normalizeImmichBaseUrl gives one server one address', () {

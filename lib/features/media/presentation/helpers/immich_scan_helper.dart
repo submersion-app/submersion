@@ -89,7 +89,17 @@ Future<void> runImmichScanForDivesInSitting<T>(
   final accounts = await ref.read(immichAccountsProvider.future);
   final signedIn = await ref.read(immichSignedInIdsProvider.future);
   if (!context.mounted) return;
+  // Everything the scan reads through [ref], read now: the page may close
+  // while it runs, and a closed page's ref throws.
   final service = ref.read(immichScanServiceProvider);
+  final scans = [
+    for (final account in accounts)
+      if (signedIn.contains(account.id))
+        (
+          account: account,
+          state: ref.read(immichConnectorStateProvider(account.id)),
+        ),
+  ];
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
 
@@ -106,22 +116,17 @@ Future<void> runImmichScanForDivesInSitting<T>(
   final rows = <PreparedMedia>[];
   // One account that fails loses only its own photos.
   Exception? failure;
-  for (final account in accounts) {
-    if (!signedIn.contains(account.id)) continue;
-    final state = ref.read(immichConnectorStateProvider(account.id));
+  for (final (:account, :state) in scans) {
     try {
-      final albumIds = await state.albumIds();
-      final includePartners = await state.includePartners();
-      for (final dive in dives) {
-        for (final row in await service.prepareForDive(
-          account: account,
-          dive: dive,
-          albumIds: albumIds,
-          includePartners: includePartners,
-        )) {
-          final assetId = row.item.remoteAssetId;
-          if (assetId == null || assetIds.add(assetId)) rows.add(row);
-        }
+      // The dives together, so a photo goes to the dive it was taken on.
+      for (final row in await service.prepareForDives(
+        account: account,
+        dives: dives,
+        albumIds: await state.albumIds(),
+        includePartners: await state.includePartners(),
+      )) {
+        final assetId = row.item.remoteAssetId;
+        if (assetId == null || assetIds.add(assetId)) rows.add(row);
       }
     } on Exception catch (e) {
       failure ??= e;

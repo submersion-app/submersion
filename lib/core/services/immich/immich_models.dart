@@ -139,13 +139,17 @@ class ImmichAsset {
       final turned = _quarterTurns.contains('${exifMap['orientation']}');
       final exifWidth = _int(exifMap['exifImageWidth']);
       final exifHeight = _int(exifMap['exifImageHeight']);
+      // One source's pair, or the other's: half of each is no size at all.
+      final (width, height) = exifWidth != null && exifHeight != null
+          ? (turned ? (exifHeight, exifWidth) : (exifWidth, exifHeight))
+          : (_int(json['width']), _int(json['height']));
       return ImmichAsset(
         id: id,
         isVideo: type == 'VIDEO',
         originalFileName: _string(json['originalFileName']) ?? '',
         takenAt: takenAt,
-        width: (turned ? exifHeight : exifWidth) ?? _int(json['width']),
-        height: (turned ? exifWidth : exifHeight) ?? _int(json['height']),
+        width: width,
+        height: height,
         latitude: _double(exifMap['latitude']),
         longitude: _double(exifMap['longitude']),
         duration: parseImmichDuration(json['duration']),

@@ -149,16 +149,32 @@ class ImmichScanService {
     required Dive dive,
     List<String> albumIds = const [],
     bool includePartners = true,
+  }) => prepareForDives(
+    account: account,
+    dives: [dive],
+    albumIds: albumIds,
+    includePartners: includePartners,
+  );
+
+  /// See [ConnectorScanCore.prepareForDives]: one read of the server for
+  /// all of [dives] (a trip's), matched against them together.
+  Future<List<PreparedMedia>> prepareForDives({
+    required ConnectedAccount account,
+    required List<Dive> dives,
+    List<String> albumIds = const [],
+    bool includePartners = true,
   }) async {
+    // A dive listed twice would make every photo of it fit "two" dives.
+    final unique = {for (final dive in dives) dive.id: dive}.values.toList();
     final matched = await _matched(
       account,
-      [ConnectorScanCore.boundsFor(dive)],
+      [for (final dive in unique) ConnectorScanCore.boundsFor(dive)],
       ConnectorScanSummary(),
       skipSuggested: false,
       albumIds: albumIds,
       includePartners: includePartners,
     );
-    return _core.prepareForDive(matched, dive: dive, account: account);
+    return _core.prepareForDives(matched, dives: unique, account: account);
   }
 
   /// The row accepting [suggestion] would write, with the details Immich

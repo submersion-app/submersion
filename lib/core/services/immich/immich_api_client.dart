@@ -42,7 +42,7 @@ bool immichKeyRejectedMessage(String message) => message.startsWith(
 /// Trims [raw] and strips trailing slashes and `/api`, with the scheme and
 /// host in lower case and no default port: the account is keyed on this,
 /// so one server typed two ways is one account. Null unless it is an http
-/// or https URL with a host.
+/// or https URL with a host, and for one carrying a user name or password.
 String? normalizeImmichBaseUrl(String raw) {
   var url = raw.trim().replaceAll(RegExp(r'/+$'), '');
   if (url.endsWith('/api')) {
@@ -51,6 +51,9 @@ String? normalizeImmichBaseUrl(String raw) {
   final uri = Uri.tryParse(url);
   if (uri == null || uri.host.isEmpty) return null;
   if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+  // The address syncs to every device and shows on screen, and requests
+  // never send it as a sign-in: a password in it would only leak.
+  if (uri.userInfo.isNotEmpty) return null;
   // The /api paths go after the address: a query or fragment would take
   // them in, and every request would reach the server's home page.
   if (uri.hasQuery || uri.hasFragment) return null;

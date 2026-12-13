@@ -89,18 +89,29 @@ class LightroomScanService {
     required ConnectedAccount account,
     required Dive dive,
     required LightroomConnectorState state,
+  }) => prepareForDives(account: account, dives: [dive], state: state);
+
+  /// As [prepareForDive] for all of [dives] (a trip's) at once, matched
+  /// against them together: see [ConnectorScanCore.prepareForDives].
+  Future<({List<PreparedMedia> rows, LightroomScanSummary summary})>
+  prepareForDives({
+    required ConnectedAccount account,
+    required List<Dive> dives,
+    required LightroomConnectorState state,
   }) async {
     final summary = LightroomScanSummary();
+    // A dive listed twice would make every photo of it fit "two" dives.
+    final unique = {for (final dive in dives) dive.id: dive}.values.toList();
     final matched = await _matched(
       account: account,
-      bounds: [ConnectorScanCore.boundsFor(dive)],
+      bounds: [for (final dive in unique) ConnectorScanCore.boundsFor(dive)],
       state: state,
       summary: summary,
       skipSuggested: false,
     );
-    final rows = await _core.prepareForDive(
+    final rows = await _core.prepareForDives(
       matched,
-      dive: dive,
+      dives: unique,
       account: account,
     );
     summary.attached = rows.length;

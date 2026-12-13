@@ -530,6 +530,49 @@ void main() {
     expect(await exists(tester, first), isFalse);
   });
 
+  group('namedForShareBytes', () {
+    final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0]);
+    final heic = Uint8List.fromList([0, 0, 0, 0x18, 0x66, 0x74]);
+    MediaItem photo(MediaSourceType source) => MediaItem(
+      id: 'p1',
+      mediaType: MediaType.photo,
+      sourceType: source,
+      originalFilename: 'IMG_1.HEIC',
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    test("a photo service's preview standing in for a HEIC goes out as "
+        'the JPEG it is', () {
+      final named = namedForShareBytes(
+        photo(MediaSourceType.serviceConnector),
+        jpeg,
+      );
+      expect(
+        (named.shareFilename, named.shareMimeType),
+        ('IMG_1.jpg', 'image/jpeg'),
+      );
+    });
+
+    test('an original, or another source, keeps its name', () {
+      expect(
+        namedForShareBytes(
+          photo(MediaSourceType.serviceConnector),
+          heic,
+        ).shareFilename,
+        'IMG_1.HEIC',
+      );
+      expect(
+        namedForShareBytes(
+          photo(MediaSourceType.localFile),
+          jpeg,
+        ).shareFilename,
+        'IMG_1.HEIC',
+      );
+    });
+  });
+
   testWidgets('originalShareFiles writes the original bytes', (tester) async {
     final files = await withRef(
       tester,

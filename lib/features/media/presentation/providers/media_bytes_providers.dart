@@ -99,11 +99,12 @@ final mediaBytesProvider =
       return const ResolvedAssetResult(status: ResolutionStatus.unavailable);
     }, isAutoDispose: true);
 
-/// The original of [item] where its resolver can fetch one
-/// ([OriginalBytesResolver]: an Immich photo); unavailable otherwise, or
-/// when the original cannot be had (offline, no key here, a key without
-/// `asset.download`). For the viewer's zoom, which has the rendition
-/// already and wants nothing in its place.
+/// What [item]'s resolver gives as its original ([OriginalBytesResolver]):
+/// an Immich photo's original, but for a Lightroom row its rendition and
+/// for a connector video its poster, which have none other. Unavailable
+/// for any other resolver, or when nothing can be had (offline, no key
+/// here, a key without `asset.download`). For the viewer's zoom, which
+/// gates on an Immich photo itself and wants nothing in a failure's place.
 final mediaOriginalOnlyBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
       retainFor(ref, fullResolutionRetention);

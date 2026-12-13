@@ -9,9 +9,11 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/editing/suggestion_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
@@ -60,9 +62,13 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
       listenable: session,
       builder: (context, _) {
         final dismissed = dismissedSuggestionsInSitting(session);
+        // An asset the sitting holds, under whichever account: a
+        // suggestion from before accounts names none, while its held row
+        // names the Lightroom account it was prepared under.
         final held = {
           for (final a in sittingMedia(session).added)
-            ?mediaSameFileKey(a.preview),
+            if (a.preview.sourceType == MediaSourceType.serviceConnector)
+              ?a.preview.remoteAssetId,
         };
         final bySource = <_Source, List<domain.PendingPhotoSuggestion>>{};
         for (final s in suggestions) {
@@ -70,7 +76,7 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
           if (assetId == null ||
               linked.contains(assetId) ||
               dismissed.contains(s.id) ||
-              held.contains('remote:${s.connectorAccountId}:$assetId')) {
+              held.contains(assetId)) {
             continue;
           }
           // Lightroom's only when it names no account (from before
@@ -111,6 +117,10 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
     );
   }
 
+  // Each method below reads what it needs through [ref] before its first
+  // await: the row may close while it runs (Save locks the dive, or the
+  // diver leaves), and a closed widget's ref throws.
+
   Future<Uint8List?> _thumbnail(
     WidgetRef ref,
     _Source source,
@@ -121,37 +131,73 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
     try {
       switch (source) {
         case _Source.immich:
-          final account = await _immichAccount(ref, suggestion);
+          final adapter = ref.read(immichAccountAdapterProvider);
+          final account = await _immichAccount(
+            ref.read(immichAccountsProvider.future),
+            suggestion,
+          );
           if (account == null) return null;
-          final client = await ref
-              .read(immichAccountAdapterProvider)
-              .clientFor(account);
+          final client = await adapter.clientFor(account);
           return await client?.thumbnail(assetId);
         case _Source.lightroom:
+          final api = ref.read(lightroomApiClientProvider);
           final account = await ref.read(lightroomAccountProvider.future);
           final catalogId = account?.accountIdentifier;
           if (catalogId == null) return null;
-          return await ref
-              .read(lightroomApiClientProvider)
-              .getRendition(
-                catalogId: catalogId,
-                assetId: assetId,
-                size: 'thumbnail2x',
-              );
+          return await api.getRendition(
+            catalogId: catalogId,
+            assetId: assetId,
+            size: 'thumbnail2x',
+          );
       }
     } on Exception {
       return null;
     }
   }
 
-  Future<accounts.ConnectedAccount?> _immichAccount(
-    WidgetRef ref,
+  static Future<accounts.ConnectedAccount?> _immichAccount(
+    Future<List<accounts.ConnectedAccount>> all,
     domain.PendingPhotoSuggestion suggestion,
   ) async {
-    for (final account in await ref.read(immichAccountsProvider.future)) {
+    for (final account in await all) {
       if (account.id == suggestion.connectorAccountId) return account;
     }
     return null;
+  }
+
+  /// The row accepting [suggestion] would write; null when its account is
+  /// gone or the server no longer has the asset.
+  static Future<PreparedMedia?> _prepare(
+    WidgetRef ref,
+    _Source source,
+    domain.PendingPhotoSuggestion suggestion,
+  ) {
+    switch (source) {
+      case _Source.immich:
+        final service = ref.read(immichScanServiceProvider);
+        final all = ref.read(immichAccountsProvider.future);
+        return () async {
+          final account = await _immichAccount(all, suggestion);
+          return account == null
+              ? null
+              : await service.prepareSuggestion(
+                  account: account,
+                  suggestion: suggestion,
+                );
+        }();
+      case _Source.lightroom:
+        final service = ref.read(lightroomScanServiceProvider);
+        final lightroom = ref.read(lightroomAccountProvider.future);
+        return () async {
+          final account = await lightroom;
+          return account == null
+              ? null
+              : await service.prepareSuggestion(
+                  account: account,
+                  suggestion: suggestion,
+                );
+        }();
+    }
   }
 
   /// Builds the row the suggestion becomes and holds it in the sitting.
@@ -164,30 +210,11 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
+    final repository = ref.read(mediaRepositoryProvider);
+    final preparing = _prepare(ref, source, suggestion);
     final PreparedMedia? prepared;
     try {
-      switch (source) {
-        case _Source.immich:
-          final account = await _immichAccount(ref, suggestion);
-          prepared = account == null
-              ? null
-              : await ref
-                    .read(immichScanServiceProvider)
-                    .prepareSuggestion(
-                      account: account,
-                      suggestion: suggestion,
-                    );
-        case _Source.lightroom:
-          final account = await ref.read(lightroomAccountProvider.future);
-          prepared = account == null
-              ? null
-              : await ref
-                    .read(lightroomScanServiceProvider)
-                    .prepareSuggestion(
-                      account: account,
-                      suggestion: suggestion,
-                    );
-      }
+      prepared = await preparing;
     } on Exception catch (e) {
       if (messenger.mounted) {
         // Each source in its own words, as its scan words a failure.
@@ -201,7 +228,7 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
       return;
     }
     if (prepared == null) {
-      _dismiss(ref, suggestion);
+      _dismissWith(repository, suggestion);
       return;
     }
     addMediaToSitting(session, [HeldMediaRow(prepared)]);
@@ -213,18 +240,21 @@ class ConnectorSuggestionsRow extends ConsumerWidget {
       session,
       connectorAccountId: prepared.item.connectorAccountId,
       remoteAssetId: assetId,
-      clear: ref.read(mediaRepositoryProvider).deleteSuggestionsForRemoteAsset,
+      clear: repository.deleteSuggestionsForRemoteAsset,
     );
   }
 
-  void _dismiss(WidgetRef ref, domain.PendingPhotoSuggestion suggestion) {
-    final repository = ref.read(mediaRepositoryProvider);
-    dismissSuggestionInSitting(
-      session,
-      suggestion.id,
-      dismiss: repository.dismissPendingSuggestion,
-    );
-  }
+  void _dismiss(WidgetRef ref, domain.PendingPhotoSuggestion suggestion) =>
+      _dismissWith(ref.read(mediaRepositoryProvider), suggestion);
+
+  void _dismissWith(
+    MediaRepository repository,
+    domain.PendingPhotoSuggestion suggestion,
+  ) => dismissSuggestionInSitting(
+    session,
+    suggestion.id,
+    dismiss: repository.dismissPendingSuggestion,
+  );
 }
 
 class _SuggestionStrip extends StatelessWidget {

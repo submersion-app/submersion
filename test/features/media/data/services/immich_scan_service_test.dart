@@ -388,6 +388,40 @@ void main() {
     expect(enqueued, isEmpty);
   });
 
+  test('prepareForDives puts a photo on the dive it was taken on, not on '
+      'the one before whose window still runs', () async {
+    // A 45 minute surface interval: the first dive's window runs an hour
+    // past its exit, well into the second dive.
+    final first = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 10),
+      exit: DateTime.utc(2026, 7, 1, 11),
+    );
+    final second = await createDive(
+      entry: DateTime.utc(2026, 7, 1, 11, 45),
+      exit: DateTime.utc(2026, 7, 1, 12, 45),
+    );
+    final server = _FakeImmich(
+      timeline: [
+        _asset('during-second', '2026-07-01T11:50:00.000Z'),
+        _asset('during-first', '2026-07-01T10:30:00.000Z'),
+        // On the surface: in both windows and in neither dive.
+        _asset('between', '2026-07-01T11:30:00.000Z'),
+      ],
+    );
+
+    final rows = await service(server).prepareForDives(
+      account: account,
+      // A dive listed twice is still one dive.
+      dives: [first, second, first],
+    );
+
+    expect(
+      {for (final r in rows) r.item.remoteAssetId: r.item.diveId},
+      {'during-second': second.id, 'during-first': first.id},
+    );
+    expect(server.searches, hasLength(1));
+  });
+
   test(
     'prepareForDive finds an asset a scan of every dive suggested',
     () async {

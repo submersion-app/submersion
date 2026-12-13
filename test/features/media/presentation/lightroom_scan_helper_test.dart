@@ -38,22 +38,27 @@ class _FakeScanService extends LightroomScanService {
 
   int scanCalls = 0;
   int prepareCalls = 0;
+
+  /// The dives each prepare was asked for, by id.
+  final preparedDives = <List<String>>[];
   Object? throwOnScan;
 
   /// Held open until completed, so a test can close the page mid-scan.
   Completer<void>? gate;
 
-  /// What [prepareForDive] finds for the dive.
+  /// What [prepareForDives] finds for the dives.
   List<PreparedMedia> found = const [];
 
+  // One dive's prepare goes through this too.
   @override
   Future<({List<PreparedMedia> rows, LightroomScanSummary summary})>
-  prepareForDive({
+  prepareForDives({
     required domain.ConnectedAccount account,
-    required Dive dive,
+    required List<Dive> dives,
     required LightroomConnectorState state,
   }) async {
     prepareCalls++;
+    preparedDives.add([for (final dive in dives) dive.id]);
     await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return (
@@ -252,7 +257,7 @@ void main() {
       ]);
     });
 
-    testWidgets("a trip's scan prepares each of its dives, holds what it "
+    testWidgets("a trip's scan prepares its dives together, holds what it "
         'finds once, and suggests nothing (issue #4527, plan 10)', (
       tester,
     ) async {
@@ -271,7 +276,10 @@ void main() {
       await tester.tap(find.text('scan'));
       await tester.pumpAndSettle();
 
-      expect(service.prepareCalls, 2);
+      // Together, so a photo goes to the dive it was taken on.
+      expect(service.preparedDives, [
+        ['d1', 'd2'],
+      ]);
       expect(service.scanCalls, 0);
       expect(sittingMedia(session).added, hasLength(1));
     });

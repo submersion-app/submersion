@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -9,6 +10,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_color_matrix.dart';
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
@@ -240,9 +242,34 @@ Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
     );
   }
   final resolved = await ref.read(exportBytesProvider(item).future);
-  if (resolved.isUnavailable || resolved.bytes == null) return null;
-  return writeShareFileFor(ref, item, resolved.bytes!);
+  final bytes = resolved.bytes;
+  if (resolved.isUnavailable || bytes == null) return null;
+  return writeShareFileFor(ref, namedForShareBytes(item, bytes), bytes);
 }
+
+/// [item] named for the [bytes] it shares. A photo service's preview
+/// stands in where its original cannot be had (a key without
+/// `asset.download`, the server offline): those bytes are a JPEG and go out
+/// as one, under the original's name with `.jpg`, never as the HEIC or RAW
+/// the original's name says. Any other item, or bytes that are not a JPEG,
+/// keep the original's name.
+MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
+  if (item.sourceType != MediaSourceType.serviceConnector ||
+      item.shareMimeType == 'image/jpeg' ||
+      !_isJpeg(bytes)) {
+    return item;
+  }
+  return item.copyWith(
+    originalFilename: '${p.basenameWithoutExtension(item.shareFilename)}.jpg',
+  );
+}
+
+/// The JPEG start-of-image marker.
+bool _isJpeg(Uint8List bytes) =>
+    bytes.length > 2 &&
+    bytes[0] == 0xFF &&
+    bytes[1] == 0xD8 &&
+    bytes[2] == 0xFF;
 
 Future<String?> _filePathFor(WidgetRef ref, MediaItem item) async {
   try {

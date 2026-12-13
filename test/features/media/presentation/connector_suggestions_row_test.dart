@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,13 +32,17 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-PreparedMedia _prepared(domain.PendingPhotoSuggestion s) => (
+/// The row [s] becomes, under [account] as the scan core writes it.
+PreparedMedia _prepared(
+  domain.PendingPhotoSuggestion s, {
+  required String account,
+}) => (
   item: domain.MediaItem(
     id: 'row-${s.id}',
     diveId: s.diveId,
     mediaType: domain.MediaType.photo,
     sourceType: MediaSourceType.serviceConnector,
-    connectorAccountId: s.connectorAccountId,
+    connectorAccountId: account,
     remoteAssetId: s.remoteAssetId,
     takenAt: s.takenAt,
     createdAt: DateTime.utc(2026, 7, 2),
@@ -59,14 +65,18 @@ class _ImmichService extends ImmichScanService {
   /// The assets the server no longer has.
   Set<String> gone = const {};
 
+  /// Held open until completed, so a test can close the row mid-accept.
+  Completer<void>? gate;
+
   @override
   Future<PreparedMedia?> prepareSuggestion({
     required accounts.ConnectedAccount account,
     required domain.PendingPhotoSuggestion suggestion,
   }) async {
     asked.add(suggestion.id);
+    await gate?.future;
     if (gone.contains(suggestion.remoteAssetId)) return null;
-    return _prepared(suggestion);
+    return _prepared(suggestion, account: account.id);
   }
 }
 
@@ -91,7 +101,7 @@ class _LightroomService extends LightroomScanService {
   }) async {
     asked.add(suggestion.id);
     if (fail case final error?) throw error;
-    return _prepared(suggestion);
+    return _prepared(suggestion, account: account.id);
   }
 }
 
@@ -433,5 +443,58 @@ void main() {
     await session.runHeldWrites();
 
     expect(dismissed, ['s1', 's2']);
+  });
+
+  testWidgets('an accept still running when the row closes throws nothing', (
+    tester,
+  ) async {
+    final session = openSitting();
+    final (immichService, _, repository) = await pump(
+      tester,
+      session,
+      suggestions: [_suggestion('s1', 'im1')],
+    );
+    immichService.gate = Completer<void>();
+
+    await tester.tap(find.byTooltip('Add to this dive'));
+    await tester.pump();
+    expect(immichService.asked, ['s1']);
+
+    // Save locked the dive, or the diver left: the row is gone.
+    await tester.pumpWidget(const SizedBox());
+    immichService.gate!.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(sittingMedia(session).added.single.preview.id, 'row-s1');
+    expect(repository.cleared, isEmpty);
+  });
+
+  testWidgets('a suggestion from before accounts hides once its photo is '
+      'held', (tester) async {
+    final was = lightroomUiEnabled;
+    lightroomUiEnabled = true;
+    addTearDown(() => lightroomUiEnabled = was);
+    final session = openSitting();
+    // Named no account; its row is prepared under the Lightroom one.
+    final legacy = domain.PendingPhotoSuggestion(
+      id: 'old',
+      diveId: 'd1',
+      platformAssetId: 'asset-old',
+      takenAt: DateTime.utc(2026, 7, 1, 12),
+      createdAt: DateTime.utc(2026, 7, 2),
+      remoteAssetId: 'asset-old',
+    );
+    await pump(tester, session, suggestions: [legacy]);
+
+    await tester.tap(find.byTooltip('Add to this dive'));
+    await tester.pumpAndSettle();
+
+    expect(
+      sittingMedia(session).added.single.preview.connectorAccountId,
+      'lr1',
+    );
+    expect(find.byTooltip('Add to this dive'), findsNothing);
   });
 }

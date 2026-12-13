@@ -3,6 +3,14 @@ part of 'media_viewer_page.dart';
 /// The viewer's top bar, and the ways it leaves or steps through the
 /// photo's lock (issue #4527).
 extension _ViewerChrome on _MediaViewerPageState {
+  /// Opens [url] outside the app; null, no action, without one. The URL is
+  /// read here, in build, and not again by the tap.
+  VoidCallback? _openExternally(String? url) => url == null
+      ? null
+      : () => unawaited(
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        );
+
   /// Whether [item] has no stored row, or its read has not answered yet.
   bool _rowless(MediaItem item) =>
       noStoredRow(ref.watch(mediaByIdProvider(item.id)));
@@ -138,22 +146,12 @@ extension _ViewerChrome on _MediaViewerPageState {
           onTogglePerdix: () => ref
               .read(settingsProvider.notifier)
               .setPerdixOverlayEnabled(!perdixEnabled),
-          onOpenInLightroom: scratch || _lightroomWebUrl(currentItem) == null
+          onOpenInLightroom: scratch
               ? null
-              : () => unawaited(
-                  launchUrl(
-                    Uri.parse(_lightroomWebUrl(currentItem)!),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
-          onOpenInImmich: scratch || _immichWebUrl(currentItem) == null
+              : _openExternally(_lightroomWebUrl(currentItem)),
+          onOpenInImmich: scratch
               ? null
-              : () => unawaited(
-                  launchUrl(
-                    Uri.parse(_immichWebUrl(currentItem)!),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
+              : _openExternally(_immichWebUrl(currentItem)),
           onMarineLifeLabels: labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,
