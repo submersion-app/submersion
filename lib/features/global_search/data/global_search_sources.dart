@@ -163,7 +163,7 @@ final List<GlobalSearchSource> kGlobalSearchSources = List.unmodifiable([
   GlobalSearchSource(
     kind: GlobalSearchKind.courses,
     entity: courseQueryEntity,
-    orderBy: 'r0.start_date IS NULL, r0.start_date DESC, r0.name ASC',
+    orderBy: 'r0.start_date DESC, r0.name ASC',
     scope: _ownRows,
   ),
   GlobalSearchSource(

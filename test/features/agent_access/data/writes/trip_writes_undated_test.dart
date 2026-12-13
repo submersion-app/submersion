@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -83,5 +84,32 @@ void main() {
       createOp('itinerary_days', {'trip_id': id, 'day_date': '2027-03-03'}),
     ]);
     expect(day.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  test('a due date set through the agent drops the template offset', () async {
+    final id = await createdUndated();
+    final list = (await h.run([
+      createOp('trip_checklists', {'trip_id': id, 'name': 'Prep'}),
+    ])).created.single.id;
+    final item = (await h.run([
+      createOp('trip_checklist_items', {'checklist_id': list, 'title': 'Visa'}),
+    ])).created.single.id;
+    await db.customStatement(
+      'UPDATE trip_checklist_items SET due_offset_days = 30, due_date = ? '
+      'WHERE id = ?',
+      [DateTime(2027, 2, 1).millisecondsSinceEpoch, item],
+    );
+
+    await h.run([
+      updateOp('trip_checklist_items', item, {'due_date': null}),
+    ]);
+
+    final row = await db
+        .customSelect(
+          'SELECT due_offset_days FROM trip_checklist_items WHERE id = ?',
+          variables: [Variable.withString(item)],
+        )
+        .getSingle();
+    expect(row.data['due_offset_days'], isNull);
   });
 }

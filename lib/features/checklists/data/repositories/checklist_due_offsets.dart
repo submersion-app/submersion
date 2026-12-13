@@ -11,8 +11,9 @@ import 'package:submersion/features/checklists/domain/services/checklist_rows.da
 /// there, set by the template or by hand, stays.
 ///
 /// With [sync], each written item is stamped for sync, as a save on this
-/// device is. Without it the write is local: the repair after a sync apply
-/// dates a trip the same way on every device, and fills the same dates.
+/// device is; every current caller passes it, the repair after a sync apply
+/// included (through the trip date stretch). Without it the write is local
+/// and nothing is published.
 ///
 /// Opens no transaction; Drift's update notifies the checklist streams.
 Future<int> fillChecklistDueDatesFromOffsets(
