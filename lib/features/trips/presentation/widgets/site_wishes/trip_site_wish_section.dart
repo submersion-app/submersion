@@ -242,7 +242,12 @@ class TripSiteWishSection extends ConsumerWidget {
   }
 
   void _planDive(BuildContext context, WidgetRef ref, DiveSite site) {
-    final trip = ref.read(tripByIdProvider(tripId)).value;
+    // Dated from the trip as the page shows it, as Plan dive is offered
+    // from it: the sitting's dates while unlocked, which may not be saved
+    // yet (issue #5287).
+    final trip =
+        TripCardSlotsScope.maybeOf(context)?.shown ??
+        ref.read(tripByIdProvider(tripId)).value;
     // A trip with no dates suggests no day (issue #5287).
     final date = switch ((trip?.startDate, trip?.endDate)) {
       (final startDate?, final endDate?) => wishPlanDate((

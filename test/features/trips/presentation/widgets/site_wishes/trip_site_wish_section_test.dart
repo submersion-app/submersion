@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_site_wishes_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_picker_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_site_wish_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../../helpers/mock_providers.dart';
+import '../trip_itinerary_tab_harness.dart' show slots;
 
 final _t0 = DateTime(2026, 12, 1);
 
@@ -182,6 +190,78 @@ void main() {
       expect(find.text('Log a dive here in advance'), findsNothing);
     });
 
+    testWidgets('an unsaved date in the sitting dates the planned dive, '
+        'not the stored trip with none', (tester) async {
+      final stored = Trip(
+        id: 't1',
+        name: 'Raja Ampat',
+        createdAt: _t0,
+        updatedAt: _t0,
+      );
+      final session = EditSession(stored)
+        ..set(tripDatesField, (
+          start: DateTime(2027, 3, 3),
+          end: DateTime(2027, 3, 10),
+        ));
+      addTearDown(session.dispose);
+      final wishes = _Wishes([_wish('a', 'kri')]);
+      // The unlocked page has read the sitting's wish list by now.
+      await tripSiteWishes(wishes).load(session);
+      final opened = <GoRouterState>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: SingleChildScrollView(
+                child: TripCardSlotsScope(
+                  slots: slots(session.working, session),
+                  child: const TripSiteWishSection(tripId: 't1'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/dives/new',
+            builder: (_, state) {
+              opened.add(state);
+              return const Scaffold(body: Text('new dive'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            tripSiteWishRepositoryProvider.overrideWithValue(wishes),
+            divesForTripProvider('t1').overrideWith((ref) async => const []),
+            tripUndivedPlanIdsProvider(
+              't1',
+            ).overrideWith((ref) async => const {}),
+            tripByIdProvider('t1').overrideWith((ref) async => stored),
+            for (final site in _sites.values)
+              siteProvider(site.id).overrideWith((ref) async => site),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await openMenu(tester);
+      await tester.tap(find.text('Log a dive here in advance'));
+      await tester.pumpAndSettle();
+
+      final prefill = opened.single.extra! as DivePrefill;
+      expect(prefill.dateTime, DateTime(2027, 3, 3));
+    });
+
     testWidgets('a dated trip offers Plan dive', (tester) async {
       await _pump(
         tester,
@@ -199,4 +279,17 @@ void main() {
       expect(find.text('Log a dive here in advance'), findsOneWidget);
     });
   });
+}
+
+/// The sitting's wish list, read from the repository: [held] for any trip.
+class _Wishes implements TripSiteWishRepository {
+  _Wishes(this.held);
+
+  final List<TripSiteWish> held;
+
+  @override
+  Future<List<TripSiteWish>> getByTripId(String tripId) async => held;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

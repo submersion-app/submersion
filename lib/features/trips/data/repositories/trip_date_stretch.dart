@@ -105,6 +105,14 @@ Future<void> restoreStretchedTripDates(
     if (stretch.priorStart == null || stretch.priorEnd == null) {
       if (restoresStart && restoresEnd) {
         await _writeDates(db, sync, stretch.tripId, null, now: now);
+        // With the due dates the stretch gave its checklist.
+        await clearChecklistDueDatesFromOffsets(
+          db,
+          stretch.tripId,
+          stretch.start,
+          sync: sync,
+          now: now,
+        );
       }
       continue;
     }

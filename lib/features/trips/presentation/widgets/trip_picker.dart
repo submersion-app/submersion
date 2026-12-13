@@ -138,6 +138,8 @@ class _TripPickerState extends ConsumerState<TripPicker> {
         expand: false,
         builder: (_, scrollController) => TripPickerSheet(
           scrollController: scrollController,
+          // A dive is never put on a trip not dated yet (issue #5287).
+          datedOnly: true,
           selectedTrip: widget.selectedTrip,
           diveDate: widget.diveDate,
           onTripSelected: (trip) {

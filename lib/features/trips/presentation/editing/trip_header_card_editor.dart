@@ -1,5 +1,6 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+
+import 'package:clock/clock.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';

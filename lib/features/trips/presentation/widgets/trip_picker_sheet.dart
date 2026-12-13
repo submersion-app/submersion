@@ -269,8 +269,14 @@ class _TripTile extends ConsumerWidget {
     // A trip not dated yet, offered for packing gear (issue #5287).
     final dates = trip.hasDates ? '$start - $end' : l10n.trips_list_datesNotSet;
 
+    // An undated trip has no strings of its own: its name, Dates not set,
+    // and Already packed when it is, with selected told by the node.
     final tripLabel = !trip.hasDates
-        ? '${trip.name}, $dates'
+        ? [
+            trip.name,
+            dates,
+            if (packed) l10n.trips_picker_alreadyPacked,
+          ].join(', ')
         : packed
         ? l10n.trips_picker_tileSemanticsPacked(trip.name, start, end)
         : selected
@@ -279,6 +285,7 @@ class _TripTile extends ConsumerWidget {
 
     return Semantics(
       label: tripLabel,
+      selected: !trip.hasDates && selected ? true : null,
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: selected

@@ -200,6 +200,24 @@ void main() {
     expect(await stored('dream'), (start: null, end: null));
   });
 
+  test('undoing the stretch of an undated trip takes back the due dates it '
+      'filled, and only those', () async {
+    await addTrip('dream');
+    final handSet = DateTime(2026, 12, 20).millisecondsSinceEpoch;
+    await addChecklistItem('flights', offset: 1);
+    await addChecklistItem('visa', offset: 30, due: handSet);
+    final dive = await addDive('dream', DateTime.utc(2027, 3, 3, 10));
+    final stretches = await stretchTripsToCoverDives(db, sync, [
+      dive,
+    ], now: now);
+    expect(await dueOf('flights'), DateTime(2027, 3, 2).millisecondsSinceEpoch);
+
+    await restoreStretchedTripDates(db, sync, stretches, now: now + 1);
+
+    expect(await dueOf('flights'), isNull);
+    expect(await dueOf('visa'), handSet);
+  });
+
   test('saving an undated trip that has dives dates it from them', () async {
     final repo = TripRepository();
     await addTrip('dream');

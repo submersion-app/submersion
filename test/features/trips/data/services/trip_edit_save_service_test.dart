@@ -710,6 +710,46 @@ void main() {
       expect(generated.first.date, DateTime(2026, 9, 2));
     });
 
+    test('a liveaboard made with no dates gets its days in the Save that '
+        'dates it (issue #5287)', () async {
+      await service.create(
+        trip: fresh(
+          type: TripType.liveaboard,
+        ).copyWith(startDate: null, endDate: null),
+        changedCardIds: const ['header'],
+      );
+      expect(await days.getByTripId('n1'), isEmpty);
+      await clearLog();
+
+      await save(
+        EditSession(await stored('n1'))..set(tripDatesField, (
+          start: DateTime(2026, 9, 1),
+          end: DateTime(2026, 9, 4),
+        )),
+      );
+
+      final generated = await days.getByTripId('n1');
+      expect(generated, hasLength(4));
+      expect(generated.first.date, DateTime(2026, 9, 1));
+      expect(await operations(), hasLength(1));
+    });
+
+    test('a shore trip made with no dates gets no days when dated', () async {
+      await service.create(
+        trip: fresh().copyWith(startDate: null, endDate: null),
+        changedCardIds: const ['header'],
+      );
+
+      await save(
+        EditSession(await stored('n1'))..set(tripDatesField, (
+          start: DateTime(2026, 9, 1),
+          end: DateTime(2026, 9, 4),
+        )),
+      );
+
+      expect(await days.getByTripId('n1'), isEmpty);
+    });
+
     test('a failed held write leaves the dives on their old trips and no '
         'trip', () async {
       await dive('a', tripId: 't1');

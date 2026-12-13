@@ -55,6 +55,18 @@ void main() {
     expect(trip.resortName, 'Misool');
   });
 
+  test('a marked trip that carries only one date imports undated', () async {
+    // A hand-edited file: the mark, and a start with no end.
+    final xml = (await export()).replaceFirst(
+      '<name>Raja Ampat</name>',
+      '<name>Raja Ampat</name><dateoftrip><startdate>'
+          '<datetime>2027-03-03T00:00:00.000</datetime>'
+          '</startdate></dateoftrip>',
+    );
+    final trips = await restore(xml);
+    expect(trips.singleWhere((t) => t.name == 'Raja Ampat').hasDates, isFalse);
+  });
+
   test('without the mark a trip with no dates is dated on import', () async {
     final xml = (await export()).replaceAll(
       '<datesnotset>true</datesnotset>',
