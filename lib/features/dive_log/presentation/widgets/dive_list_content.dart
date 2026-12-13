@@ -805,6 +805,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       _deletedDives = deletedDives;
 
       if (mounted) {
+        // Done, with an Undo: confirmed under the finger (issue #5715).
+        AppHaptics.of(context).confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(

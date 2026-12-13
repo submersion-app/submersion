@@ -20,6 +20,7 @@ import 'package:submersion/features/equipment/data/services/sensor_summary_sched
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../../support/haptics_recorder.dart';
 
 DiveSummary summary(String id, [DateTime? dt]) =>
     DiveSummary(id: id, dateTime: dt ?? DateTime(2026, 1, 1), sortTimestamp: 0);
@@ -315,6 +316,7 @@ void main() {
     (false, 'Dives restored, but some recorded data could not be recovered'),
   ]) {
     testWidgets('Undo after Delete says "$message"', (tester) async {
+      final haptics = recordHaptics();
       final base = await getBaseOverrides();
       await tester.pumpWidget(
         testApp(
@@ -349,6 +351,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // The delete is confirmed under the finger (issue #5715).
+      expect(haptics.where((h) => h == Haptic.medium), hasLength(1));
 
       await tester.tap(find.text('Undo'));
       await tester.pump();

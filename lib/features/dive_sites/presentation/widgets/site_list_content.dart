@@ -622,6 +622,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     if (confirmed == true && mounted) {
       final scaffoldMessenger = ScaffoldMessenger.of(context);
       final l10n = context.l10n;
+      final haptics = AppHaptics.of(context);
       final notifier = ref.read(siteListNotifierProvider.notifier);
       _exitSelectionMode();
 
@@ -708,6 +709,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       // Nothing done (every action refused): no empty snackbar. A failure
       // says so even once the list has closed.
       if ((mounted || hidden == null) && summary.isNotEmpty) {
+        // Done, with an Undo: confirmed under the finger (issue #5715).
+        haptics.confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(
