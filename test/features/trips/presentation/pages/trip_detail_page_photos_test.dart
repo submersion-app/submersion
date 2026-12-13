@@ -55,6 +55,52 @@ void main() {
     expect(find.byTooltip(l.media_scanMenu_tooltip), findsNothing);
   });
 
+  testWidgets('a dated trip offers the Immich scan in its add menu', (
+    tester,
+  ) async {
+    await pumpTripPage(
+      tester,
+      size: const Size(1000, 1600),
+      extraOverrides: [
+        ...noPhotos,
+        immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+      ],
+    );
+    await showPhotos(tester);
+    await tester.tap(find.byTooltip(l.trips_photos_addPhotos));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(PopupMenuItem<int>, l.media_immich_scanTooltip),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a trip not dated yet offers no Immich scan, as it offers no '
+      'other date-based scan (issue #5287)', (tester) async {
+    await pumpTripPage(
+      tester,
+      trip: Trip(
+        id: 't1',
+        diverId: 'd1',
+        name: 'Raja Ampat',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+      size: const Size(1000, 1600),
+      extraOverrides: [
+        ...noPhotos,
+        immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+      ],
+    );
+    await showPhotos(tester);
+
+    // Add photos alone is left: a plain button, no menu holding Immich.
+    expect(find.byTooltip(l.trips_photos_addPhotos), findsOneWidget);
+    expect(find.byType(PopupMenuButton<int>), findsNothing);
+    expect(find.text(l.media_immich_scanTooltip), findsNothing);
+  });
+
   testWidgets('locked, the Photos tab offers Scan photos; in a sitting the '
       'photos held show apart, and Take out drops one', (tester) async {
     final harness = await pumpTripPage(
