@@ -12,33 +12,36 @@ void main() {
     required List<(String, String?, List<String>)> moved,
     List<String> gear = const ['Mask', 'Fins'],
     List<String> unsectioned = const [],
-    double textScale = 1,
+    TextScaler textScaler = TextScaler.noScaling,
   }) => MaterialApp(
     // The menu labels asserted below are the English framework strings.
     locale: const Locale('en'),
-    home: MediaQuery.withClampedTextScaling(
-      minScaleFactor: textScale,
-      maxScaleFactor: textScale,
-      child: Scaffold(
-        body: Center(
-          child: SizedBox(
-            width: width,
-            child: SingleChildScrollView(
-              child: SectionListEditor<String>(
-                sections: [SectionGroup(id: 's1', title: 'Gear', items: gear)],
-                unsectionedItems: unsectioned,
-                itemId: (item) => item,
-                itemBuilder: (_, item) => Text(item),
-                addSectionLabel: 'Add section',
-                newSectionTitle: 'New section',
-                noSectionLabel: 'No section',
-                onAddSection: (_) async {},
-                onRenameSection: (_, _) async {},
-                onReorderSections: (_) async {},
-                onDeleteSection: (_, {moveItemsToSectionId}) async {},
-                onMoveItem: (id, section, ordered) async =>
-                    moved.add((id, section, ordered)),
-                onDeleteItem: (item) async => deleted.add(item),
+    home: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              child: SingleChildScrollView(
+                child: SectionListEditor<String>(
+                  sections: [
+                    SectionGroup(id: 's1', title: 'Gear', items: gear),
+                  ],
+                  unsectionedItems: unsectioned,
+                  itemId: (item) => item,
+                  itemBuilder: (_, item) => Text(item),
+                  addSectionLabel: 'Add section',
+                  newSectionTitle: 'New section',
+                  noSectionLabel: 'No section',
+                  onAddSection: (_) async {},
+                  onRenameSection: (_, _) async {},
+                  onReorderSections: (_) async {},
+                  onDeleteSection: (_, {moveItemsToSectionId}) async {},
+                  onMoveItem: (id, section, ordered) async =>
+                      moved.add((id, section, ordered)),
+                  onDeleteItem: (item) async => deleted.add(item),
+                ),
               ),
             ),
           ),
@@ -52,7 +55,7 @@ void main() {
     WidgetTester tester, {
     required double width,
     List<String> unsectioned = const [],
-    double textScale = 1,
+    TextScaler textScaler = TextScaler.noScaling,
   }) async {
     final deleted = <String>[];
     final moved = <(String, String?, List<String>)>[];
@@ -62,7 +65,7 @@ void main() {
         deleted: deleted,
         moved: moved,
         unsectioned: unsectioned,
-        textScale: textScale,
+        textScaler: textScaler,
       ),
     );
     return (deleted: deleted, moved: moved);
@@ -186,9 +189,44 @@ void main() {
   });
 
   testWidgets('larger text folds a wider row into the menu', (tester) async {
-    await pump(tester, width: 600, textScale: 2);
+    await pump(tester, width: 600, textScaler: const TextScaler.linear(2));
 
     expect(rowMenu('Mask'), findsOneWidget);
+  });
+
+  testWidgets('larger text folds a wider row on Android 14 and later too', (
+    tester,
+  ) async {
+    await pump(tester, width: 600, textScaler: const _AndroidNonlinearScaler());
+
+    expect(rowMenu('Mask'), findsOneWidget);
+  });
+
+  testWidgets('a move the menu cannot make is announced as disabled', (
+    tester,
+  ) async {
+    await pump(tester, width: 320);
+
+    await tester.tap(rowMenu('Mask'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.text('Move up')),
+      isSemantics(hasEnabledState: true, isEnabled: false),
+    );
+    expect(
+      tester.getSemantics(find.text('Move down')),
+      isSemantics(hasEnabledState: true, isEnabled: true),
+    );
+  });
+
+  testWidgets('the No section label is announced as a heading', (tester) async {
+    await pump(tester, width: 800, unsectioned: const ['Book dives']);
+
+    expect(
+      tester.getSemantics(find.text('No section')),
+      matchesSemantics(label: 'No section', isHeader: true),
+    );
   });
 
   testWidgets('a wide row keeps its buttons', (tester) async {
@@ -197,4 +235,17 @@ void main() {
     expect(find.byIcon(Icons.more_vert), findsNothing);
     expect(find.byIcon(Icons.delete_outline), findsNWidgets(3));
   });
+}
+
+/// Scales text the way Android 14 and later do at 200 %: body sizes double,
+/// while sizes past 100 grow far less.
+class _AndroidNonlinearScaler extends TextScaler {
+  const _AndroidNonlinearScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 100 ? fontSize * 2 : fontSize + 100;
+
+  @override
+  double get textScaleFactor => 2;
 }

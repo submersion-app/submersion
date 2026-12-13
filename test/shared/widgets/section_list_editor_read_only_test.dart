@@ -9,30 +9,35 @@ void main() {
     WidgetTester tester, {
     required List<SectionGroup<String>> sections,
     required List<String> unsectioned,
-  }) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: SectionListEditor<String>(
-            sections: sections,
-            unsectionedItems: unsectioned,
-            readOnly: true,
-            itemId: (item) => item,
-            itemBuilder: (_, item) => Text(item),
-            addSectionLabel: 'Add section',
-            newSectionTitle: 'New section',
-            noSectionLabel: 'No section',
-            onAddSection: (_) async {},
-            onRenameSection: (_, _) async {},
-            onReorderSections: (_) async {},
-            onDeleteSection: (_, {moveItemsToSectionId}) async {},
-            onMoveItem: (_, _, _) async {},
-            onDeleteItem: (_) async {},
+    bool inCard = false,
+  }) {
+    final editor = SectionListEditor<String>(
+      sections: sections,
+      unsectionedItems: unsectioned,
+      readOnly: true,
+      itemId: (item) => item,
+      itemBuilder: (_, item) => Text(item),
+      addSectionLabel: 'Add section',
+      newSectionTitle: 'New section',
+      noSectionLabel: 'No section',
+      onAddSection: (_) async {},
+      onRenameSection: (_, _) async {},
+      onReorderSections: (_) async {},
+      onDeleteSection: (_, {moveItemsToSectionId}) async {},
+      onMoveItem: (_, _, _) async {},
+      onDeleteItem: (_) async {},
+    );
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            // A trip's checklist block hosts the editor inside a card.
+            child: inCard ? Card(child: editor) : editor,
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   double topOf(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
@@ -70,6 +75,44 @@ void main() {
         matchesSemantics(label: heading, isHeader: true),
       );
     }
+  });
+
+  testWidgets('headings stay apart inside a card, as on a trip page', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      sections: const [
+        SectionGroup(id: 's1', title: 'Gear', items: ['Mask']),
+      ],
+      unsectioned: const ['Book dives'],
+      inCard: true,
+    );
+
+    for (final heading in ['Gear', 'No section']) {
+      expect(
+        tester.getSemantics(find.text(heading)),
+        matchesSemantics(label: heading, isHeader: true),
+      );
+    }
+  });
+
+  testWidgets('a lone heading inside a card is still its own heading', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      sections: const [
+        SectionGroup(id: 's1', title: 'Gear', items: ['Mask', 'Fins']),
+      ],
+      unsectioned: const [],
+      inCard: true,
+    );
+
+    expect(
+      tester.getSemantics(find.text('Gear')),
+      matchesSemantics(label: 'Gear', isHeader: true),
+    );
   });
 
   testWidgets('a checklist with no sections at all shows no heading', (

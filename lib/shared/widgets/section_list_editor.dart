@@ -365,8 +365,11 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
         Spacing.s4,
       ),
       // Announced as a heading, so a screen reader can tell where one
-      // section's items end and the next group's begin.
+      // section's items end and the next group's begin. Its own node:
+      // otherwise a host card folds it, and the flag with it, into one node
+      // with every item.
       child: Semantics(
+        container: true,
         header: true,
         child: Text(
           title,
@@ -486,11 +489,15 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                widget.noSectionLabel,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurfaceVariant,
+              Semantics(
+                container: true,
+                header: true,
+                child: Text(
+                  widget.noSectionLabel,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               for (final item in items) _buildItemRow(item, items, null),
@@ -531,7 +538,7 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
                 // (issue #5667), so delete and reorder fold into one menu.
                 // Larger text needs a wider row before the buttons fit.
                 if (constraints.maxWidth <
-                    MediaQuery.textScalerOf(context).scale(_narrowRowWidth))
+                    _narrowRowWidth * _bodyTextScale(context))
                   _ItemActionsMenu(
                     canMoveUp: idx > 0,
                     canMoveDown: idx < bucket.length - 1,
@@ -581,11 +588,22 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
   }
 }
 
-/// Below this row width (at the default text size; it grows with the text
-/// scale) an item's delete and reorder buttons fold into [_ItemActionsMenu]:
-/// wide enough for a phone in portrait to fold, narrow enough that a tablet
-/// or desktop row keeps its one-tap buttons.
+/// Below this row width (at the default text size; it grows with
+/// [_bodyTextScale]) an item's delete and reorder buttons fold into
+/// [_ItemActionsMenu]: wide enough for a phone in portrait to fold, narrow
+/// enough that a tablet or desktop row keeps its one-tap buttons.
 const double _narrowRowWidth = 440;
+
+/// How many times larger the diver's text setting draws body text. Measured
+/// at the body size rather than by scaling [_narrowRowWidth] as if it were a
+/// font size: Android 14 and later scale large sizes far less than small
+/// ones, so at 200 % a width of 440 would hardly grow while a row's title
+/// doubles.
+double _bodyTextScale(BuildContext context) {
+  final bodySize = Theme.of(context).textTheme.bodyLarge?.fontSize;
+  if (bodySize == null || bodySize <= 0) return 1;
+  return MediaQuery.textScalerOf(context).scale(bodySize) / bodySize;
+}
 
 enum _ItemAction { moveUp, moveDown, delete }
 
@@ -621,7 +639,10 @@ class _ItemActionsMenu extends StatelessWidget {
         PopupMenuItem(
           value: _ItemAction.moveUp,
           enabled: canMoveUp,
+          // The tile reports its own enabled state, which a screen reader
+          // hears over the item's: it has to match.
           child: ListTile(
+            enabled: canMoveUp,
             leading: const Icon(Icons.keyboard_arrow_up),
             title: Text(widgets.reorderItemUp),
           ),
@@ -630,6 +651,7 @@ class _ItemActionsMenu extends StatelessWidget {
           value: _ItemAction.moveDown,
           enabled: canMoveDown,
           child: ListTile(
+            enabled: canMoveDown,
             leading: const Icon(Icons.keyboard_arrow_down),
             title: Text(widgets.reorderItemDown),
           ),
