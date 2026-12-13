@@ -53,6 +53,27 @@ void main() {
     expect(topOf(tester, 'No section'), lessThan(topOf(tester, 'Book dives')));
   });
 
+  testWidgets('section and No section headings are announced as headings', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(
+      tester,
+      sections: const [
+        SectionGroup(id: 's1', title: 'Gear', items: ['Mask']),
+      ],
+      unsectioned: const ['Book dives'],
+    );
+
+    for (final heading in ['Gear', 'No section']) {
+      expect(
+        tester.getSemantics(find.text(heading)),
+        matchesSemantics(label: heading, isHeader: true),
+      );
+    }
+    handle.dispose();
+  });
+
   testWidgets('a checklist with no sections at all shows no heading', (
     tester,
   ) async {

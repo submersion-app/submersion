@@ -364,9 +364,14 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
         Spacing.s4,
         Spacing.s4,
       ),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
+      // Announced as a heading, so a screen reader can tell where one
+      // section's items end and the next group's begin.
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
+        ),
       ),
     );
   }
