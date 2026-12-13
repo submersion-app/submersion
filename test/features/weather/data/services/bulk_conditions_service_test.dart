@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -412,6 +413,54 @@ void main() {
       expect(result.cancelled, isTrue);
       expect(result.filled, 1);
       expect(requests, hasLength(1));
+    });
+
+    test('fetchEach cancels a request past its timeout, hands none of its '
+        'dives on, and moves on', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
+      await insertDive('d3', siteId: 's1', at: DateTime.utc(2024, 6, 15, 14));
+      await insertDive('d2', siteId: 's1', at: DateTime.utc(2024, 6, 16, 9));
+
+      // The first day's request never answers, as on a stalled connection,
+      // until the fetch cancels it.
+      final requests = <Uri>[];
+      var aborted = false;
+      final client = MockClient.streaming((request, _) async {
+        requests.add(request.url);
+        if (request.url.query.contains('2024-06-15')) {
+          await (request as http.Abortable).abortTrigger;
+          aborted = true;
+          throw http.RequestAbortedException(request.url);
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(_payload())),
+          200,
+        );
+      });
+      final service = BulkConditionsService(
+        diveRepository: repository,
+        weatherService: WeatherService(client: client),
+        requestDelay: Duration.zero,
+      );
+
+      final handed = <String, bool>{};
+      final cancelled = await service.fetchEach(
+        await service.candidates(),
+        requestTimeout: const Duration(milliseconds: 20),
+        onEach: (candidate, weather) async =>
+            handed[candidate.id] = weather != null,
+      );
+
+      expect(cancelled, isFalse);
+      // A stall is not the archive having nothing: neither dive of the
+      // stalled day is handed on, and that day is asked only once.
+      expect(handed, {'d2': true});
+      expect(requests, hasLength(2));
+      // The stalled request was cancelled, not left in flight. The run does
+      // not wait for the cancelled request to unwind, so let it.
+      await pumpEventQueue();
+      expect(aborted, isTrue);
     });
 
     test('processed counts every bucket the run filled out', () async {

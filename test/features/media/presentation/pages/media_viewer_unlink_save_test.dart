@@ -85,14 +85,15 @@ void main() {
   }
 
   Future<List<String?>> labels(WidgetTester tester) async {
-    await tester.runAsync(() => ChangeLogRepository().settleAll());
-    final rows = (await tester.runAsync(
+    await databaseCall(tester, () => ChangeLogRepository().settleAll());
+    final rows = await databaseCall(
+      tester,
       () => db
           .customSelect(
             'SELECT label FROM change_log_operations WHERE label IS NOT NULL',
           )
           .get(),
-    ))!;
+    );
     return [for (final r in rows) r.read<String?>('label')];
   }
 
@@ -103,7 +104,7 @@ void main() {
     await hold(tester, ViewerUnlinkScope.dive);
 
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNotNull,
       reason: 'held until Save',
     );
@@ -111,7 +112,7 @@ void main() {
 
     expect(coordinator.deleted, ['p2']);
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNull,
     );
     expect(coordinator.drains, 1, reason: 'the held remote delete is let go');
@@ -126,7 +127,8 @@ void main() {
     await save(tester);
 
     expect(coordinator.deleted, isEmpty, reason: 'the site still uses it');
-    final kept = (await tester.runAsync(
+    final kept = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('ps'),
     ))!;
     expect(kept.diveId, isNull);
@@ -139,7 +141,8 @@ void main() {
     await hold(tester, ViewerUnlinkScope.dive);
     await save(tester);
 
-    final kept = (await tester.runAsync(
+    final kept = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('ps'),
     ))!;
     expect(kept.manualElapsedSeconds, 42);
@@ -151,7 +154,7 @@ void main() {
   ) async {
     await openUnlocked(tester);
     await hold(tester, ViewerUnlinkScope.dive);
-    await tester.runAsync(() async {
+    await databaseCall(tester, () async {
       await insertTestDive(
         id: 'd2',
         at: DateTime(2024, 1, 11, 9),
@@ -165,7 +168,7 @@ void main() {
       );
     });
     await settleViewer(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
 
     await save(tester);
 
@@ -175,10 +178,10 @@ void main() {
     );
     expect(coordinator.deleted, isEmpty);
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNotNull,
     );
-    expect(await tester.runAsync(() => eventCount(db)), mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
     expect(
       viewerUnlinkHeld(photoController(tester).session),
       isTrue,

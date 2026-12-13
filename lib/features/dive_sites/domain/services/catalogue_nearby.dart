@@ -80,24 +80,89 @@ CatalogueNearby catalogueNearby({
 }) {
   final origin = record.location;
   if (origin == null) return CatalogueNearby.empty;
+  final mine = _ownSitesNear(origin, userSites);
+  return CatalogueNearby(
+    yours: _ownWithin(mine),
+    builtIn: _recordsNear(origin, candidates, userSites, except: record.id),
+    here: mine
+        .where(
+          (site) =>
+              site.site.catalogueId == null &&
+              site.meters <= kCataloguePairRadiusMeters,
+        )
+        .firstOrNull,
+  );
+}
 
-  final mine = [
+/// What lies near the diver's own [site], as its Nearby card lists it
+/// (issue #5159): their other sites, and the built-in records they do not
+/// have, by the same rules and limits as a built-in record's page.
+///
+/// [site] is the site as its page reads it, which need not match its entry
+/// in [userSites], or be there at all, while that list reloads. It stands
+/// in for that entry: never listed, but its link and position still take
+/// its own records out of the built-in list. Nothing is named as the same
+/// place ([CatalogueNearby.here] stays null): that is for a record's page,
+/// to point at the site that stands for it.
+CatalogueNearby siteNearby({
+  required DiveSite site,
+  required List<CatalogueSite> candidates,
+  required List<SiteWithDiveCount> userSites,
+}) {
+  final origin = site.location;
+  if (origin == null) return CatalogueNearby.empty;
+  final others = [
     for (final entry in userSites)
-      if (entry.site.location case final location?)
-        NearbyOwnSite(
-          site: entry.site,
-          diveCount: entry.diveCount,
-          meters: distanceMeters(origin, location),
-        ),
-  ]..sort((a, b) => a.meters.compareTo(b.meters));
+      if (entry.site.id != site.id) entry,
+  ];
+  return CatalogueNearby(
+    yours: _ownWithin(_ownSitesNear(origin, others)),
+    // Every site of the diver's, this one included, takes its records out
+    // of the list: the one it was added from, or the one it sits on.
+    builtIn: _recordsNear(origin, candidates, [
+      ...others,
+      SiteWithDiveCount(site: site, diveCount: 0),
+    ]),
+  );
+}
 
+/// The diver's sites with coordinates, each with its distance from
+/// [origin], nearest first.
+List<NearbyOwnSite> _ownSitesNear(
+  GeoPoint origin,
+  List<SiteWithDiveCount> userSites,
+) => [
+  for (final entry in userSites)
+    if (entry.site.location case final location?)
+      NearbyOwnSite(
+        site: entry.site,
+        diveCount: entry.diveCount,
+        meters: distanceMeters(origin, location),
+      ),
+]..sort((a, b) => a.meters.compareTo(b.meters));
+
+/// Of [mine], nearest first, the ones a Nearby card lists.
+List<NearbyOwnSite> _ownWithin(List<NearbyOwnSite> mine) => mine
+    .where((site) => site.meters <= kCatalogueNearbyRadiusMeters)
+    .take(kCatalogueNearbyOwnLimit)
+    .toList();
+
+/// The built-in records of [candidates] a Nearby card lists around
+/// [origin]: none the diver has or sits on, nor the record [except]; dive
+/// sites first, then charted wrecks and reefs, each nearest first.
+List<NearbyRecord> _recordsNear(
+  GeoPoint origin,
+  List<CatalogueSite> candidates,
+  List<SiteWithDiveCount> userSites, {
+  String? except,
+}) {
   final offered = offerableCatalogueSites(candidates, [
     for (final entry in userSites) entry.site,
   ], byPosition: true);
   final others =
       [
             for (final candidate in offered)
-              if (candidate.id != record.id)
+              if (candidate.id != except)
                 if (candidate.location case final location?)
                   NearbyRecord(
                     record: candidate,
@@ -107,22 +172,8 @@ CatalogueNearby catalogueNearby({
           .where((other) => other.meters <= kCatalogueNearbyRadiusMeters)
           .toList()
         ..sort((a, b) => a.meters.compareTo(b.meters));
-
-  return CatalogueNearby(
-    yours: mine
-        .where((site) => site.meters <= kCatalogueNearbyRadiusMeters)
-        .take(kCatalogueNearbyOwnLimit)
-        .toList(),
-    builtIn: [
-      ...others.where((other) => other.record.kind == CatalogueKind.site),
-      ...others.where((other) => other.record.kind == CatalogueKind.register),
-    ].take(kCatalogueNearbyRecordLimit).toList(),
-    here: mine
-        .where(
-          (site) =>
-              site.site.catalogueId == null &&
-              site.meters <= kCataloguePairRadiusMeters,
-        )
-        .firstOrNull,
-  );
+  return [
+    ...others.where((other) => other.record.kind == CatalogueKind.site),
+    ...others.where((other) => other.record.kind == CatalogueKind.register),
+  ].take(kCatalogueNearbyRecordLimit).toList();
 }

@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:video_player/video_player.dart';
 
-import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -26,23 +24,17 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Whether a face box can be placed on [item] here (issue #1745). A photo
 /// needs its size known, to map a tap onto it. A video also needs a player
-/// that is ready on this device: Linux has no video player, a connector
-/// video only ever shows its poster, and a missing file never loads. Where
-/// it cannot, tag mode offers only "Tag without a spot".
-///
-/// [linux] overrides the platform check, for tests.
+/// that is ready on this device: a connector video only ever shows its
+/// poster, and a missing file never loads. Where it cannot, tag mode offers
+/// only "Tag without a spot".
 bool canPlaceSpot(
   MediaItem item, {
   required bool videoReady,
   required Size? imageSize,
-  bool? linux,
 }) {
   if (imageSize == null || imageSize.isEmpty) return false;
   if (!item.isVideo) return true;
-  final onLinux = linux ?? (!kIsWeb && HostPlatform.isLinux);
-  return videoReady &&
-      !onLinux &&
-      item.sourceType != MediaSourceType.serviceConnector;
+  return videoReady && item.sourceType != MediaSourceType.serviceConnector;
 }
 
 /// What the gallery's pages need from the viewer's tag mode: whether it is

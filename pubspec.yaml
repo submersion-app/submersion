@@ -1,7 +1,7 @@
 name: submersion
 description: An open-source dive logging application for scuba divers.
 publish_to: 'none'
-version: 1.8.8+136
+version: 1.8.9+137
 
 environment:
   # The language version stays at 3.10: raising this floor moves every file
@@ -69,6 +69,11 @@ dependencies:
   # video_player has no Windows player of its own; this federated
   # implementation plays through Windows Media Foundation (#3548).
   video_player_win: ^3.3.1
+  # Nor one for Linux; this one plays through libmpv, registered on Linux
+  # only at startup (#5195). media_kit_video's Linux plugin links the
+  # system libmpv; the libs package switches that build on.
+  video_player_media_kit: ^2.0.0
+  media_kit_libs_linux: ^1.2.1
 
   # Networking
   http: ^1.5.0

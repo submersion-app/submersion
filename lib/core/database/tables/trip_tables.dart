@@ -58,6 +58,24 @@ class Trips extends Table {
   /// that no longer names a qualifying photo as no cover.
   TextColumn get coverMediaId => text().nullable()();
 
+  /// v440: the trip's own visibility scale (issue #5543), a
+  /// `VisibilityScalePreset` name; null is "Use my default", the diver's
+  /// scales. A side trip with none reads its valid parent's.
+  TextColumn get visibilityScale => text().nullable()();
+
+  /// v440: the trip's Custom Excellent threshold in metres, read only while
+  /// [visibilityScale] is `custom` and kept when it moves off, as the
+  /// diver's custom thresholds are.
+  RealColumn get visibilityExcellentM => real().nullable()();
+
+  /// v440: the trip's Custom Good threshold in metres, below the Excellent
+  /// one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityGoodM => real().nullable()();
+
+  /// v440: the trip's Custom Moderate threshold in metres, above 0 and
+  /// below the Good one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityModerateM => real().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -4378,7 +4378,6 @@
     }
   },
   "dashboard_quickActions_logDive": "Log Dive",
-  "dashboard_quickActions_planDive": "Plan Dive",
   "dashboard_recentDives_empty": "No dives logged yet",
   "dashboard_recentDives_noProfileData": "No profile data for this dive",
   "dashboard_recentDives_profileLoadError": "Couldn't load the dive profile",
@@ -4934,6 +4933,7 @@
   "diveLog_detail_label_buddy": "Buddy",
   "diveLog_detail_label_currentDirection": "Current Direction",
   "diveLog_detail_label_currentStrength": "Current Strength",
+  "diveLog_detail_label_exposureProtection": "Exposure protection",
   "diveLog_detail_label_diveComputer": "Dive Computer",
   "diveLog_detail_label_serialNumber": "Serial Number",
   "diveLog_detail_label_firmwareVersion": "Firmware Version",
@@ -5158,6 +5158,16 @@
   "diveLog_edit_customFieldKey": "Key",
   "diveLog_edit_customFieldValue": "Value",
   "diveLog_edit_equipmentCaption": "Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.",
+  "diveLog_edit_exposureProtectionCaption": "What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.",
+  "diveLog_edit_exposureProtectionFromGear": "Set by {suit} in this dive's gear.",
+  "@diveLog_edit_exposureProtectionFromGear": {
+    "description": "Caption under exposure protection when a suit in the dive's gear sets it",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
   "diveLog_edit_errorLoadingDiveTypes": "Error loading dive types: {error}",
   "diveLog_edit_gasSwitches_caption": "When you changed cylinders. Deco, tissue loading and per-cylinder SAC follow these switches.",
   "diveLog_edit_gasSwitches_startsOn": "Starts on {tank}",
@@ -5234,6 +5244,7 @@
   "diveLog_edit_label_bottomTime": "Bottom Time",
   "diveLog_edit_label_currentDirection": "Current Direction",
   "diveLog_edit_label_currentStrength": "Current Strength",
+  "diveLog_edit_label_exposureProtection": "Exposure protection",
   "diveLog_edit_label_diveTypes": "Dive Types",
   "diveLog_edit_label_diveNumber": "Dive #",
   "diveLog_edit_label_diveName": "Name",
@@ -5255,6 +5266,12 @@
   "diveLog_edit_label_visibility": "Visibility",
   "diveLog_edit_visibility_modeRange": "Range",
   "diveLog_edit_visibility_modePrecise": "Precise",
+  "diveLog_visibility_scaleFromTrip": "{scale} scale (from trip)",
+  "@diveLog_visibility_scaleFromTrip": {"description": "Line under the dive form visibility input naming the visibility scale in use when the dive's trip sets it; {scale} is a scale name such as Tropical", "placeholders": {"scale": {"type": "String"}}},
+  "diveLog_visibility_scaleFromParentTrip": "{scale} scale (from {trip})",
+  "@diveLog_visibility_scaleFromParentTrip": {"description": "Line under the dive form visibility input when the dive is on a side trip that takes its visibility scale from the larger trip named {trip}; {scale} is a scale name such as Tropical", "placeholders": {"scale": {"type": "String"}, "trip": {"type": "String"}}},
+  "diveLog_visibility_scaleOwn": "{scale} scale",
+  "@diveLog_visibility_scaleOwn": {"description": "Line under the dive form visibility input naming the diver's own visibility scale in use, when no trip sets one; {scale} is a scale name such as Cold water", "placeholders": {"scale": {"type": "String"}}},
   "diveLog_edit_label_waterTemp": "Water Temp",
   "diveLog_edit_label_waterType": "Water Type",
   "diveLog_edit_label_weightName": "Name (optional)",
@@ -5817,7 +5834,7 @@
     "description": "Shown when a new dive opened from a logbook scan cannot hold the scanned page photo; the dive has not been saved yet"
   },
   "diveLog_listPage_bottomSheet_logManually": "Log Dive Manually",
-  "diveLog_listPage_bottomSheet_planDive": "Plan a dive",
+  "diveLog_listPage_bottomSheet_planDive": "Log in advance",
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Fill in the details now, add the dive computer data later",
   "diveLog_listPage_fab_addDive": "Add Dive",
   "diveLog_listPage_fab_logDive": "Log Dive",
@@ -8525,7 +8542,7 @@
   "diveSites_builtInPage_about": "About",
   "@diveSites_builtInPage_about": {"description": "Built-in site page card title: what the catalogue says about the site"},
   "diveSites_builtInPage_nearbyYours": "Your sites",
-  "@diveSites_builtInPage_nearbyYours": {"description": "Built-in site page, Nearby card: heading of the diver's own sites"},
+  "@diveSites_builtInPage_nearbyYours": {"description": "Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites"},
   "diveSites_builtInPage_source": "Source",
   "@diveSites_builtInPage_source": {"description": "Built-in site page card title and link label: where the record came from"},
   "diveSites_builtInPage_credit": "Credit: {credit}",
@@ -9421,6 +9438,11 @@
   "enum_currentStrength_moderate": "Moderate",
   "enum_currentStrength_none": "None",
   "enum_currentStrength_strong": "Strong",
+  "enum_exposureProtection_none": "None",
+  "enum_exposureProtection_shorty": "Shorty",
+  "enum_exposureProtection_wetsuit": "Wetsuit",
+  "enum_exposureProtection_semiDry": "Semi-dry",
+  "enum_exposureProtection_drysuit": "Drysuit",
   "enum_diveMode_ccr": "Closed Circuit Rebreather",
   "enum_diveMode_gauge": "Gauge",
   "enum_diveMode_oc": "Open Circuit",
@@ -16445,6 +16467,7 @@
   "siteDetailSection_features_description": "Features marked on the site map",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
+  "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
   "siteDetailSection_marineLife_description": "Species seen at this site",
   "siteDetailSection_media_description": "Photos, videos and documents attached to the site",
   "siteDetailSection_divePhotos_description": "Media from the dives logged at this site",
@@ -18600,7 +18623,7 @@
   "settings_speciesId_entrySubtitle": "Suggest the species in your photos and videos",
   "settings_speciesId_entrySubtitlePhotos": "Suggest the species in your photos",
   "@settings_speciesId_entrySubtitlePhotos": {
-    "description": "The settings entry subtitle on Linux, where the app has no video player and only photos are looked at."
+    "description": "The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at."
   },
   "speciesId_downloadPrompt_title": "Identify species in your photos and videos",
   "speciesId_downloadPrompt_titlePhotos": "Identify species in your photos",
@@ -18617,6 +18640,10 @@
   "settings_speciesId_introPhotos": "Suggests the species in your photos. Runs on this device. Your photos never leave it.",
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
+  },
+  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "@settings_speciesId_linuxFfmpegHint": {
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
@@ -22378,6 +22405,26 @@
   "trips_edit_appBar_add": "Add Trip",
   "trips_edit_durationDays": "{days, plural, =1{{days} day} other{{days} days}}",
   "trips_edit_hint_liveaboardName": "e.g., MY Blue Force One",
+  "trips_edit_label_visibilityScale": "Visibility scale",
+  "@trips_edit_label_visibilityScale": {"description": "Label of the trip setting choosing which visibility scale (Tropical, Temperate, Cold water, Custom) the trip's dives are rated on"},
+  "trips_visibilityScale_useDefault": "Use my default",
+  "@trips_visibilityScale_useDefault": {"description": "Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings"},
+  "trips_visibilityScale_useDefaultSubtitle": "Your scales from Settings, by water type",
+  "@trips_visibilityScale_useDefaultSubtitle": {"description": "Explains the Use my default trip visibility scale choice"},
+  "trips_visibilityScale_intro": "Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip's dives. Saving offers to re-rate dives already rated with a chip.",
+  "@trips_visibilityScale_intro": {"description": "Intro at the top of the trip visibility scale picker"},
+  "trips_visibilityReRate_title": "Re-rate visibility?",
+  "@trips_visibilityReRate_title": {"description": "Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale"},
+  "trips_visibilityReRate_body": "Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?",
+  "@trips_visibilityReRate_body": {"description": "Body of the dialog offered after a trip's visibility scale changes"},
+  "trips_visibilityReRate_line": "{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})",
+  "@trips_visibilityReRate_line": {"description": "One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale", "placeholders": {"band": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "count": {"type": "int"}}},
+  "trips_visibilityReRate_apply": "Re-rate dives",
+  "@trips_visibilityReRate_apply": {"description": "Button of the re-rate dialog that rewrites the dives' visibility ranges on the trip's new scale"},
+  "trips_visibilityReRate_keep": "Keep as logged",
+  "@trips_visibilityReRate_keep": {"description": "Button of the re-rate dialog that leaves the dives' stored visibility as it is"},
+  "trips_visibilityReRate_done": "{count, plural, one{Re-rated {count} dive} other{Re-rated {count} dives}}",
+  "@trips_visibilityReRate_done": {"description": "Snackbar after dives were re-rated on a trip's new visibility scale", "placeholders": {"count": {"type": "int"}}},
   "trips_edit_hint_location": "e.g., Egypt, Red Sea",
   "trips_edit_hint_notes": "Any additional notes about this trip",
   "trips_edit_hint_resortName": "e.g., Marsa Shagra",
@@ -22468,7 +22515,7 @@
   "trips_picker_newTrip": "New Trip",
   "trips_picker_noSelection": "No trip selected",
   "trips_picker_sheetTitle": "Select Trip",
-  "trips_detail_dives_planDive": "Plan dive",
+  "trips_detail_dives_planDive": "Log a dive in advance",
   "trips_picker_section_diveDate": "On this dive's date",
   "trips_picker_section_otherTrips": "Other trips",
   "trips_picker_searchHint": "Search trips",
@@ -25915,6 +25962,10 @@
   "diveLog_edit_label_windDirection": "Wind Direction",
   "diveLog_edit_label_cloudCover": "Cloud Cover",
   "diveLog_edit_label_precipitation": "Precipitation",
+  "diveLog_edit_label_weatherConditions": "Weather Conditions",
+  "@diveLog_edit_label_weatherConditions": {
+    "description": "Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor"
+  },
   "diveLog_edit_label_humidity": "Humidity",
   "diveLog_edit_label_weatherDescription": "Weather Description",
   "diveLog_edit_button_fetchWeather": "Fetch Weather",
@@ -25928,6 +25979,10 @@
   "diveLog_detail_label_windDirection": "Wind Direction",
   "diveLog_detail_label_cloudCover": "Cloud Cover",
   "diveLog_detail_label_precipitation": "Precipitation",
+  "diveLog_detail_label_weatherConditions": "Weather Conditions",
+  "@diveLog_detail_label_weatherConditions": {
+    "description": "Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail"
+  },
   "diveLog_detail_label_humidity": "Humidity",
   "diveLog_detail_label_weatherDescription": "Description",
   "diveLog_detail_weatherSourceOpenMeteo": "via Open-Meteo",
@@ -25950,6 +26005,22 @@
   "enum_precipitation_snow": "Snow",
   "enum_precipitation_sleet": "Sleet",
   "enum_precipitation_hail": "Hail",
+  "enum_weatherCondition_fog": "Fog",
+  "@enum_weatherCondition_fog": {
+    "description": "A weather condition on a dive: fog"
+  },
+  "enum_weatherCondition_haze": "Haze",
+  "@enum_weatherCondition_haze": {
+    "description": "A weather condition on a dive: haze (dry, hazy air)"
+  },
+  "enum_weatherCondition_storm": "Storm",
+  "@enum_weatherCondition_storm": {
+    "description": "A weather condition on a dive: storm (strong wind)"
+  },
+  "enum_weatherCondition_thunderstorm": "Thunderstorm",
+  "@enum_weatherCondition_thunderstorm": {
+    "description": "A weather condition on a dive: thunderstorm"
+  },
   "columnConfig_title": "Dive Details List Fields",
   "columnConfig_viewMode": "View Mode",
   "columnConfig_visibleColumns": "Visible Columns",
@@ -28094,6 +28165,7 @@
   "insights_suitType_style_shorty": "shorty",
   "insights_suitType_style_twoPiece": "two-piece",
   "insights_suitType_style_semiDry": "semi-dry",
+  "insights_suitType_none": "No suit",
   "diveLog_filter_sectionSuitThickness": "Suit thickness (mm)",
   "diveLog_filter_sectionGearAttributes": "Gear attributes",
   "diveLog_filter_gearCategory": "Gear category",
@@ -30712,6 +30784,10 @@
   "enum_diveField_windSpeed": "Wind Speed",
   "enum_diveField_cloudCover": "Cloud Cover",
   "enum_diveField_precipitation": "Precipitation",
+  "enum_diveField_weatherConditions": "Weather Conditions",
+  "@enum_diveField_weatherConditions": {
+    "description": "Dive list column: the weather conditions (fog, haze, storm, thunderstorm)"
+  },
   "enum_diveField_humidity": "Humidity",
   "enum_diveField_weatherDescription": "Weather",
   "enum_diveField_surfaceConditions": "Surface Conditions",
@@ -30775,6 +30851,10 @@
   "enum_diveField_windSpeed_short": "Wind",
   "enum_diveField_cloudCover_short": "Cloud",
   "enum_diveField_precipitation_short": "Precip",
+  "enum_diveField_weatherConditions_short": "Conditions",
+  "@enum_diveField_weatherConditions_short": {
+    "description": "Short dive list column header for the weather conditions"
+  },
   "enum_diveField_humidity_short": "Humid",
   "tableEditor_skip_ambiguousRow": "{key} names more than one row",
   "@tableEditor_skip_ambiguousRow": {"placeholders": {"key": {"type": "String"}}},
@@ -30851,6 +30931,8 @@
   "enum_diveField_scrubberType_short": "Scrubber",
   "enum_diveField_scrubberDuration": "Scrubber Duration",
   "enum_diveField_scrubberDuration_short": "Scrubber Min",
+  "enum_diveField_exposureProtection": "Exposure Protection",
+  "enum_diveField_exposureProtection_short": "Suit",
   "enum_diveField_weatherDescription_short": "Weather",
   "enum_diveField_surfaceConditions_short": "Surface",
   "enum_diveField_primaryGas_short": "Gas",
@@ -36714,6 +36796,14 @@
   "@insights_conditions_precipitation_subtitle": {
     "description": "Subtitle of the precipitation card"
   },
+  "insights_conditions_weatherConditions_title": "Weather Conditions",
+  "@insights_conditions_weatherConditions_title": {
+    "description": "Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)"
+  },
+  "insights_conditions_weatherConditions_subtitle": "Fog, haze and storms on your dives; a dive with several counts under each",
+  "@insights_conditions_weatherConditions_subtitle": {
+    "description": "Subtitle of the weather conditions card; a dive with more than one condition is counted once under each"
+  },
   "insights_conditions_windSpeed_title": "Wind Speed",
   "@insights_conditions_windSpeed_title": {
     "description": "Title of the card counting dives per wind-speed band"
@@ -38355,6 +38445,12 @@
   "@query_dives_excludedFromStats": {"description": "Field label in the query builder"},
   "query_dives_exitMethod": "Exit method",
   "@query_dives_exitMethod": {"description": "Field label in the query builder"},
+  "query_dives_exposureProtection": "Exposure protection",
+  "@query_dives_exposureProtection": {"description": "Field label in the query builder"},
+  "query_dives_weatherConditions": "Weather conditions",
+  "@query_dives_weatherConditions": {
+    "description": "Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)"
+  },
   "query_dives_favorite": "Favorite",
   "@query_dives_favorite": {"description": "Field label in the query builder"},
   "query_dives_gasCount": "Number of cylinders",
@@ -39044,6 +39140,10 @@
   "@rules_field_cloudCover": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_precipitation": "precipitation",
   "@rules_field_precipitation": {"description": "Lower-case dive field name used in rule actions and change lists"},
+  "rules_field_weatherConditions": "weather conditions",
+  "@rules_field_weatherConditions": {
+    "description": "Rule action field: the weather conditions of a dive, in a sentence"
+  },
   "rules_field_humidity": "humidity",
   "@rules_field_humidity": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_weatherDescription": "weather description",
@@ -40065,6 +40165,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
+  "@changeLog_label_visibilityReRate": {
+    "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
+  },
   "changeLog_label_updatePlannedDives": "Updated planned dives",
   "@changeLog_label_updatePlannedDives": {
     "description": "Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries."
@@ -40649,7 +40753,9 @@
   "info_insights_airTempTrend_summary": "The air temperature logged on each dive over time.",
   "info_insights_weightTrend_summary": "The lead carried on each dive over time.",
   "info_insights_gasMix_summary": "How many dives used each gas mix as their bottom gas.",
-  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive, counted from the cylinders' logged roles.",
+  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
+  "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
+  "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",
@@ -41214,7 +41320,7 @@
   "trips_siteWishes_progress": "{done} of {total} done",
   "@trips_siteWishes_progress": {"description": "Trip site wish list: how many sites are dived or ticked off", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "trips_siteWishes_add": "Add site",
-  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.",
+  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.",
   "trips_siteWishes_errorLoading": "Could not load the sites to dive",
   "trips_siteWishes_state_wished": "Not planned yet",
   "trips_siteWishes_state_planned": "Planned for {date}",
@@ -41226,7 +41332,7 @@
   "@trips_siteWishes_state_divedTimes": {"description": "Trip site wish list: a site dived more than once on the trip", "placeholders": {"count": {"type": "int"}}},
   "trips_siteWishes_divedTooltip": "A dive logged here ticks this off",
   "trips_siteWishes_menuTooltip": "Site options",
-  "trips_siteWishes_planDive": "Plan a dive here",
+  "trips_siteWishes_planDive": "Log a dive here in advance",
   "trips_siteWishes_openDive": "Open dive",
   "trips_siteWishes_openPlannedDive": "Open planned dive",
   "trips_siteWishes_openSite": "Open site",

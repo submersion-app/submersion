@@ -626,7 +626,7 @@ sudo apt-get update
 sudo apt-get install -y \
   clang cmake ninja-build pkg-config \
   libgtk-3-dev liblzma-dev libstdc++-12-dev \
-  libsqlite3-dev libsecret-1-dev
+  libsqlite3-dev libsecret-1-dev libmpv-dev
 ```
 
 **Fedora:**
@@ -635,7 +635,7 @@ sudo apt-get install -y \
 sudo dnf install -y \
   clang cmake ninja-build pkg-config \
   gtk3-devel xz-devel libstdc++-devel \
-  sqlite-devel libsecret-devel
+  sqlite-devel libsecret-devel mpv-devel
 ```
 
 **Arch Linux:**
@@ -643,7 +643,7 @@ sudo dnf install -y \
 ```bash
 sudo pacman -S --needed \
   clang cmake ninja pkg-config \
-  gtk3 xz sqlite libsecret
+  gtk3 xz sqlite libsecret mpv
 ```
 
 Then build:

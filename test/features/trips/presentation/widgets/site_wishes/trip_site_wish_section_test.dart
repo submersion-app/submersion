@@ -128,7 +128,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('trip-site-wish-menu-a')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan a dive here'), findsOneWidget);
+    expect(find.text('Log a dive here in advance'), findsOneWidget);
     expect(find.text('Remove from list'), findsNothing);
   });
 

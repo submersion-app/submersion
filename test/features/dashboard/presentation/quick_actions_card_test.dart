@@ -67,10 +67,10 @@ void main() {
   });
 
   group('Swap with a buddy (issue #4591)', () {
-    testWidgets('sits between Plan Dive and Insights', (tester) async {
+    testWidgets('sits between Dive Planner and Insights', (tester) async {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      final plan = tester.getTopLeft(find.text('Plan Dive')).dy;
+      final plan = tester.getTopLeft(find.text('Dive Planner')).dy;
       final swap = tester.getTopLeft(find.text('Swap with a buddy')).dy;
       final insights = tester.getTopLeft(find.text('Insights')).dy;
       expect(plan, lessThan(swap));
@@ -97,7 +97,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Swap with a buddy'), findsNothing);
-      // The swap's gap goes with it: Plan Dive and Insights sit one 8 px
+      // The swap's gap goes with it: Dive Planner and Insights sit one 8 px
       // gap apart, as they did before the swap was added.
       Finder button(String label) => find.ancestor(
         of: find.text(label),
@@ -105,7 +105,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(button('Insights')).dy -
-            tester.getBottomLeft(button('Plan Dive')).dy,
+            tester.getBottomLeft(button('Dive Planner')).dy,
         8,
       );
     });
@@ -118,7 +118,7 @@ void main() {
     expect(find.text('Quick Actions'), findsOneWidget);
     final labels = [
       'Log Dive',
-      'Plan Dive',
+      'Dive Planner',
       'Swap with a buddy',
       'Insights',
       'Tracks',
@@ -161,7 +161,7 @@ void main() {
   }
 
   for (final (label, page) in [
-    ('Plan Dive', 'PLANNER-PAGE'),
+    ('Dive Planner', 'PLANNER-PAGE'),
     ('Insights', 'INSIGHTS-PAGE'),
     ('Emergency card', 'EMERGENCY-PAGE'),
   ]) {

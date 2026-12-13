@@ -1,3 +1,5 @@
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/constants/enums.dart' hide Visibility;
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -27,7 +29,10 @@ class SuuntoJournalWriter {
     SpeciesRepository? species,
     Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)?
     readWaterTypes,
+    Future<Map<String, VisibilityScale>> Function(List<String> diveIds)?
+    readTripScales,
   }) : _readWaterTypes = readWaterTypes ?? readDiveWaterTypesFor,
+       _readTripScales = readTripScales ?? readDiveTripVisibilityScalesFor,
        _fill = fill ?? DiveFillIfEmptyRepository(),
        _centers = centers ?? DiveCenterRepository(),
        _dives = dives ?? DiveRepository(),
@@ -40,6 +45,10 @@ class SuuntoJournalWriter {
   /// Reads a dive's water type, to pick its visibility scale (issue #5212).
   final Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)
   _readWaterTypes;
+
+  /// Reads the scale a dive's trip lends it (issue #5543).
+  final Future<Map<String, VisibilityScale>> Function(List<String> diveIds)
+  _readTripScales;
   final DiveCenterRepository _centers;
   final DiveRepository _dives;
   final SpeciesRepository _species;
@@ -51,6 +60,17 @@ class SuuntoJournalWriter {
       return (await _readWaterTypes([diveId]))[diveId]?.effective;
     } catch (e) {
       _log.warning('Could not read the water type of $diveId: $e');
+      return null;
+    }
+  }
+
+  /// [diveId]'s trip scale, or null (its water type's scale) when it has
+  /// none or it cannot be read.
+  Future<VisibilityScale?> _tripScale(String diveId) async {
+    try {
+      return (await _readTripScales([diveId]))[diveId];
+    } catch (e) {
+      _log.warning('Could not read the trip scale of $diveId: $e');
       return null;
     }
   }
@@ -89,7 +109,11 @@ class SuuntoJournalWriter {
     };
     if (band != null) {
       await _try('visibility', diveId, () async {
-        final scale = scales.forWaterType(await _effectiveWaterType(diveId));
+        final scale = effectiveVisibilityScale(
+          diverScales: scales,
+          waterType: await _effectiveWaterType(diveId),
+          tripScale: await _tripScale(diveId),
+        );
         await _fill.fillVisibilityRangeIfEmpty(diveId, scale.rangeFor(band));
       });
     }
