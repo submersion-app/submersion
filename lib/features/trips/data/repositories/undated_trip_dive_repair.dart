@@ -1,6 +1,8 @@
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart';
 
 /// Dates every trip that has no dates but holds dives, from those dives,
@@ -27,4 +29,35 @@ Future<List<TripDateStretch>> repairUndatedTripsWithDives(
   return stretchTripsToCoverDives(db, sync, [
     for (final r in rows) r.read<String>('id'),
   ], now: now);
+}
+
+/// What a save of [trip]'s row leaves to do about its dates (issue #5287):
+/// a trip with dates fills the checklist due dates its template offsets
+/// name, and one with none that still holds dives takes their days, since
+/// dives win. Run inside the save's transaction; stamped for sync.
+Future<void> afterTripDatesSaved(
+  AppDatabase db,
+  SyncRepository sync,
+  domain.Trip trip, {
+  required int now,
+}) async {
+  if (trip.startDate case final start?) {
+    await fillChecklistDueDatesFromOffsets(
+      db,
+      trip.id,
+      start,
+      sync: sync,
+      now: now,
+    );
+    return;
+  }
+  final diveIds = [
+    for (final row
+        in await (db.selectOnly(db.dives)
+              ..addColumns([db.dives.id])
+              ..where(db.dives.tripId.equals(trip.id)))
+            .get())
+      row.read(db.dives.id)!,
+  ];
+  await stretchTripsToCoverDives(db, sync, diveIds, now: now);
 }

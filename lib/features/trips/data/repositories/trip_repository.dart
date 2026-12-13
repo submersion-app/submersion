@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:submersion/features/checklists/data/repositories/checklist_due_offsets.dart';
+import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
@@ -278,27 +278,7 @@ class TripRepository {
             updatedAt: Value(now),
           ),
         );
-        // A trip given dates fills the checklist due dates its template
-        // offsets name; one left with no dates but holding dives takes
-        // their days, since dives win (issue #5287).
-        if (trip.startDate case final start?) {
-          await fillChecklistDueDatesFromOffsets(
-            _db,
-            trip.id,
-            start,
-            sync: _syncRepository,
-            now: now,
-          );
-        } else {
-          await stretchTripsToCoverDives(_db, _syncRepository, [
-            for (final row
-                in await (_db.selectOnly(_db.dives)
-                      ..addColumns([_db.dives.id])
-                      ..where(_db.dives.tripId.equals(trip.id)))
-                    .get())
-              row.read(_db.dives.id)!,
-          ], now: now);
-        }
+        await afterTripDatesSaved(_db, _syncRepository, trip, now: now);
         // A side trip moved to another larger trip, or made a trip of its
         // own, drops its dives' links to the old larger trip's cylinders
         // (issue #3658). After the write, so the rule reads the new parent.

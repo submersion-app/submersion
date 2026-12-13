@@ -151,7 +151,9 @@ into exports.
   (compact, dense). In the table view, which has no section headers,
   undated rows come first under a date sort and the date cells read `--`,
   as every empty table cell does (builder's call: the table adapter has no
-  localisation, and `--` is its one empty value).
+  localisation, and `--` is its one empty value). Clicking a date column
+  header sorts with the shared table rule, empty values last in either
+  direction, as every table in the app does.
 - No upcoming stripe or countdown banner on an undated row.
 - Side trips: an undated side trip under a dated parent nests under its
   parent as today. A dated side trip of an undated parent nests under the
