@@ -101,7 +101,17 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
   if (swissSource == null) return null;
   try {
     final db = LocalCacheDatabaseService.instance.database;
-    return BathymetryRepository(
+    late final BathymetryRepository repository;
+    final lakePack = LakePackSource(
+      locator: () => ref.read(lakeLocatorProvider.future),
+      tiles: () => ref.read(lakeTileRepositoryProvider.future),
+      // Grids of lake revisions no longer published go when a manifest is
+      // first seen; cached rows never expire on their own.
+      onManifest: (manifest) => repository.clearStaleLakePackRows(
+        LakePackSource.gridSourceIds(manifest),
+      ),
+    );
+    return repository = BathymetryRepository(
       db: db,
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
@@ -115,10 +125,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         // and is never fetched), then global GMRT, then the coarse
         // public-domain fallback.
         sources: [
-          LakePackSource(
-            locator: () => ref.read(lakeLocatorProvider.future),
-            tiles: () => ref.read(lakeTileRepositoryProvider.future),
-          ),
+          lakePack,
           swissSource,
           NoaaDemSource(),
           EmodnetSource(),

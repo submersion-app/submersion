@@ -3,6 +3,7 @@ import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 
 /// Deletes every cached swissBATHY3D row: the tile cache AND this source's
 /// rows in the outer, quantized [BathymetryCache] together. Deleting only
@@ -15,6 +16,8 @@ final swissBathyClearProvider = Provider<Future<void> Function()>((ref) {
     final repo = ref.read(bathymetryRepositoryProvider);
     await tileCache?.clearAll();
     await repo?.clearBySource(SwissBathy3dSource.sourceId);
+    // The Swiss lakes now come from the lake pack (issue #1511) first.
+    await repo?.clearLakePackRows();
     _invalidateAfterCacheChange(ref);
   };
 });
@@ -69,6 +72,14 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
+        // With the lake pack readable, the per-site loop takes Swiss lake
+        // grids from it (issue #1511): warming the swisstopo zips would
+        // only download what is not used.
+        try {
+          if (await ref.read(lakeLocatorProvider.future) != null) return;
+        } on Object {
+          // Pack unreachable now: warm the swisstopo tiles as before.
+        }
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
           isCancelled: isCancelled,

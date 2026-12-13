@@ -7,6 +7,7 @@ import 'package:image/image.dart' as img;
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
@@ -30,10 +31,32 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
+    this.onManifest,
     this.targetCells = 1024,
     this.maxCells = 2048,
+    this.maxTiles = 64,
   }) : _locator = locator,
        _tiles = tiles;
+
+  /// Called once for every manifest this source reads, e.g. to drop cached
+  /// grids of revisions no longer published.
+  final Future<void> Function(LakePackManifest manifest)? onManifest;
+
+  /// At most this many tiles per grid: a coarser zoom is taken before more.
+  final int maxTiles;
+
+  LakePackManifest? _seenManifest;
+
+  /// The grid source id of [water]: origin source (for the caption), water
+  /// and archive revision (so grids of an old revision can be dropped).
+  static String gridSourceId(LakeWater water) =>
+      '$gridSourcePrefix${water.sourceId}:${water.id}:'
+      '${water.asset.sha256.substring(0, 12)}';
+
+  /// Every grid source id the [manifest] can produce.
+  static Set<String> gridSourceIds(LakePackManifest manifest) => {
+    for (final w in manifest.waters) gridSourceId(w),
+  };
 
   /// The resolver id; grids carry `lakepack:<origin source id>` so their
   /// caption names the survey and its licence.
@@ -63,15 +86,31 @@ class LakePackSource implements BathymetrySource {
   @override
   double get minKnownFraction => 0.0;
 
-  /// The locator, or null when the pack cannot be read now (offline,
-  /// unpublished): the resolver then moves on to the other sources.
+  /// The locator, or null when there is no usable pack (none published, a
+  /// newer schema). A pack that cannot be reached right now (network) throws
+  /// [BathymetryFetchException]: the resolver must not cache another
+  /// source's grid as final for a lake the pack covers.
   Future<LakeLocator?> _safeLocator() async {
+    final LakeLocator? locator;
     try {
-      return await _locator();
+      locator = await _locator();
     } on Object catch (e) {
-      _log.debug('Lake pack unavailable', error: e);
-      return null;
+      _log.debug('Lake pack unreachable', error: e);
+      throw BathymetryFetchException('lake pack unreachable: $e');
     }
+    if (locator != null && !identical(locator.manifest, _seenManifest)) {
+      _seenManifest = locator.manifest;
+      for (final s in locator.manifest.sources) {
+        lakePackSourceCaptions[s.id] = '${s.name} (${s.attribution})';
+      }
+      final callback = onManifest;
+      if (callback != null) {
+        callback(locator.manifest).catchError((Object e) {
+          _log.warning('Could not drop stale lake grids', error: e);
+        }).ignore();
+      }
+    }
+    return locator;
   }
 
   @override
@@ -105,8 +144,6 @@ class LakePackSource implements BathymetrySource {
     if (repo == null) {
       throw const BathymetryFetchException('lake tiles unavailable');
     }
-    final zoom = zoomFor(spanMeters, center.latitude, water);
-    final n = 1 << zoom;
     final half = spanMeters / 2;
     // The span in degrees, and the tile range covering it.
     final dLat = half / _metresPerDegree;
@@ -114,6 +151,20 @@ class LakePackSource implements BathymetrySource {
         half / (_metresPerDegree * math.cos(center.latitude * math.pi / 180));
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
+    var zoom = zoomFor(spanMeters, center.latitude, water);
+    int count(int z) {
+      final n = 1 << z;
+      return (_tileX(east, n) - _tileX(west, n) + 1) *
+          (_tileY(south, n) - _tileY(north, n) + 1);
+    }
+
+    while (zoom > water.minZoom && count(zoom) > maxTiles) {
+      zoom--;
+    }
+    if (count(zoom) > maxTiles) {
+      throw const BathymetryNoDataException('span too large for the pack');
+    }
+    final n = 1 << zoom;
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
@@ -152,7 +203,7 @@ class LakePackSource implements BathymetrySource {
       waterLevelM: water.waterLevelM,
       maxCells: maxCells,
     );
-    final grid = await Isolate.run(() => _buildDepthGrid(job));
+    final grid = await _decode(job);
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -161,11 +212,16 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: '$gridSourcePrefix${water.sourceId}',
+      sourceId: gridSourceId(water),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
     );
   }
+
+  /// Decodes on a background isolate. Static, so the closure sent there
+  /// holds nothing but the job (no client, no repository).
+  static Future<_Grid> _decode(_GridJob job) =>
+      Isolate.run(() => _buildDepthGrid(job));
 
   /// The coarsest zoom whose pixel is no larger than the span over
   /// [targetCells], within the archive's zoom range.

@@ -122,16 +122,45 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
-  test('a pack that cannot be read now is skipped, not an error', () async {
-    expect(
-      await source(locatorError: Exception('offline')).probe(inLake),
-      isNull,
+  test('a pack that cannot be reached now is a transient failure', () async {
+    // Not "does not cover": the resolver must not cache another source's
+    // grid as final for a lake the pack covers.
+    await expectLater(
+      source(locatorError: Exception('offline')).probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
     );
+  });
+
+  test('reports each manifest once and takes its captions', () async {
+    var calls = 0;
+    final locator = _locator();
+    final s = LakePackSource(
+      locator: () async => locator,
+      tiles: () async => _Repo(),
+      onManifest: (m) async => calls++,
+    );
+    await s.probe(inLake);
+    await s.probe(inLake);
+    expect(calls, 1);
+    expect(
+      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-test:x'),
+      'swissBATHY3D (© swisstopo)',
+    );
+  });
+
+  test('a wide span takes a coarser zoom rather than many tiles', () async {
+    final repo = _Repo();
+    await source(repo: repo).fetch(inLake, spanMeters: 8000);
+    expect(repo.reads, lessThanOrEqualTo(64));
   });
 
   test('fetches a depth grid: lake bed deep, shore unknown', () async {
     final grid = await source().fetch(inLake, spanMeters: 2000);
-    expect(grid.sourceId, 'lakepack:swissbathy3d');
+    expect(grid.sourceId, startsWith('lakepack:swissbathy3d:ch-test:'));
+    expect(
+      LakePackSource.gridSourceIds(_locator().manifest),
+      contains(grid.sourceId),
+    );
     expect(grid.rows, greaterThan(100));
     final depths = grid.depthsMeters.whereType<double>().toSet();
     expect(depths, {30.0});
@@ -170,13 +199,13 @@ void main() {
 
   test('captions name the survey and its licence holder', () {
     expect(
-      bathymetrySourceDisplayName('lakepack:swissbathy3d'),
+      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-a:1'),
       contains('swisstopo'),
     );
     expect(
-      bathymetrySourceDisplayName('lakepack:ktn-woerthersee'),
+      bathymetrySourceDisplayName('lakepack:ktn-woerthersee:at-w:1'),
       contains('Kärnten'),
     );
-    expect(bathymetrySourceDisplayName('lakepack:other'), 'other');
+    expect(bathymetrySourceDisplayName('lakepack:other:xx-y:1'), 'other');
   });
 }
