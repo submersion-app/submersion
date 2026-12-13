@@ -38,6 +38,27 @@ Future<PlanBlock?> tripProblem(WriteCheck check) async {
       'start_date, end_date: a trip has both dates or neither.',
     );
   }
+  // Dives win: a trip holding dives would take their days back at once,
+  // so clearing its dates is refused, as the edit page refuses it.
+  final tripId = check.id;
+  if (check.kind == ChangeKind.update &&
+      tripId != null &&
+      start == null &&
+      (check.values.containsKey('start_date') ||
+          check.values.containsKey('end_date')) &&
+      await DatabaseService.instance.database
+              .customSelect(
+                'SELECT 1 FROM dives WHERE trip_id = ? LIMIT 1',
+                variables: [Variable.withString(tripId)],
+              )
+              .getSingleOrNull() !=
+          null) {
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'start_date, end_date: a trip with dives keeps its dates; move its '
+      'dives to another trip first.',
+    );
+  }
   if (start != null && end != null && end.isBefore(start)) {
     return const PlanBlock(
       BlockReason.invalidValue,

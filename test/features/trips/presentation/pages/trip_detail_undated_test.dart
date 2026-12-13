@@ -68,4 +68,17 @@ void main() {
     await showTab(tester, l.trips_detail_tab_photos);
     expect(find.byTooltip(l.trips_photos_tooltip_scan), findsOneWidget);
   });
+
+  testWidgets('the pane header of an undated trip says its dates are not set', (
+    tester,
+  ) async {
+    await pumpTripPage(
+      tester,
+      trip: undated,
+      embedded: true,
+      size: const Size(1000, 1600),
+    );
+    expect(find.text('-- - --'), findsNothing);
+    expect(find.text(l.trips_list_datesNotSet), findsWidgets);
+  });
 }

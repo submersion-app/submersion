@@ -157,7 +157,7 @@ class CsvExportService {
   }
 
   /// Export trips to CSV format and share via system sheet.
-  Future<String> exportTripsToCsv(List<Trip> trips) => saveAndShareFile(
+  Future<String> exportTripsToCsv(List<Trip> trips) async => saveAndShareFile(
     generateTripsCsvContent(trips),
     'trips_export.csv',
     'text/csv',

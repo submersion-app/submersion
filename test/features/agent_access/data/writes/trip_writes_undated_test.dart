@@ -112,4 +112,23 @@ void main() {
         .getSingle();
     expect(row.data['due_offset_days'], isNull);
   });
+
+  test('a trip with dives keeps its dates', () async {
+    final id = (await h.run([
+      createOp('trips', {
+        'name': 'Red Sea',
+        'start_date': '2024-03-10',
+        'end_date': '2024-03-12',
+      }),
+    ])).created.single.id;
+    await db.customStatement("UPDATE dives SET trip_id = ? WHERE id = 'd1'", [
+      id,
+    ]);
+
+    final plan = await h.preview([
+      updateOp('trips', id, {'start_date': null, 'end_date': null}),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
 }
