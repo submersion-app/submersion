@@ -19,6 +19,9 @@ import 'package:submersion/features/bathymetry/data/swiss_lake_depth_service.dar
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 
 /// Every dive site's own coordinate already logged in the app, regardless of
 /// diver -- bathymetry pre-caching is purely geographic, not diver-scoped.
@@ -101,14 +104,21 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     return BathymetryRepository(
       db: db,
       resolver: BathymetryResolver(
-        // Tier order: swissBATHY3D first (lake-only, ~0.5-2 m, beats every
-        // other tier where it applies), then regional survey data
+        // Tier order: the lake pack first (issue #1511: the same lakes as
+        // swissBATHY3D and more, read as tiles that are cached and can be
+        // kept offline; it declines outside its lakes during probe), then
+        // swissBATHY3D direct (lake-only, ~0.5-2 m, beats every other tier
+        // where it applies), then regional survey data
         // (NOAA's coastal mosaic leads only where it is MATERIALLY finer,
         // which the resolver's preemption factor decides; where the mosaic
         // holds nothing but its ETOPO background it declines during probe
         // and is never fetched), then global GMRT, then the coarse
         // public-domain fallback.
         sources: [
+          LakePackSource(
+            locator: () => ref.read(lakeLocatorProvider.future),
+            tiles: () => ref.read(lakeTileRepositoryProvider.future),
+          ),
           swissSource,
           NoaaDemSource(),
           EmodnetSource(),
