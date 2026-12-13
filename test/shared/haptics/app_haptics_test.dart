@@ -1,0 +1,131 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/shared/haptics/app_haptics.dart';
+
+import '../../support/haptics_recorder.dart';
+
+void main() {
+  /// Pumps [scopeEnabled] (no scope when null) and returns the haptics the
+  /// child's context resolves to.
+  Future<AppHaptics> hapticsUnder(
+    WidgetTester tester, {
+    bool? scopeEnabled,
+  }) async {
+    late AppHaptics haptics;
+    final probe = Builder(
+      builder: (context) {
+        haptics = AppHaptics.of(context);
+        return const SizedBox();
+      },
+    );
+    await tester.pumpWidget(
+      scopeEnabled == null
+          ? probe
+          : HapticsScope(enabled: scopeEnabled, child: probe),
+    );
+    return haptics;
+  }
+
+  group('AppHaptics', () {
+    testWidgets('each intent asks for its feedback', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+      haptics.selection();
+      haptics.confirm();
+      haptics.warning();
+      await tester.pump();
+
+      expect(recorded, [Haptic.selection, Haptic.medium, Haptic.heavy]);
+    });
+
+    testWidgets('success taps twice, the second after a beat', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+      haptics.success();
+      await tester.pump();
+      expect(recorded, [Haptic.light]);
+
+      await tester.pump(AppHaptics.successGap);
+      expect(recorded, [Haptic.light, Haptic.light]);
+    });
+
+    testWidgets('a disabled scope stays silent', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await hapticsUnder(tester, scopeEnabled: false);
+
+      haptics.selection();
+      haptics.confirm();
+      haptics.success();
+      haptics.warning();
+      await tester.pump(AppHaptics.successGap);
+
+      expect(recorded, isEmpty);
+      expect(haptics.enabled, isFalse);
+    });
+
+    testWidgets('without a scope haptics are on', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await hapticsUnder(tester);
+
+      haptics.confirm();
+      await tester.pump();
+
+      expect(recorded, [Haptic.medium]);
+    });
+
+    for (final platform in [
+      TargetPlatform.windows,
+      TargetPlatform.macOS,
+      TargetPlatform.linux,
+    ]) {
+      testWidgets('stays silent on ${platform.name}', (tester) async {
+        final recorded = recordHaptics();
+        debugDefaultTargetPlatformOverride = platform;
+        final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+        haptics.confirm();
+        await tester.pump();
+
+        expect(haptics.enabled, isFalse);
+        expect(recorded, isEmpty);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    testWidgets('fires on iOS', (tester) async {
+      final recorded = recordHaptics();
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+      haptics.selection();
+      await tester.pump();
+
+      expect(recorded, [Haptic.selection]);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a scope change notifies dependents', (tester) async {
+      var builds = 0;
+      // One child instance, so only the scope can make it rebuild.
+      final child = Builder(
+        builder: (context) {
+          AppHaptics.of(context);
+          builds++;
+          return const SizedBox();
+        },
+      );
+      Widget tree(bool enabled) => HapticsScope(enabled: enabled, child: child);
+
+      await tester.pumpWidget(tree(true));
+      await tester.pumpWidget(tree(true));
+      expect(builds, 1);
+
+      await tester.pumpWidget(tree(false));
+      expect(builds, 2);
+    });
+  });
+}

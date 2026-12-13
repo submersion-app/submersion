@@ -1,0 +1,73 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+/// The app's haptic feedback, by intent rather than strength (issue #5715).
+///
+/// Read it with [AppHaptics.of] before any `await`, then call the intent: the
+/// value holds whether feedback fires, so a caller finishing later never
+/// touches a context that has gone. Feedback fires only on iOS and Android
+/// outside the web, and only while the diver's setting allows it.
+@immutable
+class AppHaptics {
+  const AppHaptics._(this.enabled);
+
+  /// Haptics for [context]: off when the nearest [HapticsScope] says so, or
+  /// when the platform has no haptics. Without a scope (a pop-out window, an
+  /// isolated widget test) the setting's default applies: on.
+  ///
+  /// Registers [context] as a dependent of the scope.
+  static AppHaptics of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<HapticsScope>();
+    return AppHaptics._((scope?.enabled ?? true) && platformSupported);
+  }
+
+  /// Whether this platform gives haptic feedback at all: the native iOS and
+  /// Android apps. A phone browser would map it to `navigator.vibrate`, which
+  /// the issue leaves out.
+  static bool get platformSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+
+  /// The pause between the two taps of [success].
+  static const Duration successGap = Duration(milliseconds: 100);
+
+  /// Whether the intents below give feedback.
+  final bool enabled;
+
+  /// A selection changed, a stepped value moved one step, a list reached its
+  /// edge.
+  void selection() => _fire(HapticFeedback.selectionClick);
+
+  /// An action was carried out: copied, lifted, refreshed, deleted.
+  void confirm() => _fire(HapticFeedback.mediumImpact);
+
+  /// A longer operation finished: two light taps.
+  void success() {
+    if (!enabled) return;
+    unawaited(HapticFeedback.lightImpact());
+    unawaited(Future<void>.delayed(successGap, HapticFeedback.lightImpact));
+  }
+
+  /// An operation failed, or a limit was newly crossed.
+  void warning() => _fire(HapticFeedback.heavyImpact);
+
+  void _fire(Future<void> Function() feedback) {
+    if (enabled) unawaited(feedback());
+  }
+}
+
+/// Carries the diver's haptic feedback setting to [AppHaptics.of].
+class HapticsScope extends InheritedWidget {
+  const HapticsScope({super.key, required this.enabled, required super.child});
+
+  /// Whether the setting allows haptic feedback.
+  final bool enabled;
+
+  @override
+  bool updateShouldNotify(HapticsScope oldWidget) =>
+      enabled != oldWidget.enabled;
+}
