@@ -69251,6 +69251,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      '選択したアルバムをどれも読み込めませんでした。「スキャンするアルバム」で確認してください。';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

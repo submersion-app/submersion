@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
@@ -23,10 +24,11 @@ final _png = Uint8List.fromList(
 );
 
 MediaItem _item({
+  String id = 'm1',
   MediaType type = MediaType.photo,
   String account = 'immich1',
 }) => MediaItem(
-  id: 'm1',
+  id: id,
   mediaType: type,
   sourceType: MediaSourceType.serviceConnector,
   connectorAccountId: account,
@@ -52,7 +54,13 @@ void main() {
 
   tearDown(() => zoom.dispose());
 
-  Future<void> pump(WidgetTester tester, MediaItem item) async {
+  /// The row the layer is handed can change, as the viewer's live row does.
+  Future<ValueNotifier<MediaItem>> pump(
+    WidgetTester tester,
+    MediaItem item,
+  ) async {
+    final shown = ValueNotifier(item);
+    addTearDown(shown.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -76,12 +84,17 @@ void main() {
           home: SizedBox(
             width: 200,
             height: 200,
-            child: ConnectorOriginalLayer(item: item, zoom: zoom),
+            child: ValueListenableBuilder(
+              valueListenable: shown,
+              builder: (_, item, _) =>
+                  ConnectorOriginalLayer(item: item, zoom: zoom),
+            ),
           ),
         ),
       ),
     );
     await settle(tester);
+    return shown;
   }
 
   Future<void> zoomTo(WidgetTester tester, double scale) async {
@@ -108,6 +121,32 @@ void main() {
     await zoomTo(tester, 1);
     expect(find.byType(Image), findsOneWidget);
     expect(fetched, ['m1']);
+  });
+
+  testWidgets('a change to the live row keeps the original, fetched once', (
+    tester,
+  ) async {
+    final shown = await pump(tester, _item());
+    await zoomTo(tester, 2);
+
+    // A colour saved while zoomed in: the same photo, a new row.
+    shown.value = _item().copyWith(
+      colorAdjustment: const ColorAdjustment(warmth: 0.5),
+    );
+    await settle(tester);
+
+    expect(fetched, ['m1']);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('another photo is another original', (tester) async {
+    final shown = await pump(tester, _item());
+    await zoomTo(tester, 2);
+
+    shown.value = _item(id: 'm2');
+    await settle(tester);
+
+    expect(fetched, ['m1', 'm2']);
   });
 
   testWidgets('with no original to be had, draws nothing over the preview', (

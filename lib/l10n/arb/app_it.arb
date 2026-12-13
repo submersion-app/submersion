@@ -20752,6 +20752,7 @@
   "settings_immich_error_tooOld": "Questa versione di Immich è troppo vecchia per Submersion",
   "settings_immich_error_badAnswer": "L'indirizzo non risponde come un server Immich",
   "settings_immich_error_status": "Il server ha risposto con l'errore {code}",
+  "settings_immich_error_albumsUnreadable": "Non è stato possibile leggere nessuno degli album scelti. Controllali in «Album da analizzare».",
   "settings_connectedAccounts_usage_immich": "Immich",
   "settings_immich_scanAll": "Scansiona tutte le immersioni",
   "settings_immich_scan_running": "Scansione di Immich...",

@@ -20752,6 +20752,7 @@
   "settings_immich_error_tooOld": "此 Immich 版本对 Submersion 来说过旧",
   "settings_immich_error_badAnswer": "该地址的响应不像 Immich 服务器",
   "settings_immich_error_status": "服务器返回错误 {code}",
+  "settings_immich_error_albumsUnreadable": "无法读取所选的任何相册。请在“要扫描的相册”中检查。",
   "settings_connectedAccounts_usage_immich": "Immich",
   "settings_immich_scanAll": "扫描所有潜水",
   "settings_immich_scan_running": "正在扫描 Immich...",

@@ -112236,6 +112236,12 @@ abstract class AppLocalizations {
   /// **'The server answered with error {code}'**
   String settings_immich_error_status(int code);
 
+  /// Immich scan error: every album chosen under Albums to scan failed to read (deleted, no longer shared, or refused), so the scan read nothing
+  ///
+  /// In en, this message translates to:
+  /// **'None of the chosen albums could be read. Check them under Albums to scan.'**
+  String get settings_immich_error_albumsUnreadable;
+
   /// What an Immich account is used for on the Connected accounts page; Immich is a product name
   ///
   /// In en, this message translates to:

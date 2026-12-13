@@ -45,6 +45,12 @@ class _ConnectorOriginalLayerState
   /// Set once the diver has zoomed in; zooming back out keeps the original.
   bool _wanted = false;
 
+  /// The row the original is fetched for on this page. The live row the
+  /// page hands down changes (a colour saved, a profile edit), and a fetch
+  /// keyed by it would drop the original and download it again; only
+  /// another photo is another original.
+  MediaItem? _source;
+
   @override
   void initState() {
     super.initState();
@@ -59,7 +65,10 @@ class _ConnectorOriginalLayerState
       oldWidget.zoom.removeListener(_onZoom);
       widget.zoom.addListener(_onZoom);
     }
-    if (oldWidget.item.id != widget.item.id) _wanted = _zoomedIn;
+    if (oldWidget.item.id != widget.item.id) {
+      _wanted = _zoomedIn;
+      _source = null;
+    }
   }
 
   @override
@@ -88,8 +97,10 @@ class _ConnectorOriginalLayerState
   @override
   Widget build(BuildContext context) {
     if (!_wanted || !_canLoad) return const SizedBox.shrink();
+    // Drawn with the live row, so its colour correction stays current.
     final item = widget.item;
-    final resolved = ref.watch(mediaOriginalOnlyBytesProvider(item)).value;
+    final source = _source ??= item;
+    final resolved = ref.watch(mediaOriginalOnlyBytesProvider(source)).value;
     final bytes = resolved?.bytes;
     if (resolved == null || resolved.isUnavailable || bytes == null) {
       return const SizedBox.shrink();

@@ -41643,6 +41643,8 @@
   "@settings_immich_error_badAnswer": {"description": "Immich error: the answer was not the expected JSON, e.g. a login page in front of the server"},
   "settings_immich_error_status": "The server answered with error {code}",
   "@settings_immich_error_status": {"description": "Immich error: any other HTTP status", "placeholders": {"code": {"type": "int"}}},
+  "settings_immich_error_albumsUnreadable": "None of the chosen albums could be read. Check them under Albums to scan.",
+  "@settings_immich_error_albumsUnreadable": {"description": "Immich scan error: every album chosen under Albums to scan failed to read (deleted, no longer shared, or refused), so the scan read nothing"},
   "settings_connectedAccounts_usage_immich": "Immich",
   "@settings_connectedAccounts_usage_immich": {"description": "What an Immich account is used for on the Connected accounts page; Immich is a product name"},
   "settings_immich_scanAll": "Scan all dives",

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
@@ -104,11 +106,23 @@ void main() {
     bool accessOpens = true,
     String? throwsFor,
     ConnectorVideoShare? connectorVideo,
+    Uint8List? connectorOriginal,
+    Uint8List? connectorRendition,
   }) async {
     late WidgetRef widgetRef;
+    ResolvedAssetResult resolved(Uint8List bytes) =>
+        ResolvedAssetResult(bytes: bytes, status: ResolutionStatus.resolved);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (connectorOriginal != null)
+            exportBytesProvider.overrideWith(
+              (ref, item) async => resolved(connectorOriginal),
+            ),
+          if (connectorRendition != null)
+            mediaBytesProvider.overrideWith(
+              (ref, item) async => resolved(connectorRendition),
+            ),
           if (connectorVideo != null)
             connectorVideoShareProvider.overrideWithValue(connectorVideo),
           diverAutoColorCorrectionProvider.overrideWithValue(false),
@@ -588,6 +602,46 @@ void main() {
         ).shareFilename,
         'IMG_1.HEIC',
       );
+    });
+  });
+
+  group("a photo service's original this platform cannot read (a RAW)", () {
+    final raw = Uint8List.fromList('not an image the codecs read'.codeUnits);
+    // A 1 x 1 PNG.
+    final rendition = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    );
+    MediaItem dng({ColorAdjustment? adjustment}) => _item(
+      'p1',
+      type: MediaType.photo,
+      adjustment: adjustment,
+      source: MediaSourceType.serviceConnector,
+    ).copyWith(originalFilename: 'p1.dng');
+
+    testWidgets('with a correction goes out as its corrected rendition', (
+      tester,
+    ) async {
+      final files = await withRef(
+        tester,
+        (ref) => originalShareFiles(ref, [dng(adjustment: _warm)]),
+        connectorOriginal: raw,
+        connectorRendition: rendition,
+      );
+      expect(files.single.name, 'p1.jpg');
+      expect(files.single.mimeType, 'image/jpeg');
+      final bytes = (await tester.runAsync(files.single.readAsBytes))!;
+      expect(bytes.take(2), [0xFF, 0xD8]);
+    });
+
+    testWidgets('without one goes out as it is', (tester) async {
+      final files = await withRef(
+        tester,
+        (ref) => originalShareFiles(ref, [dng()]),
+        connectorOriginal: raw,
+        connectorRendition: rendition,
+      );
+      expect(files.single.name, 'p1.dng');
+      expect(await tester.runAsync(files.single.readAsBytes), raw);
     });
   });
 

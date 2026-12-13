@@ -20877,6 +20877,7 @@
   "settings_immich_error_tooOld": "Diese Immich-Version ist zu alt für Submersion",
   "settings_immich_error_badAnswer": "Die Adresse antwortet nicht wie ein Immich-Server",
   "settings_immich_error_status": "Der Server hat mit Fehler {code} geantwortet",
+  "settings_immich_error_albumsUnreadable": "Keines der gewählten Alben konnte gelesen werden. Prüfe sie unter „Zu durchsuchende Alben“.",
   "settings_connectedAccounts_usage_immich": "Immich",
   "settings_immich_scanAll": "Alle Tauchgänge durchsuchen",
   "settings_immich_scan_running": "Immich wird durchsucht...",

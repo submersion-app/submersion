@@ -72094,6 +72094,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      'Keines der gewählten Alben konnte gelesen werden. Prüfe sie unter „Zu durchsuchende Alben“.';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

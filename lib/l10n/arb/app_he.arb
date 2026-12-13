@@ -20752,6 +20752,7 @@
   "settings_immich_error_tooOld": "גרסת Immich הזו ישנה מדי עבור Submersion",
   "settings_immich_error_badAnswer": "הכתובת לא עונה כמו שרת Immich",
   "settings_immich_error_status": "השרת ענה עם השגיאה {code}",
+  "settings_immich_error_albumsUnreadable": "לא ניתן היה לקרוא אף אחד מהאלבומים שנבחרו. בדוק אותם תחת \"אלבומים לסריקה\".",
   "settings_connectedAccounts_usage_immich": "Immich",
   "settings_immich_scanAll": "סריקת כל הצלילות",
   "settings_immich_scan_running": "סורק את Immich...",

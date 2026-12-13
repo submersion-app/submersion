@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -242,9 +243,48 @@ Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
     );
   }
   final resolved = await ref.read(exportBytesProvider(item).future);
-  final bytes = resolved.bytes;
-  if (resolved.isUnavailable || bytes == null) return null;
+  final original = resolved.bytes;
+  if (resolved.isUnavailable || original == null) return null;
+  final bytes = await _renditionToCorrect(ref, item, original) ?? original;
   return writeShareFileFor(ref, namedForShareBytes(item, bytes), bytes);
+}
+
+/// A photo service's rendition, to share in place of its [original] when
+/// this platform cannot read the original (a RAW, a HEIC on Windows or
+/// Linux) and a colour correction applies: the correction needs pixels, and
+/// the rendition has them, as an overlay export falls back to it. Null for
+/// anything else, where the original goes out as it is.
+Future<Uint8List?> _renditionToCorrect(
+  WidgetRef ref,
+  MediaItem item,
+  Uint8List original,
+) async {
+  if (item.sourceType != MediaSourceType.serviceConnector ||
+      item.mediaType != MediaType.photo ||
+      await _decodable(original)) {
+    return null;
+  }
+  final rendition = (await ref.read(mediaBytesProvider(item).future)).bytes;
+  if (rendition == null || !await _decodable(rendition)) return null;
+  final matrix = await shareColorMatrixFor(ref, item, rendition);
+  return matrix.isIdentity ? null : rendition;
+}
+
+/// Whether this platform's image codecs read [bytes]. Only the header is
+/// parsed: nothing is decoded.
+Future<bool> _decodable(Uint8List bytes) async {
+  ui.ImmutableBuffer? buffer;
+  ui.ImageDescriptor? descriptor;
+  try {
+    buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    descriptor = await ui.ImageDescriptor.encoded(buffer);
+    return true;
+  } on Object {
+    return false;
+  } finally {
+    descriptor?.dispose();
+    buffer?.dispose();
+  }
 }
 
 /// [item] named for the [bytes] it shares. A photo service's preview

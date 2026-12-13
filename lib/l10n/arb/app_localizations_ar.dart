@@ -73413,6 +73413,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      'تعذّرت قراءة أي من الألبومات المختارة. راجعها في «الألبومات المراد فحصها».';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

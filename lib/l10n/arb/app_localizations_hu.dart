@@ -71801,6 +71801,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      'A kiválasztott albumok közül egyik sem olvasható. Ellenőrizd őket az Átnézendő albumok alatt.';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

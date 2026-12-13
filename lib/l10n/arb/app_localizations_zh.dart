@@ -67707,6 +67707,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      '无法读取所选的任何相册。请在“要扫描的相册”中检查。';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

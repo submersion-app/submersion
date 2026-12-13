@@ -71150,6 +71150,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      'None of the chosen albums could be read. Check them under Albums to scan.';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override

@@ -85,7 +85,18 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
               ),
               value: enabled,
               onChanged: (value) async {
+                // Read before the first await: a closed page's ref throws.
+                final container = ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                );
                 await state.setAutoPollEnabled(value);
+                // A check turned off makes no more checks, so its kept
+                // failure, and its mark, would never clear.
+                if (!value && error != null) {
+                  await state.setLastError(null);
+                  container.invalidate(immichPollProblemsProvider);
+                }
                 if (mounted) setState(() {});
               },
             );
@@ -206,7 +217,16 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
       ),
     );
     if (result == null) return;
-    await state.setAlbumIds(result.toList());
+    // An album gone from the server (deleted, or no longer shared) is not
+    // listed, so it could never be unticked: keep only the listed ones. A
+    // list that failed to load changes nothing.
+    final listed = await albums.then<Set<String>?>(
+      (list) => {for (final album in list) album.id},
+      onError: (Object _) => null,
+    );
+    await state.setAlbumIds(
+      (listed == null ? result : result.intersection(listed)).toList(),
+    );
     if (mounted) setState(() {});
   }
 }

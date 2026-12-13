@@ -22,6 +22,15 @@ class ImmichNotSignedInException implements Exception {
   const ImmichNotSignedInException();
 }
 
+/// None of the albums chosen to scan could be read (deleted, no longer
+/// shared, or refused), so a scan limited to them read nothing at all.
+class ImmichAlbumsUnreadableException implements Exception {
+  const ImmichAlbumsUnreadableException();
+
+  @override
+  String toString() => 'ImmichAlbumsUnreadableException()';
+}
+
 /// Matches Immich assets (own timeline plus albums shared with the user)
 /// to dives by capture time, through [ConnectorScanCore].
 class ImmichScanService {
@@ -258,13 +267,27 @@ class ImmichScanService {
     final albums = albumIds.isEmpty
         ? await _sharedAlbumIds(api, timelineRead: readTimeline)
         : albumIds;
+    ImmichApiException? albumFailure;
+    var albumsRead = 0;
     for (final albumId in albums) {
       // An album deleted or unshared meanwhile skips only that album.
       try {
         addAll(await api.albumAssets(albumId, after: after, before: before));
+        albumsRead++;
       } on ImmichApiException catch (e) {
+        albumFailure ??= e;
         _log.warning('Immich album skipped: ${e.kind.name}');
       }
+    }
+    // Chosen albums are all such a scan reads: with none of them readable
+    // it found nothing for a reason the diver must hear, not "0 linked".
+    // A refused key or a server out of reach says so itself.
+    if (!readTimeline && albumsRead == 0 && albumFailure != null) {
+      throw switch (albumFailure.kind) {
+        ImmichErrorKind.keyRejected ||
+        ImmichErrorKind.unreachable => albumFailure,
+        _ => const ImmichAlbumsUnreadableException(),
+      };
     }
     return byId.values;
   }

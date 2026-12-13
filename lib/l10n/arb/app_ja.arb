@@ -20751,6 +20751,7 @@
   "settings_immich_error_tooOld": "この Immich のバージョンは Submersion には古すぎます",
   "settings_immich_error_badAnswer": "このアドレスは Immich サーバーとして応答しません",
   "settings_immich_error_status": "サーバーがエラー {code} を返しました",
+  "settings_immich_error_albumsUnreadable": "選択したアルバムをどれも読み込めませんでした。「スキャンするアルバム」で確認してください。",
   "settings_connectedAccounts_usage_immich": "Immich",
   "settings_immich_scanAll": "すべてのダイブをスキャン",
   "settings_immich_scan_running": "Immichをスキャンしています…",

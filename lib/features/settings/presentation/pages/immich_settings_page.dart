@@ -11,6 +11,7 @@ import 'package:submersion/core/services/immich/immich_api_client.dart';
 import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/media/data/services/immich_scan_service.dart';
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/settings/presentation/widgets/settings_pane_
 import 'package:submersion/features/settings/presentation/widgets/immich_scan_settings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// Returns the saved account, or null when the diver leaves without saving.
 Future<domain.ConnectedAccount?> showImmichSignInPage(
@@ -55,6 +57,8 @@ String immichErrorText(AppLocalizations l10n, Object error, {String? other}) =>
         l10n.settings_immich_error_badAnswer,
       ImmichApiException(:final statusCode) =>
         l10n.settings_immich_error_status(statusCode ?? 0),
+      ImmichAlbumsUnreadableException() =>
+        l10n.settings_immich_error_albumsUnreadable,
       _ => other ?? l10n.settings_immich_error_unreachable,
     };
 
@@ -294,18 +298,66 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
           ),
           ImmichScanSettings(account: account),
         ],
-        const Divider(),
-        // Sign out and remove live on the account's page, which warns first.
-        ListTile(
-          leading: const Icon(Icons.manage_accounts_outlined),
-          title: Text(l10n.settings_connectedAccounts_title),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.pushSettingsPage(
-            ConnectedAccountsPage.detailRoute(account.id),
+        // Opened from the account's own page, Back returns there: no row
+        // leading to it again, and no other account.
+        if (widget.accountId == null) ...[
+          ..._accountsToSignIn(l10n, shown: account),
+          const Divider(),
+          // Sign out and remove live on the account's page, which warns
+          // first.
+          ListTile(
+            leading: const Icon(Icons.manage_accounts_outlined),
+            title: Text(l10n.settings_connectedAccounts_title),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.pushSettingsPage(
+              ConnectedAccountsPage.detailRoute(account.id),
+            ),
           ),
-        ),
+        ],
       ],
     );
+  }
+
+  /// The library's other Immich accounts without a key on this device, each
+  /// with its sign-in. This page shows one account, and the Immich card's
+  /// finish-setup mark, which brings the diver here, may be about another.
+  List<Widget> _accountsToSignIn(
+    AppLocalizations l10n, {
+    required domain.ConnectedAccount shown,
+  }) {
+    final signedIn = ref.watch(immichSignedInIdsProvider).value;
+    if (signedIn == null) return const [];
+    final waiting = [
+      for (final account
+          in ref.watch(immichAccountsProvider).value ??
+              const <domain.ConnectedAccount>[])
+        if (account.id != shown.id && !signedIn.contains(account.id)) account,
+    ];
+    if (waiting.isEmpty) return const [];
+    return [
+      const Divider(),
+      for (final account in waiting)
+        ListTile(
+          leading: const Icon(Icons.dns_outlined),
+          title: Text(account.displayName),
+          // The action under the state, not in trailing, where a long
+          // translation would squeeze the account's name.
+          subtitle: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.settings_accounts_state_notSignedIn),
+              TileSubtitleAction(
+                label: l10n.settings_setUpDevice_item_signInAction,
+                onPressed: () => showImmichSignInPage(
+                  context,
+                  serverUrl: account.accountIdentifier,
+                ),
+              ),
+            ],
+          ),
+        ),
+    ];
   }
 
   Future<void> _scanAll(domain.ConnectedAccount account) async {

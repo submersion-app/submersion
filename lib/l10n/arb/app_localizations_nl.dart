@@ -71814,6 +71814,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_error_albumsUnreadable =>
+      'Geen van de gekozen albums kon worden gelezen. Controleer ze onder \"Te doorzoeken albums\".';
+
+  @override
   String get settings_connectedAccounts_usage_immich => 'Immich';
 
   @override
