@@ -20,6 +20,10 @@ enum DiveColumnFilterKind {
   date,
   text,
   enumValue,
+
+  /// A set of enum names (weather conditions, #5578): With / Without each
+  /// member, like [multiRelation].
+  enumSet,
   boolean,
 
   /// Header Add / Reset only: the cell shows something the field does not
@@ -149,6 +153,10 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
   DiveField.exposureProtection: DiveColumnFilter(
     'exposureProtection',
     DiveColumnFilterKind.enumValue,
+  ),
+  DiveField.weatherConditions: DiveColumnFilter(
+    'weatherConditions',
+    DiveColumnFilterKind.enumSet,
   ),
   DiveField.exitMethod: DiveColumnFilter(
     'exitMethod',

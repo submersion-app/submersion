@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 437;
+  static const int currentSchemaVersion = 441;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2085,6 +2085,20 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 437: main
     // holds 436 and open work (#5536) claims 435.
     437,
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, which the Coldest dive record falls
+    // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
+    // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
+    439,
+    // v440: a trip's own visibility scale (issue #5543). Nullable columns an
+    // older peer omits, so the floor does not move. Numbered 440: main holds
+    // 439 and open work claims 438 (#5647).
+    440,
+    // v441: dives.weather_conditions (issue #5578). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 441: main holds
+    // 440 and open work claims 438 (#5647).
+    441,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

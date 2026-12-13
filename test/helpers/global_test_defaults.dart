@@ -7,6 +7,7 @@ import 'package:submersion/features/data_quality/data/services/quality_scan_serv
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_vision_engine.dart';
 
 import 'blocked_network.dart';
@@ -61,5 +62,7 @@ void applyGlobalTestDefaults() {
   HttpOverrides.global = blockedNetworkHttpOverrides;
   IOOverrides.global = blockedNetworkIOOverrides;
   resetMarineLifeIdEnabled();
+  resetLinuxFfmpegFound();
+  debugLinuxFfmpegProbeOverride = () async => false;
   OnnxVisionEngine.debugLibraryLoadsOverride = false;
 }

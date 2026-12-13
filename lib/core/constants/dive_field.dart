@@ -130,7 +130,10 @@ enum DiveField implements EntityField {
   scrubberDuration,
 
   // What the diver wore (#5144); last for the same reason.
-  exposureProtection;
+  exposureProtection,
+
+  // Fog, haze, storm, thunderstorm (#5578); last for the same reason.
+  weatherConditions;
 
   /// Set of fields available on [DiveSummary] (used for optimized list display).
   static const Set<DiveField> summaryFields = {
@@ -270,6 +273,7 @@ extension DiveFieldMetadata on DiveField {
       case DiveField.windDirection:
       case DiveField.cloudCover:
       case DiveField.precipitation:
+      case DiveField.weatherConditions:
       case DiveField.humidity:
       case DiveField.weatherDescription:
       case DiveField.surfaceConditions:
@@ -391,6 +395,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Cloud Cover';
       case DiveField.precipitation:
         return 'Precipitation';
+      case DiveField.weatherConditions:
+        return 'Weather Conditions';
       case DiveField.humidity:
         return 'Humidity';
       case DiveField.weatherDescription:
@@ -535,6 +541,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Cloud';
       case DiveField.precipitation:
         return 'Precip';
+      case DiveField.weatherConditions:
+        return 'Conditions';
       case DiveField.humidity:
         return 'Humid';
       case DiveField.weatherDescription:
@@ -753,6 +761,8 @@ extension DiveFieldMetadata on DiveField {
       case DiveField.cloudCover:
         return null;
       case DiveField.precipitation:
+        return null;
+      case DiveField.weatherConditions:
         return null;
       case DiveField.humidity:
         return null;

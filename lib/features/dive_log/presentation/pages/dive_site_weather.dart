@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -82,13 +83,15 @@ bool hasReplaceableWeather(Dive dive) =>
     dive.cloudCover != null ||
     dive.precipitation != null ||
     dive.humidity != null ||
-    dive.weatherCode != null;
+    dive.weatherCode != null ||
+    dive.weatherConditions.isNotEmpty;
 
 bool _weatherEdited(Dive stored, Dive working) =>
     stored.windSpeed != working.windSpeed ||
     stored.windDirection != working.windDirection ||
     stored.cloudCover != working.cloudCover ||
     stored.precipitation != working.precipitation ||
+    !setEquals(stored.weatherConditions, working.weatherConditions) ||
     stored.humidity != working.humidity ||
     stored.weatherDescription != working.weatherDescription ||
     stored.weatherCode != working.weatherCode ||

@@ -53,6 +53,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.windDirection != null ||
         dive.cloudCover != null ||
         dive.precipitation != null ||
+        dive.weatherConditions.isNotEmpty ||
         dive.humidity != null ||
         dive.weatherDescription != null;
 
@@ -117,6 +118,14 @@ class DiveEnvironmentSection extends ConsumerWidget {
                     label: context.l10n.diveLog_detail_label_precipitation,
                     value: dive.precipitation!.localizedName(context.l10n),
                   ),
+                if (dive.weatherConditions.isNotEmpty)
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_weatherConditions,
+                    value: localizedWeatherConditions(
+                      context.l10n,
+                      dive.weatherConditions,
+                    ),
+                  ),
                 if (dive.humidity != null)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_humidity,
@@ -137,6 +146,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
                       windSpeedMs: dive.windSpeed,
                       windDirection: dive.windDirection,
                       precipitation: dive.precipitation,
+                      conditions: dive.weatherConditions,
                       storedDescription:
                           dive.weatherSource == WeatherSource.openMeteo
                           ? null

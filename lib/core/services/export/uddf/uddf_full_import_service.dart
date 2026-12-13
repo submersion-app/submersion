@@ -15,6 +15,7 @@ import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart'
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dump_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gradient_factor.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
@@ -2196,6 +2197,10 @@ class UddfFullImportService {
           }
         }
       }
+
+      // Wind, cloud, rain, conditions, humidity and description (#5578,
+      // #5680).
+      diveData.addAll(UddfDiveWeather.read(beforeElement));
 
       // Check for atmospheric/surface pressure (standard UDDF uses 'atmosphericpressure', Shearwater uses 'surfacepressure')
       var atmPressureText = UddfImportParsers.getElementText(

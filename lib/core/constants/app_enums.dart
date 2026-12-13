@@ -673,6 +673,19 @@ enum Precipitation {
   const Precipitation(this.displayName);
 }
 
+/// Weather that is neither cloud cover nor precipitation (issue #5578). A
+/// dive holds any combination of these, or none. The declaration order is
+/// the order they are stored and shown in.
+enum WeatherCondition {
+  fog('Fog'),
+  haze('Haze'),
+  storm('Storm'),
+  thunderstorm('Thunderstorm');
+
+  final String displayName;
+  const WeatherCondition(this.displayName);
+}
+
 /// Source of weather data
 enum WeatherSource {
   manual('Manual'),
