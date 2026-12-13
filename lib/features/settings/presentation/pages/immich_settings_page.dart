@@ -8,6 +8,7 @@ import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
+import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/media/presentation/helpers/immich_scan_helper.dart';
@@ -32,6 +33,15 @@ Future<domain.ConnectedAccount?> showImmichSignInPage(
   ),
 );
 
+/// The name a new Immich account is listed under: its user and server, as
+/// WebDAV names its accounts, since two users on one server are two
+/// accounts. The server alone when the user has no name or email.
+String immichAccountLabel(String serverUrl, ImmichUser user) {
+  final host = Uri.parse(serverUrl).host;
+  final name = user.displayName.trim();
+  return name.isEmpty ? host : '$name @ $host';
+}
+
 /// A non-Immich error reads as [other], by default an unreachable server.
 String immichErrorText(AppLocalizations l10n, Object error, {String? other}) =>
     switch (error) {
@@ -54,9 +64,14 @@ class ImmichSettingsPage extends ConsumerStatefulWidget {
     super.key,
     this.initialServerUrl,
     this.popOnSave = false,
+    this.accountId,
   });
 
   final String? initialServerUrl;
+
+  /// The account shown, from its own page; null shows the newest signed in
+  /// here ([immichPageAccountProvider]).
+  final String? accountId;
 
   /// Pops with the saved account as the result.
   final bool popOnSave;
@@ -76,11 +91,17 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
   String? _urlError;
   String? _keyError;
 
+  /// The account this page is about: see [ImmichSettingsPage.accountId].
+  FutureProvider<ImmichPageAccount?> get _account => switch (widget.accountId) {
+    final id? => immichAccountPageProvider(id),
+    null => immichPageAccountProvider,
+  };
+
   @override
   void initState() {
     super.initState();
     // A synced account this device has no key for: offer its server.
-    ref.read(immichPageAccountProvider.future).then((state) {
+    ref.read(_account.future).then((state) {
       final url = state?.account.accountIdentifier;
       if (!mounted || url == null || _url.text.isNotEmpty) return;
       setState(() => _url.text = url);
@@ -125,7 +146,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
           naturalKey: immichNaturalKey(url, user.id),
         ),
         kind: AccountKind.immich,
-        label: Uri.parse(url).host,
+        label: immichAccountLabel(url, user),
         accountIdentifier: url,
       );
       await adapter.saveApiKey(account.id, apiKey);
@@ -164,7 +185,7 @@ class _ImmichSettingsPageState extends ConsumerState<ImmichSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(immichPageAccountProvider);
+    final state = ref.watch(_account);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_immich_title)),
       body: state.when(

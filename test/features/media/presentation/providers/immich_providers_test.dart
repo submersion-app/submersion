@@ -312,6 +312,35 @@ void main() {
     });
   });
 
+  group('immichAccountPageProvider', () {
+    test('gives the account asked for, not the newest signed in', () async {
+      await adapter.saveApiKey('old', _key);
+      await adapter.saveApiKey('new', _key);
+      final c = container([
+        _account('old', createdAtMs: 1000),
+        _account('new', createdAtMs: 3000),
+      ]);
+
+      final state = await c.read(immichAccountPageProvider('old').future);
+
+      expect(state!.account.id, 'old');
+      expect(state.signedIn, isTrue);
+    });
+
+    test(
+      'says when its key is not here, and is null once it is gone',
+      () async {
+        final c = container([_account('old')]);
+
+        expect(
+          (await c.read(immichAccountPageProvider('old').future))!.signedIn,
+          isFalse,
+        );
+        expect(await c.read(immichAccountPageProvider('gone').future), isNull);
+      },
+    );
+  });
+
   group('refreshImmichState', () {
     test('invalidates the account, sign-in and page providers', () {
       final invalidated = <ProviderOrFamily>[];
@@ -321,6 +350,7 @@ void main() {
         immichAccountsProvider,
         immichSignedInIdsProvider,
         immichPageAccountProvider,
+        immichAccountPageProvider,
       ]);
     });
 

@@ -9,6 +9,8 @@ import 'package:submersion/core/services/accounts/account_usage_service.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_rules.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
@@ -96,6 +98,22 @@ class _Details extends ConsumerWidget {
                   : l10n.settings_accounts_usedHere(
                       usages.map((u) => accountUsageName(l10n, u)).join(', '),
                     ),
+            ),
+          ),
+        // This account's scan settings: the Immich page alone shows only
+        // the newest account signed in here, which may be another one.
+        if (group.kind == AccountKind.immich &&
+            group.status == AccountStatus.signedIn)
+          ListTile(
+            leading: const ImmichLogo(),
+            title: Text(l10n.settings_immich_title),
+            subtitle: Text(l10n.settings_immich_subtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ImmichSettingsPage(accountId: group.rows.first.id),
+              ),
             ),
           ),
         ListTile(

@@ -28,6 +28,7 @@ import 'package:submersion/features/media/data/services/connector_scan_state.dar
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_group_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -496,6 +497,65 @@ void main() {
       expect(await state.autoPollEnabled(), isTrue);
       expect(await state.lastError(), isNull);
     });
+  });
+
+  // The Immich page alone shows only the newest account signed in here; a
+  // second one's scan settings are reached from its own page.
+  testWidgets("an Immich account's page opens that account's Immich "
+      'settings, once it is signed in here', (tester) async {
+    late domain.ConnectedAccount account;
+    final keys = AccountCredentialsStore(storage: InMemoryKeychain());
+    await tester.runAsync(() async {
+      account = await accounts.create(
+        kind: AccountKind.immich,
+        label: 'Ada @ immich.example.test',
+        accountIdentifier: 'https://immich.example.test',
+      );
+      await keys.write(account.id, '{"apiKey":"k"}');
+    });
+    await pumpPage(
+      tester,
+      extraAdapters: [ImmichAccountAdapter(credentials: keys)],
+    );
+    await tester.tap(find.byType(AccountGroupTile).first);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Immich'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      tester
+          .widget<ImmichSettingsPage>(find.byType(ImmichSettingsPage))
+          .accountId,
+      account.id,
+    );
+  });
+
+  testWidgets('an Immich account without its key here offers no Immich '
+      'settings', (tester) async {
+    await tester.runAsync(
+      () => accounts.create(
+        kind: AccountKind.immich,
+        label: 'Ada @ immich.example.test',
+        accountIdentifier: 'https://immich.example.test',
+      ),
+    );
+    await pumpPage(
+      tester,
+      extraAdapters: [
+        ImmichAccountAdapter(
+          credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
+        ),
+      ],
+    );
+    await tester.tap(find.byType(AccountGroupTile).first);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Immich'), findsNothing);
+    expect(find.text('Sign in again'), findsOneWidget);
   });
 
   testWidgets('signing out an account sync does not use leaves sync', (

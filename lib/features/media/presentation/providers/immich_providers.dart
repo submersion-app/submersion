@@ -39,23 +39,39 @@ final immichAccountAdapterProvider = Provider<ImmichAccountAdapter>((ref) {
   return adapter;
 });
 
+/// An Immich account as its settings page shows it: signed in here (its
+/// scan settings) or not (the sign-in form, on its server).
+typedef ImmichPageAccount = ({domain.ConnectedAccount account, bool signedIn});
+
 /// The settings page's account: the newest signed in here, else the newest
 /// in the library, else null.
-final immichPageAccountProvider =
-    FutureProvider<({domain.ConnectedAccount account, bool signedIn})?>((
-      ref,
-    ) async {
-      final accounts = [...await ref.watch(immichAccountsProvider.future)]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+final immichPageAccountProvider = FutureProvider<ImmichPageAccount?>((
+  ref,
+) async {
+  final accounts = [...await ref.watch(immichAccountsProvider.future)]
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  final signedIn = await ref.watch(immichSignedInIdsProvider.future);
+  for (final account in accounts) {
+    if (signedIn.contains(account.id)) {
+      return (account: account, signedIn: true);
+    }
+  }
+  return accounts.isEmpty ? null : (account: accounts.first, signedIn: false);
+});
+
+/// One account's settings page, opened from that account's own page: the
+/// default page shows only the newest signed in here, so a second account
+/// signed in here is reached this way. Null once the library has none.
+final immichAccountPageProvider =
+    FutureProvider.family<ImmichPageAccount?, String>((ref, accountId) async {
+      final accounts = await ref.watch(immichAccountsProvider.future);
       final signedIn = await ref.watch(immichSignedInIdsProvider.future);
       for (final account in accounts) {
-        if (signedIn.contains(account.id)) {
-          return (account: account, signedIn: true);
+        if (account.id == accountId) {
+          return (account: account, signedIn: signedIn.contains(accountId));
         }
       }
-      return accounts.isEmpty
-          ? null
-          : (account: accounts.first, signedIn: false);
+      return null;
     });
 
 /// Sign-in and sign-out touch only the keychain, which no provider
@@ -64,6 +80,7 @@ void refreshImmichState(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(immichAccountsProvider);
   invalidate(immichSignedInIdsProvider);
   invalidate(immichPageAccountProvider);
+  invalidate(immichAccountPageProvider);
 }
 
 /// Null without a key here; fails with the server's error.

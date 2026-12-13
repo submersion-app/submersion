@@ -28,7 +28,13 @@ extension _ViewerChrome on _MediaViewerPageState {
     required GeoPoint? location,
   }) {
     // Read in the viewer's build, as everything but the labels action is.
-    final reuploadable = mediaReuploadAvailable(ref) && !_rowless(currentItem);
+    final reuploadable =
+        mediaReuploadAvailable(
+          ref,
+          item: currentItem,
+          lightroomAccountIds: {?ref.watch(lightroomAccountProvider).value?.id},
+        ) &&
+        !_rowless(currentItem);
     // A file not kept (issue #5122) has nothing of the logbook's to edit,
     // move, upload or write to: only its species.
     final scratch = widget.scratch != null;

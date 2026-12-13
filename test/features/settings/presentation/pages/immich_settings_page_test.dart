@@ -19,6 +19,7 @@ import 'package:submersion/core/services/accounts/adapters/immich_account_adapte
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
 import 'package:submersion/core/services/immich/immich_api_client.dart';
+import 'package:submersion/core/services/immich/immich_models.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -372,7 +373,8 @@ void main() {
       final account = rows!.single;
       expect(account.kind, AccountKind.immich);
       expect(account.accountIdentifier, _server);
-      expect(account.label, 'immich.example.test');
+      // Its user and server: two users on one server are two accounts.
+      expect(account.label, 'Ada @ immich.example.test');
       expect(
         jsonDecode(
           keychain.values[AccountCredentialsStore.keyFor(account.id)]!,
@@ -533,7 +535,33 @@ void main() {
     });
   });
 
+  test('an account with no name or email is named by its server', () {
+    const nobody = ImmichUser(id: 'u1', name: ' ', email: '');
+    expect(immichAccountLabel(_server, nobody), 'immich.example.test');
+  });
+
   group('signed in', () {
+    testWidgets('opened for one account, shows that one, not the newest', (
+      tester,
+    ) async {
+      final older = await seedAccount(tester);
+      await tester.runAsync(() async {
+        final newer = await ConnectedAccountsRepository().create(
+          kind: AccountKind.immich,
+          label: 'other.example.test',
+          accountIdentifier: 'https://other.example.test',
+        );
+        await AccountCredentialsStore(
+          storage: keychain,
+        ).write(newer.id, jsonEncode({'apiKey': _key}));
+      });
+      await pumpPage(tester, home: ImmichSettingsPage(accountId: older.id));
+      await settle(tester);
+
+      expect(find.text(_server), findsOneWidget);
+      expect(find.text('https://other.example.test'), findsNothing);
+    });
+
     testWidgets('shows the server and the user', (tester) async {
       await seedAccount(tester);
       await pumpPage(tester);
