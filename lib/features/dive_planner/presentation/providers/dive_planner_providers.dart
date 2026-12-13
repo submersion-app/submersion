@@ -1318,7 +1318,13 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     }
     final submitted = state;
     final persisted = _persisted;
-    var plan = divePlanFromState(submitted, existing: persisted);
+    // An overhead plan's generated segments at the rates the engine flies,
+    // so the stored cache matches the profile (issue #5534).
+    var plan = divePlanForStorage(
+      submitted,
+      _getEngineConfig(),
+      existing: persisted,
+    );
     // A plan not saved yet belongs to the diver saving it; a saved one keeps
     // its owner, which the repository enforces either way (issue #4074).
     if (persisted == null && plan.diverId == null) {

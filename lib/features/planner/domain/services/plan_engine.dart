@@ -903,6 +903,7 @@ class PlanEngine {
       plan.copyWith(segments: route.segmentsClimbingTo(floor)),
       startState,
       route: route,
+      climbFloorMeters: floor,
       clockStartSeconds: clockStartSeconds,
     );
   }
@@ -913,6 +914,7 @@ class PlanEngine {
     domain.DivePlan inputPlan,
     TissueState? startState, {
     OverheadRoute? route,
+    double climbFloorMeters = 0,
     int clockStartSeconds = 0,
   }) {
     final resolvedConfig = config.resolvedFor(inputPlan);
@@ -951,6 +953,8 @@ class PlanEngine {
       descentRate: resolvedConfig.descentRate,
       ascentRate: resolvedConfig.ascentRate,
       flownExitEnds: flownExit,
+      // The exit's climb ends at the first stop the dive owes, as flown.
+      climbFloorMeters: climbFloorMeters,
     );
   }
 

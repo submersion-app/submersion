@@ -32,8 +32,14 @@ PlanExportFile seriesExport(StoredSeries series) => (
 );
 
 /// The open plan as a `.subplan` file, read from the plan as it is now.
-PlanExportFile planFileExport(WidgetRef ref) =>
-    subplanExport(divePlanFromState(ref.read(divePlanNotifierProvider)));
+/// An overhead plan's generated segments are built at the rates the engine
+/// flies, so an older build reading them shows the same dive.
+PlanExportFile planFileExport(WidgetRef ref) => subplanExport(
+  divePlanForStorage(
+    ref.read(divePlanNotifierProvider),
+    ref.read(planEngineConfigProvider),
+  ),
+);
 
 /// The slate's headings in the active locale. Read before the destination
 /// sheet opens, since the export builds after it closes and must not reach

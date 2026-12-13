@@ -26,6 +26,8 @@ Future<ProviderContainer> _open(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     testApp(
+      // The labels below are English.
+      locale: const Locale('en'),
       overrides: [
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],

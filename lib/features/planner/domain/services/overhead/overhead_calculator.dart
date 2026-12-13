@@ -298,6 +298,7 @@ class OverheadCalculator {
     required double problemSolvingMinutes,
     required double stressFactor,
     required double reserveBar,
+    double climbFloorMeters = 0,
   }) {
     // D16: current adjusts the fraction by f / k, never upwards.
     final withCurrent = route.exitSeconds();
@@ -366,7 +367,10 @@ class OverheadCalculator {
     final worstByDonor = <OverheadDiver, ({double have, double need})>{};
     OverheadShortfall? worst;
     for (final t in points.toList()..sort()) {
-      final legs = route.exitLegsAt(t);
+      final exitLegs = route.exitLegsAt(t);
+      final legs = exitLegs == null
+          ? null
+          : _climbingTo(exitLegs, climbFloorMeters);
       final depth = _depthAtSeconds(wayIn, t);
       final exitNeeds = <OverheadDiver, double>{};
       for (final d in divers) {
@@ -445,6 +449,41 @@ class OverheadCalculator {
       reserveBar: reserveBar,
       turnByCylinder: turnByCylinder,
     );
+  }
+
+  /// [legs] with the final climb to the surface ending at [floorMeters],
+  /// the first stop the engine finds the dive owes: the engine flies the
+  /// ascent from there, and the ascent check charges it (D10, D25). The
+  /// climb to that depth stays the exit's.
+  static List<RouteLeg> _climbingTo(List<RouteLeg> legs, double floorMeters) {
+    if (floorMeters <= 0 || legs.isEmpty || legs.last.endDepth > 0) {
+      return legs;
+    }
+    var start = legs.length;
+    while (start > 0 && legs[start - 1].endDepth < legs[start - 1].startDepth) {
+      start--;
+    }
+    final result = legs.sublist(0, start);
+    for (final leg in legs.sublist(start)) {
+      if (leg.startDepth <= floorMeters) break;
+      if (leg.endDepth >= floorMeters) {
+        result.add(leg);
+        continue;
+      }
+      final fraction =
+          (leg.startDepth - floorMeters) / (leg.startDepth - leg.endDepth);
+      result.add(
+        RouteLeg(
+          startDepth: leg.startDepth,
+          endDepth: floorMeters,
+          durationSeconds: (leg.durationSeconds * fraction).round(),
+          tankId: leg.tankId,
+          gasMix: leg.gasMix,
+        ),
+      );
+      break;
+    }
+    return result;
   }
 
   static double _exitLiters(

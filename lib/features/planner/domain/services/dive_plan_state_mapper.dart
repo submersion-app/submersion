@@ -5,6 +5,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// Maps between the planner UI state ([DivePlanState]) and the persisted
 /// [domain.DivePlan] aggregate.
@@ -19,6 +20,25 @@ domain.DivePlan divePlanFromState(
   domain.DivePlan? existing,
 }) {
   return withOverheadSegments(_divePlanFromState(state, existing: existing));
+}
+
+/// [state] as the plan to store or share: [divePlanFromState], with an
+/// overhead plan's generated segments built at the rates [config] resolves
+/// for it, the diver's settings filling what the plan leaves open. Those
+/// segments are a cache that older builds read in place of the route, so
+/// they must match the profile this build computes (issue #5534).
+domain.DivePlan divePlanForStorage(
+  DivePlanState state,
+  PlanEngineConfig config, {
+  domain.DivePlan? existing,
+}) {
+  final plan = _divePlanFromState(state, existing: existing);
+  final resolved = config.resolvedFor(plan);
+  return withOverheadSegments(
+    plan,
+    descentRate: resolved.descentRate,
+    ascentRate: resolved.ascentRate,
+  );
 }
 
 domain.DivePlan _divePlanFromState(

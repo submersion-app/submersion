@@ -8,8 +8,11 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// Regressions for the fifth review of PR #5536 (issue #5534): the route's
@@ -244,5 +247,63 @@ void main() {
     )!;
     final back = route.generatedAfter['p4']!;
     expect(back.fold(0, (sum, s) => sum + s.durationSeconds), 300 + 900);
+  });
+
+  test('the team check charges no exit climb above the first stop', () {
+    // 40 m for half an hour owes stops: the engine ends the exit's climb at
+    // the first, and the ascent check charges the rest.
+    final plan = _plan([_seg('down', 40, 120, 0), _seg('in', 40, 30 * 60, 1)]);
+    final engine = _compute(plan).overhead!;
+    final untrimmed = const OverheadCalculator().compute(
+      route: engine.route,
+      divers: [for (final d in engine.divers) d.diver],
+      environment: PlanEngine.environmentFor(plan),
+      fraction: engine.fraction,
+      problemSolvingMinutes: engine.problemSolvingMinutes,
+      stressFactor: engine.stressFactor,
+      reserveBar: engine.reserveBar,
+    );
+    expect(
+      engine.divers.single.needLiters,
+      lessThan(untrimmed.divers.single.needLiters),
+    );
+  });
+
+  test('an exit current blocks raises no ascent warning', () {
+    final plan = _plan([_seg('down', 30, 120, 0), _seg('in', 30, 15 * 60, 1)]);
+    final outcome = _compute(
+      plan.copyWith(
+        overhead: const PlanOverhead(
+          entrancePassage: PassageInfo(currentMetersPerMinute: -20),
+        ),
+      ),
+    );
+    final types = outcome.issues.map((i) => i.type);
+    expect(types, contains(PlanIssueType.overheadBlockedByCurrent));
+    expect(types, isNot(contains(PlanIssueType.overheadAscentNotCovered)));
+  });
+
+  test('a stored plan carries the exit at the rates the engine flies', () {
+    // A descent split at the configured rate: at 10 m/min, not the 18 the
+    // plan would fall back to, it leaves less time on the bottom.
+    final plan = _plan([
+      _seg('down', 30, 10 * 60, 0).copyWith(splitAtConfiguredRate: true),
+    ]);
+    const config = PlanEngineConfig(descentRate: 10);
+    final stored = divePlanForStorage(stateFromDivePlan(plan), config);
+    int generated(domain.DivePlan p) => p.segments
+        .where(isOverheadGeneratedSegment)
+        .fold(0, (sum, s) => sum + s.durationSeconds);
+    expect(
+      generated(stored),
+      generated(
+        withOverheadSegments(
+          plan,
+          descentRate: 10,
+          ascentRate: config.ascentRate,
+        ),
+      ),
+    );
+    expect(generated(stored), isNot(generated(withOverheadSegments(plan))));
   });
 }

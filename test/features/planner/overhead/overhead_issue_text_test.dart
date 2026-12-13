@@ -14,6 +14,8 @@ Future<String> _message(WidgetTester tester, PlanIssue issue) async {
   late String message;
   await tester.pumpWidget(
     testApp(
+      // The labels below are English.
+      locale: const Locale('en'),
       child: Builder(
         builder: (context) {
           message = planIssueMessage(context, issue, _units);

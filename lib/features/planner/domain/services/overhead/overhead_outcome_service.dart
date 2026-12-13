@@ -37,6 +37,7 @@ PlanOutcome applyOverhead({
   double? descentRate,
   double? ascentRate,
   List<int>? flownExitEnds,
+  double climbFloorMeters = 0,
 }) {
   final route = overheadRouteFor(
     plan,
@@ -69,6 +70,7 @@ PlanOutcome applyOverhead({
     problemSolvingMinutes: problemSolvingMinutes.toDouble(),
     stressFactor: stress,
     reserveBar: reserveBar,
+    climbFloorMeters: climbFloorMeters,
   );
 
   final usages = [
@@ -145,9 +147,12 @@ List<PlanIssue> _overheadIssues(
   }
   final ascent = overheadAscentLitersShared(overhead, outcome, environment);
   if (shortfall == null && ascent != null) {
+    // Where current cuts the team off the need is endless: the
+    // blocked-by-current issue says so, not an ascent warning.
     final margins = [
       for (final d in overhead.divers)
-        if (d.diver.isActive) d.haveLiters - d.needLiters,
+        if (d.diver.isActive && d.needLiters.isFinite)
+          d.haveLiters - d.needLiters,
     ];
     if (margins.isNotEmpty && margins.first < ascent) {
       issues.add(
