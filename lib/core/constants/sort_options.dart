@@ -115,7 +115,7 @@ enum BuddySortField {
 enum DiveCenterSortField {
   name('Name', Icons.sort_by_alpha),
   diveCount('Dive Count', Icons.scuba_diving),
-  singleDivePrice('Single-dive Price', Icons.payments_outlined);
+  singleDivePrice('Price per Dive', Icons.payments_outlined);
 
   final String displayName;
   final IconData icon;
