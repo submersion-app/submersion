@@ -181,10 +181,12 @@ void main() {
         ),
       );
     });
-    await settleRuleWork(tester, until: find.text('Library'));
+    // Both rows are needed: Alpha is the change, Library the one left out.
+    for (final name in ['Alpha', 'Library']) {
+      await settleRuleWork(tester, until: find.text(name));
+    }
     await enterSelectionViaMenu(tester);
     for (final name in ['Alpha', 'Library']) {
-      if (find.text(name).evaluate().isEmpty) continue;
       await tester.tap(find.text(name));
       await tester.pumpAndSettle();
     }

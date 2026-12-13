@@ -134,12 +134,12 @@ final Finder ruleRunOutcome = find.byWidgetPredicate(
 /// [andSettle] is false: a page whose animations run on).
 ///
 /// With [until], keeps going until it finds a widget, and fails the test
-/// if it has not after [maxRounds] rounds. Pass it whenever the work ends in something on
-/// screen: how many rounds the work needs depends on the machine. A loaded
-/// CI runner needed more than a fixed budget gave, and the work left
-/// half-run then held the database, so the test hung in its tearDown
-/// instead of failing (#5698). Without [until], runs [rounds] rounds: for
-/// work that shows nothing to wait for.
+/// if it has not after [maxRounds] rounds. Pass it whenever the work ends
+/// in something on screen: how many rounds the work needs depends on the
+/// machine. A loaded CI runner needed more than a fixed budget gave, and
+/// the work left half-run then held the database, so the test hung in its
+/// tearDown instead of failing (#5698). Without [until], runs [rounds]
+/// rounds: for work that shows nothing to wait for.
 Future<void> settleRuleWork(
   WidgetTester tester, {
   Finder? until,
