@@ -61,7 +61,7 @@ class TripPhotosTab extends ConsumerWidget {
                 ? () => run(scanLightroomForTripInSitting)
                 : null,
             // None where media is read-only (a browser), as on the dive card,
-            // and none for an undated trip, as for the other scans.
+            // or for a trip not dated yet.
             onImmichScanPressed:
                 dated && ref.watch(deviceCapabilitiesProvider).mediaAttach
                 ? () => run(scanImmichForTripInSitting)
