@@ -146,6 +146,7 @@ class UddfFullExportService {
                 diveGasSwitches?[dive.id] ?? const [],
                 tankPressures: chunk.tankPressures[dive.id]?.displayedByTank,
                 sources: sources,
+                removedCylinders: chunk.removedCylinders[dive.id],
               ),
         ).write(
           uddfDiveWriteOrder(dives, _dayOf),

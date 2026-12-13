@@ -61,11 +61,21 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series.dart
 /// `<dcdump>` is over a dump: every field of every sample, exactly, at a
 /// fraction of the size of writing them out, since each of these recordings
 /// is also in `<samples>`. `primary` is the series' own flag, not the source's.
+/// `edit="true"` marks the diver's own edit of the profile, which a dive with
+/// one source writes too, with the recording it replaced beneath it: its
+/// `<samples>` hold the edit, which a restore otherwise stored as the
+/// computer's recording, so the next re-parse replaced it. Older builds
+/// ignore the attribute.
 ///
 /// A switch names its computer inside its `<gasswitch>`, because nothing in
 /// the file identifies a switch for a block to point at: two computers can
 /// log one second on one merged cylinder. It takes no `source`, as
 /// `gas_switches` stores none.
+/// One depth series of a dive with a lone source whose live profile is the
+/// diver's edit, and whether it is that edit. Only such a dive writes its
+/// series: on any other, a restore stores `<samples>` as they are.
+typedef UddfEditedProfileSeries = ({SourceSeriesExport series, bool isEdit});
+
 class UddfSourceAttribution {
   const UddfSourceAttribution._();
 
@@ -90,16 +100,23 @@ class UddfSourceAttribution {
   /// [pressures] and their depth series from [sources]. Writes nothing when
   /// no dive has anything for them.
   ///
-  /// Only a dive with two or more entries in [sources] has tank rows or
-  /// depth series: one with a lone source restores every tank and sample
-  /// under it, and one with none in the file (raw data left out) restores
-  /// as a single new source. See [_seriesToWrite] for which pressure series
-  /// each dive writes.
+  /// Every dive with an entry in [sources] has tank rows. A lone source
+  /// restores every tank under it, but not the tank's computer, which a
+  /// re-parse pairs the cylinder's computer index by: without it the next
+  /// re-parse paired a restored dive by order, writing the computer's other
+  /// cylinder over one the diver had moved up. One with none in the file
+  /// restores as a single new source.
+  ///
+  /// Only a dive with two or more entries has depth series, and one with a
+  /// lone source whose live profile [editedProfiles] holds: any other lone
+  /// source restores every sample under it as its recording. See
+  /// [_seriesToWrite] for which pressure series each dive writes.
   static void write(
     XmlBuilder builder, {
     required List<Dive> dives,
     required Map<String, DiveTankPressureExport> pressures,
     required List<DiveSourceExport> sources,
+    Map<String, List<UddfEditedProfileSeries>> editedProfiles = const {},
   }) {
     final sourcesByDive = groupByDive(sources);
     List<DiveSourceExport> sourcesOf(Dive dive) =>
@@ -107,9 +124,8 @@ class UddfSourceAttribution {
 
     final tanks = [
       for (final dive in dives)
-        if (sourcesOf(dive).length >= 2)
-          for (final tank in dive.tanks)
-            ?_tankRow(dive.id, tank, sourcesOf(dive)),
+        for (final tank in dive.tanks)
+          ?_tankRow(dive.id, tank, sourcesOf(dive)),
     ];
     if (tanks.isNotEmpty) {
       builder.element(
@@ -168,35 +184,40 @@ class UddfSourceAttribution {
 
     _writeProfiles(builder, [
       for (final dive in dives)
-        if (sourcesOf(dive).length >= 2) sourcesOf(dive),
+        if (sourcesOf(dive) case final sources when sources.length >= 2)
+          for (final source in sources)
+            for (final s in source.profileSeries)
+              (sources: sources, series: s, isEdit: s.isEdit)
+        else if (sourcesOf(dive) case final sources when sources.length == 1)
+          for (final edited in editedProfiles[dive.id] ?? const [])
+            (sources: sources, series: edited.series, isEdit: edited.isEdit),
     ]);
   }
 
-  /// The `<sourceprofiles>` block for [sourcesPerDive], each list being one
-  /// dive's sources; nothing when none of them owns a depth series.
+  /// The `<sourceprofiles>` block for [series], each with its dive's
+  /// sources; nothing when there are none.
   static void _writeProfiles(
     XmlBuilder builder,
-    List<List<DiveSourceExport>> sourcesPerDive,
+    List<
+      ({List<DiveSourceExport> sources, SourceSeriesExport series, bool isEdit})
+    >
+    series,
   ) {
-    final series = [
-      for (final sources in sourcesPerDive)
-        for (final source in sources)
-          for (final s in source.profileSeries) (sources, source.diveId, s),
-    ];
     if (series.isEmpty) return;
     builder.element(
       'sourceprofiles',
       nest: () {
-        for (final (sources, diveId, s) in series) {
+        for (final (:sources, series: s, :isEdit) in series) {
           final ordinal = _ordinalOf(sources, s.sourceId);
           final computer = _computerOrdinal(sources, s.computerId, s.sourceId);
           builder.element(
             'series',
             attributes: {
-              'diveref': 'dive_$diveId',
+              'diveref': 'dive_${sources.first.diveId}',
               'source': ?ordinal?.toString(),
               'computer': ?computer?.toString(),
               'primary': '${s.isPrimary}',
+              if (isEdit) 'edit': 'true',
             },
             nest: base64Encode(s.blob),
           );
@@ -324,6 +345,20 @@ class UddfSourceAttribution {
     }
   }
 
+  /// The ordinal [writeSwitchComputer] names [computerId] by, for another
+  /// record of the dive that names a computer the same way. Null for no
+  /// computer, or one none of [sources] recorded.
+  static int? computerOrdinalOf(
+    List<DiveSourceExport> sources,
+    String? computerId,
+  ) => _computerOrdinal(sources, computerId, null);
+
+  /// The ordinal of [sourceId] among [sources], or null for none of them.
+  static int? sourceOrdinalOf(
+    List<DiveSourceExport> sources,
+    String? sourceId,
+  ) => _ordinalOf(sources, sourceId);
+
   /// The `<tank>` attributes for [tank], or null when neither its source
   /// nor its computer is one of [sources]: a hand-added tank, or one whose
   /// source was never recorded, restores as it is written today.
@@ -435,8 +470,10 @@ class UddfSourceAttribution {
   /// `diveref`, in document order.
   ///
   /// Each entry holds `sourceOrdinal` and `computerOrdinal` (either null when
-  /// absent), `isPrimary` and `blob`, the series' base64 text. Nothing decodes
-  /// it here: a dive not selected for import never needs its samples.
+  /// absent), `isPrimary`, `isEdit` (true for the diver's edit, else null:
+  /// the file says nothing of the rest) and `blob`, the series' base64 text.
+  /// Nothing decodes it here: a dive not selected for import never needs its
+  /// samples.
   static Map<String, List<Map<String, dynamic>>> parseProfiles(
     XmlElement uddfElement,
   ) {
@@ -450,6 +487,7 @@ class UddfSourceAttribution {
         'sourceOrdinal': _int(series, 'source'),
         'computerOrdinal': _int(series, 'computer'),
         'isPrimary': series.getAttribute('primary') == 'true',
+        'isEdit': series.getAttribute('edit') == 'true' ? true : null,
         'blob': series.innerText.trim(),
       });
     }

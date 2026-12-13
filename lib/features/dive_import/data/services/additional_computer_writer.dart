@@ -42,7 +42,8 @@ class AdditionalComputerWriter {
   /// computer. [entryTime] is the dive's start: each computer's is offset
   /// from it by its `timeOffsetSeconds`, and so are its samples and events,
   /// putting them on the dive's timeline as a consolidation does. [tankIds]
-  /// are the dive's tanks in order, which a sample's `tankIndex` names.
+  /// are the dive's tanks by the file cylinder a sample's `tankIndex`
+  /// names; a null entry is a file cylinder the dive no longer has.
   ///
   /// Best-effort per computer: the dive is already committed, so a throw
   /// here would abort the rest of the import. A computer that cannot be
@@ -55,7 +56,7 @@ class AdditionalComputerWriter {
     required List<Map<String, dynamic>> computers,
     required String diveId,
     required DateTime? entryTime,
-    required List<String> tankIds,
+    required List<String?> tankIds,
     required Iterable<String> usedComputerIds,
     required String? Function(Map<String, dynamic> entry) computerIdFor,
     required String? sourceFileName,
@@ -101,7 +102,7 @@ class AdditionalComputerWriter {
     Map<String, dynamic> entry, {
     required String diveId,
     required DateTime? entryTime,
-    required List<String> tankIds,
+    required List<String?> tankIds,
     required String? computerId,
     required String? sourceFileName,
     required String sourceFileFormat,

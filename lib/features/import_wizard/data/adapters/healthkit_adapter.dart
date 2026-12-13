@@ -7,7 +7,6 @@ import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart'
     show ImportTripResolver;
 import 'package:submersion/features/dive_computer/domain/services/fill_target_matcher.dart';
@@ -17,9 +16,8 @@ import 'package:submersion/features/dive_import/data/services/health_fill_servic
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart'
     show DiveComputerRepository;
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_start_time_index.dart';
@@ -38,6 +36,7 @@ import 'package:submersion/features/import_wizard/domain/models/unified_import_r
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/healthkit_adapter_steps.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
 /// Import source adapter for Apple HealthKit dives (Apple Watch).
 ///
@@ -65,7 +64,9 @@ class HealthKitAdapter implements ImportSourceAdapter {
     ChecklistDiveLinker? checklistLinker,
     ImportTripResolver? tripForImports,
     Future<Set<String>> Function(Iterable<String> diveIds)? deletedDiveIds,
+    @visibleForTesting DiveRowShift? shiftSavedDives,
   }) : _healthService = healthService,
+       _shiftSavedDives = shiftSavedDives,
        _deletedDiveIds = deletedDiveIds ?? _tombstonedDives,
        _diveMatcher = diveMatcher,
        _converter = converter,
@@ -108,6 +109,10 @@ class HealthKitAdapter implements ImportSourceAdapter {
   final UnitFormatterSettings _settings;
   final String _displayName;
   final ChecklistDiveLinker? _checklistLinker;
+
+  /// Moves saved dives by a time correction; null moves each with its
+  /// primary source ([_shiftWithPrimarySources]).
+  final DiveRowShift? _shiftSavedDives;
 
   /// Finds the trip whose dates cover a new dive (issue #3022); null places
   /// no dive.
@@ -576,9 +581,10 @@ class HealthKitAdapter implements ImportSourceAdapter {
     }
 
     // Queue a data-quality scan of the imported dives (fire-and-forget).
-    scheduleQualityScan(importedDiveIds);
-    scheduleSensorSummaryRefresh(importedDiveIds);
-    scheduleDerivedMetricsRefresh(importedDiveIds);
+    scheduleImportRefresh(
+      importedIds: importedDiveIds,
+      updatedExistingIds: correctedDiveIds,
+    );
 
     final numberConflict = await diveNumberConflictNotice(
       retainSourceDiveNumbers: retainSourceDiveNumbers,
@@ -613,7 +619,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
       (id) => corrections[id]!.shift,
     );
     for (final MapEntry(key: shift, value: ids) in idsByShift.entries) {
-      await _diveRepository.shiftDiveTimes(ids, shift);
+      await (_shiftSavedDives ?? _shiftWithPrimarySources)(ids, shift);
     }
     // Checklist runs were linked against the shifted start when the dive was
     // first imported; link them again against the corrected one. Best-effort,
@@ -629,6 +635,17 @@ class HealthKitAdapter implements ImportSourceAdapter {
     }
     return corrections.length;
   }
+
+  /// Moves [ids] by [shift] with each one's primary source, the recording
+  /// that saved it at the instant: left there, a later Set primary would copy
+  /// the old window back over the correction (#3655). A dive moved to another
+  /// day stretches its trip, as a resync does.
+  Future<void> _shiftWithPrimarySources(List<String> ids, Duration shift) =>
+      shiftDiveClocksAndNotify(
+        diveIds: ids,
+        offset: shift,
+        shiftDiveRows: _diveRepository.bulkShiftDiveTimes,
+      );
 
   DiveMatchResult _matchResult(
     ImportedDive imported,

@@ -2,9 +2,12 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_computer/data/services/reparse_owner_settings.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 
 /// Issue #5484: re-parsing a dive from a computer with the sidemount
 /// stand-in setting on turns Air plus the EAN22 stand-in into an Air
@@ -242,4 +245,46 @@ void main() {
       expect(changes, hasLength(1));
     },
   );
+
+  test('setting on: both cylinders of a pair the re-parse adds take the '
+      'default tank, as a download fills them', () async {
+    // The download fills from the default tank before the stand-in makes
+    // the pair Sidemount Left and Right; the preset fills back gas only.
+    await setStandIn(true);
+    final al80 = TankPresetEntity(
+      id: 'preset-al80',
+      name: 'al80',
+      displayName: 'AL80',
+      volumeLiters: 11.1,
+      workingPressureBar: 207,
+      material: TankMaterial.aluminum,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final service = ReparseService(
+      db: db,
+      ownerSettingsLoader: (_) async =>
+          ReparseOwnerSettings(defaultTankPresetLoader: () async => al80),
+    );
+
+    await service.applyParsedUpdate(
+      diveId: 'dive-1',
+      sourceRowId: 'src-1',
+      parsed: parse(),
+      descriptorVendor: 'Uwatec',
+      descriptorProduct: 'Galileo G2 HUD',
+      descriptorModel: 0x22,
+      libdivecomputerVersion: null,
+    );
+
+    final added = await (db.select(
+      db.diveTanks,
+    )..orderBy([(t) => OrderingTerm(expression: t.tankOrder)])).get();
+    expect(
+      [for (final t in added) t.tankRole],
+      ['sidemountLeft', 'sidemountRight'],
+    );
+    expect([for (final t in added) t.volume], [11.1, 11.1]);
+    expect([for (final t in added) t.presetName], ['al80', 'al80']);
+  });
 }

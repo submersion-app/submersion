@@ -254,6 +254,40 @@ void main() {
     expect(series.samples.first.timestamp, 0);
   });
 
+  test('a promotion that moves the dive to the next day stretches its trip, '
+      'as the editor\'s Save does', () async {
+    await twoComputerDive(offsetB: 300);
+    // The last dive of a trip that ends on the 10th, at 23:58; the promoted
+    // computer started five minutes later, on the 11th.
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion.insert(
+            id: 'trip-1',
+            name: 'Roatan',
+            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
+            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      DivesCompanion(
+        tripId: const Value('trip-1'),
+        diveDateTime: Value(
+          DateTime.utc(2026, 3, 10, 23, 58).millisecondsSinceEpoch,
+        ),
+      ),
+    );
+
+    await service.remove(diveId: 'dive-1', sourceId: 'src-a');
+
+    final trip = await (db.select(
+      db.trips,
+    )..where((t) => t.id.equals('trip-1'))).getSingle();
+    expect(trip.endDate, DateTime(2026, 3, 11).millisecondsSinceEpoch);
+  });
+
   test("the source's gas switches and the diver's events on it go with "
       'their own tombstones', () async {
     final rows = await twoComputerDive();

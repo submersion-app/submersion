@@ -41856,6 +41856,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '再同期できませんでした：元のファイルにこのダイブが複数回含まれており、このダイブがどのコピーのものか記録されていません';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      '再同期できませんでした：元のファイルの読み込み中にダイブが変更されたため、何も書き込まれませんでした。しばらくしてからもう一度お試しください';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       '再同期できませんでした：元のファイルの読み込み中に予期しないエラーが発生しました';
 

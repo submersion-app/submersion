@@ -10,14 +10,17 @@ import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// Splits one data source's computer data out of a dive into a new dive —
 /// the inverse of DiveConsolidationService. The source's profile rows,
@@ -56,11 +59,17 @@ class DiveSplitService {
   /// belong to the dive or is the dive's only source. All-or-nothing: one
   /// transaction, full rollback on any failure.
   Future<String> split({required String diveId, required String sourceId}) =>
-      ChangeLogScope.bulk(
-        DatabaseService.instance.databaseOrNull,
-        label: ChangeLogLabels.splitDive,
-        body: () => _splitInner(diveId: diveId, sourceId: sourceId),
-      );
+      _splitInner(diveId: diveId, sourceId: sourceId);
+
+  /// Runs [body], the split's writes, in one transaction filed under one
+  /// change log entry. The log's context is database-wide, so the entry is
+  /// opened and closed inside the transaction, as a re-parse's is: no other
+  /// writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inSplitEntry(Future<void> Function() body) => _db.transaction(
+    () =>
+        ChangeLogScope.bulk(_db, label: ChangeLogLabels.splitDive, body: body),
+  );
 
   Future<String> _splitInner({
     required String diveId,
@@ -107,7 +116,7 @@ class DiveSplitService {
     final ownership = SourceOwnership(source);
     final ownedByComputer = ownership.ownedByComputer;
 
-    await _db.transaction(() async {
+    await _inSplitEntry(() async {
       // Read INSIDE the transaction, and before step 13's deletes: the
       // legacy path read its rows inside too, and a read outside is a torn
       // one, deciding what moves from a snapshot another writer can change
@@ -135,6 +144,8 @@ class DiveSplitService {
       // 1. New dive: copy the original row, attribute it to the source's
       // computer, override summary fields with the source's snapshot, and
       // leave the logbook entry (site, notes, number) behind.
+      final deco = carriedDecoSettings(source, diveRow);
+      final exposure = carriedExposure(source, diveRow);
       final newDiveTiming = snapshotSourceTiming(
         [source],
         source,
@@ -171,7 +182,15 @@ class DiveSplitService {
                   diveComputerModel: Value(source.computerModel),
                   diveComputerSerial: Value(source.computerSerial),
                   maxDepth: Value(source.maxDepth ?? diveRow.maxDepth),
-                  avgDepth: Value(source.avgDepth ?? diveRow.avgDepth),
+                  avgDepth: Value(
+                    source.avgDepth ??
+                        sourceAvgDepth(
+                          movingProfiles,
+                          sourceId: source.id,
+                          computerId: source.computerId,
+                        ) ??
+                        diveRow.avgDepth,
+                  ),
                   // Derived from the series that move with the source; its
                   // duration is the runtime it measured, never a bottom time.
                   bottomTime: Value(
@@ -188,22 +207,18 @@ class DiveSplitService {
                   runtime: Value(
                     newDiveTiming.runtimeSeconds ?? diveRow.runtime,
                   ),
-                  waterTemp: Value(source.waterTemp ?? diveRow.waterTemp),
+                  waterTemp: Value(carriedWaterTemp(source, diveRow)),
                   entryTime: Value(newDiveTiming.entryMs),
                   exitTime: Value(newDiveTiming.exitMs),
                   surfaceIntervalSeconds: Value(
                     source.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                   ),
-                  cnsEnd: Value(source.cns ?? diveRow.cnsEnd),
-                  decoAlgorithm: Value(
-                    source.decoAlgorithm ?? diveRow.decoAlgorithm,
-                  ),
-                  gradientFactorLow: Value(
-                    source.gradientFactorLow ?? diveRow.gradientFactorLow,
-                  ),
-                  gradientFactorHigh: Value(
-                    source.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-                  ),
+                  cnsEnd: exposure.cnsEnd,
+                  otu: exposure.otu,
+                  decoAlgorithm: deco.algorithm,
+                  gradientFactorLow: deco.gfLow,
+                  gradientFactorHigh: deco.gfHigh,
+                  decoConservatism: deco.conservatism,
                   createdAt: Value(now),
                   updatedAt: Value(now),
                 ),
@@ -550,6 +565,11 @@ class DiveSplitService {
           leavingProfileIds: {for (final s in movingProfiles) s.id},
           now: now,
         );
+      } else if (movingProfiles.any((s) => s.isPrimary)) {
+        // A source that is not primary can still have live samples (each
+        // segment of a combined dive). The stored review graded them, and
+        // they have left, as a promotion's own clear says for the primary.
+        await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
       }
 
       // 10. Touch the original dive so sync carries the split.
@@ -564,6 +584,9 @@ class DiveSplitService {
         recordId: diveId,
         localUpdatedAt: now,
       );
+      // A promoted source that starts the dive on another day takes its
+      // trip along, as the dive editor's Save does.
+      await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
     });
 
     SyncEventBus.notifyLocalChange();
