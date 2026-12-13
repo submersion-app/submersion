@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('a failing before check leaves the save alone', (tester) async {
     await tester.runAsync(() => rule());
-    RuleRunResult? result;
+    RulesAfterEditRun? ran;
     var wrote = false;
     await pumpAndSave(
       tester,
@@ -132,7 +132,7 @@ void main() {
         wrote = true;
         await deepen();
       },
-      after: (r) async => result = await r.run(),
+      after: (r) async => ran = await r.run(),
       extra: [
         ruleEngineProvider.overrideWithValue(
           RuleEngine(names: (_) => throw StateError('names failed')),
@@ -140,7 +140,9 @@ void main() {
       ],
     );
     expect(wrote, isTrue);
-    expect(result, isNull);
+    // Nothing ran: the failed check is logged, the run is not a failure.
+    expect(ran!.result, isNull);
+    expect(ran!.failed, isFalse);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd20')), isEmpty);
     expect(find.byType(SnackBar), findsNothing);
   });
@@ -178,7 +180,9 @@ void main() {
       write: deepen,
       after: (r) async {
         line = r.bulkLine(await r.run());
-        quiet = r.bulkLine(RuleRunResult.noRules);
+        quiet = r.bulkLine(
+          const RulesAfterEditRun(result: RuleRunResult.noRules),
+        );
       },
     );
     expect(line, 'Rules changed these dives: Deep');
@@ -208,6 +212,38 @@ void main() {
       ],
     );
     expect(line, 'Saved, but your rules could not run.');
+  });
+
+  // Review fix: the line follows the run it is handed, not whichever run
+  // the helper made last.
+  testWidgets('bulkLine judges the run it is given', (tester) async {
+    await tester.runAsync(() => rule());
+    var calls = 0;
+    RulesAfterEditRun? failed;
+    String? other;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: deepen,
+      after: (r) async {
+        failed = await r.run();
+        other = r.bulkLine(const RulesAfterEditRun());
+      },
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(
+            names: (_) async {
+              if (++calls > 1) throw StateError('names failed');
+              return NameIndex(const []);
+            },
+            deviceLabel: () async => 'Test device',
+          ),
+        ),
+      ],
+    );
+    expect(failed!.failed, isTrue);
+    expect(failed!.result, isNull);
+    expect(other, isNull);
   });
 
   testWidgets('a rule made between the check and the run does not fire', (

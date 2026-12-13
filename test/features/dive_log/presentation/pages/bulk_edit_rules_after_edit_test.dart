@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,7 @@ import 'package:submersion/features/rules/data/services/rule_engine.dart';
 import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
 import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
+import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -79,10 +82,13 @@ void main() {
               .getSingle())
           .read<bool>('is_favorite');
 
-  /// Opens the bulk edit on b1 and b2, sets Favorite on, saves and confirms.
-  Future<void> bulkFavourite(
+  /// Opens the bulk edit on b1 and b2, sets Favorite on (and, with
+  /// [visibility], a Good visibility band), saves and confirms. Returns the
+  /// router, for a test that leaves the page.
+  Future<GoRouter> bulkFavourite(
     WidgetTester tester, {
     List<dynamic> extra = const [],
+    bool visibility = false,
   }) async {
     final router = GoRouter(
       initialLocation: '/dives',
@@ -136,12 +142,30 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: gate, matching: find.byType(Switch)));
     await tester.pumpAndSettle();
+    if (visibility) {
+      final visibilityGate = find.ancestor(
+        of: find.text('Visibility'),
+        matching: find.byType(BulkFieldGate),
+      );
+      await tester.ensureVisible(visibilityGate);
+      await tester.tap(
+        find.descendant(of: visibilityGate, matching: find.byType(Checkbox)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: visibilityGate, matching: find.text('Range')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apply'));
     await settleRuleWork(tester, andSettle: false);
     await tester.pump(const Duration(milliseconds: 400));
+    return router;
   }
 
   testWidgets('a bulk edit runs the rules and one snackbar names them', (
@@ -202,6 +226,29 @@ void main() {
     expect(await tester.runAsync(() => favourite('b1')), isTrue);
   });
 
+  // Review fix: the save remembers the visibility mode without the page,
+  // so leaving it while the rules run still gets the snackbar and Undo.
+  testWidgets('leaving while the rules run still says what was saved', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final router = await bulkFavourite(
+      tester,
+      visibility: true,
+      extra: [ruleEngineProvider.overrideWithValue(_GatedEngine(gate))],
+    );
+    // The edit has committed and the rules are still running: leave.
+    router.go('/dives');
+    await tester.pumpAndSettle();
+    expect(find.byType(BulkDiveEditPage), findsNothing);
+    gate.complete();
+    await settleRuleWork(tester, andSettle: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Updated 2 dives'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a rule undo that fails leaves the edit', (tester) async {
     await tester.runAsync(favouriteRule);
     await bulkFavourite(
@@ -220,6 +267,28 @@ void main() {
       findsOneWidget,
     );
   });
+}
+
+/// A rule engine whose edit run waits for [gate], so a test can leave the
+/// page while the rules run. Its before check finds rules that matched
+/// nothing, and the run changes nothing.
+class _GatedEngine extends RuleEngine {
+  _GatedEngine(this.gate) : super(names: (_) async => NameIndex(const []));
+
+  final Completer<void> gate;
+
+  @override
+  Future<Map<String, Set<String>>?> matchesBeforeEdit({
+    required String diverId,
+    required RuleSubject subject,
+    required Set<String> ids,
+  }) async => const {};
+
+  @override
+  Future<RuleRunResult> run(RuleRunRequest request) async {
+    await gate.future;
+    return RuleRunResult.noRules;
+  }
 }
 
 /// A rule undo that always fails.

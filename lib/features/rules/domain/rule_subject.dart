@@ -16,8 +16,10 @@ enum RuleSubject {
 /// not a trigger.
 ///
 /// [afterEdit] (#4411) runs a rule on a dive or site a hand save made newly
-/// match its condition: one it matched before the save is left alone, so a
-/// rule never puts back what the diver just took off.
+/// match its condition: one it matched before the save is left alone. A
+/// condition that reads what its own action writes can still be made true
+/// by removing that value ("not of type Wreck", then Wreck taken off), and
+/// the rule then puts it back.
 enum RuleTrigger { afterImport, afterManualCreate, afterEdit }
 
 /// What started one run of the rules, as the history shows it.

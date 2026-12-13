@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/query/names/name_index.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
@@ -12,11 +13,20 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_unlock_harness.dart';
 
-/// Counts reloads of the dive list's loaded pages.
+/// Records the dive list's refreshes after a write, and its reloads.
 class ReloadSpyList extends PaginatedDiveListNotifier {
   ReloadSpyList(super.repository, super.ref);
 
+  /// Each refresh after a write, by whether it read the rows back.
+  final refreshes = <bool>[];
   int reloads = 0;
+
+  @override
+  Future<void> refreshAfterWrite({
+    required Dive? before,
+    required Dive after,
+    bool reloadRows = false,
+  }) async => refreshes.add(reloadRows);
 
   @override
   Future<void> reloadLoadedPages() async => reloads++;
@@ -154,12 +164,15 @@ void main() {
   ) async {
     ReloadSpyList? list;
     await editNotesAndSave(tester, changes: true, onList: (l) => list = l);
-    expect(list!.reloads, 1);
+    // Once: the refresh reads the rows back instead of a second reload.
+    expect(list!.refreshes, [true]);
+    expect(list!.reloads, 0);
   });
 
   testWidgets('no rule change leaves the list rows alone', (tester) async {
     ReloadSpyList? list;
     await editNotesAndSave(tester, onList: (l) => list = l);
+    expect(list!.refreshes, [false]);
     expect(list!.reloads, 0);
   });
 

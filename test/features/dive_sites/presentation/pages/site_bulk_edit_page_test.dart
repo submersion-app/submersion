@@ -14,7 +14,10 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
+import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -88,6 +91,7 @@ void main() {
     Size size = const Size(1200, 1000),
     BulkSiteEditService? service,
     String? diverId,
+    List<dynamic> extra = const [],
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
@@ -119,7 +123,8 @@ void main() {
           bulkSiteEditServiceProvider.overrideWithValue(
             service ?? BulkSiteEditService(stamper: _StubStamper()),
           ),
-        ],
+          ...extra,
+        ].cast(),
         child: MaterialApp.router(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -438,7 +443,9 @@ void main() {
   });
 
   group('after-edit rules (#4411)', () {
-    Future<void> setUp() async {
+    /// The diver 'me', the Baja tag, sites a and b (in [region]) and an
+    /// after-edit rule tagging a site in Baja.
+    Future<void> seedBajaRule({String? region}) async {
       await db.customStatement(
         "INSERT INTO divers (id, name, created_at, updated_at) "
         "VALUES ('me', 'me', 0, 0)",
@@ -447,8 +454,8 @@ void main() {
         "INSERT INTO tags (id, name, created_at, updated_at, applies_to_sites) "
         "VALUES ('baja', 'Baja', 0, 0, 1)",
       );
-      await site('a', owner: 'me');
-      await site('b', owner: 'me');
+      await site('a', owner: 'me', region: region);
+      await site('b', owner: 'me', region: region);
       await RuleRepository().create(
         diverId: 'me',
         subject: RuleSubject.sites,
@@ -478,8 +485,11 @@ void main() {
         r.read<String>('tag_id'),
     ];
 
-    Future<void> setRegion(WidgetTester tester) async {
-      await pump(tester, ['a', 'b'], diverId: 'me');
+    Future<void> setRegion(
+      WidgetTester tester, {
+      List<dynamic> extra = const [],
+    }) async {
+      await pump(tester, ['a', 'b'], diverId: 'me', extra: extra);
       await switchOn(tester, 'region');
       await tester.enterText(
         find.byKey(const ValueKey('siteBulk_field_region')),
@@ -491,7 +501,7 @@ void main() {
     testWidgets('a bulk edit runs the rules and one snackbar names them', (
       tester,
     ) async {
-      await setUp();
+      await seedBajaRule();
       await setRegion(tester);
       expect(await tagsOf('a'), ['baja']);
       expect(await tagsOf('b'), ['baja']);
@@ -503,7 +513,7 @@ void main() {
     });
 
     testWidgets('Undo reverses the rules, then the edit', (tester) async {
-      await setUp();
+      await seedBajaRule();
       await setRegion(tester);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -513,6 +523,35 @@ void main() {
           .customSelect('SELECT undone_at FROM rule_runs')
           .getSingle();
       expect(run.read<int?>('undone_at'), isNotNull);
+    });
+
+    // Review fix: a failure line is not a change, so with no site changed
+    // there is nothing for Undo to do.
+    testWidgets('rules that fail when no site changed offer no Undo', (
+      tester,
+    ) async {
+      await seedBajaRule(region: 'Baja');
+      var calls = 0;
+      await setRegion(
+        tester,
+        extra: [
+          ruleEngineProvider.overrideWithValue(
+            RuleEngine(
+              names: (_) async {
+                // The before check resolves names once; the run fails.
+                if (++calls > 1) throw StateError('names failed');
+                return NameIndex(const []);
+              },
+              deviceLabel: () async => 'Test device',
+            ),
+          ),
+        ],
+      );
+      expect(
+        find.text('Updated 0 sites\nSaved, but your rules could not run.'),
+        findsOneWidget,
+      );
+      expect(find.text('Undo'), findsNothing);
     });
   });
 }

@@ -183,15 +183,18 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
   VisibilityBand? get _pickedVisibilityBand =>
       _visibilityMode == VisibilityInputMode.range ? _visibilityBand : null;
 
-  /// Remembers the mode [saved] was entered in for the next new dive. A
+  /// Remembers the mode [saved] was entered in for the next new dive, in
+  /// [modes] read before the save (the page may be gone by now). A
   /// convenience after a save that already succeeded, so a failure is
   /// logged, never reported as a failed save.
-  void _rememberVisibilityMode(StoredVisibility saved) {
+  void _rememberVisibilityMode(
+    StoredVisibility saved,
+    VisibilityInputModeNotifier modes,
+  ) {
     final mode = saved.modeToRemember;
     if (mode == null) return;
     unawaited(
-      ref
-          .read(visibilityInputModeProvider.notifier)
+      modes
           .remember(mode)
           .catchError(
             (Object e) => _BulkDiveEditPageState._log.warning(
@@ -268,12 +271,11 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
   };
 
   /// As [_rememberVisibilityMode], for swell.
-  void _rememberSwellMode(StoredSwell saved) {
+  void _rememberSwellMode(StoredSwell saved, SwellInputModeNotifier modes) {
     final mode = saved.modeToRemember;
     if (mode == null) return;
     unawaited(
-      ref
-          .read(swellInputModeProvider.notifier)
+      modes
           .remember(mode)
           .catchError(
             (Object e) => _BulkDiveEditPageState._log.warning(

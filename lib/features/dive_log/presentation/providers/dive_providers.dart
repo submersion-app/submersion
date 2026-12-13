@@ -1458,15 +1458,18 @@ class PaginatedDiveListNotifier
   /// [after] was written by something other than [updateDive]: an editing
   /// sitting writes inside its own transaction and needs the refresh alone.
   /// [before] is the dive as it was, so what it used to belong to (its old
-  /// trip, say) is refreshed too.
+  /// trip, say) is refreshed too. [reloadRows] reads the loaded rows back
+  /// instead of swapping in [after], for a write followed by others that
+  /// [after] does not hold (the after-edit rules', #4411).
   Future<void> refreshAfterWrite({
     required domain.Dive? before,
     required domain.Dive after,
+    bool reloadRows = false,
   }) async {
     // Optimistic: replace the item in the list by ID, unless a filter decides
     // whether the edited dive still belongs in it.
     final current = state.valueOrNull;
-    if (_loadedUnderFilter) {
+    if (_loadedUnderFilter || reloadRows) {
       await _silentReloadLoadedPages();
     } else if (current != null) {
       final summary = DiveSummary.fromDive(after);

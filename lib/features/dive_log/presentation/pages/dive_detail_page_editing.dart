@@ -214,12 +214,13 @@ mixin _DiveDetailPageEditing
     // read as a save that failed: the diver would be told nothing was
     // changed and handed the sitting to save a second time.
     try {
-      await list.refreshAfterWrite(before: result.before, after: result.after);
-      // The refresh swaps the dive's row for the sitting's copy, which does
-      // not hold what the rules wrote; read the rows back when they wrote.
-      if (rulesResult?.changedAnything ?? false) {
-        await list.reloadLoadedPages();
-      }
+      await list.refreshAfterWrite(
+        before: result.before,
+        after: result.after,
+        // The sitting's copy does not hold what the rules wrote: when they
+        // wrote, the rows are read back instead of swapped for it.
+        reloadRows: rulesResult?.changedAnything ?? false,
+      );
     } catch (error, stackTrace) {
       _log.error(
         'Refresh after saving dive ${result.after.id} failed',

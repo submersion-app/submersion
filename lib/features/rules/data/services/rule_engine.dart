@@ -173,8 +173,9 @@ class RuleEngine {
   /// rule would run: the save then runs nothing after it, so a diver
   /// without edit rules pays one small query per save, and a rule made
   /// between the check and the write cannot fire with nothing left out.
-  /// Reads only; derived fields and caches are brought up to date first, as
-  /// a run does, so both halves judge the same data.
+  /// Changes no dive or site, but is not a pure read: derived fields and
+  /// query caches are brought up to date first, as a run does, so both
+  /// halves judge the same data. Like a run, call it outside a transaction.
   Future<Map<String, Set<String>>?> matchesBeforeEdit({
     required String diverId,
     required RuleSubject subject,

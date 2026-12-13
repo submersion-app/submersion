@@ -15,6 +15,17 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 const _log = LoggerService('RulesAfterEdit');
 
+/// What one run of [RulesAfterEdit] did: its [result], or that it [failed].
+class RulesAfterEditRun {
+  const RulesAfterEditRun({this.result, this.failed = false});
+
+  /// Null when nothing could run, or when the run failed.
+  final RuleRunResult? result;
+
+  /// Whether the run threw (logged): the save stands either way.
+  final bool failed;
+}
+
 /// The "after editing" rules (#4411) for one hand save, held by the save
 /// screen between its before check and its write. Made by
 /// [captureRulesAfterEdit]; everything it needs was read while the page was
@@ -49,9 +60,6 @@ class RulesAfterEdit {
   final Set<String> _ids;
   final Map<String, Set<String>> _matchedBefore;
 
-  /// Whether the last [run] threw (logged), for [bulkLine] to say so.
-  bool _failed = false;
-
   /// Runs the edit rules on the saved records, leaving each rule's records
   /// that matched before the save alone. Null when nothing could run; a
   /// failure is thrown, for [run] to log and record.
@@ -69,17 +77,15 @@ class RulesAfterEdit {
     );
   }
 
-  /// Runs the edit rules after the write has committed. Null when nothing
-  /// ran or the run failed (logged, and said by [bulkLine]): the save stands
-  /// either way.
-  Future<RuleRunResult?> run() async {
+  /// Runs the edit rules after the write has committed. A failure is
+  /// logged and answered as [RulesAfterEditRun.failed], for the caller to
+  /// say: the save stands either way.
+  Future<RulesAfterEditRun> run() async {
     try {
-      _failed = false;
-      return await _runOrThrow();
+      return RulesAfterEditRun(result: await _runOrThrow());
     } catch (e, st) {
-      _failed = true;
       _log.error('Rules could not run after an edit', error: e, stackTrace: st);
-      return null;
+      return const RulesAfterEditRun(failed: true);
     }
   }
 
@@ -89,13 +95,14 @@ class RulesAfterEdit {
   /// that the save stands when the rules failed. Returns what [run] did, so
   /// the page can read the rules' writes back.
   Future<RuleRunResult?> runAndReport() async {
-    final result = await run();
-    if (_failed) {
+    final ran = await run();
+    if (ran.failed) {
       _messenger?.showSnackBar(
         SnackBar(content: Text(_l10n.rules_create_failed)),
       );
       return null;
     }
+    final result = ran.result;
     if (result == null || !result.changedAnything) return result;
     _messenger?.showSnackBar(
       ruleChangesSnackBar(
@@ -109,11 +116,12 @@ class RulesAfterEdit {
     return result;
   }
 
-  /// The line a bulk edit's own snackbar adds for [result]: the rules that
+  /// The line a bulk edit's own snackbar adds for [ran]: the rules that
   /// changed records, that the rules failed (the edit stands), or null when
   /// they changed nothing.
-  String? bulkLine(RuleRunResult? result) {
-    if (_failed) return _l10n.rules_create_failed;
+  String? bulkLine(RulesAfterEditRun ran) {
+    if (ran.failed) return _l10n.rules_create_failed;
+    final result = ran.result;
     if (result == null || !result.changedAnything) return null;
     final rules = result.changedCountByRule.keys.join(', ');
     return subject == RuleSubject.dives

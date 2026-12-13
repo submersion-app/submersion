@@ -443,6 +443,17 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       // be gone by the time the edit and its rules have run.
       final ruleUndo = ref.read(ruleUndoServiceProvider);
       final messenger = ScaffoldMessenger.of(context);
+      // The input modes are remembered after the rules have run, by which
+      // time the page and its ref may be gone: what was entered, and where
+      // it is remembered, are read now.
+      final visibilityModes = ref.read(visibilityInputModeProvider.notifier);
+      final swellModes = ref.read(swellInputModeProvider.notifier);
+      final savedVisibility = _bulkEnabled.contains(BulkField.visibility)
+          ? _bulkVisibility(units)
+          : null;
+      final savedSwell = _bulkEnabled.contains(BulkField.swellHeight)
+          ? _bulkSwell(units)
+          : null;
       // The diver's after-edit rules (#4411), checked before the write so
       // they act only on dives the edit makes newly match. Never throws.
       final rulesAfterEdit = await captureRulesAfterEdit(
@@ -462,16 +473,16 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       );
       // Before the refreshes below, so they see what the rules wrote too.
       // Its outcome joins this page's own snackbar.
-      final rulesResult = await rulesAfterEdit.run();
+      final rulesRun = await rulesAfterEdit.run();
       // Queue a data-quality rescan of the edited dives (fire-and-forget).
       scheduleQualityScan(ids);
       scheduleSensorSummaryRefresh(ids);
       scheduleDerivedMetricsRefresh(ids);
-      if (_bulkEnabled.contains(BulkField.visibility)) {
-        _rememberVisibilityMode(_bulkVisibility(units));
+      if (savedVisibility != null) {
+        _rememberVisibilityMode(savedVisibility, visibilityModes);
       }
-      if (_bulkEnabled.contains(BulkField.swellHeight)) {
-        _rememberSwellMode(_bulkSwell(units));
+      if (savedSwell != null) {
+        _rememberSwellMode(savedSwell, swellModes);
       }
       // Leaving needs the page; saying what was saved does not, as the
       // rules may have run on after the diver left (#4411).
@@ -490,7 +501,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
         snapshot.tripDateStretches,
       );
       final applied = l10n.diveLog_bulkEdit_applied(ids.length);
-      final rulesLine = rulesAfterEdit.bulkLine(rulesResult);
+      final rulesLine = rulesAfterEdit.bulkLine(rulesRun);
       messenger.showSnackBar(
         SnackBar(
           content: Text([applied, ?stretched, ?rulesLine].join('\n')),
@@ -510,7 +521,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
               try {
                 await undoRulesThenEdit(
                   rules: ruleUndo,
-                  runId: rulesResult?.runId,
+                  runId: rulesRun.result?.runId,
                   undoEdit: () => service.undo(snapshot),
                 );
               } catch (e, stackTrace) {
