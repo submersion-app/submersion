@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/database/database.dart' hide DiveSite;
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
@@ -113,5 +114,37 @@ void main() {
     await tapChip('Old wreck');
     expect(inHeader('Old wreck'), findsNothing);
     expect(inHeader('House reef'), findsOneWidget);
+  });
+
+  testWidgets('Manage on the Location card opens the site types page', (
+    tester,
+  ) async {
+    await pumpSitePage(
+      tester,
+      initialLocation: '/root-site',
+      extraRoutes: [
+        GoRoute(
+          path: '/site-types',
+          builder: (_, _) => const Scaffold(body: Text('site types page')),
+        ),
+      ],
+      extra: [siteTypesProvider.overrideWith((_) async => types)],
+    );
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+
+    final pencil = find.byTooltip(l.recordEdit_editCardTooltip(location));
+    await tester.ensureVisible(pencil);
+    await tester.tap(pencil);
+    await tester.pumpAndSettle();
+
+    final manage = inLocationCard(
+      find.text(l.diveSites_edit_typeTags_manageTypes),
+    );
+    await tester.ensureVisible(manage);
+    await tester.tap(manage);
+    await tester.pumpAndSettle();
+
+    expect(find.text('site types page'), findsOneWidget);
   });
 }
