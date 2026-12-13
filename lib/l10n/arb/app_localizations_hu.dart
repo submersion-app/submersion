@@ -24298,7 +24298,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_rmvPhase_stressed => 'Stressz';
 
   @override
-  String get plannerCanvas_rmvPhase_deco => 'Deko';
+  String get plannerCanvas_rmvPhase_deco => 'Dekó';
 
   @override
   String plannerCanvas_scrub_rmv(String phase, String rate) {
