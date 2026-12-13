@@ -38724,9 +38724,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_list_datesNotSet => 'Fechas sin definir';
 
   @override
-  String get trips_list_datesNotSetCell => 'Sin definir';
-
-  @override
   String get trips_list_sort_title => 'Ordenar viajes';
 
   @override

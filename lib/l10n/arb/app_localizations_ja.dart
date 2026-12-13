@@ -36955,9 +36955,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_list_datesNotSet => '日程未設定';
 
   @override
-  String get trips_list_datesNotSetCell => '未設定';
-
-  @override
   String get trips_list_sort_title => 'トリップを並べ替え';
 
   @override

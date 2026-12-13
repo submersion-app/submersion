@@ -38061,9 +38061,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_datesNotSet => 'Dates not set';
 
   @override
-  String get trips_list_datesNotSetCell => 'Not set';
-
-  @override
   String get trips_list_sort_title => 'Sort Trips';
 
   @override

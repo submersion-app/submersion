@@ -38794,9 +38794,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_list_datesNotSet => 'Dates non définies';
 
   @override
-  String get trips_list_datesNotSetCell => 'Non défini';
-
-  @override
   String get trips_list_sort_title => 'Trier les voyages';
 
   @override

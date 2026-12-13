@@ -38482,9 +38482,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_list_datesNotSet => 'Nincs dátum megadva';
 
   @override
-  String get trips_list_datesNotSetCell => 'Nincs megadva';
-
-  @override
   String get trips_list_sort_title => 'Utak rendezése';
 
   @override

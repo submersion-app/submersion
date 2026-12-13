@@ -37748,9 +37748,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_list_datesNotSet => 'לא נקבעו תאריכים';
 
   @override
-  String get trips_list_datesNotSetCell => 'לא נקבע';
-
-  @override
   String get trips_list_sort_title => 'מיון טיולים';
 
   @override

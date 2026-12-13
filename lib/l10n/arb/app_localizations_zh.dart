@@ -36372,9 +36372,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_list_datesNotSet => '未设置日期';
 
   @override
-  String get trips_list_datesNotSetCell => '未设置';
-
-  @override
   String get trips_list_sort_title => '排序旅行';
 
   @override

@@ -60627,12 +60627,6 @@ abstract class AppLocalizations {
   /// **'Dates not set'**
   String get trips_list_datesNotSet;
 
-  /// No description provided for @trips_list_datesNotSetCell.
-  ///
-  /// In en, this message translates to:
-  /// **'Not set'**
-  String get trips_list_datesNotSetCell;
-
   /// No description provided for @trips_list_sort_title.
   ///
   /// In en, this message translates to:

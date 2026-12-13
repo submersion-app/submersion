@@ -38445,9 +38445,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_list_datesNotSet => 'Geen datums ingesteld';
 
   @override
-  String get trips_list_datesNotSetCell => 'Niet ingesteld';
-
-  @override
   String get trips_list_sort_title => 'Reizen sorteren';
 
   @override

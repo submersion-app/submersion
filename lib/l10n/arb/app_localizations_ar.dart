@@ -39203,9 +39203,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_list_datesNotSet => 'لم تُحدَّد التواريخ';
 
   @override
-  String get trips_list_datesNotSetCell => 'غير محدد';
-
-  @override
   String get trips_list_sort_title => 'ترتيب الرحلات';
 
   @override
