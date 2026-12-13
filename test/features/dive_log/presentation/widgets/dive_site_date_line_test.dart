@@ -72,7 +72,20 @@ void main() {
     await pump(tester, site: 'Reef', width: 100);
 
     expect(tester.takeException(), isNull);
-    expect(paragraph(tester, '· Nov 8, 2026').didExceedMaxLines, isTrue);
+    expect(paragraph(tester, 'Nov 8, 2026').didExceedMaxLines, isTrue);
+  });
+
+  // Under the test font each glyph is 14 points: "· Nov 8, 2026" takes 182 of
+  // 200, which would leave the site 14 points, not even one letter and an
+  // ellipsis. The line drops the site rather than show a stray "·".
+  testWidgets('no room for the site leaves the date alone, with no dot', (
+    tester,
+  ) async {
+    await pump(tester, site: 'Reef', width: 200);
+
+    expect(find.text('Reef'), findsNothing);
+    expect(find.textContaining('·'), findsNothing);
+    expect(paragraph(tester, 'Nov 8, 2026').didExceedMaxLines, isFalse);
   });
 
   testWidgets('the site can stay out of the semantics tree', (tester) async {

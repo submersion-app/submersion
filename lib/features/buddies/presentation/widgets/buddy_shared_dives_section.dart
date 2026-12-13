@@ -38,35 +38,43 @@ class BuddySharedDivesSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  context.l10n.buddies_section_sharedDives,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                diveIdsAsync.when(
-                  data: (ids) => TextButton(
-                    onPressed: ids.isEmpty
-                        ? null
-                        : () {
-                            // Set filter to show only shared dives with this buddy
-                            openDiveList(
-                              context,
-                              ref,
-                              DiveFilterState(diveIds: ids, buddyId: buddyId),
-                            );
-                          },
-                    child: Text(
-                      context.l10n.buddies_action_viewAll(ids.length),
+            // A full-width wrap, not a row: the link sits at the card's
+            // trailing edge, and drops under the heading when a narrow phone
+            // or a large text size leaves no room beside it, instead of
+            // running off the card.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    context.l10n.buddies_section_sharedDives,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  loading: () => const SizedBox.shrink(),
-                  error: (e, st) => const SizedBox.shrink(),
-                ),
-              ],
+                  diveIdsAsync.when(
+                    data: (ids) => TextButton(
+                      onPressed: ids.isEmpty
+                          ? null
+                          : () {
+                              // Set filter to show only shared dives with this buddy
+                              openDiveList(
+                                context,
+                                ref,
+                                DiveFilterState(diveIds: ids, buddyId: buddyId),
+                              );
+                            },
+                      child: Text(
+                        context.l10n.buddies_action_viewAll(ids.length),
+                      ),
+                    ),
+                    loading: () => const SizedBox.shrink(),
+                    error: (e, st) => const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
             divesAsync.when(

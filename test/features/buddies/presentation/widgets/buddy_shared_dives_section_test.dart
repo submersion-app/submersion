@@ -127,6 +127,54 @@ void main() {
     expectDiveNumberOnOneLineInBadge(tester, '#1234');
     expectDiveNumberOnOneLineInBadge(tester, '#999');
   });
+  // Under the test font every glyph is a full square, as wide as a large
+  // accessibility text size makes them. The heading and the "View All" link
+  // shared one row that could not give, and overflowed a narrow phone.
+  testWidgets('the heading and View All fit a narrow phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.reset);
+    await _pumpSection(tester, [
+      Dive(id: 'a', diveNumber: 3, dateTime: DateTime(2026, 3, 8, 9)),
+    ]);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Shared Dives'), findsOneWidget);
+    expect(find.text('View All (1)'), findsOneWidget);
+    // The link drops under the heading rather than off the card.
+    final card = tester.getRect(find.byType(Card));
+    expect(
+      tester.getRect(find.text('View All (1)')).right,
+      lessThanOrEqualTo(card.right),
+    );
+  });
+
+  testWidgets('with room, View All sits beside the heading', (tester) async {
+    await _pumpSection(tester, [
+      Dive(id: 'a', diveNumber: 3, dateTime: DateTime(2026, 3, 8, 9)),
+    ]);
+
+    expect(
+      tester.getCenter(find.text('View All (1)')).dy,
+      moreOrLessEquals(
+        tester.getCenter(find.text('Shared Dives')).dy,
+        epsilon: 1,
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.text('View All (1)')).dx,
+      greaterThan(tester.getTopRight(find.text('Shared Dives')).dx),
+    );
+    // At the card's trailing edge, inside its 16 point padding.
+    expect(
+      tester.getRect(find.byType(TextButton)).right,
+      moreOrLessEquals(
+        tester.getRect(find.byType(Card)).right - 4 - 16,
+        epsilon: 1,
+      ),
+    );
+  });
+
   // Issue #5470: a named dive goes by its name, as its card in the Dives tab
   // does; its site moves to the date line so the row stays two lines.
   group('named dive', () {

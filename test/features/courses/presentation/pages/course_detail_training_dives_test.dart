@@ -103,9 +103,9 @@ void main() {
   });
 
   // Under the test font every glyph is a full square, as wide as a large
-  // accessibility text size makes them: the date alone outgrows the line
-  // on a narrow phone, and must shorten rather than overflow.
-  testWidgets('a narrow phone shortens the date instead of overflowing', (
+  // accessibility text size makes them: on a narrow phone there is no room
+  // for the site beside the date, and the line must not overflow.
+  testWidgets('a narrow phone shows the date alone instead of overflowing', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -120,7 +120,9 @@ void main() {
     ]);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('· May 28, 2026'), findsOneWidget);
+    // No room for even a few letters of the site: the date stands alone.
+    expect(find.text('May 28, 2026'), findsOneWidget);
+    expect(find.textContaining('·'), findsNothing);
   });
 
   testWidgets('an unnamed dive keeps its site title and bare date', (
