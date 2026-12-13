@@ -39,7 +39,11 @@ class _MarineLifeIdentificationPageState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(speciesPackControllerProvider.notifier).refresh();
+      if (!mounted) return;
+      ref.read(speciesPackControllerProvider.notifier).refresh();
+      // Look for ffmpeg again (#5195) even when a page underneath, such as
+      // Photos & videos, still holds the last answer.
+      ref.invalidate(linuxFfmpegCheckProvider);
     });
   }
 

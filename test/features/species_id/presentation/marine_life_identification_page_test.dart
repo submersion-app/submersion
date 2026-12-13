@@ -22,6 +22,7 @@ import 'package:submersion/features/species_id/presentation/providers/linux_ffmp
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -193,6 +194,52 @@ void main() {
         findsOneWidget,
       );
       debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('opening the page looks again even while another page holds '
+        'the answer', (tester) async {
+      var probes = 0;
+      final overrides = await getBaseOverrides();
+      final container = ProviderContainer(
+        overrides: [
+          ...overrides,
+          isLinuxPlatformProvider.overrideWithValue(true),
+          ffmpegProbeProvider.overrideWithValue(() async {
+            probes++;
+            return false;
+          }),
+          speciesPackControllerProvider.overrideWith(
+            () => _Controller(
+              const PackNotInstalled(bytes: 660000000, resumable: false),
+            ),
+          ),
+          identificationCleanupProvider.overrideWithValue(cleanup),
+          mediaIdentificationServiceProvider.overrideWithValue(
+            _SettlingService(),
+          ),
+          identificationCountProvider.overrideWith((ref) async => 214),
+          identificationCropBytesProvider.overrideWith((ref) async => 6100000),
+        ].cast(),
+      );
+      addTearDown(container.dispose);
+      // The Photos & videos page underneath keeps the check alive.
+      final below = container.listen(linuxFfmpegCheckProvider, (_, _) {});
+      addTearDown(below.close);
+      await container.read(linuxFfmpegCheckProvider.future);
+      expect(probes, 1);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MarineLifeIdentificationPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(probes, 2);
     });
 
     testWidgets('off Linux there is never a hint', (tester) async {

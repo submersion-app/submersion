@@ -350,6 +350,7 @@ class _Decoder {
   final _times = Queue<int>();
   var _outDone = false;
   var _errDone = false;
+  var _stopped = false;
   Completer<void>? _waiter;
 
   /// Whether a request for [atOrAfterMs] at [size] can be read on from
@@ -388,6 +389,14 @@ class _Decoder {
             'ffmpeg ended part way through a frame',
           );
         }
+        // A decoder that failed part way is not the end of the video; one
+        // this reader stopped is.
+        if (!_stopped && await _process.exitCode != 0) {
+          throw const VisionEngineException(
+            'decode_failed',
+            'ffmpeg stopped with an error',
+          );
+        }
         return null;
       }
       if (_out.isPaused) _out.resume();
@@ -404,6 +413,7 @@ class _Decoder {
     _frames.clear();
     _times.clear();
     _pending.clear();
+    _stopped = true;
     _outDone = true;
     _errDone = true;
     _wake();

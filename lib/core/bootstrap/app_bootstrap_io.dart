@@ -37,10 +37,11 @@ Future<void> bootstrapApp() async {
   registerBundledLicenses();
 
   // Linux has no video player of its own; media_kit plays there (#5195).
-  // Videos are scanned there through ffmpeg, if it is installed: look now,
-  // without holding up startup.
+  // Videos are scanned there through ffmpeg, if it is installed. Look before
+  // the first frame, so no screen reads the answer before it is known; it
+  // is two short `-version` runs.
   registerLinuxVideoPlayer();
-  if (HostPlatform.isLinux) unawaited(refreshLinuxFfmpeg());
+  if (HostPlatform.isLinux) await refreshLinuxFfmpeg();
 
   // Every HttpClient in the Dart VM (S3 sync, map tiles, NetworkImage,
   // weather, geocoding) goes through one hook. On Windows it supplies a

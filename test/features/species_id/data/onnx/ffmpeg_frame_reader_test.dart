@@ -150,6 +150,31 @@ void main() {
       expect(fake.starts, hasLength(1));
     });
 
+    test(
+      'fails as decode_failed when ffmpeg fails after some frames',
+      () async {
+        final fake = launcher(
+          processes: [
+            FakeFfmpegProcess(
+              stdoutChunks: rgbaFrames(1),
+              stderrOutput: [
+                showinfo(0, 0),
+                'Error while decoding stream #0:0',
+              ],
+              exit: 1,
+            ),
+          ],
+        );
+        final reader = FfmpegFrameReader(launcher: fake);
+        final video = await reader.open('/videos/a.mp4');
+        await reader.next(video.handle, atOrAfterMs: 0, maxSide: 640);
+        await expectLater(
+          reader.next(video.handle, atOrAfterMs: 100, maxSide: 640),
+          _fails('decode_failed'),
+        );
+      },
+    );
+
     test('returns null at the end of the video', () async {
       final fake = launcher(
         processes: [

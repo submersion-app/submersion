@@ -52,9 +52,10 @@ Future<PopOutLaunch?> readPopOutLaunch() async {
 Future<void> runPopOutApp(PopOutLaunch launch) async {
   WidgetsFlutterBinding.ensureInitialized();
   // This engine plays videos too, and registers its own player (#5195).
-  // It is its own isolate, so it looks for ffmpeg itself as well.
+  // It is its own isolate, so it looks for ffmpeg itself as well, before
+  // its first frame.
   registerLinuxVideoPlayer();
-  if (HostPlatform.isLinux) unawaited(refreshLinuxFfmpeg());
+  if (HostPlatform.isLinux) await refreshLinuxFfmpeg();
   // Writes stay in this window's memory: only the main window writes the
   // prefs file.
   SharedPreferencesStorePlatform.instance =
