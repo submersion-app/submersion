@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// The finished operation the Backups page last reported, so a result is
 /// told once: not again when the desktop schedule's backup puts that same
@@ -106,7 +107,9 @@ class _BackupOperationSnackBarsState
     });
   }
 
-  void _report(BackupOperationState state) {
+  /// Tells [state] in a snack bar, once. [live] when the diver watched the
+  /// operation run on this page, which alone earns a haptic (issue #5715).
+  void _report(BackupOperationState state, {bool live = false}) {
     final reported = ref.read(backupOperationReportedProvider.notifier);
     final snackBar = BackupOperationSnackBars.snackBarFor(
       state,
@@ -115,6 +118,18 @@ class _BackupOperationSnackBarsState
     );
     if (snackBar == null) return;
     reported.state = state;
+    if (live) {
+      final haptics = AppHaptics.of(context);
+      switch (state.status) {
+        case BackupOperationStatus.success ||
+            BackupOperationStatus.restoreComplete:
+          haptics.success();
+        case BackupOperationStatus.error:
+          haptics.warning();
+        case BackupOperationStatus.idle || BackupOperationStatus.inProgress:
+          break;
+      }
+    }
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
@@ -122,7 +137,7 @@ class _BackupOperationSnackBarsState
   Widget build(BuildContext context) {
     ref.listen<BackupOperationState>(backupOperationProvider, (previous, next) {
       if (previous?.status != BackupOperationStatus.inProgress) return;
-      _report(next);
+      _report(next, live: true);
     });
     return widget.child;
   }

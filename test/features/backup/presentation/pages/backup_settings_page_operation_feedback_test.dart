@@ -27,6 +27,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../../support/haptics_recorder.dart';
 
 void main() {
   late Directory tempDir;
@@ -178,6 +179,7 @@ void main() {
 
   testWidgets('a finished backup is reported in a snack bar', (tester) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
@@ -191,12 +193,15 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Watched to the end, so it closes with the success taps (#5715).
+    expect(haptics, [Haptic.light, Haptic.light]);
   });
 
   testWidgets('a failed backup stays up in a snack bar the diver closes', (
     tester,
   ) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     service.backupFailure = StateError('disk full');
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -214,6 +219,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(haptics, [Haptic.heavy]);
   });
 
   testWidgets('Save a backup file spins on its row, then reports in a snack '
@@ -257,6 +263,7 @@ void main() {
   testWidgets('a backup that ended while the page was closed is reported '
       'when it opens, once', (tester) async {
     usePhoneView(tester);
+    final haptics = recordHaptics();
     final container = ProviderContainer(overrides: overrides());
     await tester.pumpWidget(buildIn(container, showPage: false));
     service.backupFailure = StateError('disk full');
@@ -265,6 +272,8 @@ void main() {
     await tester.pumpWidget(buildIn(container));
     await tester.pumpAndSettle();
     expect(snackBarText('Backup failed'), findsOneWidget);
+    // Not watched while it ran, so no haptic when it is told (#5715).
+    expect(haptics, isEmpty);
     closeSnackBar(tester);
     await tester.pumpAndSettle();
 
