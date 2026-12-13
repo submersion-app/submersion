@@ -333,30 +333,41 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
   }
 
   Widget _buildReadOnly(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final section in widget.sections) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              Spacing.s8,
-              Spacing.s4,
-              Spacing.s4,
-            ),
-            child: Text(
-              section.title,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-          ),
+          _readOnlyHeading(context, section.title, colorScheme.primary),
           for (final item in section.items) widget.itemBuilder(context, item),
         ],
-        if (widget.unsectionedItems.isNotEmpty)
-          for (final item in widget.unsectionedItems)
-            widget.itemBuilder(context, item),
+        // Without a heading these would read as part of the last section
+        // (issue #5667). With no sections at all there is nothing to tell
+        // them apart from, so the list stays bare.
+        if (widget.sections.isNotEmpty && widget.unsectionedItems.isNotEmpty)
+          _readOnlyHeading(
+            context,
+            widget.noSectionLabel,
+            colorScheme.onSurfaceVariant,
+          ),
+        for (final item in widget.unsectionedItems)
+          widget.itemBuilder(context, item),
       ],
+    );
+  }
+
+  Widget _readOnlyHeading(BuildContext context, String title, Color color) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s16,
+        Spacing.s8,
+        Spacing.s4,
+        Spacing.s4,
+      ),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
+      ),
     );
   }
 
@@ -503,42 +514,122 @@ class _SectionListEditorState<T> extends State<SectionListEditor<T>> {
                   context,
                 ).colorScheme.primaryContainer.withValues(alpha: 0.3)
               : null,
-          child: Row(
-            children: [
-              Expanded(child: widget.itemBuilder(context, item)),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                onPressed: () => widget.onDeleteItem(item),
-              ),
-              _ReorderArrows(
-                canMoveUp: idx > 0,
-                canMoveDown: idx < bucket.length - 1,
-                onMoveUp: () => _nudgeItem(bucket, sectionId, item, -1),
-                onMoveDown: () => _nudgeItem(bucket, sectionId, item, 1),
-              ),
-              Draggable<_ItemDrag>(
-                data: _ItemDrag(id, sectionId),
-                feedback: Material(
-                  elevation: 4,
-                  child: SizedBox(
-                    width: 240,
-                    child: widget.itemBuilder(context, item),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                Expanded(child: widget.itemBuilder(context, item)),
+                // On a phone four buttons leave the title a letter per line
+                // (issue #5667), so delete and reorder fold into one menu.
+                if (constraints.maxWidth < _narrowRowWidth)
+                  _ItemActionsMenu(
+                    canMoveUp: idx > 0,
+                    canMoveDown: idx < bucket.length - 1,
+                    onMoveUp: () => _nudgeItem(bucket, sectionId, item, -1),
+                    onMoveDown: () => _nudgeItem(bucket, sectionId, item, 1),
+                    onDelete: () => widget.onDeleteItem(item),
+                  )
+                else ...[
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).deleteButtonTooltip,
+                    onPressed: () => widget.onDeleteItem(item),
+                  ),
+                  _ReorderArrows(
+                    canMoveUp: idx > 0,
+                    canMoveDown: idx < bucket.length - 1,
+                    onMoveUp: () => _nudgeItem(bucket, sectionId, item, -1),
+                    onMoveDown: () => _nudgeItem(bucket, sectionId, item, 1),
+                  ),
+                ],
+                Draggable<_ItemDrag>(
+                  data: _ItemDrag(id, sectionId),
+                  feedback: Material(
+                    elevation: 4,
+                    child: SizedBox(
+                      width: 240,
+                      child: widget.itemBuilder(context, item),
+                    ),
+                  ),
+                  childWhenDragging: const Opacity(
+                    opacity: 0.3,
+                    child: Icon(Icons.drag_handle),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(Spacing.s8),
+                    child: Icon(Icons.drag_handle),
                   ),
                 ),
-                childWhenDragging: const Opacity(
-                  opacity: 0.3,
-                  child: Icon(Icons.drag_handle),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(Spacing.s8),
-                  child: Icon(Icons.drag_handle),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Below this row width an item's delete and reorder buttons fold into
+/// [_ItemActionsMenu]: wide enough for a phone in portrait to fold, narrow
+/// enough that a tablet or desktop row keeps its one-tap buttons.
+const double _narrowRowWidth = 440;
+
+enum _ItemAction { moveUp, moveDown, delete }
+
+/// A narrow row's delete and reorder actions, behind one overflow button.
+class _ItemActionsMenu extends StatelessWidget {
+  final bool canMoveUp;
+  final bool canMoveDown;
+  final VoidCallback onMoveUp;
+  final VoidCallback onMoveDown;
+  final VoidCallback onDelete;
+
+  const _ItemActionsMenu({
+    required this.canMoveUp,
+    required this.canMoveDown,
+    required this.onMoveUp,
+    required this.onMoveDown,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final widgets = WidgetsLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    return PopupMenuButton<_ItemAction>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: material.showMenuTooltip,
+      onSelected: (action) => switch (action) {
+        _ItemAction.moveUp => onMoveUp(),
+        _ItemAction.moveDown => onMoveDown(),
+        _ItemAction.delete => onDelete(),
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _ItemAction.moveUp,
+          enabled: canMoveUp,
+          child: ListTile(
+            leading: const Icon(Icons.keyboard_arrow_up),
+            title: Text(widgets.reorderItemUp),
+          ),
+        ),
+        PopupMenuItem(
+          value: _ItemAction.moveDown,
+          enabled: canMoveDown,
+          child: ListTile(
+            leading: const Icon(Icons.keyboard_arrow_down),
+            title: Text(widgets.reorderItemDown),
+          ),
+        ),
+        PopupMenuItem(
+          value: _ItemAction.delete,
+          child: ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(material.deleteButtonTooltip),
+          ),
+        ),
+      ],
     );
   }
 }
