@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart' hide DiveSite;
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -77,5 +78,40 @@ void main() {
     // Held: nothing written yet.
     final stored = await SiteClassificationRepository().getTypesForSite('s1');
     expect(stored.map((t) => t.id), ['t-wreck']);
+  });
+
+  testWidgets('the header follows each type change while the Location '
+      'editor is open', (tester) async {
+    await pumpSitePage(
+      tester,
+      extra: [siteTypesProvider.overrideWith((_) async => types)],
+    );
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+
+    final pencil = find.byTooltip(l.recordEdit_editCardTooltip(location));
+    await tester.ensureVisible(pencil);
+    await tester.tap(pencil);
+    await tester.pumpAndSettle();
+
+    Future<void> tapChip(String name) async {
+      final chip = inLocationCard(find.widgetWithText(FilterChip, name));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    Finder inHeader(String text) => find.descendant(
+      of: find.byType(SiteDetailHeader),
+      matching: find.text(text),
+    );
+
+    await tapChip('House reef');
+    expect(inHeader('House reef'), findsOneWidget);
+
+    // A second change, with the Location card already marked changed.
+    await tapChip('Old wreck');
+    expect(inHeader('Old wreck'), findsNothing);
+    expect(inHeader('House reef'), findsOneWidget);
   });
 }

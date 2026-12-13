@@ -423,12 +423,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ],
           RecordCardFrame<DiveSite>(
             card: siteHeaderCard,
-            child: SiteDetailHeader(
-              site: site,
-              types: _heldList(siteTypesList),
-              // The header block's editor reviews the offer.
-              offerReviewable: false,
-              showOffer: !_catalogueReviewed(),
+            child: _followingSitting(
+              (context) => SiteDetailHeader(
+                site: site,
+                types: _heldList(siteTypesList),
+                // The header block's editor reviews the offer.
+                offerReviewable: false,
+                showOffer: !_catalogueReviewed(),
+              ),
             ),
           ),
           ?_sharedWithLine(context, site),
