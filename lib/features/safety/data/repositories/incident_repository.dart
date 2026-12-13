@@ -31,13 +31,20 @@ class IncidentRepository {
     return _read(await query.get());
   }
 
-  Future<List<Incident>> getIncidentsForDive(String diveId) async {
-    final rows =
-        await (_db.select(_db.incidents)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]))
-            .get();
-    return _read(rows);
+  /// The reports on [diveId]. With [diverId], only that diver's and the
+  /// unowned ones, as [getIncidents] scopes them: a shared dive can carry
+  /// another profile's private report.
+  Future<List<Incident>> getIncidentsForDive(
+    String diveId, {
+    String? diverId,
+  }) async {
+    final query = _db.select(_db.incidents)
+      ..where((t) => t.diveId.equals(diveId))
+      ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]);
+    if (diverId != null) {
+      query.where((t) => t.diverId.equals(diverId) | t.diverId.isNull());
+    }
+    return _read(await query.get());
   }
 
   Future<Incident?> getIncidentById(String id) async {

@@ -122,6 +122,40 @@ void main() {
     },
   );
 
+  test(
+    'getIncidentsForDive(diverId:) leaves out another diver\'s report',
+    () async {
+      await insertDiver('diver-1');
+      await insertDiver('diver-2');
+      await insertDive('dive-1');
+      for (final (owner, text) in [
+        ('diver-1', 'Owned by diver-1.'),
+        ('diver-2', 'Owned by diver-2.'),
+        (null, 'Unowned (legacy).'),
+      ]) {
+        await repo.createIncident(
+          occurredAt: when,
+          category: IncidentCategory.buoyancy,
+          severity: IncidentSeverity.minor,
+          narrative: text,
+          diveId: 'dive-1',
+          diverId: owner,
+        );
+      }
+
+      final forDiver1 = await repo.getIncidentsForDive(
+        'dive-1',
+        diverId: 'diver-1',
+      );
+      expect(
+        forDiver1.map((i) => i.narrative),
+        unorderedEquals(<String>['Owned by diver-1.', 'Unowned (legacy).']),
+      );
+      // No diver to scope to reads every report on the dive.
+      expect(await repo.getIncidentsForDive('dive-1'), hasLength(3));
+    },
+  );
+
   test('watchChanges emits when the incidents table changes', () async {
     final emissions = repo.watchChanges();
     final firstEmit = emissions.first;

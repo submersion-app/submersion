@@ -24,7 +24,10 @@ final incidentsForDiveProvider = FutureProvider.family<List<Incident>, String>((
 ) async {
   final repo = ref.watch(incidentRepositoryProvider);
   ref.invalidateSelfWhen(repo.watchChanges());
-  return repo.getIncidentsForDive(diveId);
+  // Reports are private: scoped as [incidentsProvider] is, so another
+  // profile's report on a shared dive stays off this diver's dive page.
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  return repo.getIncidentsForDive(diveId, diverId: diverId);
 });
 
 /// The active diver's near-misses on [equipmentId] that name a check-in, keyed
