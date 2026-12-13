@@ -691,7 +691,8 @@ void main() {
         source: NavTrackSource.seacraftEnc,
         sourceRef: '005.DAT.csv',
       );
-      final route = (await routeRepo.getById(id, includePoints: false))!;
+      // With its points: the samples tell the same recording from another.
+      final route = (await routeRepo.getById(id))!;
       ParsedNavTrack shifted(Duration by) => ParsedNavTrack(
         points: [
           for (final p in parsed.points)
@@ -713,6 +714,31 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    test('isSameRecording takes no other dive one time zone off as the '
+        'same', () async {
+      final bytes = _fixture('seacraft_enc3_short.csv');
+      final parsed = (await service.readFile(bytes)).parsed;
+      final id = await routeRepo.insertImportedRoute(
+        points: parsed.points,
+        source: NavTrackSource.seacraftEnc,
+        sourceRef: '005.DAT.csv',
+      );
+      final route = (await routeRepo.getById(id))!;
+      // Two hours earlier and 7 m deeper throughout: a time zone moves a
+      // recording, it never changes what was recorded.
+      final other = ParsedNavTrack(
+        points: [
+          for (final p in parsed.points)
+            p.copyWith(
+              timestamp: p.timestamp - const Duration(hours: 2).inSeconds,
+              depth: p.depth + 7,
+            ),
+        ],
+      );
+
+      expect(NavTrackImportService.isSameRecording(route, other), isFalse);
     });
   });
 }

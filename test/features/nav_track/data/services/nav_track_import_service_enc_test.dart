@@ -270,6 +270,61 @@ void main() {
       expect(download.duplicateOfRouteId, csvId);
       expect(download.duplicateIsSameRecording, isFalse);
     });
+
+    /// Stores [records] as a route of the same number whose clock runs two
+    /// hours ahead of the download, and returns its id.
+    Future<String> storeShifted(List<EncRecordSpec> records) async {
+      final stored = await service.prepare(
+        SeacraftEncBundle(
+          routeNumber: '013',
+          dat: encDat(records),
+          utcOffsetMinutes: 180,
+        ).encode(),
+        fileName: '013.zip',
+      );
+      return service.commit(
+        parsed: stored.parsed,
+        sourceRef: 'Route_SEACRAFT 12345678 013.DAT.csv',
+        diverId: null,
+        sourceFile: stored.sourceFile,
+      );
+    }
+
+    EncRecordSpec record(int i, {double depth = 5}) => EncRecordSpec(
+      utcSeconds: _t0 + i,
+      north: 30,
+      east: 20.0 + i,
+      depth: i == 0 ? 0 : depth,
+      distance: i.toDouble(),
+      speed10: 600,
+      aux: 400,
+    );
+
+    test('is an update of a CSV that stopped early, a time zone '
+        'off', () async {
+      // The official CSV can end minutes before the console's file does.
+      final csvId = await storeShifted([
+        for (var i = 0; i < 40; i++) record(i),
+      ]);
+
+      final download = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(download.duplicateOfRouteId, csvId);
+      expect(download.duplicateIsSameRecording, isTrue);
+    });
+
+    test('is no update of another dive a time zone off', () async {
+      // Two hours apart, but at 12 m instead of 5 m: a reused route number,
+      // not the same recording on another clock.
+      final otherId = await storeShifted([
+        for (var i = 0; i < 60; i++) record(i, depth: 12),
+      ]);
+
+      final download = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(download.duplicateOfRouteId, otherId);
+      expect(download.duplicateIsSameRecording, isFalse);
+    });
   });
 
   group('updating from a file', () {

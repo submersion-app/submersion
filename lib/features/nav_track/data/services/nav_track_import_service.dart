@@ -9,6 +9,7 @@ import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_csv_parser.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
+import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_matcher.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_segmenter.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_stats.dart';
@@ -238,8 +239,7 @@ class NavTrackImportService {
     final sourceRef = fileName ?? 'import.csv';
     final duplicate = await _findDuplicate(
       sourceRef,
-      routeStartSeconds,
-      routeEndSeconds,
+      parsed.points,
       diverId: diverId,
     );
 
@@ -321,36 +321,99 @@ class NavTrackImportService {
   );
 
   /// True when [parsed] is [route]'s own recording read again: the two
-  /// recording windows overlap in time, or, for a Seacraft ENC route, start
-  /// one time zone apart ([_startsOneZoneApart]). A file of the same name
-  /// recorded at another time may be a different dive.
+  /// recording windows overlap in time, or, for a Seacraft ENC route, are
+  /// the same recording one time zone apart ([_isOneZoneApart]). A file of
+  /// the same name recorded at another time may be a different dive.
+  ///
+  /// [route] needs its points for the second test; without them only an
+  /// overlap counts.
   static bool isSameRecording(NavTrack route, ParsedNavTrack parsed) {
     final startMs = parsed.points.first.timestamp * 1000;
     final endMs = parsed.points.last.timestamp * 1000;
     return _overlaps(route, startMs, endMs) ||
         (route.source == NavTrackSource.seacraftEnc &&
-            _startsOneZoneApart(route.startTime, startMs));
+            _isOneZoneApart(route.points, parsed.points));
   }
 
   static bool _overlaps(NavTrack route, int startMs, int endMs) =>
       route.startTime <= endMs && route.endTime >= startMs;
 
-  /// True when two ENC recordings start a whole number of quarter hours
-  /// apart, at most 14 hours, give or take a minute: the same recording on
-  /// two clocks. The official CSV carries the phone's time zone at the
-  /// recording, while the console's files are put on the dives' wall clock,
-  /// so the two may not overlap at all (design spec
-  /// 2026-12-09-seacraft-enc-ble-import-design.md, D29). A console numbers
-  /// its routes in turn, so a route of the same number starting within
-  /// 14 hours is no other dive.
-  static bool _startsOneZoneApart(int aMs, int bMs) {
+  /// True when [a] and [b] are the same ENC recording on two clocks (design
+  /// spec 2026-12-09-seacraft-enc-ble-import-design.md, D29). The official
+  /// CSV carries the phone's time zone at the recording, while the console's
+  /// files are put on the dives' wall clock, so the two may not overlap at
+  /// all.
+  ///
+  /// The starts must lie a whole number of quarter hours apart, at most
+  /// 14 hours, give or take a minute; that alone accepts about one shift in
+  /// seven, and a match proposes replacing the stored route's data. So the
+  /// samples must agree as well ([_sameSamples]): a time zone moves a
+  /// recording, it never changes what was recorded. Lengths are not
+  /// compared, because the official CSV can stop minutes before the
+  /// console's file does.
+  static bool _isOneZoneApart(List<NavTrackPoint> a, List<NavTrackPoint> b) {
+    if (a.isEmpty || b.isEmpty) return false;
     const quarterHourMs = 15 * 60 * 1000;
     const toleranceMs = 60 * 1000;
-    const maxShiftMs = 14 * 60 * 60 * 1000;
-    final shift = (aMs - bMs).abs();
-    if (shift > maxShiftMs + toleranceMs) return false;
+    final shiftSeconds = a.first.timestamp - b.first.timestamp;
+    final shift = shiftSeconds.abs() * 1000;
+    if (shift > _maxZoneShiftMs) return false;
     final rest = shift % quarterHourMs;
-    return rest <= toleranceMs || quarterHourMs - rest <= toleranceMs;
+    if (rest > toleranceMs && quarterHourMs - rest > toleranceMs) return false;
+    return _sameSamples(a, b, shiftSeconds);
+  }
+
+  /// The largest start shift [_isOneZoneApart] accepts: 14 hours and a
+  /// minute.
+  static const int _maxZoneShiftMs = (14 * 60 + 1) * 60 * 1000;
+
+  /// [_isOneZoneApart] for a stored route, whose points [getAll] leaves
+  /// out: read only for a route whose start could be one zone off.
+  Future<bool> _isOneZoneApartStored(
+    String routeId,
+    List<NavTrackPoint> points,
+  ) async {
+    final route = await _routeRepository.getById(routeId);
+    return route != null && _isOneZoneApart(route.points, points);
+  }
+
+  /// How many of the first samples [_sameSamples] compares.
+  static const int _comparedSamples = 120;
+
+  /// True when [b]'s first samples, moved by [shiftSeconds], find samples of
+  /// [a] at the same moment with the same depth and distance (within the
+  /// CSV's rounding), for at least nine in ten of them. Only the stretch
+  /// both recordings cover is compared, since one may stop before the
+  /// other.
+  static bool _sameSamples(
+    List<NavTrackPoint> a,
+    List<NavTrackPoint> b,
+    int shiftSeconds,
+  ) {
+    const tolerance = 0.15;
+    final byTime = {for (final p in a) p.timestamp: p};
+    var compared = 0;
+    var matched = 0;
+    final aFirst = a.first.timestamp;
+    final aLast = a.last.timestamp;
+    for (final p in b) {
+      if (compared == _comparedSamples) break;
+      final t = p.timestamp + shiftSeconds;
+      if (t < aFirst || t > aLast) continue;
+      compared++;
+      final q = byTime[t];
+      if (q == null) continue;
+      if ((q.depth - p.depth).abs() > tolerance) continue;
+      final qd = q.distance;
+      final pd = p.distance;
+      if (qd != null && pd != null && (qd - pd).abs() > tolerance) continue;
+      matched++;
+    }
+    // A sliver of shared time proves nothing: ten samples, or all of the
+    // shorter recording.
+    final shorter = a.length < b.length ? a.length : b.length;
+    final needed = shorter < 10 ? shorter : 10;
+    return compared >= needed && compared > 0 && matched * 10 >= compared * 9;
   }
 
   /// How far apart two recordings from a file of the same name may start
@@ -369,14 +432,13 @@ class NavTrackImportService {
   /// hand) that this need not be indexed.
   Future<({String id, bool sameRecording})?> _findDuplicate(
     String sourceRef,
-    int startSeconds,
-    int endSeconds, {
+    List<NavTrackPoint> points, {
     String? diverId,
   }) async {
     final windowMs = duplicateWindow.inMilliseconds;
     final key = navTrackSourceKey(sourceRef);
-    final startMs = startSeconds * 1000;
-    final endMs = endSeconds * 1000;
+    final startMs = points.first.timestamp * 1000;
+    final endMs = points.last.timestamp * 1000;
     // Only routes [diverId] can see: updating overwrites the duplicate's
     // data, so another diver's recording of the same file must never be
     // offered.
@@ -388,9 +450,12 @@ class NavTrackImportService {
       if (route.source != NavTrackSource.seacraftEnc) continue;
       final ref = route.sourceRef;
       if (ref == null || navTrackSourceKey(ref) != key) continue;
-      if (_overlaps(route, startMs, endMs) ||
-          (key.startsWith('enc:') &&
-              _startsOneZoneApart(route.startTime, startMs))) {
+      if (_overlaps(route, startMs, endMs)) {
+        return (id: route.id, sameRecording: true);
+      }
+      if (key.startsWith('enc:') &&
+          (route.startTime - startMs).abs() <= _maxZoneShiftMs &&
+          await _isOneZoneApartStored(route.id, points)) {
         return (id: route.id, sameRecording: true);
       }
       // The rule is about when the recordings start, not how close their

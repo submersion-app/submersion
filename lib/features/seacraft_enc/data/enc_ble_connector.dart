@@ -16,6 +16,24 @@ const String kEncCharacteristicUuid = '49535343-1e4d-4bd9-ba61-23c647249616';
 /// Every console advertises as `SEACRAFT-<serial>`.
 const String kEncNamePrefix = 'SEACRAFT-';
 
+/// How long [EncBleConnector.prepare] waits for an adapter that reports
+/// `unknown` to settle.
+const Duration _availabilitySettle = Duration(seconds: 3);
+
+/// What the download page makes of the adapter's [state]. An adapter that
+/// is still starting (`unknown`) counts as off, as `BleNearbyCarrier` has
+/// it: the page then offers to try again, where "not available on this
+/// device" would be wrong on every Apple device.
+EncBluetoothState encBluetoothStateOf(AvailabilityState state) =>
+    switch (state) {
+      AvailabilityState.poweredOn => EncBluetoothState.ready,
+      AvailabilityState.poweredOff ||
+      AvailabilityState.resetting ||
+      AvailabilityState.unknown => EncBluetoothState.off,
+      AvailabilityState.unauthorized => EncBluetoothState.unauthorized,
+      AvailabilityState.unsupported => EncBluetoothState.unsupported,
+    };
+
 /// [EncConsoleConnector] over `universal_ble` (design spec
 /// 2026-12-09-seacraft-enc-ble-import-design.md, D8). Scans by name only, so
 /// the dive computer scan is not involved and never shows the console.
@@ -32,14 +50,18 @@ class EncBleConnector implements EncConsoleConnector {
           return EncBluetoothState.unauthorized;
         }
       }
-      final state = await UniversalBle.getBluetoothAvailabilityState();
-      return switch (state) {
-        AvailabilityState.poweredOn => EncBluetoothState.ready,
-        AvailabilityState.poweredOff ||
-        AvailabilityState.resetting => EncBluetoothState.off,
-        AvailabilityState.unauthorized => EncBluetoothState.unauthorized,
-        _ => EncBluetoothState.unsupported,
-      };
+      var state = await UniversalBle.getBluetoothAvailabilityState();
+      if (state == AvailabilityState.unknown) {
+        // CoreBluetooth answers unknown until it has started: wait a moment
+        // for its real state rather than report one too early.
+        state = await UniversalBle.availabilityStream
+            .firstWhere((s) => s != AvailabilityState.unknown)
+            .timeout(
+              _availabilitySettle,
+              onTimeout: () => AvailabilityState.unknown,
+            );
+      }
+      return encBluetoothStateOf(state);
     } on Object catch (e) {
       _log.warning('Bluetooth availability check failed: $e');
       return EncBluetoothState.unsupported;

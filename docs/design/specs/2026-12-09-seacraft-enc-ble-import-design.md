@@ -358,9 +358,15 @@ do not overlap in time, and the overlap check alone offered a second route
 instead of the update D9 promises (found with a real console: a summer
 recording two hours apart). Two Seacraft ENC routes of the same key therefore
 also count as the same recording when they start a whole number of quarter
-hours apart, at most 14 hours, give or take a minute. This applies to the
-import review and to "Update from file". *Alternative:* compare durations or
-sample counts; rejected because the CSV drops records (see above).
+hours apart, at most 14 hours, give or take a minute, and their samples agree:
+over the stretch both recordings cover, at least nine in ten of the first 120
+samples of one find a sample of the other at the same moment (after the shift)
+with the same depth and distance, within the CSV's rounding. The start alone
+accepts about one shift in seven, and a match proposes replacing the stored
+route's data, so the samples guard against a reused route number. This applies
+to the import review and to "Update from file". *Alternative:* compare
+durations or sample counts; rejected because the CSV drops records and can
+stop minutes early (see above).
 
 ## Architecture
 
