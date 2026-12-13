@@ -443,6 +443,7 @@ class UddfFullExportService {
     CertificationCatalog? certificationCatalog,
     // A backup's courses and their links (issue #2515).
     List<Course>? courses,
+    List<Trip>? trips,
     UddfExportOptions options = const UddfExportOptions(),
     // Read each run's heavy data through this instead of from [dives],
     // [diveTankPressures] and [dataSources], as the settings export does.
@@ -463,6 +464,7 @@ class UddfFullExportService {
       dives: dives,
       certifications: certifications,
       courses: courses,
+      trips: trips,
       certificationCatalog: certificationCatalog,
       sites: sites,
       tags: tags,

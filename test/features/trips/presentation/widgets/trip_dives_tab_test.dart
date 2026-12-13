@@ -135,7 +135,7 @@ void main() {
     expectDiveNumberOnOneLineInBadge(tester, '#12345');
   });
 
-  group('Plan dive (issue #5245)', () {
+  group('Log a dive in advance (issue #5245)', () {
     /// The tab on a router, recording what `/dives/new` was opened with.
     /// [session], when given, is the unlocked trip page's open sitting.
     Future<List<GoRouterState>> pump(
@@ -193,7 +193,7 @@ void main() {
       expect(find.text('No dives in this trip yet'), findsOneWidget);
       expect(
         find.ancestor(
-          of: find.text('Plan dive'),
+          of: find.text('Log a dive in advance'),
           matching: find.byWidgetPredicate((w) => w is FilledButton),
         ),
         findsOneWidget,
@@ -205,7 +205,7 @@ void main() {
         Dive(id: 'd', diveNumber: 3, dateTime: DateTime(2026, 3, 8, 9)),
       ]);
       final plan = find.ancestor(
-        of: find.text('Plan dive'),
+        of: find.text('Log a dive in advance'),
         matching: find.byWidgetPredicate((w) => w is TextButton),
       );
       expect(plan, findsOneWidget);
@@ -220,7 +220,7 @@ void main() {
     ) async {
       await withClock(Clock.fixed(DateTime(2026, 3, 10, 15)), () async {
         final opened = await pump(tester, const []);
-        await tester.tap(find.text('Plan dive'));
+        await tester.tap(find.text('Log a dive in advance'));
         await tester.pumpAndSettle();
 
         expect(opened, hasLength(1));
@@ -237,7 +237,7 @@ void main() {
     ) async {
       await withClock(Clock.fixed(DateTime(2026, 2, 1)), () async {
         final opened = await pump(tester, const []);
-        await tester.tap(find.text('Plan dive'));
+        await tester.tap(find.text('Log a dive in advance'));
         await tester.pumpAndSettle();
 
         final prefill = opened.single.extra! as DivePrefill;
@@ -260,7 +260,7 @@ void main() {
       await tripSiteWishes(_NoSiteWishes()).load(session);
       await withClock(Clock.fixed(DateTime(2026, 2, 1)), () async {
         final opened = await pump(tester, const [], session: session);
-        await tester.tap(find.text('Plan dive'));
+        await tester.tap(find.text('Log a dive in advance'));
         await tester.pumpAndSettle();
 
         final prefill = opened.single.extra! as DivePrefill;

@@ -80,6 +80,32 @@ void main() {
     exitMethod: exitMethod,
   );
 
+  testWidgets(
+    'the weather conditions card shows only with conditions (#5578)',
+    (tester) async {
+      await pump(
+        tester,
+        () async => [
+          row('a', cloudCover: CloudCover.clear),
+          ConditionsRow(
+            diveId: 'b',
+            dateTime: DateTime.utc(2026, 1, 1),
+            weatherConditions: const {WeatherCondition.fog},
+          ),
+        ],
+      );
+      expect(find.text('Weather Conditions'), findsOneWidget);
+      expect(find.text('Fog'), findsWidgets);
+    },
+  );
+
+  testWidgets('card hidden with no conditions in range (#5578)', (
+    tester,
+  ) async {
+    await pump(tester, () async => [row('a', cloudCover: CloudCover.clear)]);
+    expect(find.text('Weather Conditions'), findsNothing);
+  });
+
   testWidgets('groups with nothing recorded are hidden entirely', (
     tester,
   ) async {

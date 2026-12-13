@@ -383,6 +383,11 @@ class _Ctx {
     // Each read of the column is expanded where it is written, before the
     // value it is compared with is bound (its diver token binds too).
     String col() => _field(f.sql, alias);
+    final members = f.setMemberSql;
+    if (members != null &&
+        (op == QueryOp.eq || op == QueryOp.neq || op == QueryOp.inList)) {
+      return _setMembership(f, members, op, value!, alias);
+    }
     switch (op) {
       case QueryOp.isEmpty:
         return '(${_field(f.emptySql, alias)})';
@@ -479,6 +484,29 @@ class _Ctx {
         return '($exact OR (${col()} IS NULL '
             'AND ${_shownCmp(f, () => _field(end, alias), endSym, value)}))';
     }
+  }
+
+  /// `=`, `!=` and `in` on a field whose row holds a set
+  /// ([QueryField.setMemberSql]): whether the set holds the value, or any of
+  /// the values. `!=` also needs a set, as it needs a value elsewhere.
+  String _setMembership(
+    QueryField f,
+    String members,
+    QueryOp op,
+    QueryValue value,
+    String alias,
+  ) {
+    final items = op == QueryOp.inList ? (value as ListValue).items : [value];
+    final present = op == QueryOp.neq
+        ? '(NOT (${_field(f.emptySql, alias)}))'
+        : null;
+    final rows = _field(members, alias);
+    for (final v in items) {
+      params.add(_bind(f, v));
+    }
+    final marks = List.filled(items.length, '?').join(', ');
+    final hit = 'EXISTS (SELECT 1 FROM ($rows) WHERE value IN ($marks))';
+    return present == null ? '($hit)' : '($present AND NOT $hit)';
   }
 
   String _equality(

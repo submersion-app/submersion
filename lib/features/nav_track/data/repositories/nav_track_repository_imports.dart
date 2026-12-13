@@ -34,6 +34,10 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   /// issue #1445), is stored as-is and skips both fallbacks: the route's
   /// east/north are relative to that fix, not to the site or entry.
   ///
+  /// [headingOffsetDeg] and [scaleFactor] start the route with a rotation
+  /// and scale already set, as the alignment page would store them: a
+  /// Suunto route fitted to its dive's exit fix (issue #4235).
+  ///
   /// [sourceMetadata] is stored as-is (issue #3047).
   ///
   /// [sourceFile] is the original file [points] were parsed from, stored
@@ -51,6 +55,8 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
     String? diverId,
     double? anchorLatitude,
     double? anchorLongitude,
+    double headingOffsetDeg = 0,
+    double scaleFactor = 1,
     Map<String, Object?>? sourceMetadata,
     Uint8List? sourceFile,
   }) async {
@@ -128,6 +134,8 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
               durationSeconds: Value(stats.durationSeconds),
               anchorLatitude: Value(anchor?.latitude),
               anchorLongitude: Value(anchor?.longitude),
+              headingOffsetDeg: Value(headingOffsetDeg),
+              scaleFactor: Value(scaleFactor),
               sourceMetadata: Value(
                 encodeNavTrackSourceMetadata(sourceMetadata),
               ),

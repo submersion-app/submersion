@@ -2,9 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/rules/domain/rule_field_value.dart';
+import 'package:submersion/features/rules/domain/rule_value_kind.dart';
 import 'package:submersion/features/rules/presentation/rule_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 /// Rule values read like the rest of the app (#3513): in the diver's
 /// units and with the locale's digits.
@@ -41,5 +44,41 @@ void main() {
     Intl.defaultLocale = 'de';
     expect(ruleDiluentLabel(21.0, 35.5), '21/35,5');
     expect(ruleDiluentLabel(null, 0), '-/0');
+  });
+
+  test('an enum set value reads as its localized names (#5578)', () {
+    final l = AppLocalizationsEn();
+    expect(
+      ruleValueLabel(
+        l,
+        const UnitFormatter(AppSettings()),
+        kind: RuleValueKind.enumSet,
+        unit: RuleUnit.none,
+        fieldName: 'weatherConditions',
+        value: '["fog","thunderstorm"]',
+      ),
+      'Fog, Thunderstorm',
+    );
+  });
+
+  test('weather conditions read in the diver\'s language (#5578)', () {
+    final l = AppLocalizationsEn();
+    expect(
+      ruleDiveFieldLabel(l, BulkField.weatherConditions),
+      'weather conditions',
+    );
+    expect(
+      ruleEnumValueLabel(l, 'weatherConditions', 'thunderstorm'),
+      'Thunderstorm',
+    );
+  });
+
+  test('exposure protection reads in the diver\'s language (#5144)', () {
+    final l = AppLocalizationsEn();
+    expect(
+      ruleDiveFieldLabel(l, BulkField.exposureProtection),
+      'Exposure protection',
+    );
+    expect(ruleEnumValueLabel(l, 'exposureProtection', 'semiDry'), 'Semi-dry');
   });
 }

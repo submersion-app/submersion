@@ -11,6 +11,9 @@ Object _sample(BulkField f, String key) => switch (diveFieldKind(f)) {
   RuleValueKind.text when f == BulkField.costCurrency => 'EUR',
   RuleValueKind.text || RuleValueKind.entityRef => 'x',
   RuleValueKind.enumName => diveFieldEnumValues(f).first,
+  RuleValueKind.enumSet => ruleEnumSetValue({
+    diveFieldEnumValues(f).first,
+  }, diveFieldEnumValues(f))!,
   RuleValueKind.boolean => true,
   RuleValueKind.rating => 4,
   RuleValueKind.number => diveFieldIsInteger(f) ? 3 : 3.5,
@@ -105,5 +108,33 @@ void main() {
     expect(diveFieldEnumValues(BulkField.diveMode), contains('ccr'));
     expect(diveFieldKind(BulkField.diveCenter), RuleValueKind.entityRef);
     expect(diveFieldKind(BulkField.trip), RuleValueKind.entityRef);
+  });
+
+  test('weather conditions are an enum set on their own column (#5578)', () {
+    expect(kRuleSettableDiveFields, contains(BulkField.weatherConditions));
+    expect(diveFieldKind(BulkField.weatherConditions), RuleValueKind.enumSet);
+    expect(diveFieldEnumValues(BulkField.weatherConditions), [
+      'fog',
+      'haze',
+      'storm',
+      'thunderstorm',
+    ]);
+    expect(diveFieldColumn(BulkField.weatherConditions), 'weather_conditions');
+  });
+
+  test('exposure protection is an enum field on its own column (#5144)', () {
+    expect(kRuleSettableDiveFields, contains(BulkField.exposureProtection));
+    expect(diveFieldKind(BulkField.exposureProtection), RuleValueKind.enumName);
+    expect(diveFieldEnumValues(BulkField.exposureProtection), [
+      'none',
+      'shorty',
+      'wetsuit',
+      'semiDry',
+      'drysuit',
+    ]);
+    expect(
+      diveFieldColumn(BulkField.exposureProtection),
+      'exposure_protection',
+    );
   });
 }

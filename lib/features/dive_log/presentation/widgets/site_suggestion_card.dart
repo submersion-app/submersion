@@ -253,9 +253,16 @@ class SiteSuggestionCard extends ConsumerWidget {
                 return resolved.site;
               });
             },
+      // The picker opens where the suggestion found the dive (the photos'
+      // location, say), not where the device is now.
       onChooseNearby: !live
           ? null
-          : () => pickSiteForSitting(context, ref, session),
+          : () => pickSiteForSitting(
+              context,
+              ref,
+              session,
+              near: suggestion.point,
+            ),
       onCreate: !live
           ? null
           : () => _createInSitting(context, ref, session, actions, suggestion),
