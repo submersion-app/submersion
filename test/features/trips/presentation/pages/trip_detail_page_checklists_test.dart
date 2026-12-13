@@ -154,6 +154,46 @@ void main() {
     expect(harness.checklistWrites, isEmpty);
   });
 
+  testWidgets('locked, ticking unpacked gear unlocks the page and packs it '
+      'at Save', (tester) async {
+    const wing = EquipmentItem(
+      id: 'wing',
+      name: 'Travel wing',
+      type: EquipmentType.bcd,
+    );
+    final planned = TripChecklistsHeld(
+      checklists: packing.checklists,
+      items: [
+        TripChecklistItem(
+          id: 'g1',
+          checklistId: 'c1',
+          title: wing.name,
+          equipmentId: wing.id,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      ],
+    );
+    final harness = await pumpTripPage(
+      tester,
+      checklists: planned,
+      extraOverrides: [
+        allEquipmentProvider.overrideWith((ref) async => const [wing]),
+      ],
+    );
+    await showChecklists(tester);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.forms_save), findsOneWidget);
+    expect(find.text(l.checklists_packed), findsOneWidget);
+    expect(harness.gearWrites, isEmpty);
+
+    await tapText(tester, l.forms_save);
+    expect(harness.gearWrites, ['pack wing']);
+  });
+
   testWidgets('in a sitting, a tick and a new checklist write nothing until '
       'Save, then one entry of the checklists card', (tester) async {
     final harness = await pumpTripPage(tester, checklists: packing);

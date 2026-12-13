@@ -147,7 +147,7 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
                         }
                         final item = available[id];
                         if (item == null) {
-                          _showGearError(editing);
+                          _showTryAgain(editing);
                           return;
                         }
                         await gearWrites.pack([item]);
@@ -258,10 +258,15 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
       }
       final packed = _packedGearList();
       final gearWrites = _gearWrites(session, packed);
-      final inventory = ref.read(allEquipmentProvider.future);
-      if (await packed.currentOrRead(session) == null) return;
+      // Awaited together, so a failed equipment read is caught below even
+      // while the packed gear is still being read.
+      final (gear, inventory) = await (
+        packed.currentOrRead(session),
+        ref.read(allEquipmentProvider.future),
+      ).wait;
+      if (gear == null) return;
       final available = [
-        for (final equipment in await inventory)
+        for (final equipment in inventory)
           if (equipment.id == gearId && !equipment.isWanted) equipment,
       ];
       if (session.isDisposed || available.isEmpty) return;
@@ -276,7 +281,7 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
         error: e,
         stackTrace: stackTrace,
       );
-      _showGearError(session);
+      _showTryAgain(session);
     }
   }
 
@@ -396,11 +401,11 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
         error: e,
         stackTrace: stackTrace,
       );
-      _showGearError(editing);
+      _showTryAgain(editing);
     }
   }
 
-  void _showGearError(EditSession<Trip> editing) {
+  void _showTryAgain(EditSession<Trip> editing) {
     if (!mounted || !identical(widget.editing, editing)) return;
     ScaffoldMessenger.of(
       context,
