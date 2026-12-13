@@ -72,13 +72,13 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
-        // With the lake pack readable, the per-site loop takes Swiss lake
-        // grids from it (issue #1511): warming the swisstopo zips would
-        // only download what is not used.
-        try {
-          if (await ref.read(lakeLocatorProvider.future) != null) return;
-        } on Object {
-          // Pack unreachable now: warm the swisstopo tiles as before.
+        // With the lake pack already read, the per-site loop takes Swiss
+        // lake grids from it (issue #1511): warming the swisstopo zips would
+        // only download what is not used. Only a pack already loaded counts;
+        // this must not start a download of its own.
+        if (ref.exists(lakeLocatorProvider) &&
+            ref.read(lakeLocatorProvider).value != null) {
+          return;
         }
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
