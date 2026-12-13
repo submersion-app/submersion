@@ -1273,7 +1273,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   }
 
   /// The site's types as one Location row, in the order they were picked,
-  /// or "Not set" like the rows around it.
+  /// or "Not set" like the rows around it: those held for Save once the
+  /// diver has changed them on this card (issue #5693).
   Widget _buildSiteTypesRow(
     BuildContext context,
     WidgetRef ref,
@@ -1281,7 +1282,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   ) {
     final l10n = context.l10n;
     final types =
-        ref.watch(siteTypesForSiteProvider(site.id)).value ?? const [];
+        _heldList(siteTypesList) ??
+        ref.watch(siteTypesForSiteProvider(site.id)).value ??
+        const [];
     return _buildDetailRow(
       context,
       Icons.category_outlined,
