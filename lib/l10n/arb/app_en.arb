@@ -33396,6 +33396,8 @@
   "@diveLog_listPage_siteWithCountry": {"description": "A dive row's site with its country, for the screen-reader label when the row shows the country only as a flag (issue #5001).", "placeholders": {"siteName": {"type": "String"}, "country": {"type": "String"}}},
   "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
   "@diveLog_listPage_semanticsNamedDive": {"description": "A named dive row's screen-reader label: the dive's name, then the row's usual label (such as \"Dive 29 at San Francisco Wall\"), so the name is heard first, as the card shows it (issue #5470).", "placeholders": {"diveName": {"type": "String"}, "label": {"type": "String"}}},
+  "diveLog_listPage_dateAfterSite": "· {date}",
+  "@diveLog_listPage_dateAfterSite": {"description": "The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in \"San Francisco Wall · Nov 8, 2026\". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).", "placeholders": {"date": {"type": "String"}}},
   "diveLog_listPage_semanticsDraftDiveAtSite": "Draft dive at {siteName}",
   "@diveLog_listPage_semanticsDraftDiveAtSite": {
     "placeholders": {

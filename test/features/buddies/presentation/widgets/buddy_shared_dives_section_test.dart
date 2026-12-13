@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_shared_dives_section.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -124,5 +126,83 @@ void main() {
 
     expectDiveNumberOnOneLineInBadge(tester, '#1234');
     expectDiveNumberOnOneLineInBadge(tester, '#999');
+  });
+  // Issue #5470: a named dive goes by its name, as its card in the Dives tab
+  // does; its site moves to the date line so the row stays two lines.
+  group('named dive', () {
+    Dive named({String? name = 'Deep Dive #3', String? site = 'Reef'}) => Dive(
+      id: 'a',
+      diveNumber: 3,
+      name: name,
+      dateTime: DateTime(2026, 3, 8, 9),
+      site: site == null ? null : DiveSite(id: 's1', name: site),
+    );
+
+    testWidgets('shows the name, then the site beside the date', (
+      tester,
+    ) async {
+      await _pumpSection(tester, [named()]);
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Reef'), findsOneWidget);
+      expect(find.text('· Mar 8, 2026'), findsOneWidget);
+      // The site sits on the date line, below the name.
+      expect(
+        tester.getTopLeft(find.text('Reef')).dy,
+        greaterThan(tester.getTopLeft(find.text('Deep Dive #3')).dy),
+      );
+    });
+
+    testWidgets('a long site shortens before the date does', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(700, 800);
+      addTearDown(tester.view.reset);
+      await _pumpSection(tester, [
+        named(site: 'San Francisco Wall on the far side of the island'),
+      ]);
+
+      final site = tester.renderObject<RenderParagraph>(
+        find.text('San Francisco Wall on the far side of the island'),
+      );
+      expect(site.didExceedMaxLines, isTrue);
+      final date = tester.renderObject<RenderParagraph>(
+        find.text('· Mar 8, 2026'),
+      );
+      expect(date.didExceedMaxLines, isFalse);
+      expect(date.size.width, date.getMaxIntrinsicWidth(double.infinity));
+    });
+
+    testWidgets('an unnamed dive keeps its site title and bare date', (
+      tester,
+    ) async {
+      await _pumpSection(tester, [named(name: '  ')]);
+
+      expect(find.text('Reef'), findsOneWidget);
+      expect(find.text('Mar 8, 2026'), findsOneWidget);
+    });
+
+    testWidgets('a named dive without a site shows the date alone', (
+      tester,
+    ) async {
+      await _pumpSection(tester, [named(site: null)]);
+
+      expect(find.text('Deep Dive #3'), findsOneWidget);
+      expect(find.text('Mar 8, 2026'), findsOneWidget);
+      expect(find.textContaining('Unknown Site'), findsNothing);
+    });
+
+    testWidgets('the row reads its name first', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pumpSection(tester, [named()]);
+
+      final node = tester.getSemantics(
+        find.bySemanticsLabel(RegExp(r'^Deep Dive #3, Dive 3 at Reef')),
+      );
+      expect(node.flagsCollection.isButton, isTrue);
+      expect('Deep Dive #3'.allMatches(node.label), hasLength(1));
+      // The site on the date line is not read a second time.
+      expect('Reef'.allMatches(node.label), hasLength(1));
+      handle.dispose();
+    });
   });
 }

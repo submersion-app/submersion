@@ -16533,6 +16533,7 @@
   "diveLog_listPage_semanticsDiveAtSite": "الغوصة {diveNumber} في {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}، {country}",
   "diveLog_listPage_semanticsNamedDive": "{diveName}، {label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "غوصة مخططة في {siteName}",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {
     "placeholders": {

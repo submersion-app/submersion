@@ -4,9 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_number_badge.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_site_date_line.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Card listing the newest dives shared with a buddy, capped at five, with a
@@ -84,18 +88,28 @@ class BuddySharedDivesSection extends ConsumerWidget {
                     final siteName =
                         dive.site?.name ??
                         context.l10n.diveLog_listPage_unknownSite;
+                    // A named dive goes by its name, as its card does, and
+                    // its site joins the date line (issue #5470).
+                    final namedTitle = namedDiveTitle(
+                      titleField: DiveField.siteName,
+                      effectiveName: dive.effectiveName,
+                      siteName: dive.site?.name,
+                    );
+                    final date = units.formatDate(dive.dateTime);
                     // Its own node: a lone row would otherwise merge into
                     // the card's, reading the heading as part of the button.
                     return Semantics(
                       container: true,
                       button: true,
                       label: switch (dive.diveNumber) {
-                        final number? =>
-                          context.l10n.diveLog_listPage_semanticsDiveAtSite(
-                            number,
-                            siteName,
-                          ),
-                        null => siteName,
+                        final number? => diveTileSemanticsLabel(
+                          context,
+                          null,
+                          number,
+                          dive.site?.name,
+                          diveName: namedTitle?.name,
+                        ),
+                        null => namedTitle?.name ?? siteName,
                       },
                       child: InkWell(
                         onTap: () => context.push('/dives/${dive.id}'),
@@ -122,7 +136,7 @@ class BuddySharedDivesSection extends ConsumerWidget {
                                   children: [
                                     ExcludeSemantics(
                                       child: Text(
-                                        siteName,
+                                        namedTitle?.name ?? siteName,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               fontWeight: FontWeight.w500,
@@ -132,8 +146,12 @@ class BuddySharedDivesSection extends ConsumerWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
-                                      units.formatDate(dive.dateTime),
+                                    DiveSiteDateLine(
+                                      site: namedTitle?.site,
+                                      date: date,
+                                      // The row's label already names the
+                                      // site.
+                                      excludeSiteSemantics: true,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             color: theme

@@ -16849,6 +16849,7 @@
   "diveLog_listPage_semanticsDiveAtSite": "{siteName}でのダイブ{diveNumber}",
   "diveLog_listPage_siteWithCountry": "{siteName}、{country}",
   "diveLog_listPage_semanticsNamedDive": "{diveName}、{label}",
+  "diveLog_listPage_dateAfterSite": "· {date}",
   "diveLog_listPage_semanticsDraftDiveAtSite": "{siteName}での下書きのダイブ",
   "diveLog_listPage_semanticsPlannedDiveAtSite": "{siteName}での予定のダイブ",
   "@diveLog_listPage_semanticsPlannedDiveAtSite": {

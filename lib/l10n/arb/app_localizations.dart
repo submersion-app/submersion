@@ -88831,6 +88831,12 @@ abstract class AppLocalizations {
   /// **'{diveName}, {label}'**
   String diveLog_listPage_semanticsNamedDive(String diveName, String label);
 
+  /// The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in "San Francisco Wall · Nov 8, 2026". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'· {date}'**
+  String diveLog_listPage_dateAfterSite(String date);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
