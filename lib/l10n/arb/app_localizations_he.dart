@@ -36883,7 +36883,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'הקלט מסלול GPS בטלפון במהלך יום צלילה, או ייבא קובצי GPX, KML, CSV או FIT ויומני ניווט של Seacraft ENC. מסלולי GPS מותאמים לצלילות שלך באופן אוטומטי, ואת הצלילה של כל מסלול תת-ימי בוחרים ידנית.';
+      'הקלט מסלול GPS בטלפון במהלך יום צלילה, או ייבא קובצי GPX, KML, CSV או FIT ויומני קונסולות ניווט. מסלולי GPS מותאמים לצלילות שלך באופן אוטומטי, ואת הצלילה של כל מסלול תת-ימי בוחרים ידנית.';
 
   @override
   String get tracks_empty_clearFilters => 'ניקוי מסננים';
@@ -62124,7 +62124,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'יומן Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'יומן קונסולת ניווט';
 
   @override
   String get navTrack_review_nameHint => 'שם (אופציונלי)';
@@ -62262,7 +62262,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'למסלול הזה אין נוף תת-ימי שמיש.';
 
   @override
-  String get navTrack_handoff_recognized => 'זוהה יומן ניווט Seacraft ENC';
+  String get navTrack_handoff_recognized => 'זוהה יומן קונסולת ניווט';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -62379,11 +62379,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'קובץ זה אינו יומן ניווט Seacraft ENC.';
+      'קובץ זה אינו יומן קונסולת ניווט.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'לא ניתן היה לקרוא את הקובץ הזה כיומן ניווט Seacraft ENC.';
+      'לא ניתן היה לקרוא את הקובץ הזה כיומן קונסולת ניווט.';
 
   @override
   String get navTrack_importError_trackTooShort =>

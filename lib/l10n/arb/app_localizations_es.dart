@@ -37835,7 +37835,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Graba un track GPS con tu teléfono durante un día de buceo o importa archivos GPX, KML, CSV o FIT y registros de navegación de Seacraft ENC. Los tracks GPS se asocian automáticamente a tus inmersiones; para cada track submarino eliges la inmersión.';
+      'Graba un track GPS con tu teléfono durante un día de buceo o importa archivos GPX, KML, CSV o FIT y registros de consolas de navegación. Los tracks GPS se asocian automáticamente a tus inmersiones; para cada track submarino eliges la inmersión.';
 
   @override
   String get tracks_empty_clearFilters => 'Borrar filtros';
@@ -63521,7 +63521,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Registro Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'Registro de consola de navegación';
 
   @override
   String get navTrack_review_nameHint => 'Nombre (opcional)';
@@ -63658,7 +63658,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Registro de navegación Seacraft ENC reconocido';
+      'Registro de consola de navegación reconocido';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63776,11 +63776,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Este archivo no es un registro de navegación Seacraft ENC.';
+      'Este archivo no es un registro de consola de navegación.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'No se pudo leer este archivo como un registro de navegación Seacraft ENC.';
+      'No se pudo leer este archivo como un registro de consola de navegación.';
 
   @override
   String get navTrack_importError_trackTooShort =>

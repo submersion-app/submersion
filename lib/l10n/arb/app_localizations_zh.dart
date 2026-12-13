@@ -35554,7 +35554,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及 Seacraft ENC 导航日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
+      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及导航控制台日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
 
   @override
   String get tracks_empty_clearFilters => '清除筛选';
@@ -59505,7 +59505,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC 日志';
+  String get navTrack_review_sourceLabel => '导航控制台日志';
 
   @override
   String get navTrack_review_nameHint => '名称（可选）';
@@ -59632,7 +59632,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_seascape_trackNoScene => '此轨迹没有可用的海景。';
 
   @override
-  String get navTrack_handoff_recognized => '已识别 Seacraft ENC 导航日志';
+  String get navTrack_handoff_recognized => '已识别导航控制台日志';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -59742,11 +59742,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '此轨迹属于另一次潜水。请在那次潜水中更新它，或将文件作为新轨迹导入。';
 
   @override
-  String get navTrack_importError_unsupportedFormat =>
-      '此文件不是 Seacraft ENC 导航日志。';
+  String get navTrack_importError_unsupportedFormat => '此文件不是导航控制台日志。';
 
   @override
-  String get navTrack_importError_unreadable => '无法将此文件作为 Seacraft ENC 导航日志读取。';
+  String get navTrack_importError_unreadable => '无法将此文件作为导航控制台日志读取。';
 
   @override
   String get navTrack_importError_trackTooShort => '此记录的样本太少，无法成为可用的水下轨迹。';

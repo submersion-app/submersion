@@ -36113,7 +36113,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'ダイブの日にスマートフォンでGPSトラックを記録するか、GPX、KML、CSV、FITファイルやSeacraft ENCのナビゲーションログをインポートしてください。GPSトラックは自動的にダイブと照合されます。水中トラックは、それぞれ対応するダイブを選んでください。';
+      'ダイブの日にスマートフォンでGPSトラックを記録するか、GPX、KML、CSV、FITファイルやナビゲーションコンソールのログをインポートしてください。GPSトラックは自動的にダイブと照合されます。水中トラックは、それぞれ対応するダイブを選んでください。';
 
   @override
   String get tracks_empty_clearFilters => 'フィルターをクリア';
@@ -60807,7 +60807,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENCログ';
+  String get navTrack_review_sourceLabel => 'ナビゲーションコンソールのログ';
 
   @override
   String get navTrack_review_nameHint => '名前（任意）';
@@ -60941,7 +60941,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navTrack_seascape_trackNoScene => 'このトラックには使用できる海中景観がありません。';
 
   @override
-  String get navTrack_handoff_recognized => 'Seacraft ENCのナビゲーションログを認識しました';
+  String get navTrack_handoff_recognized => 'ナビゲーションコンソールのログを認識しました';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -61054,11 +61054,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'このファイルはSeacraft ENCのナビゲーションログではありません。';
+      'このファイルはナビゲーションコンソールのログではありません。';
 
   @override
   String get navTrack_importError_unreadable =>
-      'このファイルをSeacraft ENCのナビゲーションログとして読み込めませんでした。';
+      'このファイルをナビゲーションコンソールのログとして読み込めませんでした。';
 
   @override
   String get navTrack_importError_trackTooShort =>

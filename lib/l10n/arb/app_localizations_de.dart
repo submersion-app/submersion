@@ -37723,7 +37723,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Zeichne an einem Tauchtag einen GPS-Track mit deinem Telefon auf oder importiere GPX-, KML-, CSV- oder FIT-Dateien und Seacraft-ENC-Navigationsprotokolle. GPS-Tracks werden deinen Tauchgängen automatisch zugeordnet; für jeden Unterwasser-Track wählst du den Tauchgang selbst.';
+      'Zeichne an einem Tauchtag einen GPS-Track mit deinem Telefon auf oder importiere GPX-, KML-, CSV- oder FIT-Dateien und Navigationskonsolen-Protokolle. GPS-Tracks werden deinen Tauchgängen automatisch zugeordnet; für jeden Unterwasser-Track wählst du den Tauchgang selbst.';
 
   @override
   String get tracks_empty_clearFilters => 'Filter zurücksetzen';
@@ -63334,7 +63334,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft-ENC-Protokoll';
+  String get navTrack_review_sourceLabel => 'Navigationskonsolen-Protokoll';
 
   @override
   String get navTrack_review_nameHint => 'Name (optional)';
@@ -63471,7 +63471,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Seacraft-ENC-Navigationsprotokoll erkannt';
+      'Navigationskonsolen-Protokoll erkannt';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63587,11 +63587,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Diese Datei ist kein Seacraft-ENC-Navigationsprotokoll.';
+      'Diese Datei ist kein Navigationskonsolen-Protokoll.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Diese Datei konnte nicht als Seacraft-ENC-Navigationsprotokoll gelesen werden.';
+      'Diese Datei konnte nicht als Navigationskonsolen-Protokoll gelesen werden.';
 
   @override
   String get navTrack_importError_trackTooShort =>

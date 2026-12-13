@@ -37607,7 +37607,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Rögzíts GPS-nyomvonalat a telefonoddal egy merülőnapon, vagy importálj GPX, KML, CSV vagy FIT fájlokat és Seacraft ENC navigációs naplókat. A GPS-nyomvonalak automatikusan párosulnak a merüléseiddel; a víz alatti nyomvonalakhoz te választod ki a merülést.';
+      'Rögzíts GPS-nyomvonalat a telefonoddal egy merülőnapon, vagy importálj GPX, KML, CSV vagy FIT fájlokat és navigációs konzol naplókat. A GPS-nyomvonalak automatikusan párosulnak a merüléseiddel; a víz alatti nyomvonalakhoz te választod ki a merülést.';
 
   @override
   String get tracks_empty_clearFilters => 'Szűrők törlése';
@@ -63110,7 +63110,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC napló';
+  String get navTrack_review_sourceLabel => 'Navigációs konzol napló';
 
   @override
   String get navTrack_review_nameHint => 'Név (opcionális)';
@@ -63247,7 +63247,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Seacraft ENC navigációs napló felismerve';
+      'Navigációs konzol napló felismerve';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63365,11 +63365,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Ez a fájl nem Seacraft ENC navigációs napló.';
+      'Ez a fájl nem navigációs konzol napló.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Ezt a fájlt nem sikerült Seacraft ENC navigációs naplóként beolvasni.';
+      'Ezt a fájlt nem sikerült navigációs konzol naplóként beolvasni.';
 
   @override
   String get navTrack_importError_trackTooShort =>

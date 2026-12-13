@@ -37904,7 +37904,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Enregistrez une trace GPS avec votre téléphone pendant une journée de plongée, ou importez des fichiers GPX, KML, CSV ou FIT et des journaux de navigation Seacraft ENC. Les traces GPS sont associées automatiquement à vos plongées ; vous choisissez la plongée de chaque trace sous-marine.';
+      'Enregistrez une trace GPS avec votre téléphone pendant une journée de plongée, ou importez des fichiers GPX, KML, CSV ou FIT et des journaux de consoles de navigation. Les traces GPS sont associées automatiquement à vos plongées ; vous choisissez la plongée de chaque trace sous-marine.';
 
   @override
   String get tracks_empty_clearFilters => 'Effacer les filtres';
@@ -63588,7 +63588,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Journal Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'Journal de console de navigation';
 
   @override
   String get navTrack_review_nameHint => 'Nom (facultatif)';
@@ -63726,7 +63726,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Journal de navigation Seacraft ENC reconnu';
+      'Journal de console de navigation reconnu';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63845,11 +63845,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Ce fichier n\'est pas un journal de navigation Seacraft ENC.';
+      'Ce fichier n\'est pas un journal de console de navigation.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Ce fichier n\'a pas pu être lu comme un journal de navigation Seacraft ENC.';
+      'Ce fichier n\'a pas pu être lu comme un journal de console de navigation.';
 
   @override
   String get navTrack_importError_trackTooShort =>

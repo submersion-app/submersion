@@ -37193,7 +37193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and Seacraft ENC navigation logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.';
+      'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and navigation console logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.';
 
   @override
   String get tracks_empty_clearFilters => 'Clear filters';
@@ -62491,7 +62491,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC log';
+  String get navTrack_review_sourceLabel => 'Navigation console log';
 
   @override
   String get navTrack_review_nameHint => 'Name (optional)';
@@ -62627,8 +62627,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This track has no usable seascape.';
 
   @override
-  String get navTrack_handoff_recognized =>
-      'Seacraft ENC navigation log recognised';
+  String get navTrack_handoff_recognized => 'Navigation console log recognised';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -62744,11 +62743,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'This file is not a Seacraft ENC navigation log.';
+      'This file is not a navigation console log.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'This file could not be read as a Seacraft ENC navigation log.';
+      'This file could not be read as a navigation console log.';
 
   @override
   String get navTrack_importError_trackTooShort =>

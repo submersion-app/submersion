@@ -1214,7 +1214,7 @@ void main() {
     expect(find.byType(NavTrackImportReviewPage), findsOneWidget);
     expect(find.text('ROUTE_DETAIL_PAGE'), findsNothing);
     expect(
-      find.textContaining('could not be read as a Seacraft ENC'),
+      find.textContaining('could not be read as a navigation console log'),
       findsOneWidget,
     );
     final save = tester.widget<FilledButton>(
@@ -1322,7 +1322,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('could not be read as a Seacraft ENC'),
+      find.textContaining('could not be read as a navigation console log'),
       findsOneWidget,
     );
   });

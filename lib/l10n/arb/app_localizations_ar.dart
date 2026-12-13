@@ -38292,7 +38292,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'سجّل مسار GPS على هاتفك خلال يوم الغطس، أو استورد ملفات GPX أو KML أو CSV أو FIT وسجلات الملاحة من Seacraft ENC. تتم مطابقة مسارات GPS مع غطساتك تلقائيًا، وتختار أنت الغطسة لكل مسار تحت الماء.';
+      'سجّل مسار GPS على هاتفك خلال يوم الغطس، أو استورد ملفات GPX أو KML أو CSV أو FIT وسجلات وحدات التحكم الملاحية. تتم مطابقة مسارات GPS مع غطساتك تلقائيًا، وتختار أنت الغطسة لكل مسار تحت الماء.';
 
   @override
   String get tracks_empty_clearFilters => 'مسح عوامل التصفية';
@@ -64449,7 +64449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'سجل Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'سجل وحدة التحكم الملاحية';
 
   @override
   String get navTrack_review_nameHint => 'الاسم (اختياري)';
@@ -64595,7 +64595,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'تم التعرف على سجل ملاحة Seacraft ENC';
+      'تم التعرف على سجل وحدة التحكم الملاحية';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -64719,11 +64719,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'هذا الملف ليس سجل ملاحة Seacraft ENC.';
+      'هذا الملف ليس سجل وحدة تحكم ملاحية.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'تعذرت قراءة هذا الملف كسجل ملاحة Seacraft ENC.';
+      'تعذرت قراءة هذا الملف كسجل وحدة تحكم ملاحية.';
 
   @override
   String get navTrack_importError_trackTooShort =>

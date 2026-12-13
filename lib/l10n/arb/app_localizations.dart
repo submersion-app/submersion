@@ -59268,7 +59268,7 @@ abstract class AppLocalizations {
   /// No description provided for @tracks_empty_body.
   ///
   /// In en, this message translates to:
-  /// **'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and Seacraft ENC navigation logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.'**
+  /// **'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and navigation console logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.'**
   String get tracks_empty_body;
 
   /// No description provided for @tracks_empty_clearFilters.
@@ -98836,7 +98836,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_review_sourceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Seacraft ENC log'**
+  /// **'Navigation console log'**
   String get navTrack_review_sourceLabel;
 
   /// No description provided for @navTrack_review_nameHint.
@@ -99028,7 +99028,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_handoff_recognized.
   ///
   /// In en, this message translates to:
-  /// **'Seacraft ENC navigation log recognised'**
+  /// **'Navigation console log recognised'**
   String get navTrack_handoff_recognized;
 
   /// No description provided for @navTrack_handoff_trackDescription.
@@ -99208,13 +99208,13 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_importError_unsupportedFormat.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a Seacraft ENC navigation log.'**
+  /// **'This file is not a navigation console log.'**
   String get navTrack_importError_unsupportedFormat;
 
   /// No description provided for @navTrack_importError_unreadable.
   ///
   /// In en, this message translates to:
-  /// **'This file could not be read as a Seacraft ENC navigation log.'**
+  /// **'This file could not be read as a navigation console log.'**
   String get navTrack_importError_unreadable;
 
   /// No description provided for @navTrack_importError_trackTooShort.

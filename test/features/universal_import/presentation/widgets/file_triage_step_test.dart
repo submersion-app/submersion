@@ -130,7 +130,10 @@ void main() {
     );
 
     expect(find.text('Import individually (Suunto JSON)'), findsOneWidget);
-    expect(find.text('Import individually (Seacraft ENC log)'), findsOneWidget);
+    expect(
+      find.text('Import individually (Navigation console log)'),
+      findsOneWidget,
+    );
     expect(find.text('Import individually (CSV)'), findsNothing);
   });
 
