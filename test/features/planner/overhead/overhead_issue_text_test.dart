@@ -57,6 +57,45 @@ void main() {
     expect(message, contains('30'));
   });
 
+  testWidgets('a team shortfall names the donor and the partner', (
+    tester,
+  ) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.overheadShortfall,
+        severity: PlanIssueSeverity.critical,
+        message: '',
+        value: 327,
+        threshold: 3570,
+        atRuntime: 30 * 60,
+        names: ['Ana', 'Ben'],
+      ),
+    );
+    expect(message, contains('Ana'));
+    expect(message, contains('Ben'));
+    expect(message, contains(_units.formatVolume(3570)));
+  });
+
+  testWidgets('the diver the plan is for reads as You in a team shortfall', (
+    tester,
+  ) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.overheadShortfall,
+        severity: PlanIssueSeverity.critical,
+        message: '',
+        value: 327,
+        threshold: 3570,
+        atRuntime: 30 * 60,
+        names: ['', 'Ben'],
+      ),
+    );
+    expect(message, contains('You'));
+    expect(message, contains('Ben'));
+  });
+
   testWidgets('past the turn names the turn and the end of the way in', (
     tester,
   ) async {

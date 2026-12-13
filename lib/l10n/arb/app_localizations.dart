@@ -113059,6 +113059,18 @@ abstract class AppLocalizations {
     String minute,
   );
 
+  /// No description provided for @plannerOverhead_issue_shortfallPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case at minute {minute}, donor {donor}, partner {receiver}: {have} above the reserve, {need} needed for the exit under stress'**
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  );
+
   /// No description provided for @plannerOverhead_issue_pastTurn.
   ///
   /// In en, this message translates to:

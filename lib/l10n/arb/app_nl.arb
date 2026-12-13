@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "geen",
   "plannerOverhead_slate_disclaimer": "Berekend uit de getoonde invoer. Controleer elk getal vóór de duik; de planner geeft geen advies.",
   "plannerOverhead_issue_shortfall": "Worstcasescenario op minuut {minute}: {have} boven de reserve, {need} nodig voor de uitweg onder stress",
+  "plannerOverhead_issue_shortfallPair": "Worstcasescenario op minuut {minute}, donor {donor}, partner {receiver}: {have} boven de reserve, {need} nodig voor de uitweg onder stress",
   "plannerOverhead_issue_pastTurn": "Het plan gaat voorbij het keerpunt ({wayIn} van {turn} min)",
   "plannerOverhead_issue_blocked": "Een stroming is even snel als het teamtempo of sneller: het team kan niet vooruit komen",
   "plannerOverhead_issue_ascent": "Het worstcasescenario laat {left} hoofdgas over voor een opstijging die {need} nodig heeft"

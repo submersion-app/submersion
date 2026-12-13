@@ -121,6 +121,13 @@ List<PlanIssue> _overheadIssues(
         atDepth: shortfall.atDepth,
         value: shortfall.haveLiters,
         threshold: shortfall.needLiters,
+        // On a team, which donor and partner fall short.
+        names: [
+          if (shortfall.receiver case final receiver?) ...[
+            shortfall.donor.name,
+            receiver.name,
+          ],
+        ],
       ),
     );
   }
@@ -208,13 +215,23 @@ double? overheadAscentLitersShared(
         travel.seconds,
       );
     }
-    if (!cylinders.contains(row.tankId)) continue;
-    any = true;
-    // With its travel folded out, the line is spent at its own depth.
+    // With its travel folded out, the line is spent at its own depth. Its
+    // air break is breathed from a cylinder of its own: each part of the
+    // line counts only where it draws on back gas.
     final avg = row.foldedTravel.isEmpty
         ? (from + row.depthMeters) / 2
         : row.depthMeters;
-    liters += litersAt(avg, row.durationSeconds);
+    final onBreak = row.airBreakTankId == null
+        ? 0
+        : row.airBreakSeconds.clamp(0, row.durationSeconds);
+    if (cylinders.contains(row.tankId)) {
+      any = true;
+      liters += litersAt(avg, row.durationSeconds - onBreak);
+    }
+    if (onBreak > 0 && cylinders.contains(row.airBreakTankId)) {
+      any = true;
+      liters += litersAt(avg, onBreak);
+    }
   }
   return any ? liters : null;
 }

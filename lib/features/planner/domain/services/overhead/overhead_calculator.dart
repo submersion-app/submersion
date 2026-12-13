@@ -335,18 +335,29 @@ class OverheadCalculator {
       shares[d] = share;
       if (share == null) continue;
       final at = _timeWhenUsed(d, share, wayIn, environment);
-      if (at != null && at < turn) {
+      // A share used up exactly at the end of the way in still turns the
+      // team by the rule.
+      if (at != null && at <= turn) {
         turn = at;
         turnedByRule = true;
       }
     }
 
-    // The check, at every point of the way in up to the turn (D22).
+    // The check, at every point of the way in up to the turn (D22). The
+    // exit changes only where a piece ends: a passage swum end to end can
+    // open a shorter way out. Both sides of that change are checked, the
+    // last second before it with the longer exit as well as the moment it
+    // opens. Within a piece the gas held and the exit's need move
+    // steadily, so its ends bound the margin and the grid between them
+    // follows the depth.
     final limit = math.min(turn, end);
     final points = <int>{0, limit};
     for (final piece in wayIn) {
       if (piece.startSeconds <= limit) points.add(piece.startSeconds);
-      if (piece.endSeconds <= limit) points.add(piece.endSeconds);
+      if (piece.endSeconds <= limit) {
+        points.add(piece.endSeconds);
+        if (piece.endSeconds > 0) points.add(piece.endSeconds - 1);
+      }
     }
     for (var t = 0; t <= limit; t += checkStepSeconds) {
       points.add(t);

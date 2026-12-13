@@ -68214,6 +68214,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return '第 $minute 分钟的最坏情况（供气者：$donor，同伴：$receiver）：储备之上有 $have，压力下脱出需要 $need';
+  }
+
+  @override
   String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
     return '计划超过了折返点（$turn 分钟中的 $wayIn）';
   }

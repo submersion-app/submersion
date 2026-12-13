@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "nincs",
   "plannerOverhead_slate_disclaimer": "A megjelenített bemenetekből számolva. Merülés előtt ellenőrizz minden számot; a tervező nem ad tanácsot.",
   "plannerOverhead_issue_shortfall": "Legrosszabb eset a(z) {minute}. percben: {have} a tartalék felett, {need} kell a stressz alatti kijutáshoz",
+  "plannerOverhead_issue_shortfallPair": "Legrosszabb eset a(z) {minute}. percben (gázt ad: {donor}, társ: {receiver}): {have} a tartalék felett, {need} kell a stressz alatti kijutáshoz",
   "plannerOverhead_issue_pastTurn": "A terv túlmegy a visszafordulási ponton ({wayIn} / {turn} perc)",
   "plannerOverhead_issue_blocked": "Egy áramlás olyan gyors, mint a csapat tempója, vagy gyorsabb: a csapat nem tud haladni",
   "plannerOverhead_issue_ascent": "A legrosszabb eset {left} fő gázt hagy egy olyan emelkedéshez, amelyhez {need} kell"

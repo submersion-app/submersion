@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "ninguna",
   "plannerOverhead_slate_disclaimer": "Calculado a partir de las entradas mostradas. Comprueba cada número antes de la inmersión; el planificador no da consejos.",
   "plannerOverhead_issue_shortfall": "Peor caso en el minuto {minute}: {have} por encima de la reserva, {need} necesarios para la salida bajo estrés",
+  "plannerOverhead_issue_shortfallPair": "Peor caso en el minuto {minute}, donante {donor}, compañero {receiver}: {have} por encima de la reserva, {need} necesarios para la salida bajo estrés",
   "plannerOverhead_issue_pastTurn": "El plan pasa del punto de retorno ({wayIn} de {turn} min)",
   "plannerOverhead_issue_blocked": "Una corriente es tan rápida como el ritmo del equipo o más: el equipo no puede avanzar",
   "plannerOverhead_issue_ascent": "El peor caso deja {left} de gas principal para un ascenso que necesita {need}"

@@ -98,3 +98,60 @@ List<PassageStep>? shortestPath(
   }
   return steps.reversed.toList();
 }
+
+/// Whether a passage from [from] to [to] runs towards the entrance: [to]
+/// is a node the team has already reached, nearer the entrance than
+/// [from] through [passages], timed without current. A passage into a
+/// new node runs away from it.
+bool passageLeadsOut(
+  List<RoutePassage> passages,
+  double pace, {
+  required String from,
+  required String to,
+}) {
+  if (to == overheadEntranceNode) return from != overheadEntranceNode;
+  final known = {
+    for (final p in passages) ...[p.fromNode, p.toNode],
+  };
+  if (!known.contains(to)) return false;
+  final exits = shortestExits(passages, pace, withCurrent: false);
+  final toSeconds = exits[to]?.seconds;
+  final fromSeconds = exits[from]?.seconds;
+  if (toSeconds == null || fromSeconds == null) return false;
+  return toSeconds < fromSeconds;
+}
+
+/// The way back to [label] the same way, as the spec has it ("back to T1
+/// the same way"): every step since the team was last at [label], swum
+/// the other way round in reverse order. Null when the team was never
+/// there, or current bars a step of it.
+List<PassageStep>? retraceTo(
+  List<PassageStep> traversal,
+  String label,
+  double pace,
+) {
+  var start = -1;
+  for (var i = traversal.length - 1; i >= 0; i--) {
+    if (traversal[i].endNode == label) {
+      start = i + 1;
+      break;
+    }
+  }
+  if (start < 0) {
+    if (traversal.isEmpty || traversal.first.startNode != label) {
+      return null;
+    }
+    start = 0;
+  }
+  final path = [
+    for (final step in traversal.sublist(start).reversed)
+      PassageStep(step.passage, forward: !step.forward),
+  ];
+  for (final step in path) {
+    final blocked = step.forward
+        ? step.passage.forwardBlocked(pace)
+        : step.passage.backwardFactor(pace) == null;
+    if (blocked) return null;
+  }
+  return path;
+}

@@ -71290,6 +71290,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'המקרה הגרוע ביותר בדקה $minute, תורם $donor, שותף $receiver: $have מעל העתודה, נדרש $need ליציאה בלחץ';
+  }
+
+  @override
   String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
     return 'התוכנית חורגת מנקודת הפנייה ($wayIn מתוך $turn דקות)';
   }

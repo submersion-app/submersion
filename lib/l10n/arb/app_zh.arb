@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "无",
   "plannerOverhead_slate_disclaimer": "根据所示输入计算。潜水前请核对每个数字；规划器不提供建议。",
   "plannerOverhead_issue_shortfall": "第 {minute} 分钟的最坏情况：储备之上有 {have}，压力下脱出需要 {need}",
+  "plannerOverhead_issue_shortfallPair": "第 {minute} 分钟的最坏情况（供气者：{donor}，同伴：{receiver}）：储备之上有 {have}，压力下脱出需要 {need}",
   "plannerOverhead_issue_pastTurn": "计划超过了折返点（{turn} 分钟中的 {wayIn}）",
   "plannerOverhead_issue_blocked": "水流的速度达到或超过团队速度：团队无法前进",
   "plannerOverhead_issue_ascent": "最坏情况下，背部气体只剩 {left}，而上升需要 {need}"

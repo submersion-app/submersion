@@ -106,6 +106,52 @@ Future<void> removeOverheadSegment(
   );
 }
 
+/// Moves the diver's segment at [oldIndex] to [newIndex], as the list's
+/// drag does. A marker moves with its segment; when that takes a junction
+/// past a "back to" that leads to it, or a "back to" ahead of its junction,
+/// asks first, as removing the junction does (issue #5534).
+Future<void> reorderOverheadSegment(
+  BuildContext context,
+  WidgetRef ref,
+  int oldIndex,
+  int newIndex,
+) async {
+  final notifier = ref.read(divePlanNotifierProvider.notifier);
+  final state = ref.read(divePlanNotifierProvider);
+  final overhead = state.overhead;
+  if (overhead == null || !overheadEditing(state)) {
+    notifier.reorderSegments(oldIndex, newIndex);
+    return;
+  }
+  final before = [for (final s in state.segments) s.id];
+  final moved = [...before];
+  final id = moved.removeAt(oldIndex);
+  moved.insert(newIndex.clamp(0, moved.length), id);
+  final cut = overhead.markersCutOff(
+    overhead.markers,
+    segmentOrder: before,
+    afterSegmentOrder: moved,
+  );
+  if (cut.isEmpty) {
+    notifier.reorderSegments(oldIndex, newIndex);
+    return;
+  }
+  final choice = await _askAboutCutOff(context, cut.first.label, cut.length);
+  if (choice == null) return;
+  notifier.reorderSegments(oldIndex, newIndex);
+  if (choice) {
+    final cutIds = {for (final m in cut) m.id};
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: [
+          for (final m in o.markers)
+            if (!cutIds.contains(m.id)) m,
+        ],
+      ),
+    );
+  }
+}
+
 /// The markers after one of the diver's segments, as chips under it: "at
 /// T1" or "back to T1". A marker the route cannot use is flagged. A "back
 /// to" chip with a stretch in [returnSpans] (by marker id) stands for its

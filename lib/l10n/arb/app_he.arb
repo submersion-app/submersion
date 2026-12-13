@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "אין",
   "plannerOverhead_slate_disclaimer": "מחושב מהקלט המוצג. בדוק כל מספר לפני הצלילה; המתכנן לא נותן עצות.",
   "plannerOverhead_issue_shortfall": "המקרה הגרוע ביותר בדקה {minute}: {have} מעל העתודה, נדרש {need} ליציאה בלחץ",
+  "plannerOverhead_issue_shortfallPair": "המקרה הגרוע ביותר בדקה {minute}, תורם {donor}, שותף {receiver}: {have} מעל העתודה, נדרש {need} ליציאה בלחץ",
   "plannerOverhead_issue_pastTurn": "התוכנית חורגת מנקודת הפנייה ({wayIn} מתוך {turn} דקות)",
   "plannerOverhead_issue_blocked": "זרם מהיר כמו קצב הצוות או מהיר ממנו: הצוות לא יכול להתקדם",
   "plannerOverhead_issue_ascent": "במקרה הגרוע ביותר נשאר {left} גז ראשי לעלייה שדורשת {need}"

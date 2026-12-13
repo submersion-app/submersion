@@ -84,38 +84,53 @@ class RoutePassage {
   final List<RouteLeg> legs;
   final PassageInfo info;
 
+  /// Whether the team first swam this passage towards the entrance, as a
+  /// loop closing on a junction nearer the entrance does. The current is
+  /// entered as flowing out or in, so on such a passage a current that
+  /// flows out is with the team the way it was swum.
+  final bool swumOut;
+
   const RoutePassage({
     required this.index,
     required this.fromNode,
     required this.toNode,
     required this.legs,
     required this.info,
+    this.swumOut = false,
   });
 
   int get forwardSeconds => legs.fold(0, (sum, l) => sum + l.durationSeconds);
+
+  /// The current against the team the way the passage was first swum,
+  /// metres per minute; negative when it is with them.
+  double _against({bool withCurrent = true}) {
+    if (!withCurrent) return 0;
+    final c = info.currentMetersPerMinute ?? 0;
+    return swumOut ? -c : c;
+  }
 
   /// The factor on the forward time for swimming this passage the other way
   /// at [paceMpm] against or with its current; null when the team cannot
   /// make way. Without current, 1.
   double? backwardFactor(double paceMpm, {bool withCurrent = true}) {
-    final c = withCurrent ? (info.currentMetersPerMinute ?? 0) : 0.0;
+    final c = _against(withCurrent: withCurrent);
     if (c == 0) return 1;
-    final inbound = paceMpm - c;
-    final outbound = paceMpm + c;
-    if (inbound <= 0 || outbound <= 0) return null;
-    return inbound / outbound;
+    final forward = paceMpm - c;
+    final backward = paceMpm + c;
+    if (forward <= 0 || backward <= 0) return null;
+    return forward / backward;
   }
 
-  /// Whether the team can swim this passage in at all.
+  /// Whether the team can swim this passage the way it was first swum.
   bool forwardBlocked(double paceMpm) {
-    final c = info.currentMetersPerMinute ?? 0;
+    final c = _against();
     return c != 0 && paceMpm - c <= 0;
   }
 
   /// Distance in metres, for the route sketch: the forward time at the speed
   /// over ground. Without current it is a relative length at the pace.
   double lengthMeters(double paceMpm) {
-    final c = info.currentMetersPerMinute ?? 0;
+    final c = _against();
     final speed = (paceMpm - c) <= 0 ? paceMpm : paceMpm - c;
     return forwardSeconds / 60 * speed;
   }
@@ -572,6 +587,9 @@ class OverheadRoute {
     var depth = 0.0;
     var sideEnds = 0;
     var bends = 0;
+    // Every passage in the order the team swims it, returns included: a
+    // "back to" retraces the part since its junction.
+    final traversal = <PassageStep>[];
 
     void closePassage(String toNode) {
       final passage = RoutePassage(
@@ -583,8 +601,10 @@ class OverheadRoute {
         // current the diver set for it would bar the exit through a place
         // the team never is.
         info: currentLegs.isEmpty ? PassageInfo.empty : currentInfo,
+        swumOut: passageLeadsOut(passages, pace, from: currentFrom, to: toNode),
       );
       passages.add(passage);
+      traversal.add(PassageStep(passage, forward: true));
       // The pieces swum in it so far get their passage now.
       var offset = 0;
       final total = passage.forwardSeconds;
@@ -665,12 +685,7 @@ class OverheadRoute {
             }
             final sideEnd = '\u0000end${sideEnds++}';
             closePassage(sideEnd);
-            final path = shortestPath(
-              passages,
-              pace,
-              from: sideEnd,
-              to: marker.label,
-            );
+            final path = retraceTo(traversal, marker.label, pace);
             if (path == null) {
               ignored.add(marker);
               currentFrom = sideEnd;
@@ -710,6 +725,7 @@ class OverheadRoute {
                 depth = leg.endDepth;
               }
             }
+            traversal.addAll(path);
             generatedAfter.putIfAbsent(originalId, () => []).addAll(generated);
             currentStart = wayIn.length;
             currentFrom = marker.label;

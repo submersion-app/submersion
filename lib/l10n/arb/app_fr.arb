@@ -20886,6 +20886,7 @@
   "plannerOverhead_slate_noRule": "aucune",
   "plannerOverhead_slate_disclaimer": "Calculé à partir des données affichées. Vérifie chaque nombre avant la plongée ; le planificateur ne donne aucun conseil.",
   "plannerOverhead_issue_shortfall": "Pire cas à la minute {minute} : {have} au-dessus de la réserve, {need} nécessaires pour la sortie sous stress",
+  "plannerOverhead_issue_shortfallPair": "Pire cas à la minute {minute}, donneur {donor}, partenaire {receiver} : {have} au-dessus de la réserve, {need} nécessaires pour la sortie sous stress",
   "plannerOverhead_issue_pastTurn": "Le plan dépasse le point de demi-tour ({wayIn} sur {turn} min)",
   "plannerOverhead_issue_blocked": "Un courant est aussi rapide que l'allure de l'équipe ou plus : l'équipe ne peut pas avancer",
   "plannerOverhead_issue_ascent": "Le pire cas laisse {left} de gaz dorsal pour une remontée qui demande {need}"

@@ -276,11 +276,10 @@ class SegmentList extends ConsumerWidget {
                 // The list's own handles sit at the middle of each item, which
                 // is off the tile's handle once marker chips sit under it.
                 buildDefaultDragHandles: false,
-                onReorderItem: (oldIndex, newIndex) {
-                  ref
-                      .read(divePlanNotifierProvider.notifier)
-                      .reorderSegments(oldIndex, newIndex);
-                },
+                // A junction moved past a "back to" that leads to it is
+                // asked about first, as removing it is (issue #5534).
+                onReorderItem: (oldIndex, newIndex) =>
+                    reorderOverheadSegment(context, ref, oldIndex, newIndex),
                 itemBuilder: (context, index) {
                   final leg = legs[index];
                   final segment = leg.segment;
@@ -354,14 +353,23 @@ class SegmentList extends ConsumerWidget {
 
   void _showAddSegmentDialog(BuildContext context, WidgetRef ref) {
     final planState = ref.read(divePlanNotifierProvider);
-    final startDepth = planState.segments.isEmpty
-        ? 0.0
-        : planState.segments.last.targetDepth;
-
-    final tanks = _breathableTanks(planState);
     // The rates the list's own durations and the profile fly a rate-split
     // leg at, so the editor names the same ones (#5424).
     final config = ref.read(resolvedPlanEngineConfigProvider);
+    // A new segment follows whatever the planner generated after the last
+    // one: after a "back to" it starts at that junction (issue #5534).
+    final last = planState.segments.lastOrNull;
+    final returns = last == null
+        ? null
+        : overheadRouteFor(
+            divePlanFromState(planState),
+            descentRate: config.descentRate,
+            ascentRate: config.ascentRate,
+          )?.generatedAfter[last.id];
+    final startDepth =
+        returns?.lastOrNull?.targetDepth ?? last?.targetDepth ?? 0.0;
+
+    final tanks = _breathableTanks(planState);
     showDialog(
       context: context,
       builder: (context) => SegmentEditor(
@@ -407,17 +415,23 @@ class SegmentList extends ConsumerWidget {
     PlanSegment segment,
   ) {
     final planState = ref.read(divePlanNotifierProvider);
+    final config = ref.read(resolvedPlanEngineConfigProvider);
     // The edit dialog needs the same resolved start depth the profile gives
-    // this segment; the old code passed none, so editing showed 0 m.
+    // this segment; the old code passed none, so editing showed 0 m. On an
+    // overhead plan that follows the returns as well: a segment after a
+    // "back to" starts at its junction (issue #5534).
     final index = planState.segments.indexWhere((s) => s.id == segment.id);
     final startDepth =
         _legsWithReturns(
-          divePlanFromState(planState).segments,
+          withOverheadSegments(
+            divePlanFromState(planState),
+            descentRate: config.descentRate,
+            ascentRate: config.ascentRate,
+          ).segments,
         )[segment.id]?.startDepth ??
         (index > 0 ? planState.segments[index - 1].targetDepth : 0.0);
 
     final tanks = _breathableTanks(planState, segment: segment);
-    final config = ref.read(resolvedPlanEngineConfigProvider);
     showDialog(
       context: context,
       builder: (context) => SegmentEditor(

@@ -179,6 +179,11 @@ class PlanIssue extends Equatable {
   final double? value;
   final double? threshold;
 
+  /// The people the issue is about, as the plan names them, where the
+  /// message must name them to be acted on: the donor and partner of an
+  /// overhead shortfall. An empty name is the diver the plan is for.
+  final List<String> names;
+
   const PlanIssue({
     required this.type,
     required this.severity,
@@ -190,6 +195,7 @@ class PlanIssue extends Equatable {
     this.gasMix,
     this.value,
     this.threshold,
+    this.names = const [],
   });
 
   @override
@@ -204,6 +210,7 @@ class PlanIssue extends Equatable {
     gasMix,
     value,
     threshold,
+    names,
   ];
 }
 

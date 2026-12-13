@@ -72333,6 +72333,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Legrosszabb eset a(z) $minute. percben (gázt ad: $donor, társ: $receiver): $have a tartalék felett, $need kell a stressz alatti kijutáshoz';
+  }
+
+  @override
   String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
     return 'A terv túlmegy a visszafordulási ponton ($wayIn / $turn perc)';
   }

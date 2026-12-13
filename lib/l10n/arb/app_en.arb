@@ -41855,6 +41855,8 @@
   "plannerOverhead_slate_disclaimer": "Computed from the inputs shown. Check every number before the dive; the planner gives no advice.",
   "plannerOverhead_issue_shortfall": "Worst case at minute {minute}: {have} above the reserve, {need} needed for the exit under stress",
   "@plannerOverhead_issue_shortfall": {"placeholders": {"have": {"type": "String"}, "need": {"type": "String"}, "minute": {"type": "String"}}},
+  "plannerOverhead_issue_shortfallPair": "Worst case at minute {minute}, donor {donor}, partner {receiver}: {have} above the reserve, {need} needed for the exit under stress",
+  "@plannerOverhead_issue_shortfallPair": {"placeholders": {"have": {"type": "String"}, "need": {"type": "String"}, "minute": {"type": "String"}, "donor": {"type": "String"}, "receiver": {"type": "String"}}},
   "plannerOverhead_issue_pastTurn": "The plan goes past the turn point ({wayIn} of {turn} min)",
   "@plannerOverhead_issue_pastTurn": {"placeholders": {"turn": {"type": "String"}, "wayIn": {"type": "String"}}},
   "plannerOverhead_issue_blocked": "A current is as fast as the team pace or faster: the team cannot make way",

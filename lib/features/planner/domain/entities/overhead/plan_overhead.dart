@@ -311,12 +311,27 @@ class PlanOverhead extends Equatable {
   /// but would not among [after]: a junction removed, or turned into a bend
   /// or a "back to", leaves them pointing at a name the route no longer
   /// reaches before them. In the order of [markers].
+  ///
+  /// [afterSegmentOrder] is the segments' order for [after] when it differs
+  /// from [segmentOrder]: segments dragged into a new order can move a
+  /// junction past the "back to" that leads to it.
   List<RouteMarker> markersCutOff(
     List<RouteMarker> after, {
     required List<String> segmentOrder,
+    List<String>? afterSegmentOrder,
   }) {
-    final index = {for (final (i, id) in segmentOrder.indexed) id: i};
-    bool reaches(List<RouteMarker> all, RouteMarker back) {
+    Map<String, int> indexOf(List<String> order) => {
+      for (final (i, id) in order.indexed) id: i,
+    };
+    final index = indexOf(segmentOrder);
+    final afterIndex = afterSegmentOrder == null
+        ? index
+        : indexOf(afterSegmentOrder);
+    bool reaches(
+      List<RouteMarker> all,
+      RouteMarker back,
+      Map<String, int> index,
+    ) {
       final at = index[back.afterSegmentId];
       if (at == null) return false;
       return all.any(
@@ -329,10 +344,10 @@ class PlanOverhead extends Equatable {
 
     return [
       for (final m in markers)
-        if (m.kind == RouteMarkerKind.turnBack && reaches(markers, m))
+        if (m.kind == RouteMarkerKind.turnBack && reaches(markers, m, index))
           if (after.where((a) => a.id == m.id).firstOrNull case final kept?
               when kept.kind == RouteMarkerKind.turnBack &&
-                  !reaches(after, kept))
+                  !reaches(after, kept, afterIndex))
             m,
     ];
   }

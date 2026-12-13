@@ -72779,6 +72779,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Caso peggiore al minuto $minute, donatore $donor, compagno $receiver: $have sopra la riserva, $need necessari per l\'uscita sotto stress';
+  }
+
+  @override
   String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
     return 'Il piano supera il punto di inversione ($wayIn di $turn min)';
   }

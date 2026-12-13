@@ -167,11 +167,22 @@ String planIssueMessage(
         units.formatDepth(issue.value ?? 0, decimals: 1),
       );
     case PlanIssueType.overheadShortfall:
-      return l10n.plannerOverhead_issue_shortfall(
-        units.formatVolume(issue.value ?? 0),
-        units.formatVolume(issue.threshold ?? 0),
-        ((issue.atRuntime ?? 0) / 60).floor().toString(),
-      );
+      final have = units.formatVolume(issue.value ?? 0);
+      final need = units.formatVolume(issue.threshold ?? 0);
+      final minute = ((issue.atRuntime ?? 0) / 60).floor().toString();
+      // On a team, the pair that falls short (issue #5534).
+      if (issue.names case [final donor, final receiver]) {
+        String named(String name) =>
+            name.isEmpty ? l10n.plannerOverhead_team_you : name;
+        return l10n.plannerOverhead_issue_shortfallPair(
+          have,
+          need,
+          minute,
+          named(donor),
+          named(receiver),
+        );
+      }
+      return l10n.plannerOverhead_issue_shortfall(have, need, minute);
     case PlanIssueType.overheadPastTurn:
       return l10n.plannerOverhead_issue_pastTurn(
         (issue.threshold ?? 0).floor().toString(),
