@@ -294,6 +294,9 @@ void weatherSkyEdited(EditSession<Dive> session) {
 /// code, and an old one would describe weather this fetch has replaced.
 /// (The dive form leaves the old code in place.)
 ///
+/// The weather conditions the old code implied (Fog, Thunderstorm) go and
+/// the new code's come in; conditions the diver picked stay (issue #5578).
+///
 /// Surface pressure belongs to the Altitude card, so filling it marks that
 /// card as changed too.
 void applyFetchedWeather(
