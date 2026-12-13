@@ -345,7 +345,7 @@ final homeNewSpeciesThisYearProvider = FutureProvider<int>((ref) async {
 });
 
 /// The deepest dive this calendar year, which the deepest tile names by its
-/// site and opens.
+/// own name, or its site's name when it has none, and opens.
 final homeDeepestThisYearProvider =
     FutureProvider<({String id, String? title})?>((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
