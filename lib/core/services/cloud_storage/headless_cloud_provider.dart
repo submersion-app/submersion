@@ -140,9 +140,10 @@ Future<List<ExtraCopyDestination>> resolveHeadlessExtraCopyDestinations({
   ];
 }
 
-/// Reaches an old backup's extra copy through the roster (issue #5675), as
-/// the foreground's `copyAccountResolverProvider` does: the provider for any
-/// row this device still has, of the kind the roster records, sealed as the
+/// Reaches an old backup's copy through the roster (issue #5675), an extra
+/// copy or a main copy left in a former account, as the foreground's
+/// `copyAccountResolverProvider` does: the provider for any row this device
+/// still has, of the kind the roster records, sealed as the
 /// foreground seals it. Null when the row is gone or cannot be built here;
 /// an unreadable roster throws for the backup service to log.
 /// [forAccount] and [kindOnRoster] are test seams.

@@ -169,8 +169,10 @@ class BackupService {
   /// [_cloudProvider] when this service is built.
   final List<ExtraCopyDestination> _extraCopies;
 
-  /// Reaches an old backup's extra copy that no extra destination reaches
-  /// (issue #5675), so it is deleted or read rather than left behind.
+  /// Reaches an old backup's copy in an account no extra destination or the
+  /// main copy reaches now (issue #5675): an extra copy, or a main copy left
+  /// in a former account. So it is read, re-encrypted or deleted rather than
+  /// left behind.
   final CopyAccountResolver? _copyAccountResolver;
 
   /// The providers [_copyAccountResolver] gave, reused while the roster
@@ -687,6 +689,9 @@ class BackupService {
         // the record still points at the intact plaintext .db and its old cloud
         // object, so the next run re-encrypts it -- resumability is preserved.
         String? newCloudFileId = record.cloudFileId;
+        // A main copy left in a former account is replaced there, through
+        // the roster (issue #5675), and pushed with the extra copies.
+        CloudStorageProvider? formerAccount;
         if (record.cloudFileId != null) {
           // The record has a cloud copy that must be re-encrypted too. If the
           // provider is unavailable (signed out, or a custom local folder makes
@@ -694,11 +699,24 @@ class BackupService {
           // cloud copy stays plaintext -- otherwise the success tally would
           // falsely imply that copy is protected.
           if (!await _cloudCopyHere(record)) {
-            throw const BackupException(
-              'Cloud copy cannot be re-encrypted: its account is not reachable',
-            );
+            formerAccount = await _formerMainProviderFor(record);
+            if (formerAccount == null) {
+              throw const BackupException(
+                'Cloud copy cannot be re-encrypted: its account is not '
+                'reachable',
+              );
+            }
           }
-          newCloudFileId = await _uploadToCloud(newPath, newName);
+          newCloudFileId = await _uploadToCloud(
+            newPath,
+            newName,
+            via: formerAccount,
+          );
+          if (formerAccount != null && newCloudFileId != null) {
+            extraDeletesByAccount
+                .putIfAbsent(formerAccount, () => {})
+                .add(record.id);
+          }
           // A null result means the folder could not be created; treat it as a
           // failed migration. Committing here would (via copyWith's null-keeps-
           // old semantics) leave history on the OLD id while the delete branch
@@ -762,11 +780,12 @@ class BackupService {
         // id. Path-based providers (S3/Dropbox/iCloud) reuse the id for the same
         // name, so an unconditional delete would remove the object we just
         // uploaded.
+        final oldAccount = formerAccount ?? _cloudProvider;
         if (record.cloudFileId != null &&
-            _cloudProvider != null &&
+            oldAccount != null &&
             newCloudFileId != record.cloudFileId) {
           try {
-            await _cloudProvider.deleteFile(record.cloudFileId!);
+            await oldAccount.deleteFile(record.cloudFileId!);
           } catch (e, stack) {
             residualExposure = true;
             _log.error(
@@ -777,7 +796,9 @@ class BackupService {
             );
           }
         }
-        if (record.cloudFileId != null) replacedInCloud.add(record.id);
+        if (record.cloudFileId != null && formerAccount == null) {
+          replacedInCloud.add(record.id);
+        }
         if (residualExposure) {
           failed++;
         } else {
@@ -1496,11 +1517,13 @@ class BackupService {
   /// [deleteBackup]. Without [deleteCloud] the cloud copy is left to the
   /// caller, which has already deleted it (pruning batches those deletes).
   /// With [extraFlushes], the extra copies' deletes are left for the caller
-  /// to push, as [_deleteExtraCopies] says.
+  /// to push, as [_deleteExtraCopies] says, and [keepCopy] keeps the copies
+  /// outside the main folder that pruning must leave.
   Future<void> _deleteBackup(
     BackupRecord record, {
     required bool deleteCloud,
     Set<CloudStorageProvider>? extraFlushes,
+    _KeepCopy? keepCopy,
   }) async {
     _log.info('Deleting backup: ${record.filename}');
 
@@ -1527,8 +1550,16 @@ class BackupService {
     // A main copy left in an account the copy no longer goes to, and the
     // extra copies, go with the record whoever removes it: pruning batches
     // only the deletes in the current account (issues #3782, #5675).
-    await _deleteMainCopyElsewhere(record, deferFlushTo: extraFlushes);
-    await _deleteExtraCopies(record, deferFlushTo: extraFlushes);
+    await _deleteMainCopyElsewhere(
+      record,
+      deferFlushTo: extraFlushes,
+      keep: keepCopy,
+    );
+    await _deleteExtraCopies(
+      record,
+      deferFlushTo: extraFlushes,
+      keep: keepCopy,
+    );
 
     // Remove from history
     await _preferences.removeRecord(record.id);
@@ -1945,7 +1976,9 @@ class BackupService {
   /// to tell the user why a backup stayed on the device (issue #3089). Backup
   /// encryption exempts the device: its .sbe backups upload regardless.
   Future<bool> isCloudBackupBlockedByEncryptionLock() async {
-    if (_cloudProvider == null && _reachableExtraProviders.isEmpty) {
+    // A pending extra destination counts: the roster is asked for it when
+    // the backup copies (issue #5675), and that upload fails closed too.
+    if (_cloudProvider == null && _extraCopies.isEmpty) {
       return false;
     }
     final settings = _preferences.getSettings();
@@ -2104,9 +2137,10 @@ class BackupService {
   /// artifacts are left alone. Returns the number deleted.
   Future<int> deletePlaintextCloudBackups() async {
     var deleted = 0;
-    // The main copy's folder, then each account extra copies go or went to
-    // (issues #3782, #5675). One account failing leaves the others.
-    final extras = await _accountsHoldingExtraCopies();
+    // The main copy's folder, then each account extra copies go or went to,
+    // and each a main copy was left in (issues #3782, #5675). One account
+    // failing leaves the others.
+    final extras = await _accountsHoldingCopies();
     final accounts = Set<CloudStorageProvider>.identity()
       ..addAll([?_cloudProvider, ...extras]);
     for (final provider in accounts) {

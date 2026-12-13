@@ -16,12 +16,17 @@ import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
+import 'package:submersion/features/backup/data/services/backup_copy_guard.dart';
+import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
+import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 
 import '../../../../helpers/mock_channels.dart';
 import '../../../../support/fake_cloud_storage_provider.dart';
+import '../../../../support/fake_keychain_storage.dart';
 
 const _folder = 'Submersion Backups';
 
@@ -287,5 +292,71 @@ void main() {
 
     expect(former.names, ['submersion_backup_a.db']);
     expect(preferences.getHistory(), isEmpty);
+  });
+
+  // Review of #5681: a copy the roster reaches for deleting is reached for
+  // reading, clearing and re-encrypting too.
+  group('the rest of the copy in a former account', () {
+    test('restore fetches it through the roster', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      File(record.localPath!).deleteSync();
+
+      final copy = await service().prepareBackupCopy(
+        record,
+        purpose: BackupCopyPurpose.save,
+      );
+      addTearDown(copy.discard);
+
+      expect(await File(copy.path).readAsBytes(), [1, 2, 3]);
+      expect(lookups, contains('old-row'));
+    });
+
+    test('restore still names the account once it is gone', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      File(record.localPath!).deleteSync();
+      roster.remove('old-row');
+
+      await expectLater(
+        service().prepareBackupCopy(record, purpose: BackupCopyPurpose.save),
+        throwsA(isA<BackupCopyInOtherAccountException>()),
+      );
+    });
+
+    test('clearing plaintext reaches the former account', () async {
+      await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+      final deleted = await service().deletePlaintextCloudBackups();
+
+      expect(deleted, 1);
+      expect(former.names, isEmpty);
+    });
+
+    test('re-encryption replaces the copy in the former account', () async {
+      final before = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      final backupKeys = BackupEncryptionKeyStore(storage: InMemoryKeychain());
+      await BackupEncryptionService(keyStore: backupKeys).enable(
+        passphrase: 'backuppass1',
+        kdf: const KdfParams(m: 1024, t: 3, p: 1),
+      );
+      await preferences.setBackupEncryptionEnabled(true);
+
+      final result = await BackupService(
+        dbAdapter: _Adapter(),
+        preferences: preferences,
+        cloudProvider: current,
+        syncRepository: _Sync('new-row'),
+        copyAccountId: 'new-row',
+        backupEncryptionKeyStore: backupKeys,
+        copyAccountResolver: fromRoster,
+      ).reencryptExistingBackups();
+
+      expect((result.reencrypted, result.failed), (1, 0));
+      expect(former.names, ['submersion_backup_a.sbe']);
+      expect(current.names, isEmpty);
+      final after = preferences.getHistory().single;
+      expect(after.cloudAccountId, 'old-row');
+      expect(after.cloudFileId, isNot(before.cloudFileId));
+      expect(former.flushes, 1);
+    });
   });
 }

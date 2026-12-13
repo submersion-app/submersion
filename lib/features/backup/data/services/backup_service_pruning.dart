@@ -120,6 +120,7 @@ extension BackupServicePruning on BackupService {
       toDelete,
       here: here,
       pinnedElsewhere: _stemsPinnedElsewhere(listing, deviceId: deviceId),
+      deviceId: deviceId,
       // Without a listing the pins of other devices are unknown, so no cloud
       // copy goes this round; its record waits for the next prune.
       holdCloudCopies: ownCloud && listing == null,
@@ -208,13 +209,16 @@ extension BackupServicePruning on BackupService {
   /// could, and their cloud copies, except a cloud copy whose stem is in
   /// [pinnedElsewhere], which stays in the folder. [here] says whether a
   /// record's cloud copy is in this folder. With [holdCloudCopies],
-  /// a record with a cloud copy here is left for the next prune. Returns the
-  /// ids of the cloud copies deleted.
+  /// a record with a cloud copy here is left for the next prune. Copies in
+  /// other accounts go with their records unless another device than
+  /// [deviceId] has pinned them there (issue #5675). Returns the ids of the
+  /// cloud copies deleted.
   Future<Set<String>> _pruneOwnHistory(
     List<BackupRecord> toDelete, {
     required bool Function(BackupRecord) here,
     required Set<String> pinnedElsewhere,
     required bool holdCloudCopies,
+    required String? deviceId,
   }) async {
     if (toDelete.isEmpty) return const {};
     if (holdCloudCopies) {
@@ -238,8 +242,8 @@ extension BackupServicePruning on BackupService {
       for (final record in toDelete) {
         final id = record.cloudFileId;
         // A copy in another account is left to _deleteBackup, which reaches
-        // it through the roster (issue #5675); one another device has
-        // pinned stays.
+        // it through the roster and checks that account's pins (issue
+        // #5675); one another device has pinned here stays.
         if (id == null || !here(record)) continue;
         if (pinnedElsewhere.contains(backupStem(record.filename))) continue;
         try {
@@ -272,6 +276,7 @@ extension BackupServicePruning on BackupService {
 
     // Extra copies' deletes (issue #3782) are pushed once per account below.
     final extraFlushes = Set<CloudStorageProvider>.identity();
+    final keepPinned = _keepPinnedCopies(deviceId);
     for (final record in toDelete) {
       if (!cloudPushed && record.cloudFileId != null) continue;
       try {
@@ -279,6 +284,7 @@ extension BackupServicePruning on BackupService {
           record,
           deleteCloud: false,
           extraFlushes: extraFlushes,
+          keepCopy: keepPinned,
         );
       } catch (e, st) {
         // Best-effort: pruning is a side effect of the operation that

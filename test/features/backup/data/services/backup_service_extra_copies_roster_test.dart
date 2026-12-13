@@ -15,7 +15,9 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/core/services/sync/crypto/encryption_key_store.dart';
 import 'package:submersion/core/services/sync/crypto/keyslots.dart';
+import 'package:submersion/core/services/sync/sync_preferences.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
@@ -182,6 +184,27 @@ void main() {
       expect(git.names, [record.filename]);
       expect(dropbox.names, [record.filename]);
       expect(preferences.getSettings().lastExtraCopyMissingIds, isEmpty);
+    });
+
+    // Review of #5681: such a destination is copied to, and that upload
+    // fails closed while sync encryption is locked, so it says why.
+    test('a pending destination counts for the encryption lock', () async {
+      final syncPreferences = SyncPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      await syncPreferences.setSyncEncryptionEnabled(true);
+
+      final locked = BackupService(
+        dbAdapter: _Adapter(),
+        preferences: preferences,
+        syncRepository: _Sync(),
+        extraCopies: const [ExtraCopyDestination('git-row', null)],
+        copyAccountResolver: fromRoster,
+        syncPreferences: syncPreferences,
+        encryptionKeyStore: EncryptionKeyStore(storage: InMemoryKeychain()),
+      );
+
+      expect(await locked.isCloudBackupBlockedByEncryptionLock(), isTrue);
     });
 
     test('a destination the roster no longer has is still missed', () async {
@@ -480,4 +503,18 @@ class _Handle extends Fake
 
   @override
   Future<void> flush({Duration? timeout}) => account.flush(timeout: timeout);
+
+  // Pruning reads the account's pin markers before deleting a copy there.
+  @override
+  Future<bool> isAuthenticated() => account.isAuthenticated();
+
+  @override
+  Future<String> createFolder(String folderName, {String? parentFolderId}) =>
+      account.createFolder(folderName, parentFolderId: parentFolderId);
+
+  @override
+  Future<List<CloudFileInfo>> listFiles({
+    String? folderId,
+    String? namePattern,
+  }) => account.listFiles(folderId: folderId, namePattern: namePattern);
 }

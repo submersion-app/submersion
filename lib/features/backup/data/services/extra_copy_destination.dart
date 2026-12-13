@@ -18,8 +18,8 @@ class ExtraCopyDestination {
 
 /// The provider for the roster row [accountId], built from the roster when
 /// asked (issue #5675); null when this device no longer has the row, or has
-/// no adapter for its kind. It reaches an old backup's extra copy in an
-/// account that is no longer an extra destination, or whose row was still
-/// being looked up when the backup service was built.
+/// no adapter for its kind. It reaches an old backup's copy in an account
+/// that is no longer an extra destination or the main copy's, or whose row
+/// was still being looked up when the backup service was built.
 typedef CopyAccountResolver =
     Future<CloudStorageProvider?> Function(String accountId);
