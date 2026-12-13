@@ -346,14 +346,27 @@ void main() {
     test('with no resolver an unreached copy is left, as before', () async {
       final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
 
-      await BackupService(
-        dbAdapter: _Adapter(),
-        preferences: preferences,
-        syncRepository: _Sync(),
-      ).deleteBackup(record);
+      final logs = await logsOf(
+        () => BackupService(
+          dbAdapter: _Adapter(),
+          preferences: preferences,
+          syncRepository: _Sync(),
+        ).deleteBackup(record),
+      );
 
       expect(git.names, ['submersion_backup_a.db']);
       expect(preferences.getHistory(), isEmpty);
+      // Copilot review of #5681: with no roster to ask, nothing confirms the
+      // account is gone, so the copy is reported unreachable, as a warning.
+      expect(logs, isNotEmpty);
+      expect(
+        logs.map((e) => (e.level, e.message)),
+        everyElement((
+          LogLevel.warning,
+          'Extra backup copy left in an account this device cannot reach: '
+              'submersion_backup_a.db',
+        )),
+      );
     });
   });
 

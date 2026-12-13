@@ -238,6 +238,15 @@ extension _ExtraCopies on BackupService {
         );
         continue;
       }
+      if (provider == null && _copyAccountResolver == null) {
+        // No roster to ask: nothing confirms the account is gone, so this
+        // is still an unreachable copy left behind.
+        _log.warning(
+          'Extra backup copy left in an account this device cannot reach: '
+          '${record.filename}',
+        );
+        continue;
+      }
       if (provider == null) {
         // The roster confirms the row gone (signed out here): nothing can
         // delete the copy from this device, so it is no cause for a warning.
