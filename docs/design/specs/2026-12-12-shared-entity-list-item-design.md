@@ -39,8 +39,8 @@ keeps the content it shows today.
 
 ## Non-goals
 
-- Any change of look. The content of each row (leading, title, stats,
-  badges, trailing) stays in its list, as it is.
+- Any change of look beyond the three listed under Revision. The content of
+  each row (leading, title, stats, badges, trailing) stays in its list.
 - Table mode (`ListViewMode.table`).
 - The species list, whose rows are bare ListTiles without a card or divider
   in production; it has no frame to share.
@@ -81,6 +81,21 @@ The ink of every card takes the theme's card shape, falling back to 12 px
 corners. Before, most hand-rolled cards gave the ink a fixed 12 px radius;
 the two differ only in the splash shape under a preset with other corners,
 never at rest.
+
+After the pixel-matched rework landed, the maintainer asked for three
+deliberate changes of look, which are the only ones in this PR:
+
+- The detailed equipment card drops its `ListTile` and lays out like the
+  dive, site and buddy cards: a semibold `titleMedium` name, the 12 dp
+  padding and gap, the type at the end of the name line and the one badge
+  (service, condition, firmware, status or place) at the end of the line
+  under it. Tags, assembly chips and the owner chip sit below, in line with
+  the name. The card still reads as one semantics node.
+- A buddy card with no subtitle (no email) moves its stat line up under the
+  name, so it leaves no blank line.
+- A buddy's flag follows the name, as on a trip card, in place of the badge
+  on the avatar (issue #5001's placement). A long name wraps with the flag
+  on its last line.
 
 `RecordListCard`, the earlier shared card that only dives and tracks used, is
 folded into `EntityListItem`. `RecordCardColors` and

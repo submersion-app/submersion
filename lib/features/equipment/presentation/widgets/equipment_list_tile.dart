@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/presentation/utils/hose_length_lab
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
+import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -81,6 +82,10 @@ class EquipmentListTile extends ConsumerWidget {
   /// Whether the Equipment page is sorted by hose length (issue #2149): a
   /// hose with a length then shows it in place of its type word.
   final bool showHoseLength;
+
+  /// The lines under the name start where the name does: the avatar's
+  /// 40 dp and the 12 dp gap after it.
+  static const _contentInset = 52.0;
 
   const EquipmentListTile({
     super.key,
@@ -158,44 +163,98 @@ class EquipmentListTile extends ConsumerWidget {
       featureId: 'equipment',
     );
 
+    final trailing = _trailing(
+      context,
+      source == BadgeSource.finding ? null : worstClock,
+      source == BadgeSource.finding ? finding : null,
+      firmwareUpdate: hasFirmwareUpdate(ref, item.id),
+      hoseLength: hoseLength,
+    );
+    final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
+
     return EntityListItem(
       margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       color: isSelected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
+      onTap: onTap,
       addSemantics: false,
-      ownsInk: false,
-      child: RecordListChevronOverlay(
-        child: ListTile(
-          onTap: onTap,
-          contentPadding: kRecordListTileContentPadding,
-          leading: SelectionLeading(
-            isSelectionMode: isSelectionMode,
-            isChecked: isChecked,
-            onChanged: onCheckChanged,
-            // The chosen cover photo, else the type icon (issue #3355).
-            child: EquipmentAvatar(
-              item: item,
-              radius: 20,
-              // An overdue service is a status signal, so it keeps the error
-              // colors even with accents on -- a cosmetic preference must not
-              // hide a service warning.
-              backgroundColor: isOverdue
-                  ? StatusColors.of(context).alert.container
-                  : accent?.withValues(alpha: 0.15) ??
-                        theme.colorScheme.tertiaryContainer,
-              iconColor: isOverdue
-                  ? StatusColors.of(context).alert.onContainer
-                  : accent ?? theme.colorScheme.onTertiaryContainer,
+      // One node for the whole card, as the ListTile it replaces read: a
+      // screen reader hears the name, its detail and every badge together.
+      wrapInk: (ink) => MergeSemantics(child: ink),
+      child: RecordListChevronRow(
+        chevronColor: secondaryTextColor,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SelectionLeading(
+                  isSelectionMode: isSelectionMode,
+                  isChecked: isChecked,
+                  onChanged: onCheckChanged,
+                  // The chosen cover photo, else the type icon (issue #3355).
+                  child: EquipmentAvatar(
+                    item: item,
+                    radius: 20,
+                    // An overdue service is a status signal, so it keeps the
+                    // error colors even with accents on -- a cosmetic
+                    // preference must not hide a service warning.
+                    backgroundColor: isOverdue
+                        ? StatusColors.of(context).alert.container
+                        : accent?.withValues(alpha: 0.15) ??
+                              theme.colorScheme.tertiaryContainer,
+                    iconColor: isOverdue
+                        ? StatusColors.of(context).alert.onContainer
+                        : accent ?? theme.colorScheme.onTertiaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // The type ends the name line and a badge the line under
+                // it, as a site's rating ends its title line. Each is capped
+                // at a share of the row, so a rollup label naming a long part
+                // never leaves the name one letter per line (issue #1981).
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _EndAlignedLine(
+                        lead: Text(
+                          item.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        end: trailing.type,
+                      ),
+                      if (detail != null || trailing.badge != null) ...[
+                        const SizedBox(height: 2),
+                        _EndAlignedLine(
+                          lead: detail == null
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  detail,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: secondaryTextColor,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                          end: trailing.badge,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-          title: Text(item.name),
-          subtitle: detail != null || hasChips || hasTags || hasOwner
-              ? Column(
+            if (hasChips || hasTags || hasOwner)
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: _contentInset,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (detail != null) Text(detail),
                     if (hasChips)
                       AssemblyChips(
                         itemId: item.id,
@@ -213,27 +272,17 @@ class EquipmentListTile extends ConsumerWidget {
                         child: EquipmentOwnerChip(ownerId: item.diverId),
                       ),
                   ],
-                )
-              : null,
-          // The tile offers trailing the whole row, so a rollup label naming
-          // a long part took it all and left the title one letter per line
-          // (issue #1981).
-          trailing: MaxWidthFraction(
-            fraction: kListTileTrailingMaxWidthFraction,
-            child: _buildTrailing(
-              context,
-              source == BadgeSource.finding ? null : worstClock,
-              source == BadgeSource.finding ? finding : null,
-              firmwareUpdate: hasFirmwareUpdate(ref, item.id),
-              hoseLength: hoseLength,
-            ),
-          ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTrailing(
+  /// The type label for the end of the name line, and the one badge, most
+  /// urgent first, for the end of the line under it.
+  ({Widget type, Widget? badge}) _trailing(
     BuildContext context,
     RollupClock? worstClock,
     ConditionBadge? finding, {
@@ -242,8 +291,8 @@ class EquipmentListTile extends ConsumerWidget {
   }) {
     final theme = Theme.of(context);
 
-    // Every label here is one line: the column is width-capped, and the
-    // tile also caps its trailing height, so a wrapped label would overflow.
+    // Every label here is one line: each is width-capped at the end of its
+    // line, so a wrapped label would push the card taller than its text.
     final typeLabel = Text(
       hoseLength ?? item.type.localizedName(context.l10n),
       style: theme.textTheme.bodySmall?.copyWith(
@@ -295,11 +344,38 @@ class EquipmentListTile extends ConsumerWidget {
       secondLine = null;
     }
 
-    if (secondLine == null) return typeLabel;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [typeLabel, const SizedBox(height: 2), secondLine],
+    return (type: typeLabel, badge: secondLine);
+  }
+}
+
+/// One line of the card: [lead] takes the room, and [end], when there is
+/// one, sits at the line's end, capped at a share of it (issue #1981).
+class _EndAlignedLine extends StatelessWidget {
+  const _EndAlignedLine({required this.lead, this.end});
+
+  final Widget lead;
+  final Widget? end;
+
+  @override
+  Widget build(BuildContext context) {
+    final end = this.end;
+    if (end == null) return lead;
+    // A Row offers its end child unbounded width, so the line's own width
+    // is handed down first for the fraction to cap against.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(child: lead),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+            child: MaxWidthFraction(
+              fraction: kListTileTrailingMaxWidthFraction,
+              child: end,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
