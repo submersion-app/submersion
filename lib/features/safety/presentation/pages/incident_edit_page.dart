@@ -180,10 +180,17 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
     final incident = await ref
         .read(incidentRepositoryProvider)
         .getIncidentById(id);
-    final owner = incident?.diverId;
-    if (owner == null) return incident;
+    // Nobody's is every diver's: no diver to work out.
+    if (incident?.diverId == null) return incident;
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    return diverId != null && owner != diverId ? null : incident;
+    return _isOwnReport(incident!, diverId) ? incident : null;
+  }
+
+  /// Whether [incident] is [diverId]'s to see and change: theirs, or
+  /// nobody's. With no diver set up, every report is.
+  static bool _isOwnReport(Incident incident, String? diverId) {
+    final owner = incident.diverId;
+    return owner == null || diverId == null || owner == diverId;
   }
 
   /// Fills the new form from check-in [id]. One deleted since the row was
@@ -326,7 +333,11 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
       start: start!,
       linkable: linkable,
     );
-    if (stored == null || !await repo.applyIncidentChanges(recordId, changes)) {
+    // Owned as the page loaded it, but read again: one another diver's now
+    // (taken over by a sync meanwhile) is left as it is, as a missing one.
+    if (stored == null ||
+        !_isOwnReport(stored, diverId) ||
+        !await repo.applyIncidentChanges(recordId, changes)) {
       throw RecordSittingRefusal((l10n) => l10n.incidents_notFound);
     }
     // The incident rule reads each item's incidents, and a moved incident
@@ -708,10 +719,17 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return false;
+    // Another diver made active while the dialog asked ends the sitting:
+    // the report is not theirs to delete.
+    if (confirmed != true || !mounted || !editorOpen) return false;
     final repo = ref.read(incidentRepositoryProvider);
     final id = editorRecordId;
     final stored = await repo.getIncidentById(id);
+    // Read again, as Save does: the diver as it is now, the owner as stored.
+    if (stored?.diverId != null) {
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      if (!mounted || !_isOwnReport(stored!, diverId)) return false;
+    }
     await repo.deleteIncident(id);
     if ((stored ?? _existing)?.equipmentId case final item?) {
       scheduleConditionFindingsRefresh([item]);

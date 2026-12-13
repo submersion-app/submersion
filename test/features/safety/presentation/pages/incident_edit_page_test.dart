@@ -34,7 +34,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_action.dart
 class _FakeIncidentRepository extends IncidentRepository {
   _FakeIncidentRepository({this.result, this.error, this.writeError});
 
-  final Incident? result;
+  /// What the next read finds: a test may change it after the page loads.
+  Incident? result;
   final Object? error;
   final Object? writeError;
 
@@ -476,6 +477,64 @@ void main() {
     expect(find.text('LIST'), findsOneWidget);
   });
 
+  // The editor checks who owns the report as it loads; another diver made
+  // active, or a report taken over meanwhile, must not let a later Delete
+  // or Save act on it.
+  group('a report that is no longer the diver\'s', () {
+    Widget page(_FakeIncidentRepository repo) => testAppRouter(
+      locale: const Locale('en'),
+      overrides: [
+        incidentRepositoryProvider.overrideWithValue(repo),
+        validatedCurrentDiverIdProvider.overrideWith(
+          (ref) async => ref.watch(_diver),
+        ),
+      ],
+      router: routerFor(const IncidentEditPage(incidentId: 'i1')),
+    );
+
+    testWidgets('a diver switch while Delete asks deletes nothing', (
+      tester,
+    ) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      );
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await openDeleteFromMenu(tester);
+      ProviderScope.containerOf(
+        tester.element(find.byType(IncidentEditPage)),
+      ).read(_diver.notifier).set('other');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repo.deletedId, isNull);
+    });
+
+    testWidgets('a report another diver owns by Save is not written', (
+      tester,
+    ) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      );
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Equipment'));
+      await tester.pump();
+      // Taken over while the page was open (a sync, say).
+      repo.result = existingIncident(diverId: 'other');
+      await tester.tap(find.widgetWithText(RecordEditAction, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(repo.changes, isNull);
+      expect(find.text('Near-miss report not found'), findsOneWidget);
+    });
+  });
+
   testWidgets('cancelling the date picker leaves the date unchanged', (
     tester,
   ) async {
@@ -823,3 +882,13 @@ void main() {
     expect(chip.selected, isFalse);
   });
 }
+
+/// Stands in for the active diver, so a test can switch it.
+class _Diver extends Notifier<String> {
+  @override
+  String build() => 'me';
+
+  void set(String id) => state = id;
+}
+
+final _diver = NotifierProvider<_Diver, String>(_Diver.new);
