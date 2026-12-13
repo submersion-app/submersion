@@ -16,5 +16,10 @@ import 'package:submersion/core/platform/host_platform.dart';
 /// [linux] and [register] are for tests.
 void registerLinuxVideoPlayer({bool? linux, void Function()? register}) {
   if (!(linux ?? (!kIsWeb && HostPlatform.isLinux))) return;
-  (register ?? () => VideoPlayerMediaKit.ensureInitialized(linux: true))();
+  (register ?? _registerMediaKit)();
 }
+
+// The real registration loads libmpv, which no test host has.
+// coverage:ignore-start
+void _registerMediaKit() => VideoPlayerMediaKit.ensureInitialized(linux: true);
+// coverage:ignore-end

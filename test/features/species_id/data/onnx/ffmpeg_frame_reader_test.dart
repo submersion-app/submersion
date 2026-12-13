@@ -100,6 +100,17 @@ void main() {
       await expectLater(reader.open('/videos/a.mp4'), _fails('decode_failed'));
     });
 
+    test('fails as decode_failed when ffprobe prints no JSON', () async {
+      for (final probe in ['not json', '[]', '{"streams":[{"width":0}]}']) {
+        final reader = FfmpegFrameReader(launcher: launcher(probe: probe));
+        await expectLater(
+          reader.open('/videos/a.mp4'),
+          _fails('decode_failed'),
+          reason: probe,
+        );
+      }
+    });
+
     test('fails as unsupported when ffprobe is not installed', () async {
       final reader = FfmpegFrameReader(launcher: FakeFfmpegLauncher());
       await expectLater(reader.open('/videos/a.mp4'), _fails('unsupported'));
@@ -357,6 +368,29 @@ void main() {
       expect((image!.width, image.height), (2, 2));
       expect(fake.starts.single, containsAllInOrder(['-ss', '2.500']));
       expect(fake.starts.single, containsAllInOrder(['-frames:v', '1']));
+    });
+
+    test('fails as decode_failed on a frame of the wrong size', () async {
+      final fake = launcher(
+        processes: [
+          FakeFfmpegProcess(stdoutChunks: [List.filled(10, 0)]),
+        ],
+      );
+      final reader = FfmpegFrameReader(launcher: fake);
+      final video = await reader.open('/videos/a.mp4');
+      await expectLater(
+        reader.frameAt(video.handle, 2500, maxSide: 640),
+        _fails('decode_failed'),
+      );
+    });
+
+    test('fails as unsupported when ffmpeg is not installed', () async {
+      final reader = FfmpegFrameReader(launcher: launcher());
+      final video = await reader.open('/videos/a.mp4');
+      await expectLater(
+        reader.frameAt(video.handle, 0, maxSide: 640),
+        _fails('unsupported'),
+      );
     });
 
     test('returns null when no frame comes', () async {

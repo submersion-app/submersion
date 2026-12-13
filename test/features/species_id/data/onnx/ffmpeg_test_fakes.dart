@@ -67,6 +67,8 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
   @override
   Future<FfmpegProcess> start(String executable, List<String> arguments) async {
     starts.add([executable, ...arguments]);
+    // With nothing left to hand out, ffmpeg is not installed.
+    if (_processes.isEmpty) throw const FfmpegMissingException();
     final process = _processes.removeAt(0);
     started.add(process);
     return process;
