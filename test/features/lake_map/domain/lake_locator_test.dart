@@ -1,0 +1,92 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+
+const _sha = 'e8c9e5bfa643fe27706372bd595419b04ba1fe1d070ae06f25fa5b5d19e1ab19';
+
+LakePackManifest _manifest(List<String> ids) => LakePackManifest.parse(
+  jsonEncode({
+    'schemaVersion': 0,
+    'release': 'v0',
+    'sources': [
+      {
+        'id': 'src',
+        'name': 'Source',
+        'attribution': '© Source',
+        'license': 'OGD',
+        'url': 'https://example.org',
+      },
+    ],
+    'waters': [
+      for (final id in ids)
+        {
+          'id': id,
+          'name': id,
+          'country': 'CH',
+          'sourceId': 'src',
+          'bbox': [8.9, 46.9, 9.2, 47.2],
+          'waterLevelM': 400.0,
+          'minZoom': 10,
+          'maxZoom': 17,
+          'asset': {
+            'url': 'https://example.org/$id.pmtiles',
+            'size': 1,
+            'sha256': _sha,
+          },
+        },
+    ],
+  }),
+);
+
+LakeOutline _square(String id, double west) => LakeOutline(
+  waterId: id,
+  name: id,
+  polygons: [
+    LakePolygon(
+      outer: [
+        GeoPoint(47.0, west),
+        GeoPoint(47.0, west + 0.1),
+        GeoPoint(47.1, west + 0.1),
+        GeoPoint(47.1, west),
+        GeoPoint(47.0, west),
+      ],
+    ),
+  ],
+);
+
+void main() {
+  final locator = LakeLocator(
+    manifest: _manifest(['ch-a', 'ch-b']),
+    outlines: [_square('ch-a', 9.0), _square('ch-b', 9.2)],
+  );
+
+  test('a point on the water finds its lake', () {
+    expect(locator.waterAt(const GeoPoint(47.05, 9.05))?.id, 'ch-a');
+    expect(locator.waterAt(const GeoPoint(47.05, 9.25))?.id, 'ch-b');
+  });
+
+  test('an entry point on the shore counts, a village inland does not', () {
+    // 0.001 degree of latitude is about 111 m south of the shore.
+    expect(locator.waterAt(const GeoPoint(46.999, 9.05))?.id, 'ch-a');
+    expect(locator.waterAt(const GeoPoint(46.99, 9.05)), isNull);
+  });
+
+  test('outlines of waters the manifest does not list are ignored', () {
+    final only = LakeLocator(
+      manifest: _manifest(['ch-a']),
+      outlines: [_square('ch-a', 9.0), _square('ch-b', 9.2)],
+    );
+    expect(only.waterAt(const GeoPoint(47.05, 9.25)), isNull);
+    expect(only.outlines.map((o) => o.waterId), ['ch-a']);
+  });
+
+  test('a water without an outline is never matched by its bbox alone', () {
+    final noOutline = LakeLocator(manifest: _manifest(['ch-a']), outlines: []);
+    expect(noOutline.waterAt(const GeoPoint(47.05, 9.05)), isNull);
+  });
+}
