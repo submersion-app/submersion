@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_picker_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -39,6 +40,7 @@ Future<void> _pump(
   List<Dive> dives = const [],
   Set<String> undived = const {},
   double width = 400,
+  Trip? trip,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -50,6 +52,8 @@ Future<void> _pump(
         tripSiteWishesProvider('t1').overrideWith((ref) async => wishes),
         divesForTripProvider('t1').overrideWith((ref) async => dives),
         tripUndivedPlanIdsProvider('t1').overrideWith((ref) async => undived),
+        if (trip != null)
+          tripByIdProvider('t1').overrideWith((ref) async => trip),
         for (final site in _sites.values)
           siteProvider(site.id).overrideWith((ref) async => site),
       ],
@@ -153,5 +157,46 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Dived 12 times'), findsWidgets);
+  });
+
+  group('Plan dive (issue #5287)', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is PopupMenuButton).first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a trip not dated yet offers no Plan dive', (tester) async {
+      await _pump(
+        tester,
+        wishes: [_wish('a', 'kri')],
+        trip: Trip(
+          id: 't1',
+          name: 'Raja Ampat',
+          createdAt: _t0,
+          updatedAt: _t0,
+        ),
+      );
+      await openMenu(tester);
+      expect(find.text('Log a dive here in advance'), findsNothing);
+    });
+
+    testWidgets('a dated trip offers Plan dive', (tester) async {
+      await _pump(
+        tester,
+        wishes: [_wish('a', 'kri')],
+        trip: Trip(
+          id: 't1',
+          name: 'Raja Ampat',
+          startDate: DateTime(2027, 3, 3),
+          endDate: DateTime(2027, 3, 10),
+          createdAt: _t0,
+          updatedAt: _t0,
+        ),
+      );
+      await openMenu(tester);
+      expect(find.text('Log a dive here in advance'), findsOneWidget);
+    });
   });
 }

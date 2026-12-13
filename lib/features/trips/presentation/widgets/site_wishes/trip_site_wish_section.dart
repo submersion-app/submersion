@@ -82,6 +82,10 @@ class TripSiteWishSection extends ConsumerWidget {
             if (d.isPlanned) d.id,
         };
     final canEdit = slots != null;
+    // A planned dive would date a trip not dated yet (issue #5287).
+    final canPlan =
+        (slots?.shown ?? ref.watch(tripByIdProvider(tripId)).value)?.hasDates ??
+        true;
     final statuses = {
       for (final w in wishes ?? const <TripSiteWish>[])
         w.id: tripSiteWishStatus(w, dives, undived),
@@ -166,7 +170,9 @@ class TripSiteWishSection extends ConsumerWidget {
                       (list) => withoutWish(list, wish.id),
                     )
                   : null,
-              onPlanDive: (site) => _planDive(context, ref, site),
+              onPlanDive: canPlan
+                  ? (site) => _planDive(context, ref, site)
+                  : null,
               onOpenDive: (dive) => context.push('/dives/${dive.id}'),
               onOpenSite: () => context.push('/sites/${wish.siteId}'),
             ),
