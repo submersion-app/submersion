@@ -79,7 +79,8 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  Future<void> tapAction(WidgetTester tester) async {
+  /// Taps Apply rules and waits for [until], what the run ends in.
+  Future<void> tapAction(WidgetTester tester, {required Finder until}) async {
     final inline = find.byKey(const ValueKey('selection_action_apply_rules'));
     if (inline.evaluate().isEmpty) {
       await tester.tap(find.byKey(const ValueKey('selection_overflow')));
@@ -90,7 +91,7 @@ void main() {
     } else {
       await tester.tap(inline);
     }
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: until);
   }
 
   testWidgets('dive selection previews the selected dives only', (
@@ -138,7 +139,7 @@ void main() {
       find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
     );
     await tester.pumpAndSettle();
-    await tapAction(tester);
+    await tapAction(tester, until: find.text('Apply rules to 1 dive?'));
     expect(find.text('Apply rules to 1 dive?'), findsOneWidget);
     expect(find.text('1 dive will change.'), findsOneWidget);
   });
@@ -180,14 +181,14 @@ void main() {
         ),
       );
     });
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Library'));
     await enterSelectionViaMenu(tester);
     for (final name in ['Alpha', 'Library']) {
       if (find.text(name).evaluate().isEmpty) continue;
       await tester.tap(find.text(name));
       await tester.pumpAndSettle();
     }
-    await tapAction(tester);
+    await tapAction(tester, until: find.text('1 site will change.'));
     expect(find.text('1 site will change.'), findsOneWidget);
     expect(
       find.textContaining('1 selected item is not yours to change'),

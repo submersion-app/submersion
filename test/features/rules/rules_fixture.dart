@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -123,19 +124,45 @@ Future<List<String>> ruleDiveTypes(AppDatabase db, String diveId) async => [
     r.read<String>('dive_type_id'),
 ];
 
-/// Lets the database's real I/O run between frames, [rounds] times, then
-/// settles (unless [andSettle] is false: a page whose animations run on).
+/// What an on-demand run ends in: its preview sheet, or a snackbar saying
+/// why there is nothing to preview.
+final Finder ruleRunOutcome = find.byWidgetPredicate(
+  (w) => w is SnackBar || w.key == const ValueKey('rule_preview_apply'),
+);
+
+/// Lets the database's real I/O run between frames, then settles (unless
+/// [andSettle] is false: a page whose animations run on).
+///
+/// With [until], keeps going until it finds a widget, for at most
+/// [maxRounds] rounds. Pass it whenever the work ends in something on
+/// screen: how many rounds the work needs depends on the machine. A loaded
+/// CI runner needed more than a fixed budget gave, and the work left
+/// half-run then held the database, so the test hung in its tearDown
+/// instead of failing (#5698). Without [until], runs [rounds] rounds: for
+/// work that shows nothing to wait for.
 Future<void> settleRuleWork(
   WidgetTester tester, {
+  Finder? until,
   int rounds = 6,
+  int maxRounds = 200,
   Duration step = Duration.zero,
   bool andSettle = true,
 }) async {
-  for (var i = 0; i < rounds; i++) {
+  Future<void> round() async {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 60)),
     );
     await tester.pump(step);
+  }
+
+  if (until == null) {
+    for (var i = 0; i < rounds; i++) {
+      await round();
+    }
+  } else {
+    for (var i = 0; i < maxRounds && until.evaluate().isEmpty; i++) {
+      await round();
+    }
   }
   if (andSettle) await tester.pumpAndSettle();
 }

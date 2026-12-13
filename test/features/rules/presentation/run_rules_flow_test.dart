@@ -61,7 +61,7 @@ void main() {
 
   Future<void> openPreview(WidgetTester tester) async {
     await tester.tap(find.text('go'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: ruleRunOutcome);
   }
 
   testWidgets('with every dive rule off, a run says so', (tester) async {
@@ -150,14 +150,14 @@ void main() {
     await pumpHost(tester);
     await openPreview(tester);
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 1 dive'));
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'deep',
       'recreational',
     ]);
     expect(find.text('Rules changed 1 dive'), findsOneWidget);
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Undone.'));
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);
@@ -196,13 +196,13 @@ void main() {
     await tester.pumpAndSettle();
     await openPreview(tester);
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 1 dive'));
     expect(find.text('Rules changed 1 dive'), findsOneWidget);
     // The widget whose ref started the run is disposed before Undo.
     show.value = false;
     await tester.pump();
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Undone.'));
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);
@@ -215,7 +215,7 @@ void main() {
     await openPreview(tester);
     await tester.runAsync(() => seedRuleDive(db, 'd50', maxDepth: 50));
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 2 dives'));
     expect(find.text('Rules changed 2 dives'), findsOneWidget);
   });
 
@@ -250,7 +250,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.textContaining('already match'));
     expect(
       find.text('No changes: these dives already match your rules.'),
       findsOneWidget,
