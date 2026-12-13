@@ -105,6 +105,25 @@ void main() {
       expect(formatMoney(20, 'MYR'), 'RM20.00');
     });
 
+    test('every app locale tells shared-symbol currencies apart', () {
+      const appLocales = [
+        'ar', 'de', 'en', 'es', 'fr', 'he', //
+        'hu', 'it', 'ja', 'nl', 'pt', 'zh',
+      ];
+      for (final locale in appLocales) {
+        Intl.defaultLocale = locale;
+        final usd = formatMoney(20, 'USD');
+        final mxn = formatMoney(20, 'MXN');
+        final sek = formatMoney(20, 'SEK');
+        expect(mxn, contains(r'MX$'), reason: locale);
+        expect(usd, isNot(contains('MX')), reason: locale);
+        expect(usd, isNot(mxn), reason: locale);
+        // A code never runs into the digits, whichever side it sits on.
+        expect(sek, isNot(matches(RegExp(r'SEK\d|\dSEK'))), reason: locale);
+        expect(sek, contains('SEK'), reason: locale);
+      }
+    });
+
     test('a code stays apart from locale digits', () {
       Intl.defaultLocale = 'fa';
       expect(formatMoney(20, 'SEK'), contains('SEK\u00A0'));
