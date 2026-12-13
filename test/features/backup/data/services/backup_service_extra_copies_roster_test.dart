@@ -207,6 +207,28 @@ void main() {
       expect(await locked.isCloudBackupBlockedByEncryptionLock(), isTrue);
     });
 
+    // Review of #5681: a row the roster no longer has gets no copy, so the
+    // backup stays on the device for that reason, not the lock.
+    test('a destination the roster no longer has is not locked', () async {
+      final syncPreferences = SyncPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      await syncPreferences.setSyncEncryptionEnabled(true);
+      roster.remove('git-row');
+
+      final locked = BackupService(
+        dbAdapter: _Adapter(),
+        preferences: preferences,
+        syncRepository: _Sync(),
+        extraCopies: const [ExtraCopyDestination('git-row', null)],
+        copyAccountResolver: (id) async => roster[id],
+        syncPreferences: syncPreferences,
+        encryptionKeyStore: EncryptionKeyStore(storage: InMemoryKeychain()),
+      );
+
+      expect(await locked.isCloudBackupBlockedByEncryptionLock(), isFalse);
+    });
+
     test('a destination the roster no longer has is still missed', () async {
       roster.remove('git-row');
 

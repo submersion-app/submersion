@@ -1972,17 +1972,27 @@ class BackupService {
   /// to tell the user why a backup stayed on the device (issue #3089). Backup
   /// encryption exempts the device: its .sbe backups upload regardless.
   Future<bool> isCloudBackupBlockedByEncryptionLock() async {
-    // A pending extra destination counts: the roster is asked for it when
-    // the backup copies (issue #5675), and that upload fails closed too.
-    if (_cloudProvider == null && _extraCopies.isEmpty) {
-      return false;
-    }
     final settings = _preferences.getSettings();
     if (!settings.cloudBackupEnabled || settings.backupEncryptionEnabled) {
       return false;
     }
     if (!(_syncPreferences?.syncEncryptionEnabled ?? false)) return false;
+    if (!await _reachesAnyCloudAccount()) return false;
     return await _unlockedSyncKey() == null;
+  }
+
+  /// True when a backup would upload anywhere: the main provider, or an
+  /// extra destination this device reaches. A pending destination counts
+  /// once the roster confirms its row (issue #5675), as the backup asks the
+  /// roster for it too; a row it no longer has, or cannot look up, gets no
+  /// copy, so the lock is not why the backup stayed on the device.
+  Future<bool> _reachesAnyCloudAccount() async {
+    if (_cloudProvider != null) return true;
+    for (final destination in _extraCopies) {
+      if (destination.provider != null) return true;
+      if (await _copyProviderFor(destination.accountId) != null) return true;
+    }
+    return false;
   }
 
   /// The sync-encryption key and its keyslot mirror, or null when either is
