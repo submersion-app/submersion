@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/map_track_finders.dart';
 
 Dive _diveWithGps({GeoPoint? entry, GeoPoint? exit}) => Dive(
   id: 'gps-dive',
@@ -82,7 +83,9 @@ void main() {
     );
 
     expect(find.byType(FlutterMap), findsOneWidget);
-    expect(find.byType(PolylineLayer), findsOneWidget);
+    // The drift line, with its edge in a layer of its own below it.
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsOneWidget);
     expect(find.byKey(const ValueKey('gps-entry-marker')), findsOneWidget);
     expect(find.byKey(const ValueKey('gps-exit-marker')), findsOneWidget);
   });

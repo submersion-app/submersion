@@ -10,6 +10,7 @@ import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/map_track_finders.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   final overrides = await getBaseOverrides();
@@ -54,7 +55,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(PolylineLayer), findsOneWidget);
+    // The drift line, with its edge in a layer of its own below it.
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsOneWidget);
   });
 
   testWidgets('entry-only: no track line, no exit/site markers', (

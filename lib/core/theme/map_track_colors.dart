@@ -1,39 +1,52 @@
 import 'package:flutter/painting.dart';
 
 /// Colours for tracks drawn over map tiles: GPS and boat tracks, their
-/// thumbnails, the tracks overview and the drift line from entry to exit.
+/// thumbnails, the tracks overview, underwater routes and the drift line from
+/// entry to exit.
 ///
 /// These are fixed and do not follow the theme's brightness, because the map
-/// tiles under them do not either: OpenStreetMap, satellite and nautical
-/// charts look the same in light and dark mode. A track coloured from the
-/// theme's `primary` turned light blue in dark mode and vanished into the
+/// tiles under them do not either: OpenStreetMap, topographic, satellite and
+/// nautical tiles look the same in light and dark mode. A track coloured from
+/// the theme's `primary` turned light blue in dark mode and vanished into the
 /// light blue sea of the OpenStreetMap tiles.
 ///
-/// Every colour stays out of the blue and cyan hues of water, and every
-/// line is drawn over a dark [casing] so it keeps an edge on any tile:
-/// light land, blue sea and dark satellite imagery alike.
+/// Every line has two edges under it (`MapTrackStyle.underlay`): a dark
+/// [casing] next to the line, then a light [halo] outside that. The dark edge
+/// reads on light tiles (land, the pale sea of street maps), the light edge
+/// on dark ones (satellite sea and forest), so every line keeps an edge on
+/// every tile style. A coloured line only has to stand out from its own dark
+/// edge, which is why every colour here that is drawn with one is light
+/// enough to do so. The colours also stay out of the blue and cyan hues of
+/// water.
 abstract final class MapTrackColors {
   /// A track drawn in one colour. Magenta, the colour of a plotted course on
   /// a nautical chart.
   static const Color track = Color(0xFFD81B60);
 
   /// A track the user has not selected, among several on one map. A neutral
-  /// dark grey, so the selected [track] is the one that stands out.
+  /// dark grey with only the light [halo] under it, so the selected [track]
+  /// is the one that stands out.
   static const Color inactive = Color(0xFF4A4A4A);
 
-  /// The dark outline under every track line.
+  /// The dark edge directly under a track line.
   static const Color casing = Color(0xFF1C1B1F);
+
+  /// The light edge outside the [casing], or directly under a dark line
+  /// ([inactive], [driftLine]) that has no [casing].
+  static const Color halo = Color(0xFFFFFFFF);
 
   /// The dotted drift line from a dive's entry to its exit.
   static const Color driftLine = Color(0xFF1C1B1F);
 
-  /// Speed colouring: slow (green) to fast (red-orange).
+  /// Speed colouring: slow (dark green) to fast (yellow). Lightness rises
+  /// steadily from end to end, so slow and fast stay apart for a diver who
+  /// cannot tell green from red.
   static const (Color, Color) speedRamp = (
-    Color(0xFF2E7D32),
-    Color(0xFFBF360C),
+    Color(0xFF388E3C),
+    Color(0xFFFFEB3B),
   );
 
-  /// Elapsed-time colouring: start (amber) to end (magenta, the [track]
-  /// colour).
-  static const (Color, Color) elapsedRamp = (Color(0xFFFFB300), track);
+  /// Elapsed-time colouring: start (light amber) to end (magenta, the
+  /// [track] colour). Lightness falls steadily from start to end.
+  static const (Color, Color) elapsedRamp = (Color(0xFFFFD54F), track);
 }

@@ -9,6 +9,7 @@ import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/map_track_finders.dart';
 
 GpsTrackPoint p(int t) => GpsTrackPoint(
   timestamp: t,
@@ -73,10 +74,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester, trackRuns: _runs);
-    // The untyped PolylineLayer is the dotted drift line; the typed one is
-    // the track. Both must survive.
-    expect(find.byType(PolylineLayer<Object>), findsOneWidget);
-    expect(find.byType(PolylineLayer<int>), findsOneWidget);
+    // The untyped line layer is the dotted drift line; the typed one is the
+    // track. Both must survive, each over its own edge layer.
+    expect(trackLineLayers(), findsOneWidget);
+    expect(trackLineLayers<int>(), findsOneWidget);
+    expect(trackUnderlayLayers(), findsNWidgets(2));
   });
 
   testWidgets('handles an empty run list without throwing', (tester) async {

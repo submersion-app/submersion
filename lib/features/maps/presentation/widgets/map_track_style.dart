@@ -1,4 +1,4 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -7,25 +7,33 @@ import 'package:submersion/core/theme/map_track_colors.dart';
 /// How every map draws a track line, so a track reads the same, and stays
 /// readable, on every map and every tile style.
 ///
-/// A line gets a dark edge of [edgeWidth] on each side ([MapTrackColors]
-/// explains why). A track drawn in one colour carries the edge as its own
-/// border ([line]). A track drawn in several pieces of different colours
-/// needs the edge drawn once, underneath all of them ([casings]): flutter_map
-/// paints each piece's border just before the piece, so a per-piece border
-/// would cut a dark notch into the line wherever the colour changes.
+/// A map draws a track as two layers: the [underlay], with the edges, and
+/// above it the coloured lines from [line]. The edges are a dark one of
+/// [edgeWidth] next to the line and a light one of [haloWidth] outside it
+/// ([MapTrackColors] explains why both).
+///
+/// The edges are a layer of their own, not each line's border, for two
+/// reasons. flutter_map gives a line only one border colour. And it paints
+/// each line's border just before the line, so a track drawn in pieces of
+/// different colours would get a dark notch wherever the colour changes. One
+/// underlay below all the pieces has no notches.
 abstract final class MapTrackStyle {
   /// Width of the dark edge on each side of a track line, in pixels.
   static const double edgeWidth = 1.0;
 
-  /// One track line with its edge.
-  ///
-  /// [cased] false drops the edge, for a muted line that must not compete
-  /// with the selected one.
+  /// Width of the light edge on each side, outside the dark one, in pixels.
+  static const double haloWidth = 1.0;
+
+  /// Key of the [PolylineLayer] that draws the [underlay], so tests and
+  /// callers can tell it from the layer with the coloured lines.
+  static const Key underlayKey = ValueKey('map-track-underlay');
+
+  /// One coloured track line, with no edge of its own: the map draws its
+  /// edges in the [underlay] layer below it.
   static Polyline<R> line<R extends Object>({
     required List<LatLng> points,
     required double strokeWidth,
     Color color = MapTrackColors.track,
-    bool cased = true,
     R? hitValue,
     StrokePattern pattern = const StrokePattern.solid(),
   }) {
@@ -33,10 +41,6 @@ abstract final class MapTrackStyle {
       points: points,
       color: color,
       strokeWidth: strokeWidth,
-      // flutter_map draws the border stroke at strokeWidth plus this value,
-      // so half of it shows on each side of the line.
-      borderStrokeWidth: cased ? edgeWidth * 2 : 0,
-      borderColor: MapTrackColors.casing,
       strokeCap: StrokeCap.round,
       strokeJoin: StrokeJoin.round,
       pattern: pattern,
@@ -44,25 +48,45 @@ abstract final class MapTrackStyle {
     );
   }
 
-  /// The edge for a track drawn in several pieces: one dark line under each
-  /// piece, all the same, for a layer drawn below the coloured pieces.
+  /// The edges for lines of [strokeWidth] along each of [stretches], for a
+  /// layer drawn below the lines themselves.
+  ///
+  /// Pass each unbroken stretch of a track once, however many coloured
+  /// pieces the track has along it: one long line is cheaper to project and
+  /// draw than one per piece. All the light edges come first, then all the
+  /// dark ones, so where two stretches cross, both dark edges stay on top.
+  ///
+  /// [darkEdge] false leaves out the dark edge, for a dark line
+  /// ([MapTrackColors.inactive], [MapTrackColors.driftLine]) that would not
+  /// stand out from it.
   ///
   /// The lines carry no hit value, so the layer that draws them never
   /// answers a tap meant for the track itself.
-  static List<Polyline> casings(
-    Iterable<List<LatLng>> pieces, {
+  static List<Polyline> underlay(
+    Iterable<List<LatLng>> stretches, {
     required double strokeWidth,
+    bool darkEdge = true,
   }) {
-    return [
-      for (final points in pieces)
-        if (points.isNotEmpty)
-          Polyline(
-            points: points,
-            color: MapTrackColors.casing,
-            strokeWidth: strokeWidth + edgeWidth * 2,
-            strokeCap: StrokeCap.round,
-            strokeJoin: StrokeJoin.round,
-          ),
+    final drawn = [
+      for (final points in stretches)
+        if (points.isNotEmpty) points,
     ];
+    final edged = darkEdge ? strokeWidth + edgeWidth * 2 : strokeWidth;
+    return [
+      for (final points in drawn)
+        _edge(points, edged + haloWidth * 2, MapTrackColors.halo),
+      if (darkEdge)
+        for (final points in drawn) _edge(points, edged, MapTrackColors.casing),
+    ];
+  }
+
+  static Polyline _edge(List<LatLng> points, double width, Color color) {
+    return Polyline(
+      points: points,
+      color: color,
+      strokeWidth: width,
+      strokeCap: StrokeCap.round,
+      strokeJoin: StrokeJoin.round,
+    );
   }
 }

@@ -2,15 +2,18 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/core/theme/map_track_colors.dart';
+import 'package:submersion/features/gps_log/domain/track_colorization.dart';
+import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
 
-/// What the light map tiles under a track look like. The tiles do not follow
-/// the app theme, so neither do the track colours, and these are the
-/// backdrops they must hold up on in light and dark mode alike.
-const _osmWater = Color(0xFFAAD3DF);
-const _osmLand = Color(0xFFF2EFE9);
-const _osmPark = Color(0xFFC8FACC);
+/// What the map tiles under a track look like. The tiles do not follow the
+/// app theme, so neither do the track colours, and these are the backdrops
+/// they must hold up on in light and dark mode alike.
+///
+/// Light tiles: OpenStreetMap water, land and park.
+const _lightTiles = [Color(0xFFAAD3DF), Color(0xFFF2EFE9), Color(0xFFC8FACC)];
 
-const _lightTiles = [_osmWater, _osmLand, _osmPark];
+/// Dark tiles: Esri satellite deep water, shallow water and forest.
+const _darkTiles = [Color(0xFF0B1A2A), Color(0xFF10202E), Color(0xFF1E2A1E)];
 
 /// True when [c] is a saturated colour in the blue and cyan band of water.
 bool _isWaterHue(Color c) {
@@ -19,32 +22,34 @@ bool _isWaterHue(Color c) {
 }
 
 void main() {
-  final trackColours = <String, Color>{
+  // Every colour a line is drawn in over a dark edge: the one-colour track
+  // and every bucket of both ramps, as the GPS track page draws them.
+  final speed = trackBucketColors(TrackColorMode.speed, kTrackColorBuckets);
+  final elapsed = trackBucketColors(TrackColorMode.elapsed, kTrackColorBuckets);
+  final casedColours = <String, Color>{
     'track': MapTrackColors.track,
-    'speed slow': MapTrackColors.speedRamp.$1,
-    'speed fast': MapTrackColors.speedRamp.$2,
-    'elapsed start': MapTrackColors.elapsedRamp.$1,
-    'elapsed end': MapTrackColors.elapsedRamp.$2,
+    for (var i = 0; i < speed.length; i++) 'speed bucket $i': speed[i],
+    for (var i = 0; i < elapsed.length; i++) 'elapsed bucket $i': elapsed[i],
   };
 
   group('MapTrackColors', () {
-    test('no track colour is a water blue', () {
-      for (final MapEntry(:key, :value) in trackColours.entries) {
+    test('no line colour is a water blue', () {
+      for (final MapEntry(:key, :value) in casedColours.entries) {
         expect(_isWaterHue(value), isFalse, reason: '$key is a water hue');
       }
     });
 
-    test('the one-colour track reaches 3:1 on every light tile', () {
-      for (final tile in _lightTiles) {
+    test('every cased line colour reaches 3:1 against the dark edge', () {
+      for (final MapEntry(:key, :value) in casedColours.entries) {
         expect(
-          contrastRatio(MapTrackColors.track, tile),
+          contrastRatio(value, MapTrackColors.casing),
           greaterThanOrEqualTo(3.0),
-          reason: 'track on $tile',
+          reason: '$key on casing',
         );
       }
     });
 
-    test('the casing reaches 3:1 on every light tile', () {
+    test('the dark edge reaches 3:1 on every light tile', () {
       for (final tile in _lightTiles) {
         expect(
           contrastRatio(MapTrackColors.casing, tile),
@@ -54,15 +59,33 @@ void main() {
       }
     });
 
-    test('every track colour reaches 3:1 against its casing', () {
-      // On dark satellite imagery the casing blends in, so the line itself
-      // has to stand out from it.
-      for (final MapEntry(:key, :value) in trackColours.entries) {
+    test('the light edge reaches 3:1 on every dark tile', () {
+      for (final tile in _darkTiles) {
         expect(
-          contrastRatio(value, MapTrackColors.casing),
+          contrastRatio(MapTrackColors.halo, tile),
           greaterThanOrEqualTo(3.0),
-          reason: '$key on casing',
+          reason: 'halo on $tile',
         );
+      }
+    });
+
+    test('the light and dark edges stand apart from each other', () {
+      expect(
+        contrastRatio(MapTrackColors.halo, MapTrackColors.casing),
+        greaterThanOrEqualTo(3.0),
+      );
+    });
+
+    test('the lines drawn on the light edge alone reach 3:1 against it and '
+        'on every light tile', () {
+      for (final line in [MapTrackColors.inactive, MapTrackColors.driftLine]) {
+        expect(
+          contrastRatio(line, MapTrackColors.halo),
+          greaterThanOrEqualTo(3.0),
+        );
+        for (final tile in _lightTiles) {
+          expect(contrastRatio(line, tile), greaterThanOrEqualTo(3.0));
+        }
       }
     });
 
@@ -77,35 +100,34 @@ void main() {
       );
     });
 
-    test('the inactive track and the drift line reach 3:1 on light tiles', () {
-      for (final tile in _lightTiles) {
+    test('lightness changes steadily along each ramp, so its ends stay apart '
+        'without telling hues apart', () {
+      for (final (name, ramp) in [('speed', speed), ('elapsed', elapsed)]) {
+        final lightness = [for (final c in ramp) c.computeLuminance()];
+        final rising = lightness.last > lightness.first;
+        for (var i = 1; i < lightness.length; i++) {
+          expect(
+            rising
+                ? lightness[i] > lightness[i - 1]
+                : lightness[i] < lightness[i - 1],
+            isTrue,
+            reason: '$name bucket $i breaks the lightness order',
+          );
+        }
         expect(
-          contrastRatio(MapTrackColors.inactive, tile),
+          contrastRatio(ramp.first, ramp.last),
           greaterThanOrEqualTo(3.0),
-        );
-        expect(
-          contrastRatio(MapTrackColors.driftLine, tile),
-          greaterThanOrEqualTo(3.0),
+          reason: '$name ends',
         );
       }
     });
 
-    test('ramps have distinct ends', () {
-      expect(
-        MapTrackColors.speedRamp.$1,
-        isNot(equals(MapTrackColors.speedRamp.$2)),
-      );
-      expect(
-        MapTrackColors.elapsedRamp.$1,
-        isNot(equals(MapTrackColors.elapsedRamp.$2)),
-      );
-    });
-
     test('every colour is opaque', () {
       for (final c in [
-        ...trackColours.values,
+        ...casedColours.values,
         MapTrackColors.inactive,
         MapTrackColors.casing,
+        MapTrackColors.halo,
         MapTrackColors.driftLine,
       ]) {
         expect(c.a, 1.0);

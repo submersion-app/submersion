@@ -126,12 +126,19 @@ class NavTrackPolylineLayer extends StatelessWidget {
 
     final maxDepth = route.maxDepth ?? _maxDepthOf(samples);
     final polylines = <Polyline>[];
+    // Each unbroken stretch of the route, for the edges drawn under it: one
+    // line per stretch rather than one per two-point segment.
+    final stretches = <List<LatLng>>[];
+    int? stretchEnd;
     for (var i = 1; i < samples.length; i++) {
       final previous = samples[i - 1];
       final current = samples[i];
       // A sample skipped between these two (an out-of-water run inside the
       // active range) breaks the line instead of being bridged.
       if (current.index != previous.index + 1) continue;
+      if (stretchEnd != previous.index) stretches.add([previous.latLng]);
+      stretches.last.add(current.latLng);
+      stretchEnd = current.index;
       final depth = (previous.point.depth + current.point.depth) / 2;
       final t = maxDepth <= 0 ? 0.0 : (depth / maxDepth).clamp(0.0, 1.0);
       polylines.add(
@@ -148,11 +155,12 @@ class NavTrackPolylineLayer extends StatelessWidget {
     final end = samples.last.latLng;
     return Stack(
       children: [
-        // One dark edge under every segment, so the blue depth ramp still
-        // reads over the blue sea of the map tiles.
+        // The edges under every stretch, so the blue depth ramp still reads
+        // over the blue sea of street maps and the dark sea of satellite.
         PolylineLayer(
-          polylines: MapTrackStyle.casings(
-            polylines.map((p) => p.points),
+          key: MapTrackStyle.underlayKey,
+          polylines: MapTrackStyle.underlay(
+            stretches,
             strokeWidth: _strokeWidth,
           ),
         ),

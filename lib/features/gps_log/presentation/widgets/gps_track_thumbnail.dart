@@ -54,6 +54,7 @@ class GpsTrackThumbnail extends ConsumerWidget {
       );
     }
 
+    final latLngs = [for (final p in points) LatLng(p.latitude, p.longitude)];
     return RepaintBoundary(
       child: SizedBox(
         width: kTrackThumbnailWidth,
@@ -77,14 +78,14 @@ class GpsTrackThumbnail extends ConsumerWidget {
                     maxZoomOverride: _kThumbMaxZoom,
                   ),
                   PolylineLayer(
+                    key: MapTrackStyle.underlayKey,
+                    polylines: MapTrackStyle.underlay([
+                      latLngs,
+                    ], strokeWidth: 2.5),
+                  ),
+                  PolylineLayer(
                     polylines: [
-                      MapTrackStyle.line(
-                        points: [
-                          for (final p in points)
-                            LatLng(p.latitude, p.longitude),
-                        ],
-                        strokeWidth: 2.5,
-                      ),
+                      MapTrackStyle.line(points: latLngs, strokeWidth: 2.5),
                     ],
                   ),
                 ],

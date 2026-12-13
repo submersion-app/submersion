@@ -8,6 +8,7 @@ import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
@@ -274,22 +275,28 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
               mode: TrackColorMode.uniform,
               strokeWidth: 3.0,
             ),
-          if (entry != null && exit != null)
+          if (entry != null && exit != null) ...[
+            // A fixed dark line on a light edge, so it reads on every tile
+            // style in light and dark mode alike.
+            PolylineLayer(
+              key: MapTrackStyle.underlayKey,
+              polylines: MapTrackStyle.underlay(
+                [_driftPoints(entry, exit)],
+                strokeWidth: 3.0,
+                darkEdge: false,
+              ),
+            ),
             PolylineLayer(
               polylines: [
-                // A fixed dark colour: the tiles stay light in dark mode,
-                // where the theme's onSurface is near white.
-                Polyline(
-                  points: [
-                    LatLng(entry.latitude, entry.longitude),
-                    LatLng(exit.latitude, exit.longitude),
-                  ],
+                MapTrackStyle.line(
+                  points: _driftPoints(entry, exit),
                   strokeWidth: 3.0,
                   color: MapTrackColors.driftLine,
                   pattern: const StrokePattern.dotted(),
                 ),
               ],
             ),
+          ],
           MarkerLayer(markers: markers),
           const MapAttribution(),
         ],
@@ -329,3 +336,9 @@ Widget _mapPin(ColorScheme colorScheme, IconData icon, Color color) {
     child: Center(child: Icon(icon, size: 14, color: colorScheme.onPrimary)),
   );
 }
+
+/// The straight drift line from a dive's entry to its exit.
+List<LatLng> _driftPoints(GeoPoint entry, GeoPoint exit) => [
+  LatLng(entry.latitude, entry.longitude),
+  LatLng(exit.latitude, exit.longitude),
+];

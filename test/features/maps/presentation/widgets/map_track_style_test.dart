@@ -6,16 +6,16 @@ import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 const _points = [LatLng(27.0, 33.9), LatLng(27.01, 33.91)];
+const _other = [LatLng(27.01, 33.91), LatLng(27.02, 33.92)];
 
 void main() {
   group('MapTrackStyle.line', () {
-    test('defaults to the track colour with a dark edge on each side', () {
+    test('defaults to the track colour, round, with no edge of its own', () {
       final line = MapTrackStyle.line<int>(points: _points, strokeWidth: 4);
       expect(line.color, MapTrackColors.track);
       expect(line.strokeWidth, 4);
-      expect(line.borderColor, MapTrackColors.casing);
-      // flutter_map widens the border stroke by borderStrokeWidth in total.
-      expect(line.borderStrokeWidth, MapTrackStyle.edgeWidth * 2);
+      // The edges live in the underlay layer, never on the line.
+      expect(line.borderStrokeWidth, 0);
       expect(line.strokeCap, StrokeCap.round);
       expect(line.strokeJoin, StrokeJoin.round);
     });
@@ -34,50 +34,64 @@ void main() {
       expect(line.pattern, pattern);
       expect(line.points, _points);
     });
-
-    test('drops the edge when not cased', () {
-      final line = MapTrackStyle.line<int>(
-        points: _points,
-        strokeWidth: 2,
-        cased: false,
-      );
-      expect(line.borderStrokeWidth, 0);
-    });
   });
 
-  group('MapTrackStyle.casings', () {
-    test(
-      'draws one casing line per piece, wider than the line by the edge',
-      () {
-        final casings = MapTrackStyle.casings([
-          _points,
-          const [LatLng(27.01, 33.91), LatLng(27.02, 33.92)],
-        ], strokeWidth: 4);
-        expect(casings, hasLength(2));
-        for (final c in casings) {
-          expect(c.color, MapTrackColors.casing);
-          expect(c.strokeWidth, 4 + MapTrackStyle.edgeWidth * 2);
-          expect(c.borderStrokeWidth, 0);
-          expect(c.hitValue, isNull);
-        }
-      },
-    );
+  group('MapTrackStyle.underlay', () {
+    test('draws a light edge, then a dark edge, along each stretch', () {
+      final underlay = MapTrackStyle.underlay([_points], strokeWidth: 4);
+      expect(underlay, hasLength(2));
 
-    test('casings share one render hash, so flutter_map draws them as one '
-        'path without notches between pieces', () {
-      final casings = MapTrackStyle.casings([
-        _points,
-        const [LatLng(27.01, 33.91), LatLng(27.02, 33.92)],
-      ], strokeWidth: 4);
-      expect(casings[0].renderHashCode, casings[1].renderHashCode);
+      final [halo, casing] = underlay;
+      expect(halo.color, MapTrackColors.halo);
+      expect(
+        halo.strokeWidth,
+        4 + MapTrackStyle.edgeWidth * 2 + MapTrackStyle.haloWidth * 2,
+      );
+      expect(casing.color, MapTrackColors.casing);
+      expect(casing.strokeWidth, 4 + MapTrackStyle.edgeWidth * 2);
+      for (final edge in underlay) {
+        expect(edge.points, _points);
+        expect(edge.hitValue, isNull);
+        expect(edge.borderStrokeWidth, 0);
+      }
     });
 
-    test('skips an empty piece', () {
-      final casings = MapTrackStyle.casings([
+    test('puts every light edge below every dark edge, so where two '
+        'stretches cross, both dark edges stay on top', () {
+      final underlay = MapTrackStyle.underlay([
+        _points,
+        _other,
+      ], strokeWidth: 4);
+      expect(underlay.map((p) => p.color), [
+        MapTrackColors.halo,
+        MapTrackColors.halo,
+        MapTrackColors.casing,
+        MapTrackColors.casing,
+      ]);
+    });
+
+    test('without the dark edge, draws only a light edge by the line', () {
+      final underlay = MapTrackStyle.underlay(
+        [_points],
+        strokeWidth: 2,
+        darkEdge: false,
+      );
+      expect(underlay, hasLength(1));
+      expect(underlay.single.color, MapTrackColors.halo);
+      expect(underlay.single.strokeWidth, 2 + MapTrackStyle.haloWidth * 2);
+    });
+
+    test('skips an empty stretch', () {
+      final underlay = MapTrackStyle.underlay([
         const <LatLng>[],
         _points,
       ], strokeWidth: 3);
-      expect(casings, hasLength(1));
+      expect(underlay, hasLength(2));
+      expect(underlay.every((p) => p.points == _points), isTrue);
+    });
+
+    test('draws nothing for no stretches', () {
+      expect(MapTrackStyle.underlay(const [], strokeWidth: 3), isEmpty);
     });
   });
 }

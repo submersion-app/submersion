@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 GpsTrackPoint p(int t) =>
     GpsTrackPoint(timestamp: t, latitude: t * 0.001, longitude: 0.0);
@@ -42,7 +45,15 @@ void main() {
       expect(elapsed.last, MapTrackColors.elapsedRamp.$2);
     });
 
-    test('runs carry no edge of their own; the layer draws one casing', () {
+    test('a single bucket is the end of the ramp', () {
+      expect(trackBucketColors(TrackColorMode.speed, 1), [
+        MapTrackColors.speedRamp.$2,
+      ]);
+    });
+  });
+
+  group('buildTrackPolylines', () {
+    test('runs carry no edge of their own; the layer draws the edges', () {
       final lines = buildTrackPolylines(
         runs: [run(0, 3)],
         mode: TrackColorMode.uniform,
@@ -50,9 +61,7 @@ void main() {
       expect(lines.single.borderStrokeWidth, 0);
       expect(lines.single.color, MapTrackColors.track);
     });
-  });
 
-  group('buildTrackPolylines', () {
     test('emits one polyline per run', () {
       final runs = [run(0, 3), run(3, 4), run(7, 2)];
       final lines = buildTrackPolylines(runs: runs, mode: TrackColorMode.speed);
@@ -108,6 +117,95 @@ void main() {
         mode: TrackColorMode.speed,
       );
       expect(lines.length, 1);
+    });
+  });
+
+  group('GpsTrackPolylineLayer', () {
+    // Two runs along one meridian through the map centre, sharing the point
+    // where one ends and the next starts.
+    GpsTrackPoint at(double lat) =>
+        GpsTrackPoint(timestamp: 0, latitude: lat, longitude: 0);
+    final runs = [
+      TrackRun(points: [at(-0.002), at(-0.001), at(0)], bucket: 0),
+      TrackRun(points: [at(0), at(0.001), at(0.002)], bucket: 7),
+    ];
+
+    Future<void> pump(
+      WidgetTester tester, {
+      LayerHitNotifier<int>? hitNotifier,
+    }) {
+      return tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlutterMap(
+              options: const MapOptions(
+                initialCenter: LatLng(0, 0),
+                initialZoom: 16,
+              ),
+              children: [
+                GpsTrackPolylineLayer(
+                  runs: runs,
+                  mode: TrackColorMode.speed,
+                  hitNotifier: hitNotifier,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('draws the edges below the runs, as one unbroken line', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      final stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byType(GpsTrackPolylineLayer),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      final [underlay, lines] = stack.children;
+      expect(underlay.key, MapTrackStyle.underlayKey);
+      expect(lines, isA<PolylineLayer<int>>());
+
+      final edges = (underlay as PolylineLayer).polylines;
+      // One light and one dark edge, each along the whole track, with the
+      // shared point kept once.
+      expect(edges, hasLength(2));
+      for (final edge in edges) {
+        expect(edge.points, hasLength(5));
+        expect(edge.points.first.latitude, closeTo(-0.002, 1e-9));
+        expect(edge.points.last.latitude, closeTo(0.002, 1e-9));
+      }
+      expect((lines as PolylineLayer<int>).polylines, hasLength(2));
+    });
+
+    testWidgets('only the runs answer a tap', (tester) async {
+      final hitNotifier = LayerHitNotifier<int>(null);
+      addTearDown(hitNotifier.dispose);
+      await pump(tester, hitNotifier: hitNotifier);
+
+      final stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byType(GpsTrackPolylineLayer),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      final [underlay, lines] = stack.children;
+      expect((underlay as PolylineLayer).hitNotifier, isNull);
+      expect((lines as PolylineLayer<int>).hitNotifier, same(hitNotifier));
+
+      // Just below the centre, on the first run.
+      final centre = tester.getCenter(find.byType(FlutterMap));
+      await tester.tapAt(centre + const Offset(0, 20));
+      await tester.pump();
+      expect(hitNotifier.value?.hitValues, [0]);
     });
   });
 }
