@@ -1614,10 +1614,12 @@ class DiveRepository {
         if (!filledAny) return false;
 
         // Fog or thunderstorm the forecast's code implies join the dive's
-        // own conditions, only beside a code this fill writes: a dive whose
-        // code is already set (or was dropped by a sky the diver set) keeps
-        // its conditions as they are (issue #5578).
-        final conditions = code.present
+        // own conditions, only beside a code this fill writes and only on a
+        // dive with no sky of its own: a code already set, or a cloud cover
+        // or precipitation stored (a sky the diver set drops the code), keeps
+        // the conditions as they are (issue #5578).
+        final skyStored = row.cloudCover != null || row.precipitation != null;
+        final conditions = code.present && !skyStored
             ? _withConditions(
                 row.weatherConditions,
                 add: weatherConditionsForCode(weatherCode),

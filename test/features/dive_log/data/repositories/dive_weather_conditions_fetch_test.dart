@@ -94,6 +94,14 @@ void main() {
       expect(await storedConditions(), isNull);
     });
 
+    test('fill adds nothing when the diver set the sky', () async {
+      // A hand-set sky dropped the code, so the fill writes one; the
+      // diver's sky still decides, so no forecast condition joins it.
+      await insertDive(cloudCover: 'clear');
+      expect(await fill(weatherCode: 45), isTrue);
+      expect(await storedConditions(), isNull);
+    });
+
     test('fill with only a condition to add reports unchanged', () async {
       await insertDive(weatherCode: 45, cloudCover: 'overcast');
       expect(

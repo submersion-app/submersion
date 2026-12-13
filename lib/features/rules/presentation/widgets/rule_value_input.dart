@@ -132,7 +132,10 @@ class _RuleValueInputState extends State<RuleValueInput> {
           onChanged: widget.onChanged,
         );
       case RuleValueKind.enumSet:
-        final selected = ruleEnumSetNames(widget.value as String?).toSet();
+        final value = widget.value;
+        final selected = ruleEnumSetNames(
+          value is String ? value : null,
+        ).toSet();
         return InputDecorator(
           key: const ValueKey('rule_value_enum_set'),
           decoration: InputDecoration(labelText: label),
