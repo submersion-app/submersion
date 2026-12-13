@@ -74,7 +74,7 @@ mixin _EquipmentDetailPageEditing
             equipmentId: id,
             session: session,
             showPhotosCard: () =>
-                maybeEditController?.addCard(GearItemCardId.photos.name),
+                maybeEditController?.showCard(GearItemCardId.photos.name),
           );
     Future.microtask(() {
       // The app (its provider scope) may have gone with the page.

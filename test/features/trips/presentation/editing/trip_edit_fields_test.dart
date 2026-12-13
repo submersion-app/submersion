@@ -102,7 +102,7 @@ void main() {
           tripDatesField,
           tripStartPicked(
             DateTime(2026, 6, 10),
-            end: trip.endDate,
+            end: trip.endDate!,
             type: trip.tripType,
           ),
         );

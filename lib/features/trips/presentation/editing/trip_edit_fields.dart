@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -55,12 +56,19 @@ final tripTypeField = EditField<Trip, TripType>(
   write: (t, v) => t.copyWith(tripType: v),
 );
 
-final tripDatesField = EditField<Trip, TripDates>(
+/// The trip's dates, or null for a trip not dated yet (issue #5287).
+final tripDatesField = EditField<Trip, TripDates?>(
   id: 'dates',
   cardId: _header,
-  read: (t) => (start: t.startDate, end: t.endDate),
-  write: (t, v) => t.copyWith(startDate: v.start, endDate: v.end),
+  read: tripDatesOf,
+  write: (t, v) => t.copyWith(startDate: v?.start, endDate: v?.end),
 );
+
+/// [trip]'s dates, or null when it has none (issue #5287).
+TripDates? tripDatesOf(Trip trip) => switch ((trip.startDate, trip.endDate)) {
+  (final start?, final end?) => (start: start, end: end),
+  _ => null,
+};
 
 /// When the diver flies home, as wall-clock-as-UTC ([tripReturnFlightAt]).
 final tripReturnFlightField = EditField<Trip, DateTime?>(
@@ -102,6 +110,35 @@ final tripLiveaboardNameField = EditField<Trip, String?>(
   read: (t) => t.liveaboardName,
   write: (t, v) => t.copyWith(liveaboardName: _orNone(v)),
   equals: _sameText,
+);
+
+/// A trip's visibility scale choice (issue #5543): its preset, null for
+/// "Use my default", and its Custom thresholds, kept while another preset
+/// is chosen.
+typedef TripVisibilityScaleChoice = ({
+  VisibilityScalePreset? preset,
+  double? excellentM,
+  double? goodM,
+  double? moderateM,
+});
+
+/// The trip's visibility scale, edited on the header as one value.
+final tripVisibilityScaleField = EditField<Trip, TripVisibilityScaleChoice>(
+  id: 'visibilityScale',
+  cardId: _header,
+  read: (t) => (
+    preset: t.visibilityScalePreset,
+    excellentM: t.visibilityExcellentM,
+    goodM: t.visibilityGoodM,
+    moderateM: t.visibilityModerateM,
+  ),
+  write: (t, v) => t.copyWith(
+    visibilityScalePreset: v.preset,
+    visibilityExcellentM: v.excellentM,
+    visibilityGoodM: v.goodM,
+    visibilityModerateM: v.moderateM,
+  ),
+  equals: (a, b) => a == b,
 );
 
 /// A planning number held as the number row's value: zero or below stores
@@ -172,9 +209,21 @@ TripDates tripStartPicked(
 );
 
 /// The dates after the diver picks [type]: a Day trip is one calendar day,
-/// and leaving one leaves the dates for the diver to widen.
-TripDates tripTypePicked(TripType type, TripDates dates) =>
-    type == TripType.dayTrip ? (start: dates.start, end: dates.start) : dates;
+/// and leaving one leaves the dates for the diver to widen. A trip with no
+/// dates keeps none (issue #5287).
+TripDates? tripTypePicked(TripType type, TripDates? dates) =>
+    dates != null && type == TripType.dayTrip
+    ? (start: dates.start, end: dates.start)
+    : dates;
+
+/// The dates a trip with none gets when the diver picks its [start]
+/// (issue #5287): a week, as a new trip starts, or one day for a Day trip.
+TripDates tripFirstDatesPicked(DateTime start, {required TripType type}) =>
+    tripStartPicked(
+      start,
+      end: DateTime(start.year, start.month, start.day + 7),
+      type: type,
+    );
 
 /// Whether the end date is locked to the start: a Day trip of one calendar
 /// day. A Day trip stored over several days keeps its end editable, so the

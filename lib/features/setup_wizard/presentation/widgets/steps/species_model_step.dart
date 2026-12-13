@@ -9,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_scaffold.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -92,6 +93,8 @@ class _SpeciesModelStepState extends ConsumerState<SpeciesModelStep> {
 
   @override
   Widget build(BuildContext context) {
+    // Linux scans videos only with ffmpeg (#5195): rebuild once it is found.
+    ref.watch(linuxFfmpegCheckProvider);
     final l10n = context.l10n;
     final state = ref.watch(speciesPackControllerProvider);
     final textTheme = Theme.of(context).textTheme;

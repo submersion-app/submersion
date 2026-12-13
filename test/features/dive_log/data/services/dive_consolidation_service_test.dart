@@ -51,12 +51,14 @@ void main() {
     double? start,
     double? end,
     int order = 0,
+    int? sourceTankIndex,
   }) => domain.DiveTank(
     id: id,
     gasMix: domain.GasMix(o2: o2, he: he),
     startPressure: start,
     endPressure: end,
     order: order,
+    sourceTankIndex: sourceTankIndex,
   );
 
   /// Seeds a dive via the repository (base row, tanks, profile) and, when
@@ -657,7 +659,8 @@ void main() {
         entry: DateTime.utc(2026, 7, 1, 9),
         computerId: 'comp-t',
         serial: 'SER-T',
-        tanks: [tank('tank-t1', o2: 21)],
+        // The download's cylinder: a download writes the parsed index.
+        tanks: [tank('tank-t1', o2: 21, sourceTankIndex: 0)],
       );
       await seedDive(
         's',
@@ -702,7 +705,8 @@ void main() {
         entry: DateTime.utc(2026, 7, 1, 9),
         computerId: 'comp-t',
         serial: 'SER-T',
-        tanks: [tank('tank-t1', o2: 21)],
+        // The download's cylinder: a download writes the parsed index.
+        tanks: [tank('tank-t1', o2: 21, sourceTankIndex: 0)],
       );
       await seedDive(
         's',

@@ -8,7 +8,6 @@ import 'package:submersion/features/dive_centers/data/repositories/dive_center_r
 import 'package:submersion/features/dive_centers/data/services/dive_center_api_service.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
-import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
 import 'package:submersion/features/dive_log/data/repositories/view_config_repository.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
@@ -64,14 +63,14 @@ final diveCenterSortProvider = Provider<SortState<DiveCenterSortField>>(
 /// [diveCounts] maps a center id to its dive count; a center missing from it
 /// has none.
 ///
-/// [singleDivePrices] maps a center id to the single-dive price it is
-/// compared by (issue #5286), grouped by currency with [defaultCurrency]
-/// first; a center with none comes last whichever way the sort runs.
+/// [listPrices] maps a center id to the price per dive it is compared by
+/// (issues #5286, #5671), grouped by currency with [defaultCurrency] first;
+/// a center with none comes last whichever way the sort runs.
 List<DiveCenter> applyDiveCenterSorting(
   List<DiveCenter> centers,
   SortState<DiveCenterSortField> sort,
   Map<String, int> diveCounts, {
-  Map<String, DiveCenterPrice> singleDivePrices = const {},
+  Map<String, CenterListPrice> listPrices = const {},
   String defaultCurrency = 'USD',
 }) {
   final sorted = List<DiveCenter>.from(centers);
@@ -95,14 +94,14 @@ List<DiveCenter> applyDiveCenterSorting(
         if (comparison == 0) return compareNames(a, b);
         return ascending ? comparison : -comparison;
       case DiveCenterSortField.singleDivePrice:
-        final pa = singleDivePrices[a.id];
-        final pb = singleDivePrices[b.id];
+        final pa = listPrices[a.id];
+        final pb = listPrices[b.id];
         final sameCurrency =
             pa != null &&
             pb != null &&
-            (pa.currency ?? defaultCurrency) ==
-                (pb.currency ?? defaultCurrency);
-        final comparison = compareBySingleDivePrice(
+            (pa.currency ?? defaultCurrency).toUpperCase() ==
+                (pb.currency ?? defaultCurrency).toUpperCase();
+        final comparison = compareListPrices(
           pa,
           pb,
           defaultCurrency: defaultCurrency,

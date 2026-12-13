@@ -96,8 +96,9 @@ void main() {
     expect(statements, hasLength(3));
     expect(statements.where((s) => s.contains('AFTER DELETE')), hasLength(1));
     const optIn =
-        "o.label IN ('remove_duplicate_cylinders', 'remove_source', "
-        "'reparse', 'resync', 'update_planned_dives')";
+        "o.label IN ('merge', 'remove_duplicate_cylinders', 'remove_source', "
+        "'reparse', 'resync', 'split_dive', 'undo_merge', "
+        "'update_planned_dives')";
     final update = statements.singleWhere((s) => s.contains('AFTER UPDATE'));
     expect(update, contains(optIn));
     // A re-parse replaces a series, so its revert must see the new one to
@@ -109,12 +110,28 @@ void main() {
   test('a delete copy only table outside the opt-in gets only a delete '
       'trigger', () {
     final statements = buildChangeLogTriggers(
-      _specFor(db, 'tide_records'),
+      _specFor(db, 'dive_safety_reviews'),
       ChangeLogClass.deleteCopyOnly,
       schemaVersion: 1,
     );
     expect(statements, hasLength(1));
     expect(statements.single, contains('AFTER DELETE'));
+  });
+
+  // A combine moves a folded dive's tide record in place, and its revert
+  // must move it back: only that column, only inside an opted-in operation.
+  test('a tide record gets a delete and an opt-in update of its dive '
+      'only', () {
+    final statements = buildChangeLogTriggers(
+      _specFor(db, 'tide_records'),
+      ChangeLogClass.deleteCopyOnly,
+      schemaVersion: 1,
+    );
+    expect(statements, hasLength(2));
+    final update = statements.singleWhere((s) => s.contains('AFTER UPDATE'));
+    expect(update, contains("'split_dive'"));
+    expect(update, contains("('dive_id', OLD.\"dive_id\", NEW.\"dive_id\")"));
+    expect(update, isNot(contains("'tide_state'")));
   });
 
   test('a finding and a series lineage row log no insert', () {

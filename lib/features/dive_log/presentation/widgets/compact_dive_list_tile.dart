@@ -9,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badge.dart';
@@ -355,15 +356,26 @@ class CompactDiveListTile extends ConsumerWidget {
     // Resolve slot text values. The dive-type resolver arrives as a parameter
     // so a Dive Type slot honors the active locale (issue #643) and keeps a
     // custom type's own name, without this tile subscribing to the type list.
-    final titleText = _buildTitleText(units, context);
+    // A named dive leads with its name, and its site takes a line of its
+    // own under it (issue #5470).
+    final namedTitle = namedDiveTitle(
+      titleField: titleField,
+      effectiveName: summary?.effectiveName,
+      siteName: siteName,
+    );
+    final titleText = namedTitle?.name ?? _buildTitleText(units, context);
     // The site's flag sits before a title that names the site (issue
-    // #5001), and the label then names the country the flag stands for, so
-    // a site with no country text to name draws no flag.
+    // #5001), or before a named dive's site line, and the label then names
+    // the country the flag stands for, so a site with no country text to
+    // name draws no flag.
+    final siteHasCountry = siteCountry?.trim().isNotEmpty ?? false;
     final titleNamesSite =
+        namedTitle == null &&
         (titleField == DiveField.siteName ||
             titleField == DiveField.siteLocation) &&
-        (siteCountry?.trim().isNotEmpty ?? false);
-    final flagCode = titleNamesSite
+        siteHasCountry;
+    final siteLineHasFlag = namedTitle?.site != null && siteHasCountry;
+    final flagCode = titleNamesSite || siteLineHasFlag
         ? shownFlagCode(
             ref,
             section: FlagSection.dives,
@@ -422,6 +434,7 @@ class CompactDiveListTile extends ConsumerWidget {
             diveNumber,
             siteName,
             country: labelCountry,
+            diveName: namedTitle?.name,
           ),
           child: InkWell(
             onTap: onTap,
@@ -487,7 +500,7 @@ class CompactDiveListTile extends ConsumerWidget {
                               children: [
                                 Expanded(
                                   child: _withFlag(
-                                    flagCode,
+                                    titleNamesSite ? flagCode : null,
                                     Text(
                                       titleText,
                                       style: Theme.of(context)
@@ -541,6 +554,22 @@ class CompactDiveListTile extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    // A named dive's site, with its flag, under the name.
+                    if (namedTitle?.site case final site?)
+                      SelectionInset(
+                        isSelectionMode: isSelectionMode,
+                        start: 44,
+                        child: _withFlag(
+                          flagCode,
+                          Text(
+                            site,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: secondaryTextColor),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
                     // Line 2: stat1 and stat2 slots, then the type badges.
                     // The badges' "+N" width is reserved first and the stats
                     // ellipsize only when what is left cannot hold them, as

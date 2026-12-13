@@ -27,8 +27,18 @@ List<ProfileEvent> profileEventsFromParsed({
     // A row the diver authored (source user in a backup of this log) stays
     // the diver's, whatever its type, so a resync keeps it (#4109).
     final userAuthored = m['source'] == EventSource.user.name;
-    void add(ProfileEvent e) =>
-        events.add(userAuthored ? e.copyWith(source: EventSource.user) : e);
+    // The computer that logged it, when the caller resolved one (a backup's
+    // event names its computer by a <source> ordinal); none otherwise.
+    final computerId = m['computerId'];
+    void add(ProfileEvent e) {
+      final logged = computerId is String && computerId.isNotEmpty
+          ? e.copyWith(computerId: computerId)
+          : e;
+      events.add(
+        userAuthored ? logged.copyWith(source: EventSource.user) : logged,
+      );
+    }
+
     final eventTypeStr = m['eventType'] as String?;
     if (eventTypeStr == null || eventTypeStr.isEmpty) continue;
     final timestamp = m['timestamp'] as int?;

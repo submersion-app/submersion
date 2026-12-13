@@ -1,5 +1,28 @@
 part of 'backup_service.dart';
 
+/// The pins of the accounts one prune reaches outside the main folder
+/// (issue #5675), each account listed once however many records it holds.
+/// [known] holds pins read already, the main folder's when the prune
+/// listed it, so that folder is not listed again.
+class _AccountPins {
+  _AccountPins(
+    this._read, {
+    Map<CloudStorageProvider, Set<String>> known = const {},
+  }) {
+    for (final MapEntry(:key, :value) in known.entries) {
+      _pins[key] = Future.value(value);
+    }
+  }
+
+  final Future<Set<String>?> Function(CloudStorageProvider account) _read;
+  final _pins = Map<CloudStorageProvider, Future<Set<String>?>>.identity();
+
+  /// The stems another device has pinned in [account]; null when its
+  /// folder cannot be listed.
+  Future<Set<String>?> of(CloudStorageProvider account) =>
+      _pins.putIfAbsent(account, () => _read(account));
+}
+
 /// The extra accounts a backup is also copied to (issue #3782), beside the
 /// main copy in [_CloudCopy]. Each account is handled on its own: a failure
 /// in one is logged and never reaches the backup, the main copy or the other
@@ -25,7 +48,11 @@ extension _ExtraCopies on BackupService {
     for (final destination in _extraCopies) {
       final accountId = destination.accountId;
       if (accountId == mainAccountId) continue;
-      final provider = destination.provider;
+      // A destination built while its row was still being looked up comes
+      // with no provider: the roster confirms the row now (issue #5675), so
+      // the copy is not missed, and a row it no longer has still gets none.
+      final provider =
+          destination.provider ?? await _copyProviderFor(accountId);
       if (provider == null) {
         _log.warning('Extra backup copy skipped, account unreachable');
         missed.add(accountId);
@@ -120,16 +147,86 @@ extension _ExtraCopies on BackupService {
     return null;
   }
 
-  /// The provider that reaches an extra copy kept in [accountId]: its extra
+  /// The provider that reaches a copy kept in [accountId]: its extra
   /// destination, else the main copy's when the main copy now goes to that
   /// account (chosen as the main copy since, which takes it off the extras,
-  /// or the sync account it follows); null when neither reaches it.
+  /// or the sync account it follows), else the roster's row for it (issue
+  /// #5675); null when none reaches it or the roster cannot be read.
   Future<CloudStorageProvider?> _copyProviderFor(String accountId) async {
+    try {
+      return await _copyProviderOrThrow(accountId);
+    } catch (e, stack) {
+      _log.warning(
+        'Could not look up the account of a backup copy',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
+  }
+
+  /// [_copyProviderFor], throwing when the roster cannot be read, so a
+  /// caller can tell a failed lookup from a row confirmed gone.
+  Future<CloudStorageProvider?> _copyProviderOrThrow(String accountId) async {
     final extra = _extraProviderFor(accountId);
     if (extra != null) return extra;
     final main = _cloudProvider;
-    if (main == null) return null;
-    return accountId == await _copyAccountIdOrNull() ? main : null;
+    if (main != null && accountId == await _copyAccountIdOrNull()) {
+      return main;
+    }
+    return _rosterProviderFor(accountId);
+  }
+
+  /// The provider for the roster row [accountId] when no extra destination
+  /// reaches it: an account taken off the extras, whose copies stay until
+  /// their backups are removed, or one whose row was still being looked up
+  /// when this service was built. Null when the row is gone or has no
+  /// adapter; throws when the roster cannot be read.
+  ///
+  /// The roster is asked every time, since this service can outlive a row
+  /// removed meanwhile; only the provider it gives is reused, while the row
+  /// stays, so one account is still one provider.
+  Future<CloudStorageProvider?> _rosterProviderFor(String accountId) async {
+    final resolve = _copyAccountResolver;
+    if (resolve == null) return null;
+    final provider = await resolve(accountId);
+    if (provider == null) {
+      _resolvedCopyAccounts.remove(accountId);
+      return null;
+    }
+    return _resolvedCopyAccounts.putIfAbsent(accountId, () => provider);
+  }
+
+  /// Every account the history's copies went to that this device can still
+  /// reach, extra copies and main copies the main provider misses alike,
+  /// beside the extra destinations, one provider each. An unreadable
+  /// history leaves the extra destinations alone, so the caller still
+  /// clears them and the main copy.
+  Future<Iterable<CloudStorageProvider>> _accountsHoldingCopies() async {
+    final accounts = Set<CloudStorageProvider>.identity()
+      ..addAll(_reachableExtraProviders);
+    final List<BackupRecord> history;
+    try {
+      history = _preferences.getHistory();
+    } catch (e, stack) {
+      _log.warning(
+        'Could not read the backup history for the accounts of its copies',
+        error: e,
+        stackTrace: stack,
+      );
+      return accounts;
+    }
+    final ids = {
+      for (final record in history) ...[
+        ?record.cloudAccountId,
+        for (final copy in record.extraCloudCopies) copy.accountId,
+      ],
+    };
+    for (final id in ids) {
+      final provider = await _copyProviderFor(id);
+      if (provider != null) accounts.add(provider);
+    }
+    return accounts;
   }
 
   /// Whether any of [record]'s extra copies can be reached from here.
@@ -148,32 +245,220 @@ extension _ExtraCopies on BackupService {
   ///
   /// With [deferFlushTo], the accounts deleted from are added to it and left
   /// for the caller to push with [_flushExtraDeletes], once for many records.
+  /// A copy another device has pinned in [pins] stays where it is too.
   Future<void> _deleteExtraCopies(
     BackupRecord record, {
     Set<CloudStorageProvider>? deferFlushTo,
+    _AccountPins? pins,
   }) async {
     final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
     for (final copy in record.extraCloudCopies) {
-      final provider = await _copyProviderFor(copy.accountId);
-      if (provider == null) {
-        _log.warning(
-          'Extra backup copy left in an account this device cannot reach: '
-          '${record.filename}',
-        );
-        continue;
-      }
+      await _deleteCopyIn(
+        copy.accountId,
+        copy.fileId,
+        record: record,
+        what: 'Extra backup copy',
+        touched: touched,
+        pins: pins,
+      );
+    }
+    if (deferFlushTo == null) await _flushExtraDeletes(touched);
+  }
+
+  /// Deletes [record]'s main cloud copy when the main provider does not
+  /// reach it ([_mainCopyElsewhereAccount]), reaching its account through
+  /// the roster as for an extra copy (issue #5675). Never throws; the copy
+  /// is forgotten with its record either way, and [deferFlushTo] and [pins]
+  /// work as for [_deleteExtraCopies].
+  ///
+  /// Only a record that noted its account is touched, and only while the
+  /// account the copy goes to now is known: a copy from before accounts
+  /// were noted, or one this device cannot place, is left to the old rules,
+  /// since a file id names nothing, or something else, in another account.
+  Future<void> _deleteMainCopyElsewhere(
+    BackupRecord record, {
+    Set<CloudStorageProvider>? deferFlushTo,
+    _AccountPins? pins,
+  }) async {
+    final accountId = await _mainCopyElsewhereAccount(record);
+    if (accountId == null) return;
+    final moved = accountId != await _copyAccountIdOrNull();
+    final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
+    await _deleteCopyIn(
+      accountId,
+      record.cloudFileId!,
+      record: record,
+      what: moved ? 'Old main backup copy' : 'Main backup copy',
+      touched: touched,
+      pins: pins,
+    );
+    if (deferFlushTo == null) await _flushExtraDeletes(touched);
+  }
+
+  /// The account [record]'s main copy is in when the main provider does not
+  /// reach it there (issue #5675): an account the copy no longer goes to
+  /// (the diver moved it), or the one it goes to now while no main provider
+  /// is here (that row's roster check still running, or sync signed out).
+  /// Null for a copy the main provider reaches, a record that noted no
+  /// account, or while the current account cannot be read.
+  Future<String?> _mainCopyElsewhereAccount(BackupRecord record) async {
+    final accountId = record.cloudAccountId;
+    if (record.cloudFileId == null || accountId == null) return null;
+    final now = await _copyAccountIdOrNull();
+    if (now == null) return null;
+    return accountId == now && _cloudProvider != null ? null : accountId;
+  }
+
+  /// The provider for [record]'s main copy the main provider does not reach,
+  /// through the roster ([_mainCopyElsewhereAccount]); null when there is
+  /// none or it cannot be reached.
+  Future<CloudStorageProvider?> _mainCopyElsewhereProvider(
+    BackupRecord record,
+  ) async {
+    final accountId = await _mainCopyElsewhereAccount(record);
+    return accountId == null ? null : _copyProviderFor(accountId);
+  }
+
+  /// [record]'s main copy the main provider does not reach, fetched through
+  /// the roster; null when no provider reaches it. A failed download throws:
+  /// the account is connected, so that failure, not the account, is what
+  /// went wrong.
+  Future<PreparedBackupFile?> _fetchMainCopyElsewhere(
+    BackupRecord record,
+  ) async {
+    final provider = await _mainCopyElsewhereProvider(record);
+    if (provider == null) return null;
+    final fetched = await _fetchToTemp(
+      record,
+      (dest) => provider.downloadToFile(record.cloudFileId!, dest),
+    );
+    _log.info('Fetched the backup from its main copy through the roster');
+    return fetched;
+  }
+
+  /// The [_AccountPins] for one prune: the stems devices other than
+  /// [deviceId] have pinned in each account, since an account outside the
+  /// main folder can be another device's own backup folder (the old sync
+  /// folder, most often) and its pins keep their copies as the main
+  /// folder's keep theirs. [known] holds pins read already.
+  _AccountPins _accountPins(
+    String? deviceId, {
+    Map<CloudStorageProvider, Set<String>> known = const {},
+  }) => _AccountPins(known: known, (account) async {
+    try {
+      final listing = await _readCloudFolder(
+        account,
+      ).timeout(_cloudListingTimeout);
+      if (listing == null) return null;
+      return _stemsPinnedElsewhere(listing, deviceId: deviceId);
+    } catch (e, stack) {
+      _log.warning(
+        'Pins of another account holding backup copies unreadable',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
+  });
+
+  /// Whether pruning must keep [record] for the next prune: one of its
+  /// copies outside the main folder is in an account that cannot be looked
+  /// up, or whose pins cannot be read. Deleting it then could delete a copy
+  /// another device pinned, and forgetting it would leave the copy with no
+  /// record (issue #5675). An account gone from the roster holds nothing:
+  /// its copy can never be reached from here.
+  Future<bool> _heldForPins(BackupRecord record, _AccountPins pins) async {
+    final accounts = [
+      ?await _mainCopyElsewhereAccount(record),
+      for (final copy in record.extraCloudCopies) copy.accountId,
+    ];
+    for (final accountId in accounts) {
+      final CloudStorageProvider? provider;
       try {
-        await provider.deleteFile(copy.fileId);
-        touched.add(provider);
+        provider = await _copyProviderOrThrow(accountId);
       } catch (e, stack) {
         _log.warning(
-          'Failed to delete an extra backup copy of ${record.filename}',
+          'Pruned backup kept for the next prune, the account of a copy '
+          'could not be looked up: ${record.filename}',
           error: e,
           stackTrace: stack,
         );
+        return true;
+      }
+      if (provider == null) continue;
+      if (await pins.of(provider) == null) {
+        _log.warning(
+          'Pruned backup kept for the next prune, the pins of an account '
+          'holding a copy cannot be read: ${record.filename}',
+        );
+        return true;
       }
     }
-    if (deferFlushTo == null) await _flushExtraDeletes(touched);
+    return false;
+  }
+
+  /// Deletes [record]'s copy [fileId] from the account [accountId], adding
+  /// the account to [touched] for one push later. Never throws: a copy that
+  /// cannot be reached, that another device has pinned in [pins], or that
+  /// its account refuses to delete, is logged (as [what]) and left where it
+  /// is.
+  Future<void> _deleteCopyIn(
+    String accountId,
+    String fileId, {
+    required BackupRecord record,
+    required String what,
+    required Set<CloudStorageProvider> touched,
+    _AccountPins? pins,
+  }) async {
+    final CloudStorageProvider? provider;
+    try {
+      provider = await _copyProviderOrThrow(accountId);
+    } catch (e, stack) {
+      // The account may well still be connected: say what went wrong.
+      _log.warning(
+        '$what left, its account could not be looked up: ${record.filename}',
+        error: e,
+        stackTrace: stack,
+      );
+      return;
+    }
+    if (provider == null && _copyAccountResolver == null) {
+      // No roster to ask: nothing confirms the account is gone, so this
+      // is still an unreachable copy left behind.
+      _log.warning(
+        '$what left in an account this device cannot reach: '
+        '${record.filename}',
+      );
+      return;
+    }
+    if (provider == null) {
+      // The roster confirms the row gone (signed out here): nothing can
+      // delete the copy from this device, so it is no cause for a warning.
+      _log.info(
+        '$what left in an account no longer connected on this device: '
+        '${record.filename}',
+      );
+      return;
+    }
+    if (pins != null) {
+      // Read already by [_heldForPins], which keeps a record whose pins
+      // cannot be read; a null here still keeps the copy.
+      final pinned = await pins.of(provider);
+      if (pinned == null || pinned.contains(backupStem(record.filename))) {
+        _log.info('$what left, pinned by another device: ${record.filename}');
+        return;
+      }
+    }
+    try {
+      await provider.deleteFile(fileId);
+      touched.add(provider);
+    } catch (e, stack) {
+      _log.warning(
+        '$what not deleted: ${record.filename}',
+        error: e,
+        stackTrace: stack,
+      );
+    }
   }
 
   /// Pushes the extra copies' deletes in each of [accounts], on a backend
@@ -325,8 +610,16 @@ extension _ExtraCopies on BackupService {
   }) async {
     var residual = false;
     for (final copy in replaced) {
-      // Reached when it was replaced, so reachable still.
-      final provider = (await _copyProviderFor(copy.accountId))!;
+      // Reached when it was replaced, but a copy found through the roster
+      // is looked up again, and its row may have gone since.
+      final provider = await _copyProviderFor(copy.accountId);
+      if (provider == null) {
+        residual = true;
+        _log.error(
+          'Re-encrypt: old extra copy no longer reachable, still present',
+        );
+        continue;
+      }
       touched.putIfAbsent(provider, () => {}).add(recordId);
       try {
         await provider.deleteFile(copy.fileId);

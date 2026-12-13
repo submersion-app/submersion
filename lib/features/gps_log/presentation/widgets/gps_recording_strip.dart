@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/router/track_locations.dart';
-import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/dive_mark_buttons.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -18,9 +17,8 @@ class GpsRecordingStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recorder = ref.watch(gpsTrackRecorderProvider);
-    final state = ref.watch(gpsRecorderStateProvider).value ?? recorder.state;
-    if (state.status != GpsRecorderStatus.recording) {
+    final state = ref.watch(activeGpsRecordingProvider);
+    if (state == null) {
       return const SizedBox.shrink();
     }
     final theme = Theme.of(context);

@@ -340,7 +340,7 @@ extension BackupServiceRetention on BackupService {
     CloudStorageProvider provider,
   ) async {
     if (!await provider.isAuthenticated()) return null;
-    final folderId = await _getOrCreateCloudBackupFolder();
+    final folderId = await _getOrCreateCloudBackupFolder(via: provider);
     if (folderId == null) return null;
     return provider.listFiles(
       folderId: folderId,

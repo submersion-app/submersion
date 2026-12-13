@@ -6,6 +6,7 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_export_builders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_participant_writers.dart';
@@ -59,6 +60,9 @@ abstract final class UddfSharedDiveWriter {
                 nest: (dive.surfacePressure! * 100000).toString(),
               );
             }
+            // Wind, cloud, rain, humidity and description, as in the full
+            // backup (issue #5680).
+            UddfDiveWeather.write(builder, dive);
             // Surface interval before dive
             if (dive.surfaceInterval != null) {
               builder.element(
@@ -248,6 +252,12 @@ abstract final class UddfSharedDiveWriter {
             }
             if (dive.swellHeight != null) {
               builder.element('swellheight', nest: dive.swellHeight.toString());
+            }
+            if (dive.exposureProtection != null) {
+              builder.element(
+                'exposureprotection',
+                nest: dive.exposureProtection!.name,
+              );
             }
             if (dive.exitMethod != null) {
               builder.element('exittype', nest: dive.exitMethod!.name);

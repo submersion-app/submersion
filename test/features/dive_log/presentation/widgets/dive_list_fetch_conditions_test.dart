@@ -40,10 +40,10 @@ class _MockPaginatedNotifier
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Records the dives each call is scoped to, and answers with [candidates]
+/// Records the dives each call is scoped to, and answers with [candidateCount]
 /// without touching the database or the network.
 class _RecordingService extends BulkConditionsService {
-  _RecordingService({required this.candidates})
+  _RecordingService({required this.candidateCount})
     : super(
         diveRepository: DiveRepository(),
         weatherService: WeatherService(
@@ -51,13 +51,13 @@ class _RecordingService extends BulkConditionsService {
         ),
       );
 
-  final int candidates;
+  final int candidateCount;
   final scopes = <Set<String>?>[];
 
   @override
   Future<int> countCandidates({String? diverId, Set<String>? diveIds}) async {
     scopes.add(diveIds);
-    return candidates;
+    return candidateCount;
   }
 
   @override
@@ -78,10 +78,10 @@ class _RecordingService extends BulkConditionsService {
   }) async {
     scopes.add(diveIds);
     return BulkConditionsResult(
-      filled: candidates,
+      filled: candidateCount,
       unavailable: 0,
       unchanged: 0,
-      total: candidates,
+      total: candidateCount,
       cancelled: false,
     );
   }
@@ -164,7 +164,7 @@ void main() {
 
   testWidgets('scopes the fetch to the checked dives and keeps the selection '
       'when there is nothing to do', (tester) async {
-    final service = _RecordingService(candidates: 0);
+    final service = _RecordingService(candidateCount: 0);
     await pumpList(tester, service);
 
     await invokeFetch(tester);
@@ -180,7 +180,7 @@ void main() {
   });
 
   testWidgets('a completed fetch ends selection mode', (tester) async {
-    final service = _RecordingService(candidates: 2);
+    final service = _RecordingService(candidateCount: 2);
     await pumpList(tester, service);
 
     await invokeFetch(tester);
@@ -261,7 +261,7 @@ void main() {
     testWidgets('the detailed view phone menu fetches for the whole logbook', (
       tester,
     ) async {
-      final service = _RecordingService(candidates: 3);
+      final service = _RecordingService(candidateCount: 3);
       await pumpMenu(
         tester,
         service,
@@ -278,7 +278,7 @@ void main() {
     testWidgets('the compact view desktop menu fetches for the whole logbook', (
       tester,
     ) async {
-      final service = _RecordingService(candidates: 3);
+      final service = _RecordingService(candidateCount: 3);
       await pumpMenu(
         tester,
         service,

@@ -154,6 +154,11 @@ class Dive extends Equatable {
   final EntryMethod? entryMethod;
   final EntryMethod? exitMethod;
   final WaterType? waterType;
+
+  /// The exposure protection worn, recorded on the dive (issue #5144). Null
+  /// when not recorded. A suit in [gear] still says what the suit was; this
+  /// covers a dive whose suit is not a gear item, such as a rental.
+  final ExposureProtection? exposureProtection;
   // Altitude for altitude diving
   final double? altitude; // meters above sea level
   // Surface pressure for altitude/weather corrections
@@ -293,6 +298,10 @@ class Dive extends Equatable {
   final CurrentDirection? windDirection;
   final CloudCover? cloudCover;
   final Precipitation? precipitation;
+
+  /// Fog, haze, storm or thunderstorm, any combination (issue #5578). Empty
+  /// when none was recorded.
+  final Set<WeatherCondition> weatherConditions;
   final double? humidity; // 0-100
   final String? weatherDescription;
 
@@ -355,6 +364,7 @@ class Dive extends Equatable {
     this.entryMethod,
     this.exitMethod,
     this.waterType,
+    this.exposureProtection,
     this.altitude,
     this.surfacePressure,
     this.surfaceInterval,
@@ -414,6 +424,7 @@ class Dive extends Equatable {
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions = const {},
     this.humidity,
     this.weatherDescription,
     this.weatherCode,
@@ -985,6 +996,8 @@ class Dive extends Equatable {
     bool clearExitMethod = false,
     WaterType? waterType,
     bool clearWaterType = false,
+    ExposureProtection? exposureProtection,
+    bool clearExposureProtection = false,
     double? altitude,
     bool clearAltitude = false,
     double? surfacePressure,
@@ -1081,6 +1094,7 @@ class Dive extends Equatable {
     bool clearCloudCover = false,
     Precipitation? precipitation,
     bool clearPrecipitation = false,
+    Set<WeatherCondition>? weatherConditions,
     double? humidity,
     bool clearHumidity = false,
     String? weatherDescription,
@@ -1162,6 +1176,9 @@ class Dive extends Equatable {
       entryMethod: clearEntryMethod ? null : (entryMethod ?? this.entryMethod),
       exitMethod: clearExitMethod ? null : (exitMethod ?? this.exitMethod),
       waterType: clearWaterType ? null : (waterType ?? this.waterType),
+      exposureProtection: clearExposureProtection
+          ? null
+          : (exposureProtection ?? this.exposureProtection),
       altitude: clearAltitude ? null : (altitude ?? this.altitude),
       surfacePressure: clearSurfacePressure
           ? null
@@ -1250,6 +1267,7 @@ class Dive extends Equatable {
       precipitation: clearPrecipitation
           ? null
           : (precipitation ?? this.precipitation),
+      weatherConditions: weatherConditions ?? this.weatherConditions,
       humidity: clearHumidity ? null : (humidity ?? this.humidity),
       weatherDescription: clearWeatherDescription
           ? null
@@ -1317,6 +1335,7 @@ class Dive extends Equatable {
     entryMethod,
     exitMethod,
     waterType,
+    exposureProtection,
     altitude,
     surfacePressure,
     surfaceInterval,
@@ -1376,6 +1395,7 @@ class Dive extends Equatable {
     windDirection,
     cloudCover,
     precipitation,
+    weatherConditions,
     humidity,
     weatherDescription,
     weatherCode,

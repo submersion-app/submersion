@@ -85,6 +85,11 @@ abstract final class DiveCsvColumns {
   static const boatCaptain = 'Boat Captain';
   static const surfaceConditions = 'Surface Conditions';
 
+  /// Fog, haze, storm, thunderstorm (issue #5578): the display names joined
+  /// with [weatherConditionsSeparator]. Appended after swell.
+  static const weatherConditions = 'Weather Conditions';
+  static const weatherConditionsSeparator = '; ';
+
   /// Separator between a dive's types in the [diveType] cell.
   static const diveTypeSeparator = '; ';
 
@@ -142,5 +147,6 @@ abstract final class DiveCsvColumns {
     swellHeight,
     swellMin,
     swellMax,
+    weatherConditions,
   ];
 }

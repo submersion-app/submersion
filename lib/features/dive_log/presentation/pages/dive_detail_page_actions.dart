@@ -410,6 +410,12 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
       messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
       return true;
     }
+    // The promoted source's values now drive the dive: find its findings
+    // again and rebuild what is derived from it, as the inbox's Set primary
+    // and Remove source do.
+    scheduleQualityScan([diveId]);
+    scheduleSensorSummaryRefresh([diveId], force: true);
+    scheduleDerivedMetricsRefresh([diveId], force: true);
     _refreshDive(container, diveId);
     return true;
   }

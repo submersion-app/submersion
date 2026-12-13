@@ -3,13 +3,15 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/info/water_conditions_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_gates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_water_conditions.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/reef/presentation/widgets/water_conditions_lines.dart';
 import 'package:submersion/features/weather/presentation/widgets/weather_description_builder.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -51,6 +53,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.windDirection != null ||
         dive.cloudCover != null ||
         dive.precipitation != null ||
+        dive.weatherConditions.isNotEmpty ||
         dive.humidity != null ||
         dive.weatherDescription != null;
 
@@ -61,7 +64,8 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.swellHeight != null ||
         dive.swellRange != null ||
         dive.effectiveEntryMethod != null ||
-        dive.exitMethod != null;
+        dive.exitMethod != null ||
+        dive.exposureProtection != null;
 
     final satellite = watchSatelliteWaterConditions(ref, satelliteFor ?? dive);
 
@@ -114,6 +118,14 @@ class DiveEnvironmentSection extends ConsumerWidget {
                     label: context.l10n.diveLog_detail_label_precipitation,
                     value: dive.precipitation!.localizedName(context.l10n),
                   ),
+                if (dive.weatherConditions.isNotEmpty)
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_weatherConditions,
+                    value: localizedWeatherConditions(
+                      context.l10n,
+                      dive.weatherConditions,
+                    ),
+                  ),
                 if (dive.humidity != null)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_humidity,
@@ -134,6 +146,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
                       windSpeedMs: dive.windSpeed,
                       windDirection: dive.windDirection,
                       precipitation: dive.precipitation,
+                      conditions: dive.weatherConditions,
                       storedDescription:
                           dive.weatherSource == WeatherSource.openMeteo
                           ? null
@@ -211,6 +224,13 @@ class DiveEnvironmentSection extends ConsumerWidget {
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_exitMethod,
                     value: dive.exitMethod!.localizedName(context.l10n),
+                  ),
+                // The suit in the gear, else the one recorded on the dive
+                // itself (issue #5144).
+                if (dive.effectiveExposureProtection case final protection?)
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_exposureProtection,
+                    value: protection.localizedName(context.l10n),
                   ),
               ],
               if ((hasWeather || hasDiveConditions) && satellite != null) ...[

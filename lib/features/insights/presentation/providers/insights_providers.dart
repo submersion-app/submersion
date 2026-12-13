@@ -113,10 +113,7 @@ final filteredDiveRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   final touched = diveFilterTablesTouched(filter);
   await awaitQueryCachesIfRead(ref, touched);
   ref.invalidateSelfWhen(
-    repository.watchTables({
-      ...DiveRepository.statisticsTickTables,
-      ...touched,
-    }),
+    repository.watchTables({...DiveRepository.recordsTickTables, ...touched}),
   );
   return repository.getRecords(diverId: currentDiverId, filter: filter);
 });

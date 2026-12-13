@@ -28,8 +28,8 @@ void main() {
           TripsCompanion.insert(
             id: 't',
             name: 'Roatan',
-            startDate: DateTime(2026, 3, 5).millisecondsSinceEpoch,
-            endDate: DateTime(2026, 3, 10).millisecondsSinceEpoch,
+            startDate: Value(DateTime(2026, 3, 5).millisecondsSinceEpoch),
+            endDate: Value(DateTime(2026, 3, 10).millisecondsSinceEpoch),
             createdAt: 1,
             updatedAt: 1,
           ),
@@ -63,8 +63,8 @@ void main() {
       db.trips,
     )..where((t) => t.id.equals('t'))).getSingle();
     return (
-      DateTime.fromMillisecondsSinceEpoch(row.startDate),
-      DateTime.fromMillisecondsSinceEpoch(row.endDate),
+      DateTime.fromMillisecondsSinceEpoch(row.startDate!),
+      DateTime.fromMillisecondsSinceEpoch(row.endDate!),
     );
   }
 

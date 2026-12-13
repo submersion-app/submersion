@@ -67,6 +67,10 @@ final tripScrubberMarginsProvider =
 
       final trip = await ref.watch(tripByIdProvider(tripId).future);
       if (trip == null) return const [];
+      // The margin is measured as of the trip's start; a trip with no dates
+      // has none yet (issue #5287).
+      final start = trip.startDate, end = trip.endDate;
+      if (start == null || end == null) return const [];
       final onTrip = await ref.watch(tripGearIdsProvider(tripId).future);
       if (onTrip.isEmpty) return const [];
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
@@ -76,7 +80,6 @@ final tripScrubberMarginsProvider =
       ).where((e) => e.type == EquipmentType.rebreather).toList();
       if (rebreathers.isEmpty) return const [];
 
-      final start = trip.startDate;
       final kinds = await ref
           .watch(serviceKindRepositoryProvider)
           .getAllKinds();
@@ -85,8 +88,8 @@ final tripScrubberMarginsProvider =
           .firstOrNull;
       final days = await itinerary.getByTripId(trip.id);
       final diveDays = tripDiveDayCount(
-        start: trip.startDate,
-        end: trip.endDate,
+        start: start,
+        end: end,
         itinerary: days,
       );
       final history = ref.watch(tripHistoryRepositoryProvider);

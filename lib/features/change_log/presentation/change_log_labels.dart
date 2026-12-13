@@ -89,6 +89,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.moveMedia => l.changeLog_label_moveMedia,
       ChangeLogLabels.unlinkMedia => l.changeLog_label_unlinkMedia,
       ChangeLogLabels.removeGearPhotos => l.changeLog_label_removeGearPhotos,
+      ChangeLogLabels.visibilityReRate => l.changeLog_label_visibilityReRate,
       _ => label,
     };
 

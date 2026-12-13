@@ -40,10 +40,10 @@ const List<PerformanceIndex> kPerformanceIndexes = [
         'CREATE INDEX IF NOT EXISTS idx_dives_diver_exittime '
         'ON dives(diver_id, exit_time DESC)',
   ),
-  // The previous-dive seeks of diveSurfaceIntervalSecondsSql (#2984): a
-  // range on entry_time, and entry_time IS NULL plus a range on
-  // dive_date_time. Not diver-leading, because the detail page's previous
-  // dive is not diver-scoped.
+  // Range seeks on entry_time across every diver, such as
+  // earlierDivesRevisionSql. The previous-dive seeks of
+  // diveSurfaceIntervalSecondsSql (#2984) are the same diver's, so they use
+  // idx_dives_diver_entrytime and idx_dives_diver_datetime.
   (
     name: 'idx_dives_entry_date',
     ddl:

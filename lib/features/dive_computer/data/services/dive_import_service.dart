@@ -1182,9 +1182,14 @@ class DiveImportService {
       sampled: sampledTankIndicesOf(dive),
     );
 
-    // Re-import using the existing dive's start time so that importProfile
-    // matches it back to the same dive row.
+    // Re-import onto the dive the duplicate check found, named by its id. A
+    // time match missed a dive the diver had moved since (Fix dive times, a
+    // start set by hand) or one found by fingerprint or contained segment,
+    // and the dive was already cleared by then, so the fresh reading went to
+    // a new dive with no diver. With addMissingTanks set, importProfile
+    // treats the named dive as a matched one, not a planned dive to fill.
     await _repository.importProfile(
+      targetDiveId: existingDiveId,
       computerId: computerId,
       profileStartTime: dive.startTime,
       points: profilePoints,

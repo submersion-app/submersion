@@ -51,6 +51,15 @@ final gpsRecorderStateProvider = StreamProvider<GpsRecorderState>(
   (ref) => ref.watch(gpsTrackRecorderProvider).states,
 );
 
+/// The shell and the recording strip must agree about who owns the bottom
+/// inset, including before the recorder's first stream event.
+final activeGpsRecordingProvider = Provider<GpsRecorderState?>((ref) {
+  final state =
+      ref.watch(gpsRecorderStateProvider).value ??
+      ref.watch(gpsTrackRecorderProvider).state;
+  return state.status == GpsRecorderStatus.recording ? state : null;
+});
+
 /// Completed tracks for the logger page list, newest first.
 final gpsTracksProvider = FutureProvider<List<GpsTrack>>((ref) async {
   final repository = ref.watch(gpsTrackRepositoryProvider);
