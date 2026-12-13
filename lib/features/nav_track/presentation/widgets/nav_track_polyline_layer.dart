@@ -8,6 +8,7 @@ import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_corrector.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_segmenter.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 /// One sample [NavTrackPolylineLayer] draws: its [index] in the raw
 /// recording (a gap between two consecutive samples' indices is a break in
@@ -147,6 +148,14 @@ class NavTrackPolylineLayer extends StatelessWidget {
     final end = samples.last.latLng;
     return Stack(
       children: [
+        // One dark edge under every segment, so the blue depth ramp still
+        // reads over the blue sea of the map tiles.
+        PolylineLayer(
+          polylines: MapTrackStyle.casings(
+            polylines.map((p) => p.points),
+            strokeWidth: _strokeWidth,
+          ),
+        ),
         PolylineLayer(polylines: polylines),
         MarkerLayer(
           markers: [

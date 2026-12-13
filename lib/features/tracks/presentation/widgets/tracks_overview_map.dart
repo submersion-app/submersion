@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/data/repositories/track_geometry_cache_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -90,7 +92,6 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final selectedKey = widget.selectedKey;
 
     final unselected = <Polyline<String>>[];
@@ -123,13 +124,17 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
               const <GpsTrackPoint>[];
           if (geometry.length >= 2) {
             allPoints.addAll(geometry);
-            final line = Polyline<String>(
+            // The selected track in the track colour with its edge; the
+            // rest muted and thin, so the selection is the one that reads.
+            final line = MapTrackStyle.line<String>(
               points: [
                 for (final p in geometry) LatLng(p.latitude, p.longitude),
               ],
-              color: isSelected ? scheme.primary : scheme.outline,
+              color: isSelected
+                  ? MapTrackColors.track
+                  : MapTrackColors.inactive,
               strokeWidth: isSelected ? 4.0 : 2.0,
-              strokeCap: StrokeCap.round,
+              cased: isSelected,
               hitValue: item.selectionKey,
             );
             if (isSelected) {

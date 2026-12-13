@@ -21,11 +21,7 @@ class TrackColorLegend extends ConsumerWidget {
 
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final colors = trackBucketColors(
-      theme.colorScheme,
-      mode,
-      kTrackColorBuckets,
-    );
+    final colors = trackBucketColors(mode, kTrackColorBuckets);
 
     final String lowLabel;
     final String highLabel;

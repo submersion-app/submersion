@@ -11,6 +11,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 
 const double kTrackThumbnailWidth = 88;
 const double kTrackThumbnailHeight = 64;
@@ -77,14 +78,12 @@ class GpsTrackThumbnail extends ConsumerWidget {
                   ),
                   PolylineLayer(
                     polylines: [
-                      Polyline(
+                      MapTrackStyle.line(
                         points: [
                           for (final p in points)
                             LatLng(p.latitude, p.longitude),
                         ],
-                        color: Theme.of(context).colorScheme.primary,
                         strokeWidth: 2.5,
-                        strokeCap: StrokeCap.round,
                       ),
                     ],
                   ),

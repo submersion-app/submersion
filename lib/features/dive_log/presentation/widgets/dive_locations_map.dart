@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
@@ -276,13 +277,15 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
           if (entry != null && exit != null)
             PolylineLayer(
               polylines: [
+                // A fixed dark colour: the tiles stay light in dark mode,
+                // where the theme's onSurface is near white.
                 Polyline(
                   points: [
                     LatLng(entry.latitude, entry.longitude),
                     LatLng(exit.latitude, exit.longitude),
                   ],
                   strokeWidth: 3.0,
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: MapTrackColors.driftLine,
                   pattern: const StrokePattern.dotted(),
                 ),
               ],
