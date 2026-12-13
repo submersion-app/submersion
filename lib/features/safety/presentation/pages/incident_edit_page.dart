@@ -138,9 +138,7 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         openEditor(from: _blank);
       }
     } else {
-      ref
-          .read(incidentRepositoryProvider)
-          .getIncidentById(widget.incidentId!)
+      _loadOwnReport(widget.incidentId!)
           .then((incident) {
             if (!mounted) return;
             setState(() {
@@ -172,6 +170,20 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
             });
           });
     }
+  }
+
+  /// Report [id] when it is this diver's or nobody's. Another profile's
+  /// reads as missing, as the lists that link here leave it out: the page
+  /// opens no editor for it, so it can be neither seen nor changed. Owners
+  /// compare as in [incidentsProvider].
+  Future<Incident?> _loadOwnReport(String id) async {
+    final incident = await ref
+        .read(incidentRepositoryProvider)
+        .getIncidentById(id);
+    final owner = incident?.diverId;
+    if (owner == null) return incident;
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    return diverId != null && owner != diverId ? null : incident;
   }
 
   /// Fills the new form from check-in [id]. One deleted since the row was

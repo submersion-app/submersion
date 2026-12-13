@@ -12,7 +12,8 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// dive, and a header button that logs another one against it.
 ///
 /// Draws nothing, not even [topGap], until the first read of the reports
-/// lands, so the cards below do not move when it does.
+/// lands, so the cards below do not move when it does, nor while a diver
+/// switch reads them again.
 class DiveIncidentsSection extends ConsumerWidget {
   const DiveIncidentsSection({
     super.key,
@@ -29,7 +30,10 @@ class DiveIncidentsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final incidentsAsync = ref.watch(incidentsForDiveProvider(diveId));
-    final incidents = incidentsAsync.value;
+    // Nothing during a diver switch either: what is held is the previous
+    // diver's (see [incidentsForDiveShown]).
+    if (incidentsAsync.isReloading) return const SizedBox.shrink();
+    final incidents = incidentsForDiveShown(incidentsAsync);
 
     final Widget body;
     final bool failed;

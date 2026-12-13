@@ -131,8 +131,9 @@ void main() {
   setUp(() async => setUpTestDatabase());
   tearDown(tearDownTestDatabase);
 
-  Incident existingIncident() => Incident(
+  Incident existingIncident({String? diverId}) => Incident(
     id: 'i1',
+    diverId: diverId,
     occurredAt: DateTime.utc(2026, 7, 10),
     category: IncidentCategory.gasSupply,
     severity: IncidentSeverity.moderate,
@@ -204,6 +205,37 @@ void main() {
     expect(find.text('Near-miss report not found'), findsOneWidget);
     expect(find.text('Save'), findsNothing);
   });
+
+  // Reports are private: the lists that link here leave another profile's
+  // out, and its id opened directly must not show or edit it either.
+  for (final (owner, opens) in [('other', false), ('me', true)]) {
+    testWidgets('a report owned by "$owner" opens for "me": $opens', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            incidentRepositoryProvider.overrideWithValue(
+              _FakeIncidentRepository(result: existingIncident(diverId: owner)),
+            ),
+            validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+          ],
+          child: localizedMaterialApp(
+            locale: const Locale('en'),
+            home: const IncidentEditPage(incidentId: 'i1'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final narrative = find.text('Free-flow at 18 m; switched to buddy octo.');
+      expect(narrative, opens ? findsOneWidget : findsNothing);
+      expect(
+        find.text('Near-miss report not found'),
+        opens ? findsNothing : findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('read error surfaces a message instead of a stuck spinner', (
     tester,

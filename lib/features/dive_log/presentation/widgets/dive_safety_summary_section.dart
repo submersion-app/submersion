@@ -59,7 +59,9 @@ class DiveSafetySummarySection extends ConsumerWidget {
         ),
       ),
     );
-    final incidents = ref.watch(incidentsForDiveProvider(diveId)).value;
+    final incidents = incidentsForDiveShown(
+      ref.watch(incidentsForDiveProvider(diveId)),
+    );
     final incidentsHasContent =
         !hidesPrivate &&
         !incidentsSectionShown &&

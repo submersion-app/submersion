@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<Incident> incidents = const [],
-    Future<List<Incident>> Function()? load,
+    Future<List<Incident>> Function(Ref ref)? load,
   }) async {
     final router = GoRouter(
       initialLocation: '/dive',
@@ -72,7 +73,7 @@ void main() {
         overrides: [
           incidentsForDiveProvider(
             'dive-1',
-          ).overrideWith((ref) => load?.call() ?? Future.value(incidents)),
+          ).overrideWith((ref) => load?.call(ref) ?? Future.value(incidents)),
         ],
       ),
     );
@@ -147,7 +148,7 @@ void main() {
   });
 
   testWidgets('a failed read says so', (tester) async {
-    await pump(tester, load: () => Future.error(StateError('db closed')));
+    await pump(tester, load: (_) => Future.error(StateError('db closed')));
 
     expect(find.text('Near-misses'), findsOneWidget);
     expect(
@@ -161,7 +162,7 @@ void main() {
     tester,
   ) async {
     final pending = Completer<List<Incident>>();
-    await pump(tester, load: () => pending.future);
+    await pump(tester, load: (_) => pending.future);
 
     expect(find.text('Near-misses'), findsNothing);
     expect(find.byType(Card), findsNothing);
@@ -170,4 +171,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Near-misses'), findsOneWidget);
   });
+
+  // Reports are private: on a shared dive, switching profiles must not leave
+  // the previous diver's reports up while the new diver's are read.
+  testWidgets("a diver switch hides the previous diver's reports until the "
+      "new ones land", (tester) async {
+    final next = Completer<List<Incident>>();
+    await pump(
+      tester,
+      load: (ref) => ref.watch(_diver) == 'a'
+          ? Future.value([incident('i1')])
+          : next.future,
+    );
+    expect(find.byType(IncidentCard), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(DiveIncidentsSection)),
+    ).read(_diver.notifier).set('b');
+    await tester.pump();
+    expect(find.byType(IncidentCard), findsNothing);
+    expect(find.text('Free-flow at 18 m.'), findsNothing);
+
+    next.complete(const []);
+    await tester.pumpAndSettle();
+    expect(find.text('No near-misses linked to this dive.'), findsOneWidget);
+  });
 }
+
+/// Stands in for the active diver the real provider is scoped to.
+class _Diver extends Notifier<String> {
+  @override
+  String build() => 'a';
+
+  void set(String id) => state = id;
+}
+
+final _diver = NotifierProvider<_Diver, String>(_Diver.new);

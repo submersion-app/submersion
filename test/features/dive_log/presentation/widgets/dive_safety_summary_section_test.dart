@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +63,7 @@ void main() {
     double topGap = 24,
     AppSettings settings = const AppSettings(),
     bool capturing = false,
+    Future<List<Incident>> Function(Ref ref)? load,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -71,7 +74,7 @@ void main() {
           safetyReviewProvider('dive-1').overrideWith((ref) async => review),
           incidentsForDiveProvider(
             'dive-1',
-          ).overrideWith((ref) async => incidents),
+          ).overrideWith((ref) => load?.call(ref) ?? Future.value(incidents)),
         ],
         child: localizedMaterialApp(
           home: Scaffold(
@@ -226,4 +229,38 @@ void main() {
     expect(find.byType(LinkedIncidentsRow), findsNothing);
     expect(tester.getSize(find.byType(DiveSafetySummarySection)), Size.zero);
   });
+
+  // On a shared dive, switching profiles must not leave the previous
+  // diver's report count up while the new diver's reports are read.
+  testWidgets("a diver switch hides the previous diver's chip until the new "
+      'reports land', (tester) async {
+    final next = Completer<List<Incident>>();
+    await pump(
+      tester,
+      review: null,
+      load: (ref) =>
+          ref.watch(_diver) == 'a' ? Future.value([incident()]) : next.future,
+    );
+    expect(find.byType(LinkedIncidentsRow), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(DiveSafetySummarySection)),
+    ).read(_diver.notifier).set('b');
+    await tester.pump();
+    expect(find.byType(LinkedIncidentsRow), findsNothing);
+
+    next.complete([incident()]);
+    await tester.pumpAndSettle();
+    expect(find.byType(LinkedIncidentsRow), findsOneWidget);
+  });
 }
+
+/// Stands in for the active diver the real provider is scoped to.
+class _Diver extends Notifier<String> {
+  @override
+  String build() => 'a';
+
+  void set(String id) => state = id;
+}
+
+final _diver = NotifierProvider<_Diver, String>(_Diver.new);
