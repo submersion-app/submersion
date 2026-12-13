@@ -173,8 +173,9 @@ class BackupService {
   /// (issue #5675), so it is deleted or read rather than left behind.
   final CopyAccountResolver? _copyAccountResolver;
 
-  /// The providers [_copyAccountResolver] gave, kept so one account is one
-  /// provider: its deferred deletes are pushed once, not once per record.
+  /// The providers [_copyAccountResolver] gave, reused while the roster
+  /// still has their rows so one account is one provider: its deferred
+  /// deletes are pushed once, not once per record.
   final Map<String, CloudStorageProvider> _resolvedCopyAccounts = {};
 
   /// SAF write/read/delete seam for Android custom (`content://`) backup

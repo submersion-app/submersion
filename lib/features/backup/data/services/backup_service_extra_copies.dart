@@ -140,15 +140,20 @@ extension _ExtraCopies on BackupService {
   /// their backups are removed, or one whose row was still being looked up
   /// when this service was built. Null when the row is gone, has no
   /// adapter, or the roster cannot be read.
+  ///
+  /// The roster is asked every time, since this service can outlive a row
+  /// removed meanwhile; only the provider it gives is reused, while the row
+  /// stays, so one account is still one provider.
   Future<CloudStorageProvider?> _rosterProviderFor(String accountId) async {
     final resolve = _copyAccountResolver;
     if (resolve == null) return null;
-    final known = _resolvedCopyAccounts[accountId];
-    if (known != null) return known;
     try {
       final provider = await resolve(accountId);
-      if (provider != null) _resolvedCopyAccounts[accountId] = provider;
-      return provider;
+      if (provider == null) {
+        _resolvedCopyAccounts.remove(accountId);
+        return null;
+      }
+      return _resolvedCopyAccounts.putIfAbsent(accountId, () => provider);
     } catch (e, stack) {
       _log.warning(
         'Could not look up the account of an extra backup copy',

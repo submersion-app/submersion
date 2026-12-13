@@ -109,7 +109,9 @@ void main() {
 
   Future<CloudStorageProvider?> fromRoster(String accountId) async {
     lookups.add(accountId);
-    return roster[accountId];
+    final account = roster[accountId];
+    // A new provider per lookup, as the real resolvers build one.
+    return account == null ? null : _Handle(account);
   }
 
   BackupService service({
@@ -194,7 +196,19 @@ void main() {
       expect(dropbox.names, ['submersion_backup_3.db']);
       expect(git.flushes, 1);
       expect(dropbox.flushes, 1);
-      expect(lookups.where((id) => id == 'git-row'), hasLength(1));
+    });
+
+    test('a row removed while the service lives is not used', () async {
+      final first = await seed('submersion_backup_1.db', DateTime(2026, 1));
+      final second = await seed('submersion_backup_2.db', DateTime(2026, 2));
+      final backups = service();
+      await backups.deleteBackup(first);
+      roster.remove('git-row');
+
+      await backups.deleteBackup(second);
+
+      expect(git.names, ['submersion_backup_2.db']);
+      expect(dropbox.names, isEmpty);
     });
 
     test('a reachable extra destination is used without a lookup', () async {
@@ -276,4 +290,22 @@ void main() {
 
     expect(await File(copy.path).readAsString(), 'copy in git-row');
   });
+}
+
+/// Another provider over [account]'s storage, as each roster lookup builds.
+class _Handle extends Fake
+    implements CloudStorageProvider, DeferredWriteProvider {
+  _Handle(this.account);
+
+  final _Account account;
+
+  @override
+  Future<void> deleteFile(String fileId) => account.deleteFile(fileId);
+
+  @override
+  Future<void> downloadToFile(String fileId, String destinationPath) =>
+      account.downloadToFile(fileId, destinationPath);
+
+  @override
+  Future<void> flush({Duration? timeout}) => account.flush(timeout: timeout);
 }
