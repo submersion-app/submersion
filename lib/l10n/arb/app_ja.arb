@@ -20625,6 +20625,7 @@
   "diveCenters_prices_checkedToday": "今日確認",
   "diveCenters_prices_clearAsOf": "日付を消去",
   "diveCenters_prices_perDive": "1ダイブ {amount}",
+  "diveCenters_prices_fromPerDive": "1ダイブ {amount}〜",
   "diveCenters_prices_packageName": "{count, plural, other{{count}ダイブパッケージ}}",
   "diveCenters_prices_sheetTitleNew": "新しい料金",
   "diveCenters_prices_sheetTitleEdit": "料金を編集",

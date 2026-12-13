@@ -4,7 +4,7 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
-import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
@@ -21,17 +21,8 @@ DiveCenter _center(String id, String name) => DiveCenter(
   updatedAt: DateTime(2026),
 );
 
-DiveCenterPrice _single(String center, double amount, String currency) =>
-    DiveCenterPrice(
-      id: 'p-$center',
-      diveCenterId: center,
-      kind: PriceKind.singleDive,
-      unit: PriceUnit.perDive,
-      amount: amount,
-      currency: currency,
-      createdAt: DateTime.utc(2026),
-      updatedAt: DateTime.utc(2026),
-    );
+CenterListPrice _single(double amount, String currency) =>
+    CenterListPrice(perDive: amount, currency: currency);
 
 void main() {
   Future<void> pump(
@@ -58,18 +49,36 @@ void main() {
     final center = _center('c1', 'Blue Ocean');
     await pump(tester, DiveCenterListTile(center: center), [
       diveCenterDiveCountProvider('c1').overrideWith((ref) async => 3),
-      singleDivePricesProvider.overrideWith(
-        (ref) async => {'c1': _single('c1', 45, 'EUR')},
+      centerListPricesProvider.overrideWith(
+        (ref) async => {'c1': _single(45, 'EUR')},
       ),
     ]);
     expect(find.text('€45.00 a dive'), findsOneWidget);
+  });
+
+  testWidgets('a centre with only packages shows its rate from them '
+      '(issue #5671)', (tester) async {
+    final center = _center('c1', 'Blue Marlin');
+    await pump(tester, DiveCenterListTile(center: center), [
+      diveCenterDiveCountProvider('c1').overrideWith((ref) async => 2),
+      centerListPricesProvider.overrideWith(
+        (ref) async => {
+          'c1': const CenterListPrice(
+            perDive: 35,
+            currency: 'EUR',
+            fromPackage: true,
+          ),
+        },
+      ),
+    ]);
+    expect(find.text('from €35.00 a dive'), findsOneWidget);
   });
 
   testWidgets('a tile without a price shows none', (tester) async {
     final center = _center('c1', 'Blue Ocean');
     await pump(tester, DiveCenterListTile(center: center), [
       diveCenterDiveCountProvider('c1').overrideWith((ref) async => 3),
-      singleDivePricesProvider.overrideWith((ref) async => {}),
+      centerListPricesProvider.overrideWith((ref) async => {}),
     ]);
     expect(find.textContaining('a dive'), findsNothing);
   });
@@ -82,7 +91,7 @@ void main() {
       CompactDiveCenterListTile(
         center: _center('c1', 'Blue Ocean'),
         diveCount: 3,
-        singleDivePrice: '€45.00',
+        priceLabel: '€45.00 a dive',
       ),
       const [],
     );
@@ -90,17 +99,23 @@ void main() {
     expect(find.text('Dahab'), findsOneWidget);
   });
 
-  test('sorting by single-dive price groups currencies, none last', () {
+  test('sorting by price per dive groups currencies, none last', () {
     final centers = [
       _center('none', 'No price'),
       _center('thb', 'Koh Tao'),
       _center('eur45', 'Reef'),
       _center('eur40', 'Blue'),
+      _center('pkg35', 'Packages only'),
     ];
     final prices = {
-      'thb': _single('thb', 1500, 'THB'),
-      'eur45': _single('eur45', 45, 'EUR'),
-      'eur40': _single('eur40', 40, 'EUR'),
+      'thb': _single(1500, 'THB'),
+      'eur45': _single(45, 'EUR'),
+      'eur40': _single(40, 'EUR'),
+      'pkg35': const CenterListPrice(
+        perDive: 35,
+        currency: 'EUR',
+        fromPackage: true,
+      ),
     };
     List<String> sorted(SortDirection direction) => applyDiveCenterSorting(
       centers,
@@ -109,10 +124,22 @@ void main() {
         direction: direction,
       ),
       const {},
-      singleDivePrices: prices,
+      listPrices: prices,
       defaultCurrency: 'EUR',
     ).map((c) => c.id).toList();
-    expect(sorted(SortDirection.ascending), ['eur40', 'eur45', 'thb', 'none']);
-    expect(sorted(SortDirection.descending), ['eur45', 'eur40', 'thb', 'none']);
+    expect(sorted(SortDirection.ascending), [
+      'pkg35',
+      'eur40',
+      'eur45',
+      'thb',
+      'none',
+    ]);
+    expect(sorted(SortDirection.descending), [
+      'eur45',
+      'eur40',
+      'pkg35',
+      'thb',
+      'none',
+    ]);
   });
 }

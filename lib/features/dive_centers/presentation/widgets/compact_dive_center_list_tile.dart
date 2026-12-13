@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
@@ -17,9 +16,9 @@ class CompactDiveCenterListTile extends StatelessWidget {
   final DiveCenter center;
   final int diveCount;
 
-  /// The centre's single-dive price as shown, such as "€45.00" (issue
-  /// #5286); null when it has none.
-  final String? singleDivePrice;
+  /// The centre's price per dive as shown, such as "€45.00 a dive" or
+  /// "from €35.00 a dive" (issues #5286, #5671); null when it has none.
+  final String? priceLabel;
   final bool isSelected;
   final VoidCallback? onTap;
   final bool isSelectionMode;
@@ -30,7 +29,7 @@ class CompactDiveCenterListTile extends StatelessWidget {
     super.key,
     required this.center,
     required this.diveCount,
-    this.singleDivePrice,
+    this.priceLabel,
     this.isSelected = false,
     this.onTap,
     this.isSelectionMode = false,
@@ -107,9 +106,9 @@ class CompactDiveCenterListTile extends StatelessWidget {
                             ),
                           ],
                         ),
-                        // Line 2: location, and the single-dive price
+                        // Line 2: location, and the price per dive
                         if (center.fullLocationString != null ||
-                            singleDivePrice != null) ...[
+                            priceLabel != null) ...[
                           const SizedBox(height: 2),
                           Row(
                             children: [
@@ -131,11 +130,9 @@ class CompactDiveCenterListTile extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              if (singleDivePrice case final price?)
+                              if (priceLabel case final label?)
                                 Text(
-                                  context.l10n.diveCenters_prices_perDive(
-                                    price,
-                                  ),
+                                  label,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),

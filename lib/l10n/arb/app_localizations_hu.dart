@@ -71225,6 +71225,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'már $amount merülésenként';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71342,7 +71347,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'Egyszeri merülés ára';
+  String get enum_sortField_singleDivePrice => 'Merülésenkénti ár';
 
   @override
   String get diveLog_edit_row_cost => 'Költség';

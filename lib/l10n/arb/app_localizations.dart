@@ -111479,6 +111479,12 @@ abstract class AppLocalizations {
   /// **'{amount} a dive'**
   String diveCenters_prices_perDive(String amount);
 
+  /// Dive center list: the cheapest per-dive rate of a center's dive packages, shown when it has no single-dive price, e.g. 'from €35.00 a dive'
+  ///
+  /// In en, this message translates to:
+  /// **'from {amount} a dive'**
+  String diveCenters_prices_fromPerDive(String amount);
+
   /// Dive center price: the name of a dive package that has no name of its own
   ///
   /// In en, this message translates to:
@@ -111605,10 +111611,10 @@ abstract class AppLocalizations {
   /// **'Show dive centers tagged {tag}'**
   String diveCenters_detail_showCentersWith(String tag);
 
-  /// Dive center list sort field: by the center's single-dive price
+  /// Dive center list sort field: by the center's price per dive (its single-dive price, else its cheapest package rate)
   ///
   /// In en, this message translates to:
-  /// **'Single-dive price'**
+  /// **'Price per dive'**
   String get enum_sortField_singleDivePrice;
 
   /// Dive Details card: what the diver paid for this dive on its own

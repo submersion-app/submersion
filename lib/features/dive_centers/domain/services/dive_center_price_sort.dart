@@ -1,13 +1,39 @@
+import 'package:equatable/equatable.dart';
+
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 
-/// Orders single-dive prices for comparing centres (issue #5286). Amounts
-/// never compare across currencies, so prices group by currency first: the
-/// diver's [defaultCurrency] (which a price with no currency is in), then
-/// the others by code. Within a currency the cheaper comes first, and a
-/// centre with no price comes last.
-int compareBySingleDivePrice(
-  DiveCenterPrice? a,
-  DiveCenterPrice? b, {
+/// What one dive costs at a centre, as the centre list shows and sorts it
+/// (issues #5286, #5671): its single-dive price, or for a centre that sells
+/// only packages, the cheapest per-dive rate of those.
+class CenterListPrice extends Equatable {
+  /// The price of one dive, in [currency].
+  final double perDive;
+
+  /// ISO 4217 code; null means the diver's default currency.
+  final String? currency;
+
+  /// Whether [perDive] is a package's rate rather than a single dive's, so
+  /// the list says "from" in front of it.
+  final bool fromPackage;
+
+  const CenterListPrice({
+    required this.perDive,
+    this.currency,
+    this.fromPackage = false,
+  });
+
+  @override
+  List<Object?> get props => [perDive, currency, fromPackage];
+}
+
+/// Orders per-dive prices for comparing centres. Amounts never compare
+/// across currencies, so prices group by currency first: the diver's
+/// [defaultCurrency] (which a price with no currency is in), then the
+/// others by code. Within a currency the cheaper comes first, and a centre
+/// with no price comes last.
+int compareListPrices(
+  CenterListPrice? a,
+  CenterListPrice? b, {
   required String defaultCurrency,
 }) {
   if (a == null || b == null) {
@@ -22,24 +48,40 @@ int compareBySingleDivePrice(
     if (cb == home) return 1;
     return ca.compareTo(cb);
   }
-  return a.amount.compareTo(b.amount);
+  return a.perDive.compareTo(b.perDive);
 }
 
-/// Each centre's single-dive price to show and sort by: of its single-dive
-/// prices, the first by [compareBySingleDivePrice].
-Map<String, DiveCenterPrice> cheapestSingleDiveByCenter(
+/// Each centre's price to show and sort by. A single-dive price wins, the
+/// first of a centre's by [compareListPrices]; a centre with none takes the
+/// first of its package rates the same way. A centre with neither has no
+/// entry.
+Map<String, CenterListPrice> listPriceByCenter(
   Iterable<DiveCenterPrice> prices, {
   required String defaultCurrency,
 }) {
-  final best = <String, DiveCenterPrice>{};
+  final singles = <String, CenterListPrice>{};
+  final packages = <String, CenterListPrice>{};
   for (final p in prices) {
-    if (p.kind != PriceKind.singleDive) continue;
+    // Null for anything that is not dives, and for a package of no dives.
+    final perDive = p.perDiveAmount;
+    if (perDive == null) continue;
+    final fromPackage = p.kind == PriceKind.divePackage;
+    final best = fromPackage ? packages : singles;
+    final candidate = CenterListPrice(
+      perDive: perDive,
+      currency: p.currency,
+      fromPackage: fromPackage,
+    );
     final current = best[p.diveCenterId];
     if (current == null ||
-        compareBySingleDivePrice(p, current, defaultCurrency: defaultCurrency) <
+        compareListPrices(
+              candidate,
+              current,
+              defaultCurrency: defaultCurrency,
+            ) <
             0) {
-      best[p.diveCenterId] = p;
+      best[p.diveCenterId] = candidate;
     }
   }
-  return best;
+  return {...packages, ...singles};
 }

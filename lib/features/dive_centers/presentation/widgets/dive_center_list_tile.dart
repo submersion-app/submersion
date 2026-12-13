@@ -40,8 +40,9 @@ class DiveCenterListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final diveCountAsync = ref.watch(diveCenterDiveCountProvider(center.id));
-    final singleDivePrice = singleDivePriceLabel(
-      ref.watch(singleDivePricesProvider).value?[center.id],
+    final priceLabel = centerListPriceLabel(
+      context.l10n,
+      ref.watch(centerListPricesProvider).value?[center.id],
       ref.watch(defaultCurrencyProvider),
     );
 
@@ -154,11 +155,11 @@ class DiveCenterListTile extends ConsumerWidget {
                     ),
                     error: (e, s) => const SizedBox(),
                   ),
-                  // Its single-dive price, for comparing centres (#5286).
-                  if (singleDivePrice case final price?) ...[
+                  // Its price per dive, for comparing centres (#5286).
+                  if (priceLabel case final label?) ...[
                     const SizedBox(height: Spacing.s4),
                     Text(
-                      context.l10n.diveCenters_prices_perDive(price),
+                      label,
                       key: ValueKey('center-price-${center.id}'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,

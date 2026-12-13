@@ -17,17 +17,19 @@ final diveCenterPricesProvider =
       return repository.getForCenter(centerId);
     });
 
-/// Each centre's single-dive price, for the centre list's tiles and its
-/// price sort (issue #5286), from one query. A centre with no single-dive
-/// price has no entry.
-final singleDivePricesProvider = FutureProvider<Map<String, DiveCenterPrice>>((
+/// Each centre's price per dive, for the centre list's tiles and its price
+/// sort (issues #5286, #5671): its single-dive price, else its cheapest
+/// package rate. A centre with neither has no entry.
+final centerListPricesProvider = FutureProvider<Map<String, CenterListPrice>>((
   ref,
 ) async {
   final repository = ref.watch(diveCenterPriceRepositoryProvider);
   final defaultCurrency = ref.watch(defaultCurrencyProvider);
   ref.invalidateSelfWhen(repository.watchChanges());
-  return cheapestSingleDiveByCenter(
-    await repository.getOfKind(PriceKind.singleDive),
-    defaultCurrency: defaultCurrency,
-  );
+  final singles = await repository.getOfKind(PriceKind.singleDive);
+  final packages = await repository.getOfKind(PriceKind.divePackage);
+  return listPriceByCenter([
+    ...singles,
+    ...packages,
+  ], defaultCurrency: defaultCurrency);
 });

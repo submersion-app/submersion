@@ -72790,6 +72790,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'من $amount للغطسة';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72929,7 +72934,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'سعر الغطسة الواحدة';
+  String get enum_sortField_singleDivePrice => 'سعر الغطسة';
 
   @override
   String get diveLog_edit_row_cost => 'التكلفة';

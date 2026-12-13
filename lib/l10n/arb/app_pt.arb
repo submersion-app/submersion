@@ -20626,6 +20626,7 @@
   "diveCenters_prices_checkedToday": "Verificado hoje",
   "diveCenters_prices_clearAsOf": "Limpar data",
   "diveCenters_prices_perDive": "{amount} por mergulho",
+  "diveCenters_prices_fromPerDive": "a partir de {amount} por mergulho",
   "diveCenters_prices_packageName": "{count, plural, =1{Pacote de {count} mergulho} other{Pacote de {count} mergulhos}}",
   "diveCenters_prices_sheetTitleNew": "Novo preço",
   "diveCenters_prices_sheetTitleEdit": "Editar preço",
