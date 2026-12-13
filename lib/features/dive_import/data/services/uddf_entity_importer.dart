@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show TableUpdate, Value;
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
@@ -3921,8 +3921,11 @@ class UddfEntityImporter {
     // would, and this device keeps what every other one leaves. An importer
     // driven by repositories with no database behind them has none to read.
     final db = DatabaseService.instance.databaseOrNull;
-    if (db != null) {
-      await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds);
+    // Raw SQL, which Drift's streams do not see: tell open screens, as the
+    // sync apply does.
+    if (db != null &&
+        await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds) > 0) {
+      db.notifyUpdates({TableUpdate.onTable(db.dives)});
     }
 
     return _DiveImportResult(
