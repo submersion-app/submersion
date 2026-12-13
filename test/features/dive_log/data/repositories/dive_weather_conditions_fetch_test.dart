@@ -149,6 +149,17 @@ void main() {
       },
     );
 
+    test('replace accepts conditions stored out of order', () async {
+      // A peer or hand edit stored the set out of enum order; the snapshot
+      // the dive page took is canonical, and the two must still match.
+      await insertDive(conditions: '["storm","fog"]');
+      expect(
+        await replace(weatherCode: 3, was: was(conditions: '["fog","storm"]')),
+        isTrue,
+      );
+      expect(await storedConditions(), '["fog","storm"]');
+    });
+
     test('replace is refused when conditions changed meanwhile', () async {
       await insertDive(conditions: '["storm"]');
       expect(await replace(weatherCode: 45, was: was()), isFalse);

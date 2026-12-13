@@ -1702,7 +1702,11 @@ class DiveRepository {
     precipitation: row.precipitation,
     humidity: row.humidity,
     weatherCode: row.weatherCode,
-    weatherConditions: row.weatherConditions,
+    // In the form replacedWeatherOf gives it, so a set stored out of order
+    // (a peer, a hand edit) still matches the snapshot.
+    weatherConditions: encodeWeatherConditions(
+      decodeWeatherConditions(row.weatherConditions),
+    ),
   );
 
   /// Replaces a dive's weather with fetched conditions, for a dive the diver
