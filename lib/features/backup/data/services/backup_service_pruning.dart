@@ -211,8 +211,9 @@ extension BackupServicePruning on BackupService {
   /// record's cloud copy is in this folder. With [holdCloudCopies],
   /// a record with a cloud copy here is left for the next prune. Copies in
   /// other accounts go with their records unless another device than
-  /// [deviceId] has pinned them there (issue #5675). Returns the ids of the
-  /// cloud copies deleted.
+  /// [deviceId] has pinned them there (issue #5675); a record with one in an
+  /// account that cannot be looked up or listed is left for the next prune
+  /// as well. Returns the ids of the cloud copies deleted.
   Future<Set<String>> _pruneOwnHistory(
     List<BackupRecord> toDelete, {
     required bool Function(BackupRecord) here,
@@ -230,6 +231,14 @@ extension BackupServicePruning on BackupService {
           if (r.cloudFileId == null || !here(r)) r,
       ];
     }
+    // The same for a copy in another account (issue #5675), before anything
+    // is deleted: its pins must be read, or the record stays as it is.
+    final pins = _accountPins(deviceId);
+    final ready = <BackupRecord>[];
+    for (final record in toDelete) {
+      if (!await _heldForPins(record, pins)) ready.add(record);
+    }
+    toDelete = ready;
 
     // Cloud copies next, pushed in one batch on a backend that defers
     // deletes (Git). A record goes only after that push: if it fails, the
@@ -276,7 +285,6 @@ extension BackupServicePruning on BackupService {
 
     // Extra copies' deletes (issue #3782) are pushed once per account below.
     final extraFlushes = Set<CloudStorageProvider>.identity();
-    final keepPinned = _keepPinnedCopies(deviceId);
     for (final record in toDelete) {
       if (!cloudPushed && record.cloudFileId != null) continue;
       try {
@@ -284,7 +292,7 @@ extension BackupServicePruning on BackupService {
           record,
           deleteCloud: false,
           extraFlushes: extraFlushes,
-          keepCopy: keepPinned,
+          pins: pins,
         );
       } catch (e, st) {
         // Best-effort: pruning is a side effect of the operation that

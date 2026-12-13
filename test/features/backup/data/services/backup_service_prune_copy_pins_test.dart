@@ -188,11 +188,59 @@ void main() {
     expect(former.names, isNot(contains(_name)));
   });
 
-  test('an account whose pins cannot be read keeps its copy', () async {
+  // Review of #5681: a copy whose account's pins cannot be read is neither
+  // deleted nor forgotten. Its record stays, cloud-only, for the next
+  // prune, as one whose copy in the main folder cannot be checked does.
+  test('an account whose pins cannot be read holds the backup', () async {
     await seed();
     former.unreadable = true;
 
     await service().pruneOldBackups(0);
+
+    expect(former.names, [_name]);
+    expect(extra.names, [_name]);
+    final held = preferences.getHistory().single;
+    expect(held.localPath, isNull);
+    expect(File(p.join(folder.path, _name)).existsSync(), isFalse);
+
+    former.unreadable = false;
+    await service().pruneOldBackups(0);
+
+    expect(former.names, isEmpty);
+    expect(extra.names, isEmpty);
+    expect(preferences.getHistory(), isEmpty);
+  });
+
+  test('a roster that cannot be read holds the backup', () async {
+    await seed();
+
+    await BackupService(
+      dbAdapter: _Adapter(),
+      preferences: preferences,
+      cloudProvider: current,
+      syncRepository: _Sync(),
+      copyAccountId: 'new-row',
+      extraCopies: [ExtraCopyDestination('x-row', extra)],
+      copyAccountResolver: (_) async => throw StateError('closed (test)'),
+    ).pruneOldBackups(0);
+
+    expect(former.names, [_name]);
+    expect(extra.names, [_name]);
+    expect(preferences.getHistory(), hasLength(1));
+  });
+
+  test('an account gone from the roster does not hold the backup', () async {
+    await seed();
+
+    await BackupService(
+      dbAdapter: _Adapter(),
+      preferences: preferences,
+      cloudProvider: current,
+      syncRepository: _Sync(),
+      copyAccountId: 'new-row',
+      extraCopies: [ExtraCopyDestination('x-row', extra)],
+      copyAccountResolver: (_) async => null,
+    ).pruneOldBackups(0);
 
     expect(former.names, [_name]);
     expect(extra.names, isEmpty);

@@ -1517,13 +1517,13 @@ class BackupService {
   /// [deleteBackup]. Without [deleteCloud] the cloud copy is left to the
   /// caller, which has already deleted it (pruning batches those deletes).
   /// With [extraFlushes], the extra copies' deletes are left for the caller
-  /// to push, as [_deleteExtraCopies] says, and [keepCopy] keeps the copies
-  /// outside the main folder that pruning must leave.
+  /// to push, as [_deleteExtraCopies] says, and [pins] keeps the copies
+  /// outside the main folder another device has pinned.
   Future<void> _deleteBackup(
     BackupRecord record, {
     required bool deleteCloud,
     Set<CloudStorageProvider>? extraFlushes,
-    _KeepCopy? keepCopy,
+    _AccountPins? pins,
   }) async {
     _log.info('Deleting backup: ${record.filename}');
 
@@ -1553,13 +1553,9 @@ class BackupService {
     await _deleteMainCopyElsewhere(
       record,
       deferFlushTo: extraFlushes,
-      keep: keepCopy,
+      pins: pins,
     );
-    await _deleteExtraCopies(
-      record,
-      deferFlushTo: extraFlushes,
-      keep: keepCopy,
-    );
+    await _deleteExtraCopies(record, deferFlushTo: extraFlushes, pins: pins);
 
     // Remove from history
     await _preferences.removeRecord(record.id);
