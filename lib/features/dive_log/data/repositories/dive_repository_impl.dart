@@ -391,6 +391,15 @@ class DiveRepository {
     ...measuredRuntimeTickTables,
   };
 
+  /// The tables [getRecords] reads before any filter joins: the
+  /// [statisticsTickTables] plus `dive_derived_metrics`, whose in-water
+  /// temperature ranks the Warmest dive (issue #5579), so the record follows
+  /// the sweep that fills it in.
+  static const Set<String> recordsTickTables = {
+    ...statisticsTickTables,
+    'dive_derived_metrics',
+  };
+
   /// The tables a dive comparison reads, by SQL name: the dive and its site
   /// for the label, the series and source rows for the profile. Narrower than
   /// the detail tick, so viewing a photo elsewhere does not reload the
@@ -5115,23 +5124,33 @@ class DiveRepository {
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
-      // Coldest dive
+      // Coldest dive, by the temperature its page shows: the stored one,
+      // else the profile's coldest reading (issues #5273, #5663).
       final coldestResult = await _db.customSelect('''
-      SELECT d.*, s.name as site_name
+      SELECT d.*, s.name as site_name,
+        ${_coldestTempOf('cdm.profile_min_temp_c')} as coldest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
-      WHERE d.water_temp IS NOT NULL $diverFilter $filterClause
-      ORDER BY d.water_temp ASC
+      LEFT JOIN dive_derived_metrics cdm ON cdm.dive_id = d.id
+      WHERE coldest_temp IS NOT NULL $diverFilter $filterClause
+      ORDER BY coldest_temp ASC
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
-      // Warmest dive
+      // Warmest dive, by the water the dive was spent in: the stored water
+      // temperature is the coldest reading, which for a dive that warms
+      // with depth is the moment at the surface (issue #5579). A dive with
+      // no profile, or not yet swept, keeps its stored temperature.
+      // The metrics row is joined once rather than looked up per reference:
+      // the alias below is evaluated again by the WHERE and the ORDER BY.
       final warmestResult = await _db.customSelect('''
-      SELECT d.*, s.name as site_name
+      SELECT d.*, s.name as site_name,
+        ${_warmestTempOf('wdm.in_water_temp_c')} as warmest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
-      WHERE d.water_temp IS NOT NULL $diverFilter $filterClause
-      ORDER BY d.water_temp DESC
+      LEFT JOIN dive_derived_metrics wdm ON wdm.dive_id = d.id
+      WHERE warmest_temp IS NOT NULL $diverFilter $filterClause
+      ORDER BY warmest_temp DESC
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
@@ -5173,10 +5192,10 @@ class DiveRepository {
             ? _mapRecordRow(longestResult)
             : null,
         coldestDive: coldestResult != null
-            ? _mapRecordRow(coldestResult)
+            ? _mapRecordRow(coldestResult, waterTempColumn: 'coldest_temp')
             : null,
         warmestDive: warmestResult != null
-            ? _mapRecordRow(warmestResult)
+            ? _mapRecordRow(warmestResult, waterTempColumn: 'warmest_temp')
             : null,
         firstDive: firstResult != null ? _mapRecordRow(firstResult) : null,
         lastDive: lastResult != null ? _mapRecordRow(lastResult) : null,
@@ -5194,7 +5213,13 @@ class DiveRepository {
     }
   }
 
-  DiveRecord _mapRecordRow(QueryRow row) {
+  /// [waterTempColumn] names the column the record's temperature is read
+  /// from: the Warmest and Coldest dives show the temperature they were
+  /// ranked by.
+  DiveRecord _mapRecordRow(
+    QueryRow row, {
+    String waterTempColumn = 'water_temp',
+  }) {
     return DiveRecord(
       diveId: row.data['id'] as String,
       diveNumber: row.data['dive_number'] as int?,
@@ -5211,9 +5236,28 @@ class DiveRepository {
         final int seconds => Duration(seconds: seconds),
         _ => null,
       },
-      waterTemp: row.data['water_temp'] as double?,
+      waterTemp: row.data[waterTempColumn] as double?,
     );
   }
+
+  /// The temperature the Coldest dive record ranks the `dives` row aliased
+  /// `d` by, given [profileMin], an SQL expression for its
+  /// `dive_derived_metrics.profile_min_temp_c`: the stored water
+  /// temperature, else the profile's coldest reading, the Min Temp the dive
+  /// page shows either way (issues #5273, #5663).
+  static String _coldestTempOf(String profileMin) =>
+      '(COALESCE(d.water_temp, $profileMin))';
+
+  /// The temperature the Warmest dive record ranks the `dives` row aliased
+  /// `d` by, given [inWater], an SQL expression for its
+  /// `dive_derived_metrics.in_water_temp_c`: the water its profile says the
+  /// dive was spent in, or its stored water temperature when that is warmer
+  /// (a hand-entered value, or a computer's own summary), so the record
+  /// never reads colder than the dive's page. Either alone when the other is
+  /// missing (issue #5579).
+  static String _warmestTempOf(String inWater) =>
+      '(MAX(COALESCE($inWater, d.water_temp), '
+      'COALESCE(d.water_temp, $inWater)))';
 
   /// Number of dives strictly after [since] (dashboard month / year-to-date
   /// counters): one COUNT statement instead of hydrating every dive.
@@ -5316,7 +5360,11 @@ class DiveRepository {
             'SELECT d.id FROM dives d WHERE $where $diverFilter '
             'ORDER BY $orderBy LIMIT 1',
             variables: vars,
-            readsFrom: {_db.dives, _db.diveProfileSeries},
+            readsFrom: {
+              _db.dives,
+              _db.diveProfileSeries,
+              _db.diveDerivedMetricsRows,
+            },
           )
           .getSingleOrNull();
       return row?.read<String>('id');
@@ -5344,13 +5392,22 @@ class DiveRepository {
         )
         .getSingleOrNull();
     final longestId = longestRow?.read<String>('id');
+    // The winner statement has no join, so the metrics row is looked up.
+    final coldestTemp = _coldestTempOf(
+      '(SELECT m.profile_min_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)',
+    );
     final coldestId = await winner(
-      'd.water_temp IS NOT NULL',
-      'd.water_temp ASC, $_recencyTieBreak',
+      '$coldestTemp IS NOT NULL',
+      '$coldestTemp ASC, $_recencyTieBreak',
+    );
+    final warmestTemp = _warmestTempOf(
+      '(SELECT m.in_water_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)',
     );
     final warmestId = await winner(
-      'd.water_temp IS NOT NULL',
-      'd.water_temp DESC, $_recencyTieBreak',
+      '$warmestTemp IS NOT NULL',
+      '$warmestTemp DESC, $_recencyTieBreak',
     );
 
     // On a count tie, keep the site whose most recent dive is latest -- the
