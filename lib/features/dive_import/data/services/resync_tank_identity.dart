@@ -330,6 +330,12 @@ class ResyncTankPairing {
 /// rules, with [removed], the cylinders the diver removed as rows (issue
 /// #5520). A stored cylinder always comes first, so one the diver added
 /// back takes its tank from the record of its removal.
+///
+/// Last, a parser fix to one cylinder's mix: when the only file cylinder
+/// left and the only stored one left share an order, and only their gas
+/// kept them apart, they are one cylinder whose mix the file corrects. Gas
+/// tells cylinders apart only while every stored mix is listed, and a mix
+/// another cylinder also breathes is listed though this one's changed.
 Future<ResyncTankPairing> pairResyncTanks(
   AppDatabase db, {
   required String diveId,
@@ -382,9 +388,34 @@ Future<ResyncTankPairing> pairResyncTanks(
     starts: starts,
     gases: gases,
   );
+  final fileLeft = [
+    for (final i in allIndexes)
+      if (!stored.placed.containsKey(i) && !removedPass.placed.containsKey(i))
+        i,
+  ];
+  final rowsLeft = [
+    for (final row in existing)
+      if (!stored.placed.values.any((taken) => taken.id == row.id)) row,
+  ];
+  final corrected =
+      fileLeft.length == 1 &&
+          rowsLeft.length == 1 &&
+          !removedPass.leftUnplaced &&
+          tanksData[fileLeft.single]['order'] == rowsLeft.single.tankOrder &&
+          !contradictsStoredCylinder(
+            rowsLeft.single,
+            serials[fileLeft.single],
+            starts[fileLeft.single],
+          )
+      ? (index: fileLeft.single, row: rowsLeft.single)
+      : null;
+  final placed = {
+    ...stored.placed,
+    if (corrected != null) corrected.index: corrected.row,
+  };
   return ResyncTankPairing(
-    matched: [for (final i in allIndexes) stored.placed[i]],
-    storedLeftUnplaced: stored.leftUnplaced,
+    matched: [for (final i in allIndexes) placed[i]],
+    storedLeftUnplaced: stored.leftUnplaced && corrected == null,
     serials: serials,
     starts: starts,
     cylinderNumbers: {

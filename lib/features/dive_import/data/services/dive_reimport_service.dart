@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -918,6 +920,23 @@ class DiveReimportService {
       removed: _removedRows(record, diveId),
     );
     final newlyRemoved = <RemovedCylinder>[];
+    // A cylinder the file adds sits at the file's order, unless a stored
+    // cylinder already holds it (one the diver reordered or added): then it
+    // goes after every stored cylinder and file order, as a re-parse places
+    // one, so no two cylinders share a number.
+    final storedOrders = {
+      for (final row in await (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(diveId))).get())
+        row.tankOrder,
+    };
+    var lastOrder = [
+      ...storedOrders,
+      for (var i = 0; i < tanksData.length; i++)
+        tanksData[i]['order'] as int? ?? i,
+    ].fold(-1, math.max);
+    int orderFor(int order) =>
+        storedOrders.contains(order) ? ++lastOrder : order;
     // The import's tank defaults, read once and only if a cylinder is added.
     Future<ResyncTankDefaults?>? tankDefaults;
     // A file cylinder left unplaced because a stored or removed cylinder
@@ -1048,7 +1067,7 @@ class DiveReimportService {
               DiveTanksCompanion.insert(
                 id: newId,
                 diveId: diveId,
-                tankOrder: Value(t['order'] as int? ?? i),
+                tankOrder: Value(orderFor(t['order'] as int? ?? i)),
                 tankName: Value.absentIfNull(_asString(spec['name'])),
                 presetName: Value.absentIfNull(_asString(spec['presetName'])),
                 volume: Value.absentIfNull(_positive(spec['volume'])),
