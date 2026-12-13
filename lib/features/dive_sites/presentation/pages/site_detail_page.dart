@@ -107,6 +107,7 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
@@ -423,12 +424,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ],
           RecordCardFrame<DiveSite>(
             card: siteHeaderCard,
-            child: SiteDetailHeader(
-              site: site,
-              types: _heldList(siteTypesList),
-              // The header block's editor reviews the offer.
-              offerReviewable: false,
-              showOffer: !_catalogueReviewed(),
+            child: _followingSitting(
+              (context) => SiteDetailHeader(
+                site: site,
+                types: _heldList(siteTypesList),
+                // The header block's editor reviews the offer.
+                offerReviewable: false,
+                showOffer: !_catalogueReviewed(),
+              ),
             ),
           ),
           ?_sharedWithLine(context, site),
@@ -1273,7 +1276,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   }
 
   /// The site's types as one Location row, in the order they were picked,
-  /// or "Not set" like the rows around it.
+  /// or "Not set" like the rows around it: those held for Save once the
+  /// diver has changed them on this card (issue #5693).
   Widget _buildSiteTypesRow(
     BuildContext context,
     WidgetRef ref,
@@ -1281,7 +1285,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   ) {
     final l10n = context.l10n;
     final types =
-        ref.watch(siteTypesForSiteProvider(site.id)).value ?? const [];
+        _heldList(siteTypesList) ??
+        ref.watch(siteTypesForSiteProvider(site.id)).value ??
+        const [];
     return _buildDetailRow(
       context,
       Icons.category_outlined,

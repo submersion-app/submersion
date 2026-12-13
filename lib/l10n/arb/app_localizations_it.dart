@@ -2469,6 +2469,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossibile annullare la modifica.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud non è disponibile. Accedi a iCloud nelle impostazioni del dispositivo.';
 
@@ -13866,6 +13870,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Impossibile salvare le modifiche. Riprova.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossibile annullare la modifica.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -31819,6 +31827,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Suggerisce le specie nelle tue foto. Funziona su questo dispositivo. Le tue foto non lo lasciano mai.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installa ffmpeg per identificare le specie anche nei tuoi video.';
+
+  @override
   String get settings_speciesId_model => 'Modello';
 
   @override
@@ -42882,6 +42894,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Precipitazioni';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get diveLog_edit_label_humidity => 'Umidità';
 
   @override
@@ -42922,6 +42937,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Precipitazioni';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Condizioni meteo';
 
   @override
   String get diveLog_detail_label_humidity => 'Umidità';
@@ -42995,6 +43013,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Grandine';
+
+  @override
+  String get enum_weatherCondition_fog => 'Nebbia';
+
+  @override
+  String get enum_weatherCondition_haze => 'Foschia';
+
+  @override
+  String get enum_weatherCondition_storm => 'Tempesta';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Temporale';
 
   @override
   String get columnConfig_title => 'Campi elenco dettagli immersioni';
@@ -49674,6 +49704,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitazioni';
 
   @override
+  String get enum_diveField_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get enum_diveField_humidity => 'Umidità';
 
   @override
@@ -49861,6 +49894,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Condizioni';
 
   @override
   String get enum_diveField_humidity_short => 'Umid.';
@@ -56717,6 +56753,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Bozza di immersione a $siteName';
   }
@@ -61788,6 +61834,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pioggia, neve e altre precipitazioni nelle tue immersioni';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'Condizioni meteo';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Nebbia, foschia e tempeste nelle tue immersioni; un\'immersione con più condizioni conta per ciascuna';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Velocità del vento';
 
   @override
@@ -64332,6 +64385,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_exposureProtection => 'Protezione termica';
 
   @override
+  String get query_dives_weatherConditions => 'Condizioni meteo';
+
+  @override
   String get query_dives_favorite => 'Preferita';
 
   @override
@@ -65244,6 +65300,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Dopo aver creato un sito a mano';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Dopo aver modificato un\'immersione';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Dopo aver modificato un sito';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Solo quando la esegui';
 
   @override
@@ -65442,6 +65505,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_field_precipitation => 'precipitazioni';
 
   @override
+  String get rules_field_weatherConditions => 'condizioni meteo';
+
+  @override
   String get rules_field_humidity => 'umidità';
 
   @override
@@ -65534,6 +65600,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'Puoi sempre eseguire una regola da solo, dalla pagina Regole o sugli elementi selezionati.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione. Aggiungi una condizione perché venga eseguita dopo le modifiche.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Dopo una modifica, una regola viene eseguita solo quando il salvataggio rende vera la sua condizione o quando si registra un\'immersione pianificata. Aggiungi una condizione perché venga eseguita dopo le altre modifiche.';
 
   @override
   String get rules_edit_if => 'Se';
@@ -65811,6 +65885,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Creato a mano';
 
   @override
+  String get rules_history_triggerEdited => 'Modificato a mano';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Eseguita a mano su tutto';
 
   @override
@@ -65910,6 +65987,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Le regole hanno modificato questi siti: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Le regole hanno modificato queste immersioni: $rules';
   }
 
   @override
@@ -70651,7 +70733,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Immersioni recenti';
 
   @override
-  String get dashboard_panel_colSite => 'Sito';
+  String get dashboard_panel_colDive => 'Immersione';
 
   @override
   String get dashboard_panel_colDate => 'Data';
@@ -71641,6 +71723,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '$amount a immersione';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'da $amount a immersione';
   }
 
   @override

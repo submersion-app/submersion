@@ -1479,6 +1479,8 @@
       }
     }
   },
+  "diveLog_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveLog_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails"},
   "settings_cloudSync_error_icloudSignedOut": "iCloud is not available. Please sign in to iCloud in your device settings.",
   "settings_cloudSync_error_icloudUnknown": "Couldn't reach iCloud. Please try again.",
   "settings_cloudSync_error_icloudUnsupported": "iCloud sync isn't available in this build of Submersion. Use S3 sync, or the App Store version.",
@@ -8410,6 +8412,8 @@
   "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
   "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
   "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveSites_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails"},
   "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",
@@ -18623,7 +18627,7 @@
   "settings_speciesId_entrySubtitle": "Suggest the species in your photos and videos",
   "settings_speciesId_entrySubtitlePhotos": "Suggest the species in your photos",
   "@settings_speciesId_entrySubtitlePhotos": {
-    "description": "The settings entry subtitle on Linux, where the app has no video player and only photos are looked at."
+    "description": "The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at."
   },
   "speciesId_downloadPrompt_title": "Identify species in your photos and videos",
   "speciesId_downloadPrompt_titlePhotos": "Identify species in your photos",
@@ -18640,6 +18644,10 @@
   "settings_speciesId_introPhotos": "Suggests the species in your photos. Runs on this device. Your photos never leave it.",
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
+  },
+  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "@settings_speciesId_linuxFfmpegHint": {
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
@@ -25958,6 +25966,10 @@
   "diveLog_edit_label_windDirection": "Wind Direction",
   "diveLog_edit_label_cloudCover": "Cloud Cover",
   "diveLog_edit_label_precipitation": "Precipitation",
+  "diveLog_edit_label_weatherConditions": "Weather Conditions",
+  "@diveLog_edit_label_weatherConditions": {
+    "description": "Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor"
+  },
   "diveLog_edit_label_humidity": "Humidity",
   "diveLog_edit_label_weatherDescription": "Weather Description",
   "diveLog_edit_button_fetchWeather": "Fetch Weather",
@@ -25971,6 +25983,10 @@
   "diveLog_detail_label_windDirection": "Wind Direction",
   "diveLog_detail_label_cloudCover": "Cloud Cover",
   "diveLog_detail_label_precipitation": "Precipitation",
+  "diveLog_detail_label_weatherConditions": "Weather Conditions",
+  "@diveLog_detail_label_weatherConditions": {
+    "description": "Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail"
+  },
   "diveLog_detail_label_humidity": "Humidity",
   "diveLog_detail_label_weatherDescription": "Description",
   "diveLog_detail_weatherSourceOpenMeteo": "via Open-Meteo",
@@ -25993,6 +26009,22 @@
   "enum_precipitation_snow": "Snow",
   "enum_precipitation_sleet": "Sleet",
   "enum_precipitation_hail": "Hail",
+  "enum_weatherCondition_fog": "Fog",
+  "@enum_weatherCondition_fog": {
+    "description": "A weather condition on a dive: fog"
+  },
+  "enum_weatherCondition_haze": "Haze",
+  "@enum_weatherCondition_haze": {
+    "description": "A weather condition on a dive: haze (dry, hazy air)"
+  },
+  "enum_weatherCondition_storm": "Storm",
+  "@enum_weatherCondition_storm": {
+    "description": "A weather condition on a dive: storm (strong wind)"
+  },
+  "enum_weatherCondition_thunderstorm": "Thunderstorm",
+  "@enum_weatherCondition_thunderstorm": {
+    "description": "A weather condition on a dive: thunderstorm"
+  },
   "columnConfig_title": "Dive Details List Fields",
   "columnConfig_viewMode": "View Mode",
   "columnConfig_visibleColumns": "Visible Columns",
@@ -30756,6 +30788,10 @@
   "enum_diveField_windSpeed": "Wind Speed",
   "enum_diveField_cloudCover": "Cloud Cover",
   "enum_diveField_precipitation": "Precipitation",
+  "enum_diveField_weatherConditions": "Weather Conditions",
+  "@enum_diveField_weatherConditions": {
+    "description": "Dive list column: the weather conditions (fog, haze, storm, thunderstorm)"
+  },
   "enum_diveField_humidity": "Humidity",
   "enum_diveField_weatherDescription": "Weather",
   "enum_diveField_surfaceConditions": "Surface Conditions",
@@ -30819,6 +30855,10 @@
   "enum_diveField_windSpeed_short": "Wind",
   "enum_diveField_cloudCover_short": "Cloud",
   "enum_diveField_precipitation_short": "Precip",
+  "enum_diveField_weatherConditions_short": "Conditions",
+  "@enum_diveField_weatherConditions_short": {
+    "description": "Short dive list column header for the weather conditions"
+  },
   "enum_diveField_humidity_short": "Humid",
   "tableEditor_skip_ambiguousRow": "{key} names more than one row",
   "@tableEditor_skip_ambiguousRow": {"placeholders": {"key": {"type": "String"}}},
@@ -33420,6 +33460,10 @@
   "diveLog_listPage_semanticsDiveAtSite": "Dive {diveNumber} at {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
   "@diveLog_listPage_siteWithCountry": {"description": "A dive row's site with its country, for the screen-reader label when the row shows the country only as a flag (issue #5001).", "placeholders": {"siteName": {"type": "String"}, "country": {"type": "String"}}},
+  "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
+  "@diveLog_listPage_semanticsNamedDive": {"description": "A named dive row's screen-reader label: the dive's name, then the row's usual label (such as \"Dive 29 at San Francisco Wall\"), so the name is heard first, as the card shows it (issue #5470).", "placeholders": {"diveName": {"type": "String"}, "label": {"type": "String"}}},
+  "diveLog_listPage_dateAfterSite": "· {date}",
+  "@diveLog_listPage_dateAfterSite": {"description": "The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in \"San Francisco Wall · Nov 8, 2026\". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).", "placeholders": {"date": {"type": "String"}}},
   "diveLog_listPage_semanticsDraftDiveAtSite": "Draft dive at {siteName}",
   "@diveLog_listPage_semanticsDraftDiveAtSite": {
     "placeholders": {
@@ -36760,6 +36804,14 @@
   "@insights_conditions_precipitation_subtitle": {
     "description": "Subtitle of the precipitation card"
   },
+  "insights_conditions_weatherConditions_title": "Weather Conditions",
+  "@insights_conditions_weatherConditions_title": {
+    "description": "Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)"
+  },
+  "insights_conditions_weatherConditions_subtitle": "Fog, haze and storms on your dives; a dive with several counts under each",
+  "@insights_conditions_weatherConditions_subtitle": {
+    "description": "Subtitle of the weather conditions card; a dive with more than one condition is counted once under each"
+  },
   "insights_conditions_windSpeed_title": "Wind Speed",
   "@insights_conditions_windSpeed_title": {
     "description": "Title of the card counting dives per wind-speed band"
@@ -38403,6 +38455,10 @@
   "@query_dives_exitMethod": {"description": "Field label in the query builder"},
   "query_dives_exposureProtection": "Exposure protection",
   "@query_dives_exposureProtection": {"description": "Field label in the query builder"},
+  "query_dives_weatherConditions": "Weather conditions",
+  "@query_dives_weatherConditions": {
+    "description": "Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)"
+  },
   "query_dives_favorite": "Favorite",
   "@query_dives_favorite": {"description": "Field label in the query builder"},
   "query_dives_gasCount": "Number of cylinders",
@@ -38974,6 +39030,10 @@
   "@rules_trigger_afterManualDive": {"description": "Rule trigger: runs when a hand-logged dive is first saved"},
   "rules_trigger_afterManualSite": "After creating a site by hand",
   "@rules_trigger_afterManualSite": {"description": "Rule trigger: runs when a site created by hand is first saved"},
+  "rules_trigger_afterEditDive": "After editing a dive",
+  "@rules_trigger_afterEditDive": {"description": "Rule trigger: runs when a saved edit makes a dive newly match the rule"},
+  "rules_trigger_afterEditSite": "After editing a site",
+  "@rules_trigger_afterEditSite": {"description": "Rule trigger: runs when a saved edit makes a site newly match the rule"},
   "rules_trigger_onDemandOnly": "Only when you run it",
   "@rules_trigger_onDemandOnly": {"description": "Shown for a rule with no automatic trigger"},
   "rules_trigger_off": "Off: runs only from its own menu",
@@ -39092,6 +39152,10 @@
   "@rules_field_cloudCover": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_precipitation": "precipitation",
   "@rules_field_precipitation": {"description": "Lower-case dive field name used in rule actions and change lists"},
+  "rules_field_weatherConditions": "weather conditions",
+  "@rules_field_weatherConditions": {
+    "description": "Rule action field: the weather conditions of a dive, in a sentence"
+  },
   "rules_field_humidity": "humidity",
   "@rules_field_humidity": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_weatherDescription": "weather description",
@@ -39154,6 +39218,10 @@
   "@rules_edit_whenRuns": {"description": "Header above a rule's trigger checkboxes"},
   "rules_edit_runNote": "You can always run a rule yourself, from the Rules page or on selected items.",
   "@rules_edit_runNote": {"description": "Note under a rule's trigger checkboxes"},
+  "rules_edit_afterEditNoCondition": "On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.",
+  "@rules_edit_afterEditNoCondition": {"description": "Note under a rule's trigger checkboxes when it runs after edits but has no condition"},
+  "rules_edit_afterEditNoConditionDive": "On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.",
+  "@rules_edit_afterEditNoConditionDive": {"description": "Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it"},
   "rules_edit_if": "If",
   "@rules_edit_if": {"description": "Header above a rule's condition"},
   "rules_edit_then": "Then",
@@ -39258,6 +39326,8 @@
   "@rules_history_triggerImportedFrom": {"description": "History: a run started by an import from a named source", "placeholders": {"source": {"type": "String"}}},
   "rules_history_triggerCreatedByHand": "Created by hand",
   "@rules_history_triggerCreatedByHand": {"description": "History: a run started by creating a dive or site by hand"},
+  "rules_history_triggerEdited": "Edited by hand",
+  "@rules_history_triggerEdited": {"description": "History: a run started by saving an edit to a dive or site"},
   "rules_history_triggerOnDemandAll": "Run by hand on everything",
   "@rules_history_triggerOnDemandAll": {"description": "History: a run started from the Rules page"},
   "rules_history_triggerOnDemandSelection": "Run on a selection",
@@ -39300,6 +39370,8 @@
   "@rules_create_changedSite": {"description": "Snackbar after rules changed a site created by hand", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_changedSites": "Rules changed these sites: {rules}",
   "@rules_create_changedSites": {"description": "Snackbar after rules changed several sites created by hand", "placeholders": {"rules": {"type": "String"}}},
+  "rules_create_changedDives": "Rules changed these dives: {rules}",
+  "@rules_create_changedDives": {"description": "Line in a bulk edit snackbar naming the rules that then changed the edited dives", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_details": "Details",
   "@rules_create_details": {"description": "Snackbar action that opens what the rules changed"},
   "rules_create_failed": "Saved, but your rules could not run.",
@@ -41005,7 +41077,8 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Recent dives",
-  "dashboard_panel_colSite": "Site",
+  "dashboard_panel_colDive": "Dive",
+  "@dashboard_panel_colDive": {"description": "Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470)."},
   "dashboard_panel_colDate": "Date",
   "dashboard_panel_colDepth": "Depth",
   "dashboard_panel_colTime": "Time",
@@ -41394,7 +41467,9 @@
   "diveCenters_prices_clearAsOf": "Clear date",
   "@diveCenters_prices_clearAsOf": {"description": "Dive center price card editor: removes the prices' as-of date"},
   "diveCenters_prices_perDive": "{amount} a dive",
-  "@diveCenters_prices_perDive": {"description": "Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "@diveCenters_prices_perDive": {"description": "What one dive costs: under a package on the dive center price card, and the center's single-dive price on the dive center list, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "diveCenters_prices_fromPerDive": "from {amount} a dive",
+  "@diveCenters_prices_fromPerDive": {"description": "Dive center list: the cheapest per-dive rate of a center's dive packages, shown when it has no single-dive price, e.g. 'from €35.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
   "diveCenters_prices_packageName": "{count, plural, =1{{count}-dive package} other{{count}-dive package}}",
   "@diveCenters_prices_packageName": {"description": "Dive center price: the name of a dive package that has no name of its own", "placeholders": {"count": {"type": "int"}}},
   "diveCenters_prices_sheetTitleNew": "New price",
@@ -41437,8 +41512,8 @@
   "@query_centers_tags": {"description": "Query language: a dive center's tags relation"},
   "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
   "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}},
-  "enum_sortField_singleDivePrice": "Single-dive price",
-  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"},
+  "enum_sortField_singleDivePrice": "Price per dive",
+  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's price per dive (its single-dive price, else its cheapest package rate)"},
   "diveLog_edit_row_cost": "Cost",
   "@diveLog_edit_row_cost": {"description": "Dive Details card: what the diver paid for this dive on its own"},
   "diveLog_edit_row_costCurrency": "Currency",

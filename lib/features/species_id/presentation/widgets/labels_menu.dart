@@ -49,8 +49,7 @@ marineLifeLabelsAction(
       marineLifeLabelsShown &&
       (item.mediaType == MediaType.photo ||
           (item.mediaType == MediaType.video &&
-              item.sourceType != MediaSourceType.serviceConnector &&
-              videoLabelsShown(defaultTargetPlatform)));
+              item.sourceType != MediaSourceType.serviceConnector));
   final on = ref.watch(labelModeNotifierProvider) != LabelMode.off;
   if (!applies) {
     return (onPressed: null, on: on, ring: null, tone: null, status: null);

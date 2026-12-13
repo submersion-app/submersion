@@ -2459,6 +2459,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'Az iCloud nem érhető el. Jelentkezz be az iCloudba a készülék beállításaiban.';
 
@@ -13832,6 +13836,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Nem sikerült menteni a módosításokat. Próbáld újra.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -31643,6 +31651,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
+
+  @override
   String get settings_speciesId_model => 'Modell';
 
   @override
@@ -42636,6 +42648,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Csapadék';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get diveLog_edit_label_humidity => 'Páratartalom';
 
   @override
@@ -42675,6 +42690,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Csapadék';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Időjárási jelenségek';
 
   @override
   String get diveLog_detail_label_humidity => 'Páratartalom';
@@ -42748,6 +42766,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Jégeső';
+
+  @override
+  String get enum_weatherCondition_fog => 'Köd';
+
+  @override
+  String get enum_weatherCondition_haze => 'Pára';
+
+  @override
+  String get enum_weatherCondition_storm => 'Vihar';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Zivatar';
 
   @override
   String get columnConfig_title => 'Merülési lista mezői';
@@ -49389,6 +49419,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveField_precipitation => 'Csapadék';
 
   @override
+  String get enum_diveField_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get enum_diveField_humidity => 'Páratartalom';
 
   @override
@@ -49576,6 +49609,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Csap.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Jelenségek';
 
   @override
   String get enum_diveField_humidity_short => 'Pára';
@@ -56392,6 +56428,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Merülésvázlat itt: $siteName';
   }
@@ -61433,6 +61479,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Eső, hó és egyéb csapadék merüléseid során';
 
   @override
+  String get insights_conditions_weatherConditions_title =>
+      'Időjárási jelenségek';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Köd, pára és vihar a merüléseiden; a több jelenséggel járó merülés mindegyiknél számít';
+
+  @override
   String get insights_conditions_windSpeed_title => 'Szélsebesség';
 
   @override
@@ -63966,6 +64020,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_exposureProtection => 'Hővédelem';
 
   @override
+  String get query_dives_weatherConditions => 'Időjárási jelenségek';
+
+  @override
   String get query_dives_favorite => 'Kedvenc';
 
   @override
@@ -64875,6 +64932,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Helyszín kézi létrehozása után';
 
   @override
+  String get rules_trigger_afterEditDive => 'Merülés szerkesztése után';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Helyszín szerkesztése után';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Csak ha te futtatod';
 
   @override
@@ -65071,6 +65134,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_field_precipitation => 'csapadék';
 
   @override
+  String get rules_field_weatherConditions => 'időjárási jelenségek';
+
+  @override
   String get rules_field_humidity => 'páratartalom';
 
   @override
@@ -65163,6 +65229,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'A szabályt bármikor magad is futtathatod a Szabályok oldalon vagy a kijelölt elemeken.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét. Adj meg feltételt, hogy szerkesztések után fusson.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét, vagy ha egy tervezett merülést rögzítesz. Adj meg feltételt, hogy más szerkesztések után is fusson.';
 
   @override
   String get rules_edit_if => 'Ha';
@@ -65438,6 +65512,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Kézzel létrehozva';
 
   @override
+  String get rules_history_triggerEdited => 'Kézzel szerkesztve';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Kézzel futtatva mindenre';
 
   @override
@@ -65535,6 +65612,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'A szabályok módosították ezeket a helyszíneket: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'A szabályok módosították ezeket a merüléseket: $rules';
   }
 
   @override
@@ -70233,7 +70315,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Legutóbbi merülések';
 
   @override
-  String get dashboard_panel_colSite => 'Hely';
+  String get dashboard_panel_colDive => 'Merülés';
 
   @override
   String get dashboard_panel_colDate => 'Dátum';
@@ -71225,6 +71307,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'már $amount merülésenként';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71342,7 +71429,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'Egyszeri merülés ára';
+  String get enum_sortField_singleDivePrice => 'Merülésenkénti ár';
 
   @override
   String get diveLog_edit_row_cost => 'Költség';

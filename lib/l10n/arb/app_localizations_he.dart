@@ -2429,6 +2429,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.';
 
@@ -13567,6 +13570,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'לא ניתן היה לשמור את השינויים. נסו שוב.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -31030,6 +31036,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.';
 
   @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
+
+  @override
   String get settings_speciesId_model => 'מודל';
 
   @override
@@ -41841,6 +41851,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'משקעים';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get diveLog_edit_label_humidity => 'לחות';
 
   @override
@@ -41880,6 +41893,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'משקעים';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get diveLog_detail_label_humidity => 'לחות';
@@ -41951,6 +41967,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ברד';
+
+  @override
+  String get enum_weatherCondition_fog => 'ערפל';
+
+  @override
+  String get enum_weatherCondition_haze => 'אובך';
+
+  @override
+  String get enum_weatherCondition_storm => 'סערה';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'סופת רעמים';
 
   @override
   String get columnConfig_title => 'שדות רשימת פרטי צלילות';
@@ -48490,6 +48518,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveField_precipitation => 'משקעים';
 
   @override
+  String get enum_diveField_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get enum_diveField_humidity => 'לחות';
 
   @override
@@ -48677,6 +48708,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'משקעים';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'תופעות';
 
   @override
   String get enum_diveField_humidity_short => 'לחות';
@@ -55499,6 +55533,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'טיוטת צלילה ב-$siteName';
   }
@@ -60484,6 +60528,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'גשם, שלג ומשקעים אחרים בצלילות שלך';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'תופעות מזג אוויר';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ערפל, אובך וסערות בצלילות שלך; צלילה עם כמה תופעות נספרת בכל אחת';
+
+  @override
   String get insights_conditions_windSpeed_title => 'מהירות רוח';
 
   @override
@@ -62975,6 +63026,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_exposureProtection => 'הגנה תרמית';
 
   @override
+  String get query_dives_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get query_dives_favorite => 'מועדף';
 
   @override
@@ -63880,6 +63934,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'אחרי יצירת אתר ידנית';
 
   @override
+  String get rules_trigger_afterEditDive => 'אחרי עריכת צלילה';
+
+  @override
+  String get rules_trigger_afterEditSite => 'אחרי עריכת אתר';
+
+  @override
   String get rules_trigger_onDemandOnly => 'רק כשאתה מריץ אותו';
 
   @override
@@ -64075,6 +64135,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_field_precipitation => 'משקעים';
 
   @override
+  String get rules_field_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get rules_field_humidity => 'לחות';
 
   @override
@@ -64167,6 +64230,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.';
 
   @override
   String get rules_edit_if => 'אם';
@@ -64438,6 +64509,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'נוצר ידנית';
 
   @override
+  String get rules_history_triggerEdited => 'נערך ידנית';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'הורץ ידנית על הכול';
 
   @override
@@ -64534,6 +64608,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'הכללים שינו את האתרים האלה: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'הכללים שינו את הצלילות האלה: $rules';
   }
 
   @override
@@ -69206,7 +69285,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'צלילות אחרונות';
 
   @override
-  String get dashboard_panel_colSite => 'אתר';
+  String get dashboard_panel_colDive => 'צלילה';
 
   @override
   String get dashboard_panel_colDate => 'תאריך';
@@ -70175,6 +70254,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'החל מ־$amount לצלילה';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -70292,7 +70376,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'מחיר צלילה בודדת';
+  String get enum_sortField_singleDivePrice => 'מחיר לצלילה';
 
   @override
   String get diveLog_edit_row_cost => 'עלות';

@@ -3719,6 +3719,12 @@ abstract class AppLocalizations {
   /// **'Updated {count} dives'**
   String diveLog_bulkEdit_applied(int count);
 
+  /// Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveLog_bulkEdit_undoFailed;
+
   /// No description provided for @settings_cloudSync_error_icloudSignedOut.
   ///
   /// In en, this message translates to:
@@ -21688,6 +21694,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the changes. Try again.'**
   String get diveSites_bulkEdit_failed;
+
+  /// Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveSites_bulkEdit_undoFailed;
 
   /// No description provided for @diveSites_bulkEdit_loadFailed.
   ///
@@ -50124,7 +50136,7 @@ abstract class AppLocalizations {
   /// **'Suggest the species in your photos and videos'**
   String get settings_speciesId_entrySubtitle;
 
-  /// The settings entry subtitle on Linux, where the app has no video player and only photos are looked at.
+  /// The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at.
   ///
   /// In en, this message translates to:
   /// **'Suggest the species in your photos'**
@@ -50171,6 +50183,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
+
+  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Install ffmpeg to identify species in your videos too.'**
+  String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
   ///
@@ -66694,6 +66712,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get diveLog_edit_label_precipitation;
 
+  /// Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_edit_label_weatherConditions;
+
   /// No description provided for @diveLog_edit_label_humidity.
   ///
   /// In en, this message translates to:
@@ -66771,6 +66795,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precipitation'**
   String get diveLog_detail_label_precipitation;
+
+  /// Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get diveLog_detail_label_weatherConditions;
 
   /// No description provided for @diveLog_detail_label_humidity.
   ///
@@ -66897,6 +66927,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hail'**
   String get enum_precipitation_hail;
+
+  /// A weather condition on a dive: fog
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get enum_weatherCondition_fog;
+
+  /// A weather condition on a dive: haze (dry, hazy air)
+  ///
+  /// In en, this message translates to:
+  /// **'Haze'**
+  String get enum_weatherCondition_haze;
+
+  /// A weather condition on a dive: storm (strong wind)
+  ///
+  /// In en, this message translates to:
+  /// **'Storm'**
+  String get enum_weatherCondition_storm;
+
+  /// A weather condition on a dive: thunderstorm
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get enum_weatherCondition_thunderstorm;
 
   /// No description provided for @columnConfig_title.
   ///
@@ -77110,6 +77164,12 @@ abstract class AppLocalizations {
   /// **'Precipitation'**
   String get enum_diveField_precipitation;
 
+  /// Dive list column: the weather conditions (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get enum_diveField_weatherConditions;
+
   /// No description provided for @enum_diveField_humidity.
   ///
   /// In en, this message translates to:
@@ -77487,6 +77547,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Precip'**
   String get enum_diveField_precipitation_short;
+
+  /// Short dive list column header for the weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get enum_diveField_weatherConditions_short;
 
   /// No description provided for @enum_diveField_humidity_short.
   ///
@@ -88908,6 +88974,18 @@ abstract class AppLocalizations {
   /// **'{siteName}, {country}'**
   String diveLog_listPage_siteWithCountry(String siteName, String country);
 
+  /// A named dive row's screen-reader label: the dive's name, then the row's usual label (such as "Dive 29 at San Francisco Wall"), so the name is heard first, as the card shows it (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'{diveName}, {label}'**
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label);
+
+  /// The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in "San Francisco Wall · Nov 8, 2026". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).
+  ///
+  /// In en, this message translates to:
+  /// **'· {date}'**
+  String diveLog_listPage_dateAfterSite(String date);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
@@ -96331,6 +96409,18 @@ abstract class AppLocalizations {
   /// **'Rain, snow and other precipitation on your dives'**
   String get insights_conditions_precipitation_subtitle;
 
+  /// Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Conditions'**
+  String get insights_conditions_weatherConditions_title;
+
+  /// Subtitle of the weather conditions card; a dive with more than one condition is counted once under each
+  ///
+  /// In en, this message translates to:
+  /// **'Fog, haze and storms on your dives; a dive with several counts under each'**
+  String get insights_conditions_weatherConditions_subtitle;
+
   /// Title of the card counting dives per wind-speed band
   ///
   /// In en, this message translates to:
@@ -100248,6 +100338,12 @@ abstract class AppLocalizations {
   /// **'Exposure protection'**
   String get query_dives_exposureProtection;
 
+  /// Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)
+  ///
+  /// In en, this message translates to:
+  /// **'Weather conditions'**
+  String get query_dives_weatherConditions;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -101982,6 +102078,18 @@ abstract class AppLocalizations {
   /// **'After creating a site by hand'**
   String get rules_trigger_afterManualSite;
 
+  /// Rule trigger: runs when a saved edit makes a dive newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a dive'**
+  String get rules_trigger_afterEditDive;
+
+  /// Rule trigger: runs when a saved edit makes a site newly match the rule
+  ///
+  /// In en, this message translates to:
+  /// **'After editing a site'**
+  String get rules_trigger_afterEditSite;
+
   /// Shown for a rule with no automatic trigger
   ///
   /// In en, this message translates to:
@@ -102336,6 +102444,12 @@ abstract class AppLocalizations {
   /// **'precipitation'**
   String get rules_field_precipitation;
 
+  /// Rule action field: the weather conditions of a dive, in a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'weather conditions'**
+  String get rules_field_weatherConditions;
+
   /// Lower-case dive field name used in rule actions and change lists
   ///
   /// In en, this message translates to:
@@ -102521,6 +102635,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can always run a rule yourself, from the Rules page or on selected items.'**
   String get rules_edit_runNote;
+
+  /// Note under a rule's trigger checkboxes when it runs after edits but has no condition
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.'**
+  String get rules_edit_afterEditNoCondition;
+
+  /// Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it
+  ///
+  /// In en, this message translates to:
+  /// **'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.'**
+  String get rules_edit_afterEditNoConditionDive;
 
   /// Header above a rule's condition
   ///
@@ -102839,6 +102965,12 @@ abstract class AppLocalizations {
   /// **'Created by hand'**
   String get rules_history_triggerCreatedByHand;
 
+  /// History: a run started by saving an edit to a dive or site
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by hand'**
+  String get rules_history_triggerEdited;
+
   /// History: a run started from the Rules page
   ///
   /// In en, this message translates to:
@@ -102964,6 +103096,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rules changed these sites: {rules}'**
   String rules_create_changedSites(String rules);
+
+  /// Line in a bulk edit snackbar naming the rules that then changed the edited dives
+  ///
+  /// In en, this message translates to:
+  /// **'Rules changed these dives: {rules}'**
+  String rules_create_changedDives(String rules);
 
   /// Snackbar action that opens what the rules changed
   ///
@@ -109891,11 +110029,11 @@ abstract class AppLocalizations {
   /// **'Recent dives'**
   String get dashboard_panel_recentDives;
 
-  /// No description provided for @dashboard_panel_colSite.
+  /// Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470).
   ///
   /// In en, this message translates to:
-  /// **'Site'**
-  String get dashboard_panel_colSite;
+  /// **'Dive'**
+  String get dashboard_panel_colDive;
 
   /// No description provided for @dashboard_panel_colDate.
   ///
@@ -111473,11 +111611,17 @@ abstract class AppLocalizations {
   /// **'Clear date'**
   String get diveCenters_prices_clearAsOf;
 
-  /// Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'
+  /// What one dive costs: under a package on the dive center price card, and the center's single-dive price on the dive center list, e.g. '€40.00 a dive'
   ///
   /// In en, this message translates to:
   /// **'{amount} a dive'**
   String diveCenters_prices_perDive(String amount);
+
+  /// Dive center list: the cheapest per-dive rate of a center's dive packages, shown when it has no single-dive price, e.g. 'from €35.00 a dive'
+  ///
+  /// In en, this message translates to:
+  /// **'from {amount} a dive'**
+  String diveCenters_prices_fromPerDive(String amount);
 
   /// Dive center price: the name of a dive package that has no name of its own
   ///
@@ -111605,10 +111749,10 @@ abstract class AppLocalizations {
   /// **'Show dive centers tagged {tag}'**
   String diveCenters_detail_showCentersWith(String tag);
 
-  /// Dive center list sort field: by the center's single-dive price
+  /// Dive center list sort field: by the center's price per dive (its single-dive price, else its cheapest package rate)
   ///
   /// In en, this message translates to:
-  /// **'Single-dive price'**
+  /// **'Price per dive'**
   String get enum_sortField_singleDivePrice;
 
   /// Dive Details card: what the diver paid for this dive on its own

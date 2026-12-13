@@ -19,6 +19,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 
 /// Photos & videos (spec section 8.3): where copies are kept and what is
 /// true of them, how uploads run, where photos come from, species
@@ -31,6 +32,9 @@ class PhotosVideosPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final attached = ref.watch(photosCopiesProvider).value?.attached ?? false;
+    // Looks for ffmpeg again on Linux, so the species identification row
+    // speaks of videos once it is installed (#5195).
+    ref.watch(linuxFfmpegCheckProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_photosVideos_title)),
       body: ListView(
