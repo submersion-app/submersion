@@ -13663,6 +13663,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the changes. Try again.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => 'Could not undo the edit.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Could not load the selected sites.';
 

@@ -152,7 +152,9 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
                     snapshot,
                     actingDiverId,
                     messenger,
-                    l10n.diveSites_bulkEdit_failed,
+                    // The Undo has gone with its snackbar: the message
+                    // names what failed, not a save to try again.
+                    l10n.diveSites_bulkEdit_undoFailed,
                     ruleUndo: ruleUndo,
                     ruleRunId: ruleRunId,
                   ),

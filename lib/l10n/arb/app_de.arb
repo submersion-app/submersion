@@ -4458,6 +4458,7 @@
   "diveSites_bulkEdit_membershipEmpty": "Noch keine auf den ausgewählten Tauchplätzen",
   "diveSites_bulkEdit_done": "{count, plural, one{{count} Tauchplatz aktualisiert} other{{count} Tauchplätze aktualisiert}}",
   "diveSites_bulkEdit_failed": "Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.",
+  "diveSites_bulkEdit_undoFailed": "Die Bearbeitung konnte nicht rückgängig gemacht werden.",
   "diveSites_bulkEdit_loadFailed": "Die ausgewählten Tauchplätze konnten nicht geladen werden.",
   "diveSites_list_sort_title": "Tauchplätze sortieren",
   "diveSites_group_noCountry": "Kein Land",

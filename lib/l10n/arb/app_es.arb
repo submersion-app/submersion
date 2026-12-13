@@ -4399,6 +4399,7 @@
   "diveSites_bulkEdit_membershipEmpty": "Ninguno en los sitios seleccionados todavía",
   "diveSites_bulkEdit_done": "{count, plural, one{{count} sitio actualizado} other{{count} sitios actualizados}}",
   "diveSites_bulkEdit_failed": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+  "diveSites_bulkEdit_undoFailed": "No se pudo deshacer la edición.",
   "diveSites_bulkEdit_loadFailed": "No se pudieron cargar los sitios seleccionados.",
   "diveSites_list_sort_title": "Ordenar sitios",
   "diveSites_group_noCountry": "Sin país",

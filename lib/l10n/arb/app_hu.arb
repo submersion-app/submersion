@@ -4117,6 +4117,7 @@
   "diveSites_bulkEdit_membershipEmpty": "Még nincs a kijelölt helyszíneken",
   "diveSites_bulkEdit_done": "{count, plural, one{{count} helyszín frissítve} other{{count} helyszín frissítve}}",
   "diveSites_bulkEdit_failed": "Nem sikerült menteni a módosításokat. Próbáld újra.",
+  "diveSites_bulkEdit_undoFailed": "A szerkesztést nem sikerült visszavonni.",
   "diveSites_bulkEdit_loadFailed": "Nem sikerült betölteni a kijelölt helyszíneket.",
   "diveSites_list_sort_title": "Helyszínek rendezése",
   "diveSites_group_noCountry": "Nincs ország",

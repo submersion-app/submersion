@@ -293,8 +293,11 @@ class _RuleEditPageState extends ConsumerState<RuleEditPage>
         ),
         // A rule with no condition matches before every save as well as
         // after it, so an edit never makes it newly match (#4411); only
-        // logging a planned dive, which no rule saw before, runs it.
-        if (_triggers.contains(RuleTrigger.afterEdit) && _condition == null)
+        // logging a planned dive, which no rule saw before, runs it. A
+        // stored condition that no longer loads is still a condition.
+        if (_triggers.contains(RuleTrigger.afterEdit) &&
+            _condition == null &&
+            (_original?.problem == null || _conditionTouched))
           Text(
             _subject == RuleSubject.dives
                 ? l10n.rules_edit_afterEditNoConditionDive

@@ -46,6 +46,7 @@ void main() {
   Future<List<String>> pumpAndSave(
     WidgetTester tester, {
     required String diveId,
+    Set<String>? ids,
     Future<void> Function()? write,
     Future<void> Function(RulesAfterEdit rules)? after,
     List<dynamic> extra = const [],
@@ -64,7 +65,7 @@ void main() {
                     context,
                     ref,
                     subject: RuleSubject.dives,
-                    ids: {diveId},
+                    ids: ids ?? {diveId},
                   );
                   await write?.call();
                   await (after ?? (r) => r.runAndReport())(rules);
@@ -205,9 +206,25 @@ void main() {
         );
       },
     );
-    expect(line, 'Rules changed these dives: Deep');
+    // Review fix: an edit of one dive reads "this dive".
+    expect(line, 'Rules changed this dive: Deep');
     expect(quiet, isNull);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('bulkLine reads "these dives" for an edit of several', (
+    tester,
+  ) async {
+    await tester.runAsync(() => rule());
+    String? line;
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      ids: {'d20', 'd35'},
+      write: deepen,
+      after: (r) async => line = r.bulkLine(await r.run()),
+    );
+    expect(line, 'Rules changed these dives: Deep');
   });
 
   testWidgets('bulkLine reports a run that failed', (tester) async {

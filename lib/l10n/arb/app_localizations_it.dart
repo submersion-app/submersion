@@ -13872,6 +13872,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile salvare le modifiche. Riprova.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossibile annullare la modifica.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Impossibile caricare i siti selezionati.';
 

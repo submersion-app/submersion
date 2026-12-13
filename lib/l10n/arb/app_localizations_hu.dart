@@ -13838,6 +13838,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült menteni a módosításokat. Próbáld újra.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Nem sikerült betölteni a kijelölt helyszíneket.';
 

@@ -13870,6 +13870,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron guardar los cambios. Inténtalo de nuevo.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => 'No se pudo deshacer la edición.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'No se pudieron cargar los sitios seleccionados.';
 

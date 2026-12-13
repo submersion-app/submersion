@@ -126,15 +126,20 @@ class RulesAfterEdit {
 
   /// The line a bulk edit's own snackbar adds for [ran]: the rules that
   /// changed records, that the rules failed (the edit stands), or null when
-  /// they changed nothing.
+  /// they changed nothing. An edit of one record reads "this dive" or
+  /// "this site", as the save screens' own snackbars do.
   String? bulkLine(RulesAfterEditRun ran) {
     if (ran.failed) return _l10n.rules_create_failed;
     final result = ran.result;
     if (result == null || !result.changedAnything) return null;
     final rules = result.changedCountByRule.keys.join(', ');
-    return subject == RuleSubject.dives
-        ? _l10n.rules_create_changedDives(rules)
-        : _l10n.rules_create_changedSites(rules);
+    final single = _ids.length == 1;
+    return switch (subject) {
+      RuleSubject.dives when single => _l10n.rules_create_changedDive(rules),
+      RuleSubject.dives => _l10n.rules_create_changedDives(rules),
+      RuleSubject.sites when single => _l10n.rules_create_changedSite(rules),
+      RuleSubject.sites => _l10n.rules_create_changedSites(rules),
+    };
   }
 }
 

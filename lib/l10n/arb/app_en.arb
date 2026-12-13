@@ -8412,6 +8412,8 @@
   "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
   "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
   "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveSites_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails"},
   "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",

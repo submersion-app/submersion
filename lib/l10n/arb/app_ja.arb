@@ -4111,6 +4111,7 @@
   "diveSites_bulkEdit_membershipEmpty": "選択したサイトにはまだありません",
   "diveSites_bulkEdit_done": "{count, plural, other{{count}件のサイトを更新しました}}",
   "diveSites_bulkEdit_failed": "変更を保存できませんでした。もう一度お試しください。",
+  "diveSites_bulkEdit_undoFailed": "編集を元に戻せませんでした。",
   "diveSites_bulkEdit_loadFailed": "選択したサイトを読み込めませんでした。",
   "diveSites_list_sort_title": "サイトを並べ替え",
   "diveSites_group_noCountry": "国なし",

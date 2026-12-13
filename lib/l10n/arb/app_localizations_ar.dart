@@ -14137,6 +14137,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_bulkEdit_failed => 'تعذر حفظ التغييرات. حاول مرة أخرى.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => 'تعذّر التراجع عن التعديل.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed => 'تعذر تحميل المواقع المحددة.';
 
   @override

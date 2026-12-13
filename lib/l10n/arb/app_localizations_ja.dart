@@ -13344,6 +13344,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
 
   @override

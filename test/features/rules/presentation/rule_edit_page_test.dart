@@ -482,6 +482,33 @@ void main() {
     },
   );
 
+  // Review fix: a condition that no longer loads is still a condition, so
+  // the note asking for one stays away.
+  testWidgets('no note for an edit rule whose condition will not load', (
+    tester,
+  ) async {
+    const stored =
+        '{"version":1,"node":{"t":"cond","path":["noSuchField"],'
+        '"op":"eq","value":{"k":"str","v":"x"}}}';
+    late String id;
+    await tester.runAsync(() async {
+      id = await repo.create(
+        diverId: 'me',
+        subject: RuleSubject.dives,
+        name: 'Broken',
+        triggers: const {RuleTrigger.afterEdit},
+        condition: null,
+        actions: const [AppendDiveNotesAction('x')],
+      );
+      await db.customStatement(
+        "UPDATE rules SET condition_json = '$stored' WHERE id = '$id'",
+      );
+    });
+    await pumpEditor(tester, ruleId: id);
+    expect(find.textContaining('no longer valid'), findsOneWidget);
+    expect(find.textContaining('Add a condition'), findsNothing);
+  });
+
   testWidgets('a site rule shows the site note with no condition (#4411)', (
     tester,
   ) async {

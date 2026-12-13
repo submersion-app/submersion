@@ -4117,6 +4117,7 @@
   "diveSites_bulkEdit_membershipEmpty": "עדיין אין באתרים שנבחרו",
   "diveSites_bulkEdit_done": "{count, plural, one{אתר אחד עודכן} other{{count} אתרים עודכנו}}",
   "diveSites_bulkEdit_failed": "לא ניתן היה לשמור את השינויים. נסו שוב.",
+  "diveSites_bulkEdit_undoFailed": "לא ניתן היה לבטל את העריכה.",
   "diveSites_bulkEdit_loadFailed": "לא ניתן היה לטעון את האתרים שנבחרו.",
   "diveSites_list_sort_title": "מיין אתרים",
   "diveSites_group_noCountry": "ללא מדינה",

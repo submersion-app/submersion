@@ -13907,6 +13907,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer les modifications. Réessayez.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Impossible de charger les sites sélectionnés.';
 

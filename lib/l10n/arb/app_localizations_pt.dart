@@ -2465,7 +2465,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get diveLog_bulkEdit_undoFailed => 'Não foi possível anular a edição.';
+  String get diveLog_bulkEdit_undoFailed =>
+      'Não foi possível desfazer a edição.';
 
   @override
   String get settings_cloudSync_error_icloudSignedOut =>
@@ -13868,6 +13869,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Não foi possível salvar as alterações. Tente novamente.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Não foi possível desfazer a edição.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>

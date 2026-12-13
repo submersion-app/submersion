@@ -21695,6 +21695,12 @@ abstract class AppLocalizations {
   /// **'Could not save the changes. Try again.'**
   String get diveSites_bulkEdit_failed;
 
+  /// Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveSites_bulkEdit_undoFailed;
+
   /// No description provided for @diveSites_bulkEdit_loadFailed.
   ///
   /// In en, this message translates to:

@@ -13171,6 +13171,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_bulkEdit_failed => '无法保存更改，请重试。';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => '无法撤销此次编辑。';
+
+  @override
   String get diveSites_bulkEdit_loadFailed => '无法加载所选潜水地点。';
 
   @override

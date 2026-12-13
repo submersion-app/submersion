@@ -4399,6 +4399,7 @@
   "diveSites_bulkEdit_membershipEmpty": "لا يوجد شيء في المواقع المحددة بعد",
   "diveSites_bulkEdit_done": "{count, plural, zero{لم يتم تحديث أي موقع} one{تم تحديث موقع واحد} two{تم تحديث موقعين} few{تم تحديث {count} مواقع} many{تم تحديث {count} موقعًا} other{تم تحديث {count} موقع}}",
   "diveSites_bulkEdit_failed": "تعذر حفظ التغييرات. حاول مرة أخرى.",
+  "diveSites_bulkEdit_undoFailed": "تعذّر التراجع عن التعديل.",
   "diveSites_bulkEdit_loadFailed": "تعذر تحميل المواقع المحددة.",
   "diveSites_list_sort_title": "ترتيب المواقع",
   "diveSites_group_noCountry": "بلا دولة",

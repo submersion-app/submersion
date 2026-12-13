@@ -13862,6 +13862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Die ausgewählten Tauchplätze konnten nicht geladen werden.';
 

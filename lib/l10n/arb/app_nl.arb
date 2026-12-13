@@ -4399,6 +4399,7 @@
   "diveSites_bulkEdit_membershipEmpty": "Nog geen op de geselecteerde stekken",
   "diveSites_bulkEdit_done": "{count, plural, one{{count} stek bijgewerkt} other{{count} stekken bijgewerkt}}",
   "diveSites_bulkEdit_failed": "De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.",
+  "diveSites_bulkEdit_undoFailed": "De bewerking kon niet ongedaan worden gemaakt.",
   "diveSites_bulkEdit_loadFailed": "De geselecteerde stekken konden niet worden geladen.",
   "diveSites_list_sort_title": "Stekken sorteren",
   "diveSites_group_noCountry": "Geen land",

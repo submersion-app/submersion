@@ -4511,6 +4511,7 @@
   "diveSites_bulkEdit_membershipEmpty": "所选潜水地点上还没有",
   "diveSites_bulkEdit_done": "{count, plural, other{已更新 {count} 个潜水地点}}",
   "diveSites_bulkEdit_failed": "无法保存更改，请重试。",
+  "diveSites_bulkEdit_undoFailed": "无法撤销此次编辑。",
   "diveSites_bulkEdit_loadFailed": "无法加载所选潜水地点。",
   "diveSites_list_sort_title": "排序潜水点",
   "diveSites_group_noCountry": "无国家",

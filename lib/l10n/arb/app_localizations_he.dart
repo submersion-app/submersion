@@ -13572,6 +13572,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה לשמור את השינויים. נסו שוב.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'לא ניתן היה לטעון את האתרים שנבחרו.';
 

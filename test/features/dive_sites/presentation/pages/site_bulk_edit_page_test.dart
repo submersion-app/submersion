@@ -17,6 +17,7 @@ import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/features/rules/data/repositories/rule_repository.dart';
 import 'package:submersion/features/rules/data/services/rule_engine.dart';
+import 'package:submersion/features/rules/data/services/rule_undo_service.dart';
 import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
@@ -34,6 +35,13 @@ class _FailingService extends BulkSiteEditService {
     SiteBulkEditRequest request, {
     String? actingDiverId,
   }) async => throw StateError('write failed');
+}
+
+/// A rule undo that always fails.
+class _FailingUndo extends RuleUndoService {
+  @override
+  Future<RuleUndoResult> undo(String runId) async =>
+      throw StateError('undo failed');
 }
 
 class _StubStamper extends LibraryEditStamper {
@@ -487,9 +495,10 @@ void main() {
 
     Future<void> setRegion(
       WidgetTester tester, {
+      List<String> ids = const ['a', 'b'],
       List<dynamic> extra = const [],
     }) async {
-      await pump(tester, ['a', 'b'], diverId: 'me', extra: extra);
+      await pump(tester, ids, diverId: 'me', extra: extra);
       await switchOn(tester, 'region');
       await tester.enterText(
         find.byKey(const ValueKey('siteBulk_field_region')),
@@ -523,6 +532,35 @@ void main() {
           .customSelect('SELECT undone_at FROM rule_runs')
           .getSingle();
       expect(run.read<int?>('undone_at'), isNotNull);
+    });
+
+    // Review fix: an edit of one site reads "this site".
+    testWidgets('a one-site edit names the rules for this site', (
+      tester,
+    ) async {
+      await seedBajaRule();
+      await setRegion(tester, ids: const ['a']);
+      expect(
+        find.text('Updated 1 site\nRules changed this site: Tag Baja'),
+        findsOneWidget,
+      );
+    });
+
+    // Review fix: a rule undo that fails leaves the edit, and the message
+    // names the Undo rather than the save.
+    testWidgets('a rule undo that fails leaves the edit and says so', (
+      tester,
+    ) async {
+      await seedBajaRule();
+      await setRegion(
+        tester,
+        extra: [ruleUndoServiceProvider.overrideWithValue(_FailingUndo())],
+      );
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(await tagsOf('a'), ['baja']);
+      expect(await region('a'), 'Baja');
+      expect(find.text('Could not undo the edit.'), findsOneWidget);
     });
 
     // Review fix: a failure line is not a change, so with no site changed

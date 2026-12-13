@@ -13788,6 +13788,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'De geselecteerde stekken konden niet worden geladen.';
 
