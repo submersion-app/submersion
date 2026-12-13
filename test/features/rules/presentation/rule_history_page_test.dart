@@ -111,6 +111,8 @@ void main() {
       tester,
       until: find.textContaining('1 item was edited after this run'),
     );
+    // The row reads Undone only once the list has loaded again.
+    await settleRuleWork(tester, until: find.textContaining('Undone '));
     expect(
       find.textContaining('1 item was edited after this run'),
       findsOneWidget,

@@ -64,6 +64,14 @@ void main() {
     await settleRuleWork(tester, until: ruleRunOutcome);
   }
 
+  /// Undo's snackbar waits behind the one whose Undo was tapped, and that
+  /// one only leaves as fake time passes: step it on each round.
+  Future<void> waitForUndone(WidgetTester tester) => settleRuleWork(
+    tester,
+    until: find.text('Undone.'),
+    step: const Duration(milliseconds: 100),
+  );
+
   testWidgets('with every dive rule off, a run says so', (tester) async {
     await tester.runAsync(() async {
       final repo = RuleRepository();
@@ -157,7 +165,7 @@ void main() {
     ]);
     expect(find.text('Rules changed 1 dive'), findsOneWidget);
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester, until: find.text('Undone.'));
+    await waitForUndone(tester);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);
@@ -202,7 +210,7 @@ void main() {
     show.value = false;
     await tester.pump();
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester, until: find.text('Undone.'));
+    await waitForUndone(tester);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);

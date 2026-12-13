@@ -133,8 +133,8 @@ final Finder ruleRunOutcome = find.byWidgetPredicate(
 /// Lets the database's real I/O run between frames, then settles (unless
 /// [andSettle] is false: a page whose animations run on).
 ///
-/// With [until], keeps going until it finds a widget, for at most
-/// [maxRounds] rounds. Pass it whenever the work ends in something on
+/// With [until], keeps going until it finds a widget, and fails the test
+/// if it has not after [maxRounds] rounds. Pass it whenever the work ends in something on
 /// screen: how many rounds the work needs depends on the machine. A loaded
 /// CI runner needed more than a fixed budget gave, and the work left
 /// half-run then held the database, so the test hung in its tearDown
@@ -160,7 +160,12 @@ Future<void> settleRuleWork(
       await round();
     }
   } else {
-    for (var i = 0; i < maxRounds && until.evaluate().isEmpty; i++) {
+    for (var i = 0; until.evaluate().isEmpty; i++) {
+      // A finder that never matches would otherwise pass unnoticed, each
+      // time spending every round.
+      if (i == maxRounds) {
+        fail('settleRuleWork: $until after $maxRounds rounds');
+      }
       await round();
     }
   }

@@ -44,13 +44,20 @@ void main() {
     expect(find.text('done'), findsOneWidget);
   });
 
-  testWidgets('gives up after maxRounds when the widget never shows', (
+  testWidgets('fails after maxRounds when the widget never shows', (
     tester,
   ) async {
     await tester.pumpWidget(_Waits(Completer<void>().future));
 
-    await settleRuleWork(tester, until: find.text('done'), maxRounds: 3);
-
-    expect(find.text('waiting'), findsOneWidget);
+    await expectLater(
+      settleRuleWork(tester, until: find.text('done'), maxRounds: 3),
+      throwsA(
+        isA<TestFailure>().having(
+          (e) => e.message,
+          'message',
+          contains('after 3 rounds'),
+        ),
+      ),
+    );
   });
 }
