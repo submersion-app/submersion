@@ -49,7 +49,7 @@ void main() {
   }
 
   testWidgets('locked, Archive is disabled', (tester) async {
-    await pumpCertificationPage(tester);
+    await pumpCertificationPage(tester, locale: const Locale('en'));
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
 
@@ -63,7 +63,7 @@ void main() {
   });
 
   testWidgets('unlocked, Archive stores the flag and says so', (tester) async {
-    await pumpCertificationPage(tester);
+    await pumpCertificationPage(tester, locale: const Locale('en'));
     await openUnlockedMenu(tester);
 
     await tester.runAsync(() async {
@@ -92,6 +92,7 @@ void main() {
     await pumpCertificationPage(
       tester,
       certification: openWater.copyWith(isArchived: true),
+      locale: const Locale('en'),
     );
     await openUnlockedMenu(tester);
 

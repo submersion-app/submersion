@@ -1254,7 +1254,7 @@
   "certifications_list_section_inactive": "Inactifs",
   "certifications_status_superseded": "Remplacée",
   "certifications_status_archived": "Archivée",
-  "certifications_detail_status_archivedHint": "Conservée comme trace. Elle ne déclenche plus d'alerte et n'est plus compté.",
+  "certifications_detail_status_archivedHint": "Conservée comme trace. Elle ne déclenche plus d'alerte et n'est plus comptée.",
   "certifications_detail_status_supersededBy": "Remplacée par la carte délivrée le {date}.",
   "certifications_detail_status_supersededByNewer": "Remplacée par une carte plus récente.",
   "certifications_detail_action_archive": "Archiver",

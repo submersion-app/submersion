@@ -108,6 +108,7 @@ void main() {
             certificationSupersessionProvider.overrideWithValue(superseding),
           ].cast(),
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: CertificationDetailPage(

@@ -4750,7 +4750,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get certifications_detail_status_archivedHint =>
-      'Conservée comme trace. Elle ne déclenche plus d\'alerte et n\'est plus compté.';
+      'Conservée comme trace. Elle ne déclenche plus d\'alerte et n\'est plus comptée.';
 
   @override
   String certifications_detail_status_supersededBy(Object date) {
