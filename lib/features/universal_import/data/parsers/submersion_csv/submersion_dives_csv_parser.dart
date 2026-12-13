@@ -77,6 +77,20 @@ class SubmersionDivesCsvParser implements ImportParser {
     String? text,
   ) => enumByDisplayName(values, displayName, text)?.name;
 
+  /// The conditions a Weather Conditions cell names by display name, such
+  /// as `Fog; Storm` (issue #5578); unknown names are skipped.
+  static Set<WeatherCondition> _weatherConditions(String? text) {
+    if (text == null) return const {};
+    return {
+      for (final part in text.split(RegExp(r'[;,]')))
+        ?WeatherCondition.values
+            .where(
+              (c) => c.displayName.toLowerCase() == part.trim().toLowerCase(),
+            )
+            .firstOrNull,
+    };
+  }
+
   @override
   Future<ImportPayload> parse(
     Uint8List fileBytes, {
@@ -201,6 +215,9 @@ class SubmersionDivesCsvParser implements ImportParser {
         'boatName': table.text(row, 'Boat Name'),
         'boatCaptain': table.text(row, 'Boat Captain'),
         'surfaceConditions': table.text(row, 'Surface Conditions'),
+        'weatherConditions': _weatherConditions(
+          table.text(row, DiveCsvColumns.weatherConditions),
+        ),
       }..removeWhere((_, value) => value == null);
 
       final typeIds = _diveTypes(table, row, diveTypesBySlug);

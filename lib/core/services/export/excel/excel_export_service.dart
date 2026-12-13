@@ -270,6 +270,7 @@ class ExcelExportService {
       'Wind Direction',
       'Cloud Cover',
       'Precipitation',
+      'Weather Conditions',
       'Humidity (%)',
       'Weather Description',
       'Dive Operator',
@@ -322,6 +323,10 @@ class ExcelExportService {
         dive.windDirection?.displayName ?? '',
         dive.cloudCover?.displayName ?? '',
         dive.precipitation?.displayName ?? '',
+        [
+          for (final c in WeatherCondition.values)
+            if (dive.weatherConditions.contains(c)) c.displayName,
+        ].join(', '),
         dive.humidity?.toStringAsFixed(0) ?? '',
         dive.weatherDescription ?? '',
         dive.diveOperator ?? '',
