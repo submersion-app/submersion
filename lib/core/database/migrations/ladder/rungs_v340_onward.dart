@@ -690,10 +690,21 @@ extension RungsFromV340 on AppDatabase {
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
 
-    // v438: dives.weather_conditions (issue #5578). Column only, no
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, the profile's coldest reading, which
+    // the Coldest dive record falls back to (issue #5663). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
+
+    // v440: dives.weather_conditions (issue #5578). Column only, no
     // backfill (dives whose stored forecast code says fog start with none);
-    // re-asserted in beforeOpen. The floor does not move.
-    if (from < 438) await _assertDiveWeatherConditionsColumn();
-    if (from < 438) await reportProgress();
+    // re-asserted in beforeOpen. The floor does not move. Numbered 440: open work
+    // claims 438 (#5647).
+    if (from < 440) await _assertDiveWeatherConditionsColumn();
+    if (from < 440) await reportProgress();
   }
 }

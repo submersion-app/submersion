@@ -244,7 +244,7 @@ class Dives extends Table {
       text().nullable()(); // enum: CurrentDirection.name
   TextColumn get cloudCover => text().nullable()();
   TextColumn get precipitation => text().nullable()();
-  // v438: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
+  // v440: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
   // names written by weather_conditions.dart (issue #5578). Null for none.
   TextColumn get weatherConditions => text().nullable()();
   RealColumn get humidity => real().nullable()(); // 0-100

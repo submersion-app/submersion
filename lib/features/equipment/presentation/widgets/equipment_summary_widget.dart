@@ -193,11 +193,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                 _buildStatCard(
                   context,
                   icon: Icons.attach_money,
-                  value:
-                      '${currencySymbol(entry.key)}${entry.value.toStringAsFixed(0)}',
-                  // The ISO code, not just the symbol: intl renders USD and
-                  // CAD alike as "$", so two totals were indistinguishable
-                  // (#1519).
+                  value: formatMoney(entry.value, entry.key, decimalDigits: 0),
+                  // The ISO code in the label too: two dollar totals once
+                  // read alike (#1519), and a screen reader announces the
+                  // label. The amount carries its own symbol (#5657).
                   label: context.l10n.equipment_summary_totalValue(entry.key),
                   color: Colors.orange,
                 ),
@@ -214,8 +213,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
                 _buildStatCard(
                   context,
                   icon: Icons.shopping_bag_outlined,
-                  value:
-                      '${currencySymbol(entry.key)}${entry.value.toStringAsFixed(0)}',
+                  value: formatMoney(entry.value, entry.key, decimalDigits: 0),
                   label: context.l10n.equipment_summary_wantedValue(entry.key),
                   color: Colors.purple,
                 ),
