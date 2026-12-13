@@ -481,4 +481,19 @@ void main() {
       expect(find.text(note), findsNothing);
     },
   );
+
+  testWidgets('a site rule shows the site note with no condition (#4411)', (
+    tester,
+  ) async {
+    const note =
+        'On an edit, a rule runs only when the save makes its condition '
+        'true. Add a condition for it to run after edits.';
+    await pumpEditor(tester);
+    await tester.tap(find.text('Sites'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('After editing a site'));
+    await tester.tap(find.text('After editing a site'));
+    await tester.pumpAndSettle();
+    expect(find.text(note), findsOneWidget);
+  });
 }

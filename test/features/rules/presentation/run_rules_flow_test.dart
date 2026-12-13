@@ -6,6 +6,8 @@ import 'package:submersion/features/rules/data/repositories/rule_repository.dart
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 
 import '../../../helpers/test_database.dart';
 import '../rules_fixture.dart';
@@ -255,5 +257,54 @@ void main() {
       find.text('No changes: these dives already match your rules.'),
       findsOneWidget,
     );
+  });
+
+  group('ruleChangesSnackBar (#4411)', () {
+    const result = RuleRunResult(
+      runId: 'run-1',
+      changes: [
+        RuleChange(
+          subject: RuleSubject.sites,
+          targetId: 's1',
+          ruleId: 'r1',
+          ruleName: 'Red Sea',
+          field: 'tags',
+          before: <String>[],
+          after: ['red'],
+        ),
+      ],
+      changedTargetCount: 2,
+      changedCountByRule: {'Red Sea': 2},
+      skippedRuleNames: [],
+      skippedActionRuleNames: [],
+      targetCount: 2,
+      outOfScopeCount: 0,
+    );
+
+    String textOf(SnackBar bar) => (bar.content as Text).data!;
+
+    test('several sites read "these sites", with any notes after', () {
+      final bar = ruleChangesSnackBar(
+        AppLocalizationsEn(),
+        null,
+        result,
+        subject: RuleSubject.sites,
+        single: false,
+        notes: const ['A note'],
+      );
+      expect(textOf(bar), 'Rules changed these sites: Red Sea\nA note');
+      expect(bar.action, isNull);
+    });
+
+    test('one site reads "this site"', () {
+      final bar = ruleChangesSnackBar(
+        AppLocalizationsEn(),
+        null,
+        result,
+        subject: RuleSubject.sites,
+        single: true,
+      );
+      expect(textOf(bar), 'Rules changed this site: Red Sea');
+    });
   });
 }
