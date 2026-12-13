@@ -210,11 +210,21 @@ void main() {
       ]);
 
       final site = tester.renderObject<RenderParagraph>(
-        find.text('San Francisco Wall on the far side of the island'),
+        find
+            .descendant(
+              of: find.text('San Francisco Wall on the far side of the island'),
+              matching: find.byType(RichText),
+            )
+            .first,
       );
       expect(site.didExceedMaxLines, isTrue);
       final date = tester.renderObject<RenderParagraph>(
-        find.text('· Mar 8, 2026'),
+        find
+            .descendant(
+              of: find.text('· Mar 8, 2026'),
+              matching: find.byType(RichText),
+            )
+            .first,
       );
       expect(date.didExceedMaxLines, isFalse);
       expect(date.size.width, date.getMaxIntrinsicWidth(double.infinity));

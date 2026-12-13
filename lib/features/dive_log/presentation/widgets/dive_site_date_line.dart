@@ -10,7 +10,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The site is its own text and shortens first, so a long site never hides
 /// the date. Without a site, or without room for a few letters of it (a
 /// narrow phone at a large text size), the line is the date alone, which
-/// then shortens itself rather than overflow.
+/// then shortens itself rather than overflow; a site left off for want of
+/// room is still read by a screen reader.
 class DiveSiteDateLine extends StatelessWidget {
   final String? site;
   final String date;
@@ -32,6 +33,17 @@ class DiveSiteDateLine extends StatelessWidget {
   /// With less, the line is the date alone rather than a stray separator.
   static const double minSiteWidth = Spacing.s48;
 
+  /// The style the date is measured in: the one [Text] would draw it in,
+  /// the ambient style merged with [style], bold under the system's Bold
+  /// Text setting.
+  @visibleForTesting
+  static TextStyle measuredStyle(BuildContext context, TextStyle? style) {
+    final effective = DefaultTextStyle.of(context).style.merge(style);
+    return MediaQuery.boldTextOf(context)
+        ? effective.merge(const TextStyle(fontWeight: FontWeight.bold))
+        : effective;
+  }
+
   @override
   Widget build(BuildContext context) {
     final site = this.site;
@@ -52,10 +64,7 @@ class DiveSiteDateLine extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final painter = TextPainter(
-          text: TextSpan(
-            text: dateLabel,
-            style: DefaultTextStyle.of(context).style.merge(style),
-          ),
+          text: TextSpan(text: dateLabel, style: measuredStyle(context, style)),
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
           maxLines: 1,
@@ -63,7 +72,11 @@ class DiveSiteDateLine extends StatelessWidget {
         final dateWidth = painter.width;
         painter.dispose();
         if (dateWidth + Spacing.s4 + minSiteWidth > constraints.maxWidth) {
-          return dateAlone;
+          // Off the screen, but still the dive's site: kept for a screen
+          // reader unless the row's own label names it.
+          return excludeSiteSemantics
+              ? dateAlone
+              : Semantics(label: site, child: dateAlone);
         }
         return Row(
           children: [
@@ -73,7 +86,8 @@ class DiveSiteDateLine extends StatelessWidget {
                   : siteText,
             ),
             const SizedBox(width: Spacing.s4),
-            Text(dateLabel, style: style, maxLines: 1),
+            // The separator is for the eye; the date is read without it.
+            Text(dateLabel, style: style, maxLines: 1, semanticsLabel: date),
           ],
         );
       },

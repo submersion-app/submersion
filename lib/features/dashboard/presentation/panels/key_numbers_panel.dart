@@ -212,7 +212,7 @@ class KeyNumbersPanel extends ConsumerWidget {
         final lastDate = n.lastDiveDate;
         // Its name or site, and its date; either may be missing.
         final where = [
-          n.lastDiveSite?.trim() ?? '',
+          n.lastDiveTitle?.trim() ?? '',
           if (lastDate != null) units.formatDate(lastDate),
         ].where((part) => part.isNotEmpty).join(' · ');
         return _Tile(
@@ -278,7 +278,7 @@ class KeyNumbersPanel extends ConsumerWidget {
           // The dive's name or site; last year's deepest when it has
           // neither.
           comparison:
-              n.deepestDiveSite ??
+              n.deepestDiveTitle ??
               (n.deepestLastYear == null
                   ? null
                   : l10n.dashboard_key_lastYear(

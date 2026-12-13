@@ -85,10 +85,10 @@ class OnThisDayPanel extends ConsumerWidget {
     final dive = dives.first;
     final runtime = dive.measuredRuntime;
     // A named dive goes by its name, as its card does (issue #5470).
-    final site = dive.effectiveName ?? dive.site?.name ?? '';
+    final title = dive.effectiveName ?? dive.site?.name ?? '';
     final entry = l10n.dashboard_onThisDay_entry(
       '${dive.effectiveEntryTime.year}',
-      site,
+      title,
     );
     return HomePanel(
       icon: Icons.history,
@@ -103,7 +103,7 @@ class OnThisDayPanel extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            site,
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(

@@ -12,10 +12,11 @@ void main() {
     required String? site,
     required double width,
     bool excludeSiteSemantics = false,
+    Locale locale = const Locale('en'),
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -36,7 +37,11 @@ void main() {
   }
 
   RenderParagraph paragraph(WidgetTester tester, String text) =>
-      tester.renderObject<RenderParagraph>(find.text(text));
+      tester.renderObject<RenderParagraph>(
+        find
+            .descendant(of: find.text(text), matching: find.byType(RichText))
+            .first,
+      );
 
   testWidgets('shows the site, then the date', (tester) async {
     await pump(tester, site: 'Reef', width: 600);
@@ -92,8 +97,90 @@ void main() {
     final handle = tester.ensureSemantics();
     await pump(tester, site: 'Reef', width: 600, excludeSiteSemantics: true);
 
-    expect(find.bySemanticsLabel('Reef'), findsNothing);
-    expect(find.bySemanticsLabel('· Nov 8, 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Reef')), findsNothing);
+    expect(find.bySemanticsLabel('Nov 8, 2026'), findsOneWidget);
     handle.dispose();
+  });
+
+  // The separator is for the eye; a screen reader with punctuation turned up
+  // would otherwise announce it before the date.
+  testWidgets('the date is read without its separator', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, site: 'Reef', width: 600);
+
+    expect(find.bySemanticsLabel('Nov 8, 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('·')), findsNothing);
+    handle.dispose();
+  });
+
+  // A site with no room on screen is still a site: a row with no other
+  // label naming it keeps it for a screen reader.
+  testWidgets('a site with no room is still read', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, site: 'Reef', width: 200);
+
+    expect(find.text('Reef'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'Reef\nNov 8, 2026')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a site with no room stays unread where the row names it', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, site: 'Reef', width: 200, excludeSiteSemantics: true);
+
+    expect(find.bySemanticsLabel(RegExp('Reef')), findsNothing);
+    expect(find.bySemanticsLabel('Nov 8, 2026'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('right to left, the site still leads the date', (tester) async {
+    await pump(tester, site: 'Reef', width: 600, locale: const Locale('ar'));
+
+    final site = tester.getRect(find.text('Reef'));
+    final date = tester.getRect(find.textContaining('·'));
+    expect(site.left, greaterThan(date.right));
+  });
+
+  // The test font draws every weight at one width, so the Bold Text setting
+  // is checked where the line measures the date: with the style Text itself
+  // would draw it in.
+  testWidgets('the date is measured bold under the Bold Text setting', (
+    tester,
+  ) async {
+    late TextStyle plain;
+    late TextStyle bold;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          children: [
+            Builder(
+              builder: (context) {
+                plain = DiveSiteDateLine.measuredStyle(context, null);
+                return const SizedBox.shrink();
+              },
+            ),
+            MediaQuery(
+              data: const MediaQueryData(boldText: true),
+              child: Builder(
+                builder: (context) {
+                  bold = DiveSiteDateLine.measuredStyle(
+                    context,
+                    const TextStyle(fontSize: 12),
+                  );
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(plain.fontWeight, isNot(FontWeight.bold));
+    expect(bold.fontWeight, FontWeight.bold);
+    expect(bold.fontSize, 12);
   });
 }

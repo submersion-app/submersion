@@ -48,7 +48,7 @@ void main() {
             careerTimeSeconds: 386 * 3600,
             daysSinceLastDive: 12,
             lastDiveId: 'd',
-            lastDiveSite: 'Salt Pier',
+            lastDiveTitle: 'Salt Pier',
           ),
         );
         expect(tester.takeException(), isNull);

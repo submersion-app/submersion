@@ -11,8 +11,14 @@ The name should lead wherever a dive is listed, with the site close by.
 
 - A named dive shows its name as the title and its site on the line below,
   on every card surface built on `DiveListItem`: the Dives tab (detailed,
-  dense, compact), global search, Home Recent dives, trip pages and the site
-  page's dive list.
+  dense, compact), global search, trip pages and the site page's dive list.
+- Home Recent dives, a table rather than a card, names a named dive by its
+  name in its first column, now headed Dive instead of Site.
+- The short dive lists on a buddy's page (Shared Dives) and a course's page
+  (Training Dives) title a named dive by its name, with its site joining
+  the date line ("San Francisco Wall · Nov 8, 2026") so rows stay two lines.
+- The Dives tab's profile panel header and Home's Deepest key number name
+  the dive as its card does.
 - Unnamed dives render exactly as today.
 - A card whose title slot is "Dive Name" also gains the site line, instead
   of losing the site.
@@ -60,6 +66,14 @@ The name should lead wherever a dive is listed, with the site close by.
 - The site page keeps the site line too (one card design everywhere; the
   maintainer confirmed this).
 - Dashboard panels use `effectiveName ?? site name` for their label.
+- The buddy and course rows share `DiveSiteDateLine`: the site is its own
+  text and shortens first, so a long site never hides the date; without
+  room for a few letters of it, the line is the date alone (the site still
+  read by a screen reader), and the date shortens rather than overflow.
+- Found while building: the buddy page's Shared Dives and Photos card
+  headers overflowed a narrow phone at a large text size. Both now use
+  `BuddySectionHeader`, a full-width wrap that drops View All under the
+  heading when it does not fit beside it.
 - The tile semantics label adds the name before the site when there is one.
 - Named cards are one line taller; the lists have no fixed item extent, so
   nothing else changes.

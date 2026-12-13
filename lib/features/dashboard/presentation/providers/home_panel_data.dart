@@ -221,7 +221,7 @@ class HomeKeyNumbers {
   final String? lastDiveId;
 
   /// What the last dive goes by: its name, or its site without one.
-  final String? lastDiveSite;
+  final String? lastDiveTitle;
   final DateTime? lastDiveDate;
   final double? lastDiveMaxDepth;
   final Duration? lastDiveRuntime;
@@ -236,10 +236,10 @@ class HomeKeyNumbers {
   final double? deepestThisYear;
   final double? deepestLastYear;
 
-  /// The dive [deepestThisYear] comes from, and its site (or name), so the
-  /// tile can name it and open it.
+  /// The dive [deepestThisYear] comes from, and what it goes by (its name,
+  /// or its site without one), so the tile can name it and open it.
   final String? deepestDiveId;
-  final String? deepestDiveSite;
+  final String? deepestDiveTitle;
 
   final Trip? nextTrip;
   final int? tripChecklistDone;
@@ -259,7 +259,7 @@ class HomeKeyNumbers {
     this.monthlySeries = const [],
     this.daysSinceLastDive,
     this.lastDiveId,
-    this.lastDiveSite,
+    this.lastDiveTitle,
     this.lastDiveDate,
     this.lastDiveMaxDepth,
     this.lastDiveRuntime,
@@ -270,7 +270,7 @@ class HomeKeyNumbers {
     this.deepestThisYear,
     this.deepestLastYear,
     this.deepestDiveId,
-    this.deepestDiveSite,
+    this.deepestDiveTitle,
     this.nextTrip,
     this.tripChecklistDone,
     this.tripChecklistTotal,

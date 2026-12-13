@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -93,10 +94,19 @@ void main() {
     const longSite = 'San Francisco Wall on the far side of the island';
     await pumpPage(tester, [dive('a', name: 'Deep Dive #3', site: longSite)]);
 
-    final site = tester.renderObject<RenderParagraph>(find.text(longSite));
+    final site = tester.renderObject<RenderParagraph>(
+      find
+          .descendant(of: find.text(longSite), matching: find.byType(RichText))
+          .first,
+    );
     expect(site.didExceedMaxLines, isTrue);
     final date = tester.renderObject<RenderParagraph>(
-      find.text('· May 28, 2026'),
+      find
+          .descendant(
+            of: find.text('· May 28, 2026'),
+            matching: find.byType(RichText),
+          )
+          .first,
     );
     expect(date.didExceedMaxLines, isFalse);
     expect(date.size.width, date.getMaxIntrinsicWidth(double.infinity));

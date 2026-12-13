@@ -20,7 +20,7 @@ ProviderContainer _container({
   List<Dive> recent = const [],
   bool gaugesFail = false,
   int species = 0,
-  ({String id, String? site})? deepest,
+  ({String id, String? title})? deepest,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -119,7 +119,7 @@ void main() {
           ),
         ],
       ).read(homeKeyNumbersProvider.future);
-      return n.lastDiveSite;
+      return n.lastDiveTitle;
     }
 
     expect(await place('Deep Dive #3'), 'Deep Dive #3');
@@ -159,11 +159,11 @@ void main() {
 
   test('the deepest tile gets its dive and the last dive its date', () async {
     final n = await _container(
-      deepest: (id: 'd9', site: 'Blue Hole'),
+      deepest: (id: 'd9', title: 'Blue Hole'),
       recent: [Dive(id: 'd12', dateTime: DateTime(2026, 11, 9, 10))],
     ).read(homeKeyNumbersProvider.future);
     expect(n.deepestDiveId, 'd9');
-    expect(n.deepestDiveSite, 'Blue Hole');
+    expect(n.deepestDiveTitle, 'Blue Hole');
     expect(n.lastDiveDate, DateTime(2026, 11, 9, 10));
   });
 

@@ -294,7 +294,7 @@ void main() {
 
       expect(await repository.getDeepestDiveOfYear(2026), (
         id: 'deep',
-        site: 'Blue Hole',
+        title: 'Blue Hole',
       ));
     });
 
@@ -320,7 +320,7 @@ void main() {
 
       expect(await repository.getDeepestDiveOfYear(2026), (
         id: 'deep',
-        site: 'Deep Dive #3',
+        title: 'Deep Dive #3',
       ));
     });
 
@@ -335,7 +335,7 @@ void main() {
         );
         expect(await repository.getDeepestDiveOfYear(2026), (
           id: 'named',
-          site: 'Night drift',
+          title: 'Night drift',
         ));
         expect(await repository.getDeepestDiveOfYear(2024), isNull);
       },

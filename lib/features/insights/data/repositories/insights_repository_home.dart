@@ -157,11 +157,11 @@ extension InsightsRepositoryHome on InsightsRepository {
     }
   }
 
-  /// The diver's deepest dive in [year], with the dive's own name, or its
-  /// site's name when it has none, as its card names it (issue #5470): the
-  /// Home deepest tile names that dive and opens it. Null when no dive that year has a depth. Ties go to the
-  /// newest dive.
-  Future<({String id, String? site})?> getDeepestDiveOfYear(
+  /// The diver's deepest dive in [year], with what it goes by: its own
+  /// name, or its site's name when it has none, as its card names it (issue
+  /// #5470). The Home deepest tile names that dive and opens it. Null when
+  /// no dive that year has a depth. Ties go to the newest dive.
+  Future<({String id, String? title})?> getDeepestDiveOfYear(
     int year, {
     String? diverId,
   }) async {
@@ -176,7 +176,7 @@ extension InsightsRepositoryHome on InsightsRepository {
             '''
         SELECT
           d.id AS id,
-          COALESCE(NULLIF(TRIM(d.name), ''), NULLIF(TRIM(ds.name), '')) AS site
+          COALESCE(NULLIF(TRIM(d.name), ''), NULLIF(TRIM(ds.name), '')) AS title
         FROM dives d
         LEFT JOIN dive_sites ds ON ds.id = d.site_id
         WHERE d.dive_date_time >= ? AND d.dive_date_time < ?
@@ -195,7 +195,7 @@ extension InsightsRepositoryHome on InsightsRepository {
       if (row == null) return null;
       return (
         id: row.read<String>('id'),
-        site: row.readNullable<String>('site'),
+        title: row.readNullable<String>('title'),
       );
     } catch (e, stackTrace) {
       _log.error(
