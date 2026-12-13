@@ -222,10 +222,14 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
           // Until the stored trip and its parent are read, the picked trip's
           // own scale stands in, so a chip tapped right after picking a trip
           // already saves that trip's metres.
-          final fromTrip = trip == null
+          final read = trip == null
               ? null
-              : ref.watch(tripScaleResolutionProvider(trip.id)).value ??
-                    _pickedTripScale(trip);
+              : ref.watch(tripScaleResolutionProvider(trip.id));
+          final fromTrip = (trip == null || read == null)
+              ? null
+              : read.hasValue
+              ? read.value
+              : _pickedTripScale(trip);
           final waterType =
               session.valueOf(diveWaterTypeField) ??
               session.valueOf(diveSiteField)?.waterType;

@@ -50,6 +50,11 @@ void main() {
     'Bonaire',
     preset: VisibilityScalePreset.tropical,
   );
+  final stale = trip(
+    'stale',
+    'Cozumel',
+    preset: VisibilityScalePreset.tropical,
+  );
   final trips = {
     for (final t in [redSea, dahab, quarry]) t.id: t,
   };
@@ -79,6 +84,10 @@ void main() {
           tripByIdProvider(
             pending.id,
           ).overrideWith((ref) => Completer<Trip?>().future),
+          // Stored without the scale the sitting's copy still carries.
+          tripByIdProvider(stale.id).overrideWith(
+            (ref) async => stale.copyWith(visibilityScalePreset: null),
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -193,5 +202,15 @@ void main() {
       controller.session!.valueOf(diveVisibilityField).range,
       VisibilityScale.tropical.rangeFor(VisibilityBand.good),
     );
+  });
+
+  testWidgets('a stored trip with no scale wins over a stale picked copy', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(quarry));
+    controller.session!.set(diveTripField, stale);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
   });
 }

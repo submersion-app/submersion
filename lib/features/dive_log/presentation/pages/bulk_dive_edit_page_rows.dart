@@ -181,10 +181,15 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
       setsWaterType: _bulkEnabled.contains(BulkField.waterType),
       waterType: _waterType,
       setsTrip: _bulkEnabled.contains(BulkField.trip),
-      newTripScale: newTrip == null
-          ? null
-          : ref.read(tripScaleResolutionProvider(newTrip.id)).value?.scale,
+      newTripScale: newTrip == null ? null : _newTripScale(newTrip),
     );
+  }
+
+  /// The scale [trip] lends once read; until then its own fields stand in,
+  /// so a trip just picked does not preview as one lending none.
+  VisibilityScale? _newTripScale(Trip trip) {
+    final read = ref.read(tripScaleResolutionProvider(trip.id));
+    return read.hasValue ? read.value?.scale : trip.visibilityScale;
   }
 
   /// A band picked in Range, which the save resolves on each dive's own
