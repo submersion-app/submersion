@@ -127,11 +127,14 @@ class EncSession {
   Future<T> _run<T>(Future<T> Function() body) async {
     if (_busy) throw StateError('the console is busy with another command');
     _busy = true;
-    _cancelled = false;
     try {
+      // A cancel that came between two commands stops this one: the caller
+      // meant the transfer it was in the middle of.
+      if (_cancelled) throw const EncCancelledException();
       return await body();
     } finally {
       _busy = false;
+      _cancelled = false;
     }
   }
 
@@ -230,8 +233,9 @@ class EncSession {
     }
   }
 
-  /// Stops the transfer that is running, after the block in flight. The
-  /// transfer then throws [EncCancelledException].
+  /// Stops the transfer that is running, after the block in flight, or,
+  /// between two commands, the next one. That transfer then throws
+  /// [EncCancelledException]; the one after runs as usual.
   void cancel() {
     _cancelled = true;
     _wake();

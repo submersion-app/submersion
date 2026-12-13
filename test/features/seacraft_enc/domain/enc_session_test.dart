@@ -164,6 +164,23 @@ void main() {
     await session.dispose();
   });
 
+  test('a cancel between two reads stops the next one, and only that '
+      'one', () async {
+    final console = FakeEncConsole({'013.DAT': dat, '013.LOC': loc});
+    final session = sessionFor(console);
+    await session.readRoute('013', expectedSize: dat.length);
+
+    // Between the route and its fixes, as the download page reads them.
+    session.cancel();
+
+    await expectLater(
+      session.readFile('013.LOC', expectedSize: loc.length),
+      throwsA(isA<EncCancelledException>()),
+    );
+    expect(await session.readFile('013.LOC', expectedSize: loc.length), loc);
+    await session.dispose();
+  });
+
   test('refuses a second command while one runs', () async {
     final console = FakeEncConsole({'013.DAT': dat});
     final session = sessionFor(console);

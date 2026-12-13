@@ -115,7 +115,12 @@ class FakeEncConsole implements EncTransport {
 }
 
 class FakeConnection extends FakeEncConsole implements EncConsoleConnection {
-  FakeConnection(super.files, {super.corruptBlock, super.listedSizes});
+  FakeConnection(
+    super.files, {
+    super.corruptBlock,
+    super.listedSizes,
+    super.silentAfterBlocks,
+  });
 
   bool closed = false;
 

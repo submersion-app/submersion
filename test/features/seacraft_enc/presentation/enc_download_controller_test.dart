@@ -7,6 +7,7 @@ import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.da
 import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 import 'package:submersion/features/seacraft_enc/presentation/enc_download_controller.dart';
 
+import '../../nav_track/data/services/parsers/seacraft_enc_fixtures.dart';
 import '../domain/fake_enc_console.dart';
 
 Uint8List _bytes(int length, [int seed = 0]) =>
@@ -141,7 +142,10 @@ void main() {
     await controller.downloadSelected();
 
     expect(controller.phase, EncDownloadPhase.disconnected);
-    expect(controller.downloadOf('001')!.status, EncRouteStatus.failed);
+    // The first route listed (002) is the one the drop hit; 001 goes back
+    // to the selection.
+    expect(controller.downloadOf('002')!.status, EncRouteStatus.failed);
+    expect(controller.downloadOf('001'), isNull);
     controller.dispose();
   });
 
@@ -214,5 +218,115 @@ void main() {
     expect(connection.commands.last, '@BRK#');
     expect(connection.closed, isTrue);
     controller.dispose();
+  });
+
+  test('stop ends the download and keeps the console', () async {
+    final connection = FakeConnection(files());
+    final controller = controllerFor(FakeConnector(connection));
+    await controller.start();
+    await controller.connect(_console);
+    var stopped = false;
+    controller.addListener(() {
+      if (!stopped &&
+          controller.downloadOf('002')?.status == EncRouteStatus.downloading &&
+          controller.downloadOf('002')!.received > 0) {
+        stopped = true;
+        controller.stop();
+      }
+    });
+
+    await controller.downloadSelected();
+
+    expect(stopped, isTrue);
+    expect(controller.isDownloading, isFalse);
+    expect(controller.downloadOf('002'), isNull);
+    expect(controller.downloadOf('001'), isNull);
+    expect(controller.selected, {'001', '002'});
+    expect(controller.phase, EncDownloadPhase.connected);
+    expect(connection.closed, isFalse);
+
+    // The session is not left cancelled: the next download runs.
+    await controller.downloadSelected();
+    expect(controller.downloadOf('001')!.status, EncRouteStatus.ready);
+    expect(controller.downloadOf('002')!.status, EncRouteStatus.ready);
+    controller.dispose();
+  });
+
+  test('selects all and none of the selectable routes', () async {
+    final controller = controllerFor(
+      FakeConnector(FakeConnection(files())),
+      stored: {
+        'enc:002': {6},
+      },
+    );
+    await controller.start();
+    await controller.connect(_console);
+    expect(controller.selected, {'001'});
+    expect(controller.allSelected, isFalse);
+
+    controller.selectAll();
+    expect(controller.selected, {'001', '002'});
+    expect(controller.allSelected, isTrue);
+
+    controller.selectNone();
+    expect(controller.selected, isEmpty);
+    controller.dispose();
+  });
+
+  test('downloads in the order the routes are listed', () async {
+    final connection = FakeConnection(files());
+    final controller = controllerFor(FakeConnector(connection));
+    await controller.start();
+    await controller.connect(_console);
+
+    await controller.downloadSelected();
+
+    final reads = connection.commands.where((c) => c.startsWith('@RD '));
+    expect(reads, ['@RD 002#', '@RD 001#']);
+    controller.dispose();
+  });
+
+  test('a downloaded route carries the time it was recorded', () async {
+    final dat = encDat([
+      for (var i = 0; i < 4; i++) EncRecordSpec(utcSeconds: 1700000000 + i),
+    ]);
+    final controller = controllerFor(
+      FakeConnector(FakeConnection({'001.DAT': dat})),
+    );
+    await controller.start();
+    await controller.connect(_console);
+
+    await controller.downloadSelected();
+
+    expect(
+      controller.downloadOf('001')!.recordedAt,
+      DateTime.fromMillisecondsSinceEpoch(1700000000 * 1000, isUtc: true),
+    );
+    controller.dispose();
+  });
+
+  test('a failed route says why', () async {
+    Future<EncFailure?> failureWith(FakeConnection connection) async {
+      final controller = controllerFor(FakeConnector(connection));
+      await controller.start();
+      await controller.connect(_console);
+      await controller.downloadSelected();
+      final failure = controller.downloadOf('002')?.failure;
+      controller.dispose();
+      return failure;
+    }
+
+    expect(
+      await failureWith(FakeConnection(files(), corruptBlock: 1)),
+      EncFailure.damaged,
+    );
+    expect(
+      await failureWith(FakeConnection(files(), silentAfterBlocks: 1)),
+      EncFailure.noAnswer,
+    );
+    expect(
+      await failureWith(FakeConnection(files())..dropOnNextRead = true),
+      EncFailure.connectionLost,
+    );
   });
 }

@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_protocol.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_route_listing.dart';
 import 'package:submersion/features/seacraft_enc/domain/enc_session.dart';
 
@@ -37,6 +39,22 @@ enum EncDownloadPhase {
 /// Where one route's download stands.
 enum EncRouteStatus { waiting, downloading, ready, saved, failed }
 
+/// Why a route's download failed, in the terms the diver can act on.
+enum EncFailure {
+  /// A block arrived damaged or the file came short: trying again usually
+  /// works.
+  damaged,
+
+  /// The console stopped answering mid-transfer.
+  noAnswer,
+
+  /// The Bluetooth link went away.
+  connectionLost,
+
+  /// Anything else.
+  other,
+}
+
 /// One route's download.
 class EncRouteDownload {
   final EncRouteStatus status;
@@ -50,12 +68,33 @@ class EncRouteDownload {
 
   final Object? error;
 
+  /// Why the download failed, once [status] is [EncRouteStatus.failed].
+  final EncFailure? failure;
+
+  /// When the recording began (its first record, in UTC), once the route is
+  /// downloaded; null when its file holds no readable record. The console's
+  /// listing has no dates, so a route shows one only from here on.
+  final DateTime? recordedAt;
+
   const EncRouteDownload(
     this.status, {
     this.received = 0,
     this.bundle,
     this.error,
+    this.failure,
+    this.recordedAt,
   });
+}
+
+/// [error] from a failed route as an [EncFailure]; [linkClosed] tells a
+/// dropped link that surfaced as some other error.
+EncFailure encFailureOf(Object error, {required bool linkClosed}) {
+  if (error is EncConnectionClosedException || linkClosed) {
+    return EncFailure.connectionLost;
+  }
+  if (error is EncTimeoutException) return EncFailure.noAnswer;
+  if (error is EncProtocolException) return EncFailure.damaged;
+  return EncFailure.other;
 }
 
 /// The download page's state (design spec
@@ -90,6 +129,7 @@ class EncDownloadController extends ChangeNotifier {
   EncConsoleConnection? _connection;
   EncSession? _session;
   bool _downloading = false;
+  bool _stopRequested = false;
   bool _disposed = false;
 
   EncDownloadPhase get phase => _phase;
@@ -104,6 +144,14 @@ class EncDownloadController extends ChangeNotifier {
 
   /// True while a download runs or waits.
   bool get isDownloading => _downloading;
+
+  /// True when every route that [isSelectable] is selected (and there is at
+  /// least one).
+  bool get allSelected {
+    final selectable = _routes.where(isSelectable);
+    return selectable.isNotEmpty &&
+        selectable.every((r) => _selected.contains(r.number));
+  }
 
   /// True while leaving would lose something: a download running or
   /// waiting, or a downloaded route not yet saved (D14).
@@ -201,11 +249,39 @@ class EncDownloadController extends ChangeNotifier {
     _notify();
   }
 
-  /// Downloads every selected route not yet downloaded, one after another.
+  /// Selects every route that [isSelectable].
+  void selectAll() {
+    if (_downloading) return;
+    _selected.addAll([
+      for (final route in _routes)
+        if (isSelectable(route)) route.number,
+    ]);
+    _notify();
+  }
+
+  /// Clears the selection.
+  void selectNone() {
+    if (_downloading) return;
+    _selected.clear();
+    _notify();
+  }
+
+  /// Stops the download after the block in flight and drops the routes
+  /// still waiting; routes already downloaded stay, and the console stays
+  /// connected. The stopped and waiting routes go back to the selection.
+  void stop() {
+    if (!_downloading) return;
+    _stopRequested = true;
+    _session?.cancel();
+    _notify();
+  }
+
+  /// Downloads every selected route not yet downloaded, one after another,
+  /// in the order they are listed.
   Future<void> downloadSelected() async {
     if (_downloading) return;
     final queue = [
-      for (final route in _routes.reversed)
+      for (final route in _routes)
         if (_selected.contains(route.number) &&
             (_downloads[route.number]?.status ?? EncRouteStatus.failed) ==
                 EncRouteStatus.failed)
@@ -216,14 +292,16 @@ class EncDownloadController extends ChangeNotifier {
       _downloads[route.number] = const EncRouteDownload(EncRouteStatus.waiting);
     }
     _downloading = true;
+    _stopRequested = false;
     _notify();
     try {
       for (final route in queue) {
-        if (_disposed || _session == null) break;
+        if (_disposed || _session == null || _stopRequested) break;
         await _download(route);
       }
     } finally {
       _downloading = false;
+      _stopRequested = false;
       // A route still waiting when the link went away goes back to the
       // selection.
       _downloads.removeWhere((_, d) => d.status == EncRouteStatus.waiting);
@@ -277,6 +355,7 @@ class EncDownloadController extends ChangeNotifier {
         EncRouteStatus.ready,
         received: route.totalBytes,
         bundle: bundle,
+        recordedAt: _recordedAt(dat),
       );
       _selected.remove(route.number);
     } on EncCancelledException {
@@ -287,19 +366,30 @@ class EncDownloadController extends ChangeNotifier {
         error: e,
         stackTrace: stackTrace,
       );
+      // A dropped link often shows first as a failed write rather than as
+      // the closed notifications.
+      final linkClosed = _connection?.isClosed ?? false;
       _downloads[route.number] = EncRouteDownload(
         EncRouteStatus.failed,
         error: e,
+        failure: encFailureOf(e, linkClosed: linkClosed),
       );
-      // A dropped link often shows first as a failed write rather than as
-      // the closed notifications.
-      if (e is EncConnectionClosedException ||
-          (_connection?.isClosed ?? false)) {
+      if (e is EncConnectionClosedException || linkClosed) {
         await _closeLink();
         _set(EncDownloadPhase.disconnected);
       }
     }
     _notify();
+  }
+
+  static DateTime? _recordedAt(Uint8List dat) {
+    try {
+      return seacraftEncUtcSpan(dat).first;
+    } on Object {
+      // Too short or unreadable: the review page says so; the row just
+      // shows no date.
+      return null;
+    }
   }
 
   /// Marks route [number] as saved after its review and refreshes which
@@ -310,6 +400,7 @@ class EncDownloadController extends ChangeNotifier {
     _downloads[number] = EncRouteDownload(
       EncRouteStatus.saved,
       received: download.received,
+      recordedAt: download.recordedAt,
     );
     _notify();
     try {
