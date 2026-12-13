@@ -1,0 +1,279 @@
+// Issue #5675: an old backup's extra copies (issue #3782) are found through
+// the roster when no current extra destination reaches them, so pruning
+// deletes them rather than logging "cannot reach" and leaving them for good.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
+import 'package:submersion/features/backup/data/services/backup_service.dart';
+import 'package:submersion/features/backup/data/services/extra_copy_destination.dart';
+import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
+
+import '../../../../helpers/mock_channels.dart';
+import '../../../../support/fake_cloud_storage_provider.dart';
+
+const _folder = 'Submersion Backups';
+
+/// An account that counts the pushes of its deferred deletes.
+class _Account extends FakeCloudStorageProvider
+    implements DeferredWriteProvider {
+  int flushes = 0;
+
+  List<String> get names => [for (final f in allStoredFiles()) f.name];
+
+  @override
+  Future<void> flush({Duration? timeout}) async => flushes++;
+}
+
+class _Adapter implements BackupDatabaseAdapter {
+  @override
+  Future<void> backup(String destinationPath, {String? note}) async {
+    final file = File(destinationPath);
+    await file.parent.create(recursive: true);
+    await file.writeAsString('fake backup data');
+  }
+
+  @override
+  Future<void> restore(
+    String backupPath, {
+    void Function(int, int)? onMigrationProgress,
+  }) async {}
+
+  @override
+  Future<String> get databasePath async => '/fake/db/path';
+
+  @override
+  AppDatabase get database => throw UnimplementedError();
+
+  @override
+  String? get databaseKeyHex => null;
+}
+
+class _Sync extends Fake implements SyncRepository {
+  @override
+  Future<String?> getSyncAccountId() async => 'gd-row';
+
+  @override
+  Future<String> getDeviceId() async => 'device-under-test';
+}
+
+final _isolatedTempDir = Directory.systemTemp.createTempSync('extra_roster_');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => _isolatedTempDir.path,
+        );
+  });
+  tearDownAll(() {
+    clearPathAndShareChannelMocks();
+    if (_isolatedTempDir.existsSync()) {
+      _isolatedTempDir.deleteSync(recursive: true);
+    }
+  });
+
+  late BackupPreferences preferences;
+  late Directory folder;
+  late _Account git;
+  late _Account dropbox;
+
+  /// The roster rows this device still has, and the accounts each reaches.
+  late Map<String, _Account> roster;
+  late List<String> lookups;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    preferences = BackupPreferences(await SharedPreferences.getInstance());
+    folder = await Directory.systemTemp.createTemp('extra_roster_');
+    await preferences.setBackupLocation(folder.path);
+    await preferences.setCloudBackupEnabled(true);
+    git = _Account();
+    dropbox = _Account();
+    roster = {'git-row': git, 'db-row': dropbox};
+    lookups = [];
+  });
+  tearDown(() => folder.delete(recursive: true));
+
+  Future<CloudStorageProvider?> fromRoster(String accountId) async {
+    lookups.add(accountId);
+    return roster[accountId];
+  }
+
+  BackupService service({
+    List<ExtraCopyDestination> extras = const [],
+    CopyAccountResolver? resolver,
+  }) => BackupService(
+    dbAdapter: _Adapter(),
+    preferences: preferences,
+    syncRepository: _Sync(),
+    extraCopies: extras,
+    copyAccountResolver: resolver ?? fromRoster,
+  );
+
+  Future<String> stored(_Account account, String name) async =>
+      (await account.uploadFile(
+        Uint8List.fromList([1, 2, 3]),
+        name,
+        folderId: _folder,
+      )).fileId;
+
+  Future<BackupRecord> seed(String name, DateTime at) async {
+    final local = File('${folder.path}/$name');
+    await local.writeAsString('old backup');
+    final record = BackupRecord(
+      id: name,
+      filename: name,
+      timestamp: at,
+      sizeBytes: 10,
+      location: BackupLocation.local,
+      localPath: local.path,
+      extraCloudCopies: [
+        ExtraCloudCopy(accountId: 'git-row', fileId: await stored(git, name)),
+        ExtraCloudCopy(
+          accountId: 'db-row',
+          fileId: await stored(dropbox, name),
+        ),
+      ],
+    );
+    await preferences.addRecord(record);
+    return record;
+  }
+
+  group('removing a backup', () {
+    test('a copy in an account no longer copied to is deleted', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+      // Neither account is an extra destination any more.
+      await service().deleteBackup(record);
+
+      expect(git.names, isEmpty);
+      expect(dropbox.names, isEmpty);
+      expect(preferences.getHistory(), isEmpty);
+    });
+
+    test(
+      'a copy whose destination is still being looked up is deleted',
+      () async {
+        final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+        // Both are extras, but the roster had not confirmed them when the
+        // service was built, so neither came with a provider.
+        await service(
+          extras: const [
+            ExtraCopyDestination('git-row', null),
+            ExtraCopyDestination('db-row', null),
+          ],
+        ).deleteBackup(record);
+
+        expect(git.names, isEmpty);
+        expect(dropbox.names, isEmpty);
+      },
+    );
+
+    test('pruning removes them and pushes each account once', () async {
+      await seed('submersion_backup_1.db', DateTime(2026, 1));
+      await seed('submersion_backup_2.db', DateTime(2026, 2));
+      await seed('submersion_backup_3.db', DateTime(2026, 3));
+
+      await service().pruneOldBackups(1);
+
+      expect(git.names, ['submersion_backup_3.db']);
+      expect(dropbox.names, ['submersion_backup_3.db']);
+      expect(git.flushes, 1);
+      expect(dropbox.flushes, 1);
+      expect(lookups.where((id) => id == 'git-row'), hasLength(1));
+    });
+
+    test('a reachable extra destination is used without a lookup', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+      await service(
+        extras: [
+          ExtraCopyDestination('git-row', git),
+          ExtraCopyDestination('db-row', dropbox),
+        ],
+      ).deleteBackup(record);
+
+      expect(git.names, isEmpty);
+      expect(lookups, isEmpty);
+    });
+
+    test('a copy in an account gone from the roster is left', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      roster.remove('git-row');
+
+      await service().deleteBackup(record);
+
+      expect(git.names, ['submersion_backup_a.db']);
+      expect(dropbox.names, isEmpty);
+      expect(preferences.getHistory(), isEmpty);
+    });
+
+    test(
+      'an unreadable roster leaves the copy and removes the record',
+      () async {
+        final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+        await service(
+          resolver: (_) async => throw StateError('database closed (test)'),
+        ).deleteBackup(record);
+
+        expect(git.names, ['submersion_backup_a.db']);
+        expect(preferences.getHistory(), isEmpty);
+      },
+    );
+
+    test('with no resolver an unreached copy is left, as before', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+      await BackupService(
+        dbAdapter: _Adapter(),
+        preferences: preferences,
+        syncRepository: _Sync(),
+      ).deleteBackup(record);
+
+      expect(git.names, ['submersion_backup_a.db']);
+      expect(preferences.getHistory(), isEmpty);
+    });
+  });
+
+  test('restore fetches a copy from an account no longer copied to', () async {
+    const name = 'submersion_backup_c.db';
+    final result = await git.uploadFile(
+      Uint8List.fromList('copy in git-row'.codeUnits),
+      name,
+      folderId: _folder,
+    );
+    final record = BackupRecord(
+      id: 'c',
+      filename: name,
+      timestamp: DateTime(2026, 3),
+      sizeBytes: 10,
+      location: BackupLocation.local,
+      extraCloudCopies: [
+        ExtraCloudCopy(accountId: 'git-row', fileId: result.fileId),
+      ],
+    );
+
+    final copy = await service().prepareBackupCopy(
+      record,
+      purpose: BackupCopyPurpose.save,
+    );
+    addTearDown(copy.discard);
+
+    expect(await File(copy.path).readAsString(), 'copy in git-row');
+  });
+}

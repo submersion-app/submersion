@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -77,6 +78,19 @@ class _RecordingSyncAdapter extends AccountProviderAdapter
   }
 }
 
+/// A roster holding [rows]; [failing] makes every lookup throw.
+class _Roster extends Fake implements ConnectedAccountsRepository {
+  _Roster(this.rows, {this.failing = false});
+  final List<ConnectedAccount> rows;
+  final bool failing;
+
+  @override
+  Future<ConnectedAccount?> getById(String id) async {
+    if (failing) throw StateError('database closed (test)');
+    return rows.where((r) => r.id == id).firstOrNull;
+  }
+}
+
 class _SeededKeyNotifier extends EncryptionKeyNotifier {
   _SeededKeyNotifier(
     super.keyStore,
@@ -97,6 +111,7 @@ void main() {
     bool onRoster = true,
     Future<bool> Function()? rosterLookup,
     bool customFolder = false,
+    ConnectedAccountsRepository? roster,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final shared = await SharedPreferences.getInstance();
@@ -115,6 +130,8 @@ void main() {
         isCloudSyncDisabledByCustomFolderProvider.overrideWithValue(
           customFolder,
         ),
+        if (roster != null)
+          connectedAccountsRepositoryProvider.overrideWithValue(roster),
         if (unlocked)
           encryptionKeyNotifierProvider.overrideWith(
             (ref) => _SeededKeyNotifier(
@@ -355,6 +372,56 @@ void main() {
       await settled(c);
       expect(
         c.read(extraCopyDestinationsProvider).first.provider,
+        isA<EncryptingCloudStorageProvider>(),
+      );
+    });
+  });
+
+  // Issue #5675: an old backup's extra copy is reached through any row the
+  // roster still has, looked up when asked, not only through the extras.
+  group('copyAccountResolverProvider', () {
+    test('builds the provider for a row still on the roster', () async {
+      final c = await container(
+        const {},
+        roster: _Roster([_row('acct-b', AccountKind.s3)]),
+      );
+      final provider = await c.read(copyAccountResolverProvider)('acct-b');
+      expect(provider?.providerName, 'copy:acct-b');
+    });
+
+    test('a row gone from the roster resolves to nothing', () async {
+      final c = await container(const {}, roster: _Roster(const []));
+      expect(await c.read(copyAccountResolverProvider)('acct-b'), isNull);
+      expect(adapter.built, isEmpty);
+    });
+
+    test('a kind with no adapter resolves to nothing', () async {
+      final c = await container(
+        const {},
+        roster: _Roster([_row('acct-git', AccountKind.git)]),
+      );
+      expect(await c.read(copyAccountResolverProvider)('acct-git'), isNull);
+    });
+
+    test('an unreadable roster throws for the service to log', () async {
+      final c = await container(
+        const {},
+        roster: _Roster(const [], failing: true),
+      );
+      await expectLater(
+        c.read(copyAccountResolverProvider)('acct-b'),
+        throwsStateError,
+      );
+    });
+
+    test('with sync encryption unlocked the provider is sealed', () async {
+      final c = await container(
+        const {},
+        unlocked: true,
+        roster: _Roster([_row('acct-b', AccountKind.s3)]),
+      );
+      expect(
+        await c.read(copyAccountResolverProvider)('acct-b'),
         isA<EncryptingCloudStorageProvider>(),
       );
     });

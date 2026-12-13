@@ -169,6 +169,14 @@ class BackupService {
   /// [_cloudProvider] when this service is built.
   final List<ExtraCopyDestination> _extraCopies;
 
+  /// Reaches an old backup's extra copy that no extra destination reaches
+  /// (issue #5675), so it is deleted or read rather than left behind.
+  final CopyAccountResolver? _copyAccountResolver;
+
+  /// The providers [_copyAccountResolver] gave, kept so one account is one
+  /// provider: its deferred deletes are pushed once, not once per record.
+  final Map<String, CloudStorageProvider> _resolvedCopyAccounts = {};
+
   /// SAF write/read/delete seam for Android custom (`content://`) backup
   /// locations. Defaults to the real platform channel; injectable for tests.
   final BackupSafPort _safPort;
@@ -224,6 +232,7 @@ class BackupService {
     BuiltInSpeciesSeedVersionStore? seedVersionStore,
     String? copyAccountId,
     List<ExtraCopyDestination> extraCopies = const [],
+    CopyAccountResolver? copyAccountResolver,
     Future<String> Function(
       Uint8List image, {
       void Function(int currentStep, int totalSteps)? onMigrationProgress,
@@ -245,6 +254,7 @@ class BackupService {
        _seedVersionStore = seedVersionStore,
        _pinnedCopyAccountId = copyAccountId,
        _extraCopies = List.unmodifiable(extraCopies),
+       _copyAccountResolver = copyAccountResolver,
        _restoreImage = restoreImage ?? DatabaseService.instance.restoreImage,
        _retireLibrary =
            retireLibrary ?? DatabaseService.instance.retireWebLibrary,
