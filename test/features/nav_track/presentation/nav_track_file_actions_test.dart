@@ -27,12 +27,20 @@ class _FakeRepository extends NavTrackRepository {
 }
 
 class _FakeImportService implements NavTrackImportService {
-  _FakeImportService({this.error, this.updated = true, this.recordedAt = 0});
+  _FakeImportService({
+    this.error,
+    this.readError,
+    this.updated = true,
+    this.recordedAt = 0,
+  });
 
   /// Thrown by `readFile` when it is a [NavTrackParseException], else by
   /// `updateFromFile`.
   final Object? error;
   final bool updated;
+
+  /// Thrown by `readFile` as it is: a failure that is no parse error.
+  final Object? readError;
 
   /// When the picked file's recording starts, in epoch seconds. The test
   /// route records from 0 to 1 s, so 0 is its own recording read again.
@@ -45,6 +53,7 @@ class _FakeImportService implements NavTrackImportService {
     String? fileName,
     List<Dive>? dives,
   }) async {
+    if (readError != null) throw readError!;
     if (error is NavTrackParseException) throw error!;
     return (
       parsed: ParsedNavTrack(
@@ -377,6 +386,20 @@ void main() {
 
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('Track updated'), findsNothing);
+    });
+
+    testWidgets('reports an unexpected read failure in words, not as raw '
+        'error text', (tester) async {
+      await _pump(
+        tester,
+        service: _FakeImportService(readError: StateError('zip inflate')),
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _file, name: '023.zip'),
+        ).updateFromFile(context, ref, _route()),
+      );
+
+      expect(find.textContaining('could not be read'), findsOneWidget);
+      expect(find.textContaining('zip inflate'), findsNothing);
     });
   });
 }

@@ -15,10 +15,9 @@ You need:
 
 ## 1. Find the console
 
-1. Open **Tracks**. On a phone it is under **More**.
-2. Tap the Bluetooth button at the top, **Download from Seacraft ENC**.
-3. The first time, your device asks to use Bluetooth. Allow it.
-4. The console appears as **SEACRAFT-** followed by its serial number. Tap it.
+1. Open **Transfer**, then **Dive Computers**, and tap **Download routes** under **Seacraft ENC**. Or open **Tracks** (on a phone it is under **More**), tap **Import** at the top and choose **Download from Seacraft ENC**.
+2. The first time, your device asks to use Bluetooth. Allow it.
+3. The console appears as **SEACRAFT-** followed by its serial number. Tap it.
 
 Submersion reads the list of routes on the console. This takes a few seconds and changes nothing on the console.
 
@@ -29,6 +28,9 @@ Each route shows its number, its size, how long the download takes and whether i
 - Routes not yet in Submersion are ticked for you.
 - **Already imported** routes are not ticked. Tick one to download it again.
 - A route with **GPS fixes only, no recording** holds no path and cannot be chosen.
+- **Select all** and **Select none** at the top tick or clear every route at once. The console keeps up to 50 routes.
+
+The console's list has no dates. Each route shows when it was recorded once it is downloaded.
 
 The console sends about a quarter of a kilobyte a second, so a long dive takes several minutes. Tap **Download** to start.
 
@@ -38,6 +40,8 @@ The routes download one after another. As soon as one is in, its row shows **Rev
 
 1. Tap **Review**. The usual route review opens: the dive it belongs to, the site, and whether the route is already in your log.
 2. Tap **Save**. The review closes and you are back in the list, where the next routes keep downloading.
+
+To stop, tap **Stop** at the bottom: the route being downloaded and those still waiting go back to the list, and routes already in stay ready for review.
 
 Keep the screen on while routes download: Submersion keeps it awake for you. If you leave the page with routes still downloading or not yet saved, Submersion asks first; anything not saved is lost and can be downloaded again later.
 
@@ -60,5 +64,5 @@ The time on the console is world time (UTC). Submersion converts it to the time 
 ## Something went wrong
 
 - **The console does not appear**: check that it is on and that the Seacraft app is closed, also on other phones. Switch the console off and on, then tap **Search again**.
-- **A route failed**: tick it and tap **Download** again. Its other routes are not affected.
+- **A route failed**: the row says why. Damaged data or a console that stopped answering usually works the second time: tick the route and tap **Download** again. Its other routes are not affected.
 - **The connection was lost**: tap **Search again** and connect once more. Routes already saved stay saved.

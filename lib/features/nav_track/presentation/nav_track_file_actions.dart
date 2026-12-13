@@ -102,9 +102,11 @@ class NavTrackFileActions {
       );
       return false;
     } catch (e, stackTrace) {
+      // The detail goes to the log; the diver gets words, never an
+      // exception's text.
       _log.error('Route file read failed', error: e, stackTrace: stackTrace);
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.navTrack_list_importFailed(e.toString()))),
+        SnackBar(content: Text(l10n.navTrack_importError_unreadable)),
       );
       return false;
     }

@@ -301,9 +301,13 @@ hand: the offset is resolved against the dives there and written into the
 stored bundle's manifest. One path for both, and the download page needs no
 access to the dives.
 
-D20. **Where the action shows.** The Tracks page offers the download where the
-device can download a dive computer (`DeviceCapabilities.diveComputerDownload`,
-false in the browser), and the demo seal for dive computer downloads guards it.
+D20. **Where the action shows.** The download is offered where the device can
+download a dive computer (`DeviceCapabilities.diveComputerDownload`, false in
+the browser), and the demo seal for dive computer downloads guards it. It has
+two ways in: a "Seacraft ENC" card in Transfer > Dive Computers, beside the
+Apple Watch card (where divers look to download from a device), and an item in
+the Tracks page's Import menu (where routes live). It has no app bar button of
+its own, so divers without a console see no Bluetooth icon on Tracks.
 
 D21. **Leaving pops at once.** After the diver confirms leaving, the page closes
 immediately; disposing its controller cancels the transfer, sends `@BRK#` and
@@ -367,6 +371,26 @@ route's data, so the samples guard against a reused route number. This applies
 to the import review and to "Update from file". *Alternative:* compare
 durations or sample counts; rejected because the CSV drops records and can
 stop minutes early (see above).
+
+Decisions taken after the maintainer's review:
+
+D30. **The download can be stopped.** While routes download, the bottom button
+becomes Stop: the route in flight and those waiting go back to the selection,
+routes already downloaded stay, and the console stays connected.
+
+D31. **A full console is one tap.** Select all / Select none in the list's
+header, since a console holds up to 50 routes and a first connection preselects
+all of them.
+
+D32. **Dates once known.** The listing has no dates; a downloaded route shows
+when it was recorded (its first record, in the device's time zone).
+
+D33. **A failed route says why.** Damaged data, a console that stopped
+answering and a lost connection each have their own line; anything else shows
+only "Failed".
+
+D34. **Downloads follow the list.** Routes download in the order they are
+listed (newest first), so the row in progress is the one the eye starts at.
 
 ## Architecture
 

@@ -12,7 +12,16 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_computers_page.dart';
 import 'package:submersion/features/transfer/presentation/widgets/computers_section_content.dart';
+import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
+import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
+import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../seacraft_enc/domain/fake_enc_console.dart';
+
+/// The ENC download page reads no stored routes before it connects.
+class _NoImports extends Fake implements NavTrackImportService {}
 
 /// The Dive Computers nav shortcut opens Transfer's section on a page of its
 /// own (#4210).
@@ -28,7 +37,12 @@ void main() {
     Intl.defaultLocale = previousDefaultLocale;
   });
 
-  Future<void> pumpShortcut(WidgetTester tester, {Size? size}) async {
+  // Riverpod's sealed Override type is not re-exported; see test_app.dart.
+  Future<void> pumpShortcut(
+    WidgetTester tester, {
+    Size? size,
+    List<dynamic> extraOverrides = const [],
+  }) async {
     await tester.binding.setSurfaceSize(size ?? const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -50,6 +64,7 @@ void main() {
           autoConnectKnownComputersProvider.overrideWith(
             (ref) => AutoConnectKnownComputersNotifier.unstored(false),
           ),
+          ...extraOverrides.cast(),
         ],
         child: MaterialApp.router(
           locale: const Locale('en'),
@@ -78,6 +93,27 @@ void main() {
     );
     expect(find.byType(BackButton), findsNothing);
     expect(find.text('Connect New Computer'), findsOneWidget);
+  });
+
+  testWidgets('offers the Seacraft ENC download beside the dive computers', (
+    tester,
+  ) async {
+    await pumpShortcut(
+      tester,
+      extraOverrides: [
+        encConsoleConnectorProvider.overrideWithValue(
+          FakeConnector(FakeConnection({}), state: EncBluetoothState.off),
+        ),
+        navTrackImportServiceProvider.overrideWithValue(_NoImports()),
+      ],
+    );
+
+    expect(find.text('Seacraft ENC'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('transfer-enc-download')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EncDownloadPage), findsOneWidget);
+    expect(find.textContaining('Bluetooth is off'), findsOneWidget);
   });
 
   testWidgets('a wide window shows the same page', (tester) async {

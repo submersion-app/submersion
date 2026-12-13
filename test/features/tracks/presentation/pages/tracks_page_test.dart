@@ -33,6 +33,8 @@ import 'package:submersion/features/nav_track/presentation/pages/nav_track_impor
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_polyline_layer.dart';
+import 'package:submersion/features/seacraft_enc/domain/enc_console_connector.dart';
+import 'package:submersion/features/seacraft_enc/presentation/pages/enc_download_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
@@ -45,6 +47,7 @@ import 'package:submersion/shared/providers/map_list_selection_provider.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../seacraft_enc/domain/fake_enc_console.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Hands back a fixed preview so the flow can be followed past the picker.
@@ -770,8 +773,35 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tracks-import')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tracks-import-file')));
+    await tester.pumpAndSettle();
 
     expect(find.byType(NavTrackImportReviewPage), findsOneWidget);
+  });
+
+  testWidgets('the Import action also downloads from a Seacraft ENC', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await app(
+        extraOverrides: [
+          encConsoleConnectorProvider.overrideWithValue(
+            FakeConnector(FakeConnection({}), state: EncBluetoothState.off),
+          ),
+          navTrackImportServiceProvider.overrideWithValue(_PreparedNavImport()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    // No Bluetooth button of its own: the download sits in the Import menu.
+    expect(find.byIcon(Icons.bluetooth_searching), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('tracks-import')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tracks-import-enc')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EncDownloadPage), findsOneWidget);
   });
 
   testWidgets('a kind link arriving while Tracks is open applies it', (

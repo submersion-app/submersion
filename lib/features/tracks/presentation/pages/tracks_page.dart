@@ -170,29 +170,58 @@ class _TracksPageState extends ConsumerState<TracksPage> {
   Widget _title() =>
       FeatureAppBarTitle(featureId: 'tracks', title: context.l10n.nav_tracks);
 
-  Widget _importAction() => IconButton(
-    key: const ValueKey('tracks-import'),
-    icon: const Icon(Icons.file_open_outlined),
-    tooltip: context.l10n.gpsTrack_import_action,
-    onPressed: () => importTrackFile(context, ref),
-  );
+  /// Imports a track file and, where a dive computer download is offered
+  /// (it needs Bluetooth, so not in the browser), downloads routes straight
+  /// from a Seacraft ENC console. One action rather than two, so the many
+  /// divers without a console see no Bluetooth button; Transfer > Dive
+  /// Computers offers the same download.
+  Widget _importAction() {
+    final l10n = context.l10n;
+    if (!ref.watch(deviceCapabilitiesProvider).diveComputerDownload) {
+      return IconButton(
+        key: const ValueKey('tracks-import'),
+        icon: const Icon(Icons.file_open_outlined),
+        tooltip: l10n.gpsTrack_import_action,
+        onPressed: () => importTrackFile(context, ref),
+      );
+    }
+    return PopupMenuButton<_ImportSource>(
+      key: const ValueKey('tracks-import'),
+      icon: const Icon(Icons.file_open_outlined),
+      tooltip: l10n.gpsTrack_import_action,
+      onSelected: (source) => switch (source) {
+        _ImportSource.file => importTrackFile(context, ref),
+        _ImportSource.seacraftEnc => _openEncDownload(),
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          key: const ValueKey('tracks-import-file'),
+          value: _ImportSource.file,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.file_open_outlined),
+            title: Text(l10n.gpsTrack_import_fromFile),
+          ),
+        ),
+        PopupMenuItem(
+          key: const ValueKey('tracks-import-enc'),
+          value: _ImportSource.seacraftEnc,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.bluetooth_searching),
+            title: Text(l10n.seacraftEnc_download_action),
+          ),
+        ),
+      ],
+    );
+  }
 
-  /// Downloads routes straight from a Seacraft ENC console. Offered where a
-  /// dive computer download is, since both need Bluetooth (not on the web).
-  List<Widget> _encDownloadAction() => [
-    if (ref.watch(deviceCapabilitiesProvider).diveComputerDownload)
-      IconButton(
-        key: const ValueKey('tracks-enc-download'),
-        icon: const Icon(Icons.bluetooth_searching),
-        tooltip: context.l10n.seacraftEnc_download_action,
-        onPressed: () {
-          if (!demoSealGuard(context, DemoSealedFeature.diveComputerDownload)) {
-            return;
-          }
-          openEncDownloadPage(context);
-        },
-      ),
-  ];
+  void _openEncDownload() {
+    if (!demoSealGuard(context, DemoSealedFeature.diveComputerDownload)) {
+      return;
+    }
+    openEncDownloadPage(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +236,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
       sectionKey: kTracksSectionKey,
       title: context.l10n.nav_tracks,
       titleWidget: _title(),
-      actions: [..._encDownloadAction(), _importAction()],
+      actions: [_importAction()],
       listPane: TracksListPane(
         selectedKey: selection.selectedId,
         onTap: _select,
@@ -230,7 +259,6 @@ class _TracksPageState extends ConsumerState<TracksPage> {
             tooltip: l10n.gpsTrack_map_showMap,
             onPressed: () => context.push(kTracksMapLocation),
           ),
-          ..._encDownloadAction(),
           _importAction(),
         ],
       ),
@@ -243,3 +271,6 @@ class _TracksPageState extends ConsumerState<TracksPage> {
     );
   }
 }
+
+/// Where the Tracks import action brings a track in from.
+enum _ImportSource { file, seacraftEnc }
