@@ -2,15 +2,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_map_content.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_picker.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -60,9 +61,9 @@ class _ListNotifier extends StateNotifier<AsyncValue<List<DiveCenter>>>
 void main() {
   group('list tiles', () {
     final tiles = <String, Widget Function(DiveCenter)>{
-      'detailed': (c) => DiveCenterListItem(center: c),
-      'compact': (c) =>
-          DiveCenterListItem(center: c, mode: ListViewMode.compact),
+      'detailed': (c) => DiveCenterListTile(center: c),
+      'compact': (c) => CompactDiveCenterListTile(center: c, diveCount: 3),
+      'dense': (c) => DenseDiveCenterListTile(center: c, diveCount: 3),
     };
 
     Future<void> pumpTile(WidgetTester tester, Widget tile) async {
@@ -82,14 +83,18 @@ void main() {
       });
     }
 
-    // The shared row leads every center with a picture: the logo, or the
-    // store icon in a circle (#5542).
-    for (final name in ['detailed', 'compact']) {
-      testWidgets('the $name tile shows the store icon with no logo', (
-        tester,
-      ) async {
+    testWidgets('the detailed tile keeps its store icon with no logo', (
+      tester,
+    ) async {
+      await pumpTile(tester, tiles['detailed']!(_center()));
+      expect(find.byIcon(Icons.store), findsOneWidget);
+    });
+
+    for (final name in ['compact', 'dense']) {
+      testWidgets('the $name tile adds nothing with no logo', (tester) async {
         await pumpTile(tester, tiles[name]!(_center()));
-        expect(find.byIcon(Icons.store), findsOneWidget);
+        expect(find.byType(DiveCenterAvatar), findsNothing);
+        expect(find.byIcon(Icons.store), findsNothing);
       });
     }
   });

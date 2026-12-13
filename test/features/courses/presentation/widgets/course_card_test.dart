@@ -1,11 +1,10 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
+import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -66,7 +65,7 @@ void main() {
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('In Progress'), findsNothing);
       expect(
-        find.bySemanticsLabel(RegExp(r'Starts [\s\S]*Upcoming')),
+        find.bySemanticsLabel(RegExp(r'Starts .*, Upcoming')),
         findsOneWidget,
       );
     });
@@ -74,7 +73,8 @@ void main() {
 
   // Courses used a bespoke padded card, so its rows were taller, wider inset
   // and further apart than every other section's (issue #3382). It now uses
-  // the same shared flat row as every other list (#5542).
+  // the same Card + ListTile shape as CertificationListTile and
+  // EquipmentListTile.
   group('matches the other sections\' list tiles (#3382)', () {
     Future<void> pump(WidgetTester tester) async {
       await tester.pumpWidget(
@@ -87,20 +87,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('is a flat shared row, like every list (#5542)', (
-      tester,
-    ) async {
+    testWidgets('uses the shared card margin', (tester) async {
       await pump(tester);
 
-      expect(find.byType(Card), findsNothing);
-      expect(find.byType(EntityListItem), findsOneWidget);
+      final card = tester.widget<Card>(find.byType(Card));
+      expect(
+        card.margin,
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      );
     });
 
-    testWidgets('lays out its title, status and one-line subtitle', (
-      tester,
-    ) async {
+    testWidgets('lays its content out as a ListTile', (tester) async {
       await pump(tester);
 
+      expect(
+        find.descendant(of: find.byType(Card), matching: find.byType(ListTile)),
+        findsOneWidget,
+      );
       expect(find.text('Advanced Open Water Diver'), findsOneWidget);
       expect(find.text('Completed'), findsNothing);
       expect(find.text('In Progress'), findsOneWidget);
@@ -124,7 +127,7 @@ void main() {
             .first,
       );
       final decoration = box.decoration! as BoxDecoration;
-      expect(decoration.borderRadius, BorderRadius.circular(Radii.r8));
+      expect(decoration.borderRadius, BorderRadius.circular(8));
     });
   });
 
@@ -144,8 +147,8 @@ void main() {
 
     expectChevronAtEndPadding(
       tester,
-      bounds: tester.getRect(find.byType(EntityListItem)),
-      padding: Spacing.s16,
+      bounds: recordCardBounds(tester),
+      padding: kRecordCardDetailedPadding,
     );
   });
 }

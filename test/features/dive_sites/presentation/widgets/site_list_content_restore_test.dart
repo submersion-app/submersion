@@ -11,7 +11,7 @@ import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_grouping_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
@@ -36,7 +36,7 @@ final _sites = [
 ];
 
 Finder _tile(String id) =>
-    find.byWidgetPredicate((w) => w is SiteListItem && w.entry.site.id == id);
+    find.byWidgetPredicate((w) => w is SiteListTile && w.entry.site.id == id);
 
 /// The site list as the page sees it, so a test can start it loading.
 final _sitesState = StateProvider<AsyncValue<List<SiteWithDiveCount>>>(

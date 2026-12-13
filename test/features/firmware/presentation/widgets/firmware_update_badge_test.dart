@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
-import 'package:submersion/core/constants/list_view_mode.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -9,6 +7,7 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/firmware/domain/firmware_catalogue.dart';
 import 'package:submersion/features/firmware/domain/firmware_status.dart';
@@ -78,10 +77,7 @@ void main() {
 
   for (final (name, tile) in [
     ('list tile', const EquipmentListTile(item: item) as Widget),
-    (
-      'compact tile',
-      EquipmentListTile(mode: ListViewMode.compact, item: item, onTap: () {}),
-    ),
+    ('dense tile', DenseEquipmentListTile(item: item, onTap: () {})),
   ]) {
     testWidgets('the $name flags an available update', (tester) async {
       await tester.pumpWidget(

@@ -519,7 +519,9 @@ void _assemblyViewTests() {
           saved: '["asm:sf2"]',
         );
         final tiles = tester
-            .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
+            .widgetList<DenseEquipmentListTile>(
+              find.byType(DenseEquipmentListTile),
+            )
             .toList();
         expect(tiles.map((t) => t.item.id), ['fins', 'sf2', 'c1', 'c2', 'c3']);
         final sf2Tile = tiles.firstWhere((t) => t.item.id == 'sf2');

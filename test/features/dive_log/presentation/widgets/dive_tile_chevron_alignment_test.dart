@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -96,8 +94,12 @@ void main() {
     ) async {
       await _pumpAtWidth(tester, 420, detailed);
 
-      final card = tester.getRect(find.byType(EntityListItem));
-      expectChevronAtEndPadding(tester, bounds: card, padding: Spacing.s16);
+      final card = recordCardBounds(tester);
+      expectChevronAtEndPadding(
+        tester,
+        bounds: card,
+        padding: kRecordCardDetailedPadding,
+      );
       expect(
         tester.getRect(find.byType(RecordListChevron)).center.dy,
         closeTo(card.center.dy, 0.5),
@@ -126,8 +128,8 @@ void main() {
         expect(tester.takeException(), isNull);
         expectChevronAtEndPadding(
           tester,
-          bounds: tester.getRect(find.byType(EntityListItem)),
-          padding: Spacing.s16,
+          bounds: recordCardBounds(tester),
+          padding: kRecordCardCompactPadding,
         );
       });
 
@@ -145,11 +147,9 @@ void main() {
           tester.getRect(find.byType(DiveModeBadge)).right,
           closeTo(chevronStart, 0.5),
         );
-        // Both sit at the end of line 2 now (#5542), the type badges just
-        // before the mode badge.
         expect(
           tester.getRect(find.byType(DiveTypeBadgeRow)).right,
-          lessThanOrEqualTo(tester.getRect(find.byType(DiveModeBadge)).left),
+          closeTo(chevronStart, 0.5),
         );
       });
     }

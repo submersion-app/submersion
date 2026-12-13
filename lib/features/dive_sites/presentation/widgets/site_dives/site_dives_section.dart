@@ -128,6 +128,7 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
               summary: summary,
               diveNumber: summary.diveNumber ?? index + 1,
               viewMode: ListViewMode.detailed,
+              margin: const EdgeInsets.symmetric(vertical: Spacing.s4),
               diveTypeLabelResolver: labelResolver,
               diveTypeShortLabelResolver: shortLabelResolver,
               diveTypeListVisibilityPredicate: visibility,

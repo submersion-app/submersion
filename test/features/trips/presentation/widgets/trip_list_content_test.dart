@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +22,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/trips/domain/constants/trip_field.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
+import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
@@ -839,7 +840,7 @@ void main() {
         selectButton: find.byKey(selectItemsMenuKey),
         rowRoot: find.ancestor(
           of: find.text('Aaa Trip'),
-          matching: find.byType(TripListItem),
+          matching: find.byType(TripListTile),
         ),
         firstRow: find.text('Aaa Trip'),
         applyFilter: (tester) async {
@@ -1302,7 +1303,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<TripListItem>(find.byType(TripListItem))
+            .widgetList<TripListTile>(find.byType(TripListTile))
             .toList();
         final alpha = tiles.firstWhere((t) => t.tripWithStats.trip.id == 't1');
         final bravo = tiles.firstWhere((t) => t.tripWithStats.trip.id == 't2');
@@ -1335,7 +1336,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<TripListItem>(find.byType(TripListItem))
+            .widgetList<CompactTripListTile>(find.byType(CompactTripListTile))
             .toList();
         final alpha = tiles.firstWhere((t) => t.tripWithStats.trip.id == 't1');
         final bravo = tiles.firstWhere((t) => t.tripWithStats.trip.id == 't2');
@@ -1378,7 +1379,7 @@ void main() {
         // The icon must be inside the tile that carries the shared trip name.
         final sharedTile = find.ancestor(
           of: find.text('Shared Trip'),
-          matching: find.byType(TripListItem),
+          matching: find.byType(TripListTile),
         );
         expect(
           find.descendant(
@@ -1416,7 +1417,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Trip'),
-          matching: find.byType(TripListItem),
+          matching: find.byType(CompactTripListTile),
         );
         expect(
           find.descendant(
@@ -1454,7 +1455,7 @@ void main() {
 
         final sharedTile = find.ancestor(
           of: find.text('Shared Trip'),
-          matching: find.byType(TripListItem),
+          matching: find.byType(DenseTripListTile),
         );
         expect(
           find.descendant(
@@ -1770,7 +1771,7 @@ void main() {
     });
   });
 
-  group('TripListItem typography', () {
+  group('TripListTile typography', () {
     // The detailed trip card must resolve to the same text theme roles as the
     // detailed dive and site cards (titleMedium + w600 for the title,
     // bodyMedium for the date line). Several theme presets differ between the
@@ -1828,7 +1829,7 @@ void main() {
         tripName: 'Maldives Trip',
       );
 
-      final theme = Theme.of(tester.element(find.byType(TripListItem)));
+      final theme = Theme.of(tester.element(find.byType(TripListTile)));
       final titleMedium = theme.textTheme.titleMedium!;
 
       expect(effective.fontFamily, titleMedium.fontFamily);
@@ -1845,7 +1846,7 @@ void main() {
         tripName: 'Maldives Trip',
       );
 
-      final theme = Theme.of(tester.element(find.byType(TripListItem)));
+      final theme = Theme.of(tester.element(find.byType(TripListTile)));
       final bodyMedium = theme.textTheme.bodyMedium!;
 
       expect(effective.fontFamily, bodyMedium.fontFamily);

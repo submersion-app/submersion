@@ -121,13 +121,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Without a photo the details take the theme's own secondary colour.
-    expect(
-      detailColor(tester),
-      Theme.of(
-        tester.element(find.byType(DiveListTile)),
-      ).colorScheme.onSurfaceVariant,
-    );
+    expect(detailColor(tester), Colors.black54);
   });
 
   testWidgets('draws no photo when the setting is off', (tester) async {

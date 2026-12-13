@@ -73,8 +73,8 @@ void _hoseLengthSortTests() {
         viewMode: ListViewMode.dense,
       );
 
-      final tiles = tester.widgetList<EquipmentListTile>(
-        find.byType(EquipmentListTile),
+      final tiles = tester.widgetList<DenseEquipmentListTile>(
+        find.byType(DenseEquipmentListTile),
       );
       expect(tiles, isNotEmpty);
       expect(tiles.map((t) => t.showHoseLength), everyElement(isTrue));

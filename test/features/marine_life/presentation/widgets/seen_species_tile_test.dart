@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
@@ -64,9 +60,7 @@ void main() {
     expect(find.text('Whale Shark'), findsOneWidget);
     expect(find.text('Rhincodon typus'), findsOneWidget);
     // Default date format in AppSettings is "MMM d, yyyy".
-    // The counts are stats on the shared row now (#5542).
-    expect(find.text('3 dives'), findsOneWidget);
-    expect(find.text('Last seen Jan 15, 2024'), findsOneWidget);
+    expect(find.text('3 dives · Last seen Jan 15, 2024'), findsOneWidget);
   });
 
   testWidgets('renders the localized name for a built-in species', (
@@ -123,7 +117,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(EntityListItem));
+    await tester.tap(find.byType(ListTile));
     expect(tapped, isTrue);
   });
 
@@ -158,9 +152,7 @@ void main() {
     expect(find.byType(SpeciesCategoryTile), findsOneWidget);
   });
 
-  testWidgets('the thumbnail is the shared leading rounded square', (
-    tester,
-  ) async {
+  testWidgets('the thumbnail is a 56 point rounded square', (tester) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -173,14 +165,15 @@ void main() {
 
     final thumb = find.byKey(const ValueKey('seen_species_thumb'));
     expect(tester.getSize(thumb), const Size.square(kSeenSpeciesThumbSize));
-    expect(kSeenSpeciesThumbSize, EntityListItemStyle.detailedLeadingSize);
-    final box = tester.widget<Container>(find.byKey(EntityListLeading.boxKey));
-    final decoration = box.decoration! as BoxDecoration;
-    expect(decoration.borderRadius, BorderRadius.circular(Radii.r8));
+    expect(kSeenSpeciesThumbSize, 56);
+    final clip = tester.widget<ClipRRect>(
+      find.descendant(of: thumb, matching: find.byType(ClipRRect)).first,
+    );
+    expect(clip.borderRadius, BorderRadius.circular(Radii.r8));
     expect(find.byType(ClipOval), findsNothing);
   });
 
-  testWidgets('selected tints the shared row', (tester) async {
+  testWidgets('selected sets ListTile.selected', (tester) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -191,25 +184,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<EntityListItem>(find.byType(EntityListItem)).isSelected,
-      isTrue,
-    );
-  });
-
-  testWidgets('a species row ends with a chevron, like every list', (
-    tester,
-  ) async {
-    final overrides = await getBaseOverrides();
-    await tester.pumpWidget(
-      testApp(
-        locale: const Locale('en'),
-        overrides: overrides,
-        child: SeenSpeciesTile(entry: _whaleShark()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(RecordListChevron), findsOneWidget);
+    expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
   });
 }

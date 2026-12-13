@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_list_tile.dart';
-import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
@@ -11,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/presentation/providers/condition_badge_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -85,10 +84,7 @@ void main() {
       tester.widget<Text>(find.text(text)).style?.color;
 
   for (final (name, build) in [
-    (
-      'compact EquipmentListTile',
-      () => const EquipmentListTile(mode: ListViewMode.compact, item: item),
-    ),
+    ('DenseEquipmentListTile', () => const DenseEquipmentListTile(item: item)),
     ('EquipmentListTile', () => const EquipmentListTile(item: item)),
   ]) {
     group(name, () {

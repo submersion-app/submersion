@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
@@ -51,10 +50,7 @@ void main() {
 
     final tile = tester.widget<AgencyLogoTile>(find.byType(AgencyLogoTile));
     expect(tile.agency.id, 'padi');
-    expect(
-      tester.getSize(find.byType(AgencyLogoTile)),
-      const Size.square(EntityListItemStyle.detailedLeadingSize),
-    );
+    expect(tester.getSize(find.byType(AgencyLogoTile)), const Size(48, 48));
     expect(
       tester.widget<Image>(find.byType(Image)).image,
       const AssetImage('assets/certification_agencies/padi.png'),

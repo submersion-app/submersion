@@ -94,18 +94,36 @@ void main() {
     expect(tester.widget<CountryFlag>(find.byType(CountryFlag)).code, 'BZ');
   });
 
-  // The compact row shows the location line with its flag, as the detailed
-  // row and every other list do (#5542), so the place is read aloud from
-  // that line rather than added to the label.
-  testWidgets('compact card draws the flag beside its location line', (
+  testWidgets('compact card draws the flag before a site-name title', (
     tester,
   ) async {
     await _pump(tester, ListViewMode.compact);
     expect(tester.widget<CountryFlag>(find.byType(CountryFlag)).code, 'BZ');
-    final flag = tester.getRect(find.byType(CountryFlag));
-    final location = tester.getRect(find.text('Lighthouse Reef, Belize'));
-    expect(flag.right, lessThanOrEqualTo(location.left));
-    expect(flag.center.dy, closeTo(location.center.dy, 4));
+    expect(
+      tester.getTopLeft(find.byType(CountryFlag)).dx,
+      lessThan(tester.getTopLeft(find.text('Blue Hole')).dx),
+    );
+  });
+
+  testWidgets('compact card draws no flag when the title is not the site', (
+    tester,
+  ) async {
+    await _pump(tester, ListViewMode.compact, title: DiveField.maxDepth);
+    expect(find.byType(CountryFlag), findsNothing);
+  });
+
+  testWidgets('a site with no recognised country draws no flag and no gap', (
+    tester,
+  ) async {
+    await _pump(tester, ListViewMode.compact);
+    final flagged = tester.getTopLeft(find.byType(CountryFlag)).dx;
+    await _pump(
+      tester,
+      ListViewMode.compact,
+      summary: _summary(country: 'Atlantis', code: null),
+    );
+    expect(find.byType(CountryFlag), findsNothing);
+    expect(tester.getTopLeft(find.text('Blue Hole')).dx, flagged);
   });
 
   testWidgets('compact card draws no flag for a code with no country text', (
@@ -126,18 +144,87 @@ void main() {
       await _pump(tester, mode, flags: false);
       expect(find.byType(CountryFlag), findsNothing);
     });
-
-    testWidgets('a screen reader hears the ${mode.name} card location once', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await _pump(tester, mode);
-      expect(find.bySemanticsLabel(RegExp('Belize')), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(RegExp(r'Belize[\s\S]*Belize')),
-        findsNothing,
-      );
-      handle.dispose();
-    });
   }
+
+  testWidgets("compact card's label names the country with the flag", (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, ListViewMode.compact);
+    expect(find.bySemanticsLabel(RegExp('Blue Hole, Belize')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets("compact card's label trims the country it names", (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      ListViewMode.compact,
+      summary: _summary(country: ' Belize '),
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Blue Hole, Belize(?! )')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets("compact card's label names the country once under a location "
+      'title', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, ListViewMode.compact, title: DiveField.siteLocation);
+    expect(find.text('Lighthouse Reef, Belize'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Belize')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Belize[\s\S]*Belize')),
+      findsNothing,
+      reason: 'the visible title already names the country',
+    );
+    handle.dispose();
+  });
+
+  testWidgets("compact card's label names the country once when the date "
+      'slot shows the location', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, ListViewMode.compact, date: DiveField.siteLocation);
+    expect(find.text('Lighthouse Reef, Belize'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Belize')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Belize[\s\S]*Belize')),
+      findsNothing,
+      reason: 'the spoken date slot already names the country',
+    );
+    handle.dispose();
+  });
+
+  testWidgets("compact card's label names a country the site name merely "
+      'contains', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      ListViewMode.compact,
+      summary: _summary(
+        siteName: 'Indiana Wreck',
+        country: 'India',
+        code: 'IN',
+      ),
+    );
+    expect(tester.widget<CountryFlag>(find.byType(CountryFlag)).code, 'IN');
+    expect(
+      find.bySemanticsLabel(RegExp('Indiana Wreck, India')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets("compact card's label leaves the country out with flags off", (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, ListViewMode.compact, flags: false);
+    expect(find.bySemanticsLabel(RegExp('Belize')), findsNothing);
+    handle.dispose();
+  });
 }

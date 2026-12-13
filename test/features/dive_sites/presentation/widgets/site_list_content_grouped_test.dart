@@ -10,8 +10,9 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/utils/site_grouping.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_grouping_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_list_tile.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/grouped_site_list_view.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -114,30 +115,30 @@ void main() {
     expect(find.text('Australia'), findsOneWidget);
     expect(find.text('Egypt'), findsOneWidget);
     expect(find.text('No country'), findsOneWidget);
-    expect(find.byType(SiteListItem), findsNothing);
+    expect(find.byType(SiteListTile), findsNothing);
 
     await tester.tap(_header('Australia'));
     await tester.pumpAndSettle();
     expect(find.text('Queensland'), findsOneWidget);
-    expect(find.byType(SiteListItem), findsNothing);
+    expect(find.byType(SiteListTile), findsNothing);
 
     await tester.tap(_header('Queensland'));
     await tester.pumpAndSettle();
-    expect(find.byType(SiteListItem), findsOneWidget);
+    expect(find.byType(SiteListTile), findsOneWidget);
     expect(find.text('Cod Hole'), findsOneWidget);
   });
 
   testWidgets('ungrouped by default lists every site flat', (tester) async {
     await _pumpGrouped(tester, groupBy: SiteGroupBy.none);
     expect(find.text('Australia'), findsNothing);
-    expect(find.byType(SiteListItem), findsNWidgets(3));
+    expect(find.byType(SiteListTile), findsNWidgets(3));
   });
 
   testWidgets('opens the country of the site shown in the detail pane', (
     tester,
   ) async {
     await _pumpGrouped(tester, selectedId: 'eg1');
-    expect(find.byType(SiteListItem), findsOneWidget);
+    expect(find.byType(SiteListTile), findsOneWidget);
     expect(find.text('Blue Hole'), findsWidgets);
   });
 
@@ -161,14 +162,14 @@ void main() {
       container.read(siteListExpandedGroupsProvider),
       isNot(contains(_key('Egypt'))),
     );
-    expect(find.byType(SiteListItem), findsNothing);
+    expect(find.byType(SiteListTile), findsNothing);
   });
 
   testWidgets('compact mode groups too', (tester) async {
     await _pumpGrouped(tester, viewMode: ListViewMode.compact);
     await tester.tap(_header('No country'));
     await tester.pumpAndSettle();
-    expect(find.byType(SiteListItem), findsOneWidget);
+    expect(find.byType(CompactSiteListTile), findsOneWidget);
   });
 
   testWidgets('a header tap in selection mode toggles, never selects', (
@@ -216,7 +217,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Group by'), findsNothing);
     expect(find.text('Australia'), findsOneWidget);
-    expect(find.byType(SiteListItem), findsNothing);
+    expect(find.byType(SiteListTile), findsNothing);
   });
 
   // Table mode's sort button is on SiteListPage's own header, which passes
@@ -262,7 +263,7 @@ void main() {
     tester,
   ) async {
     await _pumpGrouped(tester, selectedId: 'eg1', storedExpansion: const {});
-    expect(find.byType(SiteListItem), findsOneWidget);
+    expect(find.byType(SiteListTile), findsOneWidget);
     expect(find.text('Blue Hole'), findsWidgets);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SiteListContent)),

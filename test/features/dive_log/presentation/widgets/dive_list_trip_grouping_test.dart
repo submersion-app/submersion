@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -175,18 +174,12 @@ void main() {
 
       final loose = tester.getSize(
         find
-            .ancestor(
-              of: find.text('Site d1'),
-              matching: find.byType(EntityListItem),
-            )
+            .ancestor(of: find.text('Site d1'), matching: find.byType(Card))
             .first,
       );
       final grouped = tester.getSize(
         find
-            .ancestor(
-              of: find.text('Site d2'),
-              matching: find.byType(EntityListItem),
-            )
+            .ancestor(of: find.text('Site d2'), matching: find.byType(Card))
             .first,
       );
 
@@ -216,18 +209,12 @@ void main() {
 
       final loose = tester.getTopLeft(
         find
-            .ancestor(
-              of: find.text('Site d1'),
-              matching: find.byType(EntityListItem),
-            )
+            .ancestor(of: find.text('Site d1'), matching: find.byType(Card))
             .first,
       );
       final grouped = tester.getTopLeft(
         find
-            .ancestor(
-              of: find.text('Site d2'),
-              matching: find.byType(EntityListItem),
-            )
+            .ancestor(of: find.text('Site d2'), matching: find.byType(Card))
             .first,
       );
 

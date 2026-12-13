@@ -13,12 +13,6 @@ void main() {
       expect(ListViewMode.fromName('dense'), ListViewMode.dense);
     });
 
-    test('rowMode draws dense as compact and keeps the others', () {
-      expect(ListViewMode.detailed.rowMode, ListViewMode.detailed);
-      expect(ListViewMode.compact.rowMode, ListViewMode.compact);
-      expect(ListViewMode.dense.rowMode, ListViewMode.compact);
-    });
-
     test('fromName returns detailed for unknown name', () {
       expect(ListViewMode.fromName('unknown'), ListViewMode.detailed);
       expect(ListViewMode.fromName(''), ListViewMode.detailed);

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -8,7 +7,8 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -56,7 +56,7 @@ void main() {
 
   testWidgets('the detailed tile shows the single-dive price', (tester) async {
     final center = _center('c1', 'Blue Ocean');
-    await pump(tester, DiveCenterListItem(center: center), [
+    await pump(tester, DiveCenterListTile(center: center), [
       diveCenterDiveCountProvider('c1').overrideWith((ref) async => 3),
       singleDivePricesProvider.overrideWith(
         (ref) async => {'c1': _single('c1', 45, 'EUR')},
@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('a tile without a price shows none', (tester) async {
     final center = _center('c1', 'Blue Ocean');
-    await pump(tester, DiveCenterListItem(center: center), [
+    await pump(tester, DiveCenterListTile(center: center), [
       diveCenterDiveCountProvider('c1').overrideWith((ref) async => 3),
       singleDivePricesProvider.overrideWith((ref) async => {}),
     ]);
@@ -79,16 +79,12 @@ void main() {
   ) async {
     await pump(
       tester,
-      DiveCenterListItem(
+      CompactDiveCenterListTile(
         center: _center('c1', 'Blue Ocean'),
-        mode: ListViewMode.compact,
+        diveCount: 3,
+        singleDivePrice: '€45.00',
       ),
-      [
-        diveCenterDiveCountProvider('c1').overrideWith((ref) async => 3),
-        singleDivePricesProvider.overrideWith(
-          (ref) async => {'c1': _single('c1', 45, 'EUR')},
-        ),
-      ],
+      const [],
     );
     expect(find.text('€45.00 a dive'), findsOneWidget);
     expect(find.text('Dahab'), findsOneWidget);

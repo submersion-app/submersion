@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
@@ -11,7 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
+import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -22,12 +20,13 @@ import 'package:submersion/features/courses/presentation/providers/course_provid
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
@@ -66,6 +65,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 class _StubSettings extends StateNotifier<AppSettings>
@@ -292,12 +292,12 @@ void main() {
 
   final tiles = <GlobalSearchKind, Type>{
     GlobalSearchKind.dives: CompactDiveListTile,
-    GlobalSearchKind.sites: SiteListItem,
-    GlobalSearchKind.trips: TripListItem,
+    GlobalSearchKind.sites: CompactSiteListTile,
+    GlobalSearchKind.trips: CompactTripListTile,
     GlobalSearchKind.equipment: EquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
-    GlobalSearchKind.buddies: BuddyListItem,
-    GlobalSearchKind.diveCenters: DiveCenterListItem,
+    GlobalSearchKind.buddies: CompactBuddyListTile,
+    GlobalSearchKind.diveCenters: CompactDiveCenterListTile,
     GlobalSearchKind.certifications: CertificationListTile,
     GlobalSearchKind.courses: CourseCard,
     GlobalSearchKind.species: SpeciesCatalogTile,
@@ -392,7 +392,7 @@ void main() {
   // sightings and cover, a document's tags) is read with the records, and a
   // row waits for it, so it is drawn once rather than redrawn as it arrives.
   for (final MapEntry(key: kind, value: tile) in {
-    GlobalSearchKind.diveCenters: DiveCenterListItem,
+    GlobalSearchKind.diveCenters: CompactDiveCenterListTile,
     GlobalSearchKind.species: SeenSpeciesTile,
     GlobalSearchKind.documents: DocumentTile,
   }.entries) {
@@ -543,7 +543,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(SiteListItem), findsOneWidget);
+    expect(find.byType(CompactSiteListTile), findsOneWidget);
   });
 
   testWidgets('shows the shared badge a household would see', (tester) async {
@@ -561,7 +561,9 @@ void main() {
     await tester.pump();
 
     expect(
-      tester.widget<SiteListItem>(find.byType(SiteListItem)).showSharedBadge,
+      tester
+          .widget<CompactSiteListTile>(find.byType(CompactSiteListTile))
+          .showSharedBadge,
       isTrue,
     );
   });
@@ -575,7 +577,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(BuddyListItem), findsNothing);
+    expect(find.byType(CompactBuddyListTile), findsNothing);
     expect(tester.getSize(find.byType(GlobalSearchRows)).height, 144);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(days: 2));

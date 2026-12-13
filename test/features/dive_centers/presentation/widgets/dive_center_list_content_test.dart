@@ -7,7 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -344,7 +344,7 @@ void main() {
         selectButton: find.byKey(selectItemsMenuKey),
         rowRoot: find.ancestor(
           of: find.text('Aaa Center'),
-          matching: find.byType(DiveCenterListItem),
+          matching: find.byType(DiveCenterListTile),
         ),
         firstRow: find.text('Aaa Center'),
         applyFilter: (tester) async {
@@ -801,7 +801,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<DiveCenterListItem>(find.byType(DiveCenterListItem))
+            .widgetList<DiveCenterListTile>(find.byType(DiveCenterListTile))
             .toList();
         final alpha = tiles.firstWhere((t) => t.center.id == 'c1');
         final bravo = tiles.firstWhere((t) => t.center.id == 'c2');
@@ -834,7 +834,9 @@ void main() {
         await tester.pumpAndSettle();
 
         final tiles = tester
-            .widgetList<DiveCenterListItem>(find.byType(DiveCenterListItem))
+            .widgetList<CompactDiveCenterListTile>(
+              find.byType(CompactDiveCenterListTile),
+            )
             .toList();
         final alpha = tiles.firstWhere((t) => t.center.id == 'c1');
         final bravo = tiles.firstWhere((t) => t.center.id == 'c2');

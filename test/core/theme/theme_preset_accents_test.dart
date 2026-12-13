@@ -69,7 +69,7 @@ void main() {
           reason: '${preset.id} ${theme.brightness.name} card',
         );
         // The initials sit on the accent at 15% over the card, the avatar
-        // background BuddyListItem paints, which is closer to the text
+        // background BuddyListTile paints, which is closer to the text
         // colour than the bare card.
         final avatar = Color.alphaBlend(accent.withValues(alpha: 0.15), card);
         expect(

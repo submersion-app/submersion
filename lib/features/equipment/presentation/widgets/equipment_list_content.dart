@@ -62,6 +62,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_t
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
+import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_filter_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_fold_providers.dart';
@@ -1476,29 +1477,44 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             final viewMode = ref.watch(equipmentListViewModeProvider);
             final isChecked = _selectedIds.contains(item.id);
             void onCheckChanged(bool _) => _selection.toggle(item.id);
-            // Detailed draws the full row; compact and a stored dense value
-            // draw the compact one (#5542).
-            final tile = EquipmentListTile(
-              item: item,
-              mode: viewMode.rowMode,
-              isSelected: isSelected,
-              onTap: onRowTap,
-              isSelectionMode: _isSelectionMode,
-              isChecked: isChecked,
-              onCheckChanged: onCheckChanged,
-              // Chips only in the detailed mode; compact stays one line.
-              tags: viewMode == ListViewMode.detailed
-                  ? tagsByEquipment[item.id] ?? const []
-                  : const [],
-              label: labels[item.id],
-              location: placesById[item.id],
-              partCount: parts == null || row.partCount == 0
-                  ? null
-                  : row.partCount,
-              hideParentId: row.parentId,
-              rollupInstalledParts: framed,
-              showHoseLength: showHoseLength,
-            );
+            final tile = switch (viewMode) {
+              ListViewMode.detailed ||
+              ListViewMode.compact => EquipmentListTile(
+                item: item,
+                isSelected: isSelected,
+                onTap: onRowTap,
+                isSelectionMode: _isSelectionMode,
+                isChecked: isChecked,
+                onCheckChanged: onCheckChanged,
+                // Chips only in the detailed mode; compact stays one line.
+                tags: viewMode == ListViewMode.detailed
+                    ? tagsByEquipment[item.id] ?? const []
+                    : const [],
+                label: labels[item.id],
+                location: placesById[item.id],
+                partCount: parts == null || row.partCount == 0
+                    ? null
+                    : row.partCount,
+                hideParentId: row.parentId,
+                rollupInstalledParts: framed,
+                margin: framed ? kFramedEquipmentTileMargin : null,
+                showHoseLength: showHoseLength,
+              ),
+              ListViewMode.dense ||
+              ListViewMode.table => DenseEquipmentListTile(
+                item: item,
+                isSelected: isSelected,
+                onTap: onRowTap,
+                isSelectionMode: _isSelectionMode,
+                isChecked: isChecked,
+                onCheckChanged: onCheckChanged,
+                partCount: parts == null || row.partCount == 0
+                    ? null
+                    : row.partCount,
+                rollupInstalledParts: framed,
+                showHoseLength: showHoseLength,
+              ),
+            };
             return KeyboardListItem(
               navigationKey: row.navKey,
               child: framed

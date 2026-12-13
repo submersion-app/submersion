@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -99,7 +98,7 @@ void main() {
       // to avoid finding multiple site names (one in header, one in Card, one in list).
       expect(
         find.descendant(
-          of: find.byType(EntityListItem),
+          of: find.byType(Card),
           matching: find.text('Nested Site'),
         ),
         findsAtLeastNWidgets(1),

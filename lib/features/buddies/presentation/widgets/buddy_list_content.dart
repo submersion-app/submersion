@@ -38,7 +38,9 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
+import 'package:submersion/features/buddies/presentation/widgets/dense_buddy_list_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -980,16 +982,30 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             final isSelected = widget.selectedId == buddy.id || isHighlighted;
             final isChecked = _selectedIds.contains(buddy.id);
             final viewMode = ref.watch(buddyListViewModeProvider);
-            // Detailed draws the full row; compact and a stored dense value
-            // draw the compact one (#5542).
-            final tile = BuddyListItem(
-              entry: buddyWithCount,
-              mode: viewMode.rowMode,
-              isSelected: isSelected,
-              isChecked: isChecked,
-              isSelectionMode: _isSelectionMode,
-              onTap: () => _handleRowTap(buddy.id, buddies),
-            );
+            final tile = switch (viewMode) {
+              ListViewMode.detailed => BuddyListTile(
+                entry: buddyWithCount,
+                isSelected: isSelected,
+                isChecked: isChecked,
+                isSelectionMode: _isSelectionMode,
+                onTap: () => _handleRowTap(buddy.id, buddies),
+              ),
+              ListViewMode.compact => CompactBuddyListTile(
+                entry: buddyWithCount,
+                isSelectionMode: _isSelectionMode,
+                isSelected: isChecked,
+                isHighlighted: !_isSelectionMode && isHighlighted,
+                onTap: () => _handleRowTap(buddy.id, buddies),
+              ),
+              ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
+                buddy: buddy,
+                diveCount: buddyWithCount.diveCount,
+                isChecked: isChecked,
+                isHighlighted: !_isSelectionMode && isHighlighted,
+                isSelectionMode: _isSelectionMode,
+                onTap: () => _handleRowTap(buddy.id, buddies),
+              ),
+            };
             return KeyboardListItem(navigationKey: buddy.id, child: tile);
           },
         ),

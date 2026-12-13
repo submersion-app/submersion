@@ -7,17 +7,17 @@ import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_item.dart';
+import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_list_content.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/compact_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_item.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
-import 'package:submersion/features/dive_sites/presentation/widgets/site_list_item.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/compact_site_list_tile.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -41,7 +41,7 @@ import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
-import 'package:submersion/features/trips/presentation/widgets/trip_list_item.dart';
+import 'package:submersion/features/trips/presentation/widgets/compact_trip_list_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A section's records (#3882), each drawn by the row its own list draws and
@@ -96,11 +96,7 @@ class GlobalSearchRows extends ConsumerWidget {
       GlobalSearchKind.buddies => _each(
         ref.watch(globalSearchBuddiesProvider(idsKey)),
         (entry) => entry.buddy.id,
-        (entry, onTap) => BuddyListItem(
-          entry: entry,
-          mode: ListViewMode.compact,
-          onTap: onTap,
-        ),
+        (entry, onTap) => CompactBuddyListTile(entry: entry, onTap: onTap),
       ),
       GlobalSearchKind.diveCenters => _each(
         _alongside(ref.watch(globalSearchDiveCentersProvider(idsKey)), [
@@ -382,8 +378,6 @@ class _EquipmentRows extends ConsumerWidget {
           EquipmentListTile(
             key: globalSearchRowKey(GlobalSearchKind.equipment, item.id),
             item: item,
-            // Compact, as every other kind of search result.
-            mode: ListViewMode.compact,
             label: labels[item.id],
             onTap: () => onOpen(item.id),
           ),
@@ -414,9 +408,8 @@ class _SiteRow extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SiteListItem(
+  Widget build(BuildContext context, WidgetRef ref) => CompactSiteListTile(
     entry: entry,
-    mode: ListViewMode.compact,
     onTap: onTap,
     showSharedBadge: _showsSharedBadge(
       ref,
@@ -434,9 +427,8 @@ class _TripRow extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TripListItem(
+  Widget build(BuildContext context, WidgetRef ref) => CompactTripListTile(
     tripWithStats: entry,
-    mode: ListViewMode.compact,
     onTap: onTap,
     showSharedBadge: _showsSharedBadge(
       ref,
@@ -461,16 +453,16 @@ class _DiveCenterRow extends ConsumerWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => DiveCenterListItem(
-    center: center,
-    mode: ListViewMode.compact,
-    diveCount:
-        ref
-            .watch(globalSearchDiveCenterCountsProvider(idsKey))
-            .value?[center.id] ??
-        0,
-    onTap: onTap,
-  );
+  Widget build(BuildContext context, WidgetRef ref) =>
+      CompactDiveCenterListTile(
+        center: center,
+        diveCount:
+            ref
+                .watch(globalSearchDiveCenterCountsProvider(idsKey))
+                .value?[center.id] ??
+            0,
+        onTap: onTap,
+      );
 }
 
 /// A species the diver has logged reads as the logbook does, with its

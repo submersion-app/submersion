@@ -135,4 +135,82 @@ void main() {
       expect(icon.color, Colors.red);
     });
   });
+
+  group('RecordListChevronOverlay', () {
+    testWidgets('centres the chevron one card padding from the end', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const RecordListChevronOverlay(
+            child: SizedBox(
+              key: Key('tile'),
+              width: double.infinity,
+              height: 96,
+            ),
+          ),
+        ),
+      );
+
+      final tile = tester.getRect(find.byKey(const Key('tile')));
+      final chevron = tester.getRect(find.byType(RecordListChevron));
+
+      expect(tile.right - chevron.right, kRecordCardDetailedPadding);
+      expect(chevron.center.dy, closeTo(tile.center.dy, 0.01));
+      expect(
+        chevron.left,
+        closeTo(tile.right - kRecordListTileContentPadding.end, 0.01),
+        reason: 'the tile reserves exactly the room the chevron takes',
+      );
+    });
+
+    testWidgets('lets a tap on the chevron reach the tile', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _host(
+          Material(
+            child: RecordListChevronOverlay(
+              child: ListTile(
+                contentPadding: kRecordListTileContentPadding,
+                title: const Text('Trip'),
+                onTap: () => taps++,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(RecordListChevron));
+      expect(taps, 1);
+    });
+
+    testWidgets('takes the ListTile icon colour by default', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const RecordListChevronOverlay(
+            child: SizedBox(width: double.infinity, height: 40),
+          ),
+        ),
+      );
+
+      final context = tester.element(find.byType(RecordListChevronOverlay));
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.chevron_right)).color,
+        Theme.of(context).colorScheme.onSurfaceVariant,
+      );
+    });
+
+    testWidgets('shows only the child without a chevron', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const RecordListChevronOverlay(
+            showChevron: false,
+            child: SizedBox(height: 20),
+          ),
+        ),
+      );
+
+      expect(find.byType(RecordListChevron), findsNothing);
+    });
+  });
 }

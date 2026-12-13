@@ -1,5 +1,11 @@
 # Shared Entity List Item Implementation Plan
 
+> **Superseded.** This plan built the flat-row design that the revised spec
+> (`docs/design/specs/2026-12-12-shared-entity-list-item-design.md`) drops.
+> It was executed, then rejected on sight in favour of keeping the
+> production cards; the branch now frames every list's existing content with
+> `EntityListItem` instead. Kept as the record of what was tried.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
 > to implement this plan task-by-task, inline in this session. Steps use
 > checkbox (`- [ ]`) syntax for tracking.

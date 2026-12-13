@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_avatar.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
@@ -12,6 +11,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/presentation/utils/hose_length_label.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
+import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
@@ -22,22 +23,22 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/widgets/tag_input_widget.dart';
 import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/shared/widgets/max_width_fraction.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tile_location.dart';
 import 'package:submersion/features/firmware/presentation/widgets/firmware_update_badge.dart';
-import 'package:submersion/core/constants/list_view_mode.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
-import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
+import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
-/// One piece of equipment in a list, in detailed or compact mode (issue
-/// #5542): a flat [EntityListItem] whose trailing block holds the type and
-/// one status line.
+/// An [EquipmentListTile]'s card margin in the assembly view (issue #5071):
+/// the row's chevron gutter stands in for the start side.
+const EdgeInsetsGeometry kFramedEquipmentTileMargin =
+    EdgeInsetsDirectional.only(end: 16, top: 4, bottom: 4);
+
+/// List item widget for displaying equipment
 class EquipmentListTile extends ConsumerWidget {
   final EquipmentItem item;
-  final ListViewMode mode;
   final bool isSelected;
   final VoidCallback? onTap;
   final bool isSelectionMode;
@@ -72,6 +73,11 @@ class EquipmentListTile extends ConsumerWidget {
   /// the item, which fold under its row there.
   final bool rollupInstalledParts;
 
+  /// The card's margin; null keeps the list's usual 16 dp sides. The
+  /// assembly view passes [kFramedEquipmentTileMargin], its chevron gutter
+  /// taking the start side's place.
+  final EdgeInsetsGeometry? margin;
+
   /// Whether the Equipment page is sorted by hose length (issue #2149): a
   /// hose with a length then shows it in place of its type word.
   final bool showHoseLength;
@@ -79,7 +85,6 @@ class EquipmentListTile extends ConsumerWidget {
   const EquipmentListTile({
     super.key,
     required this.item,
-    this.mode = ListViewMode.detailed,
     this.isSelected = false,
     this.onTap,
     this.isSelectionMode = false,
@@ -91,6 +96,7 @@ class EquipmentListTile extends ConsumerWidget {
     this.partCount,
     this.hideParentId,
     this.rollupInstalledParts = false,
+    this.margin,
     this.showHoseLength = false,
   });
 
@@ -152,88 +158,80 @@ class EquipmentListTile extends ConsumerWidget {
       featureId: 'equipment',
     );
 
-    final detailed = mode == ListViewMode.detailed;
-    final scheme = theme.colorScheme;
-    final leadingSize = EntityListItemStyle.leadingSize(mode);
-    Widget assemblyChips() => AssemblyChips(
-      itemId: item.id,
-      partCount: partCount,
-      hideParentId: hideParentId,
-    );
-
     return EntityListItem(
-      featureId: 'equipment',
-      title: item.name,
-      mode: mode,
-      leading: EntityListLeading(
-        // The chosen cover photo takes a rounded square, the type icon a
-        // circle (issue #3355); the avatar draws either.
-        shape: item.coverMediaId != null
-            ? EntityListLeadingShape.roundedSquare
-            : EntityListLeadingShape.circle,
-        fill: Colors.transparent,
-        child: EquipmentAvatar(
-          item: item,
-          radius: leadingSize / 2,
-          // An overdue service is a status signal, so it keeps the error
-          // colours even with accents on: a cosmetic preference must not
-          // hide a service warning.
-          backgroundColor: isOverdue
-              ? StatusColors.of(context).alert.container
-              : accent?.withValues(
-                      alpha: EntityListItemStyle.leadingAccentAlpha,
-                    ) ??
-                    scheme.tertiaryContainer,
-          iconColor: isOverdue
-              ? StatusColors.of(context).alert.onContainer
-              : accent ?? scheme.onTertiaryContainer,
-        ),
-      ),
-      subtitle: detail == null ? null : Text(detail),
-      trailing: KeyedSubtree(
-        key: trailingKey,
-        child: _buildTrailing(
-          context,
-          source == BadgeSource.finding ? null : worstClock,
-          source == BadgeSource.finding ? finding : null,
-          firmwareUpdate: hasFirmwareUpdate(ref, item.id),
-          hoseLength: hoseLength,
-        ),
-      ),
-      footer: [
-        if (hasChips) assemblyChips(),
-        if (detailed && hasTags) TagChips(tags: tags, maxTags: _maxTags),
-        if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
-      ],
-      // A compact row has no footer, so the assembly and owner chips ride
-      // its second line instead; the tags stay a detailed-row detail.
-      statBadges: detailed
-          ? const []
-          : [
-              // One wrapping badge: a lone badge yields room, so a long
-              // owner name wraps instead of overflowing.
-              if (hasChips || hasOwner)
-                Wrap(
-                  spacing: Spacing.s4,
-                  runSpacing: Spacing.s4,
+      margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      color: isSelected
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
+          : null,
+      addSemantics: false,
+      ownsInk: false,
+      child: RecordListChevronOverlay(
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: kRecordListTileContentPadding,
+          leading: SelectionLeading(
+            isSelectionMode: isSelectionMode,
+            isChecked: isChecked,
+            onChanged: onCheckChanged,
+            // The chosen cover photo, else the type icon (issue #3355).
+            child: EquipmentAvatar(
+              item: item,
+              radius: 20,
+              // An overdue service is a status signal, so it keeps the error
+              // colors even with accents on -- a cosmetic preference must not
+              // hide a service warning.
+              backgroundColor: isOverdue
+                  ? StatusColors.of(context).alert.container
+                  : accent?.withValues(alpha: 0.15) ??
+                        theme.colorScheme.tertiaryContainer,
+              iconColor: isOverdue
+                  ? StatusColors.of(context).alert.onContainer
+                  : accent ?? theme.colorScheme.onTertiaryContainer,
+            ),
+          ),
+          title: Text(item.name),
+          subtitle: detail != null || hasChips || hasTags || hasOwner
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (hasChips) assemblyChips(),
-                    if (hasOwner) EquipmentOwnerChip(ownerId: item.diverId),
+                    if (detail != null) Text(detail),
+                    if (hasChips)
+                      AssemblyChips(
+                        itemId: item.id,
+                        partCount: partCount,
+                        hideParentId: hideParentId,
+                      ),
+                    if (hasTags)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: TagChips(tags: tags, maxTags: 3),
+                      ),
+                    if (hasOwner)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: EquipmentOwnerChip(ownerId: item.diverId),
+                      ),
                   ],
-                ),
-            ],
-      isSelected: isSelected,
-      isChecked: isChecked,
-      isSelectionMode: isSelectionMode,
-      onCheckedChanged: onCheckChanged,
-      onTap: onTap,
+                )
+              : null,
+          // The tile offers trailing the whole row, so a rollup label naming
+          // a long part took it all and left the title one letter per line
+          // (issue #1981).
+          trailing: MaxWidthFraction(
+            fraction: kListTileTrailingMaxWidthFraction,
+            child: _buildTrailing(
+              context,
+              source == BadgeSource.finding ? null : worstClock,
+              source == BadgeSource.finding ? finding : null,
+              firmwareUpdate: hasFirmwareUpdate(ref, item.id),
+              hoseLength: hoseLength,
+            ),
+          ),
+        ),
+      ),
     );
   }
-
-  static const int _maxTags = 3;
-
-  /// The test handle on the trailing block: the type and its status line.
-  static const Key trailingKey = ValueKey('equipment_row_trailing');
 
   Widget _buildTrailing(
     BuildContext context,

@@ -35,23 +35,6 @@ class AppColors {
   /// (Colors.red.shade400).
   static const Color favorite = Color(0xFFEF5350);
 
-  /// The star beside a rating on list rows (Colors.amber.shade700), the hue
-  /// the dive center rows already used.
-  static const Color rating = Color(0xFFFFA000);
-
-  /// The scrim over a row's map background, darkened towards the bottom so
-  /// the row's light text reads over any tiles.
-  static const Color mapScrim = Color(0xFF000000);
-
-  /// The near-black navy a dive row's text colours are chosen against over
-  /// its map, and the colour shown while the map tile loads.
-  static const Color diveMapBase = Color(0xFF1A1A2E);
-
-  /// The colour-by-attribute gradient's ends when the diver has not picked
-  /// their own: light cyan for low values, deep navy for high.
-  static const Color attributeGradientLow = Color(0xFF4DD0E1);
-  static const Color attributeGradientHigh = Color(0xFF0D1B2A);
-
   // Chart colors
   static const Color chartDepth = Color(0xFF0077B6);
   static const Color chartTemperature = Color(0xFFF59E0B);

@@ -898,15 +898,12 @@ void main() {
         await tester.pumpAndSettle();
 
         Color? cardColorOf(String key) => tester
-            .widget<Material>(
-              find.descendant(
-                of: row(key),
-                matching: find.byKey(TrackListCard.surfaceKey),
-              ),
+            .widget<Card>(
+              find.descendant(of: row(key), matching: find.byType(Card)),
             )
             .color;
 
-        expect(cardColorOf('underwater:r1'), Colors.transparent);
+        expect(cardColorOf('underwater:r1'), isNull);
 
         await tester.tap(find.text('Wreck dive'));
         await tester.pumpAndSettle();
@@ -915,7 +912,7 @@ void main() {
         GoRouter.of(tester.element(find.text('UNDERWATER-DETAIL r1'))).pop();
         await tester.pumpAndSettle();
 
-        expect(cardColorOf('underwater:r1'), isNot(Colors.transparent));
+        expect(cardColorOf('underwater:r1'), isNotNull);
       },
     );
 
@@ -936,11 +933,8 @@ void main() {
       await tester.pumpAndSettle();
 
       Color? cardColorOf(String key) => tester
-          .widget<Material>(
-            find.descendant(
-              of: row(key),
-              matching: find.byKey(TrackListCard.surfaceKey),
-            ),
+          .widget<Card>(
+            find.descendant(of: row(key), matching: find.byType(Card)),
           )
           .color;
 
@@ -951,18 +945,18 @@ void main() {
       container.read(highlightedTrackKeyProvider.notifier).state =
           'underwater:r1';
       await tester.pumpAndSettle();
-      expect(cardColorOf('underwater:r1'), isNot(Colors.transparent));
+      expect(cardColorOf('underwater:r1'), isNotNull);
 
       container.read(section.notifier).select('gps:$id');
       await tester.pumpAndSettle();
-      expect(cardColorOf('gps:$id'), isNot(Colors.transparent));
-      expect(cardColorOf('underwater:r1'), Colors.transparent);
+      expect(cardColorOf('gps:$id'), isNotNull);
+      expect(cardColorOf('underwater:r1'), isNull);
 
       // Clearing the pick brings the last-opened mark back.
       container.read(section.notifier).deselect();
       await tester.pumpAndSettle();
-      expect(cardColorOf('gps:$id'), Colors.transparent);
-      expect(cardColorOf('underwater:r1'), isNot(Colors.transparent));
+      expect(cardColorOf('gps:$id'), isNull);
+      expect(cardColorOf('underwater:r1'), isNotNull);
     });
 
     testWidgets('a mouse over a row gets the click cursor', (tester) async {
