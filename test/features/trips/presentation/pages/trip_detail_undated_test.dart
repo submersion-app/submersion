@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 
 import 'trip_detail_page_unlock_harness.dart';
 
@@ -67,6 +68,22 @@ void main() {
     await pumpTripPage(tester, size: const Size(1000, 1600));
     await showTab(tester, l.trips_detail_tab_photos);
     expect(find.byTooltip(l.trips_photos_tooltip_scan), findsOneWidget);
+  });
+
+  testWidgets('unlocked, the Overview shows its Plan row and the strip does '
+      'not offer Plan again', (tester) async {
+    await pumpTripPage(tester, trip: undated, size: const Size(1000, 1600));
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.trips_overview_plan), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AddStrip),
+        matching: find.text(l.trips_overview_plan),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('the pane header of an undated trip says its dates are not set', (

@@ -112,12 +112,13 @@ void main() {
   Widget pumpBlock({
     required bool upcoming,
     List<dynamic> overrides = const [],
+    Trip? trip,
   }) {
     return testApp(
       overrides: overrides,
       child: SingleChildScrollView(
         child: TripChecklistBlock(
-          trip: _trip(upcoming: upcoming),
+          trip: trip ?? _trip(upcoming: upcoming),
           checklist: _checklist(),
         ),
       ),
@@ -291,6 +292,54 @@ void main() {
       find.text('Plan your trip - add to-dos or apply a template'),
       findsOneWidget,
     );
+  });
+
+  final undated = Trip(
+    id: 't1',
+    name: 'Test',
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+  );
+
+  testWidgets('an empty checklist of a trip not dated yet invites planning '
+      '(issue #5287)', (tester) async {
+    await tester.pumpWidget(
+      pumpBlock(
+        upcoming: false,
+        trip: undated,
+        overrides: [
+          tripChecklistProvider('c1').overrideWith((ref) async => []),
+          tripChecklistSectionsProvider('c1').overrideWith((ref) async => []),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _expand(tester);
+    expect(
+      find.text('Plan your trip - add to-dos or apply a template'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a trip not dated yet flags an overdue item (issue #5287)', (
+    tester,
+  ) async {
+    final overdue = _item(
+      dueDate: DateTime.now().subtract(const Duration(days: 3)),
+    );
+    await tester.pumpWidget(
+      pumpBlock(
+        upcoming: false,
+        trip: undated,
+        overrides: [
+          tripChecklistProvider('c1').overrideWith((ref) async => [overdue]),
+          tripChecklistSectionsProvider('c1').overrideWith((ref) async => []),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _expand(tester);
+    expect(find.text('Overdue'), findsOneWidget);
   });
 
   testWidgets('in a sitting, a brand new checklist still offers "+ Add '

@@ -117,6 +117,24 @@ void main() {
     expect(find.text('Add checklist'), findsOneWidget);
   });
 
+  testWidgets('a trip not dated yet with no checklists invites planning '
+      '(issue #5287)', (tester) async {
+    upcomingTrip = await tripRepository.createTrip(
+      Trip(
+        id: '',
+        name: 'Komodo',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await pumpPanel(tester);
+
+    expect(
+      find.text('No checklists yet - add one to start planning'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('locked, a trip with no checklists shows the empty state and no '
       '"add checklist" row', (tester) async {
     await pumpPanel(tester);

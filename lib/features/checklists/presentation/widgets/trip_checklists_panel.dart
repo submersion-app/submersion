@@ -327,7 +327,8 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Text(
-        widget.trip.isUpcoming
+        // A trip not dated yet is still being planned (issue #5287).
+        !widget.trip.hasDates || widget.trip.isUpcoming
             ? context.l10n.checklists_noChecklists_upcoming
             : context.l10n.checklists_noChecklists_past,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(

@@ -43,8 +43,8 @@ class TripChecklistItem extends Equatable {
   });
 
   /// Overdue when the due date has passed (date-only) and the item is
-  /// not done. Callers must additionally gate on Trip.isUpcoming so past
-  /// trips never nag.
+  /// not done. Callers must additionally gate on the trip not being over
+  /// (Trip.isUpcoming, or a trip with no dates yet) so past trips never nag.
   bool isOverdue(DateTime now) {
     final due = dueDate;
     if (due == null || isDone) return false;
