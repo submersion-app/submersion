@@ -97,9 +97,10 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   /// Whether the saved plan this page was pushed for is still loading.
   var _opening = false;
 
-  /// The plan the last outcome belonged to, so only an edit of that plan, not
-  /// opening or switching plans, can warn (issue #5715).
+  /// The plan the last outcome belonged to, and that outcome, so only an
+  /// edit of that plan, not opening or switching plans, can warn (#5715).
   String? _hapticsPlanId;
+  PlanOutcome? _hapticsOutcome;
 
   @override
   void initState() {
@@ -138,12 +139,24 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
     }, fireImmediately: true);
     // An edit that makes the live plan cross a limit warns (issue #5715). The
     // live plan only: previewing a contingency is not an edit.
+    // The plan id is tracked apart from the outcome: a plan that opens with
+    // an outcome equal to the last one sends no outcome change, and its first
+    // edit must still count as an edit of it.
     _hapticsPlanId = ref.read(divePlanNotifierProvider).id;
-    ref.listenManual<PlanOutcome>(planOutcomeProvider, (previous, next) {
+    _hapticsOutcome = ref.read(planOutcomeProvider);
+    ref.listenManual<String>(
+      divePlanNotifierProvider.select((plan) => plan.id),
+      (_, planId) {
+        _hapticsPlanId = planId;
+        _hapticsOutcome = ref.read(planOutcomeProvider);
+      },
+    );
+    ref.listenManual<PlanOutcome>(planOutcomeProvider, (_, next) {
       final planId = ref.read(divePlanNotifierProvider).id;
-      final samePlan = planId == _hapticsPlanId;
+      final previous = planId == _hapticsPlanId ? _hapticsOutcome : null;
       _hapticsPlanId = planId;
-      if (!samePlan || previous == null || !mounted) return;
+      _hapticsOutcome = next;
+      if (previous == null || !mounted) return;
       planIssueHaptics(AppHaptics.of(context), previous, next);
     });
   }

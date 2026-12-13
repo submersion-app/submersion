@@ -23,10 +23,15 @@ Future<void> runSyncNow(BuildContext context, WidgetRef ref) async {
   }
   final notifier = ref.read(syncStateProvider.notifier);
   // Read before any await: the diver started this sync and watches it end.
+  // Through the container, not [ref], since the widget that started it may
+  // be gone when the sync ends.
   final haptics = AppHaptics.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
   Future<void> syncAndReport() async {
+    final before = container.read(syncStateProvider).lastSync;
     await notifier.performSync();
-    syncOutcomeHaptics(haptics, ref.read(syncStateProvider).status);
+    final after = container.read(syncStateProvider);
+    syncOutcomeHaptics(haptics, after.status, synced: after.lastSync != before);
   }
 
   final replaceInfo = await notifier.libraryReplaceInfo();
@@ -83,16 +88,22 @@ Future<void> runSyncNow(BuildContext context, WidgetRef ref) async {
 }
 
 /// The haptic for a sync the diver started, by the [status] it ended in
-/// (issue #5715): the success taps when it went through, a warning when it
-/// failed or left conflicts to resolve. A sync still running (one queued
-/// behind another) gives nothing yet.
+/// (issue #5715): a warning when it failed or left conflicts to resolve, the
+/// success taps only when it went through, which [synced] (the last sync
+/// time moved) tells. A sync that paused (for a passphrase, for adopting a
+/// replaced library) also ends idle, and one queued behind another is still
+/// running: neither has a result to tell yet.
 @visibleForTesting
-void syncOutcomeHaptics(AppHaptics haptics, SyncStatus status) {
+void syncOutcomeHaptics(
+  AppHaptics haptics,
+  SyncStatus status, {
+  required bool synced,
+}) {
   switch (status) {
-    case SyncStatus.idle || SyncStatus.success:
-      haptics.success();
     case SyncStatus.error || SyncStatus.hasConflicts:
       haptics.warning();
+    case SyncStatus.idle || SyncStatus.success:
+      if (synced) haptics.success();
     case SyncStatus.syncing:
       break;
   }

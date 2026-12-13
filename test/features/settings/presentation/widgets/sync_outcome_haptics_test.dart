@@ -10,13 +10,14 @@ import '../../../../support/haptics_recorder.dart';
 void main() {
   Future<List<String>> hapticsFor(
     WidgetTester tester,
-    SyncStatus status,
-  ) async {
+    SyncStatus status, {
+    bool synced = true,
+  }) async {
     final recorded = recordHaptics();
     await tester.pumpWidget(
       Builder(
         builder: (context) {
-          syncOutcomeHaptics(AppHaptics.of(context), status);
+          syncOutcomeHaptics(AppHaptics.of(context), status, synced: synced);
           return const SizedBox();
         },
       ),
@@ -36,6 +37,12 @@ void main() {
       expect(await hapticsFor(tester, status), [Haptic.heavy]);
     });
   }
+
+  testWidgets('a sync that paused idle without syncing stays silent', (
+    tester,
+  ) async {
+    expect(await hapticsFor(tester, SyncStatus.idle, synced: false), isEmpty);
+  });
 
   testWidgets('a sync still running gives nothing yet', (tester) async {
     expect(await hapticsFor(tester, SyncStatus.syncing), isEmpty);

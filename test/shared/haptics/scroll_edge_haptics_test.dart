@@ -41,6 +41,7 @@ void main() {
     group('on ${platform.name}', () {
       testWidgets('a drag into the bottom edge bumps once', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final recorded = recordHaptics();
         await tester.pumpWidget(app());
 
@@ -58,6 +59,7 @@ void main() {
 
       testWidgets('a fling into the bottom edge bumps once', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final recorded = recordHaptics();
         await tester.pumpWidget(app());
 
@@ -72,6 +74,7 @@ void main() {
         tester,
       ) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final recorded = recordHaptics();
         await tester.pumpWidget(app());
 
@@ -88,6 +91,7 @@ void main() {
 
       testWidgets('scrolling back up into the top edge bumps', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final recorded = recordHaptics();
         await tester.pumpWidget(app());
 
@@ -106,6 +110,7 @@ void main() {
         tester,
       ) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final recorded = recordHaptics();
         await tester.pumpWidget(app());
 

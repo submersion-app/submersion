@@ -486,9 +486,7 @@ void main() {
       skippedCount: 0,
     );
 
-    testWidgets('a finished import ends with the success taps', (
-      tester,
-    ) async {
+    testWidgets('a finished import ends with the success taps', (tester) async {
       final recorded = recordHaptics();
       final spy = await pumpAtImport(tester);
 

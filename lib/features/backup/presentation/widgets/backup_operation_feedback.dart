@@ -116,8 +116,8 @@ class _BackupOperationSnackBarsState
       reported: reported.state,
       quietMessages: {context.l10n.backup_operation_shareReady},
     );
-    if (snackBar == null) return;
-    reported.state = state;
+    // Before the snack bar check: a finished restore and a quiet result
+    // tell themselves elsewhere, yet the diver still watched them end.
     if (live) {
       final haptics = AppHaptics.of(context);
       switch (state.status) {
@@ -130,6 +130,8 @@ class _BackupOperationSnackBarsState
           break;
       }
     }
+    if (snackBar == null) return;
+    reported.state = state;
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 

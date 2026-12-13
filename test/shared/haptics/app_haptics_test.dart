@@ -65,9 +65,7 @@ void main() {
                 onRefresh: AppHaptics.of(context).refreshing(() async {
                   refreshed++;
                 }),
-                child: ListView(
-                  children: const [SizedBox(height: 2000)],
-                ),
+                child: ListView(children: const [SizedBox(height: 2000)]),
               ),
             ),
           ),
@@ -226,6 +224,7 @@ void main() {
       testWidgets('stays silent on ${platform.name}', (tester) async {
         final recorded = recordHaptics();
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final haptics = await hapticsUnder(tester, scopeEnabled: true);
 
         haptics.confirm();
@@ -240,6 +239,7 @@ void main() {
     testWidgets('fires on iOS', (tester) async {
       final recorded = recordHaptics();
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final haptics = await hapticsUnder(tester, scopeEnabled: true);
 
       haptics.selection();

@@ -648,6 +648,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       ];
       // Only a failed hide to report: nothing for Undo to take back.
       if (hidden == null && (deleted?.sites.isEmpty ?? true)) {
+        haptics.warning();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(content: Text(l10n.common_error_tryAgain)),
@@ -709,8 +710,9 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       // Nothing done (every action refused): no empty snackbar. A failure
       // says so even once the list has closed.
       if ((mounted || hidden == null) && summary.isNotEmpty) {
-        // Done, with an Undo: confirmed under the finger (issue #5715).
-        haptics.confirm();
+        // Done, with an Undo: confirmed under the finger, or a warning when
+        // part of it failed (issue #5715).
+        hidden == null ? haptics.warning() : haptics.confirm();
         scaffoldMessenger.clearSnackBars();
         scaffoldMessenger.showSnackBar(
           SnackBar(

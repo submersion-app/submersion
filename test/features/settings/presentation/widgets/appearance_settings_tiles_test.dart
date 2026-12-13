@@ -237,6 +237,7 @@ void main() {
 
     testWidgets('shows on iOS', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       await _pumpGeneralTiles(tester);
 
       expect(hapticTile(), findsOneWidget);
@@ -250,6 +251,7 @@ void main() {
     ]) {
       testWidgets('is hidden on ${platform.name}', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
         await _pumpGeneralTiles(tester);
 
         expect(find.text('Haptic feedback'), findsNothing);
