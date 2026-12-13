@@ -37,8 +37,9 @@ class DiveListItem extends ConsumerWidget {
   final Color? gradientStartColor;
   final Color? gradientEndColor;
 
-  /// Card margin override (detailed tile only).
-  final EdgeInsetsGeometry? margin;
+  /// False in a host that bounds the row with a card of its own, such as
+  /// the trip day map's floating card.
+  final bool showDivider;
 
   /// The card to draw, for a list with no view mode of its own to follow.
   /// Null follows the Dives list.
@@ -94,7 +95,7 @@ class DiveListItem extends ConsumerWidget {
     this.maxValueInList,
     this.gradientStartColor,
     this.gradientEndColor,
-    this.margin,
+    this.showDivider = true,
     this.viewMode,
     this.onTap,
     this.isSelectionMode = false,
@@ -150,6 +151,7 @@ class DiveListItem extends ConsumerWidget {
           diveTypeShortLabelResolver: diveTypeShortLabelResolver,
           diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
           diveTypeIdOrder: diveTypeIdOrder,
+          showDivider: showDivider,
           onTap: onTap,
         );
       case ListViewMode.detailed:
@@ -179,7 +181,7 @@ class DiveListItem extends ConsumerWidget {
           gradientEndColor: gradientEndColor,
           siteLatitude: summary.siteLatitude,
           siteLongitude: summary.siteLongitude,
-          margin: margin,
+          showDivider: showDivider,
           onTap: onTap,
           summary: summary,
           fullDive: fullDive,

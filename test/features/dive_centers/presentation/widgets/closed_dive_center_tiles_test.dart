@@ -6,7 +6,6 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dense_dive_center_list_tile.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';

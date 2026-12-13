@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
@@ -246,10 +247,10 @@ void main() {
       // A highlighted row is filled, the same way a checked row is -- see
       // dive_tile_highlight_fill_test.dart for the full channel matrix.
       final context = tester.element(find.byType(CompactDiveListTile));
-      final card = tester.widget<Card>(
+      final card = tester.widget<Material>(
         find.descendant(
           of: find.byType(CompactDiveListTile),
-          matching: find.byType(Card),
+          matching: find.byKey(EntityListItem.surfaceKey),
         ),
       );
       expect(

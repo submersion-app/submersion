@@ -9,7 +9,6 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center_pri
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_item.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_content.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';

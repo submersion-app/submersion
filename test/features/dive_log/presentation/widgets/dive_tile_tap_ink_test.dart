@@ -174,14 +174,9 @@ void main() {
         findsOneWidget,
         reason: 'the card starts on its map layout',
       );
-      expect(
-        tester.widget<InkWell>(find.byType(InkWell)).customBorder,
-        themedCard.shape,
-        reason:
-            'the splash keeps the shape it started with, and the plain '
-            'layout the tap switches to does not clip it to the card, so it '
-            'must carry the card shape itself',
-      );
+      // A flat row has square corners in every theme (#5542), so the
+      // splash needs no card shape of its own.
+      expect(tester.widget<InkWell>(find.byType(InkWell)).customBorder, isNull);
 
       await expectTapKeepsInkWell(tester, DiveListTile);
       expect(

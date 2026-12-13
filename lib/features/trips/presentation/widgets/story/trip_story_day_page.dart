@@ -395,9 +395,6 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
               // weights). Its profile is empty unless the dive's row needed
               // its samples (issue #3831).
               fullDive: dive,
-              // No side margin: the cards line up with the map and the head
-              // on the page's own gutter.
-              margin: const EdgeInsets.symmetric(vertical: 4),
               diveNumber: dive.diveNumber ?? index + 1,
               isHighlighted: dive.id == _highlightedDiveId,
               onTap: () {

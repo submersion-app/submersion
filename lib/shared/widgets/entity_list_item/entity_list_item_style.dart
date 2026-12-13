@@ -22,6 +22,10 @@ abstract final class EntityListItemStyle {
   /// or status still leaves the title the larger share.
   static const double trailingMaxWidthFraction = 0.45;
 
+  /// The most of the first line the title's badges may take before the
+  /// ones that do not fit fold into "+N".
+  static const double titleBadgesMaxWidthFraction = 0.4;
+
   /// The icon before a stat's text.
   static const double statIconSize = 14;
 

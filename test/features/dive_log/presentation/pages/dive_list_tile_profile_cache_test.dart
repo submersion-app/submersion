@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -71,7 +72,10 @@ void main() {
   ).read(batchProfileCacheProvider.notifier);
 
   Widget card(WidgetTester tester) => tester.widget(
-    find.descendant(of: find.byType(DiveListTile), matching: find.byType(Card)),
+    find.descendant(
+      of: find.byType(DiveListTile),
+      matching: find.byType(EntityListItem),
+    ),
   );
 
   group('DiveListTile and the batch profile cache (#3506)', () {

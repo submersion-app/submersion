@@ -10,6 +10,7 @@ import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_styl
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
 import 'package:submersion/shared/widgets/entity_list_item/entity_list_stat.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/shared/widgets/one_line_overflow_row.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
@@ -124,6 +125,11 @@ class EntityListItem extends ConsumerWidget {
 
   bool get _compact => EntityListItemStyle.isCompact(mode);
 
+  /// How a compact row's second line splits between its details (subtitle
+  /// and stats) and its badges.
+  static const int _compactDetailsFlex = 3;
+  static const int _compactBadgesFlex = 2;
+
   bool get _tinted => isSelectionMode ? isChecked : isSelected;
 
   @override
@@ -139,6 +145,17 @@ class EntityListItem extends ConsumerWidget {
     final rowFill = _tinted ? recordCardSelectionFill(scheme) : fill;
     final onFill = !_tinted && fill != null;
     final fillColors = onFill ? RecordCardColors.forFill(scheme, fill) : null;
+    // Over a light photo scrim the faded secondary colour washes into the
+    // picture, so the details take the title's colour there, as the dive
+    // card always did. A dark map keeps its lighter details.
+    final washedOut =
+        fillColors != null &&
+        this.background != null &&
+        theme.brightness == Brightness.light &&
+        fill!.computeLuminance() >= 0.5;
+    final secondaryOnFill = washedOut
+        ? fillColors.primaryText
+        : fillColors?.secondaryText;
 
     Widget content = Padding(
       key: contentPaddingKey,
@@ -151,7 +168,7 @@ class EntityListItem extends ConsumerWidget {
         chevronSize: _compact
             ? RecordListChevron.compactSize
             : RecordListChevron.detailedSize,
-        chevronColor: fillColors?.secondaryText ?? scheme.onSurfaceVariant,
+        chevronColor: secondaryOnFill ?? scheme.onSurfaceVariant,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -188,7 +205,7 @@ class EntityListItem extends ConsumerWidget {
 
     Widget row = EntityListItemColors(
       primaryText: fillColors?.primaryText ?? scheme.onSurface,
-      secondaryText: fillColors?.secondaryText ?? scheme.onSurfaceVariant,
+      secondaryText: secondaryOnFill ?? scheme.onSurfaceVariant,
       accent: fillColors?.accent ?? featureAccent ?? scheme.primary,
       child: Semantics(
         container: true,
@@ -269,9 +286,32 @@ class EntityListItem extends ConsumerWidget {
                           ? ExcludeSemantics(child: titleText)
                           : titleText,
                     ),
-                    for (final badge in titleBadges) ...[
+                    if (titleBadges.isNotEmpty) ...[
                       const SizedBox(width: Spacing.s4),
-                      badge,
+                      // The badges keep their own width up to a share of the
+                      // line; past it, the ones that do not fit fold into "+N"
+                      // so the title always keeps room (a narrow phone in
+                      // selection mode, a long translated tag).
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth:
+                              constraints.maxWidth *
+                              EntityListItemStyle.titleBadgesMaxWidthFraction,
+                        ),
+                        // The overflow row fills the width it is offered;
+                        // IntrinsicWidth offers it just its badges' width.
+                        child: IntrinsicWidth(
+                          child: OneLineOverflowRow(
+                            spacing: Spacing.s4,
+                            overflowBuilder: (context, hidden) => Text(
+                              '+$hidden',
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: colors.secondaryText),
+                            ),
+                            children: titleBadges,
+                          ),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -352,12 +392,7 @@ class EntityListItem extends ConsumerWidget {
                 Flexible(
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: Wrap(
-                      spacing: Spacing.s4,
-                      runSpacing: Spacing.s4,
-                      alignment: WrapAlignment.end,
-                      children: statBadges,
-                    ),
+                    child: _StatBadges(badges: statBadges),
                   ),
                 ),
               ],
@@ -377,22 +412,66 @@ class EntityListItem extends ConsumerWidget {
     if (subtitle == null && shown.isEmpty && statBadges.isEmpty) {
       return const SizedBox.shrink();
     }
+    final details = <Widget>[
+      if (subtitle != null)
+        Flexible(flex: 2, child: _subtitle(subtitleStyle, maxLines: 1)),
+      for (final stat in shown) Flexible(child: EntityListStatView(stat: stat)),
+    ];
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.s2),
       child: Row(
         children: [
-          if (subtitle != null)
-            Flexible(flex: 2, child: _subtitle(subtitleStyle, maxLines: 1)),
-          for (final stat in shown) ...[
-            const SizedBox(width: Spacing.s12),
-            Flexible(child: EntityListStatView(stat: stat)),
-          ],
+          Expanded(
+            flex: _compactDetailsFlex,
+            child: Row(
+              children: [
+                for (final (i, part) in details.indexed) ...[
+                  if (i > 0) const SizedBox(width: Spacing.s12),
+                  part,
+                ],
+              ],
+            ),
+          ),
           if (statBadges.isNotEmpty) ...[
             const SizedBox(width: Spacing.s8),
-            ...statBadges,
+            // The badges end at the content edge and take at most their
+            // share of the line, so a badge row collapses (its own "+N")
+            // rather than overflows.
+            Flexible(
+              flex: _compactBadgesFlex,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _StatBadges(badges: statBadges),
+              ),
+            ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A row's stat badges on one line: the earlier ones yield room (a dive
+/// type row folds into its own "+N"), and the last of several keeps its full
+/// size, as the dive mode badge must. A lone badge yields too.
+class _StatBadges extends StatelessWidget {
+  const _StatBadges({required this.badges});
+
+  final List<Widget> badges;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, badge) in badges.indexed) ...[
+          if (i > 0) const SizedBox(width: Spacing.s4),
+          if (badges.length == 1 || i < badges.length - 1)
+            Flexible(child: badge)
+          else
+            badge,
+        ],
+      ],
     );
   }
 }

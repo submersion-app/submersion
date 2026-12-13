@@ -81,9 +81,9 @@ class DiveCenterListItem extends ConsumerWidget {
               ),
             ),
       titleBadges: [
+        // First, so it is never the badge a narrow row folds into "+N".
+        if (center.isPermanentlyClosed) const DiveCenterClosedTag(),
         if (center.rating case final rating?) EntityListRating(rating: rating),
-        if (center.isPermanentlyClosed)
-          const Flexible(child: DiveCenterClosedTag()),
       ],
       subtitle: location == null
           ? null

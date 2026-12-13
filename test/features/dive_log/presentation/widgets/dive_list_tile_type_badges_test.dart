@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -116,7 +117,7 @@ void main() {
       await tester.pumpWidget(tile(['wreck']));
       await tester.pumpAndSettle();
 
-      final cardRect = tester.getRect(find.byType(Card));
+      final cardRect = tester.getRect(find.byType(EntityListItem));
       final badgeRect = tester.getRect(find.byType(DiveTypeBadge));
       expect(badgeRect.center.dx, greaterThan(cardRect.center.dx));
     });
@@ -200,7 +201,7 @@ void main() {
       await tester.pumpWidget(tile(['wreck']));
       await tester.pumpAndSettle();
 
-      final cardRect = tester.getRect(find.byType(Card));
+      final cardRect = tester.getRect(find.byType(EntityListItem));
       final badgeRect = tester.getRect(find.byType(DiveTypeBadge));
       expect(badgeRect.center.dx, greaterThan(cardRect.center.dx));
     });
@@ -272,7 +273,7 @@ void main() {
       await tester.pumpWidget(tile([]));
       await tester.pumpAndSettle();
 
-      final cardRect = tester.getRect(find.byType(Card));
+      final cardRect = tester.getRect(find.byType(EntityListItem));
       final modeRect = tester.getRect(find.byType(DiveModeBadge));
       final titleRect = tester.getRect(find.text('Blue Hole'));
       expect(modeRect.center.dx, greaterThan(cardRect.center.dx));
@@ -307,7 +308,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final cardRect = tester.getRect(find.byType(Card));
+      final cardRect = tester.getRect(find.byType(EntityListItem));
       final modeRect = tester.getRect(find.byType(DiveModeBadge));
       final typeRowRect = tester.getRect(find.byType(DiveTypeBadgeRow));
       expect(modeRect.center.dx, lessThan(cardRect.center.dx));

@@ -95,6 +95,8 @@ class _TripDayMapPageState extends ConsumerState<TripDayMapPage> {
                       fullDive: docked,
                       diveNumber: docked.diveNumber ?? dockedIndex + 1,
                       isHighlighted: true,
+                      // The floating card bounds the row itself.
+                      showDivider: false,
                       onTap: () => context.push('/dives/${docked.id}'),
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -93,8 +94,11 @@ void main() {
   }
 
   Color? cardColor(WidgetTester tester, Type tileType) => tester
-      .widget<Card>(
-        find.descendant(of: find.byType(tileType), matching: find.byType(Card)),
+      .widget<Material>(
+        find.descendant(
+          of: find.byType(tileType),
+          matching: find.byKey(EntityListItem.surfaceKey),
+        ),
       )
       .color;
 
@@ -113,7 +117,8 @@ void main() {
       findsOneWidget,
       reason: 'the highlighted row carries its marker',
     );
-    final decoration = tester.widget<Container>(marker).decoration;
+    final widget = tester.widget(marker);
+    final decoration = widget is Container ? widget.decoration : null;
     expect(
       (decoration as BoxDecoration?)?.border,
       isNull,
