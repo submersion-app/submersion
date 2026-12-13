@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
@@ -102,7 +103,10 @@ void main() {
 
     Future<Object?> codeOf(String id) async =>
         (await db
-                .customSelect("SELECT weather_code FROM dives WHERE id = '$id'")
+                .customSelect(
+                  'SELECT weather_code FROM dives WHERE id = ?',
+                  variables: [Variable.withString(id)],
+                )
                 .getSingle())
             .data['weather_code'];
 
