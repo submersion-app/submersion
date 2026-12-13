@@ -132,7 +132,9 @@ class CompactDiveCenterListTile extends StatelessWidget {
                                 ),
                               ),
                               // Capped, so a long translated "from" label
-                              // cannot push past the row (issue #5671).
+                              // cannot push past the row, and wrapped rather
+                              // than cut, so the amount always shows (issue
+                              // #5671).
                               if (priceLabel case final label?)
                                 ConstrainedBox(
                                   constraints: const BoxConstraints(
@@ -142,7 +144,8 @@ class CompactDiveCenterListTile extends StatelessWidget {
                                     label,
                                     style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(fontWeight: FontWeight.w600),
-                                    maxLines: 1,
+                                    textAlign: TextAlign.end,
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),

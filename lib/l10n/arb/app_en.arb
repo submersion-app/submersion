@@ -41394,7 +41394,7 @@
   "diveCenters_prices_clearAsOf": "Clear date",
   "@diveCenters_prices_clearAsOf": {"description": "Dive center price card editor: removes the prices' as-of date"},
   "diveCenters_prices_perDive": "{amount} a dive",
-  "@diveCenters_prices_perDive": {"description": "Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "@diveCenters_prices_perDive": {"description": "What one dive costs: under a package on the dive center price card, and the center's single-dive price on the dive center list, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
   "diveCenters_prices_fromPerDive": "from {amount} a dive",
   "@diveCenters_prices_fromPerDive": {"description": "Dive center list: the cheapest per-dive rate of a center's dive packages, shown when it has no single-dive price, e.g. 'from €35.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
   "diveCenters_prices_packageName": "{count, plural, =1{{count}-dive package} other{{count}-dive package}}",

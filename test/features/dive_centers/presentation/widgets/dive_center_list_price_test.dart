@@ -231,4 +231,31 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Blue Marlin'), findsOneWidget);
   });
+
+  testWidgets('with large text the compact price wraps rather than losing '
+      'its amount', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const label = 'a partir de R\$ 1.500,00 por mergulho';
+    await pump(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(360, 800),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: CompactDiveCenterListTile(
+          center: _center('c1', 'Blue Marlin'),
+          diveCount: 2,
+          priceLabel: label,
+        ),
+      ),
+      const [],
+    );
+    expect(tester.takeException(), isNull);
+    final price = tester.widget<Text>(find.text(label));
+    expect(price.maxLines, 2);
+    expect(price.textAlign, TextAlign.end);
+  });
 }

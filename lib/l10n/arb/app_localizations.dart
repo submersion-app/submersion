@@ -111473,7 +111473,7 @@ abstract class AppLocalizations {
   /// **'Clear date'**
   String get diveCenters_prices_clearAsOf;
 
-  /// Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'
+  /// What one dive costs: under a package on the dive center price card, and the center's single-dive price on the dive center list, e.g. '€40.00 a dive'
   ///
   /// In en, this message translates to:
   /// **'{amount} a dive'**
