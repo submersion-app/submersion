@@ -10,7 +10,6 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selectable_list_scope.dart';
-import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
@@ -49,7 +48,10 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/shared/widgets/section_title_toggle.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item_style.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_leading.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {
@@ -933,128 +935,112 @@ class CertificationListTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(certificationCatalogSyncProvider);
-    final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final l10n = context.l10n;
+    final catalog = context.certificationCatalog;
+    final agencyName = catalog.agency(certification.agency).localizedName(l10n);
+    final title = certificationTitleL10n(certification, l10n, catalog: catalog);
+    final subtitle = [
+      // Carries the level too when the title is a custom name, which is the
+      // only place the level can show on this row.
+      certificationCredentialsLineL10n(certification, l10n, catalog: catalog),
+      if (certification.issueDate != null)
+        units.formatDate(certification.issueDate),
+    ].join(' - ');
 
-    final statusLabel = certification.isExpired
-        ? ', Expired'
-        : certification.expiresWithin(90)
-        ? ', Expiring in ${certification.daysUntilExpiry} days'
-        : '';
-    final issueDateLabel = certification.issueDate != null
-        ? ', issued ${units.formatDate(certification.issueDate)}'
-        : '';
-    // Only non-null when a custom name owns the title, so the level is spoken
-    // exactly once either way.
-    final level = certificationSubtitleL10n(
-      certification,
-      context.l10n,
-      catalog: context.certificationCatalog,
-    );
-    final levelLabel = level != null ? ', $level' : '';
-
-    return Semantics(
-      // Keep the agency: this label stands in for the whole tile, so dropping
-      // it would leave "Open Water" with no issuing agency. The title is
-      // derived rather than raw so the agency is not said twice.
-      label:
-          '${context.certificationCatalog.agency(certification.agency).localizedName(context.l10n)} '
-          '${certificationTitleL10n(certification, context.l10n, catalog: context.certificationCatalog)}'
-          '$levelLabel$issueDateLabel$statusLabel',
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : null,
-        child: RecordListChevronOverlay(
-          child: ListTile(
-            onTap: onTap,
-            contentPadding: kRecordListTileContentPadding,
-            leading: SelectionLeading(
-              isSelectionMode: isSelectionMode,
-              isChecked: isChecked,
-              onChanged: onCheckChanged,
-              child: _buildLeadingIcon(context),
-            ),
-            title: Text(
-              certificationTitleL10n(
-                certification,
-                context.l10n,
-                catalog: context.certificationCatalog,
-              ),
-            ),
-            subtitle: _buildSubtitle(context, units),
-            trailing: _buildTrailing(context),
-          ),
-        ),
+    return EntityListItem(
+      featureId: 'certifications',
+      title: title,
+      leading: EntityListLeading(
+        shape: EntityListLeadingShape.roundedSquare,
+        fill: Colors.transparent,
+        child: _buildLeadingIcon(context),
       ),
+      subtitle: Text(subtitle),
+      trailing: _buildTrailing(context),
+      isSelected: isSelected,
+      isChecked: isChecked,
+      isSelectionMode: isSelectionMode,
+      onCheckedChanged: onCheckChanged,
+      onTap: onTap,
+      // Keep the agency: the derived title leaves it out so it is not said
+      // twice, and "Open Water" alone names no issuing agency. The subtitle
+      // and the expiry pill are read after it.
+      semanticsLabel: '$agencyName $title',
     );
   }
 
   Widget _buildLeadingIcon(BuildContext context) {
     return AgencyLogoTile(
       agency: context.certificationCatalog.agency(certification.agency),
-      width: 48,
-      height: 48,
+      width: EntityListItemStyle.detailedLeadingSize,
+      height: EntityListItemStyle.detailedLeadingSize,
       radius: Radii.r8,
       badgeFontSize: 12,
     );
   }
 
-  Widget? _buildSubtitle(BuildContext context, UnitFormatter units) {
-    final parts = <String>[];
-    // Carries the level too when the title is a custom name, which is the
-    // only place the level can show on this tile.
-    parts.add(
-      certificationCredentialsLineL10n(
-        certification,
-        context.l10n,
-        catalog: context.certificationCatalog,
-      ),
-    );
-    if (certification.issueDate != null) {
-      parts.add(units.formatDate(certification.issueDate));
-    }
-    return Text(parts.join(' - '));
-  }
-
   /// The expiry badge, if any. The chevron is not in this slot: it follows
   /// the badge at the card edge, as in every list (#4639).
   Widget? _buildTrailing(BuildContext context) {
+    final l10n = context.l10n;
+    final status = StatusColors.of(context);
     if (certification.isExpired) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.red.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          context.l10n.certifications_list_tile_expired,
-          style: const TextStyle(
-            color: Colors.red,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+      return _ExpiryPill(
+        swatch: status.alert,
+        label: l10n.certifications_list_tile_expired,
+        spoken: l10n.certifications_list_tile_expired,
       );
     } else if (certification.expiresWithin(90)) {
-      final days = certification.daysUntilExpiry;
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.orange.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          context.l10n.certifications_list_tile_expiringDays(days ?? 0),
-          style: const TextStyle(
-            color: Colors.orange,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+      final days = certification.daysUntilExpiry ?? 0;
+      return _ExpiryPill(
+        swatch: status.warn,
+        label: l10n.certifications_list_tile_expiringDays(days),
+        // The pill's short "30d" reads poorly aloud.
+        spoken: l10n.certifications_detail_status_expiresInDays(days),
       );
     }
     return null;
+  }
+}
+
+/// A certification's expiry status as a small filled pill, with a spoken
+/// label that says it in full.
+class _ExpiryPill extends StatelessWidget {
+  const _ExpiryPill({
+    required this.swatch,
+    required this.label,
+    required this.spoken,
+  });
+
+  final StatusSwatch swatch;
+  final String label;
+  final String spoken;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: spoken,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.s8,
+          vertical: Spacing.s4,
+        ),
+        decoration: BoxDecoration(
+          color: swatch.container,
+          borderRadius: BorderRadius.circular(Radii.r12),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: swatch.onContainer,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
   }
 }

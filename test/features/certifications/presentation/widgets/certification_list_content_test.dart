@@ -928,7 +928,8 @@ void main() {
       // The label stands in for the whole tile, so it must carry the agency --
       // but exactly once. It has been wrong in both directions: originally
       // "PADI PADI : Open Water", then briefly with no agency at all.
-      expect(find.bySemanticsLabel('PADI Open Water'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^PADI Open Water')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('PADI PADI')), findsNothing);
 
       // Must be disposed before the test body ends; addTearDown runs after
       // the framework's own handle check.
@@ -1046,7 +1047,8 @@ void main() {
       // The label stands in for the whole tile, so a screen reader must hear
       // the level even when a custom name owns the title.
       expect(
-        find.bySemanticsLabel('PADI Bill Ansell, Divemaster'),
+        // The level is read from the credentials line after the label.
+        find.bySemanticsLabel(RegExp(r'^PADI Bill Ansell[\s\S]*Divemaster')),
         findsOneWidget,
       );
 

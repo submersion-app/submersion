@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item/entity_list_item.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -53,8 +55,8 @@ void main() {
 
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardDetailedPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
   });
 
@@ -66,8 +68,8 @@ void main() {
     expect(find.text('Expired'), findsOneWidget);
     expectChevronAtEndPadding(
       tester,
-      bounds: recordCardBounds(tester),
-      padding: kRecordCardDetailedPadding,
+      bounds: tester.getRect(find.byType(EntityListItem)),
+      padding: Spacing.s16,
     );
     expect(
       tester.getRect(find.text('Expired')).right,
