@@ -3906,11 +3906,12 @@ class UddfEntityImporter {
     // A backup taken after a fill can hold a filled dive's planned start
     // beside the computer's entry time (issue #5702). Its sources are back
     // by now, so the v442 repair reads the dives as a peer's sync apply
-    // would, and this device keeps what every other one leaves.
-    await repairDiveStartTimes(
-      DatabaseService.instance.database,
-      diveIds: importedDiveIds,
-    );
+    // would, and this device keeps what every other one leaves. An importer
+    // driven by repositories with no database behind them has none to read.
+    final db = DatabaseService.instance.databaseOrNull;
+    if (db != null) {
+      await repairDiveStartTimes(db, diveIds: importedDiveIds);
+    }
 
     return _DiveImportResult(
       count,
