@@ -11,6 +11,7 @@ import 'package:submersion/core/query/syntax/query_parser.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/query/dive_cell_filter_options.dart';
 import 'package:submersion/features/dive_log/query/dive_column_filters.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -164,6 +165,31 @@ void main() {
 
     test('unknown names count as none, as the app reads them', () async {
       expect(await ids('weatherConditions != fog'), {'C', 'G'});
+    });
+
+    test('only a top-level array counts, trimmed as Dart trims', () async {
+      // An object and a bare string read as none in the app; a name
+      // padded with a no-break space or a tab reads as that condition.
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, weather_conditions, '
+        'created_at, updated_at) VALUES '
+        "('H', $now, '{\"x\":\"fog\"}', $now, $now), "
+        "('I', $now, '\"fog\"', $now, $now), "
+        "('J', $now, '[\" Haze \"]', $now, $now), "
+        "('K', $now, '[\"\\tfog\\n\"]', $now, $now)",
+      );
+
+      expect(await ids('weatherConditions = fog'), {'A', 'B', 'K'});
+      expect(await ids('weatherConditions = haze'), {'G', 'J'});
+
+      final stored = {
+        for (final row in await db.select(db.dives).get())
+          row.id: row.weatherConditions,
+      };
+      expect(await ids('weatherConditions:any'), {
+        for (final e in stored.entries)
+          if (decodeWeatherConditions(e.value).isNotEmpty) e.key,
+      });
     });
   });
 }
