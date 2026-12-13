@@ -109,6 +109,8 @@ void main() {
     await tapText(tester, l.forms_save);
     expect(harness.save.calls.single.cards, {'checklists'});
     expect(harness.checklistWrites, ['updateItem Mask done=true']);
+    // Locked again, the blocks redraw collapsed as after any sitting.
+    expect(find.byType(Checkbox), findsNothing);
   });
 
   testWidgets('locked, unticking packed gear unlocks the page and unpacks it '

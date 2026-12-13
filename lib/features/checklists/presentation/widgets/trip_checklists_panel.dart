@@ -81,6 +81,16 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
   @override
   bool get wantKeepAlive => true;
 
+  @override
+  void didUpdateWidget(covariant TripChecklistsPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The sitting a tick opened has ended: relocking redraws the blocks
+    // collapsed, as it always has, not reopened as they were ticked.
+    if (oldWidget.editing != null && widget.editing == null) {
+      _tickedOpenChecklistIds = const {};
+    }
+  }
+
   /// Where this panel's changes go: the sitting's, or none while locked.
   TripChecklistWrites? _writes;
 
