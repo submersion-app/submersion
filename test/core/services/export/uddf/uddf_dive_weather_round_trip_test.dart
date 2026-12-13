@@ -18,6 +18,9 @@ void main() {
     Precipitation? precipitation,
     double? humidity,
     String? weatherDescription,
+    int? weatherCode,
+    WeatherSource? weatherSource,
+    DateTime? weatherFetchedAt,
   }) => Dive(
     id: 'dive-a',
     diveNumber: 1,
@@ -31,6 +34,9 @@ void main() {
     precipitation: precipitation,
     humidity: humidity,
     weatherDescription: weatherDescription,
+    weatherCode: weatherCode,
+    weatherSource: weatherSource,
+    weatherFetchedAt: weatherFetchedAt,
   );
 
   final writers = <String, Future<String> Function(List<Dive>)>{
@@ -65,6 +71,23 @@ void main() {
         expect(restored['precipitation'], 'lightRain');
         expect(restored['humidity'], 82);
         expect(restored['weatherDescription'], 'Squalls & <sun>');
+      });
+
+      test('restores the weather code, source and fetch time', () async {
+        final fetchedAt = DateTime.utc(2026, 3, 1, 12, 30, 5);
+        final restored = await restore(
+          await write([
+            dive(
+              weatherCode: 95,
+              weatherSource: WeatherSource.openMeteo,
+              weatherFetchedAt: fetchedAt,
+            ),
+          ]),
+        );
+
+        expect(restored['weatherCode'], 95);
+        expect(restored['weatherSource'], 'openMeteo');
+        expect(restored['weatherFetchedAt'], fetchedAt);
       });
 
       test('keeps knots wind and fractional humidity exact', () async {
@@ -128,6 +151,32 @@ void main() {
           'cloudCover': 'partlyCloudy',
           'precipitation': 'lightRain',
         },
+      );
+    });
+
+    test('reads the fetch time as UTC, whatever offset it carries', () {
+      expect(
+        read('<weatherfetchedat>2026-03-01T14:30:05+02:00</weatherfetchedat>'),
+        {'weatherFetchedAt': DateTime.utc(2026, 3, 1, 12, 30, 5)},
+      );
+    });
+
+    test('ignores a code outside WMO 0 to 99 and an unknown source', () {
+      expect(
+        read(
+          '<weathercode>100</weathercode>'
+          '<weathersource>satellite</weathersource>'
+          '<weatherfetchedat>yesterday</weatherfetchedat>',
+        ),
+        isEmpty,
+      );
+      expect(read('<weathercode>-1</weathercode>'), isEmpty);
+      expect(read('<weathercode>2.5</weathercode>'), isEmpty);
+      expect(
+        read(
+          '<weathercode>0</weathercode><weathersource>Manual</weathersource>',
+        ),
+        {'weatherCode': 0, 'weatherSource': 'manual'},
       );
     });
 

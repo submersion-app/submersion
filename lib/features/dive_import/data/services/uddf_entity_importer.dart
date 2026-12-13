@@ -3325,8 +3325,9 @@ class UddfEntityImporter {
         altitude: importedAltitude == linkedSite?.altitude
             ? null
             : importedAltitude,
-        // Weather as the source recorded it. weatherSource stays null, as
-        // for weather typed in by hand: it marks an Open-Meteo fetch.
+        // Weather as the source recorded it. weatherSource marks an
+        // Open-Meteo fetch, so it stays null unless the file says so, as
+        // Submersion's own UDDF does with the code and fetch time (#5680).
         windSpeed: asDoubleOrNull(diveData['windSpeed']),
         windDirection: _parseEnum(
           diveData['windDirection'],
@@ -3339,6 +3340,18 @@ class UddfEntityImporter {
         ),
         humidity: asDoubleOrNull(diveData['humidity']),
         weatherDescription: _nonBlankString(diveData['weatherDescription']),
+        weatherCode: switch (diveData['weatherCode']) {
+          final int code => code,
+          _ => null,
+        },
+        weatherSource: _parseEnum(
+          diveData['weatherSource'],
+          WeatherSource.values,
+        ),
+        weatherFetchedAt: switch (diveData['weatherFetchedAt']) {
+          final DateTime at => at,
+          _ => null,
+        },
         customFields: _customFields(diveData['customFields']),
         // Entry/exit GPS, so file-imported dives become eligible for the
         // existing site matcher.
