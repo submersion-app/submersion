@@ -74,6 +74,19 @@ void main() {
     expect(find.text('No near-misses linked to this dive.'), findsOneWidget);
   });
 
+  testWidgets('a stored dive unlocked for editing keeps the card and its '
+      'add button', (tester) async {
+    final controller = RecordEditController<Dive>(onSave: (_) async {});
+    addTearDown(controller.dispose);
+    controller.unlock(dive);
+
+    await tester.pumpWidget(harness(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DiveIncidentsSection), findsOneWidget);
+    expect(find.byKey(const ValueKey('diveIncidents_add')), findsOneWidget);
+  });
+
   testWidgets('a dive being created has no card to log a report against', (
     tester,
   ) async {

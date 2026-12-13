@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
 import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
@@ -77,7 +78,10 @@ class _IncidentTile extends ConsumerWidget {
     final dateText = units.formatDate(incident.occurredAt);
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(
+        horizontal: Spacing.s16,
+        vertical: Spacing.s4,
+      ),
       child: ListTile(
         leading: Icon(
           incidentCategoryIcon(incident.category),
@@ -88,15 +92,24 @@ class _IncidentTile extends ConsumerWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          [
-            dateText,
-            incidentCategoryLabel(l10n, incident.category),
-            if (incident.diveId != null) l10n.incidents_linkedDive,
-            if (incident.observationId != null) l10n.incidents_linkedCheckIn,
-          ].join(' - '),
+        // The badge sits under the details rather than at the row's end, so
+        // the narrative keeps the tile's whole width on a phone.
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                dateText,
+                incidentCategoryLabel(l10n, incident.category),
+                if (incident.diveId != null) l10n.incidents_linkedDive,
+                if (incident.observationId != null)
+                  l10n.incidents_linkedCheckIn,
+              ].join(' - '),
+            ),
+            const SizedBox(height: Spacing.s4),
+            IncidentSeverityBadge(severity: incident.severity),
+          ],
         ),
-        trailing: IncidentSeverityBadge(severity: incident.severity),
         onTap: () => context.push('/incidents/${incident.id}'),
       ),
     );

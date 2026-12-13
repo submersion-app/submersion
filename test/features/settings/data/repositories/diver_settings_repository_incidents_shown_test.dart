@@ -4,7 +4,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -45,9 +44,7 @@ void main() {
     }
   });
 
-  tearDown(() {
-    DatabaseService.instance.resetForTesting();
-  });
+  tearDown(tearDownTestDatabase);
 
   /// Saves the list the way a build from before Near-misses does: every
   /// entry it knows, the incidents one dropped.
@@ -124,5 +121,36 @@ void main() {
               ..where((t) => t.key.equals(DiveIncidentsShownStore.settingKey)))
             .getSingleOrNull();
     expect(row, isNull);
+  });
+
+  test('two divers recorded at once both stay in the key', () async {
+    final shown = _sections(shown: true);
+    final store = DiveIncidentsShownStore();
+
+    await Future.wait([store.record('d1', shown), store.record('d2', shown)]);
+
+    expect(await store.read(), {'d1', 'd2'});
+  });
+
+  test("deleting a diver's settings takes them out of the key", () async {
+    await setShown('d1', shown: true);
+    await setShown('d2', shown: true);
+
+    await repository.deleteSettingsForDiver('d1');
+
+    expect(await DiveIncidentsShownStore().read(), {'d2'});
+  });
+
+  test('a change to the key reloads the diver settings watchers', () async {
+    var ticks = 0;
+    final subscription = repository.watchSettingsChanges().listen(
+      (_) => ticks++,
+    );
+    addTearDown(subscription.cancel);
+
+    await DiveIncidentsShownStore().record('d1', _sections(shown: true));
+    await pumpEventQueue();
+
+    expect(ticks, greaterThan(0));
   });
 }

@@ -54,11 +54,20 @@ class DiverSettingsRepository {
   final _incidentsShown = DiveIncidentsShownStore();
 
   /// Fires after any write to a diver's settings row, including the rows a
-  /// sync applies from another device.
+  /// sync applies from another device, and after any write to the `settings`
+  /// table.
   Stream<void> watchSettingsChanges() {
     final db = DatabaseService.instance.databaseOrNull;
     if (db == null) return const Stream.empty();
-    return db.tableUpdates(TableUpdateQuery.onTable(db.diverSettings));
+    // The settings table too: [getSettingsForDiver] reads the key that keeps
+    // the Near-misses choice (see DiveIncidentsShownStore), and a sync can
+    // bring that key after the row it corrects.
+    return db.tableUpdates(
+      TableUpdateQuery.allOf([
+        TableUpdateQuery.onTable(db.diverSettings),
+        TableUpdateQuery.onTable(db.settings),
+      ]),
+    );
   }
 
   /// The diver's rows, the one every read uses first.
@@ -1084,6 +1093,17 @@ class DiverSettingsRepository {
         );
       }
       SyncEventBus.notifyLocalChange();
+      try {
+        await _incidentsShown.forget(diverId);
+      } catch (e, stackTrace) {
+        // The rows are gone already; a name left in the key only costs a
+        // few bytes, so the delete still succeeds.
+        _log.error(
+          'Failed to forget the Near-misses choice for diver: $diverId',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
       _log.info('Deleted settings for diver: $diverId');
     } catch (e, stackTrace) {
       _log.error(
