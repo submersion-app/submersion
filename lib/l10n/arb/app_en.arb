@@ -26079,6 +26079,8 @@
   "settings_appearance_showProfilePanel_subtitle": "Display dive profile chart above the table by default",
   "settings_appearance_trendGaps": "Collapse gaps in trend charts",
   "settings_appearance_trendGaps_subtitle": "Show long breaks in diving as a narrow hatched band",
+  "settings_appearance_hapticFeedback": "Haptic feedback",
+  "settings_appearance_hapticFeedback_subtitle": "Short vibrations confirm actions and mark the end of a list",
   "settings_appearance_countryFlags_title": "Country flags",
   "settings_appearance_countryFlags_subtitle_sites": "Show a small flag beside each site's location",
   "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",

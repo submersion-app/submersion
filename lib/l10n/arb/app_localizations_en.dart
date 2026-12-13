@@ -42490,6 +42490,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show long breaks in diving as a narrow hatched band';
 
   @override
+  String get settings_appearance_hapticFeedback => 'Haptic feedback';
+
+  @override
+  String get settings_appearance_hapticFeedback_subtitle =>
+      'Short vibrations confirm actions and mark the end of a list';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Country flags';
 
   @override

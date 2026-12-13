@@ -43813,6 +43813,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض فترات الانقطاع الطويلة عن الغوص كشريط مخطط ضيق';
 
   @override
+  String get settings_appearance_hapticFeedback => 'الاهتزاز اللمسي';
+
+  @override
+  String get settings_appearance_hapticFeedback_subtitle =>
+      'اهتزازات قصيرة تؤكد الإجراءات وتشير إلى نهاية القائمة';
+
+  @override
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override

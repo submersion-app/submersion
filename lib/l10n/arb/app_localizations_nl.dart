@@ -42912,6 +42912,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Lange duikpauzes tonen als een smalle gearceerde band';
 
   @override
+  String get settings_appearance_hapticFeedback => 'Haptische feedback';
+
+  @override
+  String get settings_appearance_hapticFeedback_subtitle =>
+      'Korte trillingen bevestigen acties en markeren het einde van een lijst';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Landvlaggen';
 
   @override

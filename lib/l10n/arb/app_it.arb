@@ -12110,6 +12110,8 @@
   "diveLog_detail_reparseProfilePreserved": "Dettagli della sorgente aggiornati. Questa immersione è stata combinata da altre immersioni, quindi il suo profilo è rimasto invariato.",
   "settings_appearance_trendGaps": "Comprimi le pause nei grafici di tendenza",
   "settings_appearance_trendGaps_subtitle": "Mostra le lunghe pause senza immersioni come una banda tratteggiata stretta",
+  "settings_appearance_hapticFeedback": "Feedback aptico",
+  "settings_appearance_hapticFeedback_subtitle": "Brevi vibrazioni confermano le azioni e segnalano la fine di un elenco",
   "settings_appearance_countryFlags_title": "Bandiere dei paesi",
   "settings_appearance_countryFlags_subtitle_sites": "Mostra una piccola bandiera accanto alla posizione di ogni sito",
   "settings_appearance_countryFlags_subtitle_dives": "Mostra una piccola bandiera accanto alla posizione del sito di ogni immersione",
