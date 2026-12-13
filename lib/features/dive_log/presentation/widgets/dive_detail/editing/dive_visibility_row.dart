@@ -202,7 +202,10 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       _bound?.resync();
     });
     final units = ref.watch(unitFormatterProvider);
-    final settings = ref.watch(settingsProvider);
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
+    final presets = ref.watch(settingsProvider.select(diverVisibilityPresets));
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
@@ -218,7 +221,7 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
             session.valueOf(diveWaterTypeField) ??
             session.valueOf(diveSiteField)?.waterType;
         final scale = effectiveVisibilityScale(
-          diverScales: settings.visibilityScales,
+          diverScales: scales,
           waterType: waterType,
           tripScale: fromTrip?.scale,
         );
@@ -244,8 +247,7 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
           scaleLine: visibilityScaleLine(
             context.l10n,
             fromTrip: fromTrip,
-            settings: settings,
-            waterType: waterType,
+            ownPreset: diverVisibilityPreset(presets, waterType),
           ),
         );
       },
