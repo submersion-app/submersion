@@ -157,9 +157,9 @@ extension InsightsRepositoryHome on InsightsRepository {
     }
   }
 
-  /// The diver's deepest dive in [year], with its site's name, or the dive's
-  /// own name when it has no site: the Home deepest tile names that dive and
-  /// opens it. Null when no dive that year has a depth. Ties go to the
+  /// The diver's deepest dive in [year], with the dive's own name, or its
+  /// site's name when it has none, as its card names it (issue #5470): the
+  /// Home deepest tile names that dive and opens it. Null when no dive that year has a depth. Ties go to the
   /// newest dive.
   Future<({String id, String? site})?> getDeepestDiveOfYear(
     int year, {
@@ -176,7 +176,7 @@ extension InsightsRepositoryHome on InsightsRepository {
             '''
         SELECT
           d.id AS id,
-          COALESCE(NULLIF(TRIM(ds.name), ''), NULLIF(TRIM(d.name), '')) AS site
+          COALESCE(NULLIF(TRIM(d.name), ''), NULLIF(TRIM(ds.name), '')) AS site
         FROM dives d
         LEFT JOIN dive_sites ds ON ds.id = d.site_id
         WHERE d.dive_date_time >= ? AND d.dive_date_time < ?

@@ -275,8 +275,8 @@ class KeyNumbersPanel extends ConsumerWidget {
           accentKey: HomeAccentKeys.insights,
           value: depth(n.deepestThisYear!),
           unit: units.depthSymbol,
-          // The dive's site; last year's deepest when it has neither a site
-          // nor a name.
+          // The dive's name or site; last year's deepest when it has
+          // neither.
           comparison:
               n.deepestDiveSite ??
               (n.deepestLastYear == null

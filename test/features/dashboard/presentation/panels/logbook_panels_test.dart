@@ -649,7 +649,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a dive with no number or no site still reads its name', (
+    testWidgets('a dive with no number or no site reads as its card does', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -673,12 +673,22 @@ void main() {
                 dateTime: DateTime.utc(2026, 11, 8),
                 name: 'Night drift',
               ),
+              Dive(
+                id: 'd4',
+                diveNumber: 4,
+                dateTime: DateTime.utc(2026, 11, 7),
+              ),
             ],
           ),
         ],
       );
       expect(find.bySemanticsLabel('Planned wreck'), findsOneWidget);
-      expect(find.bySemanticsLabel('Dive 5 at Night drift'), findsOneWidget);
+      // The name leads, and a missing site is said, not left blank.
+      expect(
+        find.bySemanticsLabel('Night drift, Dive 5 at Unknown Site'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Dive 4 at Unknown Site'), findsOneWidget);
       handle.dispose();
     });
   });

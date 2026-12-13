@@ -7,10 +7,12 @@ import 'package:submersion/features/dashboard/presentation/home_panel_accent.dar
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The newest dives as a table: site, date, depth and runtime, with the
-/// date dropped on a phone. Each row opens its dive.
+/// The newest dives as a table: each dive's name (its site when it has
+/// none), date, depth and runtime, with the date dropped on a phone. Each row
+/// opens its dive.
 class RecentDivesPanel extends ConsumerWidget {
   const RecentDivesPanel({super.key});
 
@@ -65,21 +67,18 @@ class RecentDivesPanel extends ConsumerWidget {
     // one (issue #5470).
     String title(Dive d) => d.effectiveName ?? d.site?.name ?? '';
 
-    // One button per dive, read as "Dive 412 at Salt Pier" as the dive list
-    // and buddy pages read their rows; a named dive's name leads it.
-    String rowLabel(Dive d) {
-      final number = d.diveNumber;
-      if (number == null) return title(d);
-      final site = d.site?.name;
-      if (site == null) {
-        return l10n.diveLog_listPage_semanticsDiveAtSite(number, title(d));
-      }
-      final label = l10n.diveLog_listPage_semanticsDiveAtSite(number, site);
-      final name = d.effectiveName;
-      return name == null
-          ? label
-          : l10n.diveLog_listPage_semanticsNamedDive(name, label);
-    }
+    // One button per dive, read as its card in the dive list reads it:
+    // "Dive 412 at Salt Pier", led by a named dive's name.
+    String rowLabel(Dive d) => switch (d.diveNumber) {
+      final number? => diveTileSemanticsLabel(
+        context,
+        null,
+        number,
+        d.site?.name,
+        diveName: d.effectiveName,
+      ),
+      null => title(d),
+    };
 
     List<String> cells(Dive d) {
       final runtime = d.measuredRuntime;

@@ -14,6 +14,7 @@ import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/slippy_tiles.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -971,7 +972,7 @@ class DiveListTile extends ConsumerWidget {
                             ),
                             // The site, under a named dive's name.
                             if (namedTitle?.site case final site?) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: Spacing.s2),
                               Text(
                                 site,
                                 style: Theme.of(context).textTheme.bodyMedium

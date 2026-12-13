@@ -298,6 +298,32 @@ void main() {
       ));
     });
 
+    // A named dive goes by its name, as its card does (issue #5470).
+    test('names a named deepest dive by its name, not its site', () async {
+      await db
+          .into(db.diveSites)
+          .insert(
+            const DiveSitesCompanion(
+              id: Value('hole'),
+              name: Value('Blue Hole'),
+              createdAt: Value(0),
+              updatedAt: Value(0),
+            ),
+          );
+      await dive(
+        'deep',
+        start: utc(2026, 3, 1),
+        maxDepth: 42,
+        siteId: 'hole',
+        name: 'Deep Dive #3',
+      );
+
+      expect(await repository.getDeepestDiveOfYear(2026), (
+        id: 'deep',
+        site: 'Deep Dive #3',
+      ));
+    });
+
     test(
       'takes the dive name without a site; null for an empty year',
       () async {
