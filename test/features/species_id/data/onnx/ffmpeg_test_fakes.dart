@@ -11,7 +11,13 @@ class FakeFfmpegProcess implements FfmpegProcess {
     this.stdoutChunks = const [],
     this.stderrOutput = const [],
     this.exit = 0,
+    this.openEnded = false,
   });
+
+  /// Streams that never end on their own, as a decoder still running.
+  final bool openEnded;
+  final _stdoutOpen = StreamController<List<int>>();
+  final _stderrOpen = StreamController<String>();
 
   final List<List<int>> stdoutChunks;
   final List<String> stderrOutput;
@@ -19,10 +25,12 @@ class FakeFfmpegProcess implements FfmpegProcess {
   var killed = false;
 
   @override
-  Stream<List<int>> get stdout => Stream.fromIterable(stdoutChunks);
+  Stream<List<int>> get stdout =>
+      openEnded ? _stdoutOpen.stream : Stream.fromIterable(stdoutChunks);
 
   @override
-  Stream<String> get stderrLines => Stream.fromIterable(stderrOutput);
+  Stream<String> get stderrLines =>
+      openEnded ? _stderrOpen.stream : Stream.fromIterable(stderrOutput);
 
   @override
   Future<int> get exitCode async => exit;
@@ -66,10 +74,11 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
 String probeJson({
   int width = 1920,
   int height = 1080,
-  String duration = '12.5',
+  String? duration = '12.5',
   String startTime = '0.000000',
   int? sideDataRotation,
   String? rotateTag,
+  String? streamDuration,
 }) => jsonEncode({
   'streams': [
     {
@@ -80,9 +89,10 @@ String probeJson({
           {'rotation': sideDataRotation},
         ],
       if (rotateTag != null) 'tags': {'rotate': rotateTag},
+      'duration': ?streamDuration,
     },
   ],
-  'format': {'duration': duration, 'start_time': startTime},
+  'format': {'duration': ?duration, 'start_time': startTime},
 });
 
 /// What ffmpeg's showinfo filter logs for a frame shown at [seconds].

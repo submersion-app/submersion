@@ -43,7 +43,8 @@ class FfmpegFrameReader implements FrameReader {
         '-select_streams',
         'v:0',
         '-show_entries',
-        'stream=width,height:stream_tags=rotate:stream_side_data=rotation'
+        'stream=width,height,duration:stream_tags=rotate'
+            ':stream_side_data=rotation'
             ':format=duration,start_time',
         '-of',
         'json',
@@ -117,11 +118,15 @@ class FfmpegFrameReader implements FrameReader {
       ..._rawRgba,
     ]);
     final bytes = BytesBuilder(copy: false);
-    await Future.wait([
-      process.stdout.forEach(bytes.add),
-      process.stderrLines.drain<void>(),
-    ]);
-    await process.exitCode;
+    try {
+      await Future.wait([
+        process.stdout.forEach(bytes.add),
+        process.stderrLines.drain<void>(),
+      ]);
+      await process.exitCode;
+    } on Object catch (e) {
+      throw VisionEngineException('decode_failed', 'ffmpeg failed: $e');
+    }
     if (bytes.isEmpty) return null;
     final rgba = bytes.takeBytes();
     if (rgba.length != width * height * 4) {
@@ -246,7 +251,14 @@ class _ProbedVideo {
       path: path,
       width: quarterTurn ? height : width,
       height: quarterTurn ? width : height,
-      durationMs: (seconds(format?['duration']) * 1000).round(),
+      // The container's length, else the stream's: some files carry only
+      // one, and a length of 0 would leave nothing to scan.
+      durationMs:
+          ((seconds(format?['duration']) > 0
+                      ? seconds(format?['duration'])
+                      : seconds(stream['duration'])) *
+                  1000)
+              .round(),
       startMs: (seconds(format?['start_time']) * 1000).round(),
     );
   }
@@ -311,6 +323,11 @@ class _Decoder {
   /// into memory faster than the engine samples it.
   static const _maxQueued = 4;
 
+  /// Frames queued with no time to pair them with before the decoder gives
+  /// up: its ffmpeg is not logging showinfo lines this reader can read, and
+  /// reading on would only buffer the whole video.
+  static const _maxUntimed = 32;
+
   static final _showinfo = RegExp(
     r'\bn:\s*\d+\s+pts:\s*-?\d+\s+pts_time:\s*(-?[0-9.]+)',
   );
@@ -358,6 +375,12 @@ class _Decoder {
         if (_out.isPaused && _frames.length < _maxQueued ~/ 2) _out.resume();
         return VideoFrame(ms, RgbaImage(width, height, bytes));
       }
+      if (_times.isEmpty && _frames.length >= _maxUntimed) {
+        throw const VisionEngineException(
+          'decode_failed',
+          'ffmpeg gave no frame times',
+        );
+      }
       if (_outDone && _errDone) {
         if (_pending.isNotEmpty) {
           throw const VisionEngineException(
@@ -373,10 +396,16 @@ class _Decoder {
     }
   }
 
+  /// Ends the decoder; a take() still waiting returns null.
   void stop() {
     _out.cancel();
     _err.cancel();
     _process.kill();
+    _frames.clear();
+    _times.clear();
+    _pending.clear();
+    _outDone = true;
+    _errDone = true;
     _wake();
   }
 

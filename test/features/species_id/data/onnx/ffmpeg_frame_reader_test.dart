@@ -62,6 +62,16 @@ void main() {
       expect((video.width, video.height), (1920, 1080));
     });
 
+    test('takes the stream duration when the container gives none', () async {
+      final reader = FfmpegFrameReader(
+        launcher: launcher(
+          probe: probeJson(duration: null, streamDuration: '8.25'),
+        ),
+      );
+      final video = await reader.open('/videos/a.mp4');
+      expect(video.durationMs, 8250);
+    });
+
     test('fails as decode_failed when ffprobe fails', () async {
       final reader = FfmpegFrameReader(launcher: launcher(probeExit: 1));
       await expectLater(reader.open('/videos/a.mp4'), _fails('decode_failed'));
@@ -196,6 +206,36 @@ void main() {
       expect(far!.ms, 60000);
       expect(fake.starts, hasLength(2));
       expect(fake.starts.last, containsAllInOrder(['-ss', '60.000']));
+    });
+
+    test('fails as decode_failed when ffmpeg gives no frame times', () async {
+      final fake = launcher(
+        processes: [
+          FakeFfmpegProcess(
+            stdoutChunks: rgbaFrames(40),
+            stderrOutput: ['Stream #0:0: Video: h264'],
+          ),
+        ],
+      );
+      final reader = FfmpegFrameReader(launcher: fake);
+      final video = await reader.open('/videos/a.mp4');
+      await expectLater(
+        reader.next(video.handle, atOrAfterMs: 0, maxSide: 640),
+        _fails('decode_failed'),
+      );
+    });
+
+    test('a read still waiting ends when the video is closed', () async {
+      final running = FakeFfmpegProcess(openEnded: true);
+      final reader = FfmpegFrameReader(
+        launcher: launcher(processes: [running]),
+      );
+      final video = await reader.open('/videos/a.mp4');
+      final pending = reader.next(video.handle, atOrAfterMs: 0, maxSide: 640);
+      await Future<void>.delayed(Duration.zero);
+      await reader.close(video.handle);
+      expect(await pending.timeout(const Duration(seconds: 2)), isNull);
+      expect(running.killed, isTrue);
     });
 
     test('fails as decode_failed on a short frame', () async {

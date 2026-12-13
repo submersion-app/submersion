@@ -29,6 +29,7 @@ import 'package:submersion/features/pop_out/domain/pop_out_messages.dart';
 import 'package:submersion/features/pop_out/presentation/pop_out_app.dart';
 import 'package:submersion/features/pop_out/presentation/pop_out_overrides.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_client.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 
 // Startup wiring that only runs in a real second window's engine; the parts
 // it puts together are tested on their own.
@@ -51,7 +52,9 @@ Future<PopOutLaunch?> readPopOutLaunch() async {
 Future<void> runPopOutApp(PopOutLaunch launch) async {
   WidgetsFlutterBinding.ensureInitialized();
   // This engine plays videos too, and registers its own player (#5195).
+  // It is its own isolate, so it looks for ffmpeg itself as well.
   registerLinuxVideoPlayer();
+  if (HostPlatform.isLinux) unawaited(refreshLinuxFfmpeg());
   // Writes stay in this window's memory: only the main window writes the
   // prefs file.
   SharedPreferencesStorePlatform.instance =
