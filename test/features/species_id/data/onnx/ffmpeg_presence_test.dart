@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
@@ -49,6 +51,29 @@ void main() {
     );
     expect(changed, isFalse);
     expect(linuxFfmpegFound, isFalse);
+  });
+
+  test('hands the launcher the timeout, so it can stop a hung run', () async {
+    final launcher = FakeFfmpegLauncher(runs: {'ffmpeg': _ok, 'ffprobe': _ok});
+    await refreshLinuxFfmpeg(
+      launcher: launcher,
+      timeout: const Duration(seconds: 3),
+    );
+    expect(launcher.timeouts, [
+      const Duration(seconds: 3),
+      const Duration(seconds: 3),
+    ]);
+  });
+
+  test('a real run past its timeout is stopped', () async {
+    final watch = Stopwatch()..start();
+    await expectLater(
+      const SystemFfmpegLauncher().run('sleep', const [
+        '5',
+      ], timeout: const Duration(milliseconds: 200)),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(watch.elapsed, lessThan(const Duration(seconds: 3)));
   });
 
   test('a second look with the same answer reports no change', () async {

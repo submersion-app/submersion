@@ -143,8 +143,8 @@ bool visionVideoRuns(
         (platform == TargetPlatform.linux && (ffmpeg ?? linuxFfmpegFound)));
 
 /// Whether `ffmpeg` and `ffprobe` were found on PATH the last time Linux
-/// looked (issue #5195): before the first frame of the main and pop-out
-/// windows, and again through `ffmpegProbeProvider` when the species
+/// looked (issue #5195): before the main window's first frame, and again
+/// through `ffmpegProbeProvider` when the species
 /// identification and Photos & videos settings or the setup wizard's
 /// species step open and before unfinished scans are carried on, so
 /// installing it takes effect without a restart. False until a look

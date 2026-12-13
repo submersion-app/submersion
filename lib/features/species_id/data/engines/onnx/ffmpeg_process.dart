@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -28,10 +29,16 @@ class FfmpegMissingException implements Exception {
 
 /// Starts and runs `ffmpeg` and `ffprobe`; a seam, so the Linux frame
 /// reader is tested without either installed. Both throw
-/// [FfmpegMissingException] when the executable is not found.
+/// [FfmpegMissingException] when the executable is not found. A [run] given
+/// a `timeout` stops the process and throws [TimeoutException] when it has
+/// not finished by then.
 abstract interface class FfmpegLauncher {
   Future<FfmpegProcess> start(String executable, List<String> arguments);
-  Future<FfmpegRunResult> run(String executable, List<String> arguments);
+  Future<FfmpegRunResult> run(
+    String executable,
+    List<String> arguments, {
+    Duration? timeout,
+  });
 }
 
 /// [FfmpegLauncher] over `dart:io`'s [Process].
@@ -48,19 +55,39 @@ class SystemFfmpegLauncher implements FfmpegLauncher {
   }
 
   @override
-  Future<FfmpegRunResult> run(String executable, List<String> arguments) async {
+  Future<FfmpegRunResult> run(
+    String executable,
+    List<String> arguments, {
+    Duration? timeout,
+  }) async {
+    final Process process;
     try {
-      final result = await Process.run(
-        executable,
-        arguments,
-        stdoutEncoding: const Utf8Codec(allowMalformed: true),
-      );
-      return FfmpegRunResult(
-        exitCode: result.exitCode,
-        stdout: result.stdout as String,
-      );
+      process = await Process.start(executable, arguments);
     } on ProcessException {
       throw const FfmpegMissingException();
+    }
+    // Nothing is sent: a run that waited on its input would never finish.
+    unawaited(process.stdin.close());
+    // Both streams are read to the end, stderr only so the process never
+    // blocks on a full pipe; neither is decoded strictly, since a file's
+    // name or tags need not be UTF-8.
+    const text = Utf8Decoder(allowMalformed: true);
+    final finished = Future.wait([
+      process.stdout.transform(text).join(),
+      process.stderr.drain<void>(),
+      process.exitCode,
+    ]);
+    try {
+      final done = await (timeout == null
+          ? finished
+          : finished.timeout(timeout));
+      return FfmpegRunResult(
+        exitCode: done[2] as int,
+        stdout: done[0] as String,
+      );
+    } on TimeoutException {
+      process.kill(ProcessSignal.sigkill);
+      rethrow;
     }
   }
 }

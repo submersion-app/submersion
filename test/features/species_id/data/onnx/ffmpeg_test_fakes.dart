@@ -51,11 +51,14 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
   final List<FakeFfmpegProcess> _processes;
   final Map<String, FfmpegRunResult> runs;
 
-  /// Executables whose run never answers.
+  /// Executables whose run never answers until its timeout.
   final Set<String> hanging;
 
   /// Every run, as its executable followed by its arguments.
   final ran = <List<String>>[];
+
+  /// The timeout each run was given, in order.
+  final timeouts = <Duration?>[];
 
   /// Every start, as its executable followed by its arguments.
   final starts = <List<String>>[];
@@ -70,10 +73,17 @@ class FakeFfmpegLauncher implements FfmpegLauncher {
   }
 
   @override
-  Future<FfmpegRunResult> run(String executable, List<String> arguments) async {
+  Future<FfmpegRunResult> run(
+    String executable,
+    List<String> arguments, {
+    Duration? timeout,
+  }) async {
     ran.add([executable, ...arguments]);
+    timeouts.add(timeout);
     if (hanging.contains(executable)) {
-      return Completer<FfmpegRunResult>().future;
+      // Never answers; stopped at the timeout, as the real launcher does.
+      final never = Completer<FfmpegRunResult>().future;
+      return timeout == null ? never : never.timeout(timeout);
     }
     final result = runs[executable];
     if (result == null) throw const FfmpegMissingException();

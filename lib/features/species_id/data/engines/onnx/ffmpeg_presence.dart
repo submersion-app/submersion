@@ -26,6 +26,8 @@ Future<bool> refreshLinuxFfmpeg({
   FfmpegLauncher launcher = const SystemFfmpegLauncher(),
   Duration timeout = const Duration(seconds: 5),
 }) async {
+  // ffprobe is looked for only once ffmpeg answers, so a missing or hung
+  // ffmpeg costs one run at most.
   final found =
       await _runs(launcher, 'ffmpeg', timeout) &&
       await _runs(launcher, 'ffprobe', timeout);
@@ -40,9 +42,11 @@ Future<bool> _runs(
   Duration timeout,
 ) async {
   try {
+    // The launcher stops a hung run at [timeout]; the outer limit holds even
+    // for one that does not.
     final result = await launcher
-        .run(executable, const ['-version'])
-        .timeout(timeout);
+        .run(executable, const ['-version'], timeout: timeout)
+        .timeout(timeout + const Duration(seconds: 1));
     return result.exitCode == 0;
   } on FfmpegMissingException {
     return false;
