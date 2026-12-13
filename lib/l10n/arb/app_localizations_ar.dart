@@ -44397,6 +44397,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّرت إعادة المزامنة: يحتوي الملف الأصلي على هذه الغطسة أكثر من مرة، ولا تسجّل هذه الغطسة من أيّ نسخة جاءت';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'تعذّرت إعادة المزامنة: تغيّرت الغطسة أثناء قراءة الملف الأصلي، لذلك لم يُكتب شيء. حاول مرة أخرى بعد قليل';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'تعذّرت إعادة المزامنة: حدث خطأ غير متوقع أثناء قراءة الملف الأصلي';
 

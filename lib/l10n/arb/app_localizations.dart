@@ -68035,6 +68035,12 @@ abstract class AppLocalizations {
   /// **'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from'**
   String get diveLog_detail_resyncFailed_ambiguousCopy;
 
+  /// Snackbar shown when the dive's start or primary source changed while the original file was being read, twice in a row, so the resync wrote nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Could not resync: the dive changed while its original file was being read, so nothing was written. Try again in a moment'**
+  String get diveLog_detail_resyncFailed_diveChanged;
+
   /// Snackbar shown when reading or parsing the stored original file threw
   ///
   /// In en, this message translates to:

@@ -43475,6 +43475,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kan niet opnieuw synchroniseren: het originele bestand bevat deze duik meer dan eens, en bij deze duik is niet vastgelegd van welke kopie hij afkomstig is';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Kan niet opnieuw synchroniseren: de duik is gewijzigd terwijl het originele bestand werd gelezen, dus er is niets geschreven. Probeer het zo opnieuw';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Kan niet opnieuw synchroniseren: er is een onverwachte fout opgetreden bij het lezen van het originele bestand';
 

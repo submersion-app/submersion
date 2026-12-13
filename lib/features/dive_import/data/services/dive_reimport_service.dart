@@ -79,7 +79,7 @@ class DiveReimportResult {
 
   const DiveReimportResult.stale()
     : updated = false,
-      skippedReason = DiveResyncFailure.unexpectedError,
+      skippedReason = DiveResyncFailure.diveChanged,
       profilePreserved = false,
       computersAdded = 0,
       stale = true;

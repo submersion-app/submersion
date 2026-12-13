@@ -42708,6 +42708,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'לא ניתן היה לסנכרן מחדש: הצלילה השתנתה בזמן קריאת הקובץ המקורי, ולכן לא נכתב דבר. נסה שוב בעוד רגע';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'לא ניתן היה לסנכרן מחדש: אירעה שגיאה בלתי צפויה בעת קריאת הקובץ המקורי';
 

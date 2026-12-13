@@ -43865,6 +43865,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de resynchroniser : le fichier original contient cette plongée plusieurs fois, et cette plongée n\'indique pas de quelle copie elle provient';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Impossible de resynchroniser : la plongée a changé pendant la lecture du fichier original, rien n\'a donc été écrit. Réessayez dans un instant';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Impossible de resynchroniser : une erreur inattendue s\'est produite lors de la lecture du fichier original';
 

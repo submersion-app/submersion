@@ -32,6 +32,11 @@ enum DiveResyncFailure {
   /// apart, so any pick could replay the wrong copy (issue #5517).
   ambiguousCopy,
 
+  /// The dive's start or primary source changed while its file was read,
+  /// again after one fresh look: nothing was written, and a resync once the
+  /// dive settles (a sync landing, an edit on another screen) can succeed.
+  diveChanged,
+
   /// Reading or parsing the stored file threw.
   unexpectedError,
 }

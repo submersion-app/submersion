@@ -1082,7 +1082,7 @@ void main() {
       final outcome = await racing.resync('dive-1');
 
       expect(outcome.succeeded, isFalse);
-      expect(outcome.failureReason, DiveResyncFailure.unexpectedError);
+      expect(outcome.failureReason, DiveResyncFailure.diveChanged);
       expect(hours, 2, reason: 'looked up again once');
       expect((await stored()).maxDepth, 18.0, reason: 'nothing written');
     });
