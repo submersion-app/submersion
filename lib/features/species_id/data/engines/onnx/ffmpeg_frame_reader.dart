@@ -20,9 +20,24 @@ import 'package:submersion/features/species_id/domain/services/vision_engine.dar
 /// [restartAheadMs] past the last frame given, or another size. Each
 /// frame's time comes from ffmpeg's `showinfo` filter on stderr, paired
 /// with the frames on stdout in order.
+///
+/// Nothing waits forever: identification runs one job at a time, so a probe
+/// or a read that stalls (a network share that stops answering) would hold
+/// up every scan after it. A probe past [probeTimeout] or a frame read past
+/// [frameTimeout] is stopped, and a decoder that gives no output at all for
+/// [stallTimeout] (ffmpeg logs progress twice a second while it works) is
+/// given up on; each fails as `decode_failed`.
 class FfmpegFrameReader implements FrameReader {
-  FfmpegFrameReader({FfmpegLauncher launcher = const SystemFfmpegLauncher()})
-    : _launcher = launcher;
+  FfmpegFrameReader({
+    FfmpegLauncher launcher = const SystemFfmpegLauncher(),
+    this.probeTimeout = const Duration(seconds: 30),
+    this.frameTimeout = const Duration(seconds: 30),
+    this.stallTimeout = const Duration(seconds: 60),
+  }) : _launcher = launcher;
+
+  final Duration probeTimeout;
+  final Duration frameTimeout;
+  final Duration stallTimeout;
 
   /// How far past the last frame given the running decoder is still read
   /// on rather than restarted at the time asked.
@@ -51,9 +66,14 @@ class FfmpegFrameReader implements FrameReader {
         '-of',
         'json',
         path,
-      ]);
+      ], timeout: probeTimeout);
     } on FfmpegMissingException {
       throw const VisionEngineException('unsupported', 'ffprobe not found');
+    } on TimeoutException {
+      throw const VisionEngineException(
+        'decode_failed',
+        'ffprobe did not answer in time',
+      );
     }
     if (result.exitCode != 0) {
       throw const VisionEngineException(
@@ -124,8 +144,14 @@ class FfmpegFrameReader implements FrameReader {
       await Future.wait([
         process.stdout.forEach(bytes.add),
         process.stderrLines.drain<void>(),
-      ]);
-      await process.exitCode;
+        process.exitCode,
+      ]).timeout(frameTimeout);
+    } on TimeoutException {
+      process.kill();
+      throw const VisionEngineException(
+        'decode_failed',
+        'ffmpeg did not give the frame in time',
+      );
     } on Object catch (e) {
       throw VisionEngineException('decode_failed', 'ffmpeg failed: $e');
     }
@@ -194,6 +220,7 @@ class FfmpegFrameReader implements FrameReader {
       width: width,
       height: height,
       streamStartMs: video.startMs,
+      stallTimeout: stallTimeout,
     );
   }
 
@@ -308,6 +335,7 @@ class _Decoder {
     required this.width,
     required this.height,
     required this.streamStartMs,
+    required this.stallTimeout,
   }) : _frameBytes = width * height * 4 {
     _out = _process.stdout.listen(
       _onBytes,
@@ -340,6 +368,7 @@ class _Decoder {
   final int width;
   final int height;
   final int streamStartMs;
+  final Duration stallTimeout;
   final int _frameBytes;
 
   /// The time of the last frame given out; null before the first.
@@ -403,7 +432,14 @@ class _Decoder {
       }
       if (_out.isPaused) _out.resume();
       final waiter = _waiter = Completer<void>();
-      await waiter.future;
+      try {
+        await waiter.future.timeout(stallTimeout);
+      } on TimeoutException {
+        throw const VisionEngineException(
+          'decode_failed',
+          'ffmpeg gave no output for too long',
+        );
+      }
     }
   }
 

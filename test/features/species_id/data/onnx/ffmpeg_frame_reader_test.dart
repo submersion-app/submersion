@@ -111,6 +111,14 @@ void main() {
       }
     });
 
+    test('fails as decode_failed when ffprobe stalls', () async {
+      final reader = FfmpegFrameReader(
+        launcher: FakeFfmpegLauncher(hanging: {'ffprobe'}),
+        probeTimeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(reader.open('/videos/a.mp4'), _fails('decode_failed'));
+    });
+
     test('fails as unsupported when ffprobe is not installed', () async {
       final reader = FfmpegFrameReader(launcher: FakeFfmpegLauncher());
       await expectLater(reader.open('/videos/a.mp4'), _fails('unsupported'));
@@ -290,6 +298,19 @@ void main() {
       expect(running.killed, isTrue);
     });
 
+    test('fails as decode_failed when ffmpeg goes quiet', () async {
+      final stalled = FakeFfmpegProcess(openEnded: true);
+      final reader = FfmpegFrameReader(
+        launcher: launcher(processes: [stalled]),
+        stallTimeout: const Duration(milliseconds: 20),
+      );
+      final video = await reader.open('/videos/a.mp4');
+      await expectLater(
+        reader.next(video.handle, atOrAfterMs: 0, maxSide: 640),
+        _fails('decode_failed'),
+      );
+    });
+
     test('fails as decode_failed on a short frame', () async {
       final fake = launcher(
         processes: [
@@ -369,6 +390,23 @@ void main() {
       expect(fake.starts.single, containsAllInOrder(['-ss', '2.500']));
       expect(fake.starts.single, containsAllInOrder(['-frames:v', '1']));
     });
+
+    test(
+      'fails as decode_failed when the frame read stalls, and stops it',
+      () async {
+        final stalled = FakeFfmpegProcess(openEnded: true);
+        final reader = FfmpegFrameReader(
+          launcher: launcher(processes: [stalled]),
+          frameTimeout: const Duration(milliseconds: 20),
+        );
+        final video = await reader.open('/videos/a.mp4');
+        await expectLater(
+          reader.frameAt(video.handle, 2500, maxSide: 640),
+          _fails('decode_failed'),
+        );
+        expect(stalled.killed, isTrue);
+      },
+    );
 
     test('fails as decode_failed on a frame of the wrong size', () async {
       final fake = launcher(

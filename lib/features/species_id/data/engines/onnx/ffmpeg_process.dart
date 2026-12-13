@@ -86,6 +86,8 @@ class SystemFfmpegLauncher implements FfmpegLauncher {
         stdout: done[0] as String,
       );
     } on TimeoutException {
+      // Only this process: dart:io cannot stop a process group, so a hung
+      // child started by a wrapper script on PATH is left running.
       process.kill(ProcessSignal.sigkill);
       rethrow;
     }
