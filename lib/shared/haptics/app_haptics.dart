@@ -52,6 +52,12 @@ class AppHaptics {
     unawaited(Future<void>.delayed(successGap, HapticFeedback.lightImpact));
   }
 
+  /// [onRefresh] for a `RefreshIndicator`, confirming the pull that starts it.
+  Future<void> Function() refreshing(Future<void> Function() onRefresh) => () {
+    confirm();
+    return onRefresh();
+  };
+
   /// An operation failed, or a limit was newly crossed.
   void warning() => _fire(HapticFeedback.heavyImpact);
 

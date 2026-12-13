@@ -53,6 +53,33 @@ void main() {
       expect(recorded, [Haptic.light, Haptic.light]);
     });
 
+    testWidgets('a pull to refresh confirms, then refreshes', (tester) async {
+      final recorded = recordHaptics();
+      var refreshed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: RefreshIndicator(
+                onRefresh: AppHaptics.of(context).refreshing(() async {
+                  refreshed++;
+                }),
+                child: ListView(
+                  children: const [SizedBox(height: 2000)],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(refreshed, 1);
+      expect(recorded, [Haptic.medium]);
+    });
+
     testWidgets('a disabled scope stays silent', (tester) async {
       final recorded = recordHaptics();
       final haptics = await hapticsUnder(tester, scopeEnabled: false);

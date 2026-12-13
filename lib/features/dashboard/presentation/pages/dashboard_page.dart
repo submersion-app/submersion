@@ -46,6 +46,7 @@ import 'package:submersion/features/species_id/presentation/widgets/species_batc
 import 'package:submersion/features/species_id/presentation/widgets/species_new_media_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Home as a technical dashboard (issue #4824): the welcome banner and the
 /// status lights, pinned above a grid of panels whose rows always run edge
@@ -177,7 +178,9 @@ class DashboardPage extends ConsumerWidget {
             if (lights) const HomeLightsRow(),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () async => _refresh(ref),
+                onRefresh: AppHaptics.of(
+                  context,
+                ).refreshing(() async => _refresh(ref)),
                 child: CustomScrollView(
                   slivers: [
                     // The gap under the pinned header. The lights' hit areas

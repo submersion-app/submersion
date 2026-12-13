@@ -17,6 +17,7 @@ import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_error_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selectable_list_scope.dart';
@@ -1603,9 +1604,9 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.invalidate(sortedSitesWithCountsProvider);
-      },
+      }),
       child: KeyboardListNavigator(
         keys: navStops.keys,
         currentKey: widget.selectedId ?? ref.watch(highlightedSiteIdProvider),
