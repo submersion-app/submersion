@@ -8627,6 +8627,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'מדויק';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'סולם $scale (מהטיול)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'סולם $scale (מ$trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'סולם $scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'טמפ\' מים';
 
   @override
@@ -37587,6 +37602,60 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'לדוגמה, MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'סולם ראות';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'הסולם המוגדר שלי';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'הסולמות שלך מההגדרות, לפי סוג המים';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.';
+
+  @override
+  String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$band: $from הופך ל־$to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'דירוג מחדש';
+
+  @override
+  String get trips_visibilityReRate_keep => 'להשאיר כפי שנרשם';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות דורגו מחדש',
+      one: 'צלילה אחת דורגה מחדש',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'לדוגמה, מצרים, ים סוף';
 
   @override
@@ -66384,6 +66453,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'הראות דורגה מחדש לפי סולם הטיול';
 
   @override
   String get changeLog_label_updatePlannedDives => 'צלילות מתוכננות עודכנו';

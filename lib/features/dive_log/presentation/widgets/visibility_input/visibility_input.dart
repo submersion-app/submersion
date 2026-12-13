@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -22,6 +23,7 @@ class VisibilityInput extends StatelessWidget {
     required this.band,
     required this.onBandChanged,
     required this.caption,
+    this.scaleLine,
   });
 
   final VisibilityInputMode mode;
@@ -33,6 +35,11 @@ class VisibilityInput extends StatelessWidget {
   final VisibilityBand? band;
   final ValueChanged<VisibilityBand?> onBandChanged;
   final String? caption;
+
+  /// The visibility scale the chips and captions read on, and where it
+  /// comes from (issue #5543), e.g. "Tropical scale (from trip)". Null shows
+  /// nothing.
+  final String? scaleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +84,12 @@ class VisibilityInput extends StatelessWidget {
           ),
         },
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+          padding: const EdgeInsets.fromLTRB(
+            _captionInset,
+            0,
+            _captionInset,
+            Spacing.s8,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -105,7 +117,27 @@ class VisibilityInput extends StatelessWidget {
             ],
           ),
         ),
+        if (scaleLine case final line?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _captionInset,
+              0,
+              _captionInset,
+              Spacing.s8,
+            ),
+            child: Text(
+              line,
+              key: const ValueKey('visibilityInput_scaleLine'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
       ],
     );
   }
 }
+
+/// The caption row's side inset, matching the form row's label: off the
+/// spacing scale because `FormRow` places its label 14 in.
+const double _captionInset = 14;

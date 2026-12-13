@@ -8678,6 +8678,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Precise';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale scale (from trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale scale (from $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale scale';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Water Temp';
 
   @override
@@ -37902,6 +37917,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'e.g., MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Visibility scale';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Use my default';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Your scales from Settings, by water type';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$band: $from becomes $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Re-rate dives';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Keep as logged';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-rated $count dives',
+      one: 'Re-rated $count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'e.g., Egypt, Red Sea';
 
   @override
@@ -66751,6 +66820,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Removed gear photos';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Re-rated visibility on a trip\'s scale';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Updated planned dives';

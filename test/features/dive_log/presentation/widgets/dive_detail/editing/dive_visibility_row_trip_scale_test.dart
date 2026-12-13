@@ -1,0 +1,216 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Visibility;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/domain/visibility/visibility_range.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_visibility_row.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
+
+import '../../../../../../helpers/mock_providers.dart';
+import '../../../../../../helpers/test_database.dart';
+
+/// The visibility row reads on the dive's trip scale (issue #5543) and
+/// says which scale is in use and where it comes from.
+void main() {
+  final l = AppLocalizationsEn();
+  setUp(setUpTestDatabase);
+  tearDown(tearDownTestDatabase);
+
+  Trip trip(
+    String id,
+    String name, {
+    VisibilityScalePreset? preset,
+    String? parent,
+  }) => Trip(
+    id: id,
+    name: name,
+    startDate: DateTime(2026, 6, 1),
+    endDate: DateTime(2026, 6, 8),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    visibilityScalePreset: preset,
+    parentTripId: parent,
+  );
+
+  final redSea = trip('red', 'Red Sea', preset: VisibilityScalePreset.tropical);
+  final dahab = trip('dahab', 'Dahab', parent: 'red');
+  final quarry = trip('quarry', 'Quarry weekend');
+  // A trip whose stored row has not been read yet.
+  final pending = trip(
+    'pending',
+    'Bonaire',
+    preset: VisibilityScalePreset.tropical,
+  );
+  final stale = trip(
+    'stale',
+    'Cozumel',
+    preset: VisibilityScalePreset.tropical,
+  );
+  final trips = {
+    for (final t in [redSea, dahab, quarry]) t.id: t,
+  };
+
+  Future<RecordEditController<Dive>> pumpRow(
+    WidgetTester tester,
+    Dive dive,
+  ) async {
+    final overrides = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        const AppSettings(
+          visibilityScalePreset: VisibilityScalePreset.coldWater,
+        ),
+      ),
+    );
+    final controller = RecordEditController<Dive>(onSave: (_) async {});
+    addTearDown(controller.dispose);
+    controller
+      ..unlock(dive)
+      ..openCard('details');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          for (final t in trips.values)
+            tripByIdProvider(t.id).overrideWith((ref) async => t),
+          tripByIdProvider(
+            pending.id,
+          ).overrideWith((ref) => Completer<Trip?>().future),
+          // Stored without the scale the sitting's copy still carries.
+          tripByIdProvider(stale.id).overrideWith(
+            (ref) async => stale.copyWith(visibilityScalePreset: null),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: RecordEditScope<Dive>(
+              controller: controller,
+              child: DiveVisibilityRow(session: controller.session!),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return controller;
+  }
+
+  Dive diveOn(Trip? t) => Dive(
+    id: 'dive',
+    dateTime: DateTime(2026, 6, 2, 10),
+    trip: t,
+    tripId: t?.id,
+  );
+
+  String tropical() => l.settings_visibilityScale_preset_tropical;
+  String cold() => l.settings_visibilityScale_preset_coldWater;
+
+  testWidgets('a chip on a Tropical trip saves the Tropical range', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(redSea));
+    expect(find.text(l.diveLog_visibility_scaleFromTrip(tropical())), findsOne);
+
+    await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
+    await tester.pump();
+    await tester.tap(find.text(l.enum_visibilityBand_good));
+    await tester.pump();
+
+    expect(
+      controller.session!.valueOf(diveVisibilityField).range,
+      VisibilityScale.tropical.rangeFor(VisibilityBand.good),
+    );
+  });
+
+  testWidgets('a dive with no trip names the diver\'s own scale', (
+    tester,
+  ) async {
+    await pumpRow(tester, diveOn(null));
+    expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
+  });
+
+  testWidgets('picking another trip in the sitting switches the scale', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(redSea));
+    controller.session!.set(diveTripField, quarry);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
+    await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
+    await tester.pump();
+    await tester.tap(find.text(l.enum_visibilityBand_good));
+    await tester.pump();
+    expect(
+      controller.session!.valueOf(diveVisibilityField).range,
+      VisibilityScale.coldWater.rangeFor(VisibilityBand.good),
+    );
+  });
+
+  testWidgets('a side trip names the trip it inherits from', (tester) async {
+    await pumpRow(tester, diveOn(dahab));
+    expect(
+      find.text(
+        l.diveLog_visibility_scaleFromParentTrip(tropical(), 'Red Sea'),
+      ),
+      findsOne,
+    );
+  });
+
+  testWidgets('a range stored on the trip scale selects its chip', (
+    tester,
+  ) async {
+    final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+    await pumpRow(
+      tester,
+      diveOn(redSea).copyWith(
+        visibilityMinMeters: good.minM,
+        visibilityMaxMeters: good.maxM,
+      ),
+    );
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, l.enum_visibilityBand_good),
+    );
+    expect(chip.selected, isTrue);
+    expect(good, isA<VisibilityRange>());
+  });
+
+  testWidgets('a trip picked before its row is read lends its own scale', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(quarry));
+    controller.session!.set(diveTripField, pending);
+    await tester.pump();
+
+    expect(find.text(l.diveLog_visibility_scaleFromTrip(tropical())), findsOne);
+    await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
+    await tester.pump();
+    await tester.tap(find.text(l.enum_visibilityBand_good));
+    await tester.pump();
+    expect(
+      controller.session!.valueOf(diveVisibilityField).range,
+      VisibilityScale.tropical.rangeFor(VisibilityBand.good),
+    );
+  });
+
+  testWidgets('a stored trip with no scale wins over a stale picked copy', (
+    tester,
+  ) async {
+    final controller = await pumpRow(tester, diveOn(quarry));
+    controller.session!.set(diveTripField, stale);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
+  });
+}

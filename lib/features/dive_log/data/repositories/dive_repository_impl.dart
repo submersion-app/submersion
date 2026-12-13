@@ -124,6 +124,8 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
+    show tripVisibilityPresetFrom;
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -5512,6 +5514,12 @@ class DiveRepository {
         notes: trip.notes,
         expectedDives: trip.expectedDives,
         expectedRuntimeMinutes: trip.expectedRuntimeMinutes,
+        // The trip's own visibility scale (issue #5543), which the dive
+        // form stands in while the trip's resolved scale is read.
+        visibilityScalePreset: tripVisibilityPresetFrom(trip.visibilityScale),
+        visibilityExcellentM: trip.visibilityExcellentM,
+        visibilityGoodM: trip.visibilityGoodM,
+        visibilityModerateM: trip.visibilityModerateM,
         createdAt: DateTime.fromMillisecondsSinceEpoch(trip.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(trip.updatedAt),
       );
@@ -5962,6 +5970,14 @@ class DiveRepository {
           notes: tripRow.notes,
           expectedDives: tripRow.expectedDives,
           expectedRuntimeMinutes: tripRow.expectedRuntimeMinutes,
+          // The trip's own visibility scale (issue #5543), which the dive
+          // form stands in while the trip's resolved scale is read.
+          visibilityScalePreset: tripVisibilityPresetFrom(
+            tripRow.visibilityScale,
+          ),
+          visibilityExcellentM: tripRow.visibilityExcellentM,
+          visibilityGoodM: tripRow.visibilityGoodM,
+          visibilityModerateM: tripRow.visibilityModerateM,
           createdAt: DateTime.fromMillisecondsSinceEpoch(tripRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(tripRow.updatedAt),
         );

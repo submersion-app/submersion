@@ -8476,6 +8476,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => '数値';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scaleスケール（トリップから）';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scaleスケール（$tripから）';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scaleスケール';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => '水温';
 
   @override
@@ -36800,6 +36815,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例：MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => '透明度スケール';
+
+  @override
+  String get trips_visibilityScale_useDefault => '自分の既定のスケールを使う';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle => '設定のスケール（水の種類ごと）';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'このトリップのダイブで、どの透明度を「最高」「良好」「普通」「不良」とするか選びます。保存時に、チップで評価済みのダイブを評価し直せます。';
+
+  @override
+  String get trips_visibilityReRate_title => '透明度を評価し直しますか？';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'このトリップの一部のダイブは、以前のスケールの透明度チップで評価されています。新しいスケールで評価し直しますか？';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本',
+    );
+    return '$band：$from → $to（$_temp0）';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => '評価し直す';
+
+  @override
+  String get trips_visibilityReRate_keep => '記録のままにする';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブを評価し直しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => '例：エジプト、紅海';
 
   @override
@@ -64991,6 +65057,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => '器材の写真を削除';
+
+  @override
+  String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
 
   @override
   String get changeLog_label_updatePlannedDives => '予定ダイブを更新';

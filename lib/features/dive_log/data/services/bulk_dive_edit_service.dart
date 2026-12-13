@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/constants/enums.dart' as en;
@@ -72,7 +73,7 @@ class BulkDiveEditService {
   }
 
   /// Writes [pick]'s band to each of [ids] as the range it covers on that
-  /// dive's own scale (issue #5212), one write per distinct range so a
+  /// dive's own scale (issue #5212), its trip's when it has one (#5543), one write per distinct range so a
   /// selection of one water type is a single update, as a range picked
   /// before this split was.
   Future<void> _applyVisibilityBand(
@@ -80,11 +81,16 @@ class BulkDiveEditService {
     VisibilityBandPick pick,
   ) async {
     final waterTypes = await readDiveWaterTypes(_db, ids);
+    // Read after the scalars are written, so a trip set in this edit counts
+    // (issue #5543).
+    final tripScales = await readDiveTripVisibilityScales(_db, ids);
     final byRange = <VisibilityRange, List<String>>{};
     for (final id in ids) {
-      final range = pick.scales
-          .forWaterType(waterTypes[id]?.effective)
-          .rangeFor(pick.band);
+      final range = effectiveVisibilityScale(
+        diverScales: pick.scales,
+        waterType: waterTypes[id]?.effective,
+        tripScale: tripScales[id],
+      ).rangeFor(pick.band);
       (byRange[range] ??= []).add(id);
     }
     for (final MapEntry(key: range, value: group) in byRange.entries) {

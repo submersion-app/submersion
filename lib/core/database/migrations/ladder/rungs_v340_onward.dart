@@ -699,5 +699,12 @@ extension RungsFromV340 on AppDatabase {
     // 438 (#5647).
     if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
     if (from < 439) await reportProgress();
+
+    // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
+    // and three custom thresholds. Columns only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 440: main holds 439
+    // and open work claims 438 (#5647).
+    if (from < 440) await _assertTripVisibilityScaleColumns();
+    if (from < 440) await reportProgress();
   }
 }

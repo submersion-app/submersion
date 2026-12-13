@@ -8761,6 +8761,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_visibility_modePrecise => 'Exact';
 
   @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale-schaal (van de reis)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale-schaal (van $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale-schaal';
+  }
+
+  @override
   String get diveLog_edit_label_waterTemp => 'Watertemp.';
 
   @override
@@ -38284,6 +38299,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'bijv. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Zichtschaal';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Mijn standaardschaal gebruiken';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Je schalen uit Instellingen, per watertype';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$band: $from wordt $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Opnieuw beoordelen';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Laten zoals gelogd';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken opnieuw beoordeeld',
+      one: '$count duik opnieuw beoordeeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'bijv. Egypte, Rode Zee';
 
   @override
@@ -67384,6 +67454,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Uitrustingsfoto\'s verwijderd';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Zicht opnieuw beoordeeld op de schaal van de reis';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';

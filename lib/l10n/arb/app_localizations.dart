@@ -13690,6 +13690,24 @@ abstract class AppLocalizations {
   /// **'Precise'**
   String get diveLog_edit_visibility_modePrecise;
 
+  /// Line under the dive form visibility input naming the visibility scale in use when the dive's trip sets it; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from trip)'**
+  String diveLog_visibility_scaleFromTrip(String scale);
+
+  /// Line under the dive form visibility input when the dive is on a side trip that takes its visibility scale from the larger trip named {trip}; {scale} is a scale name such as Tropical
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale (from {trip})'**
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip);
+
+  /// Line under the dive form visibility input naming the diver's own visibility scale in use, when no trip sets one; {scale} is a scale name such as Cold water
+  ///
+  /// In en, this message translates to:
+  /// **'{scale} scale'**
+  String diveLog_visibility_scaleOwn(String scale);
+
   /// No description provided for @diveLog_edit_label_waterTemp.
   ///
   /// In en, this message translates to:
@@ -60357,6 +60375,71 @@ abstract class AppLocalizations {
   /// **'e.g., MY Blue Force One'**
   String get trips_edit_hint_liveaboardName;
 
+  /// Label of the trip setting choosing which visibility scale (Tropical, Temperate, Cold water, Custom) the trip's dives are rated on
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scale'**
+  String get trips_edit_label_visibilityScale;
+
+  /// Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Use my default'**
+  String get trips_visibilityScale_useDefault;
+
+  /// Explains the Use my default trip visibility scale choice
+  ///
+  /// In en, this message translates to:
+  /// **'Your scales from Settings, by water type'**
+  String get trips_visibilityScale_useDefaultSubtitle;
+
+  /// Intro at the top of the trip visibility scale picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  String get trips_visibilityScale_intro;
+
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate visibility?'**
+  String get trips_visibilityReRate_title;
+
+  /// Body of the dialog offered after a trip's visibility scale changes
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  String get trips_visibilityReRate_body;
+
+  /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})'**
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  );
+
+  /// Button of the re-rate dialog that rewrites the dives' visibility ranges on the trip's new scale
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rate dives'**
+  String get trips_visibilityReRate_apply;
+
+  /// Button of the re-rate dialog that leaves the dives' stored visibility as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as logged'**
+  String get trips_visibilityReRate_keep;
+
+  /// Snackbar after dives were re-rated on a trip's new visibility scale
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Re-rated {count} dive} other{Re-rated {count} dives}}'**
+  String trips_visibilityReRate_done(int count);
+
   /// No description provided for @trips_edit_hint_location.
   ///
   /// In en, this message translates to:
@@ -105539,6 +105622,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed gear photos'**
   String get changeLog_label_removeGearPhotos;
+
+  /// Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543).
+  ///
+  /// In en, this message translates to:
+  /// **'Re-rated visibility on a trip\'s scale'**
+  String get changeLog_label_visibilityReRate;
 
   /// Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries.
   ///
