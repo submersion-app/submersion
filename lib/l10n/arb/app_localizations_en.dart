@@ -2442,6 +2442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'Could not undo the edit.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is not available. Please sign in to iCloud in your device settings.';
 
@@ -13658,6 +13661,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Could not save the changes. Try again.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'Could not undo the edit.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -64293,6 +64299,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'After creating a site by hand';
 
   @override
+  String get rules_trigger_afterEditDive => 'After editing a dive';
+
+  @override
+  String get rules_trigger_afterEditSite => 'After editing a site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Only when you run it';
 
   @override
@@ -64585,6 +64597,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can always run a rule yourself, from the Rules page or on selected items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.';
+
+  @override
   String get rules_edit_if => 'If';
 
   @override
@@ -64858,6 +64878,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Created by hand';
 
   @override
+  String get rules_history_triggerEdited => 'Edited by hand';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Run by hand on everything';
 
   @override
@@ -64954,6 +64977,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Rules changed these sites: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Rules changed these dives: $rules';
   }
 
   @override

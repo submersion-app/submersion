@@ -2550,6 +2550,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'تعذّر التراجع عن التعديل.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud غير متوفر. يُرجى تسجيل الدخول إلى iCloud من إعدادات جهازك.';
 
@@ -14132,6 +14135,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_failed => 'تعذر حفظ التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'تعذّر التراجع عن التعديل.';
 
   @override
   String get diveSites_bulkEdit_loadFailed => 'تعذر تحميل المواقع المحددة.';
@@ -66277,6 +66283,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'بعد إنشاء موقع يدويًا';
 
   @override
+  String get rules_trigger_afterEditDive => 'بعد تعديل غطسة';
+
+  @override
+  String get rules_trigger_afterEditSite => 'بعد تعديل موقع';
+
+  @override
   String get rules_trigger_onDemandOnly => 'فقط عندما تشغّلها';
 
   @override
@@ -66567,6 +66579,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'يمكنك دائمًا تشغيل القاعدة بنفسك، من صفحة القواعد أو على عناصر محددة.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا. أضف شرطًا لتعمل بعد التعديلات.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'عند التعديل، لا تعمل القاعدة إلا إذا جعل الحفظ شرطها صحيحًا، أو عند تسجيل غطسة مخططة. أضف شرطًا لتعمل بعد التعديلات الأخرى.';
 
   @override
   String get rules_edit_if => 'إذا';
@@ -66873,6 +66893,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'أُنشئ يدويًا';
 
   @override
+  String get rules_history_triggerEdited => 'عُدّل يدويًا';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'تشغيل يدوي على الكل';
 
   @override
@@ -66978,6 +67001,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'غيّرت القواعد هذه المواقع: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'غيّرت القواعد هذه الغطسات: $rules';
   }
 
   @override

@@ -2464,6 +2464,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'No se pudo deshacer la edición.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud no está disponible. Inicia sesión en iCloud en los ajustes de tu dispositivo.';
 
@@ -13865,6 +13868,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'No se pudieron guardar los cambios. Inténtalo de nuevo.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'No se pudo deshacer la edición.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -65342,6 +65348,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Después de crear un sitio a mano';
 
   @override
+  String get rules_trigger_afterEditDive => 'Después de editar una inmersión';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Después de editar un sitio';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Solo cuando la ejecutes';
 
   @override
@@ -65637,6 +65649,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Siempre puedes ejecutar una regla manualmente, desde la página de reglas o sobre elementos seleccionados.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla. Añade una condición para que se ejecute tras las ediciones.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Al editar, una regla solo se ejecuta cuando el guardado hace que su condición se cumpla o cuando se registra una inmersión planificada. Añade una condición para que se ejecute tras otras ediciones.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override
@@ -65912,6 +65932,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Creado a mano';
 
   @override
+  String get rules_history_triggerEdited => 'Editado a mano';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Ejecutada a mano sobre todo';
 
   @override
@@ -66011,6 +66034,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Las reglas cambiaron estos sitios: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Las reglas cambiaron estas inmersiones: $rules';
   }
 
   @override

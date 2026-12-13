@@ -2429,6 +2429,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.';
 
@@ -13567,6 +13570,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'לא ניתן היה לשמור את השינויים. נסו שוב.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -63928,6 +63934,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'אחרי יצירת אתר ידנית';
 
   @override
+  String get rules_trigger_afterEditDive => 'אחרי עריכת צלילה';
+
+  @override
+  String get rules_trigger_afterEditSite => 'אחרי עריכת אתר';
+
+  @override
   String get rules_trigger_onDemandOnly => 'רק כשאתה מריץ אותו';
 
   @override
@@ -64220,6 +64232,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.';
+
+  @override
   String get rules_edit_if => 'אם';
 
   @override
@@ -64489,6 +64509,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'נוצר ידנית';
 
   @override
+  String get rules_history_triggerEdited => 'נערך ידנית';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'הורץ ידנית על הכול';
 
   @override
@@ -64585,6 +64608,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'הכללים שינו את האתרים האלה: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'הכללים שינו את הצלילות האלה: $rules';
   }
 
   @override

@@ -2467,6 +2467,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud n\'est pas disponible. Connectez-vous à iCloud dans les réglages de votre appareil.';
 
@@ -13901,6 +13905,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Impossible d\'enregistrer les modifications. Réessayez.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Impossible d\'annuler la modification.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -65408,6 +65416,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après la création manuelle d\'un site';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Après la modification d\'une plongée';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Après la modification d\'un site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Uniquement quand vous l\'exécutez';
 
   @override
@@ -65703,6 +65718,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous pouvez toujours exécuter une règle vous-même, depuis la page Règles ou sur des éléments sélectionnés.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie. Ajoutez une condition pour qu\'elle s\'exécute après les modifications.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Lors d\'une modification, une règle ne s\'exécute que si l\'enregistrement rend sa condition vraie, ou quand une plongée planifiée est saisie. Ajoutez une condition pour qu\'elle s\'exécute après les autres modifications.';
+
+  @override
   String get rules_edit_if => 'Si';
 
   @override
@@ -65977,6 +66000,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Créé manuellement';
 
   @override
+  String get rules_history_triggerEdited => 'Modifié manuellement';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Exécutée manuellement sur tout';
 
@@ -66077,6 +66103,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Les règles ont modifié ces sites : $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Les règles ont modifié ces plongées : $rules';
   }
 
   @override

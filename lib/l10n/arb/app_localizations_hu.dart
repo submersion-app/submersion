@@ -2459,6 +2459,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'Az iCloud nem érhető el. Jelentkezz be az iCloudba a készülék beállításaiban.';
 
@@ -13832,6 +13836,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Nem sikerült menteni a módosításokat. Próbáld újra.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -64924,6 +64932,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'Helyszín kézi létrehozása után';
 
   @override
+  String get rules_trigger_afterEditDive => 'Merülés szerkesztése után';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Helyszín szerkesztése után';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Csak ha te futtatod';
 
   @override
@@ -65217,6 +65231,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'A szabályt bármikor magad is futtathatod a Szabályok oldalon vagy a kijelölt elemeken.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét. Adj meg feltételt, hogy szerkesztések után fusson.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Szerkesztéskor a szabály csak akkor fut, ha a mentés teljesíti a feltételét, vagy ha egy tervezett merülést rögzítesz. Adj meg feltételt, hogy más szerkesztések után is fusson.';
+
+  @override
   String get rules_edit_if => 'Ha';
 
   @override
@@ -65490,6 +65512,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Kézzel létrehozva';
 
   @override
+  String get rules_history_triggerEdited => 'Kézzel szerkesztve';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Kézzel futtatva mindenre';
 
   @override
@@ -65587,6 +65612,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'A szabályok módosították ezeket a helyszíneket: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'A szabályok módosították ezeket a merüléseket: $rules';
   }
 
   @override

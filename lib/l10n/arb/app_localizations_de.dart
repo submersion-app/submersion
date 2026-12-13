@@ -2460,6 +2460,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud ist nicht verfügbar. Bitte melde dich in den Geräteeinstellungen bei iCloud an.';
 
@@ -13856,6 +13860,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -65146,6 +65154,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach manuellem Anlegen eines Tauchplatzes';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Nach dem Bearbeiten eines Tauchgangs';
+
+  @override
+  String get rules_trigger_afterEditSite =>
+      'Nach dem Bearbeiten eines Tauchplatzes';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Nur wenn du sie ausführst';
 
   @override
@@ -65440,6 +65456,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du kannst eine Regel jederzeit selbst ausführen, auf der Regelseite oder für ausgewählte Einträge.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt oder ein geplanter Tauchgang erfasst wird. Füge eine Bedingung hinzu, damit sie nach anderen Bearbeitungen läuft.';
+
+  @override
   String get rules_edit_if => 'Wenn';
 
   @override
@@ -65715,6 +65739,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Manuell angelegt';
 
   @override
+  String get rules_history_triggerEdited => 'Manuell bearbeitet';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Manuell auf alles angewendet';
 
   @override
@@ -65813,6 +65840,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regeln haben diese Tauchplätze geändert: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regeln haben diese Tauchgänge geändert: $rules';
   }
 
   @override

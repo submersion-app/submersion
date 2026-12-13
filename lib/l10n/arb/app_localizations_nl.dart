@@ -2452,6 +2452,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is niet beschikbaar. Log in bij iCloud in de instellingen van je apparaat.';
 
@@ -13782,6 +13786,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveSites_bulkEdit_failed =>
       'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
 
   @override
   String get diveSites_bulkEdit_loadFailed =>
@@ -64888,6 +64896,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Na het handmatig aanmaken van een duikstek';
 
   @override
+  String get rules_trigger_afterEditDive => 'Na het bewerken van een duik';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Na het bewerken van een duikstek';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Alleen als je hem uitvoert';
 
   @override
@@ -65183,6 +65197,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je kunt een regel altijd zelf uitvoeren, via de pagina Regels of op geselecteerde items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt, of als een geplande duik wordt gelogd. Voeg een voorwaarde toe om hem na andere bewerkingen te laten draaien.';
+
+  @override
   String get rules_edit_if => 'Als';
 
   @override
@@ -65457,6 +65479,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Handmatig aangemaakt';
 
   @override
+  String get rules_history_triggerEdited => 'Handmatig bewerkt';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Handmatig uitgevoerd op alles';
 
@@ -65556,6 +65581,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regels hebben deze duikstekken gewijzigd: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regels hebben deze duiken gewijzigd: $rules';
   }
 
   @override
