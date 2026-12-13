@@ -32,6 +32,9 @@ Set<String> get demoPublicVocabulary => {
   'Back gas',
   'Belt',
   'Trim',
+  // The trip seeders' fixed cost line and checklist name.
+  'Nitrox',
+  'Checklist',
 };
 
 /// Text in the personal columns of a brand-new, empty logbook: the rows the

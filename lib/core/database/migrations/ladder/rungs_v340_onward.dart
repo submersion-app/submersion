@@ -693,8 +693,18 @@ extension RungsFromV340 on AppDatabase {
     // v438 (issue #5601): certifications.is_archived, a card the diver keeps
     // as a record that no longer warns or counts. Defaulted off, no backfill;
     // re-asserted in beforeOpen. The floor does not move. Numbered 438: main
-    // holds 437 and open work claims 431 (#5419) and 435 (#5536).
+    // holds 437 and 439 and left 438 for this change.
     if (from < 438) await _assertCertificationArchiveColumn();
     if (from < 438) await reportProgress();
+
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, the profile's coldest reading, which
+    // the Coldest dive record falls back to (issue #5663). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
   }
 }

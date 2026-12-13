@@ -63,7 +63,7 @@ certification_supersession.dart`, the counterpart of
 ### Data
 
 - `certifications.is_archived`, `BOOLEAN NOT NULL DEFAULT 0`, schema v438
-  (main holds 437; open work claims 431 and 435). Additive, no backfill, re-asserted in
+  (main holds 437 and 439 and left 438 for this change). Additive, no backfill, re-asserted in
   `beforeOpen`; the floor does not move.
 - Entity `Certification.isArchived` with `copyWith` and `props`.
 - Repository create and read map the column; only `setArchived` writes it

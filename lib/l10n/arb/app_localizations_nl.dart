@@ -6981,9 +6981,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Duik loggen';
 
   @override
-  String get dashboard_quickActions_planDive => 'Duik plannen';
-
-  @override
   String get dashboard_recentDives_empty => 'Nog geen duiken gelogd';
 
   @override
@@ -9874,7 +9871,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Duik handmatig loggen';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Duik plannen';
+  String get diveLog_listPage_bottomSheet_planDive => 'Vooraf loggen';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -25787,6 +25784,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Satellietwateromstandigheden bij de duikstek';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Je andere duikstekken en ingebouwde duikstekken in de buurt';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Soorten gezien bij deze duikstek';
 
@@ -38577,7 +38578,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reis selecteren';
 
   @override
-  String get trips_detail_dives_planDive => 'Duik plannen';
+  String get trips_detail_dives_planDive => 'Duik vooraf loggen';
 
   @override
   String get trips_picker_section_diveDate => 'Op de datum van deze duik';
@@ -70927,7 +70928,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.';
+      'Voeg de stekken toe die je op deze reis hoopt te duiken. Log bij elk vooraf een duik; hij wordt afgevinkt zodra je er een duik logt.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -70968,7 +70969,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opties voor de stek';
 
   @override
-  String get trips_siteWishes_planDive => 'Hier een duik plannen';
+  String get trips_siteWishes_planDive => 'Hier een duik vooraf loggen';
 
   @override
   String get trips_siteWishes_openDive => 'Duik openen';

@@ -7155,9 +7155,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'تسجيل غوصة';
 
   @override
-  String get dashboard_quickActions_planDive => 'تخطيط غوصة';
-
-  @override
   String get dashboard_recentDives_empty => 'لم يتم تسجيل غوصات بعد';
 
   @override
@@ -10090,7 +10087,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'تسجيل غوصة يدويا';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'التخطيط لغوصة';
+  String get diveLog_listPage_bottomSheet_planDive => 'تسجيل مسبق';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -26419,6 +26416,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أحوال المياه عبر الأقمار الصناعية في الموقع';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'مواقعك الأخرى والمواقع المدمجة القريبة';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'الأنواع التي شوهدت في هذا الموقع';
 
@@ -39343,7 +39344,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'اختيار رحلة';
 
   @override
-  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+  String get trips_detail_dives_planDive => 'تسجيل غوصة مسبقا';
 
   @override
   String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
@@ -72492,7 +72493,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. سجّل غطسة مسبقا في أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
 
   @override
   String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';
@@ -72534,7 +72535,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'خيارات الموقع';
 
   @override
-  String get trips_siteWishes_planDive => 'خطط لغطسة هنا';
+  String get trips_siteWishes_planDive => 'تسجيل غوصة هنا مسبقا';
 
   @override
   String get trips_siteWishes_openDive => 'فتح الغطسة';

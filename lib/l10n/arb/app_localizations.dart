@@ -10891,12 +10891,6 @@ abstract class AppLocalizations {
   /// **'Log Dive'**
   String get dashboard_quickActions_logDive;
 
-  /// No description provided for @dashboard_quickActions_planDive.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan Dive'**
-  String get dashboard_quickActions_planDive;
-
   /// No description provided for @dashboard_recentDives_empty.
   ///
   /// In en, this message translates to:
@@ -15569,7 +15563,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_listPage_bottomSheet_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive'**
+  /// **'Log in advance'**
   String get diveLog_listPage_bottomSheet_planDive;
 
   /// No description provided for @diveLog_listPage_bottomSheet_planDiveSubtitle.
@@ -22366,7 +22360,7 @@ abstract class AppLocalizations {
   /// **'About'**
   String get diveSites_builtInPage_about;
 
-  /// Built-in site page, Nearby card: heading of the diver's own sites
+  /// Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites
   ///
   /// In en, this message translates to:
   /// **'Your sites'**
@@ -40538,6 +40532,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Satellite water conditions at the site'**
   String get siteDetailSection_reefHealth_description;
+
+  /// No description provided for @siteDetailSection_nearby_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other sites and built-in sites close by'**
+  String get siteDetailSection_nearby_description;
 
   /// No description provided for @siteDetailSection_marineLife_description.
   ///
@@ -60822,7 +60822,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_detail_dives_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan dive'**
+  /// **'Log a dive in advance'**
   String get trips_detail_dives_planDive;
 
   /// No description provided for @trips_picker_section_diveDate.
@@ -111021,7 +111021,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_empty.
   ///
   /// In en, this message translates to:
-  /// **'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.'**
+  /// **'Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.'**
   String get trips_siteWishes_empty;
 
   /// No description provided for @trips_siteWishes_errorLoading.
@@ -111075,7 +111075,7 @@ abstract class AppLocalizations {
   /// No description provided for @trips_siteWishes_planDive.
   ///
   /// In en, this message translates to:
-  /// **'Plan a dive here'**
+  /// **'Log a dive here in advance'**
   String get trips_siteWishes_planDive;
 
   /// No description provided for @trips_siteWishes_openDive.

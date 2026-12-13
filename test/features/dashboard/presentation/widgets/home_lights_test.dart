@@ -160,7 +160,7 @@ void main() {
   testWidgets('desktop shows the lights and no action buttons', (tester) async {
     await _pump(tester, width: 1280);
     expect(find.text('Log Dive'), findsNothing);
-    expect(find.text('Plan Dive'), findsNothing);
+    expect(find.text('Dive Planner'), findsNothing);
     expect(find.byTooltip('More'), findsNothing);
     expect(find.byTooltip('Log Dive'), findsNothing);
     expect(find.text('Insurance OK'), findsOneWidget);
