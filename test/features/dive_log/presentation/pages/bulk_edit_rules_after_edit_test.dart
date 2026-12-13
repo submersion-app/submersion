@@ -8,7 +8,11 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/bulk_dive_edit_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
+import 'package:submersion/features/dive_log/domain/entities/bulk_edit_snapshot.dart';
 import 'package:submersion/features/dive_log/presentation/pages/bulk_dive_edit_page.dart';
+import 'package:submersion/features/dive_log/presentation/providers/bulk_dive_edit_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_field_gate.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -249,6 +253,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Review fix: a save that fails after the diver left is still said, as
+  // a save that succeeds is.
+  testWidgets('a save that fails after leaving is still said', (tester) async {
+    final gate = Completer<void>();
+    final router = await bulkFavourite(
+      tester,
+      extra: [
+        ruleEngineProvider.overrideWithValue(_GatedCheckEngine(gate)),
+        bulkDiveEditServiceProvider.overrideWithValue(_FailingApply()),
+      ],
+    );
+    // The before check is still running: leave, then let the write fail.
+    router.go('/dives');
+    await tester.pumpAndSettle();
+    expect(find.byType(BulkDiveEditPage), findsNothing);
+    gate.complete();
+    await settleRuleWork(tester, andSettle: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Error saving dive'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a rule undo that fails leaves the edit', (tester) async {
     await tester.runAsync(favouriteRule);
     await bulkFavourite(
@@ -262,10 +288,9 @@ void main() {
     // The failure waits for the Undo snackbar to finish leaving.
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(
-      find.text('Something went wrong. Please try again.'),
-      findsOneWidget,
-    );
+    // Review fix: the Undo has gone, so the message names what failed
+    // rather than asking for another try.
+    expect(find.text('Could not undo the edit.'), findsOneWidget);
   });
 }
 
@@ -289,6 +314,31 @@ class _GatedEngine extends RuleEngine {
     await gate.future;
     return RuleRunResult.noRules;
   }
+}
+
+/// A rule engine whose before check waits for [gate], so a test can leave
+/// the page before the write.
+class _GatedCheckEngine extends RuleEngine {
+  _GatedCheckEngine(this.gate) : super(names: (_) async => NameIndex(const []));
+
+  final Completer<void> gate;
+
+  @override
+  Future<Map<String, Set<String>>?> matchesBeforeEdit({
+    required String diverId,
+    required RuleSubject subject,
+    required Set<String> ids,
+  }) async {
+    await gate.future;
+    return null;
+  }
+}
+
+/// A bulk dive edit whose write always fails.
+class _FailingApply extends Fake implements BulkDiveEditService {
+  @override
+  Future<BulkEditSnapshot> apply(BulkEditRequest req) async =>
+      throw StateError('write failed');
 }
 
 /// A rule undo that always fails.

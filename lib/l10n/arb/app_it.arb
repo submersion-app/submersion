@@ -554,6 +554,7 @@
   "diveLog_bulkEdit_confirmRemoving": "{count, plural, =1{Rimozione da 1 immersione} other{Rimozione da tutte le {count} immersioni}}",
   "diveLog_bulkEdit_nothingSelected": "Attiva almeno un campo per applicare le modifiche.",
   "diveLog_bulkEdit_applied": "{count} immersioni aggiornate",
+  "diveLog_bulkEdit_undoFailed": "Impossibile annullare la modifica.",
   "settings_cloudSync_error_icloudSignedOut": "iCloud non è disponibile. Accedi a iCloud nelle impostazioni del dispositivo.",
   "settings_cloudSync_error_icloudUnknown": "Impossibile raggiungere iCloud. Riprova.",
   "settings_cloudSync_error_icloudUnsupported": "La sincronizzazione iCloud non è disponibile in questa build di Submersion. Usa la sincronizzazione S3 o la versione dell'App Store.",

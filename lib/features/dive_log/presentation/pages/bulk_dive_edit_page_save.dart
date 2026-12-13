@@ -436,13 +436,15 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     );
     if (confirmed != true || !mounted) return;
 
+    // Read now: what the save says, success or failure, and its Undo can
+    // outlive the page, which may be gone by the time the edit and its
+    // rules have run.
+    final messenger = ScaffoldMessenger.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
     _update(() => _isSaving = true);
     try {
       final service = ref.read(bulkDiveEditServiceProvider);
-      // Read now: the snackbar and its Undo can outlive the page, which may
-      // be gone by the time the edit and its rules have run.
       final ruleUndo = ref.read(ruleUndoServiceProvider);
-      final messenger = ScaffoldMessenger.of(context);
       // The input modes are remembered after the rules have run, by which
       // time the page and its ref may be gone: what was entered, and where
       // it is remembered, are read now.
@@ -531,7 +533,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
                   stackTrace: stackTrace,
                 );
                 messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.common_error_tryAgain)),
+                  SnackBar(content: Text(l10n.diveLog_bulkEdit_undoFailed)),
                 );
               }
             },
@@ -539,14 +541,13 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
         ),
       );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.diveLog_edit_snackbar_errorSaving(e.toString())),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
+      // Said even when the page is gone, as a saved edit is.
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.diveLog_edit_snackbar_errorSaving(e.toString())),
+          backgroundColor: errorColor,
+        ),
+      );
     } finally {
       if (mounted) _update(() => _isSaving = false);
     }

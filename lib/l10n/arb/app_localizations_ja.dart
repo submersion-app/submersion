@@ -2390,6 +2390,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '編集を元に戻せませんでした。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloudを利用できません。デバイスの設定でiCloudにサインインしてください。';
 

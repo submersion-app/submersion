@@ -2459,6 +2459,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'A szerkesztést nem sikerült visszavonni.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'Az iCloud nem érhető el. Jelentkezz be az iCloudba a készülék beállításaiban.';
 

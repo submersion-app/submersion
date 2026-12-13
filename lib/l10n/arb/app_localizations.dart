@@ -3719,6 +3719,12 @@ abstract class AppLocalizations {
   /// **'Updated {count} dives'**
   String diveLog_bulkEdit_applied(int count);
 
+  /// Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the edit.'**
+  String get diveLog_bulkEdit_undoFailed;
+
   /// No description provided for @settings_cloudSync_error_icloudSignedOut.
   ///
   /// In en, this message translates to:

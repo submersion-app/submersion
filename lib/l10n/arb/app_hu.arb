@@ -554,6 +554,7 @@
   "diveLog_bulkEdit_confirmRemoving": "{count, plural, =1{Eltávolítás 1 merülésből} other{Eltávolítás mind a {count} merülésből}}",
   "diveLog_bulkEdit_nothingSelected": "Engedélyezzen legalább egy mezőt a módosítások alkalmazásához.",
   "diveLog_bulkEdit_applied": "{count} merülés frissítve",
+  "diveLog_bulkEdit_undoFailed": "A szerkesztést nem sikerült visszavonni.",
   "settings_cloudSync_error_icloudSignedOut": "Az iCloud nem érhető el. Jelentkezz be az iCloudba a készülék beállításaiban.",
   "settings_cloudSync_error_icloudUnknown": "Nem sikerült elérni az iCloudot. Próbáld újra.",
   "settings_cloudSync_error_icloudUnsupported": "Az iCloud-szinkronizálás nem érhető el a Submersion ezen buildjében. Használd az S3-szinkronizálást vagy az App Store-verziót.",

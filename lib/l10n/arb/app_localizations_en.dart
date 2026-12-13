@@ -2442,6 +2442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'Could not undo the edit.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is not available. Please sign in to iCloud in your device settings.';
 

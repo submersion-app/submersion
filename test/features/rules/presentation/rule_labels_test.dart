@@ -3,14 +3,14 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
+import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_field_value.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/rule_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../rules_fixture.dart';
-import 'package:submersion/features/rules/domain/entities/rule_action.dart';
-import 'package:submersion/features/rules/domain/rule_subject.dart';
 
 /// Rule values read like the rest of the app (#3513): in the diver's
 /// units and with the locale's digits.

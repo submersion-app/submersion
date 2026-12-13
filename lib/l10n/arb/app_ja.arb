@@ -712,6 +712,7 @@
   "diveLog_bulkEdit_confirmRemoving": "{count, plural, =1{1本のダイブから削除} other{{count}本すべてのダイブから削除}}",
   "diveLog_bulkEdit_nothingSelected": "変更を適用するには、1つ以上の項目をオンにしてください。",
   "diveLog_bulkEdit_applied": "{count}本のダイブを更新しました",
+  "diveLog_bulkEdit_undoFailed": "編集を元に戻せませんでした。",
   "settings_cloudSync_error_icloudSignedOut": "iCloudを利用できません。デバイスの設定でiCloudにサインインしてください。",
   "settings_cloudSync_error_icloudUnknown": "iCloudに接続できませんでした。もう一度お試しください。",
   "settings_cloudSync_error_icloudUnsupported": "このビルドのSubmersionではiCloud同期を利用できません。S3同期を使用するか、App Store版をご利用ください。",

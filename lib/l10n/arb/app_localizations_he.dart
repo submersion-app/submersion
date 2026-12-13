@@ -2429,6 +2429,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.';
 

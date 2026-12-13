@@ -2452,6 +2452,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is niet beschikbaar. Log in bij iCloud in de instellingen van je apparaat.';
 

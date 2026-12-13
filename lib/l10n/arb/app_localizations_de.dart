@@ -2460,6 +2460,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud ist nicht verfügbar. Bitte melde dich in den Geräteeinstellungen bei iCloud an.';
 

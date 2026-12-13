@@ -1479,6 +1479,8 @@
       }
     }
   },
+  "diveLog_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveLog_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails"},
   "settings_cloudSync_error_icloudSignedOut": "iCloud is not available. Please sign in to iCloud in your device settings.",
   "settings_cloudSync_error_icloudUnknown": "Couldn't reach iCloud. Please try again.",
   "settings_cloudSync_error_icloudUnsupported": "iCloud sync isn't available in this build of Submersion. Use S3 sync, or the App Store version.",

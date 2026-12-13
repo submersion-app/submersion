@@ -40,13 +40,15 @@ class RulesAfterEdit {
     required this.subject,
     required Set<String> ids,
     required Map<String, Set<String>> matchedBefore,
+    bool checkFailed = false,
   }) : _l10n = l10n,
        _messenger = messenger,
        _router = router,
        _engine = engine,
        _diverId = diverId,
        _ids = ids,
-       _matchedBefore = matchedBefore;
+       _matchedBefore = matchedBefore,
+       _checkFailed = checkFailed;
 
   final AppLocalizations _l10n;
   final ScaffoldMessengerState? _messenger;
@@ -59,6 +61,10 @@ class RulesAfterEdit {
   final RuleSubject subject;
   final Set<String> _ids;
   final Map<String, Set<String>> _matchedBefore;
+
+  /// Whether the before check threw (logged): no rule can run, and [run]
+  /// says so once the write has committed, as a failed run does.
+  final bool _checkFailed;
 
   /// Runs the edit rules on the saved records, leaving each rule's records
   /// that matched before the save alone. Null when nothing could run; a
@@ -77,10 +83,12 @@ class RulesAfterEdit {
     );
   }
 
-  /// Runs the edit rules after the write has committed. A failure is
-  /// logged and answered as [RulesAfterEditRun.failed], for the caller to
-  /// say: the save stands either way.
+  /// Runs the edit rules after the write has committed. A failure, of the
+  /// run or of the before check, is logged and answered as
+  /// [RulesAfterEditRun.failed], for the caller to say: the save stands
+  /// either way.
   Future<RulesAfterEditRun> run() async {
+    if (_checkFailed) return const RulesAfterEditRun(failed: true);
     try {
       return RulesAfterEditRun(result: await _runOrThrow());
     } catch (e, st) {
@@ -134,8 +142,8 @@ class RulesAfterEdit {
 /// takes the before check on [ids] of [subject]: call it just before the
 /// save writes, and run the result once the write has committed. Never
 /// throws: a failed before check is logged and yields a [RulesAfterEdit]
-/// that runs nothing, so the save goes ahead as if there were no rules. So
-/// does a check that finds no after-edit rule to run.
+/// that runs nothing and reports the failure once the save stands. A check
+/// that finds no after-edit rule to run yields one that does nothing.
 Future<RulesAfterEdit> captureRulesAfterEdit(
   BuildContext context,
   WidgetRef ref, {
@@ -147,7 +155,7 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
   final router = GoRouter.maybeOf(context);
   final engine = ref.read(ruleEngineProvider);
   final diverIdFuture = ref.read(validatedCurrentDiverIdProvider.future);
-  RulesAfterEdit inert() => RulesAfterEdit._(
+  RulesAfterEdit inert({bool checkFailed = false}) => RulesAfterEdit._(
     l10n: l10n,
     messenger: messenger,
     router: router,
@@ -156,6 +164,7 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
     subject: subject,
     ids: const {},
     matchedBefore: const {},
+    checkFailed: checkFailed,
   );
   try {
     final diverId = await diverIdFuture;
@@ -182,7 +191,7 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
       error: e,
       stackTrace: st,
     );
-    return inert();
+    return inert(checkFailed: true);
   }
 }
 
@@ -191,13 +200,19 @@ Future<RulesAfterEdit> captureRulesAfterEdit(
 /// each record's whole earlier copy, which would also erase what the rules
 /// wrote while the history still called that run undoable; undoing the run
 /// first keeps the two in step. A rule undo that throws stops there and
-/// rethrows, leaving the edit in place rather than half undone. With no
-/// [runId] (the rules changed nothing) only the edit is undone.
+/// rethrows, leaving the edit in place rather than half undone; so does one
+/// that could take nothing back yet, as the run then stays undoable. With
+/// no [runId] (the rules changed nothing) only the edit is undone.
 Future<void> undoRulesThenEdit({
   required RuleUndoService rules,
   required String? runId,
   required Future<void> Function() undoEdit,
 }) async {
-  if (runId != null) await rules.undo(runId);
+  if (runId != null) {
+    final undone = await rules.undo(runId);
+    if (undone.nothingYet) {
+      throw StateError('Rule run $runId could not be undone yet');
+    }
+  }
   await undoEdit();
 }

@@ -554,6 +554,7 @@
   "diveLog_bulkEdit_confirmRemoving": "{count, plural, =1{从 1 次潜水移除} other{从全部 {count} 次潜水移除}}",
   "diveLog_bulkEdit_nothingSelected": "至少启用一个字段以应用更改。",
   "diveLog_bulkEdit_applied": "已更新 {count} 次潜水",
+  "diveLog_bulkEdit_undoFailed": "无法撤销此次编辑。",
   "settings_cloudSync_error_icloudSignedOut": "iCloud 不可用。请在设备设置中登录 iCloud。",
   "settings_cloudSync_error_icloudUnknown": "无法连接 iCloud。请重试。",
   "settings_cloudSync_error_icloudUnsupported": "此 Submersion 版本不支持 iCloud 同步。请使用 S3 同步或 App Store 版本。",

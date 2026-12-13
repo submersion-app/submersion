@@ -121,7 +121,11 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('a failing before check leaves the save alone', (tester) async {
+  // Review fix: a check that failed means the rules could not run, which is
+  // said once the save stands, as a failed run is.
+  testWidgets('a failing before check leaves the save alone and says so', (
+    tester,
+  ) async {
     await tester.runAsync(() => rule());
     RulesAfterEditRun? ran;
     var wrote = false;
@@ -140,11 +144,27 @@ void main() {
       ],
     );
     expect(wrote, isTrue);
-    // Nothing ran: the failed check is logged, the run is not a failure.
+    // Nothing ran, and the run reads as failed for the page to say.
     expect(ran!.result, isNull);
-    expect(ran!.failed, isFalse);
+    expect(ran!.failed, isTrue);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd20')), isEmpty);
-    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a failing before check is reported after the save', (
+    tester,
+  ) async {
+    await tester.runAsync(() => rule());
+    await pumpAndSave(
+      tester,
+      diveId: 'd20',
+      write: deepen,
+      extra: [
+        ruleEngineProvider.overrideWithValue(
+          RuleEngine(names: (_) => throw StateError('names failed')),
+        ),
+      ],
+    );
+    expect(find.text('Saved, but your rules could not run.'), findsOneWidget);
   });
 
   testWidgets('a failing run reports the failure', (tester) async {
@@ -286,6 +306,37 @@ void main() {
       expect(order, ['rules:run-1']);
     });
 
+    // Review fix: a run the rule undo could not take back yet is still
+    // listed as undoable, so the edit's undo must not erase its writes.
+    test('a rule undo that restores nothing yet leaves the edit', () async {
+      final order = <String>[];
+      await expectLater(
+        undoRulesThenEdit(
+          rules: _SpyUndo(
+            order,
+            answer: const RuleUndoResult(nothingYet: true),
+          ),
+          runId: 'run-1',
+          undoEdit: () async => order.add('edit'),
+        ),
+        throwsStateError,
+      );
+      expect(order, ['rules:run-1']);
+    });
+
+    test('a run already undone still undoes the edit', () async {
+      final order = <String>[];
+      await undoRulesThenEdit(
+        rules: _SpyUndo(
+          order,
+          answer: const RuleUndoResult(alreadyUndone: true),
+        ),
+        runId: 'run-1',
+        undoEdit: () async => order.add('edit'),
+      );
+      expect(order, ['rules:run-1', 'edit']);
+    });
+
     test('with no run it undoes only the edit', () async {
       final order = <String>[];
       await undoRulesThenEdit(
@@ -298,17 +349,22 @@ void main() {
   });
 }
 
-/// Records each run undone, or fails.
+/// Records each run undone and answers [answer], or fails.
 class _SpyUndo extends RuleUndoService {
-  _SpyUndo(this.order, {this.fail = false});
+  _SpyUndo(
+    this.order, {
+    this.fail = false,
+    this.answer = const RuleUndoResult(restoredTargets: 1),
+  });
 
   final List<String> order;
   final bool fail;
+  final RuleUndoResult answer;
 
   @override
   Future<RuleUndoResult> undo(String runId) async {
     order.add('rules:$runId');
     if (fail) throw StateError('undo failed');
-    return const RuleUndoResult(restoredTargets: 1);
+    return answer;
   }
 }

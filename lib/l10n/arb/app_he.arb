@@ -554,6 +554,7 @@
   "diveLog_bulkEdit_confirmRemoving": "{count, plural, =1{מסיר מצלילה אחת} other{מסיר מכל {count} הצלילות}}",
   "diveLog_bulkEdit_nothingSelected": "הפעל לפחות שדה אחד כדי להחיל שינויים.",
   "diveLog_bulkEdit_applied": "{count} צלילות עודכנו",
+  "diveLog_bulkEdit_undoFailed": "לא ניתן היה לבטל את העריכה.",
   "settings_cloudSync_error_icloudSignedOut": "iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.",
   "settings_cloudSync_error_icloudUnknown": "לא ניתן היה להגיע ל-iCloud. נסה שוב.",
   "settings_cloudSync_error_icloudUnsupported": "סנכרון iCloud אינו זמין בגרסה זו של Submersion. השתמש בסנכרון S3 או בגרסת App Store.",
