@@ -2102,9 +2102,12 @@ class BackupService {
   /// artifacts are left alone. Returns the number deleted.
   Future<int> deletePlaintextCloudBackups() async {
     var deleted = 0;
-    // The main copy's folder, then each extra account's (issue #3782).
-    // One account failing leaves the others to be cleared.
-    for (final provider in [?_cloudProvider, ..._reachableExtraProviders]) {
+    // The main copy's folder, then each account extra copies go or went to
+    // (issues #3782, #5675). One account failing leaves the others.
+    final extras = await _accountsHoldingExtraCopies();
+    final accounts = Set<CloudStorageProvider>.identity()
+      ..addAll([?_cloudProvider, ...extras]);
+    for (final provider in accounts) {
       try {
         deleted += await _deletePlaintextIn(provider);
       } catch (e, stack) {

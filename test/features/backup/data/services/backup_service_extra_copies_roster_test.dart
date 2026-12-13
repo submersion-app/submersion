@@ -10,6 +10,8 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
@@ -255,6 +257,52 @@ void main() {
       },
     );
 
+    // Copilot review of #5681: "no longer connected" only for a row the
+    // roster confirms gone; a failed lookup says so, as a warning.
+    Future<List<LogEntry>> logsOf(Future<void> Function() run) async {
+      final seen = <LogEntry>[];
+      final sub = LoggerService.logStream.listen(seen.add);
+      addTearDown(sub.cancel);
+      await run();
+      await Future<void>.delayed(Duration.zero);
+      return [
+        for (final e in seen)
+          if (e.message.contains('Extra backup')) e,
+      ];
+    }
+
+    test('a row gone from the roster is logged as info', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+      roster.remove('git-row');
+
+      final logs = await logsOf(() => service().deleteBackup(record));
+
+      expect(logs.map((e) => (e.level, e.message)), [
+        (
+          LogLevel.info,
+          'Extra backup copy left in an account no longer connected on this '
+              'device: submersion_backup_a.db',
+        ),
+      ]);
+    });
+
+    test('a failed lookup is a warning, not "no longer connected"', () async {
+      final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
+
+      final logs = await logsOf(
+        () => service(
+          resolver: (_) async => throw StateError('database closed (test)'),
+        ).deleteBackup(record),
+      );
+
+      expect(logs, hasLength(2));
+      expect(logs.map((e) => e.level), everyElement(LogLevel.warning));
+      expect(
+        logs.map((e) => e.message),
+        everyElement(contains('its account could not be looked up')),
+      );
+    });
+
     test('with no resolver an unreached copy is left, as before', () async {
       final record = await seed('submersion_backup_a.db', DateTime(2026, 1));
 
@@ -302,6 +350,24 @@ void main() {
       File(p.join(folder.path, 'submersion_backup_a.db')).existsSync(),
       isFalse,
     );
+  });
+
+  // Copilot review of #5681: clearing unencrypted backups reaches the
+  // accounts old copies went to, not only today's extra destinations.
+  test('clearing plaintext reaches an account no longer copied to', () async {
+    await seed('submersion_backup_a.db', DateTime(2026, 1));
+    await stored(git, 'submersion_backup_b.sbe');
+
+    // Git is still an extra destination, Dropbox only on the roster.
+    final deleted = await service(
+      extras: [ExtraCopyDestination('git-row', git)],
+      // The account itself, which lists its folder, rather than a handle.
+      resolver: (id) async => roster[id],
+    ).deletePlaintextCloudBackups();
+
+    expect(deleted, 2);
+    expect(git.names, ['submersion_backup_b.sbe']);
+    expect(dropbox.names, isEmpty);
   });
 
   test('restore fetches a copy from an account no longer copied to', () async {

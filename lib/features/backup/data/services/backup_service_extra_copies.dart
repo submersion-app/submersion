@@ -124,8 +124,23 @@ extension _ExtraCopies on BackupService {
   /// destination, else the main copy's when the main copy now goes to that
   /// account (chosen as the main copy since, which takes it off the extras,
   /// or the sync account it follows), else the roster's row for it (issue
-  /// #5675); null when none reaches it.
+  /// #5675); null when none reaches it or the roster cannot be read.
   Future<CloudStorageProvider?> _copyProviderFor(String accountId) async {
+    try {
+      return await _copyProviderOrThrow(accountId);
+    } catch (e, stack) {
+      _log.warning(
+        'Could not look up the account of an extra backup copy',
+        error: e,
+        stackTrace: stack,
+      );
+      return null;
+    }
+  }
+
+  /// [_copyProviderFor], throwing when the roster cannot be read, so a
+  /// caller can tell a failed lookup from a row confirmed gone.
+  Future<CloudStorageProvider?> _copyProviderOrThrow(String accountId) async {
     final extra = _extraProviderFor(accountId);
     if (extra != null) return extra;
     final main = _cloudProvider;
@@ -138,8 +153,8 @@ extension _ExtraCopies on BackupService {
   /// The provider for the roster row [accountId] when no extra destination
   /// reaches it: an account taken off the extras, whose copies stay until
   /// their backups are removed, or one whose row was still being looked up
-  /// when this service was built. Null when the row is gone, has no
-  /// adapter, or the roster cannot be read.
+  /// when this service was built. Null when the row is gone or has no
+  /// adapter; throws when the roster cannot be read.
   ///
   /// The roster is asked every time, since this service can outlive a row
   /// removed meanwhile; only the provider it gives is reused, while the row
@@ -147,21 +162,28 @@ extension _ExtraCopies on BackupService {
   Future<CloudStorageProvider?> _rosterProviderFor(String accountId) async {
     final resolve = _copyAccountResolver;
     if (resolve == null) return null;
-    try {
-      final provider = await resolve(accountId);
-      if (provider == null) {
-        _resolvedCopyAccounts.remove(accountId);
-        return null;
-      }
-      return _resolvedCopyAccounts.putIfAbsent(accountId, () => provider);
-    } catch (e, stack) {
-      _log.warning(
-        'Could not look up the account of an extra backup copy',
-        error: e,
-        stackTrace: stack,
-      );
+    final provider = await resolve(accountId);
+    if (provider == null) {
+      _resolvedCopyAccounts.remove(accountId);
       return null;
     }
+    return _resolvedCopyAccounts.putIfAbsent(accountId, () => provider);
+  }
+
+  /// Every account old copies in the history went to that this device can
+  /// still reach, beside the extra destinations, one provider each.
+  Future<Iterable<CloudStorageProvider>> _accountsHoldingExtraCopies() async {
+    final accounts = Set<CloudStorageProvider>.identity()
+      ..addAll(_reachableExtraProviders);
+    final ids = {
+      for (final record in _preferences.getHistory())
+        for (final copy in record.extraCloudCopies) copy.accountId,
+    };
+    for (final id in ids) {
+      final provider = await _copyProviderFor(id);
+      if (provider != null) accounts.add(provider);
+    }
+    return accounts;
   }
 
   /// Whether any of [record]'s extra copies can be reached from here.
@@ -186,10 +208,22 @@ extension _ExtraCopies on BackupService {
   }) async {
     final touched = deferFlushTo ?? Set<CloudStorageProvider>.identity();
     for (final copy in record.extraCloudCopies) {
-      final provider = await _copyProviderFor(copy.accountId);
+      final CloudStorageProvider? provider;
+      try {
+        provider = await _copyProviderOrThrow(copy.accountId);
+      } catch (e, stack) {
+        // The account may well still be connected: say what went wrong.
+        _log.warning(
+          'Extra backup copy left, its account could not be looked up: '
+          '${record.filename}',
+          error: e,
+          stackTrace: stack,
+        );
+        continue;
+      }
       if (provider == null) {
-        // Expected once the account is signed out here: nothing can delete
-        // the copy from this device, so it is no cause for a warning.
+        // The roster confirms the row gone (signed out here): nothing can
+        // delete the copy from this device, so it is no cause for a warning.
         _log.info(
           'Extra backup copy left in an account no longer connected on this '
           'device: ${record.filename}',
