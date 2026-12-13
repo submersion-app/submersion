@@ -67,14 +67,15 @@ void main() {
         expect(restored['weatherDescription'], 'Squalls & <sun>');
       });
 
-      test('keeps a wind speed entered in knots exact', () async {
+      test('keeps knots wind and fractional humidity exact', () async {
         // 10 kn, stored in m/s: rounded to 0.1 m/s it reads back as 9.9 kn.
         const tenKnots = 10 * 0.514444;
         final restored = await restore(
-          await write([dive(windSpeed: tenKnots)]),
+          await write([dive(windSpeed: tenKnots, humidity: 82.5)]),
         );
 
         expect(restored['windSpeed'], tenKnots);
+        expect(restored['humidity'], 82.5);
       });
 
       test('writes and restores nothing for unset weather', () async {
@@ -111,6 +112,21 @@ void main() {
           'cloudCover': 'overcast',
           'precipitation': 'hail',
           'weatherDescription': 'Calm',
+        },
+      );
+    });
+
+    test('matches English display names, as the CSV import does', () {
+      expect(
+        read(
+          '<winddirection>North-East</winddirection>'
+          '<cloudcover>partly cloudy</cloudcover>'
+          '<precipitation>Light Rain</precipitation>',
+        ),
+        {
+          'windDirection': 'northEast',
+          'cloudCover': 'partlyCloudy',
+          'precipitation': 'lightRain',
         },
       );
     });
