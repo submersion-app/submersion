@@ -2092,9 +2092,15 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 437: main
     // holds 436 and open work (#5536) claims 435.
     437,
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, which the Coldest dive record falls
+    // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
+    // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
+    439,
     // v440: trips without dates (issue #5287): nullable trip dates (a
     // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
-    // Numbered 440: open work claims 438 (#5647) and 439 (#5653).
+    // Numbered 440: main holds 439 and open work (#5647) claims 438.
     440,
   ];
 

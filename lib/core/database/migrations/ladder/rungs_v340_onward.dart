@@ -690,11 +690,21 @@ extension RungsFromV340 on AppDatabase {
     if (from < 437) await _assertDiveExposureProtectionColumn();
     if (from < 437) await reportProgress();
 
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, the profile's coldest reading, which
+    // the Coldest dive record falls back to (issue #5663). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
+
     // v440: trips without dates (issue #5287). trips.start_date and
     // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
     // due_offset_days. Schema only, no backfill: every existing trip keeps
     // its dates. Raises the compatibility floor (see AppDatabase). Numbered
-    // 440: open work claims 438 (#5647) and 439 (#5653).
+    // 440: main holds 439 and open work (#5647) claims 438.
     if (from < 440) await _assertUndatedTripsSchema();
     if (from < 440) await reportProgress();
   }
