@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist.dart'
     as domain;
+import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
 import 'package:submersion/features/checklists/presentation/editing/trip_checklist_writes.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/checklists/presentation/widgets/apply_template_sheet.dart';
@@ -16,12 +17,16 @@ import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipm
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_packed_item.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_checklists_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_gear_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_equipment_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
 const _log = LoggerService('tripChecklistsPanel');
 
@@ -49,7 +54,8 @@ class TripChecklistsPanel extends ConsumerStatefulWidget {
 
   /// The trip page's open sitting: the checklists it holds are shown, and
   /// every change waits for its Save. Null shows the checklists without
-  /// changing them: the page is locked (issue #4527).
+  /// changing them: the page is locked (issue #4527). On a trip page a
+  /// tick there still works: it unlocks the page first (issue #5666).
   final EditSession<Trip>? editing;
 
   const TripChecklistsPanel({super.key, required this.trip, this.editing});
@@ -63,6 +69,11 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
     with AutomaticKeepAliveClientMixin {
   final _addMenuKey = GlobalKey<PopupMenuButtonState<String>>();
   Set<String> _justCreatedChecklistIds = const {};
+
+  /// Checklists a tick on the locked page unlocked it from: unlocking
+  /// rebuilds every block, and these open again so the diver keeps the
+  /// list they were ticking (issue #5666).
+  Set<String> _tickedOpenChecklistIds = const {};
 
   // TabBarView disposes a tab it moves away from, which would collapse every
   // block on the way back. Not a PageStorageKey on the tiles: a TextField
@@ -78,29 +89,11 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
     super.build(context);
     final editing = widget.editing;
     if (editing != null) {
-      final list = tripChecklistsList(
-        checklists: ref.read(tripChecklistsRepositoryProvider),
-        items: ref.read(tripChecklistRepositoryProvider),
-        viewer: () => ref.read(validatedCurrentDiverIdProvider.future),
-      );
-      final writes = HeldTripChecklistWrites(
-        session: editing,
-        list: list,
-        templates: ref.read(checklistTemplateRepositoryProvider),
-      );
+      final list = _checklistsList();
+      final writes = _checklistWrites(editing, list);
       _writes = writes;
-      final packed = tripPackedGearList(
-        read: (id) => ref.read(tripGearProvider(id).future),
-        packs: ref.read(tripEquipmentRepositoryProvider),
-      );
-      final gearWrites = HeldTripGearWrites(
-        session: editing,
-        packed: packed,
-        board: tripCylindersList(
-          cylinders: ref.read(tripCylinderRepositoryProvider),
-          copier: ref.read(tripFillPassportCopierProvider),
-        ),
-      );
+      final packed = _packedGearList();
+      final gearWrites = _gearWrites(editing, packed);
       return ListenableBuilder(
         listenable: Listenable.merge([
           list.changes(editing),
@@ -195,7 +188,96 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
       );
     }
 
-    return _buildList(context, checklists);
+    // A tick unlocks the page first, as a locked tab's Scan does. Without
+    // a trip page around the panel there is nothing to unlock.
+    final slots = TripCardSlotsScope.maybeOf(context);
+    return _buildList(
+      context,
+      checklists,
+      onLockedToggle: slots == null
+          ? null
+          : (item, isDone) => _tickWhileLocked(slots, item, isDone),
+    );
+  }
+
+  SittingList<Trip, TripChecklistsHeld> _checklistsList() => tripChecklistsList(
+    checklists: ref.read(tripChecklistsRepositoryProvider),
+    items: ref.read(tripChecklistRepositoryProvider),
+    viewer: () => ref.read(validatedCurrentDiverIdProvider.future),
+  );
+
+  HeldTripChecklistWrites _checklistWrites(
+    EditSession<Trip> editing,
+    SittingList<Trip, TripChecklistsHeld> list,
+  ) => HeldTripChecklistWrites(
+    session: editing,
+    list: list,
+    templates: ref.read(checklistTemplateRepositoryProvider),
+  );
+
+  SittingList<Trip, TripPackedItem> _packedGearList() => tripPackedGearList(
+    read: (id) => ref.read(tripGearProvider(id).future),
+    packs: ref.read(tripEquipmentRepositoryProvider),
+  );
+
+  HeldTripGearWrites _gearWrites(
+    EditSession<Trip> editing,
+    SittingList<Trip, TripPackedItem> packed,
+  ) => HeldTripGearWrites(
+    session: editing,
+    packed: packed,
+    board: tripCylindersList(
+      cylinders: ref.read(tripCylinderRepositoryProvider),
+      copier: ref.read(tripFillPassportCopierProvider),
+    ),
+  );
+
+  /// A tick on the locked page (issue #5666): unlocks the page, then holds
+  /// the tick in the new sitting once it has read what it holds, as the
+  /// same tick on the unlocked page would. Gear is packed or unpacked, as
+  /// its tick does there; gear that tick could not reach (gone, or on the
+  /// wish list) only unlocks.
+  Future<void> _tickWhileLocked(
+    TripCardSlots slots,
+    TripChecklistItem item,
+    bool isDone,
+  ) async {
+    final session = slots.unlockAt(TripCardId.checklists);
+    if (session == null) return;
+    setState(() {
+      _tickedOpenChecklistIds = {..._tickedOpenChecklistIds, item.checklistId};
+    });
+    final gearId = item.equipmentId;
+    try {
+      if (gearId == null) {
+        final list = _checklistsList();
+        final writes = _checklistWrites(session, list);
+        if (await list.currentOrRead(session) == null) return;
+        await writes.toggleDone(item.id, isDone: isDone);
+        return;
+      }
+      final packed = _packedGearList();
+      final gearWrites = _gearWrites(session, packed);
+      final inventory = ref.read(allEquipmentProvider.future);
+      if (await packed.currentOrRead(session) == null) return;
+      final available = [
+        for (final equipment in await inventory)
+          if (equipment.id == gearId && !equipment.isWanted) equipment,
+      ];
+      if (session.isDisposed || available.isEmpty) return;
+      if (isDone) {
+        await gearWrites.pack(available);
+      } else {
+        await gearWrites.unpack(gearId);
+      }
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to tick a trip checklist item from the locked page',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      _showGearError(session);
+    }
   }
 
   Widget _buildList(
@@ -205,6 +287,7 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
     Map<String, bool> packedStates = const {},
     void Function(String, bool)? onTogglePacked,
     void Function(String, bool)? onAddGear,
+    void Function(TripChecklistItem, bool)? onLockedToggle,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,13 +305,14 @@ class _TripChecklistsPanelState extends ConsumerState<TripChecklistsPanel>
             )),
             trip: widget.trip,
             checklist: checklists[i],
-            initiallyExpanded: _justCreatedChecklistIds.contains(
-              checklists[i].id,
-            ),
+            initiallyExpanded:
+                _justCreatedChecklistIds.contains(checklists[i].id) ||
+                _tickedOpenChecklistIds.contains(checklists[i].id),
             held: held,
             writes: _writes,
             packedStates: packedStates,
             onTogglePacked: onTogglePacked,
+            onLockedToggle: onLockedToggle,
             onAddGear: onAddGear == null
                 ? null
                 : (fromSet) => onAddGear(checklists[i].id, fromSet),

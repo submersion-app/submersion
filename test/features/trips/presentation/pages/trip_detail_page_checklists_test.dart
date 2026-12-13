@@ -75,18 +75,82 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('locked, a checklist offers no tick or Add item, and its menu '
-      'only saves it as a template', (tester) async {
+  testWidgets('locked, a checklist offers no Add item, and its menu only '
+      'saves it as a template', (tester) async {
     final harness = await pumpTripPage(tester, checklists: packing);
     await showChecklists(tester);
 
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).onChanged, isNull);
     expect(find.text(l.checklists_addItem), findsNothing);
     expect(find.text(l.checklists_addChecklist), findsNothing);
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
     expect(find.text(l.checklists_menu_saveAsTemplate), findsOneWidget);
     expect(find.text(l.checklists_menu_delete), findsNothing);
+    expect(harness.checklistWrites, isEmpty);
+  });
+
+  // Issue #5666: a tick on a locked page did nothing at all. It unlocks the
+  // page, as a locked tab's Scan does, and the tick waits for Save.
+  testWidgets('locked, a tick unlocks the page and holds the tick until Save', (
+    tester,
+  ) async {
+    final harness = await pumpTripPage(tester, checklists: packing);
+    await showChecklists(tester);
+    expect(find.text(l.forms_save), findsNothing);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.forms_save), findsOneWidget);
+    // The checklist stays open on the tick, with no second tap on its name.
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(harness.checklistWrites, isEmpty);
+
+    await tapText(tester, l.forms_save);
+    expect(harness.save.calls.single.cards, {'checklists'});
+    expect(harness.checklistWrites, ['updateItem Mask done=true']);
+  });
+
+  testWidgets('locked, unticking packed gear unlocks the page and unpacks it '
+      'at Save', (tester) async {
+    const wing = EquipmentItem(
+      id: 'wing',
+      name: 'Travel wing',
+      type: EquipmentType.bcd,
+    );
+    final planned = TripChecklistsHeld(
+      checklists: packing.checklists,
+      items: [
+        TripChecklistItem(
+          id: 'g1',
+          checklistId: 'c1',
+          title: wing.name,
+          equipmentId: wing.id,
+          isDone: true,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      ],
+    );
+    final harness = await pumpTripPage(
+      tester,
+      checklists: planned,
+      packed: const [wing],
+      extraOverrides: [
+        allEquipmentProvider.overrideWith((ref) async => const [wing]),
+      ],
+    );
+    await showChecklists(tester);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.forms_save), findsOneWidget);
+    expect(find.text(l.checklists_toPack), findsOneWidget);
+    expect(harness.gearWrites, isEmpty);
+
+    await tapText(tester, l.forms_save);
+    expect(harness.gearWrites, ['unpack wing']);
     expect(harness.checklistWrites, isEmpty);
   });
 
