@@ -239,6 +239,29 @@ void main() {
       expect(find.textContaining('Unknown Site'), findsNothing);
     });
 
+    // A dive with no number has no "Dive N at Site" label to name its site,
+    // so the site on the date line must stay readable.
+    testWidgets('a row without a dive number still reads its site', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpSection(tester, [
+        Dive(
+          id: 'a',
+          name: 'Deep Dive #3',
+          dateTime: DateTime(2026, 3, 8, 9),
+          site: const DiveSite(id: 's1', name: 'Reef'),
+        ),
+      ]);
+
+      final node = tester.getSemantics(
+        find.bySemanticsLabel(RegExp(r'^Deep Dive #3')),
+      );
+      expect(node.label, contains('Reef'));
+      expect('Deep Dive #3'.allMatches(node.label), hasLength(1));
+      handle.dispose();
+    });
+
     testWidgets('the row reads its name first', (tester) async {
       final handle = tester.ensureSemantics();
       await _pumpSection(tester, [named()]);

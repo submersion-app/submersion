@@ -140,9 +140,11 @@ class BuddySharedDivesSection extends ConsumerWidget {
                                     DiveSiteDateLine(
                                       site: namedTitle?.site,
                                       date: date,
-                                      // The row's label already names the
-                                      // site.
-                                      excludeSiteSemantics: true,
+                                      // A numbered row's label names the
+                                      // site; without a number it is read
+                                      // here.
+                                      excludeSiteSemantics:
+                                          dive.diveNumber != null,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             color: theme
