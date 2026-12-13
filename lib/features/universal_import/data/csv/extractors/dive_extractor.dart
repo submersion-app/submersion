@@ -44,6 +44,7 @@ const _diveFields = <String>[
   'windDirection',
   'cloudCover',
   'precipitation',
+  'weatherConditions',
   'humidity',
   'weatherDescription',
   'diveOperator',

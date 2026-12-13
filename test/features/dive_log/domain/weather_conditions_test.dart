@@ -76,4 +76,13 @@ void main() {
       WeatherCondition.thunderstorm,
     });
   });
+
+  test('parseWeatherConditionDisplayNames reads a CSV cell', () {
+    expect(parseWeatherConditionDisplayNames('Fog; storm, Mist'), {
+      WeatherCondition.fog,
+      WeatherCondition.storm,
+    });
+    expect(parseWeatherConditionDisplayNames(null), isEmpty);
+    expect(parseWeatherConditionDisplayNames(''), isEmpty);
+  });
 }

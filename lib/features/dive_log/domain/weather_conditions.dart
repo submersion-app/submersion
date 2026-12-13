@@ -42,6 +42,20 @@ Set<WeatherCondition> parseWeatherConditionNames(Iterable<String> names) {
   };
 }
 
+/// The conditions a spreadsheet cell names by display name, such as
+/// `Fog; Storm` (the Submersion CSV export's form), split on `;` or `,`;
+/// unknown names are skipped.
+Set<WeatherCondition> parseWeatherConditionDisplayNames(String? text) {
+  if (text == null) return const {};
+  final wanted = {
+    for (final part in text.split(RegExp('[;,]'))) part.trim().toLowerCase(),
+  };
+  return {
+    for (final c in WeatherCondition.values)
+      if (wanted.contains(c.displayName.toLowerCase())) c,
+  };
+}
+
 /// What a forecast's WMO weather code says about the conditions: 45 and 48
 /// are fog, 95 to 99 thunderstorm. Every other code, and no code, says
 /// nothing.
