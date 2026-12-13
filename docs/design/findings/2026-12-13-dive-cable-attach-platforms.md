@@ -42,7 +42,8 @@ what the first change does.
 - Dart waits until the app can show a page (a diver exists, setup is over,
   the navigator is built), as passport links and shared files do. Then:
   - exactly one saved computer has a USB connection this device has used:
-    its download page opens with that connection chosen;
+    its page opens, where the diver starts the download. Nothing starts on
+    its own;
   - otherwise (none, or several): Transfer > Dive Computers opens, where the
     diver picks one or adds one.
   - A download or import already running, or a dive computer page already
