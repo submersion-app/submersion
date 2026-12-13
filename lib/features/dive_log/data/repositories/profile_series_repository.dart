@@ -782,6 +782,22 @@ class ProfileSeriesRepository {
   Future<Set<String>> liveEditIds(String diveId) async =>
       liveEditIdsOf(await getIdentitiesForDive(diveId));
 
+  /// [liveEditIds] for each of [diveIds] that has a live edit, read in
+  /// chunks without the blobs: a backup asks it of every dive it writes.
+  Future<Map<String, Set<String>>> liveEditIdsForDives(
+    List<String> diveIds,
+  ) async {
+    final out = <String, Set<String>>{};
+    for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+      for (final MapEntry(key: diveId, value: series)
+          in (await _identitiesByDive(chunk)).entries) {
+        final editIds = liveEditIdsOf(series);
+        if (editIds.isNotEmpty) out[diveId] = editIds;
+      }
+    }
+    return out;
+  }
+
   /// [liveEditIds] over [series] already read by [getIdentitiesForDive], for
   /// a caller that needs the identities as well (a re-parse, issue #4367).
   static Set<String> liveEditIdsOf(List<ProfileSeriesIdentity> series) =>

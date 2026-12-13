@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
 
@@ -57,7 +58,19 @@ class DiveChildRowRepository {
   /// Writes the columns [values] names on [tankId]. A role set here is the
   /// diver's, whatever a transmitter's name said (issue #2595). False when the
   /// tank has gone.
-  Future<bool> updateTank(String tankId, DiveTanksCompanion values) async {
+  ///
+  /// With [byDiver], the diver chose these values (an agent writing what the
+  /// diver asked for), so each cylinder value the write changes is marked as
+  /// set by hand and a re-parse or resync keeps it (issue #5057). A fill from
+  /// an equipment set or a rule, or an undo, leaves it off: those values are
+  /// not the diver's own, and a mark would stop a parse correcting them. The
+  /// mark is written in the caller's transaction, so it reverts with the
+  /// write.
+  Future<bool> updateTank(
+    String tankId,
+    DiveTanksCompanion values, {
+    bool byDiver = false,
+  }) async {
     final row = await _tank(tankId);
     if (row == null) return false;
     await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
@@ -65,6 +78,11 @@ class DiveChildRowRepository {
           ? values.copyWith(roleSource: const Value(null))
           : values,
     );
+    if (byDiver) {
+      await markCylinderHandSetChanges(_db, [
+        row,
+      ], issueRowClock: _sync.issueRowClock);
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     await _sync.markRecordPending(
       entityType: 'diveTanks',

@@ -43776,6 +43776,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile risincronizzare: il file originale contiene questa immersione più di una volta e questa immersione non registra da quale copia provenga';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Impossibile risincronizzare: l\'immersione è cambiata durante la lettura del file originale, quindi non è stato scritto nulla. Riprova tra poco';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Impossibile risincronizzare: si è verificato un errore imprevisto durante la lettura del file originale';
 

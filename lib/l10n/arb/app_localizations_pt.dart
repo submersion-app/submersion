@@ -43743,6 +43743,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível ressincronizar: o arquivo original contém este mergulho mais de uma vez, e este mergulho não registra de qual cópia veio';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Não foi possível ressincronizar: o mergulho mudou enquanto o arquivo original era lido, por isso nada foi gravado. Tente novamente em instantes';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Não foi possível ressincronizar: ocorreu um erro inesperado ao ler o arquivo original';
 

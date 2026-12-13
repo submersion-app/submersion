@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
@@ -58,6 +60,7 @@ class DiveMergeService {
   final _tankSeries = TankPressureSeriesRepository();
   final _navTracks = NavTrackRepository();
   final _foldLinks = DiveFoldLinks();
+  final _scenarios = DiveScenarioFold();
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -65,9 +68,15 @@ class DiveMergeService {
   /// can later be applied and, if needed, undone.
   Future<DiveMergeSnapshot> captureSnapshot(
     List<String> diveIds,
-    String mergedDiveId,
-  ) async {
-    return DiveMergeSnapshot.capture(_db, diveIds, mergedDiveId);
+    String mergedDiveId, {
+    Map<String, int> foldedDives = const {},
+  }) async {
+    return DiveMergeSnapshot.capture(
+      _db,
+      diveIds,
+      mergedDiveId,
+      foldedDives: foldedDives,
+    );
   }
 
   /// Returns the first non-null [pick] value in chronological order, or
@@ -152,11 +161,15 @@ class DiveMergeService {
   /// is not a valid sequential combine (too few dives, mixed divers, or
   /// overlapping timelines) -- nothing is read from the DB via a snapshot
   /// and nothing is written in that case.
-  Future<DiveMergeOutcome> apply(List<String> diveIds) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.merge,
-    body: () => _applyInner(diveIds),
-  );
+  Future<DiveMergeOutcome> apply(List<String> diveIds) => _applyInner(diveIds);
+
+  /// Runs [body] in one transaction filed under one change log entry
+  /// labelled [label]. The log's context is database-wide, so the entry is
+  /// opened and closed inside the transaction, as a re-parse's is: no other
+  /// writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inEntry(String label, Future<void> Function() body) =>
+      _db.transaction(() => ChangeLogScope.bulk(_db, label: label, body: body));
 
   Future<DiveMergeOutcome> _applyInner(List<String> diveIds) async {
     // Every series this operation will carry across has to decode: it
@@ -203,7 +216,16 @@ class DiveMergeService {
       idGenerator: _uuid.v4,
     );
     final mergedId = result.mergedDive.id;
-    final snapshot = await captureSnapshot(diveIds, mergedId);
+    // Each segment, earliest first as the credits move, by its offset on
+    // the merged timeline.
+    final snapshot = await captureSnapshot(
+      diveIds,
+      mergedId,
+      foldedDives: {
+        for (final d in result.sortedSources)
+          d.id: result.segmentOffsetsSeconds[d.id] ?? 0,
+      },
+    );
     final now = DateTime.now().millisecondsSinceEpoch;
     // The events come across under fresh ids (step 5), and an annotation is
     // held together by its id, so the links in the combined Notes follow
@@ -215,7 +237,7 @@ class DiveMergeService {
       notes: renameAnnotationLinks(result.mergedDive.notes, mergedEventIds),
     );
 
-    await _db.transaction(() async {
+    await _inEntry(ChangeLogLabels.merge, () async {
       // 1. Merged dive + entity-carried children (tanks, weights, custom
       //    fields, profile=[], equipment, tags, dive types).
       await _diveRepo.createDive(mergedDive);
@@ -284,6 +306,18 @@ class DiveMergeService {
       final mergedSourceIds = <String, String>{
         for (final row in snapshot.dataSourceRows) row.id: _uuid.v4(),
       };
+      // Every segment's removed-cylinder record, unioned as sync and split
+      // carry it (issue #5520): createDive writes none, and without it a
+      // resync of the combined dive, or of a half uncombined from it, adds
+      // back a cylinder the diver removed.
+      final removedCylinders = combinedRemovedCylinders([
+        for (final row in chronologicalDiveRows)
+          (record: row.removedCylinders, computerId: row.computerId),
+      ], mergedSourceIds);
+      if (removedCylinders != null) {
+        await (_db.update(_db.dives)..where((t) => t.id.equals(mergedId)))
+            .write(DivesCompanion(removedCylinders: Value(removedCylinders)));
+      }
       // Inserted here rather than at their step-10 slot: a profile series
       // row's sourceId is a real FK and foreign_keys is ON, so the parent
       // rows must land before the samples that reference them.
@@ -750,6 +784,15 @@ class DiveMergeService {
 
       // 12. Move the media links BEFORE deleting sources (they cascade).
       await moveMediaDiveLinks(_db, _sync, snapshot.mediaDiveIds, mergedId);
+      // Their species tags follow the sightings step 9 carried across under
+      // new ids, before the old ones' delete clears the link.
+      await relinkSightingTags(
+        _db,
+        _sync,
+        fromSightingIds: [for (final r in snapshot.sightingRows) r.id],
+        toDiveId: mergedId,
+        now: now,
+      );
 
       // 12b. Documents follow the media to the merged dive (issue #2613).
       await DocumentRepository().reassignOwner(
@@ -762,6 +805,22 @@ class DiveMergeService {
       // (issue #3918).
       await _navTracks.moveLinks(fromDiveIds: diveIds, toDiveId: mergedId);
       await _foldLinks.move(fromDiveIds: diveIds, toDiveId: mergedId, now: now);
+      // Course requirement credits (the earliest segment's per course) and
+      // plan links, which the delete would cascade or clear.
+      await DiveFoldCredits(_db, _sync).move(
+        fromDiveIds: [for (final d in result.sortedSources) d.id],
+        toDiveId: mergedId,
+        now: now,
+      );
+      // 12d. Dive Lab scenarios, which the delete below would cascade away,
+      // along the merged timeline as the sightings are.
+      await _scenarios.move(
+        offsets: {
+          for (final id in diveIds) id: result.segmentOffsetsSeconds[id] ?? 0,
+        },
+        toDiveId: mergedId,
+        now: now,
+      );
 
       // 13. Delete sources through the tombstone-logging path.
       await _diveRepo.bulkDeleteDives(diveIds);
@@ -772,16 +831,12 @@ class DiveMergeService {
   }
 
   /// Restores the source dives exactly and removes the merged dive.
-  Future<void> undo(DiveMergeSnapshot snapshot) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.undoMerge,
-    body: () => _undoInner(snapshot),
-  );
+  Future<void> undo(DiveMergeSnapshot snapshot) => _undoInner(snapshot);
 
   Future<void> _undoInner(DiveMergeSnapshot snapshot) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
-    await _db.transaction(() async {
+    await _inEntry(ChangeLogLabels.undoMerge, () async {
       // Remove the merged dive's own children explicitly, then the dive row
       // itself (tombstone logged so the merge's remote copies are deleted
       // too). Child tables declare ON DELETE CASCADE, but that only fires
@@ -790,6 +845,23 @@ class DiveMergeService {
       // leaving orphaned merge-output rows for the verbatim re-inserts below
       // to collide with.
       final mergedId = snapshot.mergedDiveId;
+      // The scenarios the merge moved, as they stand now: deleting the
+      // merged dive below cascades them away.
+      final scenariosNow = await _scenarios.read([mergedId]);
+      // Its credits and the captured species tags as they stand too, so
+      // what the diver changed since the fold is told from what the fold
+      // left, and kept.
+      final creditsNow = await DiveFoldCredits(
+        _db,
+        _sync,
+      ).readCredits([mergedId]);
+      final tagsNow = await readSightingTagsBeforeUndo(
+        _db,
+        snapshot.speciesTagRows,
+        keptDiveId: mergedId,
+      );
+      // Its findings too, whose dismissals the diver may have changed.
+      final findingsNow = await DiveFoldFindings.read(_db, [mergedId]);
       // Series are tombstoned through the repository (row-level sync), not
       // the raw batch below: a cascade delete from deleteDive further down
       // would remove them without logging a deletion, and the merge's
@@ -1048,6 +1120,36 @@ class DiveMergeService {
         survivingDiveId: mergedId,
       );
       await _foldLinks.restore(snapshot.linkedRows, now: now);
+      // Dive Lab scenarios back on their dives and branch points. The merged
+      // dive is gone, and one saved on it since goes with it.
+      await _scenarios.restore(
+        captured: snapshot.scenarioRows,
+        current: scenariosNow,
+        survivingDiveId: null,
+        offsets: snapshot.foldedDives,
+        now: now,
+      );
+      // Credits, plan links, photo tags' sightings and finding dismissals,
+      // which the merge moved or cascaded away.
+      await DiveFoldCredits(_db, _sync).restore(
+        credits: snapshot.courseCreditRows,
+        creditCourses: snapshot.creditCourses,
+        planLinks: snapshot.planLinks,
+        keptDiveId: mergedId,
+        foldOrder: [...snapshot.foldedDives.keys],
+        keptCreditsBefore: creditsNow,
+        keptDiveSurvives: false,
+        now: now,
+      );
+      await restoreSightingTags(
+        _db,
+        _sync,
+        snapshot.speciesTagRows,
+        keptDiveId: mergedId,
+        before: tagsNow,
+        now: now,
+      );
+      await snapshot.findings.restore(_db, _sync, now: now, since: findingsNow);
     });
 
     SyncEventBus.notifyLocalChange();

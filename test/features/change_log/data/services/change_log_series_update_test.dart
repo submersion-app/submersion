@@ -356,13 +356,16 @@ void main() {
   });
 
   test('the opt-in labels are the removals, the planned dives update, '
-      'a re-parse and a resync', () {
+      'a re-parse, a resync, a split, a merge and its undo', () {
     expect(changeLogSeriesUpdateLabels, {
       ChangeLogLabels.removeSource,
       ChangeLogLabels.removeDuplicateCylinders,
       ChangeLogLabels.updatePlannedDives,
       ChangeLogLabels.reparse,
       ChangeLogLabels.resync,
+      ChangeLogLabels.splitDive,
+      ChangeLogLabels.merge,
+      ChangeLogLabels.undoMerge,
     });
   });
 

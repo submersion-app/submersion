@@ -74,6 +74,35 @@ Future<List<TripDateStretch>> stretchTripsToCoverDives(
   return stretches;
 }
 
+/// Stretches the trip of the dive [before] was read from, when a write
+/// that rewrote the dive from a recording (a resync of its file, a source
+/// promoted after Split or Remove source) moved it to another day. The same
+/// rule as the dive editor's Save ([diveSaveTouchesTrip]): a dive that
+/// stayed on its day leaves a trip it sits outside of alone, so a date the
+/// diver set by hand is never reopened. [before] is the dive row as read
+/// before the write; call it after the write, inside the same transaction.
+/// Opens no transaction and notifies nobody.
+Future<List<TripDateStretch>> stretchTripForMovedDive(
+  AppDatabase db,
+  SyncRepository sync, {
+  required Dive before,
+  required int now,
+}) async {
+  if (before.tripId == null) return const [];
+  final after = await (db.select(
+    db.dives,
+  )..where((t) => t.id.equals(before.id))).getSingleOrNull();
+  if (after == null) return const [];
+  final moved = diveSaveTouchesTrip(
+    tripId: after.tripId,
+    previousTripId: before.tripId,
+    date: wallClockUtcFromMillis(after.diveDateTime),
+    previousDate: wallClockUtcFromMillis(before.diveDateTime),
+  );
+  if (!moved) return const [];
+  return stretchTripsToCoverDives(db, sync, [before.id], now: now);
+}
+
 /// Puts [stretches] back, bound by bound: a bound that no longer holds what
 /// the stretch wrote was edited or stretched further since, and stays. A
 /// trip deleted since is skipped. Opens no transaction and notifies nobody.

@@ -310,6 +310,45 @@ void main() {
       expect((await source('d1-uddf')).entryTime, at(logbookEntry));
       expect((await source('d1-dc')).entryTime, at(shifted));
     });
+
+    test('stretches the trip of a dive moved to another day, and undo '
+        'puts it back', () async {
+      await seedDive('d1');
+      final finding = await seedFinding('d1');
+      final day = DateTime(2026, 7, 1).millisecondsSinceEpoch;
+      await db
+          .into(db.trips)
+          .insert(
+            TripsCompanion.insert(
+              id: 't1',
+              name: 'Trip',
+              startDate: day,
+              endDate: day,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+      await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+        const DivesCompanion(tripId: Value('t1')),
+      );
+      Future<Trip> trip() =>
+          (db.select(db.trips)..where((t) => t.id.equals('t1'))).getSingle();
+
+      // 10:00 plus 16 hours is 02:00 the next day, as a resync that moves
+      // the dive stretches its trip.
+      final result = await executor.shiftTimes(
+        diveIds: ['d1'],
+        offset: const Duration(hours: 16),
+        findingId: finding.id,
+      );
+      expect(
+        (await trip()).endDate,
+        DateTime(2026, 7, 2).millisecondsSinceEpoch,
+      );
+
+      await result.undo!();
+      expect((await trip()).endDate, day);
+    });
   });
 
   group('a dive with no source flagged primary', () {

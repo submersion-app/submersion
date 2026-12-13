@@ -43674,6 +43674,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält diesen Tauchgang mehrfach, und bei diesem Tauchgang ist nicht gespeichert, aus welcher Kopie er stammt';
 
   @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Resynchronisierung fehlgeschlagen: Der Tauchgang wurde geändert, während die Originaldatei gelesen wurde, daher wurde nichts geschrieben. Versuche es gleich noch einmal';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Resynchronisierung fehlgeschlagen: Beim Lesen der Originaldatei ist ein unerwarteter Fehler aufgetreten';
 
