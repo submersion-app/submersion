@@ -177,7 +177,7 @@ void main() {
       expect(
         sections
             .where((s) => s.id != DiveDetailSectionId.notes)
-            .every((s) => s.visible),
+            .every((s) => s.visible == s.id.visibleByDefault),
         isTrue,
       );
     });
@@ -192,14 +192,20 @@ void main() {
       await tester.pumpWidget(_harness(notifier));
       await _openMenu(tester);
 
-      await _tapMenuItem(tester, 'Notes');
+      // In list order: the helper only scrolls down.
       await _tapMenuItem(tester, 'Tags');
+      await _tapMenuItem(tester, 'Notes');
 
       final hidden = notifier.state.diveDetailSections
           .where((s) => !s.visible)
           .map((s) => s.id)
           .toSet();
-      expect(hidden, {DiveDetailSectionId.notes, DiveDetailSectionId.tags});
+      expect(hidden, {
+        DiveDetailSectionId.notes,
+        DiveDetailSectionId.tags,
+        // Off from the start.
+        DiveDetailSectionId.incidents,
+      });
     });
 
     testWidgets('"show all sections" restores visibility, keeping the order', (

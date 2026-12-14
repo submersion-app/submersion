@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -149,7 +150,7 @@ class _AsPlanned extends ConsumerWidget {
     String tankLabel(String? tankId) {
       final tank = tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
-      return tank.name ?? tank.gasMix.name;
+      return tank.name ?? tank.gasMix.localizedName(l10n);
     }
 
     return Column(

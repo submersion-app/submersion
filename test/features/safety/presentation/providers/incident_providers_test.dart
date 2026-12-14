@@ -26,7 +26,11 @@ class _FakeIncidentRepository extends IncidentRepository {
   }
 
   @override
-  Future<List<Incident>> getIncidentsForDive(String diveId) async {
+  Future<List<Incident>> getIncidentsForDive(
+    String diveId, {
+    String? diverId,
+  }) async {
+    queriedDiverId = diverId;
     return incidents.where((i) => i.diveId == diveId).toList();
   }
 }
@@ -90,7 +94,10 @@ void main() {
     ]);
 
     final container = ProviderContainer(
-      overrides: [incidentRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        incidentRepositoryProvider.overrideWithValue(repo),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'kept'),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -99,5 +106,8 @@ void main() {
     );
     expect(result, hasLength(1));
     expect(result.single.diveId, 'dive-9');
+    // Reports are private: another profile's report on a shared dive stays
+    // out, so the query is scoped to the validated diver.
+    expect(repo.queriedDiverId, 'kept');
   });
 }

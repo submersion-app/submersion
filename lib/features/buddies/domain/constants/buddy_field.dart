@@ -149,15 +149,35 @@ enum BuddyField implements EntityField {
 /// generic table infrastructure.
 class BuddyFieldAdapter extends EntityFieldAdapter<BuddyWithCount, BuddyField> {
   static final BuddyFieldAdapter instance = BuddyFieldAdapter._();
-  BuddyFieldAdapter._({CertificationCatalog? catalog})
-    : _catalog = catalog ?? CertificationCatalog.builtInOnly;
+  BuddyFieldAdapter._({
+    CertificationCatalog? catalog,
+    this.levelLabel,
+    this.agencyLabel,
+  }) : _catalog = catalog ?? CertificationCatalog.builtInOnly;
 
   /// An adapter that names custom agencies and levels from [catalog]
   /// (issue #690). The shared [instance] knows built-ins only.
-  factory BuddyFieldAdapter.withCatalog(CertificationCatalog catalog) =>
-      BuddyFieldAdapter._(catalog: catalog);
+  ///
+  /// [levelLabel] and [agencyLabel] name a level or agency id for on-screen
+  /// use, in the active locale (issue #5743); without them the adapter keeps
+  /// the stable English names that export wants.
+  factory BuddyFieldAdapter.withCatalog(
+    CertificationCatalog catalog, {
+    String Function(String levelId)? levelLabel,
+    String Function(String agencyId)? agencyLabel,
+  }) => BuddyFieldAdapter._(
+    catalog: catalog,
+    levelLabel: levelLabel,
+    agencyLabel: agencyLabel,
+  );
 
   final CertificationCatalog _catalog;
+
+  /// On-screen name for a certification level id, or null for English.
+  final String Function(String levelId)? levelLabel;
+
+  /// On-screen name for a certification agency id, or null for English.
+  final String Function(String agencyId)? agencyLabel;
 
   static const List<BuddyField> _allFields = BuddyField.values;
 
@@ -195,9 +215,11 @@ class BuddyFieldAdapter extends EntityFieldAdapter<BuddyWithCount, BuddyField> {
     if (value == null) return kFieldValuePlaceholder;
     return switch (field) {
       BuddyField.certificationLevel =>
-        _catalog.level(value as String).interchangeName,
+        levelLabel?.call(value as String) ??
+            _catalog.level(value as String).interchangeName,
       BuddyField.certificationAgency =>
-        _catalog.agency(value as String).interchangeName,
+        agencyLabel?.call(value as String) ??
+            _catalog.agency(value as String).interchangeName,
       BuddyField.diveCount => (value as int).toString(),
       BuddyField.lastDive => units.formatDate(value as DateTime),
       _ =>

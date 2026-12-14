@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -120,7 +121,7 @@ class LoggedDiveCarryCard extends ConsumerWidget {
                     _Fact(
                       label: tank.name?.isNotEmpty ?? false
                           ? tank.name!
-                          : tank.gasMix.name,
+                          : tank.gasMix.localizedName(l10n),
                       value: units.formatPressure(tank.endPressure),
                     ),
                 ],

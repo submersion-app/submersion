@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
@@ -746,7 +747,10 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         return EntityTableView<BuddyWithCount, BuddyField>(
           entities: buddies,
           idExtractor: (b) => b.buddy.id,
-          adapter: BuddyFieldAdapter.withCatalog(context.certificationCatalog),
+          adapter: localizedBuddyFieldAdapter(
+            context.certificationCatalog,
+            context.l10n,
+          ),
           config: config,
           units: units,
           // A photo is not a sortable text value, so it rides in the row's
