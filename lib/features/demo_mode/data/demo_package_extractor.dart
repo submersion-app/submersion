@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/utils/bounded_output.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 
 /// Unpacks a verified sample logbook package into the demo directory.
@@ -51,7 +52,10 @@ class DemoPackageExtractor {
     await Directory(paths.photosDir).create(recursive: true);
     var written = 0;
     for (final f in files) {
-      final out = BoundedOutput(maxExtractedBytes - written);
+      final out = BoundedOutput(
+        maxExtractedBytes - written,
+        message: 'Sample logbook expands past its limit',
+      );
       f.decompress(out);
       final bytes = out.getBytes();
       written += bytes.length;
@@ -74,37 +78,5 @@ class DemoPackageExtractor {
     if (!isDatabase && !isPhoto) {
       throw FormatException('Unexpected entry in sample logbook: $name');
     }
-  }
-}
-
-/// An in-memory sink that refuses to grow past [limit] bytes, so an entry is
-/// inflated only as far as the package may expand.
-class BoundedOutput extends OutputMemoryStream {
-  BoundedOutput(this.limit);
-
-  final int limit;
-
-  void _room(int bytes) {
-    if (length + bytes > limit) {
-      throw const FormatException('Sample logbook expands past its limit');
-    }
-  }
-
-  @override
-  void writeByte(int value) {
-    _room(1);
-    super.writeByte(value);
-  }
-
-  @override
-  void writeBytes(List<int> bytes, {int? length}) {
-    _room(length ?? bytes.length);
-    super.writeBytes(bytes, length: length);
-  }
-
-  @override
-  void writeStream(InputStream stream) {
-    _room(stream.length);
-    super.writeStream(stream);
   }
 }

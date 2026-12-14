@@ -145,4 +145,97 @@ void main() {
     expect(read.files['sites/site-s2.json'], notUtf8['sites/site-s2.json']);
     expect(read.header.backupId, 'b1');
   });
+
+  Matcher refused(String reason) => throwsA(
+    isA<BackupRefusedError>().having((e) => e.reason, 'reason', reason),
+  );
+
+  // 70000 bytes of one letter: deflates to almost nothing.
+  final big = {...files, 'sites/site-big.json': b('A' * 70000)};
+
+  test('a backup larger than the cap is refused before inflating', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: big,
+      header: header(),
+      key: key,
+    );
+
+    await expectLater(
+      LibraryBackupArchive.read(zip, maxBytes: 65536),
+      refused('tooLarge'),
+    );
+    final read = await LibraryBackupArchive.read(zip, maxBytes: 80000);
+    expect(read.files['sites/site-big.json']!.length, 70000);
+  });
+
+  test('a header larger than its own cap is refused', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: files,
+      header: LibraryBackupHeader(
+        backupId: 'b1',
+        libraryId: 'L',
+        createdAt: DateTime.utc(2026, 10, 12, 9),
+        createdBy: 'm',
+        createdByKey: key.publicKey,
+        appVersion: '1.8.3',
+        automatic: false,
+        note: 'n' * 4096,
+        siteCount: 1,
+        memberCount: 1,
+      ),
+      key: key,
+    );
+
+    await expectLater(
+      LibraryBackupArchive.read(zip, maxHeaderBytes: 2048),
+      refused('tooLarge'),
+    );
+    expect((await LibraryBackupArchive.read(zip)).header.note, hasLength(4096));
+  });
+
+  test('a member that understates its size is stopped at the cap', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: big,
+      header: header(),
+      key: key,
+    );
+    // Every little-endian 70000 (0x00011170) is the member's declared size,
+    // in its local header and its directory entry; claim 10 bytes instead.
+    var patched = 0;
+    for (var i = 0; i + 4 <= zip.length; i++) {
+      if (zip[i] == 0x70 &&
+          zip[i + 1] == 0x11 &&
+          zip[i + 2] == 0x01 &&
+          zip[i + 3] == 0x00) {
+        zip
+          ..[i] = 10
+          ..[i + 1] = 0
+          ..[i + 2] = 0;
+        patched++;
+      }
+    }
+    expect(patched, greaterThanOrEqualTo(2));
+
+    await expectLater(
+      LibraryBackupArchive.read(zip, maxBytes: 65536),
+      refused('tooLarge'),
+    );
+  });
+
+  test('declared sizes that would overflow a sum are refused', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: files,
+      header: header(),
+      key: key,
+    );
+    // Two members claiming 2^62 bytes each sum past any cap without
+    // wrapping, since each is checked against what the cap has left.
+    expect(
+      LibraryBackupArchive.fitsCap([1 << 62, 1 << 62, 1 << 62], 1 << 20),
+      isFalse,
+    );
+    expect(LibraryBackupArchive.fitsCap([-1], 1 << 20), isFalse);
+    expect(LibraryBackupArchive.fitsCap([1 << 19, 1 << 19], 1 << 20), isTrue);
+    expect((await LibraryBackupArchive.read(zip)).files, hasLength(4));
+  });
 }
