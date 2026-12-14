@@ -141,6 +141,10 @@ class CanvasMarker {
   /// table prints such a line as at least one minute.
   final int minutes;
 
+  /// The gas a gas-switch flag names, so the chart can name it in the app
+  /// language (issue #5744); [label] is its English name. Null on stops.
+  final GasMix? gas;
+
   const CanvasMarker(
     this.timeSeconds,
     this.depth,
@@ -148,10 +152,22 @@ class CanvasMarker {
     this.durationSeconds = 0,
     this.isGasSwitchOnly = false,
     this.minutes = 0,
+    this.gas,
   }) : assert(
          durationSeconds == 0 || minutes > 0,
          'A stop held for any time needs the minutes its table line prints',
        );
+}
+
+/// A flag where the plan switches to [change]'s gas.
+CanvasMarker _gasSwitchMarker(PlanBreathingStretch change) {
+  final gas = GasMix(o2: change.fO2 * 100.0, he: change.fHe * 100.0);
+  return CanvasMarker(
+    change.startSeconds.toDouble(),
+    change.startDepthMeters,
+    gas.name,
+    gas: gas,
+  );
 }
 
 /// Everything the chart draws, precomputed from state + outcome.
@@ -329,12 +345,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
         : b.startDepthMeters.compareTo(a.startDepthMeters),
   );
   final gasSwitches = <CanvasMarker>[
-    for (final change in planGasChanges(stretches))
-      CanvasMarker(
-        change.startSeconds.toDouble(),
-        change.startDepthMeters,
-        GasMix(o2: change.fO2 * 100.0, he: change.fHe * 100.0).name,
-      ),
+    for (final change in planGasChanges(stretches)) _gasSwitchMarker(change),
   ];
   if (profile.isNotEmpty && profile.last.depth > 0) {
     // ttsSeconds is relative to the worst-case instant, not an absolute
@@ -452,11 +463,7 @@ PlanCanvasSeries buildCanvasSeries({
     for (final change in planGasChanges(
       planBreathingStretches(outcome.schedule, planTanks: resolvedPlan.tanks),
     ))
-      CanvasMarker(
-        change.startSeconds.toDouble(),
-        change.startDepthMeters,
-        GasMix(o2: change.fO2 * 100.0, he: change.fHe * 100.0).name,
-      ),
+      _gasSwitchMarker(change),
   ];
 
   // The finely-sampled ceiling curve (see PlanEngine._ceilingTrace): a

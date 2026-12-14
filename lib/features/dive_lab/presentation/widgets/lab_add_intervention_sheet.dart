@@ -454,7 +454,7 @@ class _LabAddInterventionSheetState
             for (final t in bailout)
               DropdownMenuItem(
                 value: t.id,
-                child: Text(labTankName(tanks, t.id)),
+                child: Text(labTankName(l10n, tanks, t.id)),
               ),
             DropdownMenuItem(
               value: _kHypothetical,
@@ -565,7 +565,7 @@ class _LabAddInterventionSheetState
             for (final t in tanks)
               DropdownMenuItem(
                 value: t.id,
-                child: Text(labTankName(tanks, t.id)),
+                child: Text(labTankName(l10n, tanks, t.id)),
               ),
             DropdownMenuItem(
               value: _kHypothetical,
@@ -588,7 +588,10 @@ class _LabAddInterventionSheetState
       decoration: InputDecoration(labelText: l10n.diveLab_sheet_cylinder),
       items: [
         for (final t in losable)
-          DropdownMenuItem(value: t.id, child: Text(labTankName(tanks, t.id))),
+          DropdownMenuItem(
+            value: t.id,
+            child: Text(labTankName(l10n, tanks, t.id)),
+          ),
       ],
       onChanged: (v) => setState(() => _loseTankId = v),
     );
