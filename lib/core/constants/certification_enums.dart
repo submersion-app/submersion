@@ -459,6 +459,53 @@ enum CertificationLevel {
   iartIe('IE'),
   iartIdc('IDC'),
   iartDiveGuide('Dive Guide'),
+  // VDST, Verband Deutscher Sporttaucher (issue #5735). VDST's own names from
+  // its DTSA, Spezialkurs and Prüfer rulebooks (status 01.01.2026), kept
+  // untranslated. Cards print the DTSA and the GDL name; the display name
+  // shows both, because older cards show only the DTSA one. The CMAS brevet
+  // each grade includes is in vdst_cmas_equivalents.dart.
+  // Diver grades and the teaching track (the ladder)
+  vdstGrundtauchschein('DTSA Grundtauchschein / GDL Pool Diver'),
+  vdstBasic('DTSA Basic / GDL Basic Diver'),
+  vdstDtsa1('DTSA* / GDL* Sports Diver'),
+  vdstDtsa2('DTSA** / GDL** Advanced Sports Diver'),
+  vdstDtsa3('DTSA*** / GDL*** Dive Leader'),
+  vdstDtsa4('DTSA**** / GDL**** Experienced Diver'),
+  vdstAssistantInstructor(
+    'VDST Assistenztauchlehrer / GDL Assistant Instructor',
+  ),
+  vdstTl1('VDST Tauchlehrer* (TL1) / GDL Instructor*'),
+  vdstTl2('VDST Tauchlehrer** (TL2) / GDL Instructor**'),
+  vdstTl3('VDST Tauchlehrer*** (TL3) / GDL Instructor Trainer'),
+  vdstTl4('VDST Tauchlehrer**** (TL4) / GDL Course Director'),
+  // Gas and tec
+  vdstNitrox1('Nitrox*'),
+  vdstNitrox2('Nitrox**'),
+  vdstNitrox3('Nitrox*** / Accelerated Decompression'),
+  vdstTecBasic('TEC Basic'),
+  vdstTrimix1('Trimix*'),
+  vdstTrimix2('Trimix**'),
+  vdstGasBlender1('Gasmischer*'),
+  vdstGasBlender2('Gasmischer**'),
+  vdstSidemount('Sidemount Taucher*'),
+  // Rebreather
+  vdstScrRec('SCR REC'),
+  vdstCcrBasic('CCR Basic'),
+  vdstCcrRec('CCR REC'),
+  vdstCcrNormoxicTrimix('CCR Normoxic Trimix'),
+  vdstCcrAdvancedTrimix('CCR Advanced Trimix'),
+  // Specialty courses (AK/SK)
+  vdstOrientation('Orientierung'),
+  vdstDiveSafetyRescue('Tauchsicherheit und Rettung'),
+  vdstNightDiving('Nachttauchen'),
+  vdstDrysuit('Trockentauchen'),
+  vdstCurrentDiving('Strömungstauchen'),
+  vdstWreck('Wracktauchen'),
+  vdstCavern('Meeresgrotten / Cavern'),
+  vdstIceDiving('Eistauchen'),
+  vdstScooter('Scooter'),
+  vdstGroupLeading('Gruppenführung'),
+  vdstDeepDiving('Tiefer Tauchen'),
   other('Other');
 
   final String displayName;
@@ -495,7 +542,11 @@ enum CertificationLevel {
     CertificationLevel.ffessmMf1 ||
     CertificationLevel.ffessmMf2 ||
     CertificationLevel.tdiInstructor ||
-    CertificationLevel.tdiInstructorTrainer => true,
+    CertificationLevel.tdiInstructorTrainer ||
+    CertificationLevel.vdstTl1 ||
+    CertificationLevel.vdstTl2 ||
+    CertificationLevel.vdstTl3 ||
+    CertificationLevel.vdstTl4 => true,
     _ => false,
   };
 
@@ -533,7 +584,9 @@ enum CertificationLevel {
         CertificationLevel.iartItp ||
         CertificationLevel.iartIe ||
         CertificationLevel.iartIdc ||
-        CertificationLevel.iartDiveGuide => true,
+        CertificationLevel.iartDiveGuide ||
+        CertificationLevel.vdstDtsa3 ||
+        CertificationLevel.vdstAssistantInstructor => true,
         _ => false,
       };
 }

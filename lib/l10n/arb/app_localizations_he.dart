@@ -4283,6 +4283,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'ריענון IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'ריענון VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'ריענון (ארגונים נוספים)';
 
@@ -4727,6 +4730,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'מקצועי';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'גזים וצלילה טכנית';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'ריברידר';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'קורסי התמחות';
 
   @override
   String get certifications_edit_help_expiryDate =>

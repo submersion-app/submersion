@@ -24,6 +24,11 @@ void main() {
       CertificationLevel.acucInstructorTrainerEvaluator,
       CertificationLevel.danInstructor,
       CertificationLevel.danInstructorTrainer,
+      // VDST teaching track (issue #5735)
+      CertificationLevel.vdstTl1,
+      CertificationLevel.vdstTl2,
+      CertificationLevel.vdstTl3,
+      CertificationLevel.vdstTl4,
     };
     for (final level in CertificationLevel.values) {
       expect(
@@ -33,6 +38,10 @@ void main() {
       );
     }
     // Assistant instructors cannot independently certify.
+    expect(
+      CertificationLevel.vdstAssistantInstructor.isInstructorLevel,
+      isFalse,
+    );
     expect(CertificationLevel.assistantInstructor.isInstructorLevel, isFalse);
     expect(
       CertificationLevel.cmas3StarDiverAssistantInstructor.isInstructorLevel,

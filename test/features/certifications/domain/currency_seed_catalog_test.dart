@@ -75,6 +75,25 @@ void main() {
     );
   });
 
+  test('vdst_refresher covers its own DTSA ladder plus the CMAS star '
+      'ladder VDST borrowed before it had one (issue #5735)', () async {
+    final scope = await scopeOf('vdst_refresher');
+    expect(scope.agencies, {CertificationAgency.vdst});
+    expect(
+      scope.levels,
+      laddersOf(scope.agencies).union(
+        // A VDST card saved before keeps a CMAS star level; it keeps the
+        // activity clock more_agencies_refresher gave it.
+        CertificationLevelCatalog.ladderFor(CertificationAgency.cmas).toSet(),
+      ),
+    );
+  });
+
+  test('more_agencies_refresher no longer lists VDST (issue #5735)', () async {
+    final scope = await scopeOf('more_agencies_refresher');
+    expect(scope.agencies, isNot(contains(CertificationAgency.vdst)));
+  });
+
   test('no refresher matches a dated safety credential', () async {
     for (final id in const [
       'padi_reactivate',
@@ -82,6 +101,7 @@ void main() {
       'generic_refresher',
       'tdi_refresher',
       'iart_refresher',
+      'vdst_refresher',
     ]) {
       final scope = await scopeOf(id);
       expect(
@@ -105,6 +125,7 @@ void main() {
         'generic_refresher',
         'tdi_refresher',
         'iart_refresher',
+        'vdst_refresher',
         'more_agencies_refresher',
       ])
         ...(await scopeOf(id)).agencies,

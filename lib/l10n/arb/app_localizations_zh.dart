@@ -4121,6 +4121,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART 复习课程';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST 复习课程';
+
+  @override
   String get currencyRule_more_agencies_refresher_name => '复习课程（其他机构）';
 
   @override
@@ -4546,6 +4549,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => '专业';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => '气体与技术潜水';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => '循环呼吸器';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => '专项课程';
 
   @override
   String get certifications_edit_help_expiryDate => '不会过期的证书请留空';

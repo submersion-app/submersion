@@ -56,6 +56,13 @@ void main() {
       CertificationLevel.iartIe,
       CertificationLevel.iartIdc,
       CertificationLevel.iartDiveGuide,
+      // VDST dive leader, assistant instructor and TL1-TL4 (issue #5735)
+      CertificationLevel.vdstDtsa3,
+      CertificationLevel.vdstAssistantInstructor,
+      CertificationLevel.vdstTl1,
+      CertificationLevel.vdstTl2,
+      CertificationLevel.vdstTl3,
+      CertificationLevel.vdstTl4,
     };
     for (final level in CertificationLevel.values) {
       expect(

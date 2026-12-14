@@ -4199,6 +4199,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDSTリフレッシュ講習';
+
+  @override
   String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
 
   @override
@@ -4633,6 +4636,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'プロフェッショナル';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'ガスとテクニカル';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'リブリーザー';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'スペシャルティコース';
 
   @override
   String get certifications_edit_help_expiryDate => '有効期限のない認定の場合は空欄にしてください';

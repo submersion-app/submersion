@@ -323,6 +323,58 @@ abstract final class CertificationLevelCatalog {
     CertificationLevel.iartDiveGuide,
   ];
 
+  /// VDST's own ladder (issue #5735), from its DTSA-Ordnung and
+  /// Prüferordnung (status 01.01.2026): the DTSA diver grades, then the
+  /// teaching track. Before this, VDST borrowed [_cmasLadder]; the CMAS
+  /// brevet each grade includes is now an additional credential instead
+  /// (vdst_cmas_equivalents.dart).
+  static const List<CertificationLevel> _vdstLadder = [
+    CertificationLevel.vdstGrundtauchschein,
+    CertificationLevel.vdstBasic,
+    CertificationLevel.vdstDtsa1,
+    CertificationLevel.vdstDtsa2,
+    CertificationLevel.vdstDtsa3,
+    CertificationLevel.vdstDtsa4,
+    CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.vdstTl1,
+    CertificationLevel.vdstTl2,
+    CertificationLevel.vdstTl3,
+    CertificationLevel.vdstTl4,
+  ];
+
+  /// VDST's own specialties (issue #5735): the gas and tec courses, the
+  /// rebreather courses and the specialty courses (AK/SK). Replaces the
+  /// shared [specialties] pool for VDST the same way TDI and IART replace
+  /// it with their own. Other VDST courses stay out; a diver adds them as a
+  /// custom level.
+  static const List<CertificationLevel> _vdstSpecialties = [
+    CertificationLevel.vdstNitrox1,
+    CertificationLevel.vdstNitrox2,
+    CertificationLevel.vdstNitrox3,
+    CertificationLevel.vdstTecBasic,
+    CertificationLevel.vdstTrimix1,
+    CertificationLevel.vdstTrimix2,
+    CertificationLevel.vdstGasBlender1,
+    CertificationLevel.vdstGasBlender2,
+    CertificationLevel.vdstSidemount,
+    CertificationLevel.vdstScrRec,
+    CertificationLevel.vdstCcrBasic,
+    CertificationLevel.vdstCcrRec,
+    CertificationLevel.vdstCcrNormoxicTrimix,
+    CertificationLevel.vdstCcrAdvancedTrimix,
+    CertificationLevel.vdstOrientation,
+    CertificationLevel.vdstDiveSafetyRescue,
+    CertificationLevel.vdstNightDiving,
+    CertificationLevel.vdstDrysuit,
+    CertificationLevel.vdstCurrentDiving,
+    CertificationLevel.vdstWreck,
+    CertificationLevel.vdstCavern,
+    CertificationLevel.vdstIceDiving,
+    CertificationLevel.vdstScooter,
+    CertificationLevel.vdstGroupLeading,
+    CertificationLevel.vdstDeepDiving,
+  ];
+
   /// Core progression ladder for an agency, in rank order. A null agency
   /// (possible on buddies) behaves like [CertificationAgency.other].
   static List<CertificationLevel> ladderFor(CertificationAgency? agency) =>
@@ -341,6 +393,7 @@ abstract final class CertificationLevelCatalog {
         CertificationAgency.acuc => _acucLadder,
         CertificationAgency.dan => _danLadder,
         CertificationAgency.iart => _iartLadder,
+        CertificationAgency.vdst => _vdstLadder,
         CertificationAgency.other || null => _genericLadder,
         final a => _borrowedLadder(a),
       };
@@ -368,6 +421,7 @@ abstract final class CertificationLevelCatalog {
       CertificationAgency.dan => _danSpecialties,
       CertificationAgency.tdi => _tdiSpecialties,
       CertificationAgency.iart => _iartSpecialties,
+      CertificationAgency.vdst => _vdstSpecialties,
       _ => specialties,
     };
     return pool.where((s) => !ladder.contains(s)).toList();

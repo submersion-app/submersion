@@ -10,7 +10,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// (issue #1608).
 ///
 /// Agency-specific proprietary grade names (BSAC, GUE, TDI Extended Range,
-/// ACUC, DAN, and the whole FFESSM federation cursus) keep their own-language names in every
+/// ACUC, DAN, VDST, and the whole FFESSM federation cursus) keep their own-language names in every
 /// locale, the same way the agency acronyms are not translated.
 ///
 /// The switch is exhaustive by enum value, so adding a value is a compile error
@@ -228,7 +228,45 @@ extension CertificationLevelDisplay on CertificationLevel {
     CertificationLevel.iartItp ||
     CertificationLevel.iartIe ||
     CertificationLevel.iartIdc ||
-    CertificationLevel.iartDiveGuide => displayName,
+    CertificationLevel.iartDiveGuide ||
+    // VDST's own course names (issue #5735) are the federation's proper
+    // nouns, kept as printed on the card in every locale.
+    CertificationLevel.vdstGrundtauchschein ||
+    CertificationLevel.vdstBasic ||
+    CertificationLevel.vdstDtsa1 ||
+    CertificationLevel.vdstDtsa2 ||
+    CertificationLevel.vdstDtsa3 ||
+    CertificationLevel.vdstDtsa4 ||
+    CertificationLevel.vdstAssistantInstructor ||
+    CertificationLevel.vdstTl1 ||
+    CertificationLevel.vdstTl2 ||
+    CertificationLevel.vdstTl3 ||
+    CertificationLevel.vdstTl4 ||
+    CertificationLevel.vdstNitrox1 ||
+    CertificationLevel.vdstNitrox2 ||
+    CertificationLevel.vdstNitrox3 ||
+    CertificationLevel.vdstTecBasic ||
+    CertificationLevel.vdstTrimix1 ||
+    CertificationLevel.vdstTrimix2 ||
+    CertificationLevel.vdstGasBlender1 ||
+    CertificationLevel.vdstGasBlender2 ||
+    CertificationLevel.vdstSidemount ||
+    CertificationLevel.vdstScrRec ||
+    CertificationLevel.vdstCcrBasic ||
+    CertificationLevel.vdstCcrRec ||
+    CertificationLevel.vdstCcrNormoxicTrimix ||
+    CertificationLevel.vdstCcrAdvancedTrimix ||
+    CertificationLevel.vdstOrientation ||
+    CertificationLevel.vdstDiveSafetyRescue ||
+    CertificationLevel.vdstNightDiving ||
+    CertificationLevel.vdstDrysuit ||
+    CertificationLevel.vdstCurrentDiving ||
+    CertificationLevel.vdstWreck ||
+    CertificationLevel.vdstCavern ||
+    CertificationLevel.vdstIceDiving ||
+    CertificationLevel.vdstScooter ||
+    CertificationLevel.vdstGroupLeading ||
+    CertificationLevel.vdstDeepDiving => displayName,
     CertificationLevel.other => l10n.enum_certificationLevel_other,
   };
 }

@@ -92,6 +92,39 @@ void main() {
       expect(levels.first, CertificationLevel.iartOpenWaterNitroxDiver);
     });
 
+    test('VDST has its own DTSA ladder in rank order, each level once '
+        '(issue #5735)', () {
+      expect(CertificationLevelCatalog.ladderFor(CertificationAgency.vdst), [
+        CertificationLevel.vdstGrundtauchschein,
+        CertificationLevel.vdstBasic,
+        CertificationLevel.vdstDtsa1,
+        CertificationLevel.vdstDtsa2,
+        CertificationLevel.vdstDtsa3,
+        CertificationLevel.vdstDtsa4,
+        CertificationLevel.vdstAssistantInstructor,
+        CertificationLevel.vdstTl1,
+        CertificationLevel.vdstTl2,
+        CertificationLevel.vdstTl3,
+        CertificationLevel.vdstTl4,
+      ]);
+      final levels = CertificationLevelCatalog.levelsFor(
+        CertificationAgency.vdst,
+      );
+      expect(levels.toSet().length, levels.length);
+      expect(levels, isNot(contains(CertificationLevel.cmas1StarDiver)));
+    });
+
+    test('VDST display names show the DTSA and the GDL name', () {
+      expect(
+        CertificationLevel.vdstDtsa1.displayName,
+        'DTSA* / GDL* Sports Diver',
+      );
+      expect(
+        CertificationLevel.vdstTl3.displayName,
+        'VDST Tauchlehrer*** (TL3) / GDL Instructor Trainer',
+      );
+    });
+
     test('ensure appends an out-of-catalog level before other', () {
       final levels = CertificationLevelCatalog.levelsFor(
         CertificationAgency.cmas,
@@ -154,6 +187,19 @@ void main() {
       expect(specialties, contains(CertificationLevel.iartRebreatherLevel1));
       expect(specialties, isNot(contains(CertificationLevel.wreck)));
       expect(specialties, isNot(contains(CertificationLevel.nitrox)));
+    });
+
+    test('VDST specialties are its own gas, rebreather and specialty '
+        'courses, not the shared cross-agency pool (issue #5735)', () {
+      final specialties = CertificationLevelCatalog.specialtiesFor(
+        CertificationAgency.vdst,
+      );
+      expect(specialties, hasLength(25));
+      expect(specialties, contains(CertificationLevel.vdstNitrox1));
+      expect(specialties, contains(CertificationLevel.vdstCcrBasic));
+      expect(specialties, contains(CertificationLevel.vdstIceDiving));
+      expect(specialties, isNot(contains(CertificationLevel.nitrox)));
+      expect(specialties, isNot(contains(CertificationLevel.wreck)));
     });
 
     test('returns the full specialty set for a ladder with no overlap', () {
@@ -276,8 +322,19 @@ void main() {
 
     test('a CMAS federation borrows the CMAS star ladder', () {
       expect(
-        ladder(CertificationAgency.vdst),
+        ladder(CertificationAgency.susv),
         ladder(CertificationAgency.cmas),
+      );
+    });
+
+    test('VDST no longer borrows it: it has its own (issue #5735)', () {
+      expect(
+        ladder(CertificationAgency.vdst),
+        isNot(ladder(CertificationAgency.cmas)),
+      );
+      expect(
+        ladder(CertificationAgency.vdst).first,
+        CertificationLevel.vdstGrundtauchschein,
       );
     });
 
