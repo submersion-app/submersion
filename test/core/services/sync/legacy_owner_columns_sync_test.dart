@@ -144,6 +144,59 @@ void main() {
     },
   );
 
+  // Issue #5727. An adopted library is authoritative, so a filing this
+  // device removed before the adopt does not keep the library's older peer
+  // from filing the item there.
+  test(
+    'adopting a library folds a column whose link was removed here',
+    () async {
+      await SyncRepository().logDeletion(
+        entityType: 'documentOwnerLinks',
+        recordId: documentOwnerLinkId('x1', 'site', 's1'),
+      );
+      final library = {
+        ...(await serializer.exportData(
+          deviceId: 'peer-dev',
+          deletions: const [],
+        )).data.toJson(),
+        'documents': [
+          await legacyRow('documents', 'x1', {'siteId': 's1'}),
+        ],
+      };
+
+      await buildService().debugAdoptStreaming(const [], const [], [
+        payloadOf(SyncData.fromJson(library)),
+      ]);
+
+      expect(await rows('SELECT id, site_id FROM document_owner_links'), [
+        {'id': documentOwnerLinkId('x1', 'site', 's1'), 'site_id': 's1'},
+      ]);
+    },
+  );
+
+  test('an adopt that fails keeps the tombstones it would replace', () async {
+    final tombstone = documentOwnerLinkId('x1', 'site', 's1');
+    await SyncRepository().logDeletion(
+      entityType: 'documentOwnerLinks',
+      recordId: tombstone,
+    );
+    final dir = await Directory.systemTemp.createTemp('legacy_owner_columns');
+    addTearDown(() => dir.delete(recursive: true));
+
+    await expectLater(
+      buildService().debugAdoptStreaming(
+        [p.join(dir.path, 'missing.json')],
+        const [9000],
+        const [],
+      ),
+      throwsA(anything),
+    );
+
+    expect(await rows('SELECT record_id FROM deletion_log'), [
+      {'record_id': tombstone},
+    ]);
+  });
+
   test("a v429 peer's document row with siteId becomes a site link", () async {
     final payload = payloadOf(
       SyncData(
