@@ -44,6 +44,22 @@ void main() {
       expect(b.certificationLine, 'Advanced Open Water · PADI');
     });
 
+    // "Decompression" and "Assistant Instructor" contain the letters "ssi";
+    // a derived level name names the agency only as a whole word.
+    test('a level name merely containing the agency letters keeps it', () {
+      for (final level in [
+        CertificationLevel.decompression,
+        CertificationLevel.assistantInstructor,
+      ]) {
+        final b = _buddy(
+          level: level.name,
+          agency: CertificationAgency.ssi.name,
+          title: level.displayName,
+        );
+        expect(b.certificationLine, '${level.displayName} · SSI');
+      }
+    });
+
     test('custom name with a real agency keeps the agency', () {
       final b = _buddy(
         level: CertificationLevel.diveMaster.name,
