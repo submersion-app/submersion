@@ -75,10 +75,11 @@ void main() {
   ) async {
     await _pump(tester, trackRuns: _runs);
     // The untyped line layer is the dotted drift line; the typed one is the
-    // track. Both must survive, each over its own edge layer.
+    // track. Both must survive. Only the track has an edge layer: the drift
+    // line carries its edge itself, so no solid stripe covers the track.
     expect(trackLineLayers(), findsOneWidget);
     expect(trackLineLayers<int>(), findsOneWidget);
-    expect(trackUnderlayLayers(), findsNWidgets(2));
+    expect(trackUnderlayLayers(), findsOneWidget);
   });
 
   testWidgets('handles an empty run list without throwing', (tester) async {

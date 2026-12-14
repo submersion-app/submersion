@@ -129,7 +129,9 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
             allPoints.addAll(geometry);
             // The selected track in the track colour with both edges; the
             // rest muted, thin and on the light edge alone, so the
-            // selection is the one that reads.
+            // selection is the one that reads. The selected track carries
+            // its dark edge itself, so the edge is drawn just before it,
+            // above the unselected tracks, and none of them cuts through it.
             final points = [
               for (final p in geometry) LatLng(p.latitude, p.longitude),
             ];
@@ -139,6 +141,7 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
                   ? MapTrackColors.track
                   : MapTrackColors.inactive,
               strokeWidth: isSelected ? _selectedWidth : _unselectedWidth,
+              edge: isSelected ? MapTrackEdge.dark : MapTrackEdge.none,
               hitValue: item.selectionKey,
             );
             if (isSelected) {
@@ -236,9 +239,13 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
                   strokeWidth: _unselectedWidth,
                   darkEdge: false,
                 ),
-                ...MapTrackStyle.underlay([
-                  ?selected?.points,
-                ], strokeWidth: _selectedWidth),
+                // The selected track's light edge, outside the dark edge it
+                // carries itself.
+                ...MapTrackStyle.underlay(
+                  [?selected?.points],
+                  strokeWidth: _selectedWidth + MapTrackStyle.edgeWidth * 2,
+                  darkEdge: false,
+                ),
               ],
             ),
             PolylineLayer<String>(

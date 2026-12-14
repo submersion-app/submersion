@@ -275,28 +275,23 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
               mode: TrackColorMode.uniform,
               strokeWidth: 3.0,
             ),
-          if (entry != null && exit != null) ...[
+          if (entry != null && exit != null)
             // A fixed dark line on a light edge, so it reads on every tile
-            // style in light and dark mode alike.
-            PolylineLayer(
-              key: MapTrackStyle.underlayKey,
-              polylines: MapTrackStyle.underlay(
-                [_driftPoints(entry, exit)],
-                strokeWidth: 3.0,
-                darkEdge: false,
-              ),
-            ),
+            // style in light and dark mode alike. The line carries the edge
+            // itself rather than over an underlay layer: flutter_map rings
+            // each dot of a dotted line with its border, where an underlay
+            // would be a solid white stripe laid over the surface track.
             PolylineLayer(
               polylines: [
                 MapTrackStyle.line(
                   points: _driftPoints(entry, exit),
                   strokeWidth: 3.0,
                   color: MapTrackColors.driftLine,
+                  edge: MapTrackEdge.light,
                   pattern: const StrokePattern.dotted(),
                 ),
               ],
             ),
-          ],
           MarkerLayer(markers: markers),
           const MapAttribution(),
         ],

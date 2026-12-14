@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Colour key for the active track colorization mode.
@@ -54,14 +56,31 @@ class TrackColorLegend extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  key: const ValueKey('track-legend-ramp'),
-                  height: 10,
-                  child: Row(
-                    children: [
-                      for (final color in colors)
-                        Expanded(child: ColoredBox(color: color)),
-                    ],
+                // Outlined in the dark edge every track line has on the map:
+                // the light ends of the ramps would otherwise fade into a
+                // light card, as they would into light tiles without it.
+                DecoratedBox(
+                  key: const ValueKey('track-legend-ramp-edge'),
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: MapTrackColors.casing,
+                      width: MapTrackStyle.edgeWidth,
+                    ),
+                  ),
+                  child: SizedBox(
+                    key: const ValueKey('track-legend-ramp'),
+                    height: 10,
+                    child: Row(
+                      // Stretched: a ColoredBox with no child takes the
+                      // smallest height it is allowed, and a Row's default
+                      // centring allows zero, which drew no swatches at all.
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final color in colors)
+                          Expanded(child: ColoredBox(color: color)),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),

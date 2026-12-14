@@ -172,15 +172,14 @@ void main() {
       expect(underlay.key, MapTrackStyle.underlayKey);
       expect(lines, isA<PolylineLayer<int>>());
 
-      final edges = (underlay as PolylineLayer).polylines;
-      // One light and one dark edge, each along the whole track, with the
-      // shared point kept once.
-      expect(edges, hasLength(2));
-      for (final edge in edges) {
-        expect(edge.points, hasLength(5));
-        expect(edge.points.first.latitude, closeTo(-0.002, 1e-9));
-        expect(edge.points.last.latitude, closeTo(0.002, 1e-9));
-      }
+      // One line of edges along the whole track, with the shared point kept
+      // once: the dark edge, with the light edge as its border.
+      final edge = (underlay as PolylineLayer).polylines.single;
+      expect(edge.points, hasLength(5));
+      expect(edge.points.first.latitude, closeTo(-0.002, 1e-9));
+      expect(edge.points.last.latitude, closeTo(0.002, 1e-9));
+      expect(edge.color, MapTrackColors.casing);
+      expect(edge.borderColor, MapTrackColors.halo);
       expect((lines as PolylineLayer<int>).polylines, hasLength(2));
     });
 

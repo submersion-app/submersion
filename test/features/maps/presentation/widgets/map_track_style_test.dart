@@ -34,40 +34,52 @@ void main() {
       expect(line.pattern, pattern);
       expect(line.points, _points);
     });
+
+    test('a line in one piece can carry its dark edge itself', () {
+      final line = MapTrackStyle.line<int>(
+        points: _points,
+        strokeWidth: 4,
+        edge: MapTrackEdge.dark,
+      );
+      expect(line.borderColor, MapTrackColors.casing);
+      expect(line.borderStrokeWidth, MapTrackStyle.edgeWidth * 2);
+    });
+
+    test('a line in one piece can carry its light edge itself', () {
+      final line = MapTrackStyle.line<int>(
+        points: _points,
+        strokeWidth: 3,
+        color: MapTrackColors.driftLine,
+        edge: MapTrackEdge.light,
+        pattern: const StrokePattern.dotted(),
+      );
+      expect(line.borderColor, MapTrackColors.halo);
+      expect(line.borderStrokeWidth, MapTrackStyle.haloWidth * 2);
+    });
   });
 
   group('MapTrackStyle.underlay', () {
-    test('draws a light edge, then a dark edge, along each stretch', () {
+    test('draws each stretch once: the dark edge, with the light edge as its '
+        'border', () {
       final underlay = MapTrackStyle.underlay([_points], strokeWidth: 4);
-      expect(underlay, hasLength(2));
-
-      final [halo, casing] = underlay;
-      expect(halo.color, MapTrackColors.halo);
-      expect(
-        halo.strokeWidth,
-        4 + MapTrackStyle.edgeWidth * 2 + MapTrackStyle.haloWidth * 2,
-      );
-      expect(casing.color, MapTrackColors.casing);
-      expect(casing.strokeWidth, 4 + MapTrackStyle.edgeWidth * 2);
-      for (final edge in underlay) {
-        expect(edge.points, _points);
-        expect(edge.hitValue, isNull);
-        expect(edge.borderStrokeWidth, 0);
-      }
+      final edge = underlay.single;
+      expect(edge.points, _points);
+      expect(edge.color, MapTrackColors.casing);
+      expect(edge.strokeWidth, 4 + MapTrackStyle.edgeWidth * 2);
+      expect(edge.borderColor, MapTrackColors.halo);
+      expect(edge.borderStrokeWidth, MapTrackStyle.haloWidth * 2);
+      expect(edge.hitValue, isNull);
     });
 
-    test('puts every light edge below every dark edge, so where two '
-        'stretches cross, both dark edges stay on top', () {
+    test('gives every stretch the same style, so flutter_map draws all the '
+        'light edges before any dark one and both dark edges stay on top '
+        'where two stretches cross', () {
       final underlay = MapTrackStyle.underlay([
         _points,
         _other,
       ], strokeWidth: 4);
-      expect(underlay.map((p) => p.color), [
-        MapTrackColors.halo,
-        MapTrackColors.halo,
-        MapTrackColors.casing,
-        MapTrackColors.casing,
-      ]);
+      expect(underlay, hasLength(2));
+      expect(underlay[0].renderHashCode, underlay[1].renderHashCode);
     });
 
     test('without the dark edge, draws only a light edge by the line', () {
@@ -76,9 +88,9 @@ void main() {
         strokeWidth: 2,
         darkEdge: false,
       );
-      expect(underlay, hasLength(1));
       expect(underlay.single.color, MapTrackColors.halo);
       expect(underlay.single.strokeWidth, 2 + MapTrackStyle.haloWidth * 2);
+      expect(underlay.single.borderStrokeWidth, 0);
     });
 
     test('skips an empty stretch', () {
@@ -86,8 +98,7 @@ void main() {
         const <LatLng>[],
         _points,
       ], strokeWidth: 3);
-      expect(underlay, hasLength(2));
-      expect(underlay.every((p) => p.points == _points), isTrue);
+      expect(underlay.single.points, _points);
     });
 
     test('draws nothing for no stretches', () {
