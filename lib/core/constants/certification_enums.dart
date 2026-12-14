@@ -488,7 +488,7 @@ enum CertificationLevel {
   vdstSidemount('GDL Sidemount Diver*'),
   // Rebreather
   vdstScrRec('GDL SCR REC Diver'),
-  vdstCcrBasic('GDL CCR BASIC Diver'),
+  vdstCcrBasic('GDL CCR Basic Diver'),
   vdstCcrRec('GDL CCR REC Diver'),
   vdstCcrNormoxicTrimix('GDL CCR Normoxic Trimix Diver'),
   vdstCcrAdvancedTrimix('GDL CCR Advanced Trimix Diver'),

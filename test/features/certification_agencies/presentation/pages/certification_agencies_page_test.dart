@@ -369,7 +369,7 @@ void main() {
 
       expect(find.text('GDL* Sports Diver'), findsOneWidget);
       expect(find.text('GDL Trimix Diver'), findsOneWidget);
-      expect(find.text('GDL CCR BASIC Diver'), findsOneWidget);
+      expect(find.text('GDL CCR Basic Diver'), findsOneWidget);
       expect(find.text('GDL Ice Diver'), findsOneWidget);
       expect(find.text('GDL Medical Instructor'), findsOneWidget);
       expect(find.text('GDL Environmental Instructor**'), findsOneWidget);
