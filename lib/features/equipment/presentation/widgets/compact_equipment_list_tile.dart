@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_owner_sections.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tile_end_labels.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
@@ -23,10 +27,12 @@ const EdgeInsetsGeometry kFramedCompactEquipmentTileMargin =
 /// Two-line compact card for the equipment list (issue #5542), laid out like
 /// the compact site and dive cards.
 ///
-/// Line 1: the name, then the type at the line's end.
+/// Line 1: the name, an owner icon on another profile's gear, then the type
+/// at the line's end.
 /// Line 2: the brand and model (or the list's own label), then the one
 /// badge: service, condition, firmware, status or where the item is kept.
-/// There is no avatar, and no tags or chips, as on the other compact cards.
+/// There is no avatar, and no tags or chips, as on the other compact cards;
+/// the owner icon stands in for the detailed card's owner chip.
 class CompactEquipmentListTile extends ConsumerWidget {
   const CompactEquipmentListTile({
     super.key,
@@ -83,6 +89,12 @@ class CompactEquipmentListTile extends ConsumerWidget {
     );
     final detail =
         label?.subtitle ?? (item.fullName != item.name ? item.fullName : null);
+    // Another profile's gear shared with this one marks its owner (#2046).
+    final hasOwner = showsOwnerChip(
+      item,
+      ref.watch(validatedCurrentDiverIdProvider).value,
+      multipleDivers: ref.watch(hasMultipleDiversProvider),
+    );
 
     return EntityListItem(
       layout: EntityListItemLayout.compact,
@@ -109,13 +121,23 @@ class CompactEquipmentListTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   EquipmentEndAlignedLine(
-                    lead: Text(
-                      item.name,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    lead: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.name,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (hasOwner) ...[
+                          const SizedBox(width: Spacing.s6),
+                          EquipmentOwnerIcon(ownerId: item.diverId),
+                        ],
+                      ],
                     ),
                     end: ends.type,
                   ),

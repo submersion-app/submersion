@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -31,7 +33,12 @@ void main() {
     status: EquipmentStatus.retired,
   );
 
-  Future<void> pump(WidgetTester tester, EquipmentItem item) async {
+  Future<void> pump(
+    WidgetTester tester,
+    EquipmentItem item, {
+    List<Diver>? divers,
+    String? activeDiverId,
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 600);
     addTearDown(tester.view.reset);
@@ -44,6 +51,11 @@ void main() {
           ),
           activeEquipmentProvider.overrideWith((ref) async => [item]),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          if (divers != null)
+            allDiversProvider.overrideWith((ref) async => divers),
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => activeDiverId,
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -125,5 +137,77 @@ void main() {
       isSemantics(isButton: true, hasTapAction: true),
     );
     semantics.dispose();
+  });
+
+  group('owner icon on shared gear (issue #2046)', () {
+    final t = DateTime(2026, 1, 1);
+    final divers = [
+      Diver(id: 'me', name: 'Eric', createdAt: t, updatedAt: t),
+      Diver(id: 'wife', name: 'Dana', createdAt: t, updatedAt: t),
+    ];
+    const hers = EquipmentItem(
+      id: 'spare',
+      name: 'Spare regulator',
+      type: EquipmentType.regulator,
+      diverId: 'wife',
+    );
+    const mine = EquipmentItem(
+      id: 'mine',
+      name: 'My regulator',
+      type: EquipmentType.regulator,
+      diverId: 'me',
+    );
+    const icon = ValueKey('equipment-owner-icon-wife');
+
+    testWidgets('marks another profile\'s gear after the name', (tester) async {
+      await pump(tester, hers, divers: divers, activeDiverId: 'me');
+      expect(find.byKey(icon), findsOneWidget);
+      final name = tester.getRect(find.text('Spare regulator'));
+      final mark = tester.getRect(find.byKey(icon));
+      expect(mark.left, greaterThanOrEqualTo(name.right));
+      expect(mark.right, lessThan(tester.getRect(find.text('Regulator')).left));
+      expect(mark.center.dy, inInclusiveRange(name.top, name.bottom));
+    });
+
+    testWidgets('names the owner in a tooltip and to a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, hers, divers: divers, activeDiverId: 'me');
+      expect(
+        tester
+            .widget<Tooltip>(
+              find.ancestor(
+                of: find.byKey(icon),
+                matching: find.byType(Tooltip),
+              ),
+            )
+            .message,
+        'Dana',
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Spare regulator[\\s\\S]*Owned by Dana')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('leaves the diver\'s own gear unmarked', (tester) async {
+      await pump(tester, mine, divers: divers, activeDiverId: 'me');
+      expect(
+        find.byKey(const ValueKey('equipment-owner-icon-me')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('marks nothing with a single profile', (tester) async {
+      await pump(
+        tester,
+        hers,
+        divers: divers.take(1).toList(),
+        activeDiverId: 'me',
+      );
+      expect(find.byKey(icon), findsNothing);
+    });
   });
 }

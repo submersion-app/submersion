@@ -42,3 +42,34 @@ class EquipmentOwnerChip extends ConsumerWidget {
     );
   }
 }
+
+/// The compact form of [EquipmentOwnerChip] (issue #5542): a small person
+/// icon for a one-line card, like the shared icon on a compact site card.
+/// The owner's name shows in a tooltip and is read out.
+class EquipmentOwnerIcon extends ConsumerWidget {
+  final String? ownerId;
+
+  const EquipmentOwnerIcon({super.key, required this.ownerId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final names = ref.watch(diverNamesByIdProvider).value ?? const {};
+    final name =
+        (ownerId == null ? null : names[ownerId]) ??
+        l10n.equipment_owner_unknown;
+    return Semantics(
+      label: l10n.equipment_ownerChip_semanticLabel(name),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: name,
+        child: Icon(
+          Icons.person_outline,
+          key: ValueKey('equipment-owner-icon-$ownerId'),
+          size: 16,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
