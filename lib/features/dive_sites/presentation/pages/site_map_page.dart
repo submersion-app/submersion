@@ -26,7 +26,9 @@ import 'package:submersion/features/maps/presentation/widgets/map_camera_animato
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
@@ -299,6 +301,8 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
             ),
             children: [
               const SubmersionMapLayers(overlays: MapOverlayScope.all),
+              // The lakes of the 3D lake map, below the site markers.
+              if (lakeMapOffered) const LakeOutlineLayer(),
               // Depth overlay for the selected site: same layer the
               // master-detail map and site detail render, so the app-bar
               // toggle actually shows something on this page too.
