@@ -672,12 +672,6 @@ extension RungsFromV340 on AppDatabase {
     if (from < 434) await _assertRegulatorSuggestionColumn();
     if (from < 434) await reportProgress();
 
-    // v435 (issue #5534): dive_plans.overhead_json, the overhead (cave)
-    // settings of an open-circuit plan. Additive and nullable, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 435: main
-    // holds 434, and 431 stays with #5419, which claimed it too.
-    if (from < 435) await _assertPlanOverheadColumn();
-    if (from < 435) await reportProgress();
     // v436 (issue #5582): a switch that only declares the gas a dive starts
     // on, which a file import and a resync stored at the first sample (a
     // Subsurface gaschange, another program's first-waypoint switchmix), is
@@ -727,5 +721,14 @@ extension RungsFromV340 on AppDatabase {
     // 442: main holds 441 (#5578) and open work (#5647) claims 438.
     if (from < 442) await _assertUndatedTripsSchema();
     if (from < 442) await reportProgress();
+
+    // v444 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 435, which main passed while this was open: a database at 442 never
+    // runs a rung below it. Numbered 444: main holds 442 and open work
+    // claims 443.
+    if (from < 444) await _assertPlanOverheadColumn();
+    if (from < 444) await reportProgress();
   }
 }

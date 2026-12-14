@@ -83,3 +83,20 @@ List<PlanSegment> withoutOverheadSegments(List<PlanSegment> segments) {
   if (own.length == segments.length) return own;
   return [for (var i = 0; i < own.length; i++) own[i].copyWith(order: i)];
 }
+
+/// The generated segment id [id] renamed for the plan [planId]: the same
+/// piece of the exit (`-exit-n`) or of a return (`-back-<marker id>-n`)
+/// under this plan's own prefix, so it stays generated and a return keeps
+/// its marker; null when [id] names no such piece. A plan id is a UUID, so
+/// the first `-exit-` or `-back-` after the prefix starts the piece.
+String? overheadSegmentIdFor(String id, String planId) {
+  if (!id.startsWith(overheadSegmentIdPrefix)) return null;
+  final rest = id.substring(overheadSegmentIdPrefix.length);
+  final starts = [
+    for (final piece in const ['-exit-', '-back-'])
+      if (rest.indexOf(piece) case final at when at > 0) at,
+  ];
+  if (starts.isEmpty) return null;
+  final at = starts.reduce((a, b) => a < b ? a : b);
+  return '$overheadSegmentIdPrefix$planId${rest.substring(at)}';
+}

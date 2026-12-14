@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 442;
+  static const int currentSchemaVersion = 444;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2083,11 +2083,6 @@ class AppDatabase extends _$AppDatabase {
     // Defaulted on, no backfill; the floor does not move. Numbered 434: open
     // work claims 431 (#5419, #5536) and 433 (#5570).
     434,
-    // v435: dive_plans.overhead_json, the overhead (cave) settings of an
-    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
-    // the floor does not move. Numbered 435: main holds 434, and 431 stays
-    // with #5419, which claimed it too.
-    435,
     // v436: the switches that only declare the gas a dive starts on, which
     // a file import stored at the first sample, are removed (issue #5582).
     // Data only, so the floor does not move. Numbered 436: open work claims
@@ -2115,6 +2110,12 @@ class AppDatabase extends _$AppDatabase {
     // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
     // Numbered 442: main holds 441 (#5578) and open work (#5647) claims 438.
     442,
+    // v444: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Renumbered from 435, which main passed while
+    // this was open: a database at 442 would never run a rung below it.
+    // Numbered 444: main holds 442 and open work claims 443.
+    444,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

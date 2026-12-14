@@ -171,7 +171,29 @@ void main() {
     // Plan b carries plan a's generated segments, as a copy made by hand
     // would: their ids are taken, and a plain new id would make them b's
     // own way in.
-    final a = _cavePlan('a');
+    // Built at a 10 m/min descent, not the planner's default 18, with the
+    // way in's first leg split at that rate: a cache built again at the
+    // defaults would time it differently.
+    final own = withoutOverheadSegments(_cavePlan('a').segments);
+    final a = withOverheadSegments(
+      _cavePlan('a').copyWith(
+        segments: [
+          own.first.copyWith(splitAtConfiguredRate: true),
+          ...own.skip(1),
+        ],
+      ),
+      descentRate: 10,
+    );
+    expect(
+      withOverheadSegments(a).segments
+          .where(isOverheadGeneratedSegment)
+          .map((s) => s.durationSeconds),
+      isNot(
+        a.segments
+            .where(isOverheadGeneratedSegment)
+            .map((s) => s.durationSeconds),
+      ),
+    );
     final reused = a.copyWith(
       id: 'b',
       segments: [
@@ -197,5 +219,24 @@ void main() {
       isTrue,
     );
     expect(b.segments.length, withOverheadSegments(b).segments.length);
+    // The cache comes through as built, at whatever rates its caller used,
+    // only renamed: each piece keeps its time and a return its marker.
+    final given = a.segments.where(isOverheadGeneratedSegment).toList();
+    final kept = b.segments.where(isOverheadGeneratedSegment).toList();
+    expect(
+      [for (final s in kept) s.durationSeconds],
+      [for (final s in given) s.durationSeconds],
+    );
+    expect(
+      [for (final s in kept) s.id],
+      [
+        for (final s in given)
+          s.id.replaceFirst(
+            '${overheadSegmentIdPrefix}a-',
+            '${overheadSegmentIdPrefix}b-',
+          ),
+      ],
+    );
+    expect(kept.map((s) => overheadReturnMarkerId(s, 'b')), contains('m2'));
   });
 }

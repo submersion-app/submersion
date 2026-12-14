@@ -377,25 +377,43 @@ class DivePlanRepository {
                     .get())
               r.id,
           };
-    if (takenTanks.isEmpty && takenSegments.isEmpty) return plan;
+    // Generated segments named for another plan, as a copy made outside
+    // [duplicatePlan] carries them, whether or not that plan still holds
+    // their ids: they are this plan's cache (issue #5534).
+    final ownGenerated = '$overheadSegmentIdPrefix${plan.id}-';
+    final foreign = {
+      for (final s in plan.segments)
+        if (isOverheadGeneratedSegment(s) && !s.id.startsWith(ownGenerated))
+          s.id,
+    };
+    if (takenTanks.isEmpty && takenSegments.isEmpty && foreign.isEmpty) {
+      return plan;
+    }
 
     _log.warning(
       'Plan ${plan.id} reuses ${takenTanks.length} tank and '
-      '${takenSegments.length} segment ids another plan holds; '
+      '${takenSegments.length} segment ids another plan holds, and carries '
+      '${foreign.length} generated segments named for another plan; '
       'saving them under new ids',
     );
     final tankIdMap = {for (final id in takenTanks) id: _uuid.v4()};
     // A generated segment is never given a plain new id, which would make
-    // it the diver's own: the cache is built again for this plan instead,
-    // its ids carrying this plan's (issue #5534).
-    final generatedTaken = plan.segments.any(
-      (s) => takenSegments.contains(s.id) && isOverheadGeneratedSegment(s),
-    );
-    final segmentIdMap = {
-      for (final s in plan.segments)
-        if (takenSegments.contains(s.id) && !isOverheadGeneratedSegment(s))
-          s.id: _uuid.v4(),
-    };
+    // it the diver's own: it is renamed under this plan's id, as built, at
+    // the rates its caller resolved, a return keeping its marker. One whose
+    // id names no piece of the route has the cache built again instead
+    // (issue #5534).
+    var rebuild = false;
+    final segmentIdMap = <String, String>{};
+    for (final s in plan.segments) {
+      if (!takenSegments.contains(s.id) && !foreign.contains(s.id)) continue;
+      if (!isOverheadGeneratedSegment(s)) {
+        segmentIdMap[s.id] = _uuid.v4();
+      } else if (overheadSegmentIdFor(s.id, plan.id) case final renamed?) {
+        segmentIdMap[s.id] = renamed;
+      } else {
+        rebuild = true;
+      }
+    }
     // An overhead marker names the segment it follows: it moves with it
     // (issue #5534).
     final overhead = plan.overhead;
@@ -417,7 +435,7 @@ class DivePlanRepository {
               ],
             ),
     );
-    return generatedTaken ? withOverheadSegments(remapped) : remapped;
+    return rebuild ? withOverheadSegments(remapped) : remapped;
   }
 
   /// Returns [plan] carrying the diver it is stored for (issue #4074).
