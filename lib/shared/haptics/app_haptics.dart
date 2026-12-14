@@ -45,9 +45,20 @@ class AppHaptics {
   /// edge.
   void selection() => _fire(HapticFeedback.selectionClick);
 
-  /// A dragged thumb crossed a marked boundary or reached an end: a detent,
-  /// a step firmer than [selection].
-  void detent() => _fire(HapticFeedback.lightImpact);
+  /// A dragged thumb passed one entry: a clear but short click, firm enough
+  /// to be felt as a pulse when repeated.
+  void pulse() => _fire(HapticFeedback.lightImpact);
+
+  /// A dragged thumb crossed a marked boundary or reached an end: the
+  /// firmest single feedback, so it stands out from [pulse]. Android ranks
+  /// its feedback constants differently from iOS: its strongest is the long
+  /// press one behind `HapticFeedback.vibrate`, while on iOS that is a
+  /// long system buzz and `heavyImpact` is the firm one.
+  void detent() => _fire(
+    defaultTargetPlatform == TargetPlatform.android
+        ? HapticFeedback.vibrate
+        : HapticFeedback.heavyImpact,
+  );
 
   /// An action was carried out: copied, lifted, refreshed, deleted.
   void confirm() => _fire(HapticFeedback.mediumImpact);

@@ -47,7 +47,7 @@ void main() {
       expect(recorded, [Haptic.medium]);
     });
 
-    testWidgets('each entry within a bucket ticks finely', (tester) async {
+    testWidgets('each entry within a bucket pulses', (tester) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
@@ -56,24 +56,24 @@ void main() {
       haptics.moved(12, 13);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.selection]);
+      expect(recorded, [Haptic.light, Haptic.light]);
     });
 
     testWidgets('a fast drag pulses instead of buzzing', (tester) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
-      // Ten entries in 100 ms: a tick at 0 and at 70 ms, the rest dropped.
-      for (var slot = 11; slot < 20; slot++) {
+      // Nine entries in 90 ms: a pulse at 0, 40 and 80 ms, the rest dropped.
+      for (var slot = 20; slot < 29; slot++) {
         haptics.moved(slot, slot + 1);
         now += const Duration(milliseconds: 10);
       }
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.selection]);
+      expect(recorded, [Haptic.light, Haptic.light, Haptic.light]);
     });
 
-    testWidgets('crossing a boundary gives a firmer detent, either way', (
+    testWidgets('crossing a boundary gives a firm detent, either way', (
       tester,
     ) async {
       final recorded = recordHaptics();
@@ -84,7 +84,21 @@ void main() {
       haptics.moved(10, 9);
       await tester.pump();
 
-      expect(recorded, [Haptic.light, Haptic.light]);
+      expect(recorded, [Haptic.vibrate, Haptic.vibrate]);
+    });
+
+    testWidgets('the pulse pauses after a detent', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(9, 10);
+      now += const Duration(milliseconds: 60);
+      haptics.moved(10, 11);
+      now = ScrubberHaptics.detentHold;
+      haptics.moved(11, 12);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate, Haptic.light]);
     });
 
     testWidgets('a boundary right after an entry tick waits for its gap', (
@@ -100,7 +114,7 @@ void main() {
       haptics.moved(19, 20);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.light]);
+      expect(recorded, [Haptic.light, Haptic.vibrate]);
     });
 
     testWidgets('a jump over several boundaries gives one detent', (
@@ -112,7 +126,7 @@ void main() {
       haptics.moved(5, 35);
       await tester.pump();
 
-      expect(recorded, [Haptic.light]);
+      expect(recorded, [Haptic.vibrate]);
     });
 
     testWidgets('reaching either end gives a detent, even inside the gap', (
@@ -127,7 +141,7 @@ void main() {
       haptics.moved(3, 0);
       await tester.pump();
 
-      expect(recorded, [Haptic.light, Haptic.light, Haptic.light]);
+      expect(recorded, [Haptic.vibrate, Haptic.vibrate, Haptic.vibrate]);
     });
 
     testWidgets('unsorted boundaries work too', (tester) async {
@@ -137,7 +151,7 @@ void main() {
       haptics.moved(15, 25);
       await tester.pump();
 
-      expect(recorded, [Haptic.light]);
+      expect(recorded, [Haptic.vibrate]);
     });
 
     testWidgets('without boundaries only entries and ends tick', (
@@ -150,7 +164,7 @@ void main() {
       haptics.moved(60, 99);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.light]);
+      expect(recorded, [Haptic.light, Haptic.vibrate]);
     });
   });
 }

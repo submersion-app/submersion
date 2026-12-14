@@ -33,6 +33,7 @@ abstract final class Haptic {
   static const light = 'HapticFeedbackType.lightImpact';
   static const medium = 'HapticFeedbackType.mediumImpact';
   static const heavy = 'HapticFeedbackType.heavyImpact';
+  static const vibrate = 'vibrate';
 }
 
 /// [child] under a [HapticsScope] that allows feedback, as the app shell puts

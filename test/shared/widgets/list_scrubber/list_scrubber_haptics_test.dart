@@ -64,19 +64,19 @@ void main() {
     // move passes entries before slot 150, its only inner boundary.
     await gesture.moveBy(const Offset(0, 276));
     await tester.pump(pause);
-    expect(recorded, [Haptic.medium, Haptic.selection]);
+    expect(recorded, [Haptic.medium, Haptic.light]);
 
     await gesture.moveBy(const Offset(0, 200));
     await tester.pump(pause);
-    expect(recorded, [Haptic.medium, Haptic.selection, Haptic.light]);
+    expect(recorded, [Haptic.medium, Haptic.light, Haptic.vibrate]);
 
     await gesture.moveBy(const Offset(0, 600));
     await tester.pump(pause);
     expect(recorded, [
       Haptic.medium,
-      Haptic.selection,
       Haptic.light,
-      Haptic.light,
+      Haptic.vibrate,
+      Haptic.vibrate,
     ]);
 
     await gesture.up();

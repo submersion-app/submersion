@@ -35,6 +35,7 @@ void main() {
       final haptics = await hapticsUnder(tester, scopeEnabled: true);
 
       haptics.selection();
+      haptics.pulse();
       haptics.detent();
       haptics.confirm();
       haptics.warning();
@@ -43,9 +44,24 @@ void main() {
       expect(recorded, [
         Haptic.selection,
         Haptic.light,
+        Haptic.vibrate,
         Haptic.medium,
         Haptic.heavy,
       ]);
+    });
+
+    testWidgets('a detent is a heavy impact on iOS', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final recorded = recordHaptics();
+      final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+      haptics.detent();
+      await tester.pump();
+
+      expect(recorded, [Haptic.heavy]);
+      // The binding checks the override before tear-downs run.
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('success taps twice, the second after a beat', (tester) async {
