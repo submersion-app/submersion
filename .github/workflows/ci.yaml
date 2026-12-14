@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # ready_for_review is not a default type. The platform builds below skip
+    # on draft PRs, so marking a draft ready has to start a run that builds.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -1553,8 +1556,10 @@ jobs:
     # (perpetual pumpAndSettle, window focus, platform-channel wait) would hold
     # a macOS runner for GitHub's 6-hour default. Fail fast instead.
     timeout-minutes: 25
+    # Skipped on draft PRs, like the platform builds below.
     if: >
       github.event_name == 'pull_request' &&
+      github.event.pull_request.draft != true &&
       needs.changes.outputs.macos_native == 'true'
     steps:
       - uses: actions/checkout@v7
@@ -1637,6 +1642,10 @@ jobs:
   build-ios:
     name: Build iOS
     needs: codegen
+    # Skipped on draft PRs to spare the macOS, Xcode and Windows queues; marking
+    # the PR ready runs it (see the ready_for_review trigger). On push the
+    # event has no pull_request, so the check passes and main always builds.
+    if: github.event.pull_request.draft != true
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
@@ -1721,6 +1730,10 @@ jobs:
   build-macos:
     name: Build macOS
     needs: codegen
+    # Skipped on draft PRs to spare the macOS, Xcode and Windows queues; marking
+    # the PR ready runs it (see the ready_for_review trigger). On push the
+    # event has no pull_request, so the check passes and main always builds.
+    if: github.event.pull_request.draft != true
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
@@ -1910,6 +1923,10 @@ jobs:
   build-android:
     name: Build Android
     needs: codegen
+    # Skipped on draft PRs to spare the macOS, Xcode and Windows queues; marking
+    # the PR ready runs it (see the ready_for_review trigger). On push the
+    # event has no pull_request, so the check passes and main always builds.
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -2033,6 +2050,10 @@ jobs:
   build-linux:
     name: Build Linux
     needs: codegen
+    # Skipped on draft PRs to spare the macOS, Xcode and Windows queues; marking
+    # the PR ready runs it (see the ready_for_review trigger). On push the
+    # event has no pull_request, so the check passes and main always builds.
+    if: github.event.pull_request.draft != true
     # Pinned to the runner build-all.yml's build-linux releases from, so the
     # glibc floor and package checks below test what ships (issue #3523).
     runs-on: ubuntu-24.04
@@ -2225,6 +2246,10 @@ jobs:
   build-windows:
     name: Build Windows
     needs: codegen
+    # Skipped on draft PRs to spare the macOS, Xcode and Windows queues; marking
+    # the PR ready runs it (see the ready_for_review trigger). On push the
+    # event has no pull_request, so the check passes and main always builds.
+    if: github.event.pull_request.draft != true
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
