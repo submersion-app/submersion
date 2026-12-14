@@ -143,4 +143,82 @@ void main() {
     }, hasLength(1));
     expect(written.first.read<String?>('operation_id'), isNotNull);
   });
+
+  test('a repair made by a resync that changes nothing else is queued '
+      'for sync', () async {
+    // The dive still holds the old shape and the file carries the same
+    // values, so the resync itself writes nothing: only the repair moves
+    // the start, and peers must hear of it.
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: diveId,
+            diveDateTime: planned.millisecondsSinceEpoch,
+            entryTime: Value(dived.millisecondsSinceEpoch),
+            exitTime: Value(dived.add(runtime).millisecondsSinceEpoch),
+            runtime: Value(runtime.inSeconds),
+            maxDepth: const Value(20.0),
+            createdAt: 1000,
+            updatedAt: 1000,
+          ),
+        );
+    final at = DateTime.utc(2026, 12, 13);
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion(
+            id: const Value('src-1'),
+            diveId: const Value(diveId),
+            isPrimary: const Value(true),
+            sourceFormat: const Value('uddf'),
+            sourceFileName: const Value('backup.uddf'),
+            entryTime: Value(dived),
+            exitTime: Value(dived.add(runtime)),
+            duration: Value(runtime.inSeconds),
+            maxDepth: const Value(20.0),
+            importedAt: Value(at),
+            createdAt: Value(at),
+          ),
+        );
+    // A second computer, at the same zero, keeps the resync off the
+    // cylinders and profile, whose writes would queue the dive anyway.
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion(
+            id: const Value('src-2'),
+            diveId: const Value(diveId),
+            isPrimary: const Value(false),
+            sourceFormat: const Value('uddf'),
+            sourceFileName: const Value('buddy.uddf'),
+            entryTime: Value(dived),
+            exitTime: Value(dived.add(runtime)),
+            duration: Value(runtime.inSeconds),
+            maxDepth: const Value(19.0),
+            importedAt: Value(at),
+            createdAt: Value(at),
+          ),
+        );
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: fileDive(),
+      now: DateTime(2026, 12, 13, 12),
+    );
+
+    final row = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingle();
+    expect(row.diveDateTime, dived.millisecondsSinceEpoch);
+    final pending =
+        await (db.select(db.syncRecords)..where(
+              (t) =>
+                  t.entityType.equals('dives') &
+                  t.recordId.equals(diveId) &
+                  t.syncStatus.equals('pending'),
+            ))
+            .get();
+    expect(pending, hasLength(1));
+  });
 }

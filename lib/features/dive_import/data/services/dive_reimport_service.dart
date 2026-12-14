@@ -233,8 +233,15 @@ class DiveReimportService {
         // every peer's sync apply start such a dive at its entry time, so a
         // resync from that backup does too, filed with the resync so that
         // reverting it takes the start back with the rest. Raw SQL, which
-        // Drift's streams do not see.
+        // Drift's streams do not see. A repair is a change of the row, so it
+        // is queued for sync: a file holding the row's own values writes
+        // nothing above and would otherwise leave the start on this device.
         if (await repairDiveStartTimes(db, diveIds: [diveId]) > 0) {
+          await _syncRepository.markRecordPending(
+            entityType: 'dives',
+            recordId: diveId,
+            localUpdatedAt: now.millisecondsSinceEpoch,
+          );
           db.notifyUpdates({TableUpdate.onTable(db.dives)});
         }
         // A file whose start puts the dive on another day takes its trip
