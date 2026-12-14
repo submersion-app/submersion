@@ -280,7 +280,10 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
             // style in light and dark mode alike. The line carries the edge
             // itself rather than over an underlay layer: flutter_map rings
             // each dot of a dotted line with its border, where an underlay
-            // would be a solid white stripe laid over the surface track.
+            // would be a solid white stripe laid over the surface track. The
+            // dots are spaced wider than flutter_map's default so each ring
+            // (the line plus its edge, 5 px across) clears the next one: at
+            // the default 1.5 the rings overlapped into a white band.
             PolylineLayer(
               polylines: [
                 MapTrackStyle.line(
@@ -288,7 +291,7 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
                   strokeWidth: 3.0,
                   color: MapTrackColors.driftLine,
                   edge: MapTrackEdge.light,
-                  pattern: const StrokePattern.dotted(),
+                  pattern: const StrokePattern.dotted(spacingFactor: 2),
                 ),
               ],
             ),

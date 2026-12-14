@@ -132,6 +132,10 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
             // selection is the one that reads. The selected track carries
             // its dark edge itself, so the edge is drawn just before it,
             // above the unselected tracks, and none of them cuts through it.
+            // The unselected tracks carry their light edge too: they share
+            // one style, so flutter_map draws all their edges before any of
+            // the lines, as a layer of its own would, without projecting
+            // every track a second time.
             final points = [
               for (final p in geometry) LatLng(p.latitude, p.longitude),
             ];
@@ -141,7 +145,7 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
                   ? MapTrackColors.track
                   : MapTrackColors.inactive,
               strokeWidth: isSelected ? _selectedWidth : _unselectedWidth,
-              edge: isSelected ? MapTrackEdge.dark : MapTrackEdge.none,
+              edge: isSelected ? MapTrackEdge.dark : MapTrackEdge.light,
               hitValue: item.selectionKey,
             );
             if (isSelected) {
@@ -231,23 +235,17 @@ class _TracksOverviewMapState extends ConsumerState<TracksOverviewMap> {
         children: [
           const SubmersionMapLayers(overlays: MapOverlayScope.all),
           if (unselected.isNotEmpty || selected != null) ...[
-            PolylineLayer(
-              key: MapTrackStyle.underlayKey,
-              polylines: [
-                ...MapTrackStyle.underlay(
-                  unselected.map((line) => line.points),
-                  strokeWidth: _unselectedWidth,
-                  darkEdge: false,
-                ),
-                // The selected track's light edge, outside the dark edge it
-                // carries itself.
-                ...MapTrackStyle.underlay(
-                  [?selected?.points],
+            // The selected track's light edge, outside the dark edge it
+            // carries itself, below every track.
+            if (selected != null)
+              PolylineLayer(
+                key: MapTrackStyle.underlayKey,
+                polylines: MapTrackStyle.underlay(
+                  [selected.points],
                   strokeWidth: _selectedWidth + MapTrackStyle.edgeWidth * 2,
                   darkEdge: false,
                 ),
-              ],
-            ),
+              ),
             PolylineLayer<String>(
               // Selected drawn last so it sits above any track it overlaps.
               polylines: [...unselected, ?selected],

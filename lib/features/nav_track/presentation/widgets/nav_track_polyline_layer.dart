@@ -142,11 +142,12 @@ class NavTrackPolylineLayer extends StatelessWidget {
       final depth = (previous.point.depth + current.point.depth) / 2;
       final t = maxDepth <= 0 ? 0.0 : (depth / maxDepth).clamp(0.0, 1.0);
       polylines.add(
-        Polyline(
+        MapTrackStyle.line(
           points: [previous.latLng, current.latLng],
           strokeWidth: _strokeWidth,
+          // The depth ramp the 3D view colours the route with, not a
+          // MapTrackColors one, so both views read depth alike.
           color: BathymetryTerrainBuilder.depthColor(t),
-          strokeCap: StrokeCap.round,
         ),
       );
     }

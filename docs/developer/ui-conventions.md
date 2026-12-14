@@ -20,7 +20,7 @@ the role the colour plays:
 | Text or an icon on a solid fill | `foregroundOn(scheme, fill)` for a fill taken from the scheme; `blackOrWhiteOn(fill)` for a data colour | `lib/core/theme/foreground_on.dart` |
 | A mark that punches out of what lies beneath it (the ring around a chart dot) | `backdropColorOf(context)`: the enclosing card's fill, or the page | `lib/core/theme/backdrop_color.dart` |
 | Container roles of a hand-built preset | `withTintedContainers(scheme)` | `lib/core/theme/tinted_containers.dart` |
-| Tracks and routes drawn on a map, and their edges | `MapTrackColors`, drawn through `MapTrackStyle` (`line`, `underlay`). Fixed, with no light and dark value: the map tiles under them do not follow the theme | `lib/core/theme/map_track_colors.dart`, `lib/features/maps/presentation/widgets/map_track_style.dart` |
+| Tracks and routes drawn on a map, and their edges | `MapTrackColors`, drawn through `MapTrackStyle` (`line`, `underlay`). Fixed, with no light and dark value: the map tiles under them do not follow the theme. An underwater route takes its line colours from the depth ramp it shares with the 3D view, `BathymetryTerrainBuilder.depthColor` | `lib/core/theme/map_track_colors.dart`, `lib/features/maps/presentation/widgets/map_track_style.dart` |
 
 A new colour role goes in a `ThemeExtension` with a light and a dark value, as
 `StatusColors` and `RecordPencilColors` do, and is registered on every preset.

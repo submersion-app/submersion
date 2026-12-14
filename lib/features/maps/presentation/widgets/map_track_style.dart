@@ -87,9 +87,10 @@ abstract final class MapTrackStyle {
   /// border first, so where two stretches cross, both dark edges stay on
   /// top of both light ones.
   ///
-  /// [darkEdge] false leaves out the dark edge, for a dark line
-  /// ([MapTrackColors.inactive], [MapTrackColors.driftLine]) that would not
-  /// stand out from it.
+  /// [darkEdge] false draws the light edge alone: under a line that carries
+  /// its dark edge itself ([MapTrackEdge.dark]), with [strokeWidth] taking
+  /// in that dark edge, or under a dark line that would not stand out from
+  /// a dark edge.
   ///
   /// The lines carry no hit value, so the layer that draws them never
   /// answers a tap meant for the track itself.
