@@ -159,10 +159,10 @@ Future<List<DiveRouteLinkDraft>> _openSheet(
   return changes;
 }
 
-void _mockPickedFile() {
+MockFilePickerPlatform _mockPickedFile() {
   final original = FilePickerPlatform.instance;
   addTearDown(() => FilePickerPlatform.instance = original);
-  FilePickerPlatform.instance = MockFilePickerPlatform()
+  final picker = MockFilePickerPlatform()
     ..pickFilesResult = [
       FakePlatformFile.contentUri(
         Uri.parse('content://picked/005.DAT.csv'),
@@ -170,6 +170,8 @@ void _mockPickedFile() {
         bytes: Uint8List.fromList([1]),
       ),
     ];
+  FilePickerPlatform.instance = picker;
+  return picker;
 }
 
 Future<void> _saveReviewPage(WidgetTester tester) async {
@@ -300,6 +302,26 @@ void main() {
     expect(
       find.byKey(const ValueKey('route-sheet-row-new-route')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('offers the console\'s own files as well as its CSV', (
+    tester,
+  ) async {
+    final picker = _mockPickedFile();
+    await _openSheet(
+      tester,
+      draft: DiveRouteLinkDraft.initial(const []),
+      repository: _FakeRouteRepository({}),
+      service: _FakeImportService(),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('route-sheet-import-button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      picker.lastPickAllowedExtensions,
+      containsAll(['csv', 'dat', 'zip']),
     );
   });
 
