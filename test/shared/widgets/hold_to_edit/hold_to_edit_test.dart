@@ -146,17 +146,11 @@ void main() {
     expect(taps, 1, reason: 'a held row taps on release, as before');
   });
 
-  testWidgets('the ring sits under the finger in a zoomed app', (
-    tester,
-  ) async {
+  testWidgets('the ring sits under the finger in a zoomed app', (tester) async {
     // The display size setting scales the whole app (DisplayZoomScope), so
     // the overlay's coordinates are not the screen's.
     await tester.pumpWidget(
-      Transform.scale(
-        scale: 1.25,
-        alignment: Alignment.topLeft,
-        child: host(),
-      ),
+      Transform.scale(scale: 1.25, alignment: Alignment.topLeft, child: host()),
     );
 
     final at = tester.getCenter(row());
@@ -169,6 +163,38 @@ void main() {
 
     await finger.up();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('losing the editor mid-hold drops the charge silently', (
+    tester,
+  ) async {
+    final recorded = recordHaptics();
+    await tester.pumpWidget(host());
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+    // Multi-select turns on while the finger still holds.
+    await tester.pumpWidget(host(canEdit: false));
+    await tester.pump(HoldToEdit.fillTime);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(edits, 0);
+    expect(recorded, isNot(contains(Haptic.vibrate)));
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+  });
+
+  testWidgets('switching the editor off and on keeps the row itself', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    final before = tester.element(find.byType(ListTile));
+
+    await tester.pumpWidget(host(canEdit: false));
+    await tester.pumpWidget(host());
+
+    expect(tester.element(find.byType(ListTile)), same(before));
   });
 
   testWidgets('screen readers get an Edit action instead of the hold', (

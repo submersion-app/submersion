@@ -476,8 +476,10 @@ class _DocumentsListContentState extends ConsumerState<DocumentsListContent> {
         itemBuilder: (context, i) {
           final e = entries[i];
           return HoldToEdit(
-            onEdit: () =>
-                openForEdit(context, ref, '/documents/${e.document.id}'),
+            onEdit: e.document.id == widget.selectedId
+                ? null
+                : () =>
+                      openForEdit(context, ref, '/documents/${e.document.id}'),
             child: DocumentTile(
               document: e.document,
               ownerLabel: e.ownerText(units),

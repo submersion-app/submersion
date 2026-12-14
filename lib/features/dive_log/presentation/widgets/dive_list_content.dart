@@ -2440,7 +2440,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       return KeyboardListItem(
         navigationKey: dive.id,
         child: HoldToEdit(
-          onEdit: _isSelectionMode
+          onEdit: _isSelectionMode || dive.id == widget.selectedId
               ? null
               : () => openForEdit(context, ref, '/dives/${dive.id}'),
           child: item,

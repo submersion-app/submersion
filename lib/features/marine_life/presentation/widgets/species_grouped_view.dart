@@ -128,7 +128,9 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
   Widget _holdable(SeenSpecies entry, Widget child) {
     final onEdit = widget.onEdit;
     return HoldToEdit(
-      onEdit: onEdit == null ? null : () => onEdit(entry),
+      onEdit: onEdit == null || entry.species.id == widget.selectedId
+          ? null
+          : () => onEdit(entry),
       child: child,
     );
   }

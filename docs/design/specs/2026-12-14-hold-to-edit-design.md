@@ -53,9 +53,13 @@ HoldToEdit(
 - Releasing before the ring is full, moving the finger more than the touch
   slop, or the recognizer being cancelled: the ring runs back and nothing
   happens.
-- Ring full: a detent, then `onEdit`. The ring fades out.
-- `onEdit == null` (multi-select active, or no editor): the widget adds no
-  recognizer at all, so the row behaves exactly as today.
+- Ring full: a detent, then `onEdit`. The ring goes at once, as the
+  editor opens over it.
+- `onEdit == null` (multi-select active, the record already open in the
+  pane, or no editor): the widget keeps its own widgets but registers no
+  recognizer and no action, so the row behaves exactly as today and keeps
+  its state when the editor comes and goes. Losing `onEdit` mid-hold
+  drops the charge without a detent.
 
 ### Haptics: `ChargeHaptics`
 
@@ -87,9 +91,13 @@ the tap path does.
 
 ### Look
 
-The ring follows `docs/developer/ui-conventions.md`: colour from the colour
-scheme (`primary` on a `surfaceContainerHighest` track), a fixed size of 56
-logical pixels centred on the finger, and a short fade in and out.
+The ring follows `docs/developer/ui-conventions.md` and uses the editing
+colours (`RecordPencilColors`) in the pairs their contrast tests hold: a
+`fill` disc with the pencil glyph in `onFill`, inside a ring on an
+`outlineVariant` track whose arc is `outline` in light mode and `fill` in
+dark mode. It is 64 logical pixels, centred under the finger in the
+overlay's own coordinates (the display size setting scales the app), and
+fades in over the first tenth of the fill.
 
 ## Decisions
 
@@ -125,3 +133,13 @@ logical pixels centred on the finger, and a short fade in and out.
 10. **Hold delay and fill time are constants** in `HoldToEdit` (300 ms and
     800 ms), tuned on a phone. 1.1 s in all is long enough that a slow tap
     never triggers it and short enough to stay a shortcut.
+11. **No hold on the record the pane shows.** On a wide layout the record
+    open in the detail pane already has its lock beside it; a hold there
+    would push a second editor for the same record over the pane's own
+    sitting, and two sittings could overwrite each other. That row keeps a
+    plain tap. Rejected: unlocking the pane in place with
+    `?selected=<id>&mode=edit`, which not every list's pane supports in
+    the same way.
+12. **Equipment assemblies: the tile only.** The hold wraps the tile inside
+    `AssemblyRowFrame`, not the frame, so a long press on the fold
+    chevron still only folds.

@@ -62,6 +62,14 @@ class _HoldToEditState extends State<HoldToEdit>
   bool _charging = false;
 
   @override
+  void didUpdateWidget(HoldToEdit oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The row lost its editor mid-hold (multi-select turned on): drop the
+    // charge rather than finish it with a detent that opens nothing.
+    if (widget.onEdit == null) _cancel();
+  }
+
+  @override
   void dispose() {
     _removeRing();
     _fill.dispose();
@@ -149,30 +157,39 @@ class _HoldToEditState extends State<HoldToEdit>
   @override
   Widget build(BuildContext context) {
     final onEdit = widget.onEdit;
-    if (onEdit == null) return widget.child;
+    // The same widgets with or without an editor, so turning multi-select on
+    // or off keeps every row's state; without one there is no recognizer and
+    // no action, and the row behaves as if unwrapped.
     return Semantics(
-      customSemanticsActions: {
-        CustomSemanticsAction(label: context.l10n.common_action_edit): onEdit,
-      },
+      customSemanticsActions: onEdit == null
+          ? null
+          : {
+              CustomSemanticsAction(label: context.l10n.common_action_edit):
+                  onEdit,
+            },
       child: RawGestureDetector(
-        gestures: {
-          LongPressGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-                () => LongPressGestureRecognizer(
-                  duration: HoldToEdit.holdDelay,
-                  supportedDevices: const {
-                    PointerDeviceKind.touch,
-                    PointerDeviceKind.stylus,
-                  },
-                  debugOwner: this,
-                ),
-                (recognizer) => recognizer
-                  ..onLongPressStart = _start
-                  ..onLongPressMoveUpdate = _move
-                  ..onLongPressEnd = _end
-                  ..onLongPressCancel = _cancel,
-              ),
-        },
+        gestures: onEdit == null
+            ? const {}
+            : {
+                LongPressGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<
+                      LongPressGestureRecognizer
+                    >(
+                      () => LongPressGestureRecognizer(
+                        duration: HoldToEdit.holdDelay,
+                        supportedDevices: const {
+                          PointerDeviceKind.touch,
+                          PointerDeviceKind.stylus,
+                        },
+                        debugOwner: this,
+                      ),
+                      (recognizer) => recognizer
+                        ..onLongPressStart = _start
+                        ..onLongPressMoveUpdate = _move
+                        ..onLongPressEnd = _end
+                        ..onLongPressCancel = _cancel,
+                    ),
+              },
         child: widget.child,
       ),
     );
@@ -188,19 +205,25 @@ class _ChargeRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     final pencil = RecordPencilColors.of(context);
+    // The record pencil's own pairs, which its contrast tests hold: the
+    // glyph on the disc, and against the page the gold ring in light mode
+    // and the yellow disc colour in dark mode.
+    final arc = theme.brightness == Brightness.light
+        ? pencil.outline
+        : pencil.fill;
     return Opacity(
       // Fades in over the first tenth, so the ring does not pop up.
       opacity: (progress * 10).clamp(0.0, 1.0),
       child: CustomPaint(
         painter: _RingPainter(
           progress: progress,
-          disc: scheme.surface,
-          track: scheme.outlineVariant,
-          arc: pencil.fill,
+          disc: pencil.fill,
+          track: theme.colorScheme.outlineVariant,
+          arc: arc,
         ),
-        child: Center(child: Icon(Icons.edit, color: pencil.fill)),
+        child: Center(child: Icon(Icons.edit, color: pencil.onFill)),
       ),
     );
   }
@@ -223,7 +246,12 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = (size.shortestSide - HoldToEdit.ringStroke) / 2;
-    canvas.drawCircle(center, radius, Paint()..color = disc);
+    // The disc sits inside the ring with a gap, so the arc stands off it.
+    canvas.drawCircle(
+      center,
+      radius - HoldToEdit.ringStroke * 1.5,
+      Paint()..color = disc,
+    );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = HoldToEdit.ringStroke

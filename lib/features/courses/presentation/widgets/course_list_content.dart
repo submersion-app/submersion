@@ -749,7 +749,7 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
             return KeyboardListItem(
               navigationKey: course.id,
               child: HoldToEdit(
-                onEdit: _isSelectionMode
+                onEdit: _isSelectionMode || course.id == widget.selectedId
                     ? null
                     : () => openForEdit(context, ref, '/courses/${course.id}'),
                 child: CourseCard(

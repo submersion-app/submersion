@@ -153,8 +153,13 @@ class EquipmentSetListContent extends ConsumerWidget {
             return KeyboardListItem(
               navigationKey: set.id,
               child: HoldToEdit(
-                onEdit: () =>
-                    openForEdit(context, ref, '/equipment/sets/${set.id}'),
+                onEdit: isSelected
+                    ? null
+                    : () => openForEdit(
+                        context,
+                        ref,
+                        '/equipment/sets/${set.id}',
+                      ),
                 child: EquipmentSetTile(
                   set: set,
                   isSelected: isSelected,

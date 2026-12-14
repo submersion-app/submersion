@@ -1012,7 +1012,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             return KeyboardListItem(
               navigationKey: buddy.id,
               child: HoldToEdit(
-                onEdit: _isSelectionMode
+                onEdit: _isSelectionMode || buddy.id == widget.selectedId
                     ? null
                     : () => openForEdit(context, ref, '/buddies/${buddy.id}'),
                 child: tile,

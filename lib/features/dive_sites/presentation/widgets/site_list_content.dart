@@ -1764,7 +1764,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     return KeyboardListItem(
       navigationKey: site.id,
       child: HoldToEdit(
-        onEdit: _isSelectionMode
+        onEdit: _isSelectionMode || site.id == widget.selectedId
             ? null
             : () => openForEdit(context, ref, '/sites/${site.id}'),
         child: tile,

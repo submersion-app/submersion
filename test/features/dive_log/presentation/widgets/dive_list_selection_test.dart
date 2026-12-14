@@ -16,6 +16,7 @@ import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
@@ -192,6 +193,52 @@ void main() {
     // A hold now charges hold-to-edit (#5732): released before the ring is
     // full it neither selects, nor opens the dive as a tap would.
     expect(opened, isEmpty);
+  });
+
+  testWidgets('the dive open in the pane has no hold-to-edit', (tester) async {
+    final summaries = [
+      _makeDive(
+        id: 'd1',
+        site: const DiveSite(id: 's1', name: 'Aaa'),
+      ),
+    ].map(DiveSummary.fromDive).toList();
+    final base = await getBaseOverrides();
+    final opened = <String?>[];
+
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...base,
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _MockPaginatedNotifier(summaries),
+          ),
+        ],
+        // d1 is the dive the pane shows: its own lock unlocks it there, and
+        // a second editor pushed over it would edit the same dive twice.
+        child: DiveListContent(
+          showAppBar: false,
+          selectedId: 'd1',
+          onItemSelected: opened.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(
+      tester.getCenter(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      ),
+    );
+    await tester.pump(HoldToEdit.holdDelay + HoldToEdit.fillTime);
+    await tester.pump();
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    // No editor was pushed (there is no router here to push to); the hold
+    // ends as the tap it was before.
+    expect(opened, ['d1']);
   });
 
   testWidgets('Combine action appears only with 2+ selected', (tester) async {

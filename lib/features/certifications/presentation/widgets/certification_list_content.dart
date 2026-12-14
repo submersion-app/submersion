@@ -726,7 +726,7 @@ class _CertificationListContentState
     Widget buildTile(Certification cert) => KeyboardListItem(
       navigationKey: cert.id,
       child: HoldToEdit(
-        onEdit: _isSelectionMode
+        onEdit: _isSelectionMode || cert.id == widget.selectedId
             ? null
             : () => openForEdit(context, ref, '/certifications/${cert.id}'),
         child: CertificationListTile(

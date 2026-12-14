@@ -1518,24 +1518,27 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 showHoseLength: showHoseLength,
               ),
             };
+            // The hold covers the tile, not the frame's fold chevron, so a
+            // long press on the chevron still only folds.
+            final holdable = HoldToEdit(
+              onEdit: _isSelectionMode || item.id == widget.selectedId
+                  ? null
+                  : () => openForEdit(context, ref, '/equipment/${item.id}'),
+              child: tile,
+            );
             return KeyboardListItem(
               navigationKey: row.navKey,
-              child: HoldToEdit(
-                onEdit: _isSelectionMode
-                    ? null
-                    : () => openForEdit(context, ref, '/equipment/${item.id}'),
-                child: framed
-                    ? AssemblyRowFrame(
-                        depth: row.depth,
-                        reserveChevron: true,
-                        isExpanded: row.foldKey == null ? null : row.isExpanded,
-                        onToggle: row.foldKey == null
-                            ? null
-                            : () => _toggleFold(row.foldKey!, collapsed),
-                        child: tile,
-                      )
-                    : tile,
-              ),
+              child: framed
+                  ? AssemblyRowFrame(
+                      depth: row.depth,
+                      reserveChevron: true,
+                      isExpanded: row.foldKey == null ? null : row.isExpanded,
+                      onToggle: row.foldKey == null
+                          ? null
+                          : () => _toggleFold(row.foldKey!, collapsed),
+                      child: holdable,
+                    )
+                  : holdable,
             );
           },
         ),

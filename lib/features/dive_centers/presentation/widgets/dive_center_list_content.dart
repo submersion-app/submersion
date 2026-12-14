@@ -787,7 +787,7 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             return KeyboardListItem(
               navigationKey: center.id,
               child: HoldToEdit(
-                onEdit: _isSelectionMode
+                onEdit: _isSelectionMode || center.id == widget.selectedId
                     ? null
                     : () => openForEdit(
                         context,
