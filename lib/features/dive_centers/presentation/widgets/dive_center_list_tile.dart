@@ -52,7 +52,10 @@ class DiveCenterListTile extends ConsumerWidget {
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
-      addSemantics: false,
+      selected: isSelected,
+      // One button node with the card's text, as the compact and dense
+      // center rows read; the open centre is announced as selected.
+      wrapInk: (ink) => MergeSemantics(child: ink),
       // The row's width caps the price label, so a narrow phone keeps
       // room for the name (issue #5671).
       child: LayoutBuilder(
