@@ -733,5 +733,12 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move. Numbered 443: main holds 442 (#5677).
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
+
+    // v444 (issue #5735): more_agencies_refresher loses 'vdst', which now
+    // has its own vdst_refresher, so an upgraded database matches a fresh
+    // one. A built-in rule's scope only, rewritten alike by every device;
+    // the floor does not move. Numbered 444: main holds 443 (#5702).
+    if (from < 444) await _removeVdstFromMoreAgenciesRefresher();
+    if (from < 444) await reportProgress();
   }
 }

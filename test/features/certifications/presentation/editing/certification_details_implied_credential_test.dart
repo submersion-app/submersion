@@ -23,6 +23,29 @@ void main() {
     await tearDownTestDatabase();
   });
 
+  /// Pumps a Details editor over [session], or, with [editor] false, the
+  /// page without it, as when the sitting closes the card.
+  Future<void> pumpOn(
+    WidgetTester tester,
+    EditSession<Certification> session, {
+    bool editor = true,
+  }) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: editor
+                ? CertificationDetailsCardEditor(session: session)
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   Future<EditSession<Certification>> pumpEditor(
     WidgetTester tester, {
     required bool isNew,
@@ -32,19 +55,7 @@ void main() {
     addTearDown(tester.view.reset);
     final session = EditSession(Certification.empty(), isNew: isNew);
     addTearDown(session.dispose);
-
-    final overrides = await getBaseOverrides();
-    await tester.pumpWidget(
-      testApp(
-        overrides: overrides,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            child: CertificationDetailsCardEditor(session: session),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpOn(tester, session);
     return session;
   }
 
@@ -106,6 +117,24 @@ void main() {
     await selectLevel(tester, 'DTSA Basic / GDL Basic Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstBasic'),
+    ]);
+  });
+
+  testWidgets('the added recognition follows the grade after the card is '
+      'closed and opened again', (tester) async {
+    final session = await pumpEditor(tester, isNew: true);
+
+    await selectVdst(tester);
+    await selectLevel(tester, 'DTSA* / GDL* Sports Diver');
+    expect(rows(session), hasLength(2));
+
+    await pumpOn(tester, session, editor: false);
+    await pumpOn(tester, session);
+
+    await selectLevel(tester, 'DTSA** / GDL** Advanced Sports Diver');
+    expect(rows(session), const [
+      CertificationCredential(agency: 'vdst', level: 'vdstDtsa2'),
+      CertificationCredential(agency: 'cmas', level: 'cmas2StarDiver'),
     ]);
   });
 

@@ -140,9 +140,10 @@ class CertificationCurrencyEvents extends Table {
 /// star ladder VDST borrowed before it had one: a VDST card saved before
 /// keeps a CMAS level and must keep its activity clock, as tdi_refresher
 /// keeps TDI's old generic rungs. vdst left more_agencies_refresher at the
-/// same time. An existing database keeps vdst in its seeded
-/// more_agencies_refresher row (this seed never rewrites a built-in), which
-/// can only match those old CMAS levels.
+/// same time; this seed never rewrites a built-in, so the v444 rung removes
+/// it from an existing database's more_agencies_refresher row. A CMAS
+/// brevet a VDST grade implies brings no second refresher clock
+/// (certification_currency_engine.dart).
 ///
 /// tdi_refresher's levels (issue #3072) also name 'cave', 'rebreather' and
 /// 'instructor': the three old generic TDI ladder rungs the migration

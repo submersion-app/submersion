@@ -8,7 +8,11 @@ import 'package:submersion/features/certifications/domain/entities/certification
 ///
 /// A level not listed has no CMAS equivalent with a built-in level: the
 /// pool and basic grades, the assistant instructor, TL4 (CMAS M4 is a
-/// separate appointment) and the courses CMAS does not issue.
+/// separate appointment) and the courses CMAS does not issue. Every value
+/// is a level CMAS's own catalog lists, so the row the editor adds reads as
+/// a CMAS course, not as an off-catalog extra: Trimix 2 and Dive Safety and
+/// Rescue stay out, because CMAS's catalog has no advanced trimix and no
+/// rescue level.
 ///
 /// The mechanism is generic: FFESSM and the other CMAS federations can add
 /// their own equivalents here later.
@@ -26,7 +30,6 @@ const Map<CertificationLevel, CertificationLevel> kCmasEquivalents = {
   CertificationLevel.vdstNitrox1: CertificationLevel.nitrox,
   CertificationLevel.vdstNitrox2: CertificationLevel.advancedNitrox,
   CertificationLevel.vdstTrimix1: CertificationLevel.trimix,
-  CertificationLevel.vdstTrimix2: CertificationLevel.advancedTrimix,
   CertificationLevel.vdstSidemount: CertificationLevel.sidemount,
   // Rebreather
   CertificationLevel.vdstScrRec: CertificationLevel.rebreather,
@@ -35,7 +38,6 @@ const Map<CertificationLevel, CertificationLevel> kCmasEquivalents = {
   CertificationLevel.vdstCcrNormoxicTrimix: CertificationLevel.rebreather,
   CertificationLevel.vdstCcrAdvancedTrimix: CertificationLevel.rebreather,
   // Specialty courses
-  CertificationLevel.vdstDiveSafetyRescue: CertificationLevel.rescue,
   CertificationLevel.vdstWreck: CertificationLevel.wreck,
   CertificationLevel.vdstCavern: CertificationLevel.cavern,
 };

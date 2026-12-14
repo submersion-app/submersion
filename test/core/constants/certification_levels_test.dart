@@ -114,6 +114,46 @@ void main() {
       expect(levels, isNot(contains(CertificationLevel.cmas1StarDiver)));
     });
 
+    test('a CMAS star on a VDST card saved before ranks as the VDST rung it '
+        'stood for (issue #5735)', () {
+      int rank(CertificationAgency a, CertificationLevel l) =>
+          CertificationLevelCatalog.ladderRank(a, l);
+      const vdst = CertificationAgency.vdst;
+      expect(
+        rank(vdst, CertificationLevel.cmas3StarDiver),
+        rank(vdst, CertificationLevel.vdstDtsa3),
+      );
+      expect(
+        rank(vdst, CertificationLevel.cmas1StarDiver),
+        rank(vdst, CertificationLevel.vdstDtsa1),
+      );
+      expect(
+        rank(vdst, CertificationLevel.cmas2StarInstructor),
+        rank(vdst, CertificationLevel.vdstTl2),
+      );
+      expect(
+        rank(vdst, CertificationLevel.cmas3StarDiverAssistantInstructor),
+        rank(vdst, CertificationLevel.vdstAssistantInstructor),
+      );
+      // A VDST CMAS*** card outranks Open Water elsewhere, as it did before.
+      expect(
+        rank(vdst, CertificationLevel.cmas3StarDiver),
+        greaterThan(
+          rank(CertificationAgency.padi, CertificationLevel.openWater),
+        ),
+      );
+      // The fallback is VDST's only: a level off any other ladder is -1.
+      expect(rank(vdst, CertificationLevel.nitrox), -1);
+      expect(
+        rank(CertificationAgency.padi, CertificationLevel.cmas3StarDiver),
+        -1,
+      );
+      expect(
+        rank(CertificationAgency.cmas, CertificationLevel.cmas3StarDiver),
+        2,
+      );
+    });
+
     test('VDST display names show the DTSA and the GDL name', () {
       expect(
         CertificationLevel.vdstDtsa1.displayName,

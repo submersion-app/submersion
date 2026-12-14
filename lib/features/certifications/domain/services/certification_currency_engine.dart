@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/certification_enums.dart';
 import 'package:submersion/core/constants/certification_levels.dart';
+import 'package:submersion/core/constants/vdst_cmas_equivalents.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/domain/entities/credential_currency.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
@@ -70,10 +71,7 @@ List<CredentialCurrency> evaluateCurrency({
 
   final out = <CredentialCurrency>[];
   for (final cert in certifications) {
-    final matched = [
-      for (final r in live)
-        if (cert.credentials.any((c) => _matches(r, c))) r,
-    ];
+    final matched = _matchedRules(cert, live);
     var dateCovered = false;
     for (final rule in matched) {
       final status = _evaluate(
@@ -102,6 +100,43 @@ List<CredentialCurrency> evaluateCurrency({
   }
   return out;
 }
+
+/// The rules [cert] matches through any of its credentials, less the
+/// refreshers its implied recognition alone brings (issue #5735).
+///
+/// A VDST grade includes a CMAS brevet, which the editor adds as a second
+/// recognition (impliedCredentialOf). That brevet came with the grade and
+/// renews with it, so when the card's own credentials already match a
+/// refresher (an agency-scoped activity rule), a refresher only the implied
+/// credential matches is left out. Without this, a DTSA* card with its CMAS
+/// 1 star row would show two refresher clocks, each with its own mute and
+/// its own logged refreshers. Other rules, such as a membership renewal or
+/// a deco currency, still match through it.
+List<CurrencyRule> _matchedRules(Certification cert, List<CurrencyRule> live) {
+  final credentials = cert.credentials;
+  final matched = [
+    for (final r in live)
+      if (credentials.any((c) => _matches(r, c))) r,
+  ];
+  final implied = impliedCredentialOf(credentials.first);
+  if (implied == null || !credentials.contains(implied)) return matched;
+  final own = [
+    for (final c in credentials)
+      if (c != implied) c,
+  ];
+  bool ownMatch(CurrencyRule r) => own.any((c) => _matches(r, c));
+  if (!matched.any((r) => _isRefresher(r) && ownMatch(r))) return matched;
+  return [
+    for (final r in matched)
+      if (!_isRefresher(r) || ownMatch(r)) r,
+  ];
+}
+
+/// Whether [rule] is an agency's refresher: an activity clock scoped to
+/// agencies, as the seeded refresher rules are. The cave, rebreather and
+/// deco currencies are scoped to levels only.
+bool _isRefresher(CurrencyRule rule) =>
+    rule.clockKind == CurrencyClockKind.activity && rule.agencies.isNotEmpty;
 
 bool _matches(CurrencyRule rule, CertificationCredential c) {
   // A scope this build cannot read must not decode to "any".
@@ -328,10 +363,10 @@ List<CurrencyGroup> collapseCurrency(List<CredentialCurrency> statuses) {
 int _rank(Certification c) {
   final level = CertificationLevel.fromId(c.level);
   if (level == null) return -1;
-  final ladder = CertificationLevelCatalog.ladderFor(
+  return CertificationLevelCatalog.ladderRank(
     CertificationAgency.fromId(c.agency),
+    level,
   );
-  return ladder.indexOf(level);
 }
 
 int _mostAdvancedFirst(CredentialCurrency a, CredentialCurrency b) {

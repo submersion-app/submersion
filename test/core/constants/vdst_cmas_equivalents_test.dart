@@ -40,14 +40,12 @@ void main() {
       CertificationLevel.vdstNitrox1: CertificationLevel.nitrox,
       CertificationLevel.vdstNitrox2: CertificationLevel.advancedNitrox,
       CertificationLevel.vdstTrimix1: CertificationLevel.trimix,
-      CertificationLevel.vdstTrimix2: CertificationLevel.advancedTrimix,
       CertificationLevel.vdstSidemount: CertificationLevel.sidemount,
       CertificationLevel.vdstScrRec: CertificationLevel.rebreather,
       CertificationLevel.vdstCcrBasic: CertificationLevel.rebreather,
       CertificationLevel.vdstCcrRec: CertificationLevel.rebreather,
       CertificationLevel.vdstCcrNormoxicTrimix: CertificationLevel.rebreather,
       CertificationLevel.vdstCcrAdvancedTrimix: CertificationLevel.rebreather,
-      CertificationLevel.vdstDiveSafetyRescue: CertificationLevel.rescue,
       CertificationLevel.vdstWreck: CertificationLevel.wreck,
       CertificationLevel.vdstCavern: CertificationLevel.cavern,
     };
@@ -57,6 +55,18 @@ void main() {
     expect(CertificationLevel.vdstNitrox3.impliedCredential, isNull);
     expect(CertificationLevel.vdstTecBasic.impliedCredential, isNull);
     expect(CertificationLevel.vdstNightDiving.impliedCredential, isNull);
+    // CMAS's catalog has no advanced trimix and no rescue level.
+    expect(CertificationLevel.vdstTrimix2.impliedCredential, isNull);
+    expect(CertificationLevel.vdstDiveSafetyRescue.impliedCredential, isNull);
+  });
+
+  test("every implied level is in CMAS's own catalog", () {
+    final cmasLevels = CertificationLevelCatalog.levelsFor(
+      CertificationAgency.cmas,
+    ).toSet();
+    kCmasEquivalents.forEach((from, to) {
+      expect(cmasLevels, contains(to), reason: '${from.name} -> ${to.name}');
+    });
   });
 
   test('every mapped level is a VDST built-in, mapped to a non-VDST level', () {

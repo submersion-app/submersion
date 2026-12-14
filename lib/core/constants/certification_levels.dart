@@ -398,6 +398,39 @@ abstract final class CertificationLevelCatalog {
         final a => _borrowedLadder(a),
       };
 
+  /// [level]'s rank on [agency]'s ladder: its index there, or -1 when it is
+  /// not a rung.
+  ///
+  /// VDST borrowed [_cmasLadder] until it had its own (issue #5735), so a
+  /// VDST card saved before holds a CMAS star level. Such a level ranks as
+  /// the VDST rung it stood for ([_vdstRungOfLegacyCmasLevel]), so the old
+  /// card keeps its place among the diver's and a buddy's cards.
+  static int ladderRank(CertificationAgency? agency, CertificationLevel level) {
+    final ladder = ladderFor(agency);
+    final at = ladder.indexOf(level);
+    if (at >= 0 || agency != CertificationAgency.vdst) return at;
+    final rung = _vdstRungOfLegacyCmasLevel[level];
+    return rung == null ? -1 : ladder.indexOf(rung);
+  }
+
+  /// The VDST rung each CMAS star level stood for on a VDST card saved
+  /// while VDST borrowed [_cmasLadder] (issue #5735). Used for ranking only:
+  /// the stored level is never rewritten.
+  static const Map<CertificationLevel, CertificationLevel>
+  _vdstRungOfLegacyCmasLevel = {
+    CertificationLevel.cmas1StarDiver: CertificationLevel.vdstDtsa1,
+    CertificationLevel.cmas2StarDiver: CertificationLevel.vdstDtsa2,
+    CertificationLevel.cmas3StarDiver: CertificationLevel.vdstDtsa3,
+    CertificationLevel.cmas4StarDiver: CertificationLevel.vdstDtsa4,
+    CertificationLevel.cmas3StarDiverAssistantInstructor:
+        CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.cmas4StarDiverAssistantInstructor:
+        CertificationLevel.vdstAssistantInstructor,
+    CertificationLevel.cmas1StarInstructor: CertificationLevel.vdstTl1,
+    CertificationLevel.cmas2StarInstructor: CertificationLevel.vdstTl2,
+    CertificationLevel.cmas3StarInstructor: CertificationLevel.vdstTl3,
+  };
+
   /// The ladder an agency without its own borrows from its groups (issue
   /// #1648): a CMAS federation takes the CMAS stars, a technical-only agency
   /// the tech ladder, anything else the recreational one.

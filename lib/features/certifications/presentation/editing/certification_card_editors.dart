@@ -27,6 +27,10 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// buddy's certification is edited in. Each sets only its own card's
 /// values, with the old edit form's widgets and rules.
 
+/// The sitting's note for the recognition the details editor added
+/// (issue #5735).
+const String _impliedNote = 'certification.impliedCredential';
+
 /// A text binding of [field], whose blank text is a value (none, for an
 /// optional one).
 FieldTextBinding<Certification, V> _bindText<V>(
@@ -71,8 +75,13 @@ class _CertificationDetailsCardEditorState
   );
 
   /// The recognition the editor added for the primary level (issue #5735),
-  /// on a new certification only.
-  ImpliedCredentialState _implied = kImpliedCredentialInitial;
+  /// on a new certification only. Kept in the sitting, not in this state,
+  /// so a card that closes and opens again still knows which row it added.
+  ImpliedCredentialState get _implied =>
+      _session.recall<ImpliedCredentialState>(_impliedNote) ??
+      kImpliedCredentialInitial;
+  set _implied(ImpliedCredentialState state) =>
+      _session.remember(_impliedNote, state);
 
   /// Bumped to remount a level field after the add action, so the action
   /// row is never left showing as the selection when the dialog is
