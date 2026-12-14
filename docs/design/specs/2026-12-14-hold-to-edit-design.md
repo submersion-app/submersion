@@ -94,12 +94,15 @@ the tap path does.
 ### Look
 
 The ring follows `docs/developer/ui-conventions.md` and uses the editing
-colours (`RecordPencilColors`) in the pairs their contrast tests hold: a
-`fill` disc with the pencil glyph in `onFill`, inside a ring on an
-`outlineVariant` track whose arc is `outline` in light mode and `fill` in
-dark mode. It is 64 logical pixels, centred under the finger in the
-overlay's own coordinates (the display size setting scales the app), and
-fades in over the first tenth of the fill.
+colours (`RecordPencilColors`) in the pairs their contrast tests hold. It is
+a wide circle, 160 logical pixels, centred under the finger in the overlay's
+own coordinates (the display size setting scales the app): its edge, in
+`outline` in light mode and `fill` in dark mode, marks the goal, and a
+`fill` disc grows from the finger out to that edge, so the progress shows
+around a finger that covers the middle. A pencil badge (`fill` with the
+glyph in `onFill`) sits on the edge at the top. It fades in over the first
+tenth of the fill. A first version, a 64-pixel ring whose arc swept around,
+hid under the finger on a phone.
 
 ## Decisions
 
