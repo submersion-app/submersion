@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_ser
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
+import 'package:submersion/features/dive_log/data/services/source_departure_dive_start.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
@@ -335,6 +336,7 @@ class DiveSourceRemovalService {
         recordId: diveId,
         localUpdatedAt: now,
       );
+      await repairStartAfterSourceLeft(_db, diveId);
       // A promoted source that starts the dive on another day takes its
       // trip along, as the dive editor's Save does.
       await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
