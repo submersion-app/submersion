@@ -225,6 +225,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Flutter GPU for the 3D lake map (flutter_scene). The app already
+             renders with Impeller; this only exposes the GPU API to Dart. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableFlutterGPU"
+            android:value="true" />
         <!-- Boot receiver to reschedule notifications after device restart -->
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
             android:exported="false">
