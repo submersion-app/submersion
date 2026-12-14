@@ -36,6 +36,13 @@ extension BuddyMigrations on AppDatabase {
     }
   }
 
+  /// v444: certifications.credential_card_numbers (issue #5734), a JSON
+  /// object of extra credential card numbers keyed by agency id. Nullable,
+  /// no backfill. A no-op when the table does not exist yet, so it is safe
+  /// from both the v444 rung and the beforeOpen backstop.
+  Future<void> _assertCertificationCredentialCardNumbersColumn() =>
+      _addColumnIfMissing('certifications', 'credential_card_numbers', 'TEXT');
+
   /// v223: buddies.linked_diver_id and dives.outing_id (issue #2002).
   /// Idempotent, so it is safe from both onUpgrade and the beforeOpen
   /// backstop, and a no-op for either table when it does not exist yet.

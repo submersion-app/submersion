@@ -4497,6 +4497,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'Kártyaszám';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency kártyaszám';
+  }
+
+  @override
   String get certifications_detail_label_certification => 'Képesítés';
 
   @override
@@ -4731,7 +4736,20 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String certifications_ecard_credentialWithNumber(
+    String credential,
+    String number,
+  ) {
+    return '$credential ($number)';
+  }
+
+  @override
   String get certifications_ecard_label_cardNumber => 'KÁRTYASZÁM';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency KÁRTYASZÁM';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -27770,6 +27788,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_additionalCredentials =>
       'További minősítések';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'További minősítések kártyaszámai';
 
   @override
   String get settings_conflict_field_advisoryKey => 'Beépített tanács';

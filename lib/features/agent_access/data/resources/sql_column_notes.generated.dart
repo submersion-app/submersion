@@ -36,6 +36,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'buddy_id': 'Owner when this certification belongs to a buddy instead of the diver',
     'card_id': 'the buddy card that created this row',
     'course_id': 'Link to training course (bidirectional, v1.5)',
+    'credential_card_numbers': 'the card numbers of the extra credentials in additionalCredentials, as a JSON object keyed by agency id, like `{"cmas":"GER/F00-123456"}`',
     'expiry_date': 'For certs that expire',
     'instructor_id': 'Structured instructor link',
     'level': 'For more specific level info',

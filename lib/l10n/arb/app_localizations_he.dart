@@ -4425,6 +4425,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'מספר כרטיס';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
+
+  @override
   String get certifications_detail_label_certification => 'הסמכה';
 
   @override
@@ -4653,7 +4658,20 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String certifications_ecard_credentialWithNumber(
+    String credential,
+    String number,
+  ) {
+    return '$credential ($number)';
+  }
+
+  @override
   String get certifications_ecard_label_cardNumber => 'מספר כרטיס';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -27267,6 +27285,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_additionalCredentials => 'הסמכות נוספות';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'מספרי כרטיס של הסמכות נוספות';
 
   @override
   String get settings_conflict_field_advisoryKey => 'עצה מובנית';

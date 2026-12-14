@@ -113,6 +113,39 @@ void main() {
     expect(await pending('courses'), ['k1']);
   });
 
+  test(
+    'moves an extra credential number to the built-in (issue #5734)',
+    () async {
+      await insertCert(
+        'c5',
+        diverId: 'a',
+        agency: 'padi',
+        credentials: jsonEncode([
+          {'agency': custom, 'level': 'openWater'},
+        ]),
+      );
+      await db.customStatement(
+        'UPDATE certifications SET credential_card_numbers = ? '
+        "WHERE id = 'c5'",
+        [
+          jsonEncode({custom: 'ID-1'}),
+        ],
+      );
+
+      await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
+
+      final numbers =
+          (await db
+                  .customSelect(
+                    'SELECT credential_card_numbers AS j FROM certifications '
+                    "WHERE id = 'c5'",
+                  )
+                  .getSingle())
+              .read<String>('j');
+      expect(jsonDecode(numbers), {'idda': 'ID-1'});
+    },
+  );
+
   test('re-parents the custom levels and deletes the agency', () async {
     final level = await repo.createLevel(
       diverId: 'a',

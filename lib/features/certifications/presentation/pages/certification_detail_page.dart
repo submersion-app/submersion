@@ -648,6 +648,20 @@ class _CertificationDetailContent extends ConsumerWidget {
                   value: certification.cardNumber!,
                   copyable: true,
                 ),
+              // The extra credentials' own numbers (issue #5734), such as
+              // the CMAS number of a card that is also a CMAS brevet.
+              for (final extra in certification.additionalCardNumbers)
+                IconDetailRow(
+                  icon: Icons.numbers,
+                  label: context.l10n
+                      .certifications_detail_label_credentialCardNumber(
+                        context.certificationCatalog
+                            .agency(extra.agency)
+                            .localizedName(context.l10n),
+                      ),
+                  value: extra.number,
+                  copyable: true,
+                ),
             ],
           ),
         ),

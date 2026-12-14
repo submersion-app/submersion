@@ -4449,6 +4449,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'Card Number';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency Card Number';
+  }
+
+  @override
   String get certifications_detail_label_certification => 'Certification';
 
   @override
@@ -4680,7 +4685,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String certifications_ecard_credentialWithNumber(
+    String credential,
+    String number,
+  ) {
+    return '$credential ($number)';
+  }
+
+  @override
   String get certifications_ecard_label_cardNumber => 'CARD NO.';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency NO.';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -27476,6 +27494,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_additionalCredentials =>
       'Additional credentials';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Additional credential card numbers';
 
   @override
   String get settings_conflict_field_advisoryKey => 'Built-in advice';

@@ -234,6 +234,22 @@ void main() {
     expect(() => codec.parse('Ann'), _refused('object'));
   });
 
+  test('a text map takes free keys, trimmed, with a blank left out', () {
+    const codec = FieldCodec.textMap(maxKeys: 2, maxLength: 5);
+    final parsed = codec.parse({'ssi': ' 123 ', 'cmas': '', 'padi': null});
+    expect(parsed, codec.canonical({'ssi': '123'}));
+    expect(codec.wire(parsed), {'ssi': '123'});
+    expect(codec.parse(<String, Object?>{}), codec.canonical({}));
+    expect(() => codec.parse({'a': 1}), _refused('text'));
+    expect(() => codec.parse({'a': '123456'}), _refused('5'));
+    expect(() => codec.parse({' ': 'x'}), _refused('blank'));
+    expect(
+      () => codec.parse({'a': 'x', 'b': 'y', 'c': 'z'}),
+      _refused('2 keys'),
+    );
+    expect(() => codec.parse('x'), _refused('object'));
+  });
+
   test('id lists by id compare whatever their order', () {
     const codec = FieldCodec.idLists();
     final parsed = codec.parse({

@@ -733,5 +733,12 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move. Numbered 443: main holds 442 (#5677).
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
+
+    // v444 (issue #5734): certifications.credential_card_numbers, the card
+    // numbers of a card's extra credentials keyed by agency id. A nullable
+    // column, no backfill; re-asserted in beforeOpen. An older peer omits
+    // it and the apply keeps the local value, so the floor does not move.
+    if (from < 444) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 444) await reportProgress();
   }
 }

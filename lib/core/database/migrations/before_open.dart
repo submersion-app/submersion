@@ -310,6 +310,10 @@ extension BeforeOpenBackstops on AppDatabase {
     // v199 backstop: re-assert certifications.additional_credentials.
     await _assertCertificationCredentialsColumn();
 
+    // v444 backstop: re-assert certifications.credential_card_numbers
+    // (issue #5734), same restore/sync-adopt reasoning.
+    await _assertCertificationCredentialCardNumbersColumn();
+
     // v200 backstop: re-assert the transmitter table and the source index
     // column, same restore/sync-adopt reasoning.
     await _assertTransmitterTables();

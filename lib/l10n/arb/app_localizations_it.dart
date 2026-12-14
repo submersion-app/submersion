@@ -4512,6 +4512,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'Numero tessera';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'Numero tessera $agency';
+  }
+
+  @override
   String get certifications_detail_label_certification => 'Certificazione';
 
   @override
@@ -4750,7 +4755,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String certifications_ecard_credentialWithNumber(
+    String credential,
+    String number,
+  ) {
+    return '$credential ($number)';
+  }
+
+  @override
   String get certifications_ecard_label_cardNumber => 'N. TESSERA';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'N. $agency';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -27881,6 +27899,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_additionalCredentials =>
       'Brevetti aggiuntivi';
+
+  @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Numeri tessera dei brevetti aggiuntivi';
 
   @override
   String get settings_conflict_field_advisoryKey => 'Consiglio integrato';

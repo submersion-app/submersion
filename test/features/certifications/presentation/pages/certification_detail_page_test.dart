@@ -557,6 +557,7 @@ void main() {
       additionalCredentials: const [
         CertificationCredential(agency: 'ssi', level: 'advancedOpenWater'),
       ],
+      credentialCardNumbers: const {'ssi': 'SSI-77', 'cmas': 'stale'},
       cardNumber: '123456789',
       expiryDate: DateTime(2020, 1, 1),
       instructorName: 'Ana Ruiz',
@@ -609,6 +610,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(row((l) => l == 'Card Number: 123456789'), findsOneWidget);
+      // An extra credential's own number, issue #5734; one for an agency
+      // the card no longer lists is not shown.
+      expect(row((l) => l == 'SSI Card Number: SSI-77'), findsOneWidget);
+      expect(row((l) => l.contains('stale')), findsNothing);
       expect(
         row((l) => l == 'Also recognized as: SSI Advanced Open Water'),
         findsOneWidget,
