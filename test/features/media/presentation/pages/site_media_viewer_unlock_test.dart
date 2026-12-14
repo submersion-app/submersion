@@ -53,12 +53,15 @@ void main() {
       )!;
 
   Future<MediaItem> stored(WidgetTester tester, String id) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById(id)))!;
+      (await databaseCall<MediaItem?>(
+        tester,
+        () => MediaRepository().getMediaById(id),
+      ))!;
 
   testWidgets('locked: no Adjust color or Edit details; tapping the controls '
       'writes nothing', (tester) async {
     await pumpSite(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
 
     expect(find.byTooltip('Adjust color'), findsNothing);
     expect(find.byTooltip('Edit details'), findsNothing);
@@ -66,7 +69,7 @@ void main() {
     await tester.tap(find.byTooltip('Next media'));
     await settleViewer(tester);
 
-    expect((await tester.runAsync(() => eventCount(db)))!, mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
   testWidgets('unlocked: a colour and new details are held; Save writes both '
@@ -95,15 +98,16 @@ void main() {
     final after = await stored(tester, 'a1');
     expect(after.siteCategory, SiteAttachmentCategory.siteMap);
     expect(after.colorAdjustment, const ColorAdjustment(warmth: 0.3));
-    await tester.runAsync(() => ChangeLogRepository().settleAll());
-    final ops = (await tester.runAsync(
+    await databaseCall(tester, () => ChangeLogRepository().settleAll());
+    final ops = await databaseCall(
+      tester,
       () => db
           .customSelect(
             'SELECT label FROM change_log_operations '
             'WHERE label IS NOT NULL',
           )
           .get(),
-    ))!;
+    );
     expect(ops.map((r) => r.read<String?>('label')), [
       'record_edit:media:color,details',
     ]);
@@ -251,7 +255,7 @@ void main() {
 
       expect(coordinator.deleted, ['a1']);
       expect(
-        await tester.runAsync(() => MediaRepository().getMediaById('a1')),
+        await databaseCall(tester, () => MediaRepository().getMediaById('a1')),
         isNull,
       );
       expect(find.text('1 / 1'), findsOneWidget);
@@ -264,7 +268,7 @@ void main() {
       await openPushed(tester);
       await tapUnlock(tester);
       await holdUnlink(tester);
-      await tester.runAsync(() async {
+      await databaseCall(tester, () async {
         await insertTestSite('s2', 'Shark Point');
         await db.customStatement(
           "UPDATE media SET site_id = 's2' WHERE id = 'a1'",

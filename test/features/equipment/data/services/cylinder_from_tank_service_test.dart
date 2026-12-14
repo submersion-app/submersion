@@ -2,6 +2,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     as domain;
 import 'package:submersion/features/equipment/data/services/cylinder_from_tank_service.dart';
@@ -212,6 +214,39 @@ void main() {
     expect(row.presetName, isNot('al80'));
     expect(created.single.volumeL, 12.0);
     expect(created.single.attrText(EquipmentAttrKeys.tankMaterial), 'steel');
+  });
+
+  // The diver typed the corrected size, so it is theirs and a re-parse keeps
+  // it (issue #5057); a size left as logged stays the computer's.
+  test('a corrected volume is marked as set by hand', () async {
+    await dive('a');
+    final corrected = proposalForTank(await tank('a', 't-a'));
+    await dive('b');
+    final kept = proposalForTank(await tank('b', 't-b'));
+
+    await CylinderFromTankService().create([
+      CylinderDraft(
+        proposal: corrected,
+        name: 'Steel 12',
+        volumeL: 12.0,
+        workingPressureBar: 232,
+        material: TankMaterial.steel,
+      ),
+      CylinderDraft(
+        proposal: kept,
+        name: 'Steel AL80',
+        volumeL: kept.volumeL,
+        workingPressureBar: 232,
+        material: kept.material,
+      ),
+    ], diverId: 'me');
+
+    expect(HandSetMarks.decode((await tankRow('t-a')).handSetFields), {
+      CylinderHandSetField.volume.name,
+    });
+    final unmarked = await tankRow('t-b');
+    expect(unmarked.workingPressure, 232);
+    expect(HandSetMarks.decode(unmarked.handSetFields), isEmpty);
   });
 
   test('an unchanged spec leaves the tank as logged', () async {

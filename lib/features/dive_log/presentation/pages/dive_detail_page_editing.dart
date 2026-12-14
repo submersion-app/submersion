@@ -92,7 +92,7 @@ mixin _DiveDetailPageEditing
             diveId: session.stored.id,
             session: session,
             showMediaCard: () =>
-                maybeEditController?.addCard(DiveDetailSectionId.media.name),
+                maybeEditController?.showCard(DiveDetailSectionId.media.name),
           );
     Future.microtask(() {
       // The app (its provider scope) may have gone with the page.
@@ -177,6 +177,15 @@ mixin _DiveDetailPageEditing
     final replaceWeather = session.recall<bool>(replaceSiteWeatherKey) ?? false;
     // A save that did not commit may have noted sites it located.
     forgetSitesLocated(session);
+    // The diver's after-edit rules (#4411), checked against the dive as it
+    // stands before the write, so they act only where the save makes it
+    // newly match. Never throws: a failed check runs no rules.
+    final rulesAfterEdit = await captureRulesAfterEdit(
+      context,
+      ref,
+      subject: RuleSubject.dives,
+      ids: {session.stored.id},
+    );
     // A write that does not commit takes back what the sitting's media
     // write did outside the database (a relink's new bookmark).
     final result = await undoMediaOnFailure(
@@ -198,11 +207,20 @@ mixin _DiveDetailPageEditing
     );
     if (result == null) return;
     if (result.after.id == diveId) justSavedRecord = result.after;
+    // Before the refreshes, so they read what the rules wrote too. Reports
+    // its own outcome and never fails the save.
+    final rulesResult = await rulesAfterEdit.runAndReport();
     // The write is committed. A refresh that fails from here on must not
     // read as a save that failed: the diver would be told nothing was
     // changed and handed the sitting to save a second time.
     try {
-      await list.refreshAfterWrite(before: result.before, after: result.after);
+      await list.refreshAfterWrite(
+        before: result.before,
+        after: result.after,
+        // The sitting's copy does not hold what the rules wrote: when they
+        // wrote, the rows are read back instead of swapped for it.
+        reloadRows: rulesResult?.changedAnything ?? false,
+      );
     } catch (error, stackTrace) {
       _log.error(
         'Refresh after saving dive ${result.after.id} failed',

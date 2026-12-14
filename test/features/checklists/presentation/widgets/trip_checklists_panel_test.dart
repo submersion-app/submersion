@@ -7,6 +7,7 @@ import 'package:submersion/features/checklists/data/repositories/checklist_templ
 import 'package:submersion/features/checklists/data/repositories/trip_checklist_repository.dart';
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/checklists/domain/entities/checklist_template.dart';
+import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/checklists/presentation/widgets/trip_checklists_panel.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -117,6 +118,24 @@ void main() {
     expect(find.text('Add checklist'), findsOneWidget);
   });
 
+  testWidgets('a trip not dated yet with no checklists invites planning '
+      '(issue #5287)', (tester) async {
+    upcomingTrip = await tripRepository.createTrip(
+      Trip(
+        id: '',
+        name: 'Komodo',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await pumpPanel(tester);
+
+    expect(
+      find.text('No checklists yet - add one to start planning'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('locked, a trip with no checklists shows the empty state and no '
       '"add checklist" row', (tester) async {
     await pumpPanel(tester);
@@ -126,6 +145,32 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Add checklist'), findsNothing);
+  });
+
+  // Issue #5666: on a trip page a locked tick unlocks the page. With no
+  // trip page around the panel there is nothing to unlock, so a box stays
+  // disabled rather than offering a tap that does nothing.
+  testWidgets('locked with no trip page around it, a box stays disabled', (
+    tester,
+  ) async {
+    final checklist = await checklistsRepository.createChecklist(
+      tripId: upcomingTrip.id,
+      name: 'Dive equipment',
+    );
+    await TripChecklistRepository().createItem(
+      TripChecklistItem(
+        id: '',
+        checklistId: checklist.id,
+        title: 'Mask',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    await pumpPanel(tester);
+    await tester.tap(find.text('Dive equipment'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).onChanged, isNull);
   });
 
   testWidgets('locked, the checklists show with no reorder arrows and no '

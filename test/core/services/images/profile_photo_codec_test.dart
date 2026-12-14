@@ -38,6 +38,135 @@ void main() {
     expect(centre.b, greaterThanOrEqualTo(250));
   });
 
+  /// A 64x64 transparent PNG with an opaque [stroke] block in its top half,
+  /// standing in for a logo exported on a transparent background.
+  Uint8List logoPng(img.Color stroke) {
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 0));
+    img.fillRect(source, x1: 0, y1: 0, x2: 63, y2: 31, color: stroke);
+    return Uint8List.fromList(img.encodePng(source));
+  }
+
+  test('a white logo on transparency keeps contrast on a dark backing', () {
+    // Issue #5153: the JPEG encoder blended transparency onto white, so a
+    // white logo was stored white on white.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    expect(result.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
+  test('a grey+alpha PNG logo is flattened onto its backing too', () {
+    // Optimisers often store monochrome art as grey+alpha, which decodes to a
+    // 2-channel image. The JPEG encoder only blends pixels with more than 3
+    // channels, so relying on it left these on their raw grey.
+    // Built from raw interleaved grey+alpha bytes: package:image's convert()
+    // and setPixelRgba both leave a 2-channel image's alpha at full. White
+    // strokes in the top half; white at alpha 0 below, as exporters store it.
+    final greyAlpha = Uint8List(64 * 64 * 2);
+    for (var i = 0; i < 64 * 64; i++) {
+      greyAlpha[i * 2] = 255;
+      greyAlpha[i * 2 + 1] = i < 64 * 32 ? 255 : 0;
+    }
+    final png = Uint8List.fromList(
+      img.encodePng(
+        img.Image.fromBytes(
+          width: 64,
+          height: 64,
+          bytes: greyAlpha.buffer,
+          numChannels: 2,
+        ),
+      ),
+    );
+    expect(img.decodePng(png)!.numChannels, 2, reason: 'precondition');
+
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: png,
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
+  test('a dark logo on transparency still lands on white', () {
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(12, 40, 90, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, greaterThanOrEqualTo(240));
+    expect(background.g, greaterThanOrEqualTo(240));
+    expect(background.b, greaterThanOrEqualTo(240));
+  });
+
+  test('a white card with small transparent corners keeps white corners', () {
+    // Only the corners are transparent, so the backing shows in slivers and
+    // must stay the encoder's white rather than turning dark.
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 255));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 7,
+      y2: 7,
+      color: img.ColorRgba8(0, 0, 0, 0),
+    );
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: Uint8List.fromList(img.encodePng(source)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.png',
+      ),
+    );
+
+    final corner = _decode(result.bytes!).getPixel(2, 2);
+    expect(corner.r, greaterThanOrEqualTo(240));
+    expect(corner.g, greaterThanOrEqualTo(240));
+    expect(corner.b, greaterThanOrEqualTo(240));
+  });
+
+  test('an explicit backing wins over the automatic choice', () {
+    // The crop dialog passes the backing it previewed, so what the diver saw
+    // is what gets stored.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+        transparentBacking: const Color(0xFF00FF00),
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, greaterThanOrEqualTo(220));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
   test('a landscape source becomes a 512x512 square', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(

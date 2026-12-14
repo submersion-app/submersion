@@ -75,6 +75,10 @@ abstract final class ChangeLogLabels {
   static const moveMedia = 'move_media';
   static const unlinkMedia = 'unlink_media';
   static const removeGearPhotos = 'remove_gear_photos';
+
+  /// A trip's chip-rated dives moved to its new visibility scale (issue
+  /// #5543).
+  static const visibilityReRate = 'visibility_re_rate';
 }
 
 /// Tells the change log triggers what is happening (issue #3922).

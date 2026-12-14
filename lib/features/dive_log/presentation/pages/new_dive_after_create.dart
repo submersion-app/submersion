@@ -118,6 +118,7 @@ class NewDiveAfterCreate {
       dive.windDirection != null ||
       dive.cloudCover != null ||
       dive.precipitation != null ||
+      dive.weatherConditions.isNotEmpty ||
       dive.humidity != null ||
       (dive.weatherDescription?.isNotEmpty ?? false) ||
       dive.weatherCode != null ||

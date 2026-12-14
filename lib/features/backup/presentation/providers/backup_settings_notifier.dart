@@ -105,7 +105,10 @@ class BackupSettingsNotifier extends StateNotifier<BackupSettings> {
     state = _prefs.getSettings();
   }
 
-  /// Backups stop being copied to [accountId]. Copies already there stay.
+  /// Backups stop being copied to [accountId]. Copies already there stay
+  /// until their backups are removed, which deletes them where this device
+  /// still reaches the account and no other device has pinned them there
+  /// (issue #5675).
   Future<void> removeExtraCopyAccount(String accountId) =>
       removeExtraCopyAccounts({accountId});
 

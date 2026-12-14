@@ -683,5 +683,43 @@ extension RungsFromV340 on AppDatabase {
     // 436: open work claims 431 (#5419) and 435 (#5536).
     if (from < 436) await removeRedundantStartingGasSwitches(this);
     if (from < 436) await reportProgress();
+
+    // v437: dives.exposure_protection (issue #5144). Column only, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 437: main holds 436 and open work (#5536) claims 435.
+    if (from < 437) await _assertDiveExposureProtectionColumn();
+    if (from < 437) await reportProgress();
+
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, the profile's coldest reading, which
+    // the Coldest dive record falls back to (issue #5663). Device-local, no backfill: the derived metrics engine bump
+    // makes the sweep rebuild every row. Re-asserted in beforeOpen. The
+    // floor does not move. Numbered 439: open work claims 437 (#5639) and
+    // 438 (#5647).
+    if (from < 439) await _assertDerivedMetricsInWaterTempColumn();
+    if (from < 439) await reportProgress();
+
+    // v440: a trip's own visibility scale (issue #5543), trips.visibility_scale
+    // and three custom thresholds. Columns only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 440: main holds 439
+    // and open work claims 438 (#5647).
+    if (from < 440) await _assertTripVisibilityScaleColumns();
+    if (from < 440) await reportProgress();
+
+    // v441: dives.weather_conditions (issue #5578). Column only, no
+    // backfill (dives whose stored forecast code says fog start with none);
+    // re-asserted in beforeOpen. The floor does not move. Numbered 441:
+    // main holds 440 and open work claims 438 (#5647).
+    if (from < 441) await _assertDiveWeatherConditionsColumn();
+    if (from < 441) await reportProgress();
+
+    // v442: trips without dates (issue #5287). trips.start_date and
+    // end_date lose NOT NULL (a rebuild), and trip_checklist_items gains
+    // due_offset_days. Schema only, no backfill: every existing trip keeps
+    // its dates. Raises the compatibility floor (see AppDatabase). Numbered
+    // 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    if (from < 442) await _assertUndatedTripsSchema();
+    if (from < 442) await reportProgress();
   }
 }

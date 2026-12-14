@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/rules/data/services/rule_engine.dart';
-import 'package:submersion/features/rules/domain/entities/rule_run.dart';
-import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/media/data/services/photo_edit_save_service.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
@@ -20,6 +17,7 @@ import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_editing_page_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -28,22 +26,12 @@ import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 
 import 'site_detail_page_unlock_harness.dart';
-
-/// Records each run of the rules.
-class _RecordingRules extends Fake implements RuleEngine {
-  final requests = <RuleRunRequest>[];
-
-  @override
-  Future<RuleRunResult> run(RuleRunRequest request) async {
-    requests.add(request);
-    throw StateError('no rules here');
-  }
-}
 
 /// A site's page unlocks to edit Description and Notes in place (issue
 /// #4527, phase 2, plan 1).
@@ -92,6 +80,28 @@ void main() {
     await tester.tap(find.text(l.forms_cancel));
     await tester.pumpAndSettle();
     expect(told()?.session, isNull);
+  });
+
+  // A second drop, with the card brought in by the first still open, must
+  // still bring it into view: the diver may have scrolled away from it.
+  testWidgets('showing the Media card again asks for it to be shown again', (
+    tester,
+  ) async {
+    final page = await pumpSitePage(tester);
+    await unlock(tester);
+    final open = page.container.read(siteEditingPageProvider)!;
+    open.showMediaCard();
+    await tester.pumpAndSettle();
+    final edit = tester
+        .widget<RecordEditScope<DiveSite>>(
+          find.byType(RecordEditScope<DiveSite>),
+        )
+        .notifier!;
+    expect(edit.revealRequest, isNull, reason: 'the first was answered');
+
+    open.showMediaCard();
+
+    expect(edit.revealRequest?.cardId, SiteDetailSectionId.media.name);
   });
 
   // The old edit address opens the page unlocked (issue #4527, phase 2).
@@ -337,24 +347,6 @@ void main() {
     expect(call.apply(page.stored).notes, 'Choppy');
     expect(find.byType(RecordEditBar), findsNothing);
     expect(find.text('Choppy'), findsOneWidget);
-  });
-
-  // A site's logbook rules run once, when it is created (#3513); saving a
-  // stored site runs none (the form's case, plan 7).
-  testWidgets('saving a stored site runs no rules', (tester) async {
-    final rules = _RecordingRules();
-    final page = await pumpSitePage(
-      tester,
-      extra: [ruleEngineProvider.overrideWithValue(rules)],
-    );
-    await unlock(tester);
-    await openNotes(tester);
-    await typeNotes(tester, 'Choppy');
-
-    await save(tester);
-
-    expect(page.save.calls, hasLength(1));
-    expect(rules.requests, isEmpty);
   });
 
   // Review Focus 2 of plan 4b: an attachment's lock is its own, so a PDF

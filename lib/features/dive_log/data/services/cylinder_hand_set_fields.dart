@@ -158,6 +158,22 @@ keepCylinderHandSetFields(
   );
 }
 
+/// [own]'s marks as stored after an exchange that gives it [other]'s start
+/// and end pressures (issue #5057): the pressure marks come from [other],
+/// with the values they marked, and every other mark, a newer peer's key
+/// included, stays. Written in the exchange's own row write, so the row
+/// clock that write stamps covers it.
+String? exchangedPressureMarks(DiveTank own, DiveTank other) {
+  final pressures = {
+    CylinderHandSetField.startPressure.name,
+    CylinderHandSetField.endPressure.name,
+  };
+  return HandSetMarks.encode({
+    ...HandSetMarks.decode(own.handSetFields).difference(pressures),
+    ...HandSetMarks.decode(other.handSetFields).intersection(pressures),
+  });
+}
+
 /// Marks the cylinder values the diver changed by hand: [before] are the
 /// dive's cylinder rows as they were before the dive page's Save wrote, and
 /// the rows with the same ids now are compared with them. A cylinder the

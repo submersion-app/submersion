@@ -247,7 +247,7 @@ class ProfileHidesRepository {
           'FROM trip_hides h JOIN trips t ON t.id = h.trip_id '
           'WHERE h.diver_id = ? '
           'AND ${VisibilityFilter.ownerOrSharedSql('t', 'h.diver_id')} '
-          'ORDER BY t.start_date DESC',
+          'ORDER BY t.start_date IS NULL, t.start_date DESC',
           variables: [Variable.withString(diverId)],
         )
         .get();

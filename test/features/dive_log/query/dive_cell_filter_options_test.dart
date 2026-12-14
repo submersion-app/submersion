@@ -288,6 +288,16 @@ void main() {
     test('unloaded computers offer nothing', () {
       expect(options(DiveField.diveComputerModel, linked), isEmpty);
     });
+
+    test('a dive with no attributed computer offers nothing', () {
+      // `computer:none` also counts dive-computer gear and recording
+      // sources (#5703), which the cell cannot see: "no value" could drop
+      // the very dive it was offered on.
+      expect(
+        options(DiveField.diveComputerModel, base, computers: {'c1'}),
+        isEmpty,
+      );
+    });
   });
 
   test('a date offers Only, On or after, On or before by day', () {

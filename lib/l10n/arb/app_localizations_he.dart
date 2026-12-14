@@ -2429,6 +2429,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud אינו זמין. היכנס ל-iCloud דרך הגדרות המכשיר.';
 
@@ -6831,9 +6834,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'רישום צלילה';
 
   @override
-  String get dashboard_quickActions_planDive => 'תכנון צלילה';
-
-  @override
   String get dashboard_recentDives_empty => 'אין צלילות רשומות עדיין';
 
   @override
@@ -8029,6 +8029,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'עוצמת זרם';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'הגנה תרמית';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'מחשב צלילה';
 
   @override
@@ -8461,6 +8464,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'הציוד שבו השתמשת, לספירת הצלילות ולהיסטוריית השירות שלו. בלון שמופיע כאן אינו מוסיף נתוני גז; הוסיפו אותו גם תחת בלונים.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'מה שלבשת. לחליפה שאינה בציוד שלך, כמו חליפה שכורה; סטטיסטיקת החליפות משתמשת קודם בחליפה מהציוד שלך.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'נקבע לפי $suit בציוד של צלילה זו.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'שגיאה בטעינת סוגי צלילה: $error';
   }
@@ -8570,6 +8582,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'עוצמת זרם';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'הגנה תרמית';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'סוגי צלילה';
 
   @override
@@ -8613,6 +8628,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'מדויק';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return 'סולם $scale (מהטיול)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return 'סולם $scale (מ$trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return 'סולם $scale';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'טמפ\' מים';
@@ -9663,7 +9693,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'רישום צלילה ידנית';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'תכנון צלילה';
+  String get diveLog_listPage_bottomSheet_planDive => 'רישום מראש';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13542,6 +13572,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה לשמור את השינויים. נסו שוב.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => 'לא ניתן היה לבטל את העריכה.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'לא ניתן היה לטעון את האתרים שנבחרו.';
 
@@ -14881,6 +14914,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'חזק';
+
+  @override
+  String get enum_exposureProtection_none => 'ללא';
+
+  @override
+  String get enum_exposureProtection_shorty => 'שורטי';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'חליפת צלילה';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'חליפה חצי יבשה';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'חליפה יבשה';
 
   @override
   String get enum_diveMode_ccr => 'ריברידר מעגל סגור';
@@ -25317,6 +25365,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'תנאי מים לווייניים באתר';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'האתרים האחרים שלך ואתרים מובנים בקרבת מקום';
+
+  @override
   String get siteDetailSection_marineLife_description => 'מינים שנצפו באתר זה';
 
   @override
@@ -30982,6 +31034,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
 
   @override
   String get settings_speciesId_model => 'מודל';
@@ -37404,6 +37460,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_detail_dives_empty => 'אין עדיין צלילות בטיול זה';
 
   @override
+  String get trips_detail_dives_undated =>
+      'קבעו את תאריכי הטיול כדי להוסיף צלילות';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'קביעת תאריכים';
+
+  @override
   String get trips_sitting_notSaved => 'טרם נשמר';
 
   @override
@@ -37570,6 +37633,60 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'לדוגמה, MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'סולם ראות';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'הסולם המוגדר שלי';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'הסולמות שלך מההגדרות, לפי סוג המים';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.';
+
+  @override
+  String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$band: $from הופך ל־$to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'דירוג מחדש';
+
+  @override
+  String get trips_visibilityReRate_keep => 'להשאיר כפי שנרשם';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות דורגו מחדש',
+      one: 'צלילה אחת דורגה מחדש',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'לדוגמה, מצרים, ים סוף';
 
   @override
@@ -37614,6 +37731,19 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_edit_returnFlightNotSet => 'לא הוגדר';
+
+  @override
+  String get trips_edit_clearDates => 'ניקוי תאריכים';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'בטיול הזה יש צלילות, ולכן הוא שומר על התאריכים שלו. העבירו או הסירו קודם את הצלילות.';
+
+  @override
+  String get trips_edit_label_dates => 'תאריכים';
+
+  @override
+  String get trips_edit_datesNotSet => 'לא נקבע';
 
   @override
   String get trips_edit_label_startDate => 'תאריך התחלה';
@@ -37703,6 +37833,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'טיולים קודמים';
+
+  @override
+  String get trips_list_undatedSection => 'עדיין ללא תאריכים';
+
+  @override
+  String get trips_list_datesNotSet => 'לא נקבעו תאריכים';
 
   @override
   String get trips_list_sort_title => 'מיון טיולים';
@@ -37825,7 +37961,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'בחר טיול';
 
   @override
-  String get trips_detail_dives_planDive => 'תכנון צלילה';
+  String get trips_detail_dives_planDive => 'רישום צלילה מראש';
 
   @override
   String get trips_picker_section_diveDate => 'בתאריך הצלילה הזו';
@@ -38758,6 +38894,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => 'אין עדיין מסלול. צרו אחד מתאריכי הטיול.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'קבעו את תאריכי הטיול כדי לתכנן את ימיו';
 
   @override
   String get trips_itinerary_fillMissing => 'השלמת ימים חסרים';
@@ -41758,6 +41898,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'משקעים';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get diveLog_edit_label_humidity => 'לחות';
 
   @override
@@ -41797,6 +41940,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'משקעים';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'תופעות מזג אוויר';
 
   @override
   String get diveLog_detail_label_humidity => 'לחות';
@@ -41868,6 +42014,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'ברד';
+
+  @override
+  String get enum_weatherCondition_fog => 'ערפל';
+
+  @override
+  String get enum_weatherCondition_haze => 'אובך';
+
+  @override
+  String get enum_weatherCondition_storm => 'סערה';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'סופת רעמים';
 
   @override
   String get columnConfig_title => 'שדות רשימת פרטי צלילות';
@@ -42601,6 +42759,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'לא ניתן היה לסנכרן מחדש: הצלילה השתנתה בזמן קריאת הקובץ המקורי, ולכן לא נכתב דבר. נסה שוב בעוד רגע';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45175,6 +45337,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'חצי יבשה';
+
+  @override
+  String get insights_suitType_none => 'ללא חליפה';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'עובי חליפה (מ\"מ)';
@@ -48404,6 +48569,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveField_precipitation => 'משקעים';
 
   @override
+  String get enum_diveField_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get enum_diveField_humidity => 'לחות';
 
   @override
@@ -48591,6 +48759,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'משקעים';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'תופעות';
 
   @override
   String get enum_diveField_humidity_short => 'לחות';
@@ -48857,6 +49028,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'דקות סקרבר';
+
+  @override
+  String get enum_diveField_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'חליפה';
 
   @override
   String get enum_diveField_weatherDescription_short => 'מזג אוויר';
@@ -55407,6 +55584,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'טיוטת צלילה ב-$siteName';
   }
@@ -60392,6 +60579,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'גשם, שלג ומשקעים אחרים בצלילות שלך';
 
   @override
+  String get insights_conditions_weatherConditions_title => 'תופעות מזג אוויר';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'ערפל, אובך וסערות בצלילות שלך; צלילה עם כמה תופעות נספרת בכל אחת';
+
+  @override
   String get insights_conditions_windSpeed_title => 'מהירות רוח';
 
   @override
@@ -62880,6 +63074,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_exitMethod => 'שיטת יציאה';
 
   @override
+  String get query_dives_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get query_dives_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get query_dives_favorite => 'מועדף';
 
   @override
@@ -63785,6 +63985,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'אחרי יצירת אתר ידנית';
 
   @override
+  String get rules_trigger_afterEditDive => 'אחרי עריכת צלילה';
+
+  @override
+  String get rules_trigger_afterEditSite => 'אחרי עריכת אתר';
+
+  @override
   String get rules_trigger_onDemandOnly => 'רק כשאתה מריץ אותו';
 
   @override
@@ -63980,6 +64186,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_field_precipitation => 'משקעים';
 
   @override
+  String get rules_field_weatherConditions => 'תופעות מזג אוויר';
+
+  @override
   String get rules_field_humidity => 'לחות';
 
   @override
@@ -64072,6 +64281,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'תמיד אפשר להריץ כלל בעצמך, מדף הכללים או על פריטים שנבחרו.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון. הוסף תנאי כדי שירוץ אחרי עריכות.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'בעריכה, כלל רץ רק כשהשמירה הופכת את התנאי שלו לנכון, או כשצלילה מתוכננת נרשמת. הוסף תנאי כדי שירוץ אחרי עריכות אחרות.';
 
   @override
   String get rules_edit_if => 'אם';
@@ -64343,6 +64560,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'נוצר ידנית';
 
   @override
+  String get rules_history_triggerEdited => 'נערך ידנית';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'הורץ ידנית על הכול';
 
   @override
@@ -64439,6 +64659,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'הכללים שינו את האתרים האלה: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'הכללים שינו את הצלילות האלה: $rules';
   }
 
   @override
@@ -66360,6 +66585,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'הראות דורגה מחדש לפי סולם הטיול';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'צלילות מתוכננות עודכנו';
 
   @override
@@ -68175,7 +68404,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'איך הוגדרו הבלונים בכל צלילה, לפי התפקידים שנרשמו לבלונים.';
+      'איך הוגדרו הבלונים בכל צלילה. כל שורה נספרת לפי התפקידים שנרשמו לבלונים, אלא שריברידר סופר גם צלילות שמצב הצלילה שלהן הוא ריברידר, וריבוי גזים סופר את התערובות שנשמו.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'סופר צלילות שנשאו בלון בתפקיד דקו, בין אם נשמו ממנו ובין אם לא.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד, ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -69099,7 +69336,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'צלילות אחרונות';
 
   @override
-  String get dashboard_panel_colSite => 'אתר';
+  String get dashboard_panel_colDive => 'צלילה';
 
   @override
   String get dashboard_panel_colDate => 'תאריך';
@@ -69819,7 +70056,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. תכנן צלילה מכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
+      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. רשום צלילה מראש בכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
 
   @override
   String get trips_siteWishes_errorLoading => 'לא ניתן לטעון את האתרים לצלילה';
@@ -69858,7 +70095,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'אפשרויות אתר';
 
   @override
-  String get trips_siteWishes_planDive => 'תכנן צלילה כאן';
+  String get trips_siteWishes_planDive => 'רישום צלילה כאן מראש';
 
   @override
   String get trips_siteWishes_openDive => 'פתח צלילה';
@@ -70068,6 +70305,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'החל מ־$amount לצלילה';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -70185,7 +70427,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => 'מחיר צלילה בודדת';
+  String get enum_sortField_singleDivePrice => 'מחיר לצלילה';
 
   @override
   String get diveLog_edit_row_cost => 'עלות';

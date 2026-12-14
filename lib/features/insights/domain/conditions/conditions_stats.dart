@@ -69,6 +69,7 @@ class ConditionsStats {
     required this.swellHeight,
     required this.altitude,
     required this.exitMethod,
+    this.weatherConditions = const CategoryStat(counts: [], recorded: 0),
   });
 
   /// [rows] holds every in-scope dive, recorded or not, so its length is the
@@ -178,6 +179,7 @@ class ConditionsStats {
             r.altitude == null ? null : AltitudeGroup.fromAltitude(r.altitude),
       ),
       exitMethod: category(EntryMethod.values, (r) => r.exitMethod),
+      weatherConditions: _setCategory(rows),
     );
   }
 
@@ -199,4 +201,31 @@ class ConditionsStats {
   final CategoryStat<SwellInsightBand> swellHeight;
   final CategoryStat<AltitudeGroup> altitude;
   final CategoryStat<EntryMethod> exitMethod;
+
+  /// Dives per weather condition (issue #5578). A dive with several counts
+  /// once under each, so the counts can add up to more than [recorded].
+  final CategoryStat<WeatherCondition> weatherConditions;
+
+  static CategoryStat<WeatherCondition> _setCategory(List<ConditionsRow> rows) {
+    final diveIds = <WeatherCondition, List<String>>{};
+    final unrecorded = <String>[];
+    for (final r in rows) {
+      if (r.weatherConditions.isEmpty) {
+        unrecorded.add(r.diveId);
+        continue;
+      }
+      for (final c in WeatherCondition.values) {
+        if (r.weatherConditions.contains(c)) (diveIds[c] ??= []).add(r.diveId);
+      }
+    }
+    return CategoryStat<WeatherCondition>(
+      counts: [
+        for (final c in WeatherCondition.values)
+          if (diveIds[c] case final ids?) (value: c, count: ids.length),
+      ],
+      recorded: rows.length - unrecorded.length,
+      diveIdsByValue: diveIds,
+      unrecordedDiveIds: unrecorded,
+    );
+  }
 }
