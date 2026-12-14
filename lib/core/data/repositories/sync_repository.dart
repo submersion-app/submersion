@@ -931,6 +931,40 @@ class SyncRepository {
       timestamp: 'updated_at',
       filter: null,
     ),
+    // v445 clears the stamp of each note it rewrites from a Diving Log
+    // comment's RTF source to its plain text (issue #5754), so the next sync
+    // publishes the rewrite. Equipment, the sixth table, is listed above.
+    (
+      entityType: 'dives',
+      table: 'dives',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    (
+      entityType: 'diveSites',
+      table: 'dive_sites',
+      timestamp: 'updated_at',
+      // A library site is the library's to publish, not this diver's.
+      filter: 'shared_library_id IS NULL',
+    ),
+    (
+      entityType: 'buddies',
+      table: 'buddies',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    (
+      entityType: 'trips',
+      table: 'trips',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    (
+      entityType: 'diveCenters',
+      table: 'dive_centers',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
     (
       entityType: 'transmitters',
       table: 'transmitters',

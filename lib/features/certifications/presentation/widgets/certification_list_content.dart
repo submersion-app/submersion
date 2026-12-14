@@ -8,6 +8,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -961,39 +962,37 @@ class CertificationListTile extends ConsumerWidget {
     );
     final levelLabel = level != null ? ', $level' : '';
 
-    return Semantics(
+    return EntityListItem(
+      color: isSelected
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
+          : null,
       // Keep the agency: this label stands in for the whole tile, so dropping
       // it would leave "Open Water" with no issuing agency. The title is
       // derived rather than raw so the agency is not said twice.
-      label:
+      semanticsLabel:
           '${context.certificationCatalog.agency(certification.agency).localizedName(context.l10n)} '
           '${certificationTitleL10n(certification, context.l10n, catalog: context.certificationCatalog)}'
           '$levelLabel$issueDateLabel$statusLabel',
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : null,
-        child: RecordListChevronOverlay(
-          child: ListTile(
-            onTap: onTap,
-            contentPadding: kRecordListTileContentPadding,
-            leading: SelectionLeading(
-              isSelectionMode: isSelectionMode,
-              isChecked: isChecked,
-              onChanged: onCheckChanged,
-              child: _buildLeadingIcon(context),
-            ),
-            title: Text(
-              certificationTitleL10n(
-                certification,
-                context.l10n,
-                catalog: context.certificationCatalog,
-              ),
-            ),
-            subtitle: _buildSubtitle(context, units),
-            trailing: _buildTrailing(context),
+      ownsInk: false,
+      child: RecordListChevronOverlay(
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: kRecordListTileContentPadding,
+          leading: SelectionLeading(
+            isSelectionMode: isSelectionMode,
+            isChecked: isChecked,
+            onChanged: onCheckChanged,
+            child: _buildLeadingIcon(context),
           ),
+          title: Text(
+            certificationTitleL10n(
+              certification,
+              context.l10n,
+              catalog: context.certificationCatalog,
+            ),
+          ),
+          subtitle: _buildSubtitle(context, units),
+          trailing: _buildTrailing(context),
         ),
       ),
     );

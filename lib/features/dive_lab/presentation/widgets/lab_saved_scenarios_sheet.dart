@@ -180,7 +180,8 @@ class _LabSavedScenariosSheetState
         .watch(labRequestInputsProvider(diveId))
         .valueOrNull
         ?.tanks;
-    String tankName(String id) => tanks == null ? id : labTankName(tanks, id);
+    String tankName(String id) =>
+        tanks == null ? id : labTankName(l10n, tanks, id);
 
     return SafeArea(
       child: Padding(

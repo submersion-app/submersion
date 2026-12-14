@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -431,8 +432,10 @@ class _SegmentTile extends StatelessWidget {
   String _formatSubtitle(AppLocalizations l10n) {
     final rt = '${l10n.plannerCanvas_table_runtime} $runtimeMinutes\u2032';
     final gas = switchedGas
-        ? l10n.divePlanner_segmentList_gasSwitch(segment.gasMix.name)
-        : segment.gasMix.name;
+        ? l10n.divePlanner_segmentList_gasSwitch(
+            segment.gasMix.localizedName(l10n),
+          )
+        : segment.gasMix.localizedName(l10n);
     final duration = segment
         .copyWith(durationSeconds: flownSeconds)
         .durationFormatted;

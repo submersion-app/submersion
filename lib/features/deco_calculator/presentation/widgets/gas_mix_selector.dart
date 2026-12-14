@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -46,7 +47,7 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                gasMix.name,
+                gasMix.localizedName(context.l10n),
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onPrimaryContainer,

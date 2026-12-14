@@ -48,7 +48,11 @@ const webUnavailableRoutePrefixes = <String, WebUnavailableFeature>{
 /// them out; this covers a bookmark or a typed link to one.
 const webUnavailableSections = <String, Map<String, WebUnavailableFeature>>{
   // The section's auto-connect starts a Bluetooth scan as it opens.
-  '/transfer': {'computers': WebUnavailableFeature.diveComputers},
+  // A navigation console is reached over Bluetooth as well (issue #5586).
+  '/transfer': {
+    'computers': WebUnavailableFeature.diveComputers,
+    'navConsoles': WebUnavailableFeature.diveComputers,
+  },
 };
 
 /// The feature [location] belongs to when a browser cannot serve it, or null.

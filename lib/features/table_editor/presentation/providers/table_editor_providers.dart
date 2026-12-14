@@ -278,6 +278,7 @@ final tableEditorDiveEntityProvider =
           defaultWeightType: weightType.value ?? WeightType.belt,
           gasModel: ref.watch(settingsProvider.select((s) => s.gasModel)),
           diveTypeLabel: (id) => diveTypeLabel(l10n, id, typesById: typesById),
+          l10n: l10n,
         ),
       );
     });
