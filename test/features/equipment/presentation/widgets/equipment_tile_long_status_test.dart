@@ -100,7 +100,7 @@ void main() {
           '(${severity.name}, ${width.toInt()}px)', (tester) async {
         await pumpAt(tester, width, severity);
 
-        final tileWidth = tester.getSize(find.byType(ListTile)).width;
+        final tileWidth = tester.getSize(find.byType(EquipmentListTile)).width;
         final titleWidth = tester.getSize(find.text(title)).width;
         final statusWidth = tester
             .getSize(find.textContaining('Regulator service'))
@@ -119,7 +119,7 @@ void main() {
     tester,
   ) async {
     await pumpAt(tester, 375, ServiceClockSeverity.overdue);
-    // RegExp form: the ListTile merges its children's labels into one node.
+    // RegExp form: the card merges its children's labels into one node.
     expect(
       find.bySemanticsLabel(
         RegExp(RegExp.escape('$partName: Regulator service overdue')),
@@ -138,7 +138,7 @@ void main() {
     // The cap is a ceiling, not a reservation: the type label alone
     // shrink-wraps and the title keeps the rest.
     final trailingWidth = tester.getSize(find.byType(MaxWidthFraction)).width;
-    final tileWidth = tester.getSize(find.byType(ListTile)).width;
+    final tileWidth = tester.getSize(find.byType(EquipmentListTile)).width;
     expect(trailingWidth, tester.getSize(find.text('Regulator')).width);
     expect(trailingWidth, lessThan(tileWidth / 3));
   });
@@ -197,10 +197,17 @@ void main() {
       bounds: card,
       padding: kRecordCardDetailedPadding,
     );
-    expect(
-      tester.getRect(find.byType(MaxWidthFraction)).right,
-      lessThanOrEqualTo(tester.getRect(find.byType(RecordListChevron)).left),
-      reason: 'the status ends before the chevron',
-    );
+    // The type ends the name line and the status the line under it; both
+    // end before the chevron.
+    final chevronLeft = tester.getRect(find.byType(RecordListChevron)).left;
+    final capped = find.byType(MaxWidthFraction);
+    expect(capped, findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      expect(
+        tester.getRect(capped.at(i)).right,
+        lessThanOrEqualTo(chevronLeft),
+        reason: 'the type and the status end before the chevron',
+      );
+    }
   });
 }

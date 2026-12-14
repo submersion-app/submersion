@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
@@ -38,6 +39,7 @@ PlanExportFile planFileExport(WidgetRef ref) =>
 /// sheet opens, since the export builds after it closes and must not reach
 /// back into a context across that gap.
 PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
+  gasName: (gas) => gas.localizedName(l10n),
   runtimeTable: l10n.divePlanner_label_decoSchedule,
   gasPlan: l10n.divePlanner_label_gasConsumption,
   contingencies: l10n.plannerCanvas_contingency_title,

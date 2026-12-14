@@ -27,6 +27,7 @@ import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -1716,7 +1717,9 @@ class SyncService {
   /// every named cylinder. One below v436 imports a file's starting gas as
   /// a switch at the first sample (issue #5582); that removal reads the
   /// touched dives and [switchDiveIds], the dives whose switches or
-  /// cylinders the payload carried.
+  /// cylinders the payload carried. One below v443 fills a planned dive or
+  /// a draft without moving its start to the computer's (issue #5702); that
+  /// repair reads the touched dives.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
     Iterable<String>? switchDiveIds,
@@ -1727,6 +1730,9 @@ class SyncService {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
       await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
+      if (await repairDiveStartTimesUnlogged(db, diveIds: touchedDiveIds) > 0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
       await moveComputerTissueScalars(db);
       // Raw SQL, which Drift's streams do not see; tell open screens, as the
       // base-file path runs this after its apply has committed.
@@ -6277,6 +6283,10 @@ class SyncService {
       }
     }
 
+    // This device's tombstones are replaced too, before any row lands, as
+    // the streaming path does (#5727).
+    await _syncRepository.clearAllDeletions();
+
     // Delete local rows the restored library does not contain.
     for (final entry in localSnapshot.data.toJson().entries) {
       final entityType = entry.key;
@@ -6461,6 +6471,13 @@ class SyncService {
     // `tank_pressure_profiles`; an inbound row now stages in a per-connection
     // staging table instead), so the clear loop skips them; the series tables,
     // which [entityHasUpdatedAt] already lists, get no special treatment.
+    //
+    // This device's tombstones go first: the library replaces them along
+    // with the rows. Cleared after the apply, they still blocked whatever
+    // reads them as rows land, such as the v433 owner-column fold, which
+    // then skipped a filing removed here that the library has (#5727).
+    // Inside the caller's transaction, so a failed adopt keeps them.
+    await _syncRepository.clearAllDeletions();
     for (final entity in _baseApplyEntityFlags.keys) {
       if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
       await _serializer.deleteAllRecords(entity);

@@ -35618,7 +35618,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及 Seacraft ENC 导航日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
+      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及导航控制台日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
 
   @override
   String get tracks_empty_clearFilters => '清除筛选';
@@ -35649,6 +35649,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfer_computers_appleWatchSubtitle => '通过 Apple HealthKit 导入潜水';
+
+  @override
+  String get transfer_section_navConsolesTitle => '导航控制台';
+
+  @override
+  String get transfer_section_navConsolesSubtitle => '从控制台下载水下路线';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle => '通过蓝牙下载水下路线';
 
   @override
   String get transfer_computers_appleWatchTitle => '从 Apple Watch 导入';
@@ -39551,6 +39563,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => '导入轨迹...';
+
+  @override
+  String get gpsTrack_import_fromFile => '导入文件...';
 
   @override
   String get gpsTrack_import_reviewTitle => '检查导入';
@@ -59697,7 +59712,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC 日志';
+  String get navTrack_review_sourceLabel => '导航控制台日志';
 
   @override
   String get navTrack_review_nameHint => '名称（可选）';
@@ -59824,7 +59839,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_seascape_trackNoScene => '此轨迹没有可用的海景。';
 
   @override
-  String get navTrack_handoff_recognized => '已识别 Seacraft ENC 导航日志';
+  String get navTrack_handoff_recognized => '已识别导航控制台日志';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -59934,11 +59949,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '此轨迹属于另一次潜水。请在那次潜水中更新它，或将文件作为新轨迹导入。';
 
   @override
-  String get navTrack_importError_unsupportedFormat =>
-      '此文件不是 Seacraft ENC 导航日志。';
+  String get navTrack_importError_unsupportedFormat => '此文件不是导航控制台日志。';
 
   @override
-  String get navTrack_importError_unreadable => '无法将此文件作为 Seacraft ENC 导航日志读取。';
+  String get navTrack_importError_unreadable => '无法将此文件作为导航控制台日志读取。';
 
   @override
   String get navTrack_importError_trackTooShort => '此记录的样本太少，无法成为可用的水下轨迹。';
@@ -65541,7 +65555,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶或压力下降的气瓶计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
+      '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶、压力下降的气瓶或手动添加到已下载潜水中的气瓶（备用小瓶、应急气瓶及起止压力相同者除外）计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';
@@ -68024,6 +68038,149 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => '在 Immich 中打开';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => '导出原始文件';
+
+  @override
+  String get tracks_import_fromNavConsole => '从导航控制台下载';
+
+  @override
+  String get seacraftEnc_download_title => '从 Seacraft ENC 下载';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff => '蓝牙已关闭。请打开蓝牙以连接控制台。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion 无权使用蓝牙。请在系统设置中允许。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported => '此设备不支持蓝牙。';
+
+  @override
+  String get seacraftEnc_download_tryAgain => '重试';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      '请打开控制台并关闭 Seacraft 应用：应用连接期间无法找到控制台。';
+
+  @override
+  String get seacraftEnc_download_searching => '正在搜索控制台...';
+
+  @override
+  String get seacraftEnc_download_scanFailed => '搜索控制台失败。请确认蓝牙已开启，然后重新搜索。';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return '正在连接 $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      '无法读取控制台。请确认它已开机且在附近，然后重新搜索。';
+
+  @override
+  String get seacraftEnc_download_searchAgain => '重新搜索';
+
+  @override
+  String get seacraftEnc_download_disconnected => '与控制台的连接已断开。';
+
+  @override
+  String get seacraftEnc_download_noRoutes => '控制台上没有路线。';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return '路线 $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size，约 $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => '含 GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => '仅 GPS 位置，无记录';
+
+  @override
+  String get seacraftEnc_download_imported => '已导入';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '下载 $count 条路线',
+      zero: '下载',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => '等待中';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => '查看';
+
+  @override
+  String get seacraftEnc_download_saved => '已保存';
+
+  @override
+  String get seacraftEnc_download_failed => '失败';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => '离开下载？';
+
+  @override
+  String get seacraftEnc_download_leaveMessage => '仍在下载或尚未保存的路线将丢失。您可以稍后重新下载。';
+
+  @override
+  String get seacraftEnc_download_leave => '离开';
+
+  @override
+  String get seacraftEnc_download_stay => '留下';
+
+  @override
+  String get seacraftEnc_download_switchTitle => '切换控制台？';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return '你从 $console 下载但尚未查看的路线将被丢弃。它们仍保存在该控制台上。';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => '切换';
+
+  @override
+  String get seacraftEnc_download_stop => '停止';
+
+  @override
+  String get seacraftEnc_download_selectAll => '全选';
+
+  @override
+  String get seacraftEnc_download_selectNone => '全不选';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => '数据损坏，请重试。';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => '控制台已停止响应。';
+
+  @override
+  String get seacraftEnc_download_failedConnection => '连接已断开。';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return '记录于 $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => '未遂事件';

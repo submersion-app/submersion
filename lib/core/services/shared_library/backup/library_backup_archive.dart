@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
+import 'package:submersion/core/utils/zip_listing.dart';
 
 /// A backup a device will not trust: [reason] is `notABackup`, `hash` (a
 /// file changed), `signature` (the header changed or is not its
@@ -204,7 +205,9 @@ abstract final class LibraryBackupArchive {
   static Future<LibraryBackupContents> read(Uint8List zip) async {
     final Archive archive;
     try {
-      archive = ZipDecoder().decodeBytes(zip, verify: true);
+      // Listed, not decoded: nothing is inflated before the checks below,
+      // a member marked as a Unix link included (issue #5755).
+      archive = listZipMembers(InputMemoryStream(zip));
     } catch (_) {
       throw const BackupRefusedError('notABackup');
     }

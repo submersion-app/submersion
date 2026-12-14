@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 
 /// One track entry's card, shared by [GpsTrackListTile] and
 /// [NavTrackListRow] so both kinds of entry in the Tracks list look and
-/// react like a dive entry (#4101): the same [RecordListCard], the same
+/// react like a dive entry (#4101): the same [EntityListItem], the same
 /// highlight fill, and the dive card's text colours for the [ListTile]
 /// [builder] returns. [builder] receives those colours for anything the
 /// tile theme does not reach, such as the stat row's accent.
@@ -43,7 +44,8 @@ class TrackListCard extends StatelessWidget {
         ? recordCardSelectionFill(theme.colorScheme)
         : null;
     final colors = RecordCardColors.forFill(theme.colorScheme, fill);
-    return RecordListCard(
+    return EntityListItem(
+      padding: EdgeInsets.zero,
       color: fill,
       onTap: onTap,
       child: ListTileTheme.merge(

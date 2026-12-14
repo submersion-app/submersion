@@ -37633,7 +37633,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en Seacraft ENC-navigatielogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
+      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en navigatieconsolelogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
 
   @override
   String get tracks_empty_clearFilters => 'Filters wissen';
@@ -37666,6 +37666,20 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Duiken importeren via Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Navigatieconsoles';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Onderwaterroutes downloaden van een console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Onderwaterroutes downloaden via Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle =>
@@ -41827,6 +41841,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Track importeren...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Bestand importeren...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Import controleren';
@@ -63281,7 +63298,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC-log';
+  String get navTrack_review_sourceLabel => 'Navigatieconsolelog';
 
   @override
   String get navTrack_review_nameHint => 'Naam (optioneel)';
@@ -63417,7 +63434,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze track heeft geen bruikbaar onderwaterlandschap.';
 
   @override
-  String get navTrack_handoff_recognized => 'Seacraft ENC-navigatielog herkend';
+  String get navTrack_handoff_recognized => 'Navigatieconsolelog herkend';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63534,11 +63551,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Dit bestand is geen Seacraft ENC-navigatielog.';
+      'Dit bestand is geen navigatieconsolelog.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Dit bestand kon niet worden gelezen als Seacraft ENC-navigatielog.';
+      'Dit bestand kon niet worden gelezen als navigatieconsolelog.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -69439,7 +69456,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt of zijn druk daalt, en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -72151,6 +72168,161 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'Openen in Immich';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Originele bestanden exporteren';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Downloaden van een navigatieconsole';
+
+  @override
+  String get seacraftEnc_download_title => 'Downloaden van Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth staat uit. Zet het aan om de console te bereiken.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion mag Bluetooth niet gebruiken. Sta het toe in de systeeminstellingen.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Zet de console aan en sluit de Seacraft-app: zolang die verbonden is, wordt de console niet gevonden.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Zoeken naar consoles...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Zoeken naar consoles is mislukt. Controleer of Bluetooth aan staat en zoek opnieuw.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Verbinden met $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'De console kon niet worden gelezen. Controleer of hij aan staat en dichtbij is, en zoek opnieuw.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Opnieuw zoeken';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'De verbinding met de console is verbroken.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'Er staan geen routes op de console.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, ongeveer $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'met GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'Alleen GPS-posities, geen opname';
+
+  @override
+  String get seacraftEnc_download_imported => 'Al geïmporteerd';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routes downloaden',
+      one: '$count route downloaden',
+      zero: 'Downloaden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Wacht';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Controleren';
+
+  @override
+  String get seacraftEnc_download_saved => 'Opgeslagen';
+
+  @override
+  String get seacraftEnc_download_failed => 'Mislukt';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Download verlaten?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Routes die nog downloaden of niet zijn opgeslagen gaan verloren. Je kunt ze later opnieuw downloaden.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Verlaten';
+
+  @override
+  String get seacraftEnc_download_stay => 'Blijven';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Van console wisselen?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Routes die je van $console hebt gedownload en nog niet hebt bekeken, vervallen. Ze staan nog op die console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Wisselen';
+
+  @override
+  String get seacraftEnc_download_stop => 'Stoppen';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Alles selecteren';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Niets selecteren';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Beschadigde gegevens. Probeer het opnieuw.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'De console reageert niet meer.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'De verbinding is verbroken.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Opgenomen op $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => 'Bijna-ongevallen';

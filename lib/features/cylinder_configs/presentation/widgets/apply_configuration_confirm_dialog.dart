@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/services/cylinder_config_applier.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -68,8 +69,8 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
       if (change.gas case final gas?)
         line(
           l10n.cylinderConfigs_fieldGasMix,
-          GasMix(o2: gas.from.o2, he: gas.from.he).name,
-          GasMix(o2: gas.to.o2, he: gas.to.he).name,
+          GasMix(o2: gas.from.o2, he: gas.from.he).localizedName(l10n),
+          GasMix(o2: gas.to.o2, he: gas.to.he).localizedName(l10n),
         ),
       if (change.volumeL case final volume?)
         line(

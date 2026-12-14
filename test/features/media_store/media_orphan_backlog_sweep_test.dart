@@ -20,6 +20,23 @@ class _ThrowingMediaRepository extends MediaRepository {
   }
 }
 
+/// Answers the sweep's first read with the ids it read before the library
+/// changed under it, and every later one as the library now stands.
+class _StaleMediaRepository extends MediaRepository {
+  _StaleMediaRepository(this._stale);
+
+  List<String>? _stale;
+
+  @override
+  Future<List<String>> getSweepableOrphanIds({
+    required DateTime olderThan,
+  }) async {
+    final stale = _stale;
+    _stale = null;
+    return stale ?? super.getSweepableOrphanIds(olderThan: olderThan);
+  }
+}
+
 void main() {
   late AppDatabase db;
   late LocalCacheDatabase cacheDb;
@@ -122,6 +139,52 @@ void main() {
     final late = await repo.createMedia(item('late-orphan.jpg'));
     expect(await sweep.run(now: sweepTime), 1);
     expect(await repo.getMediaById(late.id), isNull);
+  });
+
+  // The sweep reads its ids, then deletes them. A sync in between can give a
+  // row an owner (a link, or an old owner column kept for an owner still to
+  // come, issue #5719); the delete judges each row again and spares it.
+  test('spares a row that gained an owner after the sweep read it', () async {
+    final epoch = DateTime(2026, 1, 1).millisecondsSinceEpoch;
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: const Value('d1'),
+            diveDateTime: Value(epoch),
+            createdAt: Value(epoch),
+            updatedAt: Value(epoch),
+          ),
+        );
+    final linked = await repo.createMedia(item('linked.jpg'));
+    final awaiting = await repo.createMedia(item('awaiting.jpg'));
+    final loose = await repo.createMedia(item('loose.jpg'));
+    final stale = await repo.getSweepableOrphanIds(olderThan: sweepTime);
+    expect(stale, containsAll([linked.id, awaiting.id, loose.id]));
+
+    await db.customStatement(
+      'INSERT INTO media_owner_links (id, media_id, dive_id, created_at) '
+      "VALUES ('l1', ?, 'd1', 1)",
+      [linked.id],
+    );
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    await db.customStatement(
+      "UPDATE media SET trip_id = 'later' WHERE id = ?",
+      [awaiting.id],
+    );
+    await db.customStatement('PRAGMA foreign_keys = ON');
+
+    await MediaOrphanBacklogSweep(
+      mediaRepository: _StaleMediaRepository(stale),
+      coordinator: MediaDeletionCoordinator(
+        mediaRepository: repo,
+        queue: () => queue,
+      ),
+    ).run(now: sweepTime);
+
+    expect(await repo.getMediaById(linked.id), isNotNull);
+    expect(await repo.getMediaById(awaiting.id), isNotNull);
+    expect(await repo.getMediaById(loose.id), isNull);
   });
 
   test('a row younger than the age guard is left alone', () async {

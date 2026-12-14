@@ -330,13 +330,23 @@ final mediaSourceResolverRegistryProvider =
         MediaSourceType.serviceConnector: ref.watch(
           connectorMediaResolverProvider,
         ),
-        // read (not watch) inside the closure: store connect/disconnect
+        // Read (not watched) inside the closure: store connect/disconnect
         // takes effect per resolution without rebuilding registry consumers.
+        //
+        // Through the container, not this ref. On an attached device the
+        // runtime watches this registry, and in a debug build Riverpod
+        // throws CircularDependencyError when a provider's ref reads one
+        // that depends on it, even from a closure called long after the
+        // build. A container read is the same read (it still builds the
+        // runtime on demand, and honours overrides) without that check, and
+        // like ref.read it subscribes to nothing, so no rebuild loop exists.
         MediaSourceType.mediaStore: MediaStoreSourceResolver(
-          remote: () => ref.read(mediaStoreResolverProvider)?.tryResolveRemote,
+          remote: () =>
+              ref.container.read(mediaStoreResolverProvider)?.tryResolveRemote,
           // The runtime the remote fetch above comes from, so the stamp is
           // judged against the same store the bytes would be fetched from.
-          storeId: () => ref.read(mediaStoreRuntimeProvider).value?.storeId,
+          storeId: () =>
+              ref.container.read(mediaStoreRuntimeProvider).value?.storeId,
           kept: ref.read(keptCopiesLookupProvider).find,
         ),
       });
