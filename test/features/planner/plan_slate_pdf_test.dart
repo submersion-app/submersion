@@ -15,7 +15,10 @@ import 'package:submersion/features/planner/domain/services/contingency_service.
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
+
 import '../../helpers/fake_hosts.dart';
 
 const _air = GasMix(o2: 21);
@@ -361,6 +364,28 @@ void main() {
 
     test('a stop with an air break prints the break minutes (#3928)', () {
       expect(cells(airBreakSeconds: 360)[1], '24 (+6)');
+    });
+
+    List<String> airCells({String Function(GasMix gas)? gasName}) {
+      final line = scheduleLines([
+        const PlanScheduleRow(
+          kind: PlanScheduleRowKind.stop,
+          depthMeters: 6,
+          durationSeconds: 60,
+          runtimeSeconds: 60,
+          gasFO2: 0.21,
+          gasFHe: 0,
+        ),
+      ]).single;
+      return gasName == null
+          ? planSlateRuntimeCells(line, units)
+          : planSlateRuntimeCells(line, units, gasName: gasName);
+    }
+
+    test('air prints in the slate language (issue #5744)', () {
+      final de = planSlateLabels(AppLocalizationsDe());
+      expect(airCells(gasName: de.gasName).last, 'Luft');
+      expect(airCells().last, 'Air');
     });
   });
 

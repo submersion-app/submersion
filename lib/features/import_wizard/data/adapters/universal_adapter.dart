@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
@@ -99,6 +100,8 @@ import 'package:submersion/features/universal_import/presentation/widgets/file_s
 import 'package:submersion/features/universal_import/presentation/widgets/file_triage_step.dart';
 import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 part 'universal_import_repositories.dart';
 
@@ -1480,6 +1483,9 @@ class UniversalAdapter implements ImportSourceAdapter {
   /// diver's unit settings so the wizard matches the rest of the app.
   UnitFormatter get _units => UnitFormatter(readProvider(settingsProvider));
 
+  /// The app language, for a preview line's gas name (issue #5744).
+  AppLocalizations get _l10n => l10nForLocaleTag(readProvider(localeProvider));
+
   void _addGroupIfNotEmpty(
     Map<wizard.ImportEntityType, EntityGroup> groups,
     wizard.ImportEntityType type,
@@ -1708,7 +1714,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     final filledAt = data['filledAt'] as DateTime?;
     final o2 = asDoubleOrNull(data['o2Percent']);
     final he = asDoubleOrNull(data['hePercent']) ?? 0;
-    final mix = o2 == null ? '' : GasMix(o2: o2, he: he).name;
+    final mix = o2 == null ? '' : GasMix(o2: o2, he: he).localizedName(_l10n);
     // Led by when the fill was made: a cylinder's fills share one passport
     // id, and two can fall on the same day.
     return EntityItem(

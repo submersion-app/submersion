@@ -21,10 +21,12 @@ import 'package:submersion/core/database/tables/trip_tables.dart';
 class Media extends Table {
   TextColumn get id => text()();
 
-  /// Pre-v433 owner column, always null from v433 (issue #5272): a media
-  /// item's owners live in `media_owner_links`. A trigger folds whatever is
-  /// written here into a link and clears it, as when a peer below v433 sends
-  /// it; the JSON key stays `diveId` so such a payload lands here.
+  /// Pre-v433 owner column (issue #5272): a media item's owners live in
+  /// `media_owner_links`. A trigger folds whatever is written here into a
+  /// link and clears it, as when a peer below v433 sends it; the JSON key
+  /// stays `diveId` so such a payload lands here. Null but for an owner a
+  /// sync has not brought yet, which is kept until it arrives or is known
+  /// deleted (issue #5719, see foldArrivedLegacyOwners).
   @JsonKey('diveId')
   TextColumn get legacyDiveId => text()
       .named('dive_id')

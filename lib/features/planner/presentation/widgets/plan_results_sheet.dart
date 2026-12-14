@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -61,7 +62,7 @@ class PlanResultsSheet extends ConsumerWidget {
     String tankLabel(String? tankId) {
       final tank = state.tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
-      return tank.name ?? tank.gasMix.name;
+      return tank.name ?? tank.gasMix.localizedName(context.l10n);
     }
 
     // Each of these holds its section's place from a check that takes no
@@ -291,7 +292,7 @@ class PlanResultsSheet extends ConsumerWidget {
         row(
           key: lost.tank.id,
           label: context.l10n.plannerCanvas_contingency_lostGas(
-            lost.tank.gasMix.name,
+            lost.tank.gasMix.localizedName(context.l10n),
           ),
           selected: selection.lostTankIds.contains(lost.tank.id),
           onSelect: () => selectionNotifier.toggleLostGas(lost.tank.id),
@@ -438,7 +439,9 @@ class _BailoutSection extends StatelessWidget {
                 final tank = outcome.bailoutTanks
                     .where((t) => t.id == usage.tankId)
                     .firstOrNull;
-                return tank == null ? '--' : (tank.name ?? tank.gasMix.name);
+                return tank == null
+                    ? '--'
+                    : (tank.name ?? tank.gasMix.localizedName(context.l10n));
               }(),
               units: units,
             ),
@@ -518,7 +521,7 @@ class _BailoutScheduleTable extends StatelessWidget {
                   GasMix(
                     o2: line.row.gasFO2 * 100,
                     he: line.row.gasFHe * 100,
-                  ).name,
+                  ).localizedName(l10n),
                   style: line.row.gasSwitch ? switchStyle : null,
                   flex: 2,
                 ),

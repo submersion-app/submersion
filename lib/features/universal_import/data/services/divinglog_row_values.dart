@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:sqlite3/common.dart';
 
+import 'package:submersion/core/utils/rtf_plain_text.dart';
+
 /// Reads one value out of a Diving Log row.
 ///
 /// Every SELECT aliases the file's own spelling to our canonical column
@@ -29,6 +31,17 @@ String? rowString(Row row, String column) {
   if (v == null) return null;
   final s = v.toString().trim();
   return s.isEmpty ? null : s;
+}
+
+/// Reads a memo column, which Diving Log stores as an RTF document, as its
+/// plain text (issue #5754). Without this a comment arrives as its RTF
+/// source, with every non-ASCII letter spelled as a `\'hh` escape. A
+/// column that holds plain text is read as [rowString] reads it.
+String? rowRichText(Row row, String column) {
+  final s = rowString(row, column);
+  if (s == null) return null;
+  final text = replaceEmbeddedRtf(s).trim();
+  return text.isEmpty ? null : text;
 }
 
 /// SQLite is dynamically typed, so a column declared INTEGER can hold a

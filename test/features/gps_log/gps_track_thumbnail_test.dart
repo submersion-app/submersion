@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/gps_log/data/repositories/track_geometry_cache_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/gps_log/presentation/widgets/gps_track_thumb
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 
+import '../../helpers/map_track_finders.dart';
 import '../../helpers/mock_providers.dart';
 
 GpsTrackPoint p(int t) => GpsTrackPoint(
@@ -69,6 +71,26 @@ void main() {
     final fit = map.options.initialCameraFit;
     expect(fit, isA<FitBounds>());
     expect((fit as FitBounds).maxZoom, 12.0);
+  });
+
+  testWidgets('draws the track in the map track colour over both edges', (
+    tester,
+  ) async {
+    await _pump(tester, geometry: [p(0), p(1), p(2)]);
+    final edge = tester
+        .widget<PolylineLayer>(trackUnderlayLayers())
+        .polylines
+        .single;
+    expect(edge.color, MapTrackColors.casing);
+    expect(edge.borderColor, MapTrackColors.halo);
+    expect(edge.points, hasLength(3));
+    final line = tester
+        .widget<PolylineLayer>(trackLineLayers())
+        .polylines
+        .single;
+    expect(line.color, MapTrackColors.track);
+    expect(line.borderStrokeWidth, 0);
+    expect(line.points, edge.points);
   });
 
   testWidgets('is wrapped in a RepaintBoundary', (tester) async {

@@ -52,7 +52,14 @@ import '../../../../helpers/test_database.dart';
 /// Hands back a fixed preview so the flow can be followed past the picker.
 class _PreparedNavImport implements NavTrackImportService {
   @override
-  ParsedNavTrack parseFile(Uint8List bytes) => throw UnimplementedError();
+  Future<Map<String, Set<int>>> storedEncPointCounts() async => const {};
+
+  @override
+  Future<NavTrackFileRead> readFile(
+    Uint8List bytes, {
+    String? fileName,
+    List<Dive>? dives,
+  }) => throw UnimplementedError();
 
   @override
   Future<bool> updateFromFile({
@@ -96,6 +103,7 @@ class _PreparedNavImport implements NavTrackImportService {
       nearbyDives: const [],
       duplicateOfRouteId: null,
       sourceRef: fileName ?? '',
+      sourceFile: bytes,
     );
   }
 
@@ -275,6 +283,12 @@ void main() {
         GoRoute(
           path: '/dives/match-sites',
           builder: (_, _) => const Scaffold(body: Text('MATCH-SITES-PAGE')),
+        ),
+        GoRoute(
+          path: '/transfer',
+          builder: (_, state) => Scaffold(
+            body: Text('TRANSFER ${state.uri.queryParameters['selected']}'),
+          ),
         ),
       ],
     );
@@ -820,8 +834,27 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tracks-import')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tracks-import-file')));
+    await tester.pumpAndSettle();
 
     expect(find.byType(NavTrackImportReviewPage), findsOneWidget);
+  });
+
+  testWidgets('the Import action opens Transfer > Navigation consoles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await app());
+    await tester.pumpAndSettle();
+    // No Bluetooth button of its own: the consoles sit in the Import menu.
+    expect(find.byIcon(Icons.bluetooth_searching), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('tracks-import')));
+    await tester.pumpAndSettle();
+    expect(find.text('Download from a navigation console'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tracks-import-nav-console')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TRANSFER navConsoles'), findsOneWidget);
   });
 
   testWidgets('a kind link arriving while Tracks is open applies it', (
