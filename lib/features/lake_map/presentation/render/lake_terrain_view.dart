@@ -75,7 +75,9 @@ class LakeTerrainView extends StatefulWidget {
 }
 
 class _LakeTerrainViewState extends State<LakeTerrainView> {
-  final Scene _scene = Scene();
+  /// Created only once Flutter GPU is known to work: on a device without it
+  /// the constructor already throws.
+  Scene? _scene;
   final PerspectiveProjection _projection = PerspectiveProjection(
     fovRadiansY: 60 * vm.degrees2Radians,
     near: 0.5,
@@ -173,8 +175,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   }
 
   Future<void> _start() async {
+    final Scene scene;
     try {
       await Scene.initializeStaticResources();
+      scene = Scene();
     } on Object catch (e) {
       // No Flutter GPU here (an older device that falls back to another
       // renderer): say so instead of a blank screen.
@@ -183,13 +187,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       return;
     }
     if (!mounted) return;
-    _scene.fog.enabled = false; // only tinted the distance in the spike
+    scene.fog.enabled = false; // only tinted the distance in the spike
     final node = Node(name: 'camera')
       ..addComponent(
         CameraComponent(projection: _projection, activateOnMount: true),
       )
       ..addComponent(_camera);
-    _scene.add(node);
+    scene.add(node);
     final water = widget.water;
     final b = water.bbox;
     final selector = TerrainLodSelector(
@@ -199,7 +203,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       maxLive: _budget.value,
     );
     final terrain = TerrainStreamer(
-      scene: _scene,
+      scene: scene,
       selector: selector,
       readTile: widget.readTile,
       waterLevel: water.waterLevelM,
@@ -214,7 +218,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
-    setState(() => _terrain = terrain);
+    setState(() {
+      _scene = scene;
+      _terrain = terrain;
+    });
     _setStatus(LakeViewStatus.ready);
   }
 
@@ -328,7 +335,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_status == LakeViewStatus.unsupported || _terrain == null) {
+    final scene = _scene;
+    if (_status == LakeViewStatus.unsupported ||
+        _terrain == null ||
+        scene == null) {
       return const SizedBox.expand();
     }
     return LayoutBuilder(
@@ -354,7 +364,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
               child: CameraControls(
                 controller: _camera,
                 autofocus: true,
-                child: SceneView(_scene, onTick: _onTick),
+                child: SceneView(scene, onTick: _onTick),
               ),
             ),
             if (widget.markers.isNotEmpty)
