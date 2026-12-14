@@ -647,22 +647,41 @@ class MediaRepository {
   Future<List<String>> deleteMultipleMedia(
     List<String> ids, {
     bool Function(MediaData row, MediaOwners owners)? keepIf,
+  }) => _deleteMultipleMedia(ids, keepIf: keepIf);
+
+  /// [deleteMultipleMedia] that also spares every id [spared] returns, read
+  /// inside the same transaction: for a rule that needs its own query, such
+  /// as [mediaAwaitingOwner].
+  Future<List<String>> deleteMultipleMediaSparing(
+    List<String> ids, {
+    required bool Function(MediaData row, MediaOwners owners) keepIf,
+    required Future<Set<String>> Function() spared,
+  }) => _deleteMultipleMedia(ids, keepIf: keepIf, spared: spared);
+
+  Future<List<String>> _deleteMultipleMedia(
+    List<String> ids, {
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
+    Future<Set<String>> Function()? spared,
   }) async {
     if (ids.isEmpty) return const [];
     try {
       _log.info('Deleting ${ids.length} media items');
       final deleted = await _db.transaction(() async {
         var targets = ids;
-        if (keepIf != null) {
+        if (keepIf != null || spared != null) {
+          final spare = await spared?.call() ?? const <String>{};
           targets = [];
           for (final chunk in seriesIdChunks(ids)) {
             final owners = await _owners.ownersOfMany(chunk);
             for (final row in await (_db.select(
               _db.media,
             )..where((t) => t.id.isIn(chunk))).get()) {
-              if (!keepIf(row, owners[row.id] ?? MediaOwners.none)) {
-                targets.add(row.id);
+              if (spare.contains(row.id)) continue;
+              if (keepIf?.call(row, owners[row.id] ?? MediaOwners.none) ??
+                  false) {
+                continue;
               }
+              targets.add(row.id);
             }
           }
           if (targets.isEmpty) return const <String>[];
@@ -3056,6 +3075,10 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// The rows [mediaAwaitingOwner] names: unlinked, but waiting for an
+  /// owner a sync has not brought yet (issue #5719).
+  Future<Set<String>> getMediaAwaitingOwner() => mediaAwaitingOwner(_db);
+
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
   /// row with no dive and no site has no business in the library, unless
   /// the diver kept it there with no place (`retain_in_library`, issue
@@ -3077,7 +3100,7 @@ class MediaRepository {
       );
     final rows = await query.get();
     if (rows.isEmpty) return const [];
-    final awaiting = await mediaAwaitingOwner(_db);
+    final awaiting = await getMediaAwaitingOwner();
     return [
       for (final r in rows)
         if (!awaiting.contains(r.read(id)!)) r.read(id)!,

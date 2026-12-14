@@ -71,6 +71,17 @@ class MediaDeletionCoordinator {
     undoable: holdRemoteDelete,
   );
 
+  /// [deleteMultipleMedia] for ids chosen earlier (the orphan sweep): a row
+  /// [keepIf] keeps, or whose id [spared] returns, judged inside the
+  /// delete's own transaction (see
+  /// [MediaRepository.deleteMultipleMediaSparing]), survives.
+  Future<void> deleteMultipleMediaSparing(
+    List<String> ids, {
+    required bool Function(MediaData row, MediaOwners owners) keepIf,
+    required Future<Set<String>> Function() spared,
+  }) =>
+      _delete(ids, const <String, MediaItem>{}, keepIf: keepIf, spared: spared);
+
   /// Lets the worker take the intents a held delete queued.
   Future<void> drainHeldDeletes() => _kick('held media delete');
 
@@ -148,6 +159,7 @@ class MediaDeletionCoordinator {
     List<String> ids,
     Map<String, MediaItem> known, {
     bool Function(MediaData row, MediaOwners owners)? keepIf,
+    Future<Set<String>> Function()? spared,
     bool kick = true,
     bool undoable = false,
   }) async {
@@ -175,13 +187,21 @@ class MediaDeletionCoordinator {
       }
     }
     var purged = doomed;
-    if (keepIf != null) {
-      // Only what the transaction removed: a row [keepIf] kept is still in
-      // the library, and keeps its cached copies.
-      final deleted = (await _mediaRepository.deleteMultipleMedia(
-        ids,
-        keepIf: keepIf,
-      )).toSet();
+    if (keepIf != null || spared != null) {
+      // Only what the transaction removed: a row [keepIf] or [spared] kept
+      // is still in the library, and keeps its cached copies.
+      final deleted =
+          (spared == null
+                  ? await _mediaRepository.deleteMultipleMedia(
+                      ids,
+                      keepIf: keepIf,
+                    )
+                  : await _mediaRepository.deleteMultipleMediaSparing(
+                      ids,
+                      keepIf: keepIf ?? (_, _) => false,
+                      spared: spared,
+                    ))
+              .toSet();
       purged = [
         for (final item in doomed)
           if (deleted.contains(item.id)) item,
