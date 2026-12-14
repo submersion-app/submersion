@@ -26,6 +26,29 @@ final equipmentComponentsIndexProvider = FutureProvider<ComponentsIndex>((
   return ComponentsIndex.fromRows(await repository.getAllComponents());
 });
 
+/// The components index as gear in service reads it (issue #5745): an
+/// assembly out of service holds none of its parts still in service
+/// ([ComponentsIndex.withoutRetiredHolds]). Tanks taken out of a retired
+/// twin set and dived as sidemount stand on their own in the Equipment
+/// list and name no set in their chips, while the set's own Components card
+/// still lists them.
+///
+/// Until the active gear loads, and wherever none is known, it is the
+/// stored index. Derived once per change, so a list of a thousand tiles
+/// filters the edges once rather than per tile.
+final equipmentInServiceComponentsIndexProvider =
+    Provider<AsyncValue<ComponentsIndex>>((ref) {
+      final index = ref.watch(equipmentComponentsIndexProvider);
+      final active = ref.watch(activeEquipmentProvider).value;
+      if (active == null) return index;
+      // A legacy row retired by status alone still reaches the active list.
+      final inService = {
+        for (final item in active)
+          if (item.isFitted) item.id,
+      };
+      return index.whenData((i) => i.withoutRetiredHolds(inService));
+    });
+
 /// The hydrated parts of one assembly, in sort order (Components card).
 final equipmentComponentsProvider =
     FutureProvider.family<List<EquipmentComponent>, String>((

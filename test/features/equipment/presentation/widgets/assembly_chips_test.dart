@@ -34,6 +34,19 @@ void main() {
     name: 'Long hose',
     type: EquipmentType.hose,
   );
+  // A twin set retired once its tanks went to sidemount (#5745). Legacy
+  // rows reach the active list with a retired status, so it is listed.
+  const twin = EquipmentItem(
+    id: 'twin',
+    name: 'Steel twin 10l',
+    type: EquipmentType.tank,
+    status: EquipmentStatus.retired,
+  );
+  const left = EquipmentItem(
+    id: 'left',
+    name: 'Sidemount left',
+    type: EquipmentType.tank,
+  );
 
   Widget build(
     String itemId,
@@ -45,7 +58,9 @@ void main() {
       equipmentComponentsIndexProvider.overrideWith(
         (ref) async => ComponentsIndex.fromRows(edges),
       ),
-      activeEquipmentProvider.overrideWith((ref) async => [reg, yoke, hose]),
+      activeEquipmentProvider.overrideWith(
+        (ref) async => [reg, yoke, hose, twin, left],
+      ),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -122,6 +137,24 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Part of Travel reg'), findsOneWidget);
+    });
+  });
+
+  group('a retired assembly (#5745)', () {
+    final edges = [edge('twin', 'left')];
+
+    testWidgets('a part still in service names no retired set', (tester) async {
+      await tester.pumpWidget(build('left', edges));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Part of'), findsNothing);
+    });
+
+    testWidgets('the retired set counts no part still in service', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build('twin', edges));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('component'), findsNothing);
     });
   });
 }

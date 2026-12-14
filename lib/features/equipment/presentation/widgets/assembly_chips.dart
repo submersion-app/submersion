@@ -9,6 +9,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// (issue #1487). Reads the shared adjacency index by id, the same way the
 /// service badge reads the worst-clock map, so a list of a thousand items
 /// costs no per-row query. Renders nothing for an item that is neither.
+/// The index is the in-service one, so a part still in service names no
+/// retired assembly and a retired one counts none of those parts (#5745).
 ///
 /// In the Equipment list's assembly view (issue #5071) the list hands in
 /// [partCount], the parts listed under the row by either link, in place of
@@ -48,7 +50,7 @@ class AssemblyChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final index = ref.watch(equipmentComponentsIndexProvider).value;
+    final index = ref.watch(equipmentInServiceComponentsIndexProvider).value;
     if (index == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final labels = <String>[];

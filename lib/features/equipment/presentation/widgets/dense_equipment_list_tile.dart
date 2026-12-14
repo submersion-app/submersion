@@ -77,7 +77,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
     final isAssembly =
         (partCount ??
             ref
-                .watch(equipmentComponentsIndexProvider)
+                .watch(equipmentInServiceComponentsIndexProvider)
                 .value
                 ?.componentCount(item.id) ??
             0) >

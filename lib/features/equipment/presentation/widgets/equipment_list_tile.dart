@@ -132,7 +132,7 @@ class EquipmentListTile extends ConsumerWidget {
         : worstClock?.status.severity == ServiceClockSeverity.overdue;
     // A non-null subtitle forces the two-line tile layout, so only build one
     // when there is something to show: a differing full name, or chips.
-    final index = ref.watch(equipmentComponentsIndexProvider).value;
+    final index = ref.watch(equipmentInServiceComponentsIndexProvider).value;
     final hasChips =
         index != null &&
         AssemblyChips.showsAny(
