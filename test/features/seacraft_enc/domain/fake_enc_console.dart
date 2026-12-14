@@ -160,7 +160,20 @@ class FakeConnector implements EncConsoleConnector {
   // An onCancel of its own: a cancel without one hands back a future of the
   // root zone, which a widget test's fake clock never completes.
   StreamController<EncConsoleSighting> _newScan() =>
-      StreamController<EncConsoleSighting>(onCancel: () async {});
+      StreamController<EncConsoleSighting>(
+        onCancel: () async {
+          await stopGate?.future;
+          activeScans--;
+        },
+      );
+
+  /// When set, a scan's stop waits on it, as the radio's stop can take a
+  /// while; a test completes it to let the stop finish.
+  Completer<void>? stopGate;
+
+  /// Scans started and not yet stopped, and the most there ever were.
+  int activeScans = 0;
+  int mostActiveScans = 0;
   bool failConnect = false;
 
   @override
@@ -170,6 +183,8 @@ class FakeConnector implements EncConsoleConnector {
   Stream<EncConsoleSighting> scan() {
     if (_scanned) sightings = _newScan();
     _scanned = true;
+    activeScans++;
+    if (activeScans > mostActiveScans) mostActiveScans = activeScans;
     return sightings.stream;
   }
 

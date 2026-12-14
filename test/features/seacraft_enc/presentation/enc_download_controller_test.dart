@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,32 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(controller.phase, EncDownloadPhase.scanning);
+    expect(controller.consoles.single.name, 'SEACRAFT-TEST');
+    controller.dispose();
+  });
+
+  test('a rescan starts only once the last scan has stopped', () async {
+    final connector = FakeConnector(FakeConnection(files()));
+    final controller = controllerFor(connector);
+    await controller.start();
+    final gate = Completer<void>();
+    connector.stopGate = gate;
+
+    // Two taps on Scan again while the radio is still stopping.
+    final first = controller.rescan();
+    final second = controller.rescan();
+    await Future<void>.delayed(Duration.zero);
+    expect(connector.activeScans, 1, reason: 'the first scan still stops');
+
+    gate.complete();
+    await first;
+    await second;
+    expect(connector.mostActiveScans, 1);
+    expect(connector.activeScans, 1);
+    expect(controller.phase, EncDownloadPhase.scanning);
+
+    connector.sightings.add(_console);
+    await Future<void>.delayed(Duration.zero);
     expect(controller.consoles.single.name, 'SEACRAFT-TEST');
     controller.dispose();
   });

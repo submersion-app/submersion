@@ -169,6 +169,14 @@ class NavTrackImportService {
         sourceRef = '${picked.routeNumber}.zip';
       }
     } else if (fileName != null && fileName.toLowerCase().endsWith('.dat')) {
+      // Other apps write `.dat` files too. A misshapen `NNN.DAT` is left to
+      // the parser, which reports its data as bad.
+      if (!isSeacraftEncConsoleDatName(fileName)) {
+        throw NavTrackParseException(
+          '$fileName is not a console recording (NNN.DAT)',
+          reason: NavTrackParseReason.unsupportedFormat,
+        );
+      }
       picked = SeacraftEncBundle(
         routeNumber: _routeNumberOf(fileName),
         dat: bytes,

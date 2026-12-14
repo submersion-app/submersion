@@ -21,6 +21,12 @@ SeacraftEncBundle readSeacraftEncBundleForImport(Uint8List bytes) {
 
 final _consoleDatName = RegExp(r'(?:^|\D)\d{3}\.dat$', caseSensitive: false);
 
+/// True when [fileName] is the console's name for a recording, `NNN.DAT`
+/// (with any prefix a copy or a download adds). Its records carry no
+/// signature, so the name is what tells it from another app's `.dat`.
+bool isSeacraftEncConsoleDatName(String fileName) =>
+    _consoleDatName.hasMatch(fileName);
+
 /// True when [bytes] picked or received as [fileName] are the console's own
 /// files rather than its CSV: a ZIP holding exactly one recording (as
 /// "Export original files" writes), or a `NNN.DAT` of whole records. Strict
@@ -35,7 +41,7 @@ bool isSeacraftEncConsoleFile(String fileName, Uint8List bytes) {
       return false;
     }
   }
-  return _consoleDatName.hasMatch(fileName) &&
+  return isSeacraftEncConsoleDatName(fileName) &&
       bytes.length >= 2 * kSeacraftEncDatRecordBytes &&
       bytes.length % kSeacraftEncDatRecordBytes == 0;
 }

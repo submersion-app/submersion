@@ -124,6 +124,23 @@ void main() {
         throwsA(isA<NavTrackParseException>()),
       );
     });
+
+    // Other apps write `.dat` files too, and the console's records carry no
+    // signature: only the console's name tells its recording from theirs.
+    for (final name in ['track.dat', 'export.DAT', '13.DAT']) {
+      test('rejects $name, which is not a console recording', () async {
+        await expectLater(
+          service.readFile(_dat(), fileName: name),
+          throwsA(
+            isA<NavTrackParseException>().having(
+              (e) => e.reason,
+              'reason',
+              NavTrackParseReason.unsupportedFormat,
+            ),
+          ),
+        );
+      });
+    }
   });
 
   group('a bundle', () {

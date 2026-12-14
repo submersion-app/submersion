@@ -25,8 +25,10 @@ const _log = LoggerService('TracksImport');
 
 /// Whether a picked file is a Seacraft ENC navigation log rather than a GPS
 /// track. A `.dat` (the console's own recording) and a `.zip` (its files
-/// bundled) always are; no GPS format the page reads uses either. A CSV is
-/// one when its headers say so.
+/// bundled) always go that way, since no GPS format the page reads uses
+/// either; the route import then turns away a `.dat` without the console's
+/// `NNN.DAT` name and a ZIP that holds no recording. A CSV is one when its
+/// headers say so.
 bool isSeacraftEncFile(String fileName, Uint8List bytes) {
   final name = fileName.toLowerCase();
   if (name.endsWith('.dat') || name.endsWith('.zip')) return true;

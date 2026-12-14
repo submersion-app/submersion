@@ -126,6 +126,15 @@ class EncDownloadController extends ChangeNotifier {
   Object? _error;
 
   StreamSubscription<EncConsoleSighting>? _scan;
+
+  /// Completes once every scan stopped so far has stopped. Cancelling asks
+  /// the radio to stop, which some platforms must finish before another scan
+  /// may start.
+  Future<void> _scanStopped = Future<void>.value();
+
+  /// Bumped by each stop, so a start that waited on one knows whether a later
+  /// stop (another start, a connect, close) has overtaken it.
+  int _scanGeneration = 0;
   EncConsoleConnection? _connection;
   EncSession? _session;
   bool _downloading = false;
@@ -179,14 +188,17 @@ class EncDownloadController extends ChangeNotifier {
       _set(EncDownloadPhase.bluetoothUnavailable);
       return;
     }
-    _startScan();
+    await _startScan();
   }
 
-  void _startScan() {
+  Future<void> _startScan() async {
     _consoles.clear();
     _error = null;
     _set(EncDownloadPhase.scanning);
-    _scan?.cancel();
+    final stopped = _stopScan();
+    final generation = _scanGeneration;
+    await stopped;
+    if (_disposed || generation != _scanGeneration) return;
     _scan = _connector.scan().listen(
       (sighting) {
         _consoles.add(sighting);
@@ -200,10 +212,24 @@ class EncDownloadController extends ChangeNotifier {
     );
   }
 
+  /// Stops the running scan, after any stop already under way.
+  Future<void> _stopScan() {
+    _scanGeneration++;
+    final previous = _scan;
+    _scan = null;
+    return _scanStopped = _scanStopped.then((_) async {
+      try {
+        await previous?.cancel();
+      } catch (e) {
+        _log.warning('Console scan stop failed: $e');
+      }
+    });
+  }
+
   /// Scans again after a failed or dropped connection.
   Future<void> rescan() async {
     await _closeLink();
-    _startScan();
+    await _startScan();
   }
 
   /// Connects [sighting] and reads its routes.
@@ -220,8 +246,7 @@ class EncDownloadController extends ChangeNotifier {
     // Set before the first await, so the console list is gone by the next
     // frame and a second tap cannot land on it.
     _set(EncDownloadPhase.connecting);
-    await _scan?.cancel();
-    _scan = null;
+    await _stopScan();
     try {
       final connection = await _connector.connect(sighting.deviceId);
       if (_disposed) {
@@ -443,8 +468,7 @@ class EncDownloadController extends ChangeNotifier {
 
   /// Stops any download, tells the console to stop and disconnects.
   Future<void> close() async {
-    await _scan?.cancel();
-    _scan = null;
+    await _stopScan();
     await _closeLink();
   }
 
