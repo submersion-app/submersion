@@ -112,7 +112,7 @@ final lakeMapControlsNotifierProvider =
 
 /// Map tiles in the diver's map style for the lake terrain's imagery
 /// surface, the style the 3D seascape drapes too. A style change is a new
-/// client (and a new lake view: its key carries the style).
+/// client, which the running lake view swaps in without rebuilding.
 ///
 /// Null for the nautical style: its ocean chart has no data inland and
 /// answers a lake with "Map data not yet available" tiles, so the lake

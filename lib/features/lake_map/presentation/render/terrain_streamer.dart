@@ -88,9 +88,12 @@ class _Ready {
 
 /// A map tile on the GPU and the part of it one terrain tile covers.
 class _Imagery {
-  _Imagery(this.texture, this.ref);
+  _Imagery(this.texture, this.ref, this.generation);
   final Texture2D texture;
   final ImageryTileRef ref;
+
+  /// The imagery source it came from (see `TerrainStreamer._generation`).
+  final int generation;
 }
 
 /// Streams the level-of-detail cut of one lake's archive into a [Scene].
@@ -126,6 +129,10 @@ class TerrainStreamer {
 
   LakeImagerySource? _imagery;
 
+  /// Counts imagery source swaps: a map tile of an older source, still on
+  /// its way or queued with a tile, is neither drawn nor taken as failed.
+  int _generation = 0;
+
   /// Map tiles for the imagery surface; null draws depth colours only. A
   /// new source (another map style) takes the imagery off every tile, which
   /// then asks the new one, without fetching or meshing the terrain again.
@@ -133,6 +140,7 @@ class TerrainStreamer {
   set imagery(LakeImagerySource? value) {
     if (value == _imagery) return;
     _imagery = value;
+    _generation++;
     _imageryTextures.clear();
     _imageryRetryAt.clear();
     for (final live in [..._live.values, ..._dropped.values]) {
@@ -335,9 +343,10 @@ class TerrainStreamer {
 
   Future<void> _fetchImagery(TileId id) async {
     _imageryInFlight.add(id);
+    final generation = _generation;
     try {
       final result = await _imageryFor(id);
-      if (_disposed) return;
+      if (_disposed || generation != _generation) return;
       final live = _live[id] ?? _dropped[id];
       if (live == null) return;
       if (result == null) {
@@ -362,18 +371,21 @@ class TerrainStreamer {
   /// The imagery for a new terrain tile if it arrives within
   /// [_imageryWait]. One still on its way is picked up by [_requestImagery]
   /// once the tile is drawn; one that failed waits for the retry.
-  Future<_Imagery?> _imageryAtOnce(TileId id) async {
-    final result = await Future.any([
-      _imageryFor(id).then((imagery) => (done: true, imagery: imagery)),
-      Future.delayed(
-        _imageryWait,
-        () => (done: false, imagery: null as _Imagery?),
-      ),
-    ]);
-    if (result.done && result.imagery == null) {
-      _imageryRetryAt[id] = DateTime.now().add(_imageryRetry);
-    }
-    return result.imagery;
+  Future<_Imagery?> _imageryAtOnce(TileId id) {
+    final generation = _generation;
+    final result = Completer<_Imagery?>();
+    final timer = Timer(_imageryWait, () {
+      if (!result.isCompleted) result.complete(null);
+    });
+    _imageryFor(id).then((imagery) {
+      timer.cancel();
+      if (result.isCompleted) return;
+      if (imagery == null && generation == _generation && !_disposed) {
+        _imageryRetryAt[id] = DateTime.now().add(_imageryRetry);
+      }
+      result.complete(imagery);
+    });
+    return result.future;
   }
 
   /// Map tiles on the GPU, shared by the terrain tiles below the map's
@@ -405,7 +417,7 @@ class TerrainStreamer {
     final texture = await future;
     // A map tile of a source swapped out meanwhile must not land.
     if (texture == null || source != _imagery) return null;
-    return _Imagery(texture, ref);
+    return _Imagery(texture, ref, _generation);
   }
 
   Future<Texture2D?> _loadImageryTexture(
@@ -572,7 +584,8 @@ class TerrainStreamer {
       waterNode,
       material,
     );
-    final imagery = r.imagery;
+    // Imagery queued with the tile before a source swap is not drawn.
+    final imagery = r.imagery?.generation == _generation ? r.imagery : null;
     if (imagery != null) {
       _setImagery(live, imagery);
     } else {
