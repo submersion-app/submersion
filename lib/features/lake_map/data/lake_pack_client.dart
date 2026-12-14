@@ -70,18 +70,38 @@ class LakePackClient {
   void close() => _client.close();
 
   /// Null when nothing is published (HTTP 404).
+  ///
+  /// When the fetch fails (no connection, a server error, or a page that is
+  /// no manifest, as a captive portal sends), the last good copy is read
+  /// instead, if one is kept; else the failure is thrown.
   Future<LakePackManifest?> fetchManifest() async {
-    final (bytes, fresh) = await _getKept(_url, _manifestFile);
-    if (bytes == null) return null;
+    final LakePackException failure;
+    try {
+      final bytes = await _get(_url);
+      if (bytes == null) return null;
+      final manifest = _parseManifest(bytes);
+      // Kept only once it parsed, so a broken file never replaces a good one.
+      await _keep(_manifestFile, bytes);
+      return manifest;
+    } on LakePackException catch (e) {
+      failure = e;
+    }
+    final kept = await _read(_manifestFile);
+    if (kept != null) {
+      try {
+        return _parseManifest(kept);
+      } on LakePackException {
+        // The kept copy is no use either: report the fetch's failure.
+      }
+    }
+    throw failure;
+  }
+
+  static LakePackManifest _parseManifest(List<int> bytes) {
     try {
       // Always UTF-8: release assets come without a charset, and
       // `response.body` would then read lake names as Latin-1.
-      final manifest = LakePackManifest.parse(
-        utf8.decode(bytes, allowMalformed: true),
-      );
-      // Kept only once it parsed, so a broken file never replaces a good one.
-      if (fresh) await _keep(_manifestFile, bytes);
-      return manifest;
+      return LakePackManifest.parse(utf8.decode(bytes, allowMalformed: true));
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat
@@ -93,16 +113,40 @@ class LakePackClient {
   }
 
   /// The outlines of [manifest], verified against its size and checksum;
-  /// empty when the release has none.
+  /// empty when the release has none. Falls back to the kept copy as
+  /// [fetchManifest] does.
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
     // Named by checksum: the manifest read from disk names the same file.
     final name = 'outlines-${asset.sha256.substring(0, 12)}.geojson';
-    final (bytes, fresh) = await _getKept(asset.url, name);
-    if (bytes == null) {
-      throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
+    final LakePackException failure;
+    try {
+      final bytes = await _get(asset.url);
+      if (bytes == null) {
+        throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
+      }
+      final outlines = _parseOutlines(bytes, asset);
+      await _keep(name, bytes, replacing: 'outlines-');
+      return outlines;
+    } on LakePackException catch (e) {
+      failure = e;
     }
+    final kept = await _read(name);
+    if (kept != null) {
+      try {
+        return _parseOutlines(kept, asset);
+      } on LakePackException {
+        // The kept copy is no use either: report the fetch's failure.
+      }
+    }
+    throw failure;
+  }
+
+  static List<LakeOutline> _parseOutlines(
+    List<int> bytes,
+    LakePackAsset asset,
+  ) {
     if (bytes.length != asset.size ||
         sha256.convert(bytes).toString() != asset.sha256) {
       throw LakePackException(
@@ -111,9 +155,7 @@ class LakePackClient {
       );
     }
     try {
-      final outlines = LakeOutline.parseCollection(utf8.decode(bytes));
-      if (fresh) await _keep(name, bytes, replacing: 'outlines-');
-      return outlines;
+      return LakeOutline.parseCollection(utf8.decode(bytes));
     } on LakeOutlineException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.detail);
     } on FormatException catch (e) {
@@ -121,37 +163,26 @@ class LakePackClient {
     }
   }
 
-  /// The body from the network, or the kept copy of [name] when the network
-  /// fails; `fresh` tells which. Null on HTTP 404.
-  Future<(List<int>?, bool fresh)> _getKept(Uri url, String name) async {
-    try {
-      return (await _get(url), true);
-    } on LakePackException catch (e) {
-      if (e.reason != LakePackFailure.network) rethrow;
-      final kept = await _read(name);
-      if (kept == null) rethrow;
-      return (kept, false);
-    }
-  }
-
+  /// The kept copy of [name], or null. Never throws: no copy is as good as
+  /// an unreadable one.
   Future<List<int>?> _read(String name) async {
-    final dir = await store?.call();
-    if (dir == null) return null;
     try {
+      final dir = await store?.call();
+      if (dir == null) return null;
       final file = File(p.join(dir.path, name));
       return await file.exists() ? await file.readAsBytes() : null;
-    } on FileSystemException {
+    } on Object {
       return null;
     }
   }
 
   /// Keeps [bytes] as [name]; with [replacing], removes the other files
-  /// starting with it (an older revision). Best effort: a failure only
-  /// means no copy for the next time offline.
+  /// starting with it (an older revision). Best effort, never throws: a
+  /// failure only means no copy for the next time offline.
   Future<void> _keep(String name, List<int> bytes, {String? replacing}) async {
-    final dir = await store?.call();
-    if (dir == null) return;
     try {
+      final dir = await store?.call();
+      if (dir == null) return;
       await dir.create(recursive: true);
       final file = File(p.join(dir.path, name));
       final part = File('${file.path}.part');
@@ -165,7 +196,7 @@ class LakePackClient {
           }
         }
       }
-    } on FileSystemException {
+    } on Object {
       // Nothing kept this time.
     }
   }

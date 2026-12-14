@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/theme/map_track_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The lakes of the lake pack on a flutter_map map (issue #5327): from
 /// [minZoom] on, each lake's surface is marked by its outline with a light
-/// fill, and tapping it opens the lake's 3D lake map.
+/// fill. Tapping a lake offers a button that opens its 3D lake map; the tap
+/// itself still reaches the map, so tapping the water closes a selection as
+/// before.
 ///
 /// Draws nothing below [minZoom], where a lake is too small to tap and the
 /// marks would only cover the map, and nothing without a lake pack.
@@ -90,40 +95,84 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
     return (halo: halo, lakes: lakes);
   }
 
+  /// The lake the last tap landed on, offered as a button; null after a tap
+  /// beside the lakes.
+  ({String id, String name})? _picked;
+
+  /// Where the current pointer went down, to tell a tap from a drag.
+  Offset? _downAt;
+
+  void _open(String waterId) {
+    final open = widget.onOpen;
+    if (open != null) {
+      open(context, waterId);
+    } else {
+      context.push('/sites/lakes/$waterId');
+    }
+  }
+
+  /// A tap anywhere on the map: on a lake it offers that lake, beside the
+  /// lakes it takes the offer back. It only listens, so the map still gets
+  /// the tap (closing a selection) and a drag still moves the map.
+  void _onPointerUp(PointerUpEvent e, LakeLocator locator) {
+    final down = _downAt;
+    _downAt = null;
+    if (down == null || (e.localPosition - down).distance > kTouchSlop) {
+      return;
+    }
+    final waterId = _hit.value?.hitValues.firstOrNull;
+    final outline = waterId == null ? null : locator.outlineOf(waterId);
+    setState(() {
+      _picked = outline == null
+          ? null
+          : (id: outline.waterId, name: outline.name);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final locator = ref.watch(lakeLocatorProvider).value;
     final zoom = MapCamera.of(context).zoom;
     if (locator == null || zoom < LakeOutlineLayer.minZoom) {
+      _picked = null;
       return const SizedBox.shrink();
     }
     final polygons = _polygons(locator);
-    return Stack(
-      children: [
-        IgnorePointer(child: PolygonLayer<String>(polygons: polygons.halo)),
-        _tappable(context, polygons.lakes),
-      ],
-    );
-  }
-
-  Widget _tappable(BuildContext context, List<Polygon<String>> polygons) {
-    return MouseRegion(
-      // Only over a lake: the rest of the map keeps its own cursor.
-      hitTestBehavior: HitTestBehavior.deferToChild,
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        key: const ValueKey('lakeOutlineLayer'),
-        onTap: () {
-          final waterId = _hit.value?.hitValues.firstOrNull;
-          if (waterId == null) return;
-          final open = widget.onOpen;
-          if (open != null) {
-            open(context, waterId);
-          } else {
-            context.push('/sites/lakes/$waterId');
-          }
-        },
-        child: PolygonLayer<String>(polygons: polygons, hitNotifier: _hit),
+    final picked = _picked;
+    return Listener(
+      key: const ValueKey('lakeOutlineLayer'),
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) => _downAt = e.localPosition,
+      onPointerUp: (e) => _onPointerUp(e, locator),
+      onPointerCancel: (_) => _downAt = null,
+      child: Stack(
+        children: [
+          IgnorePointer(child: PolygonLayer<String>(polygons: polygons.halo)),
+          MouseRegion(
+            // Only over a lake: the rest of the map keeps its own cursor.
+            hitTestBehavior: HitTestBehavior.deferToChild,
+            cursor: SystemMouseCursors.click,
+            child: PolygonLayer<String>(
+              polygons: polygons.lakes,
+              hitNotifier: _hit,
+            ),
+          ),
+          if (picked != null)
+            Align(
+              alignment: Alignment.topCenter,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: Spacing.s12),
+                  child: FilledButton.tonalIcon(
+                    key: const ValueKey('lakeOutlineOpen'),
+                    icon: const Icon(Icons.view_in_ar),
+                    label: Text(context.l10n.lakeMap_overlay_open(picked.name)),
+                    onPressed: () => _open(picked.id),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

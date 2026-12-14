@@ -61,6 +61,30 @@ class LakeOfflineStore {
     return null;
   }
 
+  /// A verified offline copy of [water] in any revision: the current one if
+  /// it is there, else an older one, which still serves the lake offline
+  /// until the diver updates it. Only verified archives carry the final
+  /// name, so any of them is complete.
+  Future<File?> anyFileFor(LakeWater water) async {
+    final current = await fileFor(water);
+    if (current != null) return current;
+    if (!await root.exists()) return null;
+    await for (final e in root.list()) {
+      if (e is File &&
+          _ours(water, finishedOnly: true).hasMatch(p.basename(e.path))) {
+        return e;
+      }
+    }
+    return null;
+  }
+
+  /// File names of [water]'s archives, any revision; with [finishedOnly] only
+  /// finished ones. The whole name, not a prefix: ch-see must not take
+  /// ch-see-ober.
+  static RegExp _ours(LakeWater water, {bool finishedOnly = false}) => RegExp(
+    '^${RegExp.escape(water.id)}-[0-9a-f]{12}\\.pmtiles${finishedOnly ? '' : '(\\.part)?'}\$',
+  );
+
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {
     if (!await root.exists()) return 0;
@@ -216,12 +240,7 @@ class LakeOfflineStore {
     if (!await root.exists()) return;
     await for (final e in root.list()) {
       if (e is! File || e.path == keep?.path) continue;
-      final name = p.basename(e.path);
-      // The whole name, not a prefix: ch-see must not take ch-see-ober.
-      final ours = RegExp(
-        '^${RegExp.escape(water.id)}-[0-9a-f]{12}\\.pmtiles(\\.part)?\$',
-      );
-      if (ours.hasMatch(name)) {
+      if (_ours(water).hasMatch(p.basename(e.path))) {
         try {
           await e.delete();
         } on FileSystemException {

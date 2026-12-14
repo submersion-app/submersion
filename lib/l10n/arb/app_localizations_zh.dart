@@ -67986,4 +67986,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return '较旧的离线副本 · 更新：$size';
+  }
+
+  @override
+  String get lakeMap_offline_update => '更新离线副本';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      '部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake 3D 视图';
+  }
 }

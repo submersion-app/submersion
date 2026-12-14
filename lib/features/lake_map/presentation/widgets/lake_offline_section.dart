@@ -95,8 +95,9 @@ class LakeOfflineSection extends ConsumerWidget {
   Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final done = context.l10n.lakeMap_offline_cache_cleared;
-    await ref.read(lakeDownloadsProvider.notifier).clearCache();
-    messenger.showSnackBar(SnackBar(content: Text(done)));
+    final failed = context.l10n.lakeMap_offline_cache_clearFailed;
+    final ok = await ref.read(lakeDownloadsProvider.notifier).clearCache();
+    messenger.showSnackBar(SnackBar(content: Text(ok ? done : failed)));
   }
 }
 
@@ -111,8 +112,7 @@ class _LakeTile extends ConsumerWidget {
     final progress = ref.watch(
       lakeDownloadsProvider.select((s) => s[water.id]),
     );
-    final offline =
-        ref.watch(lakeOfflineLakesProvider).value?.contains(water.id) ?? false;
+    final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
     final size = formatBytes(water.asset.size);
     final Widget subtitle;
     final Widget trailing;
@@ -138,14 +138,33 @@ class _LakeTile extends ConsumerWidget {
         onPressed: () =>
             ref.read(lakeDownloadsProvider.notifier).cancel(water.id),
       );
-    } else if (offline) {
-      subtitle = Text(l10n.lakeMap_offline_saved(size));
-      trailing = IconButton(
+    } else if (offline != null) {
+      final outdated = offline == LakeOfflineState.outdated;
+      subtitle = Text(
+        outdated
+            ? l10n.lakeMap_offline_outdated(size)
+            : l10n.lakeMap_offline_saved(size),
+      );
+      final remove = IconButton(
         key: ValueKey('lakeOfflineRemove_${water.id}'),
         icon: const Icon(Icons.delete_outline),
         tooltip: l10n.lakeMap_offline_remove,
         onPressed: () => _remove(context, ref),
       );
+      trailing = outdated
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  key: ValueKey('lakeOfflineUpdate_${water.id}'),
+                  icon: const Icon(Icons.update),
+                  tooltip: l10n.lakeMap_offline_update,
+                  onPressed: () => _download(context, ref),
+                ),
+                remove,
+              ],
+            )
+          : remove;
     } else {
       subtitle = Text(size);
       trailing = IconButton(
@@ -156,7 +175,7 @@ class _LakeTile extends ConsumerWidget {
       );
     }
     return ListTile(
-      leading: Icon(offline ? Icons.offline_pin_outlined : Icons.water),
+      leading: Icon(offline == null ? Icons.water : Icons.offline_pin_outlined),
       title: Text(water.name),
       subtitle: subtitle,
       trailing: trailing,

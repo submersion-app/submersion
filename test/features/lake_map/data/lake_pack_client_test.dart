@@ -186,22 +186,40 @@ void main() {
       expect(kept(offline).fetchManifest(), _fails(LakePackFailure.network));
     });
 
-    test('a broken manifest is not kept', () async {
+    test('a page that is no manifest falls back to the kept copy, and is '
+        'not kept itself', () async {
       await kept(online).fetchManifest();
-      await expectLater(
-        kept((req) async => http.Response('<html>', 200)).fetchManifest(),
-        _fails(LakePackFailure.malformed),
-      );
-      // The good copy from before is still there.
+      // A captive portal answers the manifest URL with its own page.
+      final m = await kept(
+        (req) async => http.Response('<html>', 200),
+      ).fetchManifest();
+      expect(m!.waters.single.name, 'Zürichsee');
+      // The good copy is still there.
       expect(await kept(offline).fetchManifest(), isNotNull);
     });
 
-    test('a server error is not hidden behind the kept copy', () async {
+    test('a server error falls back to the kept copy', () async {
       await kept(online).fetchManifest();
-      expect(
-        kept((req) async => http.Response('', 500)).fetchManifest(),
-        _fails(LakePackFailure.httpStatus),
+      final m = await kept(
+        (req) async => http.Response('', 500),
+      ).fetchManifest();
+      expect(m, isNotNull);
+    });
+
+    test('a store that cannot be located never fails a fetch', () async {
+      final client = LakePackClient(
+        client: MockClient(online),
+        url: _manifestUrl,
+        store: () async => throw const FileSystemException('no folder'),
       );
+      final m = await client.fetchManifest();
+      expect((await client.fetchOutlines(m!)).single.waterId, 'ch-zuerichsee');
+      final down = LakePackClient(
+        client: MockClient(offline),
+        url: _manifestUrl,
+        store: () async => throw const FileSystemException('no folder'),
+      );
+      expect(down.fetchManifest(), _fails(LakePackFailure.network));
     });
   });
 }

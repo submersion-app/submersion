@@ -112708,6 +112708,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open in the 3D lake map'**
   String get lakeMap_action_openFull;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  ///
+  /// In en, this message translates to:
+  /// **'Older offline copy · update: {size}'**
+  String lakeMap_offline_outdated(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'Update offline copy'**
+  String get lakeMap_offline_update;
+
+  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  ///
+  /// In en, this message translates to:
+  /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
+  String get lakeMap_offline_cache_clearFailed;
+
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} in 3D'**
+  String lakeMap_overlay_open(String lake);
 }
 
 class _AppLocalizationsDelegate

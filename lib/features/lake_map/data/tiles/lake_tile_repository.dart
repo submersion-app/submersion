@@ -101,7 +101,9 @@ class LakeTileRepository {
   }
 
   Future<_Open> _openReader(LakeWater water) async {
-    final File? file = await offline?.fileFor(water);
+    // An older offline revision still beats the network: it is there without
+    // a connection, and the settings offer the update.
+    final File? file = await offline?.anyFileFor(water);
     final source = file != null
         ? FileRangeSource(file)
         : _remote(water.asset.url);

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:submersion/core/providers/provider.dart';
 
 /// The 3D lake map is built behind a compile-time flag while it is new
 /// (issue #5327): `flutter run --dart-define=LAKE_MAP=true`.
@@ -14,3 +14,8 @@ bool get lakeMapOffered => lakeMapFlag && !kIsWeb;
 /// [lakeMapOffered] for widgets that decide on it at runtime, so a test can
 /// switch the lake map on without the compile-time flag.
 final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
+
+/// Set once a lake view found that this device cannot draw it (no Flutter
+/// GPU): from then on every view that would use the lake renderer keeps its
+/// own, for the rest of the session.
+final lakeRendererUnsupportedProvider = StateProvider<bool>((ref) => false);

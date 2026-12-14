@@ -82,10 +82,18 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   double _settledExaggeration(double wanted) {
     final current = _exaggeration;
     if (current == null) return _exaggeration = wanted;
+    // Any new value restarts the wait; one back at the current value drops
+    // the pending change.
+    _settle?.cancel();
+    _settle = null;
     if (current != wanted) {
-      _settle?.cancel();
       _settle = Timer(SiteLakeScene.exaggerationSettle, () {
-        if (mounted) setState(() => _exaggeration = wanted);
+        if (!mounted) return;
+        setState(() {
+          _exaggeration = wanted;
+          // A new view starts for it; it reports only when it is ready.
+          _status = LakeViewStatus.starting;
+        });
       });
     }
     return current;

@@ -79,13 +79,21 @@ class LakeTileCache {
     return done;
   }
 
-  /// Removes every cached tile.
+  /// Removes every cached tile. Throws [FileSystemException] when a tile
+  /// cannot be removed (in use on Windows); the cache keeps working, with
+  /// what is left counted again on the next size query.
   Future<void> clear() {
     final done = _work.then((_) async {
-      if (await root.exists()) await root.delete(recursive: true);
-      _total = 0;
+      try {
+        if (await root.exists()) await root.delete(recursive: true);
+        _total = 0;
+      } on FileSystemException {
+        _total = null;
+        rethrow;
+      }
     });
-    _work = done;
+    // A failed clear must not fail every later read and write queued on it.
+    _work = done.then<void>((_) {}, onError: (Object _) {});
     return done;
   }
 

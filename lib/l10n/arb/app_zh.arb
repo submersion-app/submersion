@@ -20830,5 +20830,9 @@
   "lakeMap_offline_removeTitle": "移除 {lake}？",
   "lakeMap_offline_removeMessage": "离线副本将被删除。该湖泊将重新通过网络加载。",
   "lakeMap_offline_failed": "无法下载 {lake}。请检查网络连接和可用空间后重试。",
-  "lakeMap_action_openFull": "在 3D 湖泊地图中打开"
+  "lakeMap_action_openFull": "在 3D 湖泊地图中打开",
+  "lakeMap_offline_outdated": "较旧的离线副本 · 更新：{size}",
+  "lakeMap_offline_update": "更新离线副本",
+  "lakeMap_offline_cache_clearFailed": "部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。",
+  "lakeMap_overlay_open": "{lake} 3D 视图"
 }

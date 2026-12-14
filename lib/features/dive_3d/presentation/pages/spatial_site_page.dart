@@ -85,7 +85,10 @@ class SpatialSitePage extends ConsumerWidget {
         playbackContext: DivePlaybackContext(diveId),
       ),
     );
-    if (ref.watch(lakeMapOfferedProvider)) {
+    // A device that cannot draw the lake keeps the rule below: the pane
+    // would fall back to a seascape that may have no data for the dive.
+    if (ref.watch(lakeMapOfferedProvider) &&
+        !ref.watch(lakeRendererUnsupportedProvider)) {
       final lakeAsync = ref.watch(siteLakeProvider(siteId));
       if (!lakeAsync.hasSettled) {
         return Scaffold(

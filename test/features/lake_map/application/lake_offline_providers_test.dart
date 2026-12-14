@@ -108,7 +108,9 @@ void main() {
     expect(failure, isNull);
     expect(seen.whereType<LakeDownloadProgress>(), isNotEmpty);
     expect(seen.last, isNull, reason: 'the finished download is gone');
-    expect(await container.read(lakeOfflineLakesProvider.future), {water.id});
+    expect(await container.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
     final usage = await container.read(lakeStorageUsageProvider.future);
     expect(usage.offlineBytes, _data.length);
   });
@@ -166,4 +168,58 @@ void main() {
     expect(const LakeDownloadProgress(50, 200).fraction, 0.25);
     expect(const LakeDownloadProgress(5, 0).fraction, isNull);
   });
+
+  test(
+    'an older offline revision still serves the lake, as outdated',
+    () async {
+      final water = _water();
+      // A finished archive of an earlier release of the same lake.
+      final older = File(
+        p.join(temp.path, 'offline', '${water.id}-${'b' * 12}.pmtiles'),
+      );
+      await older.create(recursive: true);
+      await older.writeAsBytes([1, 2, 3]);
+      // And an unrelated lake whose id starts the same.
+      await File(
+        p.join(temp.path, 'offline', '${water.id}-ober-${'c' * 12}.pmtiles'),
+      ).writeAsBytes([4]);
+
+      expect(await container.read(lakeOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.outdated,
+      });
+      expect((await store.anyFileFor(water))?.path, older.path);
+      expect(await store.fileFor(water), isNull);
+
+      // Updating replaces it with the current revision.
+      await container.read(lakeDownloadsProvider.notifier).download(water);
+      expect(await older.exists(), isFalse);
+      container.invalidate(lakeOfflineLakesProvider);
+      expect(await container.read(lakeOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.current,
+      });
+    },
+  );
+
+  test('a cache that cannot be cleared reports it', () async {
+    final failing = ProviderContainer(
+      overrides: [lakeTileCacheProvider.overrideWith((ref) async => _Busy())],
+    );
+    addTearDown(failing.dispose);
+    expect(
+      await failing.read(lakeDownloadsProvider.notifier).clearCache(),
+      isFalse,
+    );
+  });
+}
+
+/// A cache whose files are in use.
+class _Busy extends LakeTileCache {
+  _Busy() : super(Directory.systemTemp);
+
+  @override
+  Future<void> clear() async =>
+      throw const FileSystemException('in use', 'tile.webp');
+
+  @override
+  Future<int> sizeBytes() async => 0;
 }

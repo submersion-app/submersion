@@ -20830,5 +20830,9 @@
   "lakeMap_offline_removeTitle": "Supprimer {lake} ?",
   "lakeMap_offline_removeMessage": "La copie hors ligne est supprimée. Le lac se charge à nouveau par le réseau.",
   "lakeMap_offline_failed": "{lake} n'a pas pu être téléchargé. Vérifiez la connexion et l'espace libre, puis réessayez.",
-  "lakeMap_action_openFull": "Ouvrir dans la carte 3D des lacs"
+  "lakeMap_action_openFull": "Ouvrir dans la carte 3D des lacs",
+  "lakeMap_offline_outdated": "Copie hors ligne ancienne · mise à jour : {size}",
+  "lakeMap_offline_update": "Mettre à jour la copie hors ligne",
+  "lakeMap_offline_cache_clearFailed": "Certaines tuiles de lacs sont utilisées et n'ont pas été supprimées. Fermez la carte des lacs et réessayez.",
+  "lakeMap_overlay_open": "{lake} en 3D"
 }

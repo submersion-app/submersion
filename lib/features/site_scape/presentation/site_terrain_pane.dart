@@ -8,7 +8,6 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
-import 'package:submersion/features/dive_3d/application/spatial_providers.dart';
 import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_3d/domain/scene_3d.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -19,12 +18,12 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_featu
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
-import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
-import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
 import 'package:submersion/features/site_scape/presentation/patch_aware_hover_picker.dart';
 import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
-import 'package:submersion/shared/widgets/size_reporter.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_info_sheet.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_axes.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_surface.dart';
@@ -153,10 +152,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   };
   bool _chartMode = false;
 
-  /// Set once the lake renderer reported that this device cannot draw it:
-  /// the pane falls back to the seascape for good.
-  bool _lakeUnsupported = false;
-
   /// The viewport's own camera zoom is a private widget state (see
   /// Dive3dInteractiveViewport), so the pane tracks a DEBOUNCED copy here,
   /// updated only via onZoomSettled, purely to key the LOD patch provider.
@@ -221,7 +216,8 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   @override
   Widget build(BuildContext context) {
     LakeWater? lake;
-    if (ref.watch(lakeMapOfferedProvider) && !_lakeUnsupported) {
+    if (ref.watch(lakeMapOfferedProvider) &&
+        !ref.watch(lakeRendererUnsupportedProvider)) {
       final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
       // Waiting for the lake before building the seascape: it would be
       // thrown away for a site in a lake.
@@ -233,7 +229,24 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
       }
       lake = lakeAsync.value;
       if (lake != null && !_chartMode) {
-        return _docked(_lakeBody(lake), ownActions: true, lake: lake);
+        final activePathRequest = _activePathRequest;
+        return _docked(
+          SiteLakePaneBody(
+            siteId: widget.siteId,
+            water: lake,
+            visible: {..._visible},
+            scrub: _scrub,
+            activePathRequest: activePathRequest,
+            playbackContext: widget.playbackContext,
+            insideScrollingPage: widget.insideScrollingPage,
+            player: _player,
+            onNoPath: () => _player?.stop(),
+            chips: (hasLinkedRoute) =>
+                _overlayChips(widget.playbackContext, hasLinkedRoute),
+          ),
+          ownActions: true,
+          lake: lake,
+        );
       }
     }
     final activePathRequest = _activePathRequest;
@@ -258,7 +271,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     // inject the way back to 2D through leadingActions, and a site whose
     // seascape comes back empty would otherwise be a dead end. The pane's
     // own actions still need a scene, so they appear only when ready.
-    final ownActions = stateAsync.valueOrNull is SiteSeascapeReady;
+    // In a lake the actions stay without a seascape: chart mode there may
+    // have no data, and the toggle is the way back to the lake.
+    final ownActions =
+        stateAsync.valueOrNull is SiteSeascapeReady || lake != null;
     return _docked(
       _paneBody(stateAsync, appearance, depthUnit),
       ownActions: ownActions,
@@ -279,61 +295,26 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
           Positioned(
             top: 8,
             right: 8,
-            child: SizeReporter(
-              onChange: (size) =>
+            child: SiteTerrainDock(
+              leadingActions: widget.leadingActions,
+              ownActions: ownActions,
+              chartMode: _chartMode,
+              onSize: (size) =>
                   _dock.value = (size: size, withOwnActions: ownActions),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ...widget.leadingActions,
-                      if (ownActions) ...[
-                        IconButton(
-                          key: const ValueKey('seascapeAppearanceButton'),
-                          icon: const Icon(Icons.tune, size: 20),
-                          tooltip: context.l10n.dive3d_seascape_appearance,
-                          onPressed: () => showTerrainAppearanceSheet(
-                            context,
-                            siteId: widget.siteId,
-                            isolatePaths: _isolatePaths,
-                            // The lake renderer draws true to scale unless
-                            // the diver overrides it.
-                            automaticExaggeration: lake != null && !_chartMode
-                                ? 1.0
-                                : null,
-                          ),
-                        ),
-                        IconButton(
-                          key: const ValueKey('seascapeChartToggle'),
-                          icon: Icon(
-                            _chartMode ? Icons.view_in_ar : Icons.map_outlined,
-                            size: 20,
-                          ),
-                          tooltip: _chartMode
-                              ? context.l10n.dive3d_seascape_orbitView
-                              : context.l10n.dive3d_seascape_chartView,
-                          onPressed: () =>
-                              setState(() => _chartMode = !_chartMode),
-                        ),
-                        if (lake != null)
-                          IconButton(
-                            key: const ValueKey('seascapeOpenLakeMap'),
-                            icon: const Icon(Icons.open_in_full, size: 20),
-                            tooltip: context.l10n.lakeMap_action_openFull,
-                            onPressed: () => context.push(
-                              '/sites/lakes/${lake.id}?site=${widget.siteId}',
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
+              onAppearance: () => showTerrainAppearanceSheet(
+                context,
+                siteId: widget.siteId,
+                isolatePaths: _isolatePaths,
+                // The lake renderer draws true to scale unless the diver
+                // overrides it.
+                automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
               ),
+              onToggleChart: () => setState(() => _chartMode = !_chartMode),
+              onOpenLakeMap: lake == null
+                  ? null
+                  : () => context.push(
+                      '/sites/lakes/${lake.id}?site=${widget.siteId}',
+                    ),
             ),
           ),
       ],
@@ -670,71 +651,6 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     );
   }
 
-  /// The site in [lake], drawn by the lake renderer, with the overlay chips
-  /// and, when a dive or route is played back, its timeline below.
-  Widget _lakeBody(LakeWater lake) {
-    final playbackContext = widget.playbackContext;
-    final activePathRequest = _activePathRequest;
-    final activeAsync = activePathRequest == null
-        ? null
-        : ref.watch(lakeActivePathProvider(activePathRequest));
-    if (activePathRequest != null) {
-      // No path means no timeline, and with it the only control that could
-      // stop the player.
-      ref.listen(lakeActivePathProvider(activePathRequest), (_, next) {
-        if (next.hasValue && next.value == null) _player?.stop();
-      });
-    }
-    final active = activeAsync?.value;
-    return Column(
-      children: [
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              SiteLakeScene(
-                key: ValueKey('siteLakeScene_${widget.siteId}'),
-                siteId: widget.siteId,
-                water: lake,
-                visible: {..._visible},
-                scrub: _scrub,
-                activePath: activePathRequest,
-                insideScrollingPage: widget.insideScrollingPage,
-                onStatus: (status) {
-                  if (status == LakeViewStatus.unsupported && mounted) {
-                    setState(() => _lakeUnsupported = true);
-                  }
-                },
-              ),
-              // A dive with no usable path says so, as the seascape does.
-              if (playbackContext is DivePlaybackContext &&
-                  (activeAsync?.hasValue ?? false) &&
-                  active == null)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: SeascapeCaptionChip(
-                    label: context.l10n.dive3d_spatial_noPath,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _overlayChips(playbackContext, active?.hasLinkedRoute ?? false),
-              if (_player case final player? when active != null)
-                ScenePlayerBar(player: player),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   /// Feature markers are read-only in 3D (placement and editing live on
   /// the 2D map): a tap shows what the diver recorded, nothing more.
   Future<void> _onMarkerTap(SceneMarker marker) async {
@@ -857,55 +773,15 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     );
   }
 
-  /// [playbackContext] and [hasLinkedRoute] add the "show measured route"
-  /// toggle for the dive variant only (a route has no alternate path to
-  /// switch to -- it IS the recorded one).
   Widget _overlayChips(
     SeascapePlaybackContext? playbackContext,
     bool hasLinkedRoute,
-  ) {
-    FilterChip chip(SceneOverlay overlay, String label) => FilterChip(
-      label: Text(label),
-      selected: _visible.contains(overlay),
-      onSelected: (on) => setState(() {
-        on ? _visible.add(overlay) : _visible.remove(overlay);
-      }),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Wrap(
-        spacing: 8,
-        children: [
-          chip(SceneOverlay.paths, context.l10n.dive3d_seascape_overlay_paths),
-          chip(SceneOverlay.markers, context.l10n.dive3d_overlay_markers),
-          chip(
-            SceneOverlay.contours,
-            context.l10n.dive3d_seascape_overlay_contours,
-          ),
-          chip(
-            SceneOverlay.steepWalls,
-            context.l10n.dive3d_seascape_overlay_walls,
-          ),
-          chip(SceneOverlay.features, context.l10n.siteFeature_sectionTitle),
-          if (playbackContext is DivePlaybackContext && hasLinkedRoute)
-            FilterChip(
-              key: const ValueKey('spatial-site-show-route-toggle'),
-              label: Text(context.l10n.dive3d_seascape_showUnderwaterTrack),
-              selected: ref.watch(
-                showMeasuredRouteProvider(playbackContext.diveId),
-              ),
-              onSelected: (on) =>
-                  ref
-                          .read(
-                            showMeasuredRouteProvider(
-                              playbackContext.diveId,
-                            ).notifier,
-                          )
-                          .state =
-                      on,
-            ),
-        ],
-      ),
-    );
-  }
+  ) => SiteTerrainOverlayChips(
+    visible: _visible,
+    playbackContext: playbackContext,
+    hasLinkedRoute: hasLinkedRoute,
+    onChanged: (overlay, on) => setState(() {
+      on ? _visible.add(overlay) : _visible.remove(overlay);
+    }),
+  );
 }

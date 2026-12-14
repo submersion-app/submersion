@@ -72107,4 +72107,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Oudere offline kopie · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Offline kopie bijwerken';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D';
+  }
 }

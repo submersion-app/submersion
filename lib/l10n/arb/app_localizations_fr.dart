@@ -72677,4 +72677,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Copie hors ligne ancienne · mise à jour : $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Mettre à jour la copie hors ligne';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Certaines tuiles de lacs sont utilisées et n\'ont pas été supprimées. Fermez la carte des lacs et réessayez.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake en 3D';
+  }
 }

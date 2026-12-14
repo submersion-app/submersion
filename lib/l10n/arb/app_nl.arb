@@ -20830,5 +20830,9 @@
   "lakeMap_offline_removeTitle": "{lake} verwijderen?",
   "lakeMap_offline_removeMessage": "De offline kopie wordt verwijderd. Het meer wordt weer via het netwerk geladen.",
   "lakeMap_offline_failed": "{lake} kon niet worden gedownload. Controleer de verbinding en de vrije ruimte en probeer het opnieuw.",
-  "lakeMap_action_openFull": "Openen in de 3D-merenkaart"
+  "lakeMap_action_openFull": "Openen in de 3D-merenkaart",
+  "lakeMap_offline_outdated": "Oudere offline kopie · update: {size}",
+  "lakeMap_offline_update": "Offline kopie bijwerken",
+  "lakeMap_offline_cache_clearFailed": "Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.",
+  "lakeMap_overlay_open": "{lake} in 3D"
 }

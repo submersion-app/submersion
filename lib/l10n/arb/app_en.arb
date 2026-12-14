@@ -41815,5 +41815,13 @@
   "lakeMap_offline_failed": "{lake} could not be downloaded. Check the connection and the free space and try again.",
   "@lakeMap_offline_failed": {"description": "Offline maps page, 3D lake map section: a lake download failed", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_action_openFull": "Open in the 3D lake map",
-  "@lakeMap_action_openFull": {"description": "Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site"}
+  "@lakeMap_action_openFull": {"description": "Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site"},
+  "lakeMap_offline_outdated": "Older offline copy · update: {size}",
+  "@lakeMap_offline_outdated": {"description": "Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size", "placeholders": {"size": {"type": "String"}}},
+  "lakeMap_offline_update": "Update offline copy",
+  "@lakeMap_offline_update": {"description": "Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline"},
+  "lakeMap_offline_cache_clearFailed": "Some lake tiles are in use and were not deleted. Close the lake map and try again.",
+  "@lakeMap_offline_cache_clearFailed": {"description": "Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use"},
+  "lakeMap_overlay_open": "{lake} in 3D",
+  "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}}
 }

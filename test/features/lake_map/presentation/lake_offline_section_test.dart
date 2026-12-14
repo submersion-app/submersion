@@ -11,13 +11,14 @@ import 'lake_map_fixtures.dart';
 void main() {
   const english = Locale('en');
 
-  List<Object> overrides({Set<String> offline = const {}}) => [
-    lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-    lakeOfflineLakesProvider.overrideWith((ref) async => offline),
-    lakeStorageUsageProvider.overrideWith(
-      (ref) async => (cacheBytes: 2048, offlineBytes: 0),
-    ),
-  ];
+  List<Object> overrides({Map<String, LakeOfflineState> offline = const {}}) =>
+      [
+        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+        lakeOfflineLakesProvider.overrideWith((ref) async => offline),
+        lakeStorageUsageProvider.overrideWith(
+          (ref) async => (cacheBytes: 2048, offlineBytes: 0),
+        ),
+      ];
 
   Widget page(List<Object> overrides) => testApp(
     locale: english,
@@ -39,7 +40,9 @@ void main() {
   testWidgets('an offline lake offers removal behind a confirmation', (
     tester,
   ) async {
-    await tester.pumpWidget(page(overrides(offline: {'ch-test'})));
+    await tester.pumpWidget(
+      page(overrides(offline: {'ch-test': LakeOfflineState.current})),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Offline · 1 B'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
@@ -50,11 +53,23 @@ void main() {
     expect(find.text('Remove Testsee?'), findsNothing);
   });
 
+  testWidgets('an outdated offline lake offers the update', (tester) async {
+    await tester.pumpWidget(
+      page(overrides(offline: {'ch-test': LakeOfflineState.outdated})),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Older offline copy · update: 1 B'), findsOneWidget);
+    expect(find.byKey(const ValueKey('lakeOfflineUpdate_ch-test')), findsOne);
+    expect(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')), findsOne);
+  });
+
   testWidgets('without a pack the section says so', (tester) async {
     await tester.pumpWidget(
       page([
         lakePackManifestProvider.overrideWith((ref) async => null),
-        lakeOfflineLakesProvider.overrideWith((ref) async => const {}),
+        lakeOfflineLakesProvider.overrideWith(
+          (ref) async => const <String, LakeOfflineState>{},
+        ),
         lakeStorageUsageProvider.overrideWith(
           (ref) async => (cacheBytes: 0, offlineBytes: 0),
         ),

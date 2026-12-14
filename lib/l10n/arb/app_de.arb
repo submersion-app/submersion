@@ -20955,5 +20955,9 @@
   "lakeMap_offline_removeTitle": "{lake} entfernen?",
   "lakeMap_offline_removeMessage": "Die Offline-Kopie wird gelöscht. Der See wird wieder über das Netz geladen.",
   "lakeMap_offline_failed": "{lake} konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut.",
-  "lakeMap_action_openFull": "In der 3D-Seekarte öffnen"
+  "lakeMap_action_openFull": "In der 3D-Seekarte öffnen",
+  "lakeMap_offline_outdated": "Ältere Offline-Kopie · Update: {size}",
+  "lakeMap_offline_update": "Offline-Kopie aktualisieren",
+  "lakeMap_offline_cache_clearFailed": "Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schliesse die Seekarte und versuche es erneut.",
+  "lakeMap_overlay_open": "{lake} in 3D"
 }

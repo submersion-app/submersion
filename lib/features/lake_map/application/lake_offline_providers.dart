@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -5,17 +7,33 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
-/// Ids of the lakes with a verified offline copy of their current revision;
-/// empty without a manifest or an offline store.
-final lakeOfflineLakesProvider = FutureProvider<Set<String>>((ref) async {
+/// How a lake is kept for offline use.
+enum LakeOfflineState {
+  /// The current revision is on the device.
+  current,
+
+  /// An older revision is on the device: it still serves the lake offline,
+  /// and a download updates it.
+  outdated,
+}
+
+/// The lakes kept for offline use, by id; lakes without a copy are absent.
+/// Empty without a manifest or an offline store.
+final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
+  ref,
+) async {
   final manifest = await ref.watch(lakePackManifestProvider.future);
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
-  final ids = <String>{};
+  final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
-    if (await store.fileFor(water) != null) ids.add(water.id);
+    if (await store.fileFor(water) != null) {
+      states[water.id] = LakeOfflineState.current;
+    } else if (await store.anyFileFor(water) != null) {
+      states[water.id] = LakeOfflineState.outdated;
+    }
   }
-  return ids;
+  return states;
 });
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
@@ -112,11 +130,18 @@ class LakeDownloadsNotifier
       ..invalidate(lakeStorageUsageProvider);
   }
 
-  /// Removes every tile cached while viewing lakes.
-  Future<void> clearCache() async {
-    final cache = await ref.read(lakeTileCacheProvider.future);
-    await cache?.clear();
-    ref.invalidate(lakeStorageUsageProvider);
+  /// Removes every tile cached while viewing lakes. False when some could
+  /// not be removed (in use); what is left stays counted.
+  Future<bool> clearCache() async {
+    try {
+      final cache = await ref.read(lakeTileCacheProvider.future);
+      await cache?.clear();
+      return true;
+    } on FileSystemException {
+      return false;
+    } finally {
+      ref.invalidate(lakeStorageUsageProvider);
+    }
   }
 
   void _set(String waterId, LakeDownloadProgress progress) {

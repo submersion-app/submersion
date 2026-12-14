@@ -72388,4 +72388,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lakeMap_action_openFull => 'In der 3D-Seekarte öffnen';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Ältere Offline-Kopie · Update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Offline-Kopie aktualisieren';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schliesse die Seekarte und versuche es erneut.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D';
+  }
 }

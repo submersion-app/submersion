@@ -72506,4 +72506,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lakeMap_action_openFull => 'Abrir no mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Cópia offline antiga · atualização: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Atualizar a cópia offline';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.';
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake em 3D';
+  }
 }

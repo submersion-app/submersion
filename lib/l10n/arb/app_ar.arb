@@ -20830,5 +20830,9 @@
   "lakeMap_offline_removeTitle": "إزالة {lake}؟",
   "lakeMap_offline_removeMessage": "تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.",
   "lakeMap_offline_failed": "تعذّر تنزيل {lake}. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.",
-  "lakeMap_action_openFull": "فتح في خريطة البحيرات ثلاثية الأبعاد"
+  "lakeMap_action_openFull": "فتح في خريطة البحيرات ثلاثية الأبعاد",
+  "lakeMap_offline_outdated": "نسخة دون اتصال أقدم · تحديث: {size}",
+  "lakeMap_offline_update": "تحديث النسخة دون اتصال",
+  "lakeMap_offline_cache_clearFailed": "بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.",
+  "lakeMap_overlay_open": "{lake} ثلاثي الأبعاد"
 }

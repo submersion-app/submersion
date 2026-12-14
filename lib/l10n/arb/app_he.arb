@@ -20830,5 +20830,9 @@
   "lakeMap_offline_removeTitle": "להסיר את {lake}?",
   "lakeMap_offline_removeMessage": "העותק הלא מקוון יימחק. האגם ייטען שוב דרך הרשת.",
   "lakeMap_offline_failed": "לא ניתן היה להוריד את {lake}. בדוק את החיבור ואת המקום הפנוי ונסה שוב.",
-  "lakeMap_action_openFull": "פתיחה במפת האגמים בתלת-ממד"
+  "lakeMap_action_openFull": "פתיחה במפת האגמים בתלת-ממד",
+  "lakeMap_offline_outdated": "עותק לא מקוון ישן · עדכון: {size}",
+  "lakeMap_offline_update": "עדכון העותק הלא מקוון",
+  "lakeMap_offline_cache_clearFailed": "חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.",
+  "lakeMap_overlay_open": "{lake} בתלת-ממד"
 }
