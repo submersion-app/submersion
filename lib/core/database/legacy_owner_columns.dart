@@ -205,7 +205,6 @@ Future<int> foldArrivedLegacyOwners(
 }) => _refold(
   db,
   (fold, c) => _keptUnlessDeleted(c, '${fold.itemTable}.${c.column}'),
-  onlyIfSet: true,
   include: writtenEntityType == null
       ? null
       : (fold, c) =>
@@ -215,12 +214,12 @@ Future<int> foldArrivedLegacyOwners(
 
 /// Sets each old owner column still set to [value], which fires the
 /// triggers, and counts the links that made. [include] narrows the columns
-/// read and written. With [onlyIfSet], a table with none of them set is
-/// skipped before the schema reads and link counts.
+/// read and written. A table with none of them set, as every table is once
+/// the fold is done, is skipped before the schema reads and link counts:
+/// this runs on every open and after every apply.
 Future<int> _refold(
   AppDatabase db,
   String Function(_Fold fold, LegacyOwnerColumn c) value, {
-  bool onlyIfSet = false,
   bool Function(_Fold fold, LegacyOwnerColumn c)? include,
 }) async {
   var created = 0;
@@ -228,7 +227,7 @@ Future<int> _refold(
     bool wanted(LegacyOwnerColumn c) => include?.call(fold, c) ?? true;
     final columns = fold.columns.where(wanted).toList();
     if (columns.isEmpty) continue;
-    if (onlyIfSet && !await _anyColumnSet(db, fold, columns)) continue;
+    if (!await _anyColumnSet(db, fold, columns)) continue;
     final present = (await _presentColumns(db, fold)).where(wanted).toList();
     if (present.isEmpty) continue;
     final before = await _count(db, fold.linkTable);
