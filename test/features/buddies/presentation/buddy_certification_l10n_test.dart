@@ -148,6 +148,44 @@ void main() {
         expect(buddyCertificationLineL10n(b, en), b.certificationLine);
       });
 
+      test('a level name merely containing the agency letters keeps it', () {
+        final it = lookupAppLocalizations(const Locale('it'));
+        final nl = lookupAppLocalizations(const Locale('nl'));
+        Buddy b(CertificationLevel level, CertificationAgency agency) => _buddy(
+          level: level.name,
+          agency: agency.name,
+          title: level.displayName,
+        );
+        // "ossigeno" contains "ssi"; "Reddingsduiker" contains "ddi".
+        expect(
+          buddyCertificationLineL10n(
+            b(CertificationLevel.oxygenProvider, CertificationAgency.ssi),
+            it,
+          ),
+          '${CertificationLevel.oxygenProvider.localizedName(it)} · SSI',
+        );
+        expect(
+          buddyCertificationLineL10n(
+            b(CertificationLevel.rescue, CertificationAgency.ddi),
+            nl,
+          ),
+          '${CertificationLevel.rescue.localizedName(nl)} · DDI',
+        );
+        expect(
+          buddyCertificationLineL10n(
+            b(CertificationLevel.decompression, CertificationAgency.ssi),
+            de,
+          ),
+          'Dekompression · SSI',
+        );
+        final en1 = b(
+          CertificationLevel.assistantInstructor,
+          CertificationAgency.ssi,
+        );
+        expect(buddyCertificationLineL10n(en1, en), en1.certificationLine);
+        expect(en1.certificationLine, 'Assistant Instructor · SSI');
+      });
+
       test('a custom level keeps its own name', () {
         final b = _buddy(
           level: 'ice-diver',

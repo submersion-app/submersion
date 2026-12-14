@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/buddies/domain/certification_agency_match.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
@@ -30,8 +31,9 @@ String? buddyCertificationLineL10n(
       : agencyId == null
       ? null
       : c.agency(agencyId).interchangeName;
+  final isCustom = stored != null && stored != derivedEnglish;
   final String? title;
-  if (stored != null && stored != derivedEnglish) {
+  if (isCustom) {
     title = stored;
   } else if (levelId != null) {
     title = c.level(levelId).localizedName(l10n);
@@ -46,16 +48,14 @@ String? buddyCertificationLineL10n(
   }
   final agency = c.agency(agencyId);
   if (title == null) return agency.localizedName(l10n);
-  // A stored "Name on the card" often already spells out the agency in its
-  // own casing/spacing ("Padi Rescue Diver", "PADI - Rescue Diver"). Compare
-  // loosely against both the localized agency name and its English
-  // displayName so the suffix is not appended a second time regardless of the
-  // locale the name was typed in.
-  String loose(String s) => s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-  final looseTitle = loose(title);
-  if (looseTitle.contains(loose(agency.localizedName(l10n))) ||
-      looseTitle.contains(loose(agency.interchangeName))) {
-    return title;
+  final shown = title;
+  // Check both the localized agency name and its English interchange name, so
+  // the suffix is not appended a second time whatever locale a "Name on the
+  // card" was typed in.
+  bool names(String agencyName) =>
+      certificationTitleNamesAgency(shown, agencyName, derived: !isCustom);
+  if (names(agency.localizedName(l10n)) || names(agency.interchangeName)) {
+    return shown;
   }
-  return '$title · ${agency.localizedName(l10n)}';
+  return '$shown · ${agency.localizedName(l10n)}';
 }
