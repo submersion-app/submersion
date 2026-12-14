@@ -11,12 +11,18 @@ import 'package:submersion/core/providers/provider.dart';
 /// Unsaved changes elsewhere are asked about first, as a tap that opens a
 /// record asks (issue #4527); declining leaves everything as it was. The
 /// route is pushed, not gone to, so back returns to the list.
+///
+/// [onLeave] runs once the list is really being left, just before the push,
+/// such as marking the row as the one opened: a diver who chose to keep
+/// editing elsewhere opened nothing.
 Future<void> openForEdit(
   BuildContext context,
   WidgetRef ref,
-  String location,
-) async {
+  String location, {
+  VoidCallback? onLeave,
+}) async {
   final left = await ref.read(appExitGuardProvider).mayLeave();
   if (!left || !context.mounted) return;
+  onLeave?.call();
   unawaited(context.push('$location?mode=edit'));
 }
