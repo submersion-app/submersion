@@ -83,6 +83,27 @@ void main() {
       expect(index.parentIdsOf('right'), ['wanted-twin']);
     });
 
+    test('a lost assembly still marked active lets go too', () async {
+      // Lost gear is gone whether or not its row was made inactive, as the
+      // Lost badge says (departedStatusOf).
+      final container = containerWith(
+        edges: [edge('lost-twin', 'left'), edge('old-twin', 'lost-tank')],
+        gear: Future.value([
+          tank('lost-twin', status: EquipmentStatus.lost),
+          tank('left'),
+          tank('old-twin', status: EquipmentStatus.retired),
+          tank('lost-tank', status: EquipmentStatus.lost),
+        ]),
+      );
+      await container.read(allEquipmentProvider.future);
+
+      final index = await settled(container);
+
+      expect(index.parentIdsOf('left'), isEmpty);
+      // A lost tank is not in service, so its retired set keeps it.
+      expect(index.parentIdsOf('lost-tank'), ['old-twin']);
+    });
+
     test('an assembly not among the gear keeps its parts', () async {
       final container = containerWith(
         edges: [edge('their-twin', 'left')],

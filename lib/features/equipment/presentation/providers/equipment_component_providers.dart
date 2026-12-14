@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_component_repository.dart';
@@ -5,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_componen
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/services/components_index.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_departed_status.dart';
 
 // The index moved to the domain layer so repositories can build one; every
 // presentation import keeps resolving it from here.
@@ -43,14 +45,20 @@ final equipmentInServiceComponentsIndexProvider =
       final index = ref.watch(equipmentComponentsIndexProvider);
       final gear = ref.watch(allEquipmentProvider).value;
       if (gear == null) return index;
-      final inService = {
-        for (final item in gear)
-          if (item.isFitted) item.id,
-      };
-      final leftKit = {
-        for (final item in gear)
-          if (item.hasLeftKit) item.id,
-      };
+      // Classified as the departed badge reads them: Lost gear is gone even
+      // on a row still marked active, and wishlist gear is in neither set.
+      final inService = <String>{};
+      final leftKit = <String>{};
+      for (final item in gear) {
+        switch (departedStatusOf(item)) {
+          case null:
+            inService.add(item.id);
+          case EquipmentStatus.wanted:
+            break;
+          case _:
+            leftKit.add(item.id);
+        }
+      }
       return index.whenData(
         (i) => i.withoutRetiredHolds(inService: inService, leftKit: leftKit),
       );
