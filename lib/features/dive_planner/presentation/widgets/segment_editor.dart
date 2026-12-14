@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/number_input.dart';
@@ -240,7 +241,9 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                     ),
                     child: Text(
                       widget.availableTanks.first.name ??
-                          widget.availableTanks.first.gasMix.name,
+                          widget.availableTanks.first.gasMix.localizedName(
+                            context.l10n,
+                          ),
                     ),
                   )
                 else
@@ -256,7 +259,10 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                         items: widget.availableTanks.map((tank) {
                           return DropdownMenuItem(
                             value: tank.id,
-                            child: Text(tank.name ?? tank.gasMix.name),
+                            child: Text(
+                              tank.name ??
+                                  tank.gasMix.localizedName(context.l10n),
+                            ),
                           );
                         }).toList(),
                         onChanged: (value) {

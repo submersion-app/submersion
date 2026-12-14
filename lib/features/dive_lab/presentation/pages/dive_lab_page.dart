@@ -99,7 +99,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
                 l10n,
                 units,
                 draft.toScenario(diveId),
-                (id) => labTankName(inputs.tanks, id),
+                (id) => labTankName(l10n, inputs.tanks, id),
               ),
         );
     final base = labSafeFileName(
@@ -198,7 +198,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
               l10n,
               units,
               base,
-              (id) => labTankName(inputs.tanks, id),
+              (id) => labTankName(l10n, inputs.tanks, id),
             ),
       );
       final request = inputs.toRequest(
@@ -293,7 +293,7 @@ class _DiveLabPageState extends ConsumerState<DiveLabPage> {
           l10n,
           units,
           scenario,
-          (id) => labTankName(inputs.tanks, id),
+          (id) => labTankName(l10n, inputs.tanks, id),
         );
     final entered = await showPlanNameDialog(
       context,

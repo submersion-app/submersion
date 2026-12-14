@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -136,7 +137,10 @@ class PlanRuntimeTable extends ConsumerWidget {
               child: Icon(Icons.push_pin, size: 14),
             ),
           cell(
-            GasMix(o2: line.row.gasFO2 * 100, he: line.row.gasFHe * 100).name,
+            GasMix(
+              o2: line.row.gasFO2 * 100,
+              he: line.row.gasFHe * 100,
+            ).localizedName(context.l10n),
             style: line.row.gasSwitch ? switchStyle : null,
             flex: 2,
           ),
