@@ -81,7 +81,6 @@ void main() {
   for (final (name, edit) in <(String, void Function(Map<String, dynamic>))>[
     ('missing', (p) => p.remove('overhead')),
     ('unreadable', (p) => p['overhead'] = 'junk'),
-    ('switched off', (p) => (p['overhead'] as Map)['enabled'] = false),
   ]) {
     test('an overhead block $name keeps the exit the file carries', () {
       final imported = subplanFromJson(_fileWith(edit));
@@ -95,6 +94,20 @@ void main() {
       expect(withOverheadSegments(imported).segments, imported.segments);
     });
   }
+
+  test('a block switched off drops the exit, as the planner does', () {
+    final imported = subplanFromJson(
+      _fileWith((p) => (p['overhead'] as Map)['enabled'] = false),
+    );
+    expect(imported.segments.map((s) => s.targetDepth), [21, 21, 21, 21]);
+    expect(imported.overhead!.enabled, isFalse);
+    // Switched on again, the dive swims out once.
+    final on = withOverheadSegments(
+      imported.copyWith(overhead: imported.overhead!.copyWith(enabled: true)),
+    );
+    expect(on.segments.map((s) => s.targetDepth), depths);
+    expect(on.segments.map((s) => s.durationSeconds), seconds);
+  });
 
   test('a readable overhead block still rebuilds the exit', () {
     final imported = subplanFromJson(planToSubplanJson(saved));

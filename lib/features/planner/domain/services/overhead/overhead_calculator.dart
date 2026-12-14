@@ -360,16 +360,38 @@ class OverheadCalculator {
     // exit changes only where a piece ends: a passage swum end to end can
     // open a shorter way out. Both sides of that change are checked, the
     // last second before it with the longer exit as well as the moment it
-    // opens. Within a piece the gas held and the exit's need move
-    // steadily, so its ends bound the margin and the grid between them
-    // follows the depth.
+    // opens. Within a piece of a passage swum for the first time the way
+    // out is back the way the team came, so the gas held and the exit's
+    // need move steadily, its ends bound the margin and the grid between
+    // them follows the depth. On a passage already swum end to end both
+    // ends lead out: the shortest way out runs back until some point along
+    // it and onward after, so the exit is longest inside the piece. Such a
+    // piece is checked every second.
     final limit = math.min(turn, end);
     final points = <int>{0, limit};
+    // When each passage was first swum end to end, by its index.
+    final completedAt = <int, int>{};
+    for (final piece in wayIn) {
+      if (piece.stepOffsetSeconds + piece.leg.durationSeconds >=
+          piece.stepTotalSeconds) {
+        completedAt.putIfAbsent(
+          piece.step.passage.index,
+          () => piece.endSeconds,
+        );
+      }
+    }
     for (final piece in wayIn) {
       if (piece.startSeconds <= limit) points.add(piece.startSeconds);
       if (piece.endSeconds <= limit) {
         points.add(piece.endSeconds);
         if (piece.endSeconds > 0) points.add(piece.endSeconds - 1);
+      }
+      final completed = completedAt[piece.step.passage.index];
+      if (completed != null && completed <= piece.startSeconds) {
+        final last = math.min(piece.endSeconds, limit);
+        for (var t = piece.startSeconds; t <= last; t++) {
+          points.add(t);
+        }
       }
     }
     for (var t = 0; t <= limit; t += checkStepSeconds) {
