@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';
@@ -414,6 +415,38 @@ void main() {
         extras: const {
           TankConfigurationExtra.decoGas,
           TankConfigurationExtra.multiGas,
+        },
+      );
+    });
+
+    test('a computer row a series exchange left at -1 is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90, sourceTankIndex: 0),
+          _Tank('deco', o2: 50, volume: 7, sourceTankIndex: kNoSourceTankIndex),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {TankConfigurationExtra.decoGas},
+      );
+    });
+
+    test('an unstamped row listed before the stamped ones is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90),
+          _Tank('deco', o2: 50, volume: 7),
+          _Tank('stage', volume: 7, sourceTankIndex: 2),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.stages,
+          TankConfigurationExtra.decoGas,
         },
       );
     });

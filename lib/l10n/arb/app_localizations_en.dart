@@ -68768,7 +68768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
+      'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
 
   @override
   String get info_insights_sacRecords_summary =>
