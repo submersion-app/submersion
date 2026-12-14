@@ -218,10 +218,17 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 720);
 
-  g_autoptr(FlDartProject) project = fl_dart_project_new();
   // Flutter GPU for the 3D lake map (flutter_scene). Impeller is already the
-  // Linux default; this only exposes the GPU API to Dart.
-  fl_dart_project_set_enable_flutter_gpu(project, TRUE);
+  // Linux default; this only exposes the GPU API to Dart. The Linux embedder
+  // has no project setting for it (unlike Windows), so it goes in as an
+  // engine switch, the way `flutter run --enable-flutter-gpu` passes it. An
+  // engine that ignores the switch leaves the GPU API off, and the lake map
+  // then says the device cannot draw it.
+  if (g_getenv("FLUTTER_ENGINE_SWITCHES") == nullptr) {
+    g_setenv("FLUTTER_ENGINE_SWITCHES", "1", TRUE);
+    g_setenv("FLUTTER_ENGINE_SWITCH_1", "enable-flutter-gpu=true", TRUE);
+  }
+  g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
