@@ -106,6 +106,21 @@ void main() {
           reason: level.name,
         );
       }
+      for (final agency in CertificationAgency.values) {
+        expect(
+          localized.formatValue(
+            BuddyField.certificationAgency,
+            agency.name,
+            units,
+          ),
+          english.formatValue(
+            BuddyField.certificationAgency,
+            agency.name,
+            units,
+          ),
+          reason: agency.name,
+        );
+      }
     });
 
     test('other fields and placeholders are unchanged', () {
