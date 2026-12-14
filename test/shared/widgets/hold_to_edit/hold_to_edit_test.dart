@@ -274,4 +274,32 @@ void main() {
 
     semantics.dispose();
   });
+
+  testWidgets("a card's rows keep their own labels for screen readers", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Widget card({required bool explicit}) => MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: HoldToEdit(
+          onEdit: () => edits++,
+          explicitChildNodes: explicit,
+          child: const Column(children: [Text('Cozumel'), Text('Mexico')]),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(card(explicit: true));
+    expect(find.bySemanticsLabel('Cozumel'), findsOneWidget);
+    expect(find.bySemanticsLabel('Mexico'), findsOneWidget);
+
+    // A list row's default: the labels merge into the node with the action.
+    await tester.pumpWidget(card(explicit: false));
+    expect(find.bySemanticsLabel('Cozumel'), findsNothing);
+
+    semantics.dispose();
+  });
 }

@@ -25,6 +25,7 @@ class HoldToEdit extends StatefulWidget {
     required this.onEdit,
     required this.child,
     this.delay = holdDelay,
+    this.explicitChildNodes = false,
   });
 
   /// How long the finger rests on a list row before the ring appears.
@@ -57,6 +58,11 @@ class HoldToEdit extends StatefulWidget {
 
   /// How long the finger rests before the ring appears.
   final Duration delay;
+
+  /// Whether what [child] says to a screen reader keeps its own nodes, as a
+  /// record page's card needs (issue #5746), rather than merging into the
+  /// one that carries the Edit action, as a list row reads as one.
+  final bool explicitChildNodes;
 
   final Widget child;
 
@@ -186,6 +192,7 @@ class _HoldToEditState extends State<HoldToEdit>
     // or off keeps every row's state; without one there is no recognizer and
     // no action, and the row behaves as if unwrapped.
     return Semantics(
+      explicitChildNodes: widget.explicitChildNodes,
       customSemanticsActions: onEdit == null
           ? null
           : {
@@ -193,6 +200,9 @@ class _HoldToEditState extends State<HoldToEdit>
                   onEdit,
             },
       child: RawGestureDetector(
+        // Screen readers get the Edit action above instead of the hold; a
+        // long press action here would also merge the child's labels.
+        excludeFromSemantics: true,
         gestures: onEdit == null
             ? const {}
             : {
