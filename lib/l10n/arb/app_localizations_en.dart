@@ -71339,4 +71339,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Near-misses';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Near-miss reports for the dive, by category and severity';
+
+  @override
+  String get diveIncidents_empty => 'No near-misses linked to this dive.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'What contributed';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'What would help next time';
 }

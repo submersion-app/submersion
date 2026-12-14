@@ -112540,6 +112540,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Dive page: title of the optional Near-misses section, which lists the near-miss reports linked to the dive; also its name in the section settings list
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get diveDetailSection_incidents_name;
+
+  /// Dive page section settings: one-line description of the Near-misses section under its name
+  ///
+  /// In en, this message translates to:
+  /// **'Near-miss reports for the dive, by category and severity'**
+  String get diveDetailSection_incidents_description;
+
+  /// Dive page Near-misses section: shown when no near-miss report is linked to the dive
+  ///
+  /// In en, this message translates to:
+  /// **'No near-misses linked to this dive.'**
+  String get diveIncidents_empty;
+
+  /// Dive page Near-misses section: label above the factors that contributed to the near-miss
+  ///
+  /// In en, this message translates to:
+  /// **'What contributed'**
+  String get diveIncidents_contributingFactors;
+
+  /// Dive page Near-misses section: label above what the diver noted would help avoid it next time
+  ///
+  /// In en, this message translates to:
+  /// **'What would help next time'**
+  String get diveIncidents_lessonsLearned;
 }
 
 class _AppLocalizationsDelegate

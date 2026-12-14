@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -248,6 +249,184 @@ void main() {
     expect(await logEvents(db), isEmpty);
     expect(await _operations(db), isEmpty);
     expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // A library adoption runs the data repairs under its own suppression, and
+  // a repair can silence its own writes the same way (issue #5702). Ending
+  // the inner one must not let the rest of the adoption be logged.
+  test('a suppression inside another leaves the outer in place', () async {
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        await ChangeLogScope.suppressed(
+          db,
+          label: 'repair',
+          source: ChangeLogSource.system,
+          recordSummary: false,
+          body: () => _edit(db, 'Repaired'),
+        );
+        await _edit(db, 'After the repair');
+      },
+    );
+
+    expect(await logEvents(db), isEmpty);
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  test('a suppression inside a lapsed one still ends its own', () async {
+    await db.customStatement(
+      'UPDATE change_log_context SET suppressed_until = 1',
+    );
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'repair',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Repaired'),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // A job killed mid-suppression leaves its lease live for up to an hour.
+  // The next suppression, a retried adoption say, is not inside it: it
+  // takes the lease over and ends it, or the log stays silent until the
+  // dead one lapses and then records the rest of the new job's body.
+  test('a lease left by a job that died is ended by the next', () async {
+    final hourAhead = DateTime.now()
+        .add(const Duration(hours: 1))
+        .millisecondsSinceEpoch;
+    await db.customStatement(
+      'UPDATE change_log_context SET suppressed_until = ?',
+      [hourAhead],
+    );
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Adopted'),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // Work a suppressed body leaves running keeps its zone after the body
+  // returns; by then the suppression it sat in has ended.
+  test('a suppression run from an ended one holds its own', () async {
+    late Zone inner;
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async => inner = Zone.current,
+    );
+
+    await inner.run(
+      () => ChangeLogScope.suppressed(
+        db,
+        label: 'repair',
+        source: ChangeLogSource.system,
+        recordSummary: false,
+        body: () => _edit(db, 'Repaired'),
+      ),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // Work left over from an ended suppression is not inside another job's
+  // that holds the lease now: it holds its own, and the other job ending
+  // meanwhile does not end it.
+  test('a suppression run from an ended one is not nested in another '
+      "job's", () async {
+    late Zone leftover;
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async => leftover = Zone.current,
+    );
+    final otherStarted = Completer<void>();
+    final otherMayEnd = Completer<void>();
+    final other = ChangeLogScope.suppressed(
+      db,
+      label: 'catalogue',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        otherStarted.complete();
+        await otherMayEnd.future;
+      },
+    );
+    await otherStarted.future;
+
+    await leftover.run(
+      () => ChangeLogScope.suppressed(
+        db,
+        label: 'repair',
+        source: ChangeLogSource.system,
+        recordSummary: false,
+        body: () async {
+          otherMayEnd.complete();
+          await other;
+          await _edit(db, 'Repaired');
+        },
+      ),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // Each database keeps its own suppression: one held on another database,
+  // the one a storage move left open say, never keeps this one's on.
+  test("a suppression on another database does not keep this one's "
+      'on', () async {
+    final other = createTestDatabase();
+    addTearDown(other.close);
+    final otherStarted = Completer<void>();
+    final otherMayEnd = Completer<void>();
+    final held = ChangeLogScope.suppressed(
+      other,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        otherStarted.complete();
+        await otherMayEnd.future;
+      },
+    );
+    await otherStarted.future;
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'repair',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Repaired'),
+    );
+    await _edit(db, 'After');
+    otherMayEnd.complete();
+    await held;
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+    expect((await _context(other))['suppressed_until'], isNull);
   });
 
   test('a summary takes the newest event id, so it sorts first', () async {

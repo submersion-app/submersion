@@ -71993,4 +71993,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Kvázibalesetek';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'A merülés kvázibalesetei kategória és súlyosság szerint';
+
+  @override
+  String get diveIncidents_empty =>
+      'Ehhez a merüléshez nem kapcsolódik kvázibaleset.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Mi járult hozzá';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Mi segítene legközelebb';
 }

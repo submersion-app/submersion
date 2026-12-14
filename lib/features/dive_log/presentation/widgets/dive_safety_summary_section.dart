@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/constants/dive_detail_sections.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_review_section.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
 import 'package:submersion/features/safety/presentation/widgets/linked_incidents_row.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/private_content_scope.dart';
 
 /// The safety review card and the linked-incidents chip, as one section.
 ///
@@ -44,8 +47,26 @@ class DiveSafetySummarySection extends ConsumerWidget {
         hasProfile &&
         hasVisibleSafetyFindings(review, enabled: enabled, disabled: disabled);
 
-    final incidents = ref.watch(incidentsForDiveProvider(diveId)).value;
-    final incidentsHasContent = incidents != null && incidents.isNotEmpty;
+    // Hidden while the Near-misses section is on, which lists the same
+    // reports, and while the page is captured for an export: a report never
+    // leaves the device, nor how many the dive has.
+    final hidesPrivate = PrivateContentScope.hides(context);
+    final incidentsSectionShown = ref.watch(
+      settingsProvider.select(
+        (s) => s.diveDetailSections.shows(
+          DiveDetailSectionId.incidents,
+          gauge: false,
+        ),
+      ),
+    );
+    final incidents = incidentsForDiveShown(
+      ref.watch(incidentsForDiveProvider(diveId)),
+    );
+    final incidentsHasContent =
+        !hidesPrivate &&
+        !incidentsSectionShown &&
+        incidents != null &&
+        incidents.isNotEmpty;
 
     if (!reviewHasContent && !incidentsHasContent) {
       return const SizedBox.shrink();
@@ -60,7 +81,7 @@ class DiveSafetySummarySection extends ConsumerWidget {
           if (reviewHasContent) SafetyReviewSection(diveId: diveId),
           if (incidentsHasContent)
             Padding(
-              padding: EdgeInsets.only(top: reviewHasContent ? 12 : 0),
+              padding: EdgeInsets.only(top: reviewHasContent ? Spacing.s12 : 0),
               child: LinkedIncidentsRow(diveId: diveId),
             ),
         ],
