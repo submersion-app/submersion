@@ -112702,6 +112702,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
   String lakeMap_offline_failed(String lake);
+
+  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the 3D lake map'**
+  String get lakeMap_action_openFull;
 }
 
 class _AppLocalizationsDelegate

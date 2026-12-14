@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "إزالة النسخة دون اتصال",
   "lakeMap_offline_removeTitle": "إزالة {lake}؟",
   "lakeMap_offline_removeMessage": "تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.",
-  "lakeMap_offline_failed": "تعذّر تنزيل {lake}. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا."
+  "lakeMap_offline_failed": "تعذّر تنزيل {lake}. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.",
+  "lakeMap_action_openFull": "فتح في خريطة البحيرات ثلاثية الأبعاد"
 }

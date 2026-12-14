@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "הסרת העותק הלא מקוון",
   "lakeMap_offline_removeTitle": "להסיר את {lake}?",
   "lakeMap_offline_removeMessage": "העותק הלא מקוון יימחק. האגם ייטען שוב דרך הרשת.",
-  "lakeMap_offline_failed": "לא ניתן היה להוריד את {lake}. בדוק את החיבור ואת המקום הפנוי ונסה שוב."
+  "lakeMap_offline_failed": "לא ניתן היה להוריד את {lake}. בדוק את החיבור ואת המקום הפנוי ונסה שוב.",
+  "lakeMap_action_openFull": "פתיחה במפת האגמים בתלת-ממד"
 }

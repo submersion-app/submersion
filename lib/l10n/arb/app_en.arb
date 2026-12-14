@@ -41813,5 +41813,7 @@
   "lakeMap_offline_removeMessage": "The offline copy is deleted. The lake loads over the network again.",
   "@lakeMap_offline_removeMessage": {"description": "Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy"},
   "lakeMap_offline_failed": "{lake} could not be downloaded. Check the connection and the free space and try again.",
-  "@lakeMap_offline_failed": {"description": "Offline maps page, 3D lake map section: a lake download failed", "placeholders": {"lake": {"type": "String"}}}
+  "@lakeMap_offline_failed": {"description": "Offline maps page, 3D lake map section: a lake download failed", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_action_openFull": "Open in the 3D lake map",
+  "@lakeMap_action_openFull": {"description": "Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site"}
 }

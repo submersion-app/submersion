@@ -72385,4 +72385,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '$lake konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'In der 3D-Seekarte öffnen';
 }

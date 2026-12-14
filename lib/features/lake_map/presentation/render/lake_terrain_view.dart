@@ -2,7 +2,11 @@ import 'dart:io' show ProcessInfo;
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart'
-    show PointerDeviceKind, kMiddleMouseButton;
+    show
+        GestureBinding,
+        PointerDeviceKind,
+        PointerSignalEvent,
+        kMiddleMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -81,6 +85,7 @@ class LakeTerrainView extends StatefulWidget {
     this.look = const LakeTerrainLook(),
     this.exaggeration = 1.0,
     this.focus,
+    this.insideScrollingPage = false,
   });
 
   final LakeWater water;
@@ -105,6 +110,10 @@ class LakeTerrainView extends StatefulWidget {
   /// Where the camera starts, looking at it from the south; null starts over
   /// the whole lake.
   final LakeOverlayPoint? focus;
+
+  /// In a scrolling page the mouse wheel scrolls the page, and zooms the
+  /// view only with Ctrl or Cmd held, as in the seascape.
+  final bool insideScrollingPage;
 
   @override
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
@@ -148,7 +157,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
             memoryCeilingBytes: TileBudget.deviceCeiling(),
           )
         : TileBudget(start: 1200, min: 600, max: 2500);
-    _camera = _startCamera();
+    _camera = _startCamera()..scrollZooms = !widget.insideScrollingPage;
     _applyControls();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
@@ -413,6 +422,17 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     if (delta != 0) _camera.rotateMap(delta);
   }
 
+  /// Inside a scrolling page a wheel event with Ctrl or Cmd held zooms the
+  /// view (the camera checks the keys) and must not scroll the page too.
+  void _onPointerSignal(PointerSignalEvent e) {
+    if (!widget.insideScrollingPage) return;
+    if (LakeCameraController.zoomModifierHeld()) {
+      // Claimed first (this view is deeper than the page's scrollable), so
+      // the page stays where it is.
+      GestureBinding.instance.pointerSignalResolver.register(e, (_) {});
+    }
+  }
+
   /// A pinch zooms towards the middle of the fingers.
   void _updateZoomFocus() {
     if (_touches.length < 2) return; // keep the last focus for the fade-out
@@ -451,9 +471,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
               },
               onPointerUp: _releasePointer,
               onPointerCancel: _releasePointer,
+              onPointerSignal: _onPointerSignal,
               child: CameraControls(
                 controller: _camera,
-                autofocus: true,
+                // Not in a page's card: the keys belong to the page there.
+                autofocus: !widget.insideScrollingPage,
                 child: SceneView(scene, onTick: _onTick),
               ),
             ),

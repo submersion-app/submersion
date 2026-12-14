@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "Supprimer la copie hors ligne",
   "lakeMap_offline_removeTitle": "Supprimer {lake} ?",
   "lakeMap_offline_removeMessage": "La copie hors ligne est supprimée. Le lac se charge à nouveau par le réseau.",
-  "lakeMap_offline_failed": "{lake} n'a pas pu être téléchargé. Vérifiez la connexion et l'espace libre, puis réessayez."
+  "lakeMap_offline_failed": "{lake} n'a pas pu être téléchargé. Vérifiez la connexion et l'espace libre, puis réessayez.",
+  "lakeMap_action_openFull": "Ouvrir dans la carte 3D des lacs"
 }

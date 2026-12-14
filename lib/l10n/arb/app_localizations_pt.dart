@@ -72503,4 +72503,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return 'Não foi possível transferir $lake. Verifique a ligação e o espaço livre e tente novamente.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir no mapa 3D de lagos';
 }

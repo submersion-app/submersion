@@ -71049,4 +71049,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return 'לא ניתן היה להוריד את $lake. בדוק את החיבור ואת המקום הפנוי ונסה שוב.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'פתיחה במפת האגמים בתלת-ממד';
 }

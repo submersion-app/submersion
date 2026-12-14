@@ -7,9 +7,12 @@ import 'package:submersion/features/lake_map/domain/terrain/terrain_texture.dart
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Depth colours of the lake map, from the same stops the terrain uses,
-/// labelled in the diver's depth unit.
+/// labelled in the diver's depth unit. [deepestMeters] is the depth of the
+/// deepest colour, when the diver's appearance stretches the ramp.
 class LakeMapLegend extends ConsumerWidget {
-  const LakeMapLegend({super.key});
+  const LakeMapLegend({super.key, this.deepestMeters});
+
+  final double? deepestMeters;
 
   /// Height of the colour bar: tall enough to tell the six stops apart, short
   /// enough to leave a phone's map free.
@@ -22,12 +25,14 @@ class LakeMapLegend extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final labelStyle = theme.textTheme.labelSmall;
-    final deepest = lakeDepthRamp.last.$1;
+    final stock = lakeDepthRamp.last.$1;
+    final deepest = deepestMeters ?? stock;
     final colors = [
       for (final (_, r, g, b) in lakeDepthRamp)
         Color.from(alpha: 1, red: r, green: g, blue: b),
     ];
-    final stops = [for (final (d, _, _, _) in lakeDepthRamp) d / deepest];
+    // A stretched ramp keeps its colours at the same share of the bar.
+    final stops = [for (final (d, _, _, _) in lakeDepthRamp) d / stock];
     return Container(
       key: const ValueKey('lakeMapLegend'),
       padding: const EdgeInsets.all(Spacing.s8),

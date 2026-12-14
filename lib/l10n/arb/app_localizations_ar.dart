@@ -73704,4 +73704,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return 'تعذّر تنزيل $lake. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
 }

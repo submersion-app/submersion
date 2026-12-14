@@ -20954,5 +20954,6 @@
   "lakeMap_offline_remove": "Offline-Kopie entfernen",
   "lakeMap_offline_removeTitle": "{lake} entfernen?",
   "lakeMap_offline_removeMessage": "Die Offline-Kopie wird gelöscht. Der See wird wieder über das Netz geladen.",
-  "lakeMap_offline_failed": "{lake} konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut."
+  "lakeMap_offline_failed": "{lake} konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut.",
+  "lakeMap_action_openFull": "In der 3D-Seekarte öffnen"
 }

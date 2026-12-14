@@ -72089,4 +72089,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '$lake letöltése nem sikerült. Ellenőrizd a kapcsolatot és a szabad helyet, majd próbáld újra.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'Megnyitás a 3D tótérképen';
 }

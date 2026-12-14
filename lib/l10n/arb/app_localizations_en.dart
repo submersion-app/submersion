@@ -71433,4 +71433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '$lake could not be downloaded. Check the connection and the free space and try again.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'Open in the 3D lake map';
 }

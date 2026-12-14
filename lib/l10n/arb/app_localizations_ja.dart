@@ -69529,4 +69529,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '$lakeをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。';
   }
+
+  @override
+  String get lakeMap_action_openFull => '3D湖沼マップで開く';
 }

@@ -20828,5 +20828,6 @@
   "lakeMap_offline_remove": "オフラインコピーを削除",
   "lakeMap_offline_removeTitle": "{lake}を削除しますか？",
   "lakeMap_offline_removeMessage": "オフラインコピーは削除されます。湖は再びネットワークから読み込まれます。",
-  "lakeMap_offline_failed": "{lake}をダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。"
+  "lakeMap_offline_failed": "{lake}をダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。",
+  "lakeMap_action_openFull": "3D湖沼マップで開く"
 }

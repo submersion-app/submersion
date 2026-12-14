@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "Eliminar la copia sin conexión",
   "lakeMap_offline_removeTitle": "¿Eliminar {lake}?",
   "lakeMap_offline_removeMessage": "Se elimina la copia sin conexión. El lago vuelve a cargarse desde la red.",
-  "lakeMap_offline_failed": "No se pudo descargar {lake}. Comprueba la conexión y el espacio libre e inténtalo de nuevo."
+  "lakeMap_offline_failed": "No se pudo descargar {lake}. Comprueba la conexión y el espacio libre e inténtalo de nuevo.",
+  "lakeMap_action_openFull": "Abrir en el mapa 3D de lagos"
 }

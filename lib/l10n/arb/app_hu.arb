@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "Offline példány eltávolítása",
   "lakeMap_offline_removeTitle": "Eltávolítod: {lake}?",
   "lakeMap_offline_removeMessage": "Az offline példány törlődik. A tó ismét a hálózatról töltődik be.",
-  "lakeMap_offline_failed": "{lake} letöltése nem sikerült. Ellenőrizd a kapcsolatot és a szabad helyet, majd próbáld újra."
+  "lakeMap_offline_failed": "{lake} letöltése nem sikerült. Ellenőrizd a kapcsolatot és a szabad helyet, majd próbáld újra.",
+  "lakeMap_action_openFull": "Megnyitás a 3D tótérképen"
 }

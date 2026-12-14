@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
@@ -15,6 +16,11 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_3d/domain/spatial/site_active_path_overlay_builder.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/site_scape/presentation/patch_aware_hover_picker.dart';
 import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
@@ -39,6 +45,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// with the site's dives draped in place, plus its own appearance and
 /// chart-mode controls (no Scaffold or AppBar; hosts embed it anywhere).
 /// Every terminal state renders something, never a permanent spinner.
+///
+/// A site in a lake of the lake pack is drawn by the lake renderer instead
+/// (issue #5327, where the build offers the lake map): the lake's own
+/// terrain with the same paths, markers, features and appearance, and a way
+/// into the full-screen lake map. Chart mode, and a device that cannot draw
+/// the lake, keep the seascape.
 class SiteTerrainPane extends ConsumerStatefulWidget {
   final String siteId;
 
@@ -141,6 +153,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   };
   bool _chartMode = false;
 
+  /// Set once the lake renderer reported that this device cannot draw it:
+  /// the pane falls back to the seascape for good.
+  bool _lakeUnsupported = false;
+
   /// The viewport's own camera zoom is a private widget state (see
   /// Dive3dInteractiveViewport), so the pane tracks a DEBOUNCED copy here,
   /// updated only via onZoomSettled, purely to key the LOD patch provider.
@@ -204,6 +220,22 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
 
   @override
   Widget build(BuildContext context) {
+    LakeWater? lake;
+    if (lakeMapOffered && !_lakeUnsupported) {
+      final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
+      // Waiting for the lake before building the seascape: it would be
+      // thrown away for a site in a lake.
+      if (!lakeAsync.hasValue && !lakeAsync.hasError) {
+        return _docked(
+          const Center(child: CircularProgressIndicator()),
+          ownActions: false,
+        );
+      }
+      lake = lakeAsync.value;
+      if (lake != null && !_chartMode) {
+        return _docked(_lakeBody(lake), ownActions: true, lake: lake);
+      }
+    }
     final activePathRequest = _activePathRequest;
     if (activePathRequest != null) {
       // No path means no timeline, and with it the only control that could
@@ -227,10 +259,22 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     // seascape comes back empty would otherwise be a dead end. The pane's
     // own actions still need a scene, so they appear only when ready.
     final ownActions = stateAsync.valueOrNull is SiteSeascapeReady;
+    return _docked(
+      _paneBody(stateAsync, appearance, depthUnit),
+      ownActions: ownActions,
+      lake: lake,
+    );
+  }
+
+  /// [body] with the docked control card over its top-right corner: the
+  /// host's [SiteTerrainPane.leadingActions], then, with [ownActions], the
+  /// pane's appearance and chart-mode actions, and for a site in [lake] the
+  /// way into the full-screen lake map.
+  Widget _docked(Widget body, {required bool ownActions, LakeWater? lake}) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _paneBody(stateAsync, appearance, depthUnit),
+        body,
         if (widget.leadingActions.isNotEmpty || ownActions)
           Positioned(
             top: 8,
@@ -257,6 +301,11 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                             context,
                             siteId: widget.siteId,
                             isolatePaths: _isolatePaths,
+                            // The lake renderer draws true to scale unless
+                            // the diver overrides it.
+                            automaticExaggeration: lake != null && !_chartMode
+                                ? 1.0
+                                : null,
                           ),
                         ),
                         IconButton(
@@ -271,6 +320,15 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                           onPressed: () =>
                               setState(() => _chartMode = !_chartMode),
                         ),
+                        if (lake != null)
+                          IconButton(
+                            key: const ValueKey('seascapeOpenLakeMap'),
+                            icon: const Icon(Icons.open_in_full, size: 20),
+                            tooltip: context.l10n.lakeMap_action_openFull,
+                            onPressed: () => context.push(
+                              '/sites/lakes/${lake.id}?site=${widget.siteId}',
+                            ),
+                          ),
                       ],
                     ],
                   ),
@@ -609,6 +667,71 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             },
           ),
       },
+    );
+  }
+
+  /// The site in [lake], drawn by the lake renderer, with the overlay chips
+  /// and, when a dive or route is played back, its timeline below.
+  Widget _lakeBody(LakeWater lake) {
+    final playbackContext = widget.playbackContext;
+    final activePathRequest = _activePathRequest;
+    final activeAsync = activePathRequest == null
+        ? null
+        : ref.watch(lakeActivePathProvider(activePathRequest));
+    if (activePathRequest != null) {
+      // No path means no timeline, and with it the only control that could
+      // stop the player.
+      ref.listen(lakeActivePathProvider(activePathRequest), (_, next) {
+        if (next.hasValue && next.value == null) _player?.stop();
+      });
+    }
+    final active = activeAsync?.value;
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SiteLakeScene(
+                key: ValueKey('siteLakeScene_${widget.siteId}'),
+                siteId: widget.siteId,
+                water: lake,
+                visible: {..._visible},
+                scrub: _scrub,
+                activePath: activePathRequest,
+                insideScrollingPage: widget.insideScrollingPage,
+                onStatus: (status) {
+                  if (status == LakeViewStatus.unsupported && mounted) {
+                    setState(() => _lakeUnsupported = true);
+                  }
+                },
+              ),
+              // A dive with no usable path says so, as the seascape does.
+              if (playbackContext is DivePlaybackContext &&
+                  (activeAsync?.hasValue ?? false) &&
+                  active == null)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: SeascapeCaptionChip(
+                    label: context.l10n.dive3d_spatial_noPath,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _overlayChips(playbackContext, active?.hasLinkedRoute ?? false),
+              if (_player case final player? when active != null)
+                ScenePlayerBar(player: player),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

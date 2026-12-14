@@ -274,6 +274,16 @@ class LakeCameraController extends FlyCameraController {
     look(Offset(d / lookSensitivity, 0));
   }
 
+  /// Whether the wheel zooms on its own. Off inside a scrolling page, where
+  /// the wheel scrolls the page and zooms only with Ctrl or Cmd held.
+  bool scrollZooms = true;
+
+  /// Ctrl or Cmd held right now.
+  static bool zoomModifierHeld() {
+    final keyboard = HardwareKeyboard.instance;
+    return keyboard.isControlPressed || keyboard.isMetaPressed;
+  }
+
   /// Where the Home key puts the camera back.
   vm.Vector3? home;
 
@@ -310,6 +320,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   void handleScroll(double scrollDelta) {
+    if (!scrollZooms && !zoomModifierHeld()) return;
     position =
         position +
         rayThrough(zoomFocus) * (-scrollDelta / 100 * _grabDistance() * 0.3);

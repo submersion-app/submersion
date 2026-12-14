@@ -20829,5 +20829,6 @@
   "lakeMap_offline_remove": "移除离线副本",
   "lakeMap_offline_removeTitle": "移除 {lake}？",
   "lakeMap_offline_removeMessage": "离线副本将被删除。该湖泊将重新通过网络加载。",
-  "lakeMap_offline_failed": "无法下载 {lake}。请检查网络连接和可用空间后重试。"
+  "lakeMap_offline_failed": "无法下载 {lake}。请检查网络连接和可用空间后重试。",
+  "lakeMap_action_openFull": "在 3D 湖泊地图中打开"
 }

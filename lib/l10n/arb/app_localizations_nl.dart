@@ -72104,4 +72104,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '$lake kon niet worden gedownload. Controleer de verbinding en de vrije ruimte en probeer het opnieuw.';
   }
+
+  @override
+  String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
 }

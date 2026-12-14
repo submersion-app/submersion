@@ -67983,4 +67983,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_offline_failed(String lake) {
     return '无法下载 $lake。请检查网络连接和可用空间后重试。';
   }
+
+  @override
+  String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
 }
