@@ -11,12 +11,12 @@ import 'package:submersion/core/services/sync/held_reference_store.dart';
 /// way the owner's arrival files it, so nothing may sweep it first.
 Future<Set<String>> mediaAwaitingOwner(AppDatabase db) async {
   final columns = {for (final c in legacyMediaOwnerColumns) c.column};
-  // One SELECT per column, so each reads that column's index.
+  // By rowid, which each column's index holds: selecting the id per column
+  // would read the whole table once per column.
   final kept = await db
       .customSelect(
-        columns
-            .map((c) => 'SELECT id FROM media WHERE $c IS NOT NULL')
-            .join(' UNION '),
+        'SELECT id FROM media WHERE rowid IN '
+        '(${legacyOwnerSetRowids('media', columns)})',
       )
       .get();
   final held = await HeldReferenceStore(db).loadLinks();

@@ -331,6 +331,22 @@ void main() {
     );
   });
 
+  test('a current fold trigger pair is left as it is', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (_) async {}),
+    );
+    // Opens the database, which installs the current pair.
+    await rows(db, 'SELECT 1');
+    Future<int> schemaVersion() async =>
+        (await rows(db, 'PRAGMA schema_version')).single.values.single as int;
+    final before = await schemaVersion();
+
+    await assertLegacyOwnerTriggers(db);
+
+    // Any drop or create would have bumped the schema cookie.
+    expect(await schemaVersion(), before);
+  });
+
   test('an upsert of a row already folded keeps its one link', () async {
     final db = reopen(
       await databaseAt(

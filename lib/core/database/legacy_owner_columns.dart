@@ -235,7 +235,7 @@ Future<int> _refold(
     await db.customStatement(
       'UPDATE ${fold.itemTable} SET '
       '${present.map((c) => '${c.column} = ${value(fold, c)}').join(', ')} '
-      'WHERE ${_anySet(present)}',
+      'WHERE ${_anySet(fold, present)}',
     );
     created += await _count(db, fold.linkTable) - before;
   }
@@ -266,8 +266,23 @@ Future<bool> _anyColumnSet(
   }
 }
 
-String _anySet(List<LegacyOwnerColumn> present) =>
-    present.map((c) => '${c.column} IS NOT NULL').join(' OR ');
+/// The rows of [fold]'s item table with one of [present] set. Each column
+/// gives its rowids from its own index; the same columns ORed in one WHERE
+/// read the whole table, which a column kept for an owner still to come
+/// would then cost every apply and every open.
+String _anySet(_Fold fold, List<LegacyOwnerColumn> present) {
+  final rowids = legacyOwnerSetRowids(fold.itemTable, [
+    for (final c in present) c.column,
+  ]);
+  return 'rowid IN ($rowids)';
+}
+
+/// A query for the rowids of [table] with any of [columns] set: one
+/// covering index search per column. A column without an index is scanned,
+/// with the same result.
+String legacyOwnerSetRowids(String table, Iterable<String> columns) => columns
+    .map((c) => 'SELECT rowid FROM $table WHERE $c IS NOT NULL')
+    .join(' UNION ALL ');
 
 /// Whether the [c] owner [ownerId] names exists. [ownerId] is qualified,
 /// since an owner table can have a column of the same name (`dives` has a
