@@ -78,6 +78,35 @@ void main() {
     expect(entry.readBytes(), data);
   });
 
+  test('a repeated name keeps the content ZipDecoder keeps', () {
+    // Two stored members, then the second renamed (same length) to the
+    // first's name in its local and central headers.
+    final zip = ZipEncoder().encodeBytes(
+      Archive()
+        ..addFile(
+          ArchiveFile.bytes('a.json', [1, 1, 1])
+            ..compression = CompressionType.none,
+        )
+        ..addFile(
+          ArchiveFile.bytes('b.json', [2, 2, 2])
+            ..compression = CompressionType.none,
+        ),
+    );
+    final duplicated = Uint8List.fromList(zip);
+    for (var i = 0; i + 6 <= duplicated.length; i++) {
+      if (String.fromCharCodes(duplicated.sublist(i, i + 6)) == 'b.json') {
+        duplicated[i] = 0x61; // 'a'
+      }
+    }
+
+    final decoded = ZipDecoder().decodeBytes(duplicated);
+    final listed = listZipMembers(InputMemoryStream(duplicated));
+
+    expect(decoded.map((e) => e.name), ['a.json']);
+    expect(listed.map((e) => e.name), ['a.json']);
+    expect(listed.single.readBytes(), decoded.single.readBytes());
+  });
+
   group('zipCentralDirectorySize', () {
     int archiveReads(Uint8List zip) =>
         (ZipDirectory()..read(InputMemoryStream(zip))).centralDirectorySize;

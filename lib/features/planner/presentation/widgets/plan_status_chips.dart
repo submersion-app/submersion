@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -220,7 +221,9 @@ class ContingencyPreviewChip extends ConsumerWidget {
     final label = [
       if (deviation.isNotEmpty) deviation,
       for (final tank in preview?.lostTanks ?? const <DiveTank>[])
-        context.l10n.plannerCanvas_contingency_lostGas(tank.gasMix.name),
+        context.l10n.plannerCanvas_contingency_lostGas(
+          tank.gasMix.localizedName(context.l10n),
+        ),
     ].join(' · ');
 
     return PlanChip(

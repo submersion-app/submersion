@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_db_reader.dart';
 
@@ -754,5 +755,68 @@ void main() {
         expect(notes, contains('Equipment'));
       },
     );
+  });
+
+  group('RTF comments (#5754)', () {
+    // Diving Log stores every Comments column as an RTF document.
+    const rtf =
+        r"{\rtf1\ansi\ansicpg1252{\fonttbl{\f0\fcharset0 Segoe UI;}}"
+        r"\pard\plain\f0 Mur\'e4ne und Schildkr\'f6ten\par}";
+    const text = 'Mur\u00e4ne und Schildkr\u00f6ten';
+
+    /// [bytes] with the Comments of every row of [tables] set to [rtf].
+    Uint8List withRtfComments(Uint8List bytes, List<String> tables) {
+      final dir = Directory.systemTemp.createTempSync('dl_rtf');
+      final path = p.join(dir.path, 'logbook.sql');
+      File(path).writeAsBytesSync(bytes);
+      final db = sqlite3.open(path);
+      for (final table in tables) {
+        db.execute('UPDATE "$table" SET Comments = ?', [rtf]);
+      }
+      db.close();
+      final out = File(path).readAsBytesSync();
+      dir.deleteSync(recursive: true);
+      return out;
+    }
+
+    test('reads a dive comment as its plain text', () async {
+      final book = await DivingLogDbReader.readAll(
+        withRtfComments(buildDivingLogWithRows(), ['Logbook']),
+      );
+      expect(book.dives.single.comments, text);
+    });
+
+    test('reads the comments of every reference table as plain text', () async {
+      final book = await DivingLogDbReader.readAll(
+        withRtfComments(buildReferenceLogbook(), [
+          'Buddy',
+          'Place',
+          'Equipment',
+          'Trip',
+          'Shop',
+        ]),
+      );
+      expect(book.buddiesById[1]!.comments, text);
+      expect(book.placesById[10]!.comments, text);
+      expect(book.equipmentById[3]!.comments, text);
+      expect(book.tripsById[50]!.comments, text);
+      expect(book.shopsById[40]!.comments, text);
+    });
+
+    test('reads an RTF comment with no text as no comment', () async {
+      final dir = Directory.systemTemp.createTempSync('dl_rtf_empty');
+      final path = p.join(dir.path, 'logbook.sql');
+      File(path).writeAsBytesSync(buildDivingLogWithRows());
+      final db = sqlite3.open(path);
+      db.execute('UPDATE Logbook SET Comments = ?', [
+        r'{\rtf1\ansi{\fonttbl{\f0 Arial;}}\pard\par}',
+      ]);
+      db.close();
+      final bytes = File(path).readAsBytesSync();
+      dir.deleteSync(recursive: true);
+
+      final book = await DivingLogDbReader.readAll(bytes);
+      expect(book.dives.single.comments, isNull);
+    });
   });
 }
