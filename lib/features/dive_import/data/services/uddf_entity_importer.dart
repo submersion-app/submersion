@@ -3921,11 +3921,22 @@ class UddfEntityImporter {
     // would, and this device keeps what every other one leaves. An importer
     // driven by repositories with no database behind them has none to read.
     final db = DatabaseService.instance.databaseOrNull;
-    // Raw SQL, which Drift's streams do not see: tell open screens, as the
-    // sync apply does.
-    if (db != null &&
-        await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds) > 0) {
-      db.notifyUpdates({TableUpdate.onTable(db.dives)});
+    try {
+      // Raw SQL, which Drift's streams do not see: tell open screens, as
+      // the sync apply does.
+      if (db != null &&
+          await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds) >
+              0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
+    } catch (e, stackTrace) {
+      // The dives are written; losing this repair costs only their start,
+      // which the next sync apply touching them repairs, never the import.
+      _log.warning(
+        'Repairing imported dive starts failed (non-fatal)',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
 
     return _DiveImportResult(

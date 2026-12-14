@@ -27,12 +27,15 @@ import 'package:submersion/core/database/table_columns.dart';
 ///   a computer's start carries its seconds.
 /// - It is neither a plan nor a draft, since neither has been dived yet.
 ///
-/// Runs again after an inbound sync apply, which is how a dive filled on a
-/// peer below v443, or held in a sync store written before it, gets the same
-/// repair, and after a UDDF import, which restores a backup taken before it. [diveIds] limits it to the dives a payload touched, and null
-/// sweeps the whole library, as the rung and a base file adoption do. The
-/// sync stamp (`updated_at`, `hlc`) does not move: every device runs this
-/// same rewrite, so they agree without a sync round.
+/// Runs again wherever a dive can come back in that shape: after an inbound
+/// sync apply, which is how a dive filled on a peer below v443, or held in a
+/// sync store written before it, gets the same repair; after an import of
+/// any format, which can restore a backup taken before it; after a resync
+/// from such a backup; and after a change log revert that puts back a dive
+/// logged before it. [diveIds] limits it to the dives named, and null sweeps
+/// the whole library, as the rung and a base file adoption do. The sync
+/// stamp (`updated_at`, `hlc`) does not move: every device runs this same
+/// rewrite, so they agree without a sync round.
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. Guarded on the columns it reads, for

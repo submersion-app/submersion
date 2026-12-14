@@ -237,7 +237,10 @@ abstract final class ChangeLogScope {
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
-    final held = await _suppress(db, lease);
+    // Inside a live suppression, such as a library adoption running a data
+    // repair that silences its own writes (issue #5702), the outer one is
+    // left as it stands: ending it here would log the rest of its body.
+    final held = !await _isSuppressed(db) && await _suppress(db, lease);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
@@ -414,6 +417,28 @@ abstract final class ChangeLogScope {
     } catch (error, stackTrace) {
       _log.warning(
         'Could not suppress the change log',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
+  /// Whether a suppression whose lease has not lapsed is in place. False
+  /// when it cannot be read, so the caller suppresses as it would alone.
+  static Future<bool> _isSuppressed(AppDatabase db) async {
+    try {
+      final row = await db
+          .customSelect(
+            'SELECT COALESCE(suppressed_until, 0) > ? AS live '
+            'FROM change_log_context WHERE id = 1',
+            variables: [Variable<int>(_now())],
+          )
+          .getSingleOrNull();
+      return row?.read<int>('live') == 1;
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the change log suppression',
         error: error,
         stackTrace: stackTrace,
       );

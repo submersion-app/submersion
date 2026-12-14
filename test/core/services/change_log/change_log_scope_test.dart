@@ -250,6 +250,49 @@ void main() {
     expect((await _context(db))['suppressed_until'], isNull);
   });
 
+  // A library adoption runs the data repairs under its own suppression, and
+  // a repair can silence its own writes the same way (issue #5702). Ending
+  // the inner one must not let the rest of the adoption be logged.
+  test('a suppression inside another leaves the outer in place', () async {
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        await ChangeLogScope.suppressed(
+          db,
+          label: 'repair',
+          source: ChangeLogSource.system,
+          recordSummary: false,
+          body: () => _edit(db, 'Repaired'),
+        );
+        await _edit(db, 'After the repair');
+      },
+    );
+
+    expect(await logEvents(db), isEmpty);
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  test('a suppression inside a lapsed one still ends its own', () async {
+    await db.customStatement(
+      'UPDATE change_log_context SET suppressed_until = 1',
+    );
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'repair',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Repaired'),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
   test('a summary takes the newest event id, so it sorts first', () async {
     await _edit(db, 'Before');
     final newest = (await logEvents(db)).last['id'];
