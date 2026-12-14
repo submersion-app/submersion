@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/owner_link_identity.dart';
 
 /// v433 (issue #5272): a photo, video or document can belong to many
@@ -242,6 +243,29 @@ void main() {
       {'id': 'm1', 'trip_id': 'later'},
       {'id': 'm2', 'trip_id': null},
     ]);
+  });
+
+  // A partial schema (a migration fixture) can lack an old owner column
+  // the early exit probes: it reads as set, and the fold goes on over the
+  // columns there are.
+  test('the arrived-owner fold runs on a schema without a column', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (_) async {}),
+    );
+    for (final trigger in const [
+      'media_owner_fold_i',
+      'media_owner_fold_u',
+      'change_log_trg_media_i',
+      'change_log_trg_media_u',
+      'change_log_trg_media_d',
+    ]) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+    }
+    await db.customStatement('DROP INDEX IF EXISTS idx_media_dive_center_id');
+    await db.customStatement('ALTER TABLE media DROP COLUMN dive_center_id');
+    await insertMedia(db, 'm1');
+
+    expect(await foldArrivedLegacyOwners(db), 0);
   });
 
   test('v433 drops the per-owner asset unique indexes', () async {
