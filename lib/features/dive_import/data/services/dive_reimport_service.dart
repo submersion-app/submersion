@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -227,6 +228,15 @@ class DiveReimportService {
           source: primary,
           startSetByHand: startSetByHand,
         );
+        // A backup taken before v443 can hold a filled dive's planned start
+        // beside the computer's entry time (issue #5702). The import and
+        // every peer's sync apply start such a dive at its entry time, so a
+        // resync from that backup does too, filed with the resync so that
+        // reverting it takes the start back with the rest. Raw SQL, which
+        // Drift's streams do not see.
+        if (await repairDiveStartTimes(db, diveIds: [diveId]) > 0) {
+          db.notifyUpdates({TableUpdate.onTable(db.dives)});
+        }
         // A file whose start puts the dive on another day takes its trip
         // along, as the dive editor's Save does.
         await stretchTripForMovedDive(
@@ -776,8 +786,10 @@ class DiveReimportService {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
     final entryTime = _asDateTime(diveData['entryTime']) ?? dateTime;
+    // The runtime runs from the entry, which a filled dive's backup holds
+    // apart from its planned start (issue #5702), as the import reads it.
     final exitTime = dateTime != null && runtime != null
-        ? dateTime.add(runtime)
+        ? (entryTime ?? dateTime).add(runtime)
         : null;
     final avgDepth = _asDouble(diveData['avgDepth']);
     final waterTemp = _asDouble(diveData['waterTemp']);
@@ -1524,8 +1536,9 @@ class DiveReimportService {
     final runtime = _parsedRuntime(diveData);
     final avgDepth = _asDouble(diveData['avgDepth']);
     final entryTime = _asDateTime(diveData['entryTime']) ?? dateTime;
+    // From the entry, as the dive row's (see [_diveRowCompanion]).
     final exitTime = dateTime != null && runtime != null
-        ? dateTime.add(runtime)
+        ? (entryTime ?? dateTime).add(runtime)
         : _asDateTime(diveData['exitTime']);
 
     return DiveDataSourcesCompanion(
