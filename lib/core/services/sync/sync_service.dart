@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:drift/drift.dart' show TableUpdate, Variable;
 
+import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -1791,6 +1792,15 @@ class SyncService {
           ) >
           0) {
         db.notifyUpdates({TableUpdate.onTable(db.gasSwitches)});
+      }
+      // Dives win: a merge that left a trip with no dates holding dives
+      // gives it their days (issue #5287).
+      if ((await repairUndatedTripsWithDives(
+        db,
+        _syncRepository,
+        now: DateTime.now().millisecondsSinceEpoch,
+      )).isNotEmpty) {
+        db.notifyUpdates({TableUpdate.onTable(db.trips)});
       }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {
         db.notifyUpdates({

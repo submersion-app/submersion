@@ -1479,6 +1479,8 @@
       }
     }
   },
+  "diveLog_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveLog_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk dive edit, or of the rules that ran after it, fails"},
   "settings_cloudSync_error_icloudSignedOut": "iCloud is not available. Please sign in to iCloud in your device settings.",
   "settings_cloudSync_error_icloudUnknown": "Couldn't reach iCloud. Please try again.",
   "settings_cloudSync_error_icloudUnsupported": "iCloud sync isn't available in this build of Submersion. Use S3 sync, or the App Store version.",
@@ -4378,7 +4380,6 @@
     }
   },
   "dashboard_quickActions_logDive": "Log Dive",
-  "dashboard_quickActions_planDive": "Plan Dive",
   "dashboard_recentDives_empty": "No dives logged yet",
   "dashboard_recentDives_noProfileData": "No profile data for this dive",
   "dashboard_recentDives_profileLoadError": "Couldn't load the dive profile",
@@ -4934,6 +4935,7 @@
   "diveLog_detail_label_buddy": "Buddy",
   "diveLog_detail_label_currentDirection": "Current Direction",
   "diveLog_detail_label_currentStrength": "Current Strength",
+  "diveLog_detail_label_exposureProtection": "Exposure protection",
   "diveLog_detail_label_diveComputer": "Dive Computer",
   "diveLog_detail_label_serialNumber": "Serial Number",
   "diveLog_detail_label_firmwareVersion": "Firmware Version",
@@ -5158,6 +5160,16 @@
   "diveLog_edit_customFieldKey": "Key",
   "diveLog_edit_customFieldValue": "Value",
   "diveLog_edit_equipmentCaption": "Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.",
+  "diveLog_edit_exposureProtectionCaption": "What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.",
+  "diveLog_edit_exposureProtectionFromGear": "Set by {suit} in this dive's gear.",
+  "@diveLog_edit_exposureProtectionFromGear": {
+    "description": "Caption under exposure protection when a suit in the dive's gear sets it",
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
   "diveLog_edit_errorLoadingDiveTypes": "Error loading dive types: {error}",
   "diveLog_edit_gasSwitches_caption": "When you changed cylinders. Deco, tissue loading and per-cylinder SAC follow these switches.",
   "diveLog_edit_gasSwitches_startsOn": "Starts on {tank}",
@@ -5234,6 +5246,7 @@
   "diveLog_edit_label_bottomTime": "Bottom Time",
   "diveLog_edit_label_currentDirection": "Current Direction",
   "diveLog_edit_label_currentStrength": "Current Strength",
+  "diveLog_edit_label_exposureProtection": "Exposure protection",
   "diveLog_edit_label_diveTypes": "Dive Types",
   "diveLog_edit_label_diveNumber": "Dive #",
   "diveLog_edit_label_diveName": "Name",
@@ -5255,6 +5268,12 @@
   "diveLog_edit_label_visibility": "Visibility",
   "diveLog_edit_visibility_modeRange": "Range",
   "diveLog_edit_visibility_modePrecise": "Precise",
+  "diveLog_visibility_scaleFromTrip": "{scale} scale (from trip)",
+  "@diveLog_visibility_scaleFromTrip": {"description": "Line under the dive form visibility input naming the visibility scale in use when the dive's trip sets it; {scale} is a scale name such as Tropical", "placeholders": {"scale": {"type": "String"}}},
+  "diveLog_visibility_scaleFromParentTrip": "{scale} scale (from {trip})",
+  "@diveLog_visibility_scaleFromParentTrip": {"description": "Line under the dive form visibility input when the dive is on a side trip that takes its visibility scale from the larger trip named {trip}; {scale} is a scale name such as Tropical", "placeholders": {"scale": {"type": "String"}, "trip": {"type": "String"}}},
+  "diveLog_visibility_scaleOwn": "{scale} scale",
+  "@diveLog_visibility_scaleOwn": {"description": "Line under the dive form visibility input naming the diver's own visibility scale in use, when no trip sets one; {scale} is a scale name such as Cold water", "placeholders": {"scale": {"type": "String"}}},
   "diveLog_edit_label_waterTemp": "Water Temp",
   "diveLog_edit_label_waterType": "Water Type",
   "diveLog_edit_label_weightName": "Name (optional)",
@@ -5817,7 +5836,7 @@
     "description": "Shown when a new dive opened from a logbook scan cannot hold the scanned page photo; the dive has not been saved yet"
   },
   "diveLog_listPage_bottomSheet_logManually": "Log Dive Manually",
-  "diveLog_listPage_bottomSheet_planDive": "Plan a dive",
+  "diveLog_listPage_bottomSheet_planDive": "Log in advance",
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Fill in the details now, add the dive computer data later",
   "diveLog_listPage_fab_addDive": "Add Dive",
   "diveLog_listPage_fab_logDive": "Log Dive",
@@ -8393,6 +8412,8 @@
   "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
   "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
   "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_undoFailed": "Could not undo the edit.",
+  "@diveSites_bulkEdit_undoFailed": {"description": "Snackbar when Undo of a bulk site edit, or of the rules that ran after it, fails"},
   "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",
@@ -8525,7 +8546,7 @@
   "diveSites_builtInPage_about": "About",
   "@diveSites_builtInPage_about": {"description": "Built-in site page card title: what the catalogue says about the site"},
   "diveSites_builtInPage_nearbyYours": "Your sites",
-  "@diveSites_builtInPage_nearbyYours": {"description": "Built-in site page, Nearby card: heading of the diver's own sites"},
+  "@diveSites_builtInPage_nearbyYours": {"description": "Nearby card, on a built-in site's page and on the diver's own Site Details page: heading of the diver's own sites"},
   "diveSites_builtInPage_source": "Source",
   "@diveSites_builtInPage_source": {"description": "Built-in site page card title and link label: where the record came from"},
   "diveSites_builtInPage_credit": "Credit: {credit}",
@@ -9421,6 +9442,11 @@
   "enum_currentStrength_moderate": "Moderate",
   "enum_currentStrength_none": "None",
   "enum_currentStrength_strong": "Strong",
+  "enum_exposureProtection_none": "None",
+  "enum_exposureProtection_shorty": "Shorty",
+  "enum_exposureProtection_wetsuit": "Wetsuit",
+  "enum_exposureProtection_semiDry": "Semi-dry",
+  "enum_exposureProtection_drysuit": "Drysuit",
   "enum_diveMode_ccr": "Closed Circuit Rebreather",
   "enum_diveMode_gauge": "Gauge",
   "enum_diveMode_oc": "Open Circuit",
@@ -16445,6 +16471,7 @@
   "siteDetailSection_features_description": "Features marked on the site map",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
+  "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
   "siteDetailSection_marineLife_description": "Species seen at this site",
   "siteDetailSection_media_description": "Photos, videos and documents attached to the site",
   "siteDetailSection_divePhotos_description": "Media from the dives logged at this site",
@@ -18600,7 +18627,7 @@
   "settings_speciesId_entrySubtitle": "Suggest the species in your photos and videos",
   "settings_speciesId_entrySubtitlePhotos": "Suggest the species in your photos",
   "@settings_speciesId_entrySubtitlePhotos": {
-    "description": "The settings entry subtitle on Linux, where the app has no video player and only photos are looked at."
+    "description": "The settings entry subtitle where videos are not scanned for species (Linux without ffmpeg), so only photos are looked at."
   },
   "speciesId_downloadPrompt_title": "Identify species in your photos and videos",
   "speciesId_downloadPrompt_titlePhotos": "Identify species in your photos",
@@ -18617,6 +18644,10 @@
   "settings_speciesId_introPhotos": "Suggests the species in your photos. Runs on this device. Your photos never leave it.",
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
+  },
+  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "@settings_speciesId_linuxFfmpegHint": {
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
@@ -22295,6 +22326,8 @@
   "@trips_bulkDelete_divesReturnToParents": {"description": "Delete confirmation line when side trips are deleted: their dives move to the larger trips"},
   "trips_detail_dialog_deleteTitle": "Delete Trip?",
   "trips_detail_dives_empty": "No dives in this trip yet",
+  "trips_detail_dives_undated": "Set the trip's dates to add dives",
+  "trips_detail_dives_undatedAction": "Set dates",
   "trips_sitting_notSaved": "Not saved yet",
   "@trips_sitting_notSaved": {"description": "Marks a dive or photo a trip page holds until Save (issue #4527)"},
   "trips_sitting_takeOut": "Take out",
@@ -22378,6 +22411,26 @@
   "trips_edit_appBar_add": "Add Trip",
   "trips_edit_durationDays": "{days, plural, =1{{days} day} other{{days} days}}",
   "trips_edit_hint_liveaboardName": "e.g., MY Blue Force One",
+  "trips_edit_label_visibilityScale": "Visibility scale",
+  "@trips_edit_label_visibilityScale": {"description": "Label of the trip setting choosing which visibility scale (Tropical, Temperate, Cold water, Custom) the trip's dives are rated on"},
+  "trips_visibilityScale_useDefault": "Use my default",
+  "@trips_visibilityScale_useDefault": {"description": "Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings"},
+  "trips_visibilityScale_useDefaultSubtitle": "Your scales from Settings, by water type",
+  "@trips_visibilityScale_useDefaultSubtitle": {"description": "Explains the Use my default trip visibility scale choice"},
+  "trips_visibilityScale_intro": "Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip's dives. Saving offers to re-rate dives already rated with a chip.",
+  "@trips_visibilityScale_intro": {"description": "Intro at the top of the trip visibility scale picker"},
+  "trips_visibilityReRate_title": "Re-rate visibility?",
+  "@trips_visibilityReRate_title": {"description": "Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale"},
+  "trips_visibilityReRate_body": "Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?",
+  "@trips_visibilityReRate_body": {"description": "Body of the dialog offered after a trip's visibility scale changes"},
+  "trips_visibilityReRate_line": "{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})",
+  "@trips_visibilityReRate_line": {"description": "One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale", "placeholders": {"band": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "count": {"type": "int"}}},
+  "trips_visibilityReRate_apply": "Re-rate dives",
+  "@trips_visibilityReRate_apply": {"description": "Button of the re-rate dialog that rewrites the dives' visibility ranges on the trip's new scale"},
+  "trips_visibilityReRate_keep": "Keep as logged",
+  "@trips_visibilityReRate_keep": {"description": "Button of the re-rate dialog that leaves the dives' stored visibility as it is"},
+  "trips_visibilityReRate_done": "{count, plural, one{Re-rated {count} dive} other{Re-rated {count} dives}}",
+  "@trips_visibilityReRate_done": {"description": "Snackbar after dives were re-rated on a trip's new visibility scale", "placeholders": {"count": {"type": "int"}}},
   "trips_edit_hint_location": "e.g., Egypt, Red Sea",
   "trips_edit_hint_notes": "Any additional notes about this trip",
   "trips_edit_hint_resortName": "e.g., Marsa Shagra",
@@ -22396,6 +22449,10 @@
   "trips_edit_label_returnFlight": "Return Flight",
   "trips_edit_returnFlightClear": "Clear return flight",
   "trips_edit_returnFlightNotSet": "Not set",
+  "trips_edit_clearDates": "Clear dates",
+  "trips_edit_clearDatesRefused": "This trip has dives, so it keeps its dates. Move or remove its dives first.",
+  "trips_edit_label_dates": "Dates",
+  "trips_edit_datesNotSet": "Not set",
   "trips_edit_label_startDate": "Start Date",
   "trips_edit_label_tripName": "Trip Name *",
   "trips_edit_validation_nameRequired": "Please enter a trip name",
@@ -22425,6 +22482,8 @@
   "trips_list_filters_clearAll": "Clear all",
   "trips_list_inProgress": "In progress",
   "trips_list_pastSection": "Past Trips",
+  "trips_list_undatedSection": "Not Dated Yet",
+  "trips_list_datesNotSet": "Dates not set",
   "trips_list_sort_title": "Sort Trips",
   "trips_list_tile_diveCount": "{count, plural, =1{1 dive} other{{count} dives}}",
   "trips_list_sideTripCount": "{count, plural, one{{count} side trip} other{{count} side trips}}",
@@ -22468,7 +22527,7 @@
   "trips_picker_newTrip": "New Trip",
   "trips_picker_noSelection": "No trip selected",
   "trips_picker_sheetTitle": "Select Trip",
-  "trips_detail_dives_planDive": "Plan dive",
+  "trips_detail_dives_planDive": "Log a dive in advance",
   "trips_picker_section_diveDate": "On this dive's date",
   "trips_picker_section_otherTrips": "Other trips",
   "trips_picker_searchHint": "Search trips",
@@ -23123,6 +23182,7 @@
   "trips_itinerary_notes_label": "Notes",
   "trips_itinerary_error_loading": "Couldn't load the itinerary.",
   "trips_itinerary_empty": "No itinerary yet. Generate one from the trip dates.",
+  "trips_itinerary_undated": "Set the trip's dates to plan its days",
   "trips_itinerary_fillMissing": "Fill in missing days",
   "trips_itinerary_plannedDives": "{count, plural, =1{1 dive planned} other{{count} dives planned}}",
   "@trips_itinerary_plannedDives": {
@@ -25915,6 +25975,10 @@
   "diveLog_edit_label_windDirection": "Wind Direction",
   "diveLog_edit_label_cloudCover": "Cloud Cover",
   "diveLog_edit_label_precipitation": "Precipitation",
+  "diveLog_edit_label_weatherConditions": "Weather Conditions",
+  "@diveLog_edit_label_weatherConditions": {
+    "description": "Label of the weather conditions chips (fog, haze, storm, thunderstorm) on the dive editor"
+  },
   "diveLog_edit_label_humidity": "Humidity",
   "diveLog_edit_label_weatherDescription": "Weather Description",
   "diveLog_edit_button_fetchWeather": "Fetch Weather",
@@ -25928,6 +25992,10 @@
   "diveLog_detail_label_windDirection": "Wind Direction",
   "diveLog_detail_label_cloudCover": "Cloud Cover",
   "diveLog_detail_label_precipitation": "Precipitation",
+  "diveLog_detail_label_weatherConditions": "Weather Conditions",
+  "@diveLog_detail_label_weatherConditions": {
+    "description": "Label of the weather conditions row (fog, haze, storm, thunderstorm) on the dive detail"
+  },
   "diveLog_detail_label_humidity": "Humidity",
   "diveLog_detail_label_weatherDescription": "Description",
   "diveLog_detail_weatherSourceOpenMeteo": "via Open-Meteo",
@@ -25950,6 +26018,22 @@
   "enum_precipitation_snow": "Snow",
   "enum_precipitation_sleet": "Sleet",
   "enum_precipitation_hail": "Hail",
+  "enum_weatherCondition_fog": "Fog",
+  "@enum_weatherCondition_fog": {
+    "description": "A weather condition on a dive: fog"
+  },
+  "enum_weatherCondition_haze": "Haze",
+  "@enum_weatherCondition_haze": {
+    "description": "A weather condition on a dive: haze (dry, hazy air)"
+  },
+  "enum_weatherCondition_storm": "Storm",
+  "@enum_weatherCondition_storm": {
+    "description": "A weather condition on a dive: storm (strong wind)"
+  },
+  "enum_weatherCondition_thunderstorm": "Thunderstorm",
+  "@enum_weatherCondition_thunderstorm": {
+    "description": "A weather condition on a dive: thunderstorm"
+  },
   "columnConfig_title": "Dive Details List Fields",
   "columnConfig_viewMode": "View Mode",
   "columnConfig_visibleColumns": "Visible Columns",
@@ -26389,6 +26473,10 @@
   "diveLog_detail_resyncFailed_ambiguousCopy": "Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from",
   "@diveLog_detail_resyncFailed_ambiguousCopy": {
     "description": "Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart"
+  },
+  "diveLog_detail_resyncFailed_diveChanged": "Could not resync: the dive changed while its original file was being read, so nothing was written. Try again in a moment",
+  "@diveLog_detail_resyncFailed_diveChanged": {
+    "description": "Snackbar shown when the dive's start or primary source changed while the original file was being read, twice in a row, so the resync wrote nothing"
   },
   "diveLog_detail_resyncFailed_unexpectedError": "Could not resync: an unexpected error occurred while reading the original file",
   "@diveLog_detail_resyncFailed_unexpectedError": {
@@ -28094,6 +28182,7 @@
   "insights_suitType_style_shorty": "shorty",
   "insights_suitType_style_twoPiece": "two-piece",
   "insights_suitType_style_semiDry": "semi-dry",
+  "insights_suitType_none": "No suit",
   "diveLog_filter_sectionSuitThickness": "Suit thickness (mm)",
   "diveLog_filter_sectionGearAttributes": "Gear attributes",
   "diveLog_filter_gearCategory": "Gear category",
@@ -30712,6 +30801,10 @@
   "enum_diveField_windSpeed": "Wind Speed",
   "enum_diveField_cloudCover": "Cloud Cover",
   "enum_diveField_precipitation": "Precipitation",
+  "enum_diveField_weatherConditions": "Weather Conditions",
+  "@enum_diveField_weatherConditions": {
+    "description": "Dive list column: the weather conditions (fog, haze, storm, thunderstorm)"
+  },
   "enum_diveField_humidity": "Humidity",
   "enum_diveField_weatherDescription": "Weather",
   "enum_diveField_surfaceConditions": "Surface Conditions",
@@ -30775,6 +30868,10 @@
   "enum_diveField_windSpeed_short": "Wind",
   "enum_diveField_cloudCover_short": "Cloud",
   "enum_diveField_precipitation_short": "Precip",
+  "enum_diveField_weatherConditions_short": "Conditions",
+  "@enum_diveField_weatherConditions_short": {
+    "description": "Short dive list column header for the weather conditions"
+  },
   "enum_diveField_humidity_short": "Humid",
   "tableEditor_skip_ambiguousRow": "{key} names more than one row",
   "@tableEditor_skip_ambiguousRow": {"placeholders": {"key": {"type": "String"}}},
@@ -30851,6 +30948,8 @@
   "enum_diveField_scrubberType_short": "Scrubber",
   "enum_diveField_scrubberDuration": "Scrubber Duration",
   "enum_diveField_scrubberDuration_short": "Scrubber Min",
+  "enum_diveField_exposureProtection": "Exposure Protection",
+  "enum_diveField_exposureProtection_short": "Suit",
   "enum_diveField_weatherDescription_short": "Weather",
   "enum_diveField_surfaceConditions_short": "Surface",
   "enum_diveField_primaryGas_short": "Gas",
@@ -33374,6 +33473,10 @@
   "diveLog_listPage_semanticsDiveAtSite": "Dive {diveNumber} at {siteName}",
   "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
   "@diveLog_listPage_siteWithCountry": {"description": "A dive row's site with its country, for the screen-reader label when the row shows the country only as a flag (issue #5001).", "placeholders": {"siteName": {"type": "String"}, "country": {"type": "String"}}},
+  "diveLog_listPage_semanticsNamedDive": "{diveName}, {label}",
+  "@diveLog_listPage_semanticsNamedDive": {"description": "A named dive row's screen-reader label: the dive's name, then the row's usual label (such as \"Dive 29 at San Francisco Wall\"), so the name is heard first, as the card shows it (issue #5470).", "placeholders": {"diveName": {"type": "String"}, "label": {"type": "String"}}},
+  "diveLog_listPage_dateAfterSite": "· {date}",
+  "@diveLog_listPage_dateAfterSite": {"description": "The date after a named dive's site on its second line in short dive lists (buddy shared dives, course training dives), as in \"San Francisco Wall · Nov 8, 2026\". The site is a separate text that shortens first, so a long site never hides the date (issue #5470).", "placeholders": {"date": {"type": "String"}}},
   "diveLog_listPage_semanticsDraftDiveAtSite": "Draft dive at {siteName}",
   "@diveLog_listPage_semanticsDraftDiveAtSite": {
     "placeholders": {
@@ -36714,6 +36817,14 @@
   "@insights_conditions_precipitation_subtitle": {
     "description": "Subtitle of the precipitation card"
   },
+  "insights_conditions_weatherConditions_title": "Weather Conditions",
+  "@insights_conditions_weatherConditions_title": {
+    "description": "Title of the card counting dives per weather condition (fog, haze, storm, thunderstorm)"
+  },
+  "insights_conditions_weatherConditions_subtitle": "Fog, haze and storms on your dives; a dive with several counts under each",
+  "@insights_conditions_weatherConditions_subtitle": {
+    "description": "Subtitle of the weather conditions card; a dive with more than one condition is counted once under each"
+  },
   "insights_conditions_windSpeed_title": "Wind Speed",
   "@insights_conditions_windSpeed_title": {
     "description": "Title of the card counting dives per wind-speed band"
@@ -38355,6 +38466,12 @@
   "@query_dives_excludedFromStats": {"description": "Field label in the query builder"},
   "query_dives_exitMethod": "Exit method",
   "@query_dives_exitMethod": {"description": "Field label in the query builder"},
+  "query_dives_exposureProtection": "Exposure protection",
+  "@query_dives_exposureProtection": {"description": "Field label in the query builder"},
+  "query_dives_weatherConditions": "Weather conditions",
+  "@query_dives_weatherConditions": {
+    "description": "Query field: the weather conditions of a dive (fog, haze, storm, thunderstorm)"
+  },
   "query_dives_favorite": "Favorite",
   "@query_dives_favorite": {"description": "Field label in the query builder"},
   "query_dives_gasCount": "Number of cylinders",
@@ -38926,6 +39043,10 @@
   "@rules_trigger_afterManualDive": {"description": "Rule trigger: runs when a hand-logged dive is first saved"},
   "rules_trigger_afterManualSite": "After creating a site by hand",
   "@rules_trigger_afterManualSite": {"description": "Rule trigger: runs when a site created by hand is first saved"},
+  "rules_trigger_afterEditDive": "After editing a dive",
+  "@rules_trigger_afterEditDive": {"description": "Rule trigger: runs when a saved edit makes a dive newly match the rule"},
+  "rules_trigger_afterEditSite": "After editing a site",
+  "@rules_trigger_afterEditSite": {"description": "Rule trigger: runs when a saved edit makes a site newly match the rule"},
   "rules_trigger_onDemandOnly": "Only when you run it",
   "@rules_trigger_onDemandOnly": {"description": "Shown for a rule with no automatic trigger"},
   "rules_trigger_off": "Off: runs only from its own menu",
@@ -39044,6 +39165,10 @@
   "@rules_field_cloudCover": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_precipitation": "precipitation",
   "@rules_field_precipitation": {"description": "Lower-case dive field name used in rule actions and change lists"},
+  "rules_field_weatherConditions": "weather conditions",
+  "@rules_field_weatherConditions": {
+    "description": "Rule action field: the weather conditions of a dive, in a sentence"
+  },
   "rules_field_humidity": "humidity",
   "@rules_field_humidity": {"description": "Lower-case dive field name used in rule actions and change lists"},
   "rules_field_weatherDescription": "weather description",
@@ -39106,6 +39231,10 @@
   "@rules_edit_whenRuns": {"description": "Header above a rule's trigger checkboxes"},
   "rules_edit_runNote": "You can always run a rule yourself, from the Rules page or on selected items.",
   "@rules_edit_runNote": {"description": "Note under a rule's trigger checkboxes"},
+  "rules_edit_afterEditNoCondition": "On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.",
+  "@rules_edit_afterEditNoCondition": {"description": "Note under a rule's trigger checkboxes when it runs after edits but has no condition"},
+  "rules_edit_afterEditNoConditionDive": "On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.",
+  "@rules_edit_afterEditNoConditionDive": {"description": "Note under a dive rule's trigger checkboxes when it runs after edits but has no condition; logging a planned dive still runs it"},
   "rules_edit_if": "If",
   "@rules_edit_if": {"description": "Header above a rule's condition"},
   "rules_edit_then": "Then",
@@ -39210,6 +39339,8 @@
   "@rules_history_triggerImportedFrom": {"description": "History: a run started by an import from a named source", "placeholders": {"source": {"type": "String"}}},
   "rules_history_triggerCreatedByHand": "Created by hand",
   "@rules_history_triggerCreatedByHand": {"description": "History: a run started by creating a dive or site by hand"},
+  "rules_history_triggerEdited": "Edited by hand",
+  "@rules_history_triggerEdited": {"description": "History: a run started by saving an edit to a dive or site"},
   "rules_history_triggerOnDemandAll": "Run by hand on everything",
   "@rules_history_triggerOnDemandAll": {"description": "History: a run started from the Rules page"},
   "rules_history_triggerOnDemandSelection": "Run on a selection",
@@ -39252,6 +39383,8 @@
   "@rules_create_changedSite": {"description": "Snackbar after rules changed a site created by hand", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_changedSites": "Rules changed these sites: {rules}",
   "@rules_create_changedSites": {"description": "Snackbar after rules changed several sites created by hand", "placeholders": {"rules": {"type": "String"}}},
+  "rules_create_changedDives": "Rules changed these dives: {rules}",
+  "@rules_create_changedDives": {"description": "Line in a bulk edit snackbar naming the rules that then changed the edited dives", "placeholders": {"rules": {"type": "String"}}},
   "rules_create_details": "Details",
   "@rules_create_details": {"description": "Snackbar action that opens what the rules changed"},
   "rules_create_failed": "Saved, but your rules could not run.",
@@ -40065,6 +40198,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
+  "@changeLog_label_visibilityReRate": {
+    "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
+  },
   "changeLog_label_updatePlannedDives": "Updated planned dives",
   "@changeLog_label_updatePlannedDives": {
     "description": "Change log entry title for the planner's Create / Update planned dives, which writes a plan's dives into the log as planned entries."
@@ -40649,7 +40786,9 @@
   "info_insights_airTempTrend_summary": "The air temperature logged on each dive over time.",
   "info_insights_weightTrend_summary": "The lead carried on each dive over time.",
   "info_insights_gasMix_summary": "How many dives used each gas mix as their bottom gas.",
-  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive, counted from the cylinders' logged roles.",
+  "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
+  "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
+  "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",
@@ -40951,7 +41090,8 @@
   "dashboard_panel_sac": "SAC",
   "dashboard_panel_rmv": "RMV",
   "dashboard_panel_recentDives": "Recent dives",
-  "dashboard_panel_colSite": "Site",
+  "dashboard_panel_colDive": "Dive",
+  "@dashboard_panel_colDive": {"description": "Header of the Home Recent dives table's first column, which names each dive: its name, or its site when it has none (issue #5470)."},
   "dashboard_panel_colDate": "Date",
   "dashboard_panel_colDepth": "Depth",
   "dashboard_panel_colTime": "Time",
@@ -41214,7 +41354,7 @@
   "trips_siteWishes_progress": "{done} of {total} done",
   "@trips_siteWishes_progress": {"description": "Trip site wish list: how many sites are dived or ticked off", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "trips_siteWishes_add": "Add site",
-  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.",
+  "trips_siteWishes_empty": "Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.",
   "trips_siteWishes_errorLoading": "Could not load the sites to dive",
   "trips_siteWishes_state_wished": "Not planned yet",
   "trips_siteWishes_state_planned": "Planned for {date}",
@@ -41226,7 +41366,7 @@
   "@trips_siteWishes_state_divedTimes": {"description": "Trip site wish list: a site dived more than once on the trip", "placeholders": {"count": {"type": "int"}}},
   "trips_siteWishes_divedTooltip": "A dive logged here ticks this off",
   "trips_siteWishes_menuTooltip": "Site options",
-  "trips_siteWishes_planDive": "Plan a dive here",
+  "trips_siteWishes_planDive": "Log a dive here in advance",
   "trips_siteWishes_openDive": "Open dive",
   "trips_siteWishes_openPlannedDive": "Open planned dive",
   "trips_siteWishes_openSite": "Open site",
@@ -41340,7 +41480,9 @@
   "diveCenters_prices_clearAsOf": "Clear date",
   "@diveCenters_prices_clearAsOf": {"description": "Dive center price card editor: removes the prices' as-of date"},
   "diveCenters_prices_perDive": "{amount} a dive",
-  "@diveCenters_prices_perDive": {"description": "Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "@diveCenters_prices_perDive": {"description": "What one dive costs: under a package on the dive center price card, and the center's single-dive price on the dive center list, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "diveCenters_prices_fromPerDive": "from {amount} a dive",
+  "@diveCenters_prices_fromPerDive": {"description": "Dive center list: the cheapest per-dive rate of a center's dive packages, shown when it has no single-dive price, e.g. 'from €35.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
   "diveCenters_prices_packageName": "{count, plural, =1{{count}-dive package} other{{count}-dive package}}",
   "@diveCenters_prices_packageName": {"description": "Dive center price: the name of a dive package that has no name of its own", "placeholders": {"count": {"type": "int"}}},
   "diveCenters_prices_sheetTitleNew": "New price",
@@ -41383,8 +41525,8 @@
   "@query_centers_tags": {"description": "Query language: a dive center's tags relation"},
   "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
   "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}},
-  "enum_sortField_singleDivePrice": "Single-dive price",
-  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"},
+  "enum_sortField_singleDivePrice": "Price per dive",
+  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's price per dive (its single-dive price, else its cheapest package rate)"},
   "diveLog_edit_row_cost": "Cost",
   "@diveLog_edit_row_cost": {"description": "Dive Details card: what the diver paid for this dive on its own"},
   "diveLog_edit_row_costCurrency": "Currency",

@@ -273,13 +273,17 @@ GearSeverityGroup? _severityGroup(List<GearGauge> gauges) {
   return (overdue: _severityGroup(overdue), dueSoon: _severityGroup(dueSoon));
 }
 
-/// The next trip whose start date is still ahead, or null.
+/// The next trip whose start date is still ahead, or null. A trip with no
+/// dates is never next (issue #5287).
 Trip? nextUpcomingTrip(List<Trip> trips, DateTime now) {
   Trip? next;
+  DateTime? nextStart;
   for (final trip in trips) {
-    if (!trip.startDate.isAfter(now)) continue;
-    if (next == null || trip.startDate.isBefore(next.startDate)) {
+    final start = trip.startDate;
+    if (start == null || !start.isAfter(now)) continue;
+    if (nextStart == null || start.isBefore(nextStart)) {
       next = trip;
+      nextStart = start;
     }
   }
   return next;

@@ -120,15 +120,87 @@ String currencySymbol(String currencyCode) {
   }
 }
 
-/// Formats [amount] in [currencyCode] using the currency's symbol, falling back
-/// to "CODE 12.34" for unrecognised codes.
-String formatMoney(double amount, String currencyCode) {
+/// The currency that keeps each shared intl symbol bare. intl gives one
+/// simple symbol to several currencies ("$" to USD, MXN, CAD, AUD and two
+/// dozen more), so a list mixing them read as one currency (issue #5657).
+const Map<String, String> _sharedSymbolOwners = {
+  r'$': 'USD',
+  '£': 'GBP',
+  '¥': 'JPY',
+  '\u20A9': 'KRW',
+};
+
+/// The symbol a currency takes in place of a symbol it shares, as CLDR's
+/// English data writes it. A sharer with no entry here shows its code.
+const Map<String, String> _prefixedSymbols = {
+  'AUD': r'A$',
+  'CAD': r'CA$',
+  'HKD': r'HK$',
+  'MXN': r'MX$',
+  'NZD': r'NZ$',
+  'XCD': r'EC$',
+  'CNY': 'CN¥',
+};
+
+/// Every simple symbol intl gives to more than one currency.
+const Set<String> _sharedSymbols = {
+  r'$',
+  '£',
+  '¥',
+  '\u20A9',
+  'kr',
+  'din',
+  'Rs',
+  'Rial',
+  'Riyal',
+  'Bs',
+  'dh',
+};
+
+/// The symbol an amount in [currencyCode] stands beside when nothing else on
+/// screen names the currency: intl's simple symbol when only that currency
+/// uses it ('EUR' -> '€', 'USD' -> '$'), a country-prefixed one for another
+/// currency sharing it ('MXN' -> 'MX$'), else the code ('SEK'). Falls back to
+/// the upper-cased code for anything intl doesn't recognise, and an empty
+/// string for a blank code.
+String moneySymbol(String currencyCode) {
+  final code = currencyCode.trim().toUpperCase();
+  return _disambiguatedSymbol(code, currencySymbol(code));
+}
+
+/// [simple], intl's symbol for [code], kept when no other currency shares
+/// it, else swapped for a country-prefixed symbol or the code.
+String _disambiguatedSymbol(String code, String simple) {
+  if (!_sharedSymbols.contains(simple)) return simple;
+  if (_sharedSymbolOwners[simple] == code) return simple;
+  return _prefixedSymbols[code] ?? code;
+}
+
+/// Formats [amount] in [currencyCode] with its [moneySymbol], so currencies
+/// that share a symbol stay apart ("$20.00", "MX$20.00", "SEK 20.00").
+/// [decimalDigits] overrides the currency's own precision. Falls back to
+/// "CODE 12.34" for unrecognised codes.
+String formatMoney(double amount, String currencyCode, {int? decimalDigits}) {
   final code = currencyCode.trim().toUpperCase();
   try {
-    return NumberFormat.simpleCurrency(name: code).format(amount);
+    final simple = NumberFormat.simpleCurrency(name: code);
+    final symbol = _disambiguatedSymbol(code, simple.currencySymbol);
+    final formatted = NumberFormat.currency(
+      name: code,
+      symbol: symbol,
+      decimalDigits: decimalDigits ?? simple.decimalDigits,
+    ).format(amount);
+    // A code written straight onto the digits ("SEK20.00") reads as one
+    // token; CLDR puts a no-break space between them. A real symbol, even
+    // one of letters ("R20.00"), stays flush as intl writes it.
+    if (symbol.isEmpty || symbol != code) return formatted;
+    return formatted.replaceFirst(
+      RegExp('${RegExp.escape(symbol)}(?=\\p{Nd})', unicode: true),
+      '$symbol\u00A0',
+    );
   } catch (_) {
     final prefix = code.isEmpty ? '' : '$code ';
-    return '$prefix${amount.toStringAsFixed(2)}';
+    return '$prefix${amount.toStringAsFixed(decimalDigits ?? 2)}';
   }
 }
 
@@ -151,6 +223,36 @@ String formatAmountOnly(double amount, String currencyCode) {
   } catch (_) {
     return amount.toStringAsFixed(2);
   }
+}
+
+/// An amount with the currency it is in, for a value that has to carry both
+/// to where it is shown, such as a table cell. Sorts by amount, then by code,
+/// so a column of prices still orders by size.
+class MoneyAmount implements Comparable<MoneyAmount> {
+  const MoneyAmount(this.amount, this.currency);
+
+  final double amount;
+
+  /// The ISO code as stored: may be blank or lowercase on legacy rows.
+  final String currency;
+
+  @override
+  int compareTo(MoneyAmount other) {
+    final byAmount = amount.compareTo(other.amount);
+    return byAmount != 0 ? byAmount : currency.compareTo(other.currency);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MoneyAmount &&
+      other.amount == amount &&
+      other.currency == currency;
+
+  @override
+  int get hashCode => Object.hash(amount, currency);
+
+  @override
+  String toString() => 'MoneyAmount($amount, $currency)';
 }
 
 /// [code] trimmed and upper-cased, or [fallback] when blank: legacy rows can

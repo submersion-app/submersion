@@ -114,13 +114,31 @@ void main() {
     expect(coreMlRuns(TargetPlatform.macOS, web: true), isFalse);
   });
 
-  test('video runs everywhere but Linux and the web', () {
-    expect(visionVideoRuns(TargetPlatform.linux, web: false), isFalse);
+  test('video runs everywhere but the web, on Linux only with ffmpeg', () {
+    expect(
+      visionVideoRuns(TargetPlatform.linux, web: false, ffmpeg: false),
+      isFalse,
+    );
+    expect(
+      visionVideoRuns(TargetPlatform.linux, web: false, ffmpeg: true),
+      isTrue,
+    );
+    expect(
+      visionVideoRuns(TargetPlatform.linux, web: true, ffmpeg: true),
+      isFalse,
+    );
     expect(visionVideoRuns(TargetPlatform.windows, web: false), isTrue);
     expect(visionVideoRuns(TargetPlatform.android, web: false), isTrue);
     expect(visionVideoRuns(TargetPlatform.iOS, web: false), isTrue);
     expect(visionVideoRuns(TargetPlatform.macOS, web: false), isTrue);
     expect(visionVideoRuns(TargetPlatform.android, web: true), isFalse);
+  });
+
+  test('video on Linux reads the cached ffmpeg check', () {
+    addTearDown(resetLinuxFfmpegFound);
+    expect(visionVideoRuns(TargetPlatform.linux, web: false), isFalse);
+    linuxFfmpegFound = true;
+    expect(visionVideoRuns(TargetPlatform.linux, web: false), isTrue);
   });
 
   test('the ONNX platforms are on and the floor kept by default', () {
@@ -148,13 +166,6 @@ void main() {
       resetMarineLifeIdEnabled();
       marineLifeIdEnabled = true;
       expect(marineLifeLabelsShown, isTrue);
-    });
-
-    test('video labels show wherever the viewer plays videos', () {
-      expect(videoLabelsShown(TargetPlatform.android, web: false), isTrue);
-      expect(videoLabelsShown(TargetPlatform.windows, web: false), isTrue);
-      expect(videoLabelsShown(TargetPlatform.linux, web: false), isFalse);
-      expect(videoLabelsShown(TargetPlatform.linux, web: true), isTrue);
     });
   });
 }

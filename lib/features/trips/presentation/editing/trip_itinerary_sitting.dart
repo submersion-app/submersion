@@ -53,13 +53,16 @@ SittingList<Trip, ItineraryDay> _itineraryList(
 );
 
 /// The days [trip]'s dates have no row for in [days], generated for its
-/// type: what the Generate button adds.
+/// type: what the Generate button adds. None for a trip with no dates
+/// (issue #5287).
 List<ItineraryDay> missingItineraryDays(List<ItineraryDay> days, Trip trip) {
+  final startDate = trip.startDate, endDate = trip.endDate;
+  if (startDate == null || endDate == null) return const [];
   final covered = {for (final d in days) tripDay(d.date)};
   return ItineraryDay.generateForTrip(
     tripId: trip.id,
-    startDate: trip.startDate,
-    endDate: trip.endDate,
+    startDate: startDate,
+    endDate: endDate,
     tripType: trip.tripType,
   ).where((d) => !covered.contains(tripDay(d.date))).toList();
 }
@@ -109,13 +112,16 @@ List<ItineraryDay> withPlannedDives(
           d,
     ];
   }
-  if (planned == null) return days;
+  // A new row is numbered from the trip's start; a trip with no dates
+  // has no days to plan (issue #5287).
+  final startDate = trip.startDate;
+  if (planned == null || startDate == null) return days;
   return [
     ...days,
     ItineraryDay(
       id: newId(),
       tripId: trip.id,
-      dayNumber: calendarDaysBetween(trip.startDate, day) + 1,
+      dayNumber: calendarDaysBetween(startDate, day) + 1,
       date: day,
       dayType: planned == 0 ? DayType.rest : DayType.diveDay,
       plannedDives: planned,

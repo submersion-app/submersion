@@ -37,8 +37,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip$i',
               name: 'Trip $i',
-              startDate: 1,
-              endDate: 2,
+              startDate: const Value(1),
+              endDate: const Value(2),
               createdAt: 1,
               updatedAt: 1,
             ),

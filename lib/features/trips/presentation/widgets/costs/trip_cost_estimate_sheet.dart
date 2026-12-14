@@ -114,13 +114,12 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     _ => false,
   };
 
-  /// What an extra's quantity starts at: a day's rental runs the whole
-  /// trip, a fill or a per-dive fee every dive, anything else once.
-  String _defaultQuantity(PriceUnit unit) => switch (unit) {
-    PriceUnit.perDay => '${widget.trip.durationDays}',
-    PriceUnit.perDive || PriceUnit.perFill when _diveCount > 0 => '$_diveCount',
-    _ => '1',
-  };
+  /// What an extra's quantity starts at ([estimateDefaultQuantity]).
+  String _defaultQuantity(PriceUnit unit) => estimateDefaultQuantity(
+    unit,
+    tripDays: widget.trip.durationDays,
+    dives: _diveCount,
+  );
 
   /// A new dive count moves every per-dive and per-fill quantity the diver
   /// has not typed.

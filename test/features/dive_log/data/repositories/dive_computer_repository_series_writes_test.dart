@@ -113,7 +113,8 @@ void main() {
     'clearSourceAndProfiles deletes the computer profile series and every tank series of the dive',
     () async {
       final diveId = await importDive();
-      final imported = (await series.getSeriesForDive(diveId)).single.id;
+      final importedSeries = (await series.getSeriesForDive(diveId)).single;
+      final imported = importedSeries.id;
       final tank = (await tankSeries.getSeriesForDive(diveId)).single.id;
       final edit = await series.insertSeries(
         diveId: diveId,
@@ -126,8 +127,13 @@ void main() {
       );
       expect((await series.getSeriesForDive(diveId)).map((s) => s.id), [edit]);
       expect(await tankSeries.getSeriesForDive(diveId), isEmpty);
+      // The source row is tombstoned with its series.
       final tombstones = await db.select(db.deletionLog).get();
-      expect(tombstones.map((t) => t.recordId).toSet(), {imported, tank});
+      expect(tombstones.map((t) => t.recordId).toSet(), {
+        imported,
+        tank,
+        importedSeries.sourceId,
+      });
     },
   );
   test(

@@ -88,10 +88,12 @@ class PdfExportService {
                 ),
               ),
               pw.SizedBox(height: 20),
-              pw.Text(
-                '${localDates.date(trip.startDate)} - ${localDates.date(trip.endDate)}',
-                style: const pw.TextStyle(fontSize: 18),
-              ),
+              pw.Text(switch ((trip.startDate, trip.endDate)) {
+                (final start?, final end?) =>
+                  '${localDates.date(start)} - ${localDates.date(end)}',
+                // A trip not dated yet (issue #5287).
+                _ => l10n.trips_list_datesNotSet,
+              }, style: const pw.TextStyle(fontSize: 18)),
               if (trip.location != null) ...[
                 pw.SizedBox(height: 10),
                 pw.Text(

@@ -64,9 +64,10 @@ class TripOverviewTab extends ConsumerWidget {
     // stored while unlocked: it changes at Save (issue #4527).
     final slots = TripCardSlotsScope.maybeOf(context);
     final layout = slots?.layout ?? trip;
-    // Before the first day there is nothing to tell: the page prepares.
-    // From the first day on, in progress or past, it tells the story.
-    if (layout.startsAfter(clock.now())) {
+    // Before the first day there is nothing to tell: the page prepares, as
+    // it does for a trip not dated yet (issue #5287). From the first day
+    // on, in progress or past, it tells the story.
+    if (!layout.hasDates || layout.startsAfter(clock.now())) {
       return TripPrepareOverview(story: story, onOpenTab: onOpenTab);
     }
     return TripStoryView(

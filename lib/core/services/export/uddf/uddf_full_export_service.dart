@@ -146,6 +146,7 @@ class UddfFullExportService {
                 diveGasSwitches?[dive.id] ?? const [],
                 tankPressures: chunk.tankPressures[dive.id]?.displayedByTank,
                 sources: sources,
+                removedCylinders: chunk.removedCylinders[dive.id],
               ),
         ).write(
           uddfDiveWriteOrder(dives, _dayOf),
@@ -270,29 +271,34 @@ class UddfFullExportService {
               attributes: {'id': 'trip_${trip.id}'},
               nest: () {
                 builder.element('name', nest: trip.name);
-                builder.element(
-                  'dateoftrip',
-                  nest: () {
-                    builder.element(
-                      'startdate',
-                      nest: () {
-                        builder.element(
-                          'datetime',
-                          nest: trip.startDate.toIso8601String(),
-                        );
-                      },
-                    );
-                    builder.element(
-                      'enddate',
-                      nest: () {
-                        builder.element(
-                          'datetime',
-                          nest: trip.endDate.toIso8601String(),
-                        );
-                      },
-                    );
-                  },
-                );
+                // A trip not dated yet has no dateoftrip; tripextended marks
+                // it so a restore keeps it undated (issue #5287).
+                final startDate = trip.startDate, endDate = trip.endDate;
+                if (startDate != null && endDate != null) {
+                  builder.element(
+                    'dateoftrip',
+                    nest: () {
+                      builder.element(
+                        'startdate',
+                        nest: () {
+                          builder.element(
+                            'datetime',
+                            nest: startDate.toIso8601String(),
+                          );
+                        },
+                      );
+                      builder.element(
+                        'enddate',
+                        nest: () {
+                          builder.element(
+                            'datetime',
+                            nest: endDate.toIso8601String(),
+                          );
+                        },
+                      );
+                    },
+                  );
+                }
                 if (trip.location != null && trip.location!.isNotEmpty) {
                   builder.element(
                     'geography',
@@ -442,6 +448,8 @@ class UddfFullExportService {
     CertificationCatalog? certificationCatalog,
     // A backup's courses and their links (issue #2515).
     List<Course>? courses,
+    // A backup's trips, dated or not (issue #5287).
+    List<Trip>? trips,
     UddfExportOptions options = const UddfExportOptions(),
     // Read each run's heavy data through this instead of from [dives],
     // [diveTankPressures] and [dataSources], as the settings export does.
@@ -462,6 +470,7 @@ class UddfFullExportService {
       dives: dives,
       certifications: certifications,
       courses: courses,
+      trips: trips,
       certificationCatalog: certificationCatalog,
       sites: sites,
       tags: tags,
