@@ -7,6 +7,7 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
@@ -46,10 +47,14 @@ class _Live {
     this.heights,
     this.size = 0,
     this.water,
+    this.material,
   ]);
 
   /// Null for a tile without data.
   final Node? node;
+
+  /// The tile's terrain material, to restyle it in place.
+  final PreprocessedMaterial? material;
 
   /// Water surface node, only on tiles at the selector's water zoom (or a
   /// coarser stand-in): the surface is flat, so one coarse level covers the
@@ -82,11 +87,12 @@ class TerrainStreamer {
     required this.readTile,
     required this.waterLevel,
     this.exaggeration = 1.0,
+    LakeTerrainLook look = const LakeTerrainLook(),
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
     this.maxDropped = 120,
-  });
+  }) : _look = look;
 
   final Scene scene;
   final TerrainLodSelector selector;
@@ -123,6 +129,32 @@ class TerrainStreamer {
     ..baseColorFactor = vm.Vector4(0.10, 0.32, 0.38, 0.22)
     ..alphaMode = AlphaMode.blend
     ..doubleSided = true;
+
+  LakeTerrainLook _look;
+
+  /// Contours, walls and ramp of the terrain; a change restyles every tile
+  /// in place, without fetching or meshing again.
+  LakeTerrainLook get look => _look;
+  set look(LakeTerrainLook value) {
+    if (value == _look) return;
+    _look = value;
+    for (final live in [..._live.values, ..._dropped.values]) {
+      final material = live.material;
+      if (material != null) applyLakeTerrainLook(material.parameters, value);
+    }
+  }
+
+  bool _showWater = true;
+
+  /// Whether the translucent water surface is drawn.
+  bool get showWater => _showWater;
+  set showWater(bool value) {
+    if (value == _showWater) return;
+    _showWater = value;
+    for (final entry in _live.entries) {
+      entry.value.water?.visible = _waterVisible(entry.key);
+    }
+  }
 
   LocalFrame get frame => selector.frame;
   int get liveCount => _live.length;
@@ -186,9 +218,11 @@ class TerrainStreamer {
 
   /// A live tile at the water zoom carries the surface unless a coarser
   /// stand-in above it already does; coarser tiles only when drawn.
-  bool _waterVisible(TileId id) => id.z == selector.waterZoom
-      ? !selector.ancestorShown(id, _render)
-      : _render.contains(id);
+  bool _waterVisible(TileId id) =>
+      _showWater &&
+      (id.z == selector.waterZoom
+          ? !selector.ancestorShown(id, _render)
+          : _render.contains(id));
 
   /// Decoded archive tiles at the finest zoom, kept so the virtual levels
   /// below it are cut without fetching and decoding again. Insertion-ordered
@@ -321,6 +355,7 @@ class TerrainStreamer {
         sampler: _tileSampling.toSamplerOptions(),
       )
       ..setFloat('exaggeration', exaggeration);
+    applyLakeTerrainLook(material.parameters, _look);
     final (x, z) = frame.tileNorthWest(r.id);
     final node = Node(name: 'tile_${r.id}', mesh: Mesh(geometry, material))
       ..localTransform = vm.Matrix4.translationValues(x, 0, z)
@@ -349,6 +384,7 @@ class TerrainStreamer {
       r.mesh.heightGrid,
       r.mesh.gridSize,
       waterNode,
+      material,
     );
   }
 
@@ -442,5 +478,41 @@ Future<DecodedTile?> decodeWithPlatformCodec(Uint8List bytes) async {
     return null;
   } finally {
     codec.dispose();
+  }
+}
+
+/// Sets the material parameters of [look] (see `lake_terrain.fmat`).
+void applyLakeTerrainLook(MaterialParameters params, LakeTerrainLook look) {
+  // Four levels per vector; -1 marks an unused slot.
+  double level(int i) =>
+      i < look.levels.length ? look.levels[i].depthMeters : -1.0;
+  vm.Vector4 levelsFrom(int start) => vm.Vector4(
+    level(start),
+    level(start + 1),
+    level(start + 2),
+    level(start + 3),
+  );
+  params
+    ..setFloat('contour_strength', look.contours ? 1 : 0)
+    ..setFloat('contour_major', look.contourMajorMeters)
+    ..setFloat('contour_minor', look.contourMinorMeters)
+    ..setVec4('levels_a', levelsFrom(0))
+    ..setVec4('levels_b', levelsFrom(4))
+    ..setFloat('wall_angle', look.wallAngleDeg)
+    ..setFloat('ramp_max', look.rampMaxMeters)
+    ..setFloat('ramp_bands', look.rampBands.toDouble());
+  for (var i = 0; i < LakeTerrainLook.maxLevels; i++) {
+    final argb = i < look.levels.length ? look.levels[i].colorArgb : null;
+    params.setVec4(
+      'level_color_$i',
+      argb == null
+          ? vm.Vector4.zero()
+          : vm.Vector4(
+              ((argb >> 16) & 0xff) / 255,
+              ((argb >> 8) & 0xff) / 255,
+              (argb & 0xff) / 255,
+              ((argb >> 24) & 0xff) / 255,
+            ),
+    );
   }
 }

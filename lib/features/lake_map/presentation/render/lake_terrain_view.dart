@@ -9,31 +9,46 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
 const _log = LoggerService('lakeMap');
 
-/// A marker the view places over the scene: a point on the water surface.
+/// What a [LakeMarker] stands for, so the builder can draw it.
+enum LakeMarkerKind { site, feature, diver }
+
+/// A marker the view places over the scene: a point on the water surface,
+/// or [depthMeters] below it.
 class LakeMarker {
   const LakeMarker({
     required this.id,
     required this.label,
     required this.longitude,
     required this.latitude,
+    this.depthMeters = 0,
+    this.kind = LakeMarkerKind.site,
+    this.highlighted = false,
   });
 
   final String id;
   final String label;
   final double longitude;
   final double latitude;
+  final double depthMeters;
+  final LakeMarkerKind kind;
+
+  /// The site the view is about, among the others.
+  final bool highlighted;
 }
 
 /// Where the view stands: still starting, drawing, or unable to draw.
@@ -42,8 +57,13 @@ enum LakeViewStatus { starting, ready, unsupported }
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
 /// Streams the lake's terrain into a flutter_scene [Scene], drives the
-/// camera from touch, mouse and keyboard, and draws [markers] as widgets
-/// over the scene, built by [markerBuilder] at their screen position.
+/// camera from touch, mouse and keyboard, draws [paths] as lines in the
+/// scene and [markers] as widgets over it, built by [markerBuilder] at their
+/// screen position.
+///
+/// [exaggeration] is built into every tile mesh: a change needs a new view
+/// (give it a key that includes the value). [look], [showWater],
+/// [showPaths], [paths] and [markers] change in place.
 class LakeTerrainView extends StatefulWidget {
   const LakeTerrainView({
     super.key,
@@ -55,6 +75,12 @@ class LakeTerrainView extends StatefulWidget {
     required this.markerBuilder,
     this.onStatus,
     this.homeRequests,
+    this.paths = const [],
+    this.showPaths = true,
+    this.showWater = true,
+    this.look = const LakeTerrainLook(),
+    this.exaggeration = 1.0,
+    this.focus,
   });
 
   final LakeWater water;
@@ -69,6 +95,16 @@ class LakeTerrainView extends StatefulWidget {
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
+
+  final List<LakeOverlayPath> paths;
+  final bool showPaths;
+  final bool showWater;
+  final LakeTerrainLook look;
+  final double exaggeration;
+
+  /// Where the camera starts, looking at it from the south; null starts over
+  /// the whole lake.
+  final LakeOverlayPoint? focus;
 
   @override
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
@@ -87,6 +123,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   late final LakeCameraController _camera;
   late final TileBudget _budget;
   TerrainStreamer? _terrain;
+  LakePathLayer? _paths;
+  CameraComponent? _cameraComponent;
   LakeViewStatus _status = LakeViewStatus.starting;
   Size _viewport = const Size(1, 1);
 
@@ -123,9 +161,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _start();
   }
 
-  /// South of the lake, high enough to see all of it, looking north; the
-  /// camera stays over the lake's extent plus a margin, so it cannot drift
-  /// off into empty space.
+  /// South of the lake, high enough to see all of it, looking north, or
+  /// south of [LakeTerrainView.focus] looking at it; the camera stays over
+  /// the lake's extent plus a margin, so it cannot drift off into empty
+  /// space.
   LakeCameraController _startCamera() {
     final b = widget.water.bbox;
     final (westX, southZ) = _frame.toLocal(b.west, b.south);
@@ -133,16 +172,31 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final halfX = (eastX - westX).abs() / 2;
     final halfZ = (northZ - southZ).abs() / 2;
     final reach = math.max(halfX, halfZ);
-    final start = vm.Vector3(
-      0,
-      math.max(2000.0, reach * 0.6),
-      -(halfZ + reach * 0.6),
-    );
+    final focus = widget.focus;
+    final vm.Vector3 start;
+    final double pitch;
+    if (focus == null) {
+      start = vm.Vector3(
+        0,
+        math.max(2000.0, reach * 0.6),
+        -(halfZ + reach * 0.6),
+      );
+      pitch = -0.45;
+    } else {
+      // Close enough to see the site's surroundings, far enough to see the
+      // lake bed around it.
+      final (x, z) = _frame.toLocal(focus.longitude, focus.latitude);
+      start = vm.Vector3(x, _focusHeight, z - _focusDistance);
+      pitch = -math.atan2(
+        _focusHeight + focus.depthMeters * widget.exaggeration,
+        _focusDistance,
+      );
+    }
     const margin = 1500.0;
     return LakeCameraController(
         position: start,
         yaw: math.pi, // north (+Z)
-        pitch: -0.45,
+        pitch: pitch,
         speed: 400,
         boostMultiplier: 8,
         lookSensitivity: 0.004,
@@ -165,12 +219,16 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       ..invertGrab = widget.controls.invertGrab;
   }
 
+  /// Camera height and distance south of a focus point, metres.
+  static const double _focusHeight = 160;
+  static const double _focusDistance = 320;
+
   void _placeMarkers() {
     _markerPoints = [
       for (final m in widget.markers)
         () {
           final (x, z) = _frame.toLocal(m.longitude, m.latitude);
-          return vm.Vector3(x, 0, z);
+          return vm.Vector3(x, -m.depthMeters * widget.exaggeration, z);
         }(),
     ];
   }
@@ -194,10 +252,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     }
     if (!mounted) return;
     scene.fog.enabled = false; // only tinted the distance in the spike
+    final cameraComponent = CameraComponent(
+      projection: _projection,
+      activateOnMount: true,
+    );
     final node = Node(name: 'camera')
-      ..addComponent(
-        CameraComponent(projection: _projection, activateOnMount: true),
-      )
+      ..addComponent(cameraComponent)
       ..addComponent(_camera);
     scene.add(node);
     final water = widget.water;
@@ -213,6 +273,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       selector: selector,
       readTile: widget.readTile,
       waterLevel: water.waterLevelM,
+      exaggeration: widget.exaggeration,
+      look: widget.look,
       pool: await widget.pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
@@ -220,6 +282,15 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       terrain.dispose();
       return;
     }
+    terrain.showWater = widget.showWater;
+    final paths =
+        LakePathLayer(
+            scene: scene,
+            frame: _frame,
+            exaggeration: widget.exaggeration,
+          )
+          ..visible = widget.showPaths
+          ..set(widget.paths);
     _camera.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
@@ -227,6 +298,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     setState(() {
       _scene = scene;
       _terrain = terrain;
+      _paths = paths;
+      _cameraComponent = cameraComponent;
     });
     _setStatus(LakeViewStatus.ready);
   }
@@ -242,6 +315,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     super.didUpdateWidget(old);
     _applyControls();
     if (!identical(old.markers, widget.markers)) _placeMarkers();
+    _terrain
+      ?..look = widget.look
+      ..showWater = widget.showWater;
+    _paths
+      ?..visible = widget.showPaths
+      ..set(widget.paths);
     if (old.homeRequests != widget.homeRequests) {
       old.homeRequests?.removeListener(_goHome);
       widget.homeRequests?.addListener(_goHome);
@@ -251,6 +330,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   @override
   void dispose() {
     widget.homeRequests?.removeListener(_goHome);
+    _paths?.dispose();
     _terrain?.dispose();
     _markerPositions.dispose();
     super.dispose();
@@ -272,6 +352,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
+    final cameraComponent = _cameraComponent;
+    if (cameraComponent != null) {
+      _paths?.update(cameraComponent.toCamera(), _viewport);
+    }
     if (_budget.frame(
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,
