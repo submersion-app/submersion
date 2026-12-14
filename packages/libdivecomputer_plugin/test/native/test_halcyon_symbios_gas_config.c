@@ -316,6 +316,8 @@ static void test_transmitter_before_any_slot_still_falls_back(void) {
     assert(dive.gasmix_count == 2);
     assert(near(dive.gasmixes[0].oxygen, 0.28));
     assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 0); /* the slot the transmitter named */
     release(&dive);
     printf("  PASS: a transmitter before any slot still falls back\n");
 }
