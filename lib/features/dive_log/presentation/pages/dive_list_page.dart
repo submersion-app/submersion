@@ -1202,6 +1202,8 @@ class DiveListTile extends ConsumerWidget {
         siteName,
         diveName: namedTitle?.name,
       ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: Container(

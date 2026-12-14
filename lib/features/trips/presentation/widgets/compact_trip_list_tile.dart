@@ -71,6 +71,7 @@ class CompactTripListTile extends ConsumerWidget {
       clipBehavior: isUpcoming ? Clip.antiAlias : null,
       onTap: onTap,
       semanticsLabel: '${trip.name}, $dateRangeStr',
+      selected: isSelected,
       wrapInk: (ink) => UpcomingTripStripe(show: isUpcoming, child: ink),
       child: RecordListChevronRow(
         chevronSize: RecordListChevron.compactSize,

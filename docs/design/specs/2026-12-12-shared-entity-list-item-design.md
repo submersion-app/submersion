@@ -34,7 +34,8 @@ keeps the content it shows today.
 - Nothing a user can see changes. Every list, every mode, selected, checked
   and in selection mode, in light, dark and Console, renders pixel for pixel
   as it did before.
-- The semantics of every row stay as they were.
+- The semantics of every row stay as they were, except the deliberate
+  changes listed under Design.
 - A guard test keeps new list rows on the shared frame.
 
 ## Non-goals
@@ -115,6 +116,12 @@ Fixes from code review:
   kinds' rows, rather than the new detailed card.
 - The compact dive center card counts dives from the translations ("1 dive",
   not "1 dives"), a bug already on main.
+- The detailed dive center card reads as one button node with its text, as
+  the compact and dense center rows do.
+- Every row announces the open record as selected: the compact and dense
+  rows of every list and the dive cards now pass the same flag that drives
+  their highlight fill, as the detailed cards and the compact site and buddy
+  rows already did.
 
 `RecordListCard`, the earlier shared card that only dives and tracks used, is
 folded into `EntityListItem`. `RecordCardColors` and

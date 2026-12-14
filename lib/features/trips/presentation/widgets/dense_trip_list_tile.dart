@@ -69,6 +69,7 @@ class DenseTripListTile extends ConsumerWidget {
       color: rowColor,
       onTap: onTap,
       semanticsLabel: '${trip.name}, $dateRangeStr',
+      selected: isSelected,
       wrapInk: (ink) => UpcomingTripStripe(show: isUpcoming, child: ink),
       child: Row(
         children: [

@@ -436,6 +436,8 @@ class CompactDiveListTile extends ConsumerWidget {
         country: labelCountry,
         diveName: namedTitle?.name,
       ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
       padding: EdgeInsets.zero,
       child: Container(
         key: isHighlighted ? const ValueKey('dive_row_highlight') : null,

@@ -46,6 +46,7 @@ class DenseDiveCenterListTile extends StatelessWidget {
       color: rowColor,
       onTap: onTap,
       semanticsLabel: center.name,
+      selected: isSelected,
       child: Row(
         children: [
           SelectionCheckboxSlot(

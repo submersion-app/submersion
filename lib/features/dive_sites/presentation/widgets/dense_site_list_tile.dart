@@ -52,6 +52,7 @@ class DenseSiteListTile extends StatelessWidget {
       color: rowColor,
       onTap: onTap,
       semanticsLabel: name,
+      selected: isSelected || isHighlighted,
       child: Row(
         children: [
           SelectionCheckboxSlot(

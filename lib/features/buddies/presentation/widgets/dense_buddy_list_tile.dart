@@ -49,6 +49,7 @@ class DenseBuddyListTile extends StatelessWidget {
       color: rowColor,
       onTap: onTap,
       semanticsLabel: buddy.name,
+      selected: isSelected || isHighlighted,
       child: Row(
         children: [
           SelectionCheckboxSlot(

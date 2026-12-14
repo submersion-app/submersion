@@ -110,6 +110,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
       color: rowColor,
       onTap: onTap,
       semanticsLabel: item.name,
+      selected: isSelected,
       child: Row(
         children: [
           SelectionCheckboxSlot(

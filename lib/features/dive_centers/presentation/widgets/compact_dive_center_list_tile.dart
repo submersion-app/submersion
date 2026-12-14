@@ -58,6 +58,7 @@ class CompactDiveCenterListTile extends StatelessWidget {
       color: cardColor,
       onTap: onTap,
       semanticsLabel: center.name,
+      selected: isSelected,
       child: RecordListChevronRow(
         chevronSize: RecordListChevron.compactSize,
         chevronColor: secondaryTextColor,
