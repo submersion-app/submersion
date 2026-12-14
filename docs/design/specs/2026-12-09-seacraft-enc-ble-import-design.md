@@ -287,7 +287,12 @@ D12. **Files picked by hand.** The Tracks import accepts a `.dat` (the PC
 software's export) and a `.zip` holding `NNN.DAT` and optionally `NNN.LOC` and
 `NNN.T` (a bundle exported from this app, or files zipped by hand). Both become
 a bundle before storing. A ZIP without the manifest gets its offset resolved
-on import.
+on import. A `.dat` must keep its `NNN.DAT` name (any prefix is fine): its
+records carry no signature and other apps write `.dat` files, so any other
+name is turned away as not a console log rather than imported as route `000`.
+The dive import wizard hands both on to the route review, as it does the CSV:
+it keeps a ZIP of only the console's files whole instead of unpacking it, and
+any other ZIP, even one holding a recording, is unpacked as dive logs.
 
 D13. **The CSV path is unchanged.** CSV import, markers and export behave as
 before.

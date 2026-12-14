@@ -87,6 +87,43 @@ bool isSeacraftEncBundleBytes(Uint8List bytes) =>
     bytes[2] == 0x03 &&
     bytes[3] == 0x04;
 
+/// True when [fileNames], an archive's files, are the console's and nothing
+/// else: one `NNN.DAT`, and at most its `NNN.LOC`, its `NNN.T` and the
+/// manifest, in any folder. macOS's `__MACOSX` copies and hidden files do not
+/// count. For callers that see every kind of ZIP: an archive of other files
+/// that happens to hold a recording is someone else's, not a route.
+bool isSeacraftEncBundleMembers(Iterable<String> fileNames) {
+  String? route;
+  var recordings = 0;
+  for (final name in fileNames) {
+    final segments = name.split(RegExp(r'[/\\]'));
+    if (segments.any((s) => s.startsWith('.') || s == '__MACOSX')) continue;
+    final base = segments.last;
+    if (base == kSeacraftEncManifestName) continue;
+    final match = _memberName.firstMatch(base);
+    if (match == null) return false;
+    if (route != null && route != match.group(1)) return false;
+    route = match.group(1);
+    if (match.group(2)!.toUpperCase() == 'DAT') recordings++;
+  }
+  return recordings == 1;
+}
+
+/// [isSeacraftEncBundleMembers] for a ZIP in memory; false for anything that
+/// is not a readable ZIP.
+bool isSeacraftEncBundleOnly(Uint8List bytes) {
+  if (!isSeacraftEncBundleBytes(bytes)) return false;
+  try {
+    final archive = ZipDecoder().decodeBytes(bytes);
+    return isSeacraftEncBundleMembers([
+      for (final entry in archive)
+        if (entry.isFile) entry.name,
+    ]);
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Reads a bundle: one written by [SeacraftEncBundle.encode], or a ZIP of the
 /// console's files put together by hand.
 ///

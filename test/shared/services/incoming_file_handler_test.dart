@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -321,6 +322,14 @@ void main() {
           }
           expect(
             await receive('logs.zip', renamed),
+            isNot(IncomingFileOutcome.navigateToNavTrackReview),
+          );
+          // Dive logs that happen to hold a recording are dive logs.
+          final logs = Archive()
+            ..add(ArchiveFile.bytes('013.DAT', dat))
+            ..add(ArchiveFile.bytes('dive.uddf', _uddfBytes));
+          expect(
+            await receive('logs.zip', ZipEncoder().encodeBytes(logs)),
             isNot(IncomingFileOutcome.navigateToNavTrackReview),
           );
         },

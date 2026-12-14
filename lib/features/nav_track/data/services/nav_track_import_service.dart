@@ -106,7 +106,9 @@ final _encRouteName = RegExp(
   caseSensitive: false,
 );
 
-/// The console's route number in a file name such as `013.DAT`, or `000`.
+/// The console's route number in a file name such as `013.DAT`, or `000`
+/// without a name ([NavTrackImportService.readFile] turns away a `.dat` whose
+/// name has none).
 String _routeNumberOf(String? fileName) {
   if (fileName == null) return '000';
   final match = _encRouteName.firstMatch(fileName);
@@ -144,11 +146,12 @@ class NavTrackImportService {
       utc.toLocal().timeZoneOffset.inMinutes;
 
   /// Reads [bytes] as a route for import or for an update: a Seacraft ENC
-  /// CSV, a `.dat` (told by [fileName]) or a ZIP bundle. A recording in
-  /// real UTC is put on the dives' wall clock with the offset [dives]
-  /// constrain, otherwise the device's zone at the recording time (D3), and
-  /// kept as a bundle that records that offset. Without [dives], the active
-  /// diver's are read.
+  /// CSV, a `.dat` (told by [fileName], which must be the console's
+  /// `NNN.DAT`; any other `.dat` is not a console log) or a ZIP bundle. A
+  /// recording in real UTC is put on the dives' wall clock with the offset
+  /// [dives] constrain, otherwise the device's zone at the recording time
+  /// (D3), and kept as a bundle that records that offset. Without [dives],
+  /// the active diver's are read.
   ///
   /// The route is kept under [fileName], except a bundle whose name does not
   /// carry its route number: that one becomes `<nnn>.zip`.

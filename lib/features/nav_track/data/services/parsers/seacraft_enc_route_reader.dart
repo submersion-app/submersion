@@ -28,12 +28,14 @@ bool isSeacraftEncConsoleDatName(String fileName) =>
     _consoleDatName.hasMatch(fileName);
 
 /// True when [bytes] picked or received as [fileName] are the console's own
-/// files rather than its CSV: a ZIP holding exactly one recording (as
-/// "Export original files" writes), or a `NNN.DAT` of whole records. Strict
-/// on purpose, for callers that see every kind of file: any other ZIP is
-/// someone else's archive, and other apps write `.dat` files too.
+/// files rather than its CSV: a ZIP of one recording's files and nothing
+/// else (as "Export original files" writes), or a `NNN.DAT` of whole
+/// records. Strict on purpose, for callers that see every kind of file: any
+/// other ZIP is someone else's archive, even one that holds a recording, and
+/// other apps write `.dat` files too.
 bool isSeacraftEncConsoleFile(String fileName, Uint8List bytes) {
   if (isSeacraftEncBundleBytes(bytes)) {
+    if (!isSeacraftEncBundleOnly(bytes)) return false;
     try {
       readSeacraftEncBundle(bytes);
       return true;

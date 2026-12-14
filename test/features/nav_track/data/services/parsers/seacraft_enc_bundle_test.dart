@@ -141,4 +141,44 @@ void main() {
       isFalse,
     );
   });
+
+  group('isSeacraftEncBundleMembers', () {
+    test('takes one recording with its own files, in any folder', () {
+      expect(isSeacraftEncBundleMembers(['013.DAT']), isTrue);
+      expect(
+        isSeacraftEncBundleMembers([
+          'Route 13/013.DAT',
+          'Route 13/013.loc',
+          'Route 13/013.T',
+          kSeacraftEncManifestName,
+          '__MACOSX/Route 13/._013.DAT',
+          'Route 13/.DS_Store',
+        ]),
+        isTrue,
+      );
+    });
+
+    test('turns away an archive of anything else', () {
+      // Someone's dive logs with a recording among them.
+      expect(isSeacraftEncBundleMembers(['013.DAT', 'dive.uddf']), isFalse);
+      expect(isSeacraftEncBundleMembers(['013.DAT', '014.DAT']), isFalse);
+      expect(isSeacraftEncBundleMembers(['013.DAT', '014.LOC']), isFalse);
+      expect(isSeacraftEncBundleMembers(['013.LOC', '013.T']), isFalse);
+      expect(isSeacraftEncBundleMembers(const []), isFalse);
+    });
+
+    test('isSeacraftEncBundleOnly reads the names from the bytes', () {
+      expect(isSeacraftEncBundleOnly(_zip({'013.DAT': dat})), isTrue);
+      expect(
+        isSeacraftEncBundleOnly(
+          _zip({
+            '013.DAT': dat,
+            'dive.uddf': [1],
+          }),
+        ),
+        isFalse,
+      );
+      expect(isSeacraftEncBundleOnly(dat), isFalse);
+    });
+  });
 }

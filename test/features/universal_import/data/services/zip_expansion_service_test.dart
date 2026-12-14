@@ -88,6 +88,16 @@ void main() {
   });
 
   group('expandAll', () {
+    test('passes a console bundle through whole (issue #5586)', () async {
+      final bundle = await writeZip('013.zip', {
+        '013.DAT': List<int>.filled(72, 0),
+        '013.LOC': [1, 2],
+      });
+      final expansion = await service.expandAll([bundle]);
+      expect(expansion.filePaths, [bundle]);
+      expect(expansion.tempDirPaths, isEmpty);
+    });
+
     test('passes non-zip paths through unchanged', () async {
       final plain = p.join(tmp.path, 'dive.zxu');
       await File(plain).writeAsBytes(_zxu());

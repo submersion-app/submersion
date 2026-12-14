@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_dir.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 
 /// Result of expanding a file selection that may contain ZIP archives.
 class ArchiveExpansion {
@@ -93,7 +94,7 @@ class ZipExpansionService {
         filePaths.add(path); // unreadable: let downstream report the error
         continue;
       }
-      if (!isZipBytes(header)) {
+      if (!isZipBytes(header) || await _isConsoleBundle(path)) {
         filePaths.add(path);
         continue;
       }
@@ -114,6 +115,25 @@ class ZipExpansionService {
       skippedEntryCount: skipped,
       tempDirPaths: tempDirs,
     );
+  }
+
+  /// Whether the ZIP at [path] holds a navigation console's files and nothing
+  /// else (issue #5586). That is one route, imported whole by the route
+  /// review: unpacked, its recording would lose its position and settings
+  /// files. Only the archive's directory is read.
+  Future<bool> _isConsoleBundle(String path) async {
+    try {
+      return await withArchiveFile(
+        path,
+        (archive) async => isSeacraftEncBundleMembers([
+          for (final entry in archive)
+            if (entry.isFile) entry.name,
+        ]),
+      );
+    } catch (_) {
+      // Unreadable: expanding it reports why.
+      return false;
+    }
   }
 
   /// Extracts the ZIP archive at [path] to a temp directory and classifies
