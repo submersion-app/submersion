@@ -49,9 +49,9 @@ A dive's page is where you read the dive and where you change it. It opens
 ring fills under your finger, with a vibration that grows as it fills; when it
 is full, the dive opens already unlocked. Let go or move your finger before
 then and nothing happens, and a quick tap still just opens the dive. The same
-hold works in the lists of sites, equipment and sets, buddies,
-certifications, courses, dive centers, documents and species, but not while
-you are selecting rows. With a screen reader, each row offers an **Edit**
+hold works in the lists of sites, trips, equipment and sets, buddies,
+certifications, courses, dive centers, documents, species and tracks, but not
+while you are selecting rows. With a screen reader, each row offers an **Edit**
 action instead.
 
 To leave without saving, tap **Cancel** (or press Esc). If you changed

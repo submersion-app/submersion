@@ -1470,15 +1470,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '$kTracksLocation/gps/:id',
             name: 'gpsTrackDetail',
             onExit: confirmLeaveRecordSitting,
-            builder: (context, state) =>
-                GpsTrackDetailPage(trackId: state.pathParameters['id']!),
+            builder: (context, state) => GpsTrackDetailPage(
+              trackId: state.pathParameters['id']!,
+              openUnlocked: state.uri.queryParameters['mode'] == 'edit',
+            ),
           ),
           GoRoute(
             path: '$kTracksLocation/underwater/:id',
             name: 'underwaterTrackDetail',
             onExit: confirmLeaveRecordSitting,
-            builder: (context, state) =>
-                NavTrackDetailPage(trackId: state.pathParameters['id']!),
+            builder: (context, state) => NavTrackDetailPage(
+              trackId: state.pathParameters['id']!,
+              openUnlocked: state.uri.queryParameters['mode'] == 'edit',
+            ),
           ),
           GoRoute(
             path: '$kTracksLocation/underwater/:id/align',

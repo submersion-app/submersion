@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -29,11 +27,15 @@ class HoldToEdit extends StatefulWidget {
   /// How long the ring takes to fill.
   static const Duration fillTime = Duration(milliseconds: 800);
 
-  /// The ring's outer diameter.
-  static const double ringSize = 64;
+  /// The ring's outer diameter: wide enough that its edge and the fill
+  /// growing towards it stay visible around the finger.
+  static const double ringSize = 160;
 
-  /// The ring's stroke width.
-  static const double ringStroke = 5;
+  /// The stroke of the ring's edge and of the fill's front.
+  static const double ringStroke = 3;
+
+  /// The diameter of the pencil badge at the top of the ring.
+  static const double badgeSize = 28;
 
   /// Finds the ring while it shows.
   static const Key ringKey = ValueKey('hold-to-edit-ring');
@@ -196,8 +198,12 @@ class _HoldToEditState extends State<HoldToEdit>
   }
 }
 
-/// The charging ring: a track, an arc filled to [progress], and the record
-/// pencil in the middle, in the editing colours.
+/// The charging ring: a wide circle whose edge marks the goal, and a fill
+/// that grows from the finger out to that edge, so the progress shows around
+/// the finger whatever covers its middle. A pencil badge at the top says what
+/// a full charge does. All in the record pencil's colours, in the pairs its
+/// contrast tests hold: the glyph on its disc, and against the page the gold
+/// edge in light mode and the yellow fill colour in dark mode.
 class _ChargeRing extends StatelessWidget {
   const _ChargeRing({super.key, required this.progress});
 
@@ -207,10 +213,7 @@ class _ChargeRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final pencil = RecordPencilColors.of(context);
-    // The record pencil's own pairs, which its contrast tests hold: the
-    // glyph on the disc, and against the page the gold ring in light mode
-    // and the yellow disc colour in dark mode.
-    final arc = theme.brightness == Brightness.light
+    final edge = theme.brightness == Brightness.light
         ? pencil.outline
         : pencil.fill;
     return Opacity(
@@ -219,11 +222,26 @@ class _ChargeRing extends StatelessWidget {
       child: CustomPaint(
         painter: _RingPainter(
           progress: progress,
-          disc: pencil.fill,
-          track: theme.colorScheme.outlineVariant,
-          arc: arc,
+          edge: edge,
+          fill: pencil.fill,
         ),
-        child: Center(child: Icon(Icons.edit, color: pencil.onFill)),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            width: HoldToEdit.badgeSize,
+            height: HoldToEdit.badgeSize,
+            decoration: BoxDecoration(
+              color: pencil.fill,
+              shape: BoxShape.circle,
+              border: Border.all(color: pencil.outline),
+            ),
+            child: Icon(
+              Icons.edit,
+              size: HoldToEdit.badgeSize * 0.6,
+              color: pencil.onFill,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -232,45 +250,53 @@ class _ChargeRing extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   const _RingPainter({
     required this.progress,
-    required this.disc,
-    required this.track,
-    required this.arc,
+    required this.edge,
+    required this.fill,
   });
 
   final double progress;
-  final Color disc;
-  final Color track;
-  final Color arc;
+  final Color edge;
+  final Color fill;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final radius = (size.shortestSide - HoldToEdit.ringStroke) / 2;
-    // The disc sits inside the ring with a gap, so the arc stands off it.
+    // The edge runs through the middle of the badge at the top.
+    final radius = (size.shortestSide - HoldToEdit.badgeSize) / 2;
+    // A faint wash over the whole goal, then the fill growing from the
+    // centre, its front drawn firm.
     canvas.drawCircle(
       center,
-      radius - HoldToEdit.ringStroke * 1.5,
-      Paint()..color = disc,
+      radius,
+      Paint()..color = fill.withValues(alpha: 0.12),
     );
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HoldToEdit.ringStroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(center, radius, stroke..color = track);
-    if (progress <= 0) return;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      2 * math.pi * progress,
-      false,
-      stroke..color = arc,
+    if (progress > 0) {
+      final front = radius * progress;
+      canvas.drawCircle(
+        center,
+        front,
+        Paint()..color = fill.withValues(alpha: 0.5),
+      );
+      canvas.drawCircle(
+        center,
+        front,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = HoldToEdit.ringStroke
+          ..color = edge,
+      );
+    }
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = HoldToEdit.ringStroke
+        ..color = edge,
     );
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress ||
-      old.disc != disc ||
-      old.track != track ||
-      old.arc != arc;
+      old.progress != progress || old.edge != edge || old.fill != fill;
 }

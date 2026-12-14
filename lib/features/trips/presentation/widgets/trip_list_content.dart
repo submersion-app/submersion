@@ -22,6 +22,8 @@ import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_str
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
@@ -1000,9 +1002,20 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                             ),
                           )
                         : null,
-                    child: listRow.isSideTrip
-                        ? SideTripIndent(child: selectableTile)
-                        : selectableTile,
+                    child: HoldToEdit(
+                      onEdit:
+                          _isSelectionMode ||
+                              tripWithStats.trip.id == widget.selectedId
+                          ? null
+                          : () => openForEdit(
+                              context,
+                              ref,
+                              '/trips/${tripWithStats.trip.id}',
+                            ),
+                      child: listRow.isSideTrip
+                          ? SideTripIndent(child: selectableTile)
+                          : selectableTile,
+                    ),
                   );
                 },
               ),

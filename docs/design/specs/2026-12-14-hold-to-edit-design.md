@@ -11,7 +11,7 @@ opens. Today editing takes two steps: open the detail page, then unlock it.
 
 ## Where it applies
 
-The ten lists whose detail route opens unlocked with `?mode=edit`
+The lists whose detail route opens unlocked with `?mode=edit`
 (`openUnlocked` in `app_router.dart`; every `/edit` subroute is only a legacy
 redirect to it):
 
@@ -27,6 +27,8 @@ redirect to it):
 | Dive centers | `DiveCenterListTile`, compact, dense | `/dive-centers/:id?mode=edit` |
 | Documents | `DocumentTile` | `/documents/:id?mode=edit` |
 | Species | `SeenSpeciesTile`, `SpeciesCard` | `/species/:id?mode=edit` |
+| Trips | `TripListTile`, compact, dense | `/trips/:id?mode=edit` |
+| Tracks (GPS and underwater) | `GpsTrackListTile`, `NavTrackListRow` | `/tracks/gps/:id?mode=edit`, `/tracks/underwater/:id?mode=edit` |
 
 ## Design
 
@@ -143,3 +145,9 @@ fades in over the first tenth of the fill.
 12. **Equipment assemblies: the tile only.** The hold wraps the tile inside
     `AssemblyRowFrame`, not the frame, so a long press on the fold
     chevron still only folds.
+13. **Trips and tracks too.** Trips already open unlocked with
+    `?mode=edit`. The GPS and underwater track pages edit in place but had
+    no such request; they gain `openUnlocked` through the shared
+    `RecordOpenUnlocked`, as the other record pages have it, and the
+    router passes `?mode=edit` to them. The tracks list keeps no edit pane
+    beside it (the map's info card only shows), so every track row holds.
