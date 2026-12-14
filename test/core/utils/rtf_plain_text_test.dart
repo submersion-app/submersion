@@ -123,6 +123,15 @@ void main() {
       });
     });
 
+    test('leaves out text marked hidden', () {
+      expect(
+        rtfToPlainText(r'{\rtf1 See {\v https://x.test}site}'),
+        'See site',
+      );
+      expect(rtfToPlainText(r'{\rtf1 a \v b\v0 c}'), 'a c');
+      expect(rtfToPlainText(r'{\rtf1 a \v b\plain  c}'), 'a  c');
+    });
+
     test('returns text that is not RTF unchanged', () {
       expect(rtfToPlainText('Just text'), 'Just text');
     });

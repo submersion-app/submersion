@@ -141,23 +141,39 @@ const _symbolWords = {
 
 /// The state a group inherits from its parent and loses at its close.
 class _Group {
-  _Group({
+  const _Group({
     this.skip = false,
+    this.hidden = false,
     this.inFontTable = false,
     this.unicodeSkip = 1,
     this.font,
   });
 
-  bool skip;
-  bool inFontTable;
-  int unicodeSkip;
-  int? font;
+  /// Inside a destination whose content is not text.
+  final bool skip;
 
-  _Group copy() => _Group(
-    skip: skip,
-    inFontTable: inFontTable,
-    unicodeSkip: unicodeSkip,
-    font: font,
+  /// Inside a run marked hidden (`\v`), which a reader does not see.
+  final bool hidden;
+  final bool inFontTable;
+  final int unicodeSkip;
+  final int? font;
+
+  /// Whether text here is part of what the reader sees.
+  bool get visible => !skip && !hidden;
+
+  _Group copyWith({
+    bool? skip,
+    bool? hidden,
+    bool? inFontTable,
+    int? unicodeSkip,
+    int? font,
+    bool clearFont = false,
+  }) => _Group(
+    skip: skip ?? this.skip,
+    hidden: hidden ?? this.hidden,
+    inFontTable: inFontTable ?? this.inFontTable,
+    unicodeSkip: unicodeSkip ?? this.unicodeSkip,
+    font: clearFont ? null : (font ?? this.font),
   );
 }
 
@@ -167,7 +183,7 @@ class _RtfReader {
   final String _rtf;
   final _out = StringBuffer();
   final _stack = <_Group>[];
-  var _group = _Group();
+  var _group = const _Group();
   var _i = 0;
   var _codePage = 1252;
   int? _defaultFont;
@@ -185,8 +201,9 @@ class _RtfReader {
       switch (c) {
         case '{':
           _pendingSkip = 0;
+          // The group starts with its parent's state; immutable, so the
+          // parent's own copy on the stack is never touched.
           _stack.add(_group);
-          _group = _group.copy();
         case '}':
           _pendingSkip = 0;
           if (_stack.isEmpty) return _out.toString();
@@ -208,7 +225,7 @@ class _RtfReader {
       _pendingSkip--;
       return;
     }
-    if (!_group.skip) _out.write(c);
+    if (_group.visible) _out.write(c);
   }
 
   void _control() {
@@ -251,7 +268,7 @@ class _RtfReader {
       case '_':
         _text('\u2011');
       case '*':
-        _group.skip = true;
+        _group = _group.copyWith(skip: true);
       case '\r' || '\n':
         _text('\n');
     }
@@ -267,7 +284,7 @@ class _RtfReader {
       return;
     }
     if (_ignoredDestinations.contains(word)) {
-      _group.skip = true;
+      _group = _group.copyWith(skip: true);
       return;
     }
     final symbol = _symbolWords[word];
@@ -277,25 +294,27 @@ class _RtfReader {
     }
     switch (word) {
       case 'fonttbl':
-        _group
-          ..skip = true
-          ..inFontTable = true;
+        _group = _group.copyWith(skip: true, inFontTable: true);
       case 'ansicpg' when param != null:
         _codePage = param;
       case 'deff':
         _defaultFont = param;
       case 'f':
-        _group.font = param;
+        _group = _group.copyWith(font: param, clearFont: param == null);
+      case 'v':
+        // `\v0` ends a hidden run, `\v` starts one.
+        _group = _group.copyWith(hidden: param != 0);
       case 'plain':
-        _group.font = null;
+        // Resets character formatting: the font, and a hidden run.
+        _group = _group.copyWith(clearFont: true, hidden: false);
       case 'uc' when param != null && param >= 0:
-        _group.unicodeSkip = param;
+        _group = _group.copyWith(unicodeSkip: param);
       case 'u' when param != null:
         // RTF writes a code unit as a signed 16-bit number. Anything that
         // is no character at all is dropped rather than thrown on, so one
         // malformed note cannot stop an import or the v445 upgrade.
         final unit = param < 0 ? param + 0x10000 : param;
-        if (!_group.skip && unit >= 0 && unit <= 0x10ffff) {
+        if (_group.visible && unit >= 0 && unit <= 0x10ffff) {
           _out.writeCharCode(unit);
         }
         _pendingSkip = _group.unicodeSkip;
