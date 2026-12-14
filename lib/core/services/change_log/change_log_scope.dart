@@ -99,10 +99,34 @@ abstract final class ChangeLogScope {
   /// another job's or one a job that died left in the shared row.
   static final _suppressionKey = Object();
 
-  /// The tokens of the suppressions this process holds. The shared row ends
-  /// only when the last one does: a job ending while another still runs
-  /// would otherwise log the rest of the other's body.
-  static final _holders = <Object>{};
+  /// The tokens of the suppressions this process holds, by database. A
+  /// database's shared row ends only when its last one does: a job ending
+  /// while another still runs would otherwise log the rest of the other's
+  /// body. Replaced whole on each change, never changed in place.
+  static Map<AppDatabase, Set<Object>> _holders = const {};
+
+  static Set<Object> _heldOn(AppDatabase db) => _holders[db] ?? const {};
+
+  /// Files [token] as a holder of [db]'s suppression.
+  static void _hold(AppDatabase db, Object token) =>
+      _holders = Map.unmodifiable({
+        ..._holders,
+        db: Set<Object>.unmodifiable({..._heldOn(db), token}),
+      });
+
+  /// Takes [token] off [db]'s holders; true when none is left.
+  static bool _letGo(AppDatabase db, Object token) {
+    final rest = {
+      for (final held in _heldOn(db))
+        if (!identical(held, token)) held,
+    };
+    _holders = Map.unmodifiable({
+      for (final MapEntry(:key, :value) in _holders.entries)
+        if (!identical(key, db)) key: value,
+      if (rest.isNotEmpty) db: Set<Object>.unmodifiable(rest),
+    });
+    return rest.isEmpty;
+  }
 
   /// The operation of the scope running in this zone.
   static String? get currentOperationId => Zone.current[_scopeKey] as String?;
@@ -255,18 +279,17 @@ abstract final class ChangeLogScope {
     // job that died left behind.
     final outer = Zone.current[_suppressionKey];
     final nested =
-        outer != null && _holders.contains(outer) && await _isSuppressed(db);
+        outer != null && _heldOn(db).contains(outer) && await _isSuppressed(db);
     final token = Object();
     final held = !nested && await _suppress(db, lease);
-    if (held) _holders.add(token);
+    if (held) _hold(db, token);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
     Future<void> release() async {
       renewal?.cancel();
       if (!held) return;
-      _holders.remove(token);
-      if (_holders.isEmpty) await _endSuppression(db);
+      if (_letGo(db, token)) await _endSuppression(db);
     }
 
     final T result;

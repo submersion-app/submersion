@@ -184,8 +184,8 @@ void main() {
               isPrimary: Value(primary),
               sourceFormat: const Value('uddf'),
               sourceFileName: Value('$id.uddf'),
-              entryTime: Value(dived),
-              exitTime: Value(dived.add(runtime)),
+              entryTime: Value(entry ?? dived),
+              exitTime: Value((entry ?? dived).add(runtime)),
               duration: Value(runtime.inSeconds),
               maxDepth: Value(depth),
               importedAt: Value(at),
@@ -262,6 +262,7 @@ void main() {
 
   // A start the diver set by hand stays where they put it. The editor
   // writes it to both columns, so it never has the shape the repair reads.
+  // Its sources record it too, so only the stored mark keeps it.
   test('a resync keeps a start set by hand', () async {
     final byHand = DateTime.utc(2026, 12, 13, 8, 50);
     await seedTwoComputerDive(

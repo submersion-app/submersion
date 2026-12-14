@@ -393,6 +393,42 @@ void main() {
     expect((await _context(db))['suppressed_until'], isNull);
   });
 
+  // Each database keeps its own suppression: one held on another database,
+  // the one a storage move left open say, never keeps this one's on.
+  test("a suppression on another database does not keep this one's "
+      'on', () async {
+    final other = createTestDatabase();
+    addTearDown(other.close);
+    final otherStarted = Completer<void>();
+    final otherMayEnd = Completer<void>();
+    final held = ChangeLogScope.suppressed(
+      other,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        otherStarted.complete();
+        await otherMayEnd.future;
+      },
+    );
+    await otherStarted.future;
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'repair',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Repaired'),
+    );
+    await _edit(db, 'After');
+    otherMayEnd.complete();
+    await held;
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+    expect((await _context(other))['suppressed_until'], isNull);
+  });
+
   test('a summary takes the newest event id, so it sorts first', () async {
     await _edit(db, 'Before');
     final newest = (await logEvents(db)).last['id'];
