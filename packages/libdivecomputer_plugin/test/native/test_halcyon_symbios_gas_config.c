@@ -22,7 +22,7 @@
      lists every slot, as before, rather than none; so does an OC list
      whose only slot turned on is a diluent, a slot written twice is listed
      once, and a transmitter ahead of the first depth record already finds
-     the full list;
+     the full list, including a slot written after that transmitter;
    - a slot first seen after the first depth record, never kept aside, is
      listed without a gas switch, as before.
 
@@ -280,6 +280,24 @@ static void test_transmitter_before_depth_finds_the_fallback_list(void) {
     printf("  PASS: a transmitter before depth finds the fallback list\n");
 }
 
+static void test_slot_after_the_fallback_is_listed(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_transmitter(&log, 0);     /* closes the list: every slot */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0, still before depth */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a slot after the fallback is listed\n");
+}
+
 static void test_slot_first_seen_after_depth_lists_without_a_switch(void) {
     log_t log = {{0}, 0};
     put_header(&log, MODE_OC);
@@ -309,6 +327,7 @@ int main(void) {
     test_oc_list_with_only_a_diluent_on_lists_every_slot();
     test_repeated_off_slot_is_listed_once();
     test_transmitter_before_depth_finds_the_fallback_list();
+    test_slot_after_the_fallback_is_listed();
     test_slot_first_seen_after_depth_lists_without_a_switch();
     return 0;
 }
