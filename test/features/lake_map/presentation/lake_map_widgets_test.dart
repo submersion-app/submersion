@@ -58,6 +58,36 @@ void main() {
     expect(find.byKey(const ValueKey('lakeMapAttribution')), findsNothing);
   });
 
+  testWidgets('the imagery credit stands below the depth credit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        child: LakeMapAttribution(
+          sources: [lakeSource('a', 'Survey A')],
+          imageryCredit: '© Imagery Co',
+        ),
+      ),
+    );
+    expect(find.text('Depth data: Survey A'), findsOneWidget);
+    expect(find.text('© Imagery Co'), findsOneWidget);
+  });
+
+  testWidgets('an imagery credit shows without depth sources too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        child: const LakeMapAttribution(
+          sources: [],
+          imageryCredit: '© Imagery Co',
+        ),
+      ),
+    );
+    expect(find.text('© Imagery Co'), findsOneWidget);
+  });
+
   testWidgets('the controls sheet stores a reversed direction', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

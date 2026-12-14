@@ -7,6 +7,8 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
@@ -19,6 +21,10 @@ const _log = LoggerService('lakeTerrain');
 
 /// Reads the bytes of an archive tile, null where the archive has none.
 typedef TileBytesReader = Future<Uint8List?> Function(int z, int x, int y);
+
+/// The map imagery the terrain can drape: a reader for map tile bytes (null
+/// where there is none to have) and the finest zoom it serves.
+typedef LakeImagerySource = ({TileBytesReader read, int maxZoom});
 
 /// The terrain material, built by flutter_scene's material hook from
 /// `assets/materials/lake_terrain.fmat`.
@@ -53,6 +59,10 @@ class _Live {
   /// Null for a tile without data.
   final Node? node;
 
+  /// The map imagery is set on [material]; until then the tile draws its
+  /// depth colours whatever the surface mode.
+  bool hasImagery = false;
+
   /// The tile's terrain material, to restyle it in place.
   final PreprocessedMaterial? material;
 
@@ -67,10 +77,20 @@ class _Live {
 }
 
 class _Ready {
-  _Ready(this.id, this.mesh, this.material);
+  _Ready(this.id, this.mesh, this.material, this.imagery);
   final TileId id;
   final TileMeshData mesh;
   final PreprocessedMaterial material;
+
+  /// The map imagery fetched with the tile, null without.
+  final _Imagery? imagery;
+}
+
+/// A map tile on the GPU and the part of it one terrain tile covers.
+class _Imagery {
+  _Imagery(this.texture, this.ref);
+  final Texture2D texture;
+  final ImageryTileRef ref;
 }
 
 /// Streams the level-of-detail cut of one lake's archive into a [Scene].
@@ -88,6 +108,7 @@ class TerrainStreamer {
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
+    this.imagery,
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
@@ -101,6 +122,9 @@ class TerrainStreamer {
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
   final double exaggeration;
+
+  /// Map tiles for the imagery surface; null draws depth colours only.
+  final LakeImagerySource? imagery;
   final TileMeshPool? pool;
   final int maxInFlight;
   final int applyBudget;
@@ -140,8 +164,20 @@ class TerrainStreamer {
     _look = value;
     for (final live in [..._live.values, ..._dropped.values]) {
       final material = live.material;
-      if (material != null) applyLakeTerrainLook(material.parameters, value);
+      if (material == null) continue;
+      applyLakeTerrainLook(material.parameters, value);
+      _applyImageryMode(live);
     }
+  }
+
+  bool get _wantsImagery => imagery != null && _look.wantsImagery;
+
+  /// The shader's imagery mode for [live]: off until its imagery is there.
+  void _applyImageryMode(_Live live) {
+    live.material?.parameters.setFloat(
+      'imagery_mode',
+      live.hasImagery ? imageryModeOf(_look.surface) : 0,
+    );
   }
 
   bool _showWater = true;
@@ -193,6 +229,7 @@ class TerrainStreamer {
       entry.value.node?.visible = shown;
       entry.value.water?.visible = _waterVisible(entry.key);
     }
+    if (_wantsImagery) _requestImagery();
 
     if (_live.length >= selector.maxLive) return;
     final now = DateTime.now();
@@ -259,8 +296,118 @@ class TerrainStreamer {
     return decodeWithPlatformCodec(bytes);
   }
 
+  /// Drawn tiles still without their imagery (the surface mode changed, or
+  /// the map tile failed earlier) ask for it, a few at a time.
+  void _requestImagery() {
+    final now = DateTime.now();
+    for (final id in _render) {
+      if (_imageryInFlight.length >= maxInFlight) return;
+      final live = _live[id];
+      if (live == null || live.node == null || live.hasImagery) continue;
+      if (_imageryInFlight.contains(id)) continue;
+      final retryAt = _imageryRetryAt[id];
+      if (retryAt != null && now.isBefore(retryAt)) continue;
+      unawaited(_fetchImagery(id));
+    }
+  }
+
+  final Set<TileId> _imageryInFlight = {};
+
+  /// Tiles whose map tile failed, with when to ask again: offline, every
+  /// drawn tile would otherwise ask every frame.
+  final Map<TileId, DateTime> _imageryRetryAt = {};
+
+  Future<void> _fetchImagery(TileId id) async {
+    _imageryInFlight.add(id);
+    try {
+      final result = await _imageryFor(id);
+      if (_disposed) return;
+      final live = _live[id] ?? _dropped[id];
+      if (live == null) return;
+      if (result == null) {
+        _imageryRetryAt[id] = DateTime.now().add(_imageryRetry);
+        return;
+      }
+      _imageryRetryAt.remove(id);
+      _setImagery(live, result);
+    } finally {
+      _imageryInFlight.remove(id);
+    }
+  }
+
+  static const _imageryRetry = Duration(seconds: 30);
+
+  /// Map tiles on the GPU, shared by the terrain tiles below the map's
+  /// finest zoom that drape parts of them. Insertion-ordered LRU; a texture
+  /// a tile still uses stays alive through its material.
+  final Map<TileId, Future<Texture2D?>> _imageryTextures = {};
+  static const _maxImageryTextures = 64;
+
+  /// The imagery for terrain tile [id], null where the map has none or it
+  /// cannot be had right now. Never throws.
+  Future<_Imagery?> _imageryFor(TileId id) async {
+    final source = imagery;
+    if (source == null) return null;
+    final ref = imageryTileFor(id, maxZoom: source.maxZoom);
+    final key = ref.tile;
+    var future = _imageryTextures.remove(key);
+    if (future == null) {
+      future = _loadImageryTexture(source, key);
+      future.then((texture) {
+        if (texture == null && identical(_imageryTextures[key], future)) {
+          _imageryTextures.remove(key);
+        }
+      });
+    }
+    _imageryTextures[key] = future; // most recently used
+    while (_imageryTextures.length > _maxImageryTextures) {
+      _imageryTextures.remove(_imageryTextures.keys.first);
+    }
+    final texture = await future;
+    return texture == null ? null : _Imagery(texture, ref);
+  }
+
+  Future<Texture2D?> _loadImageryTexture(
+    LakeImagerySource source,
+    TileId tile,
+  ) async {
+    try {
+      final bytes = await source.read(tile.z, tile.x, tile.y);
+      if (bytes == null || _disposed) return null;
+      final decoded = await decodeWithPlatformCodec(bytes);
+      if (decoded == null || _disposed) return null;
+      return Texture2D.fromPixels(
+        decoded.rgba,
+        decoded.size,
+        decoded.size,
+        sampling: _tileSampling,
+      );
+    } on Object catch (e) {
+      _log.warning('Lake imagery tile $tile failed', error: e);
+      return null;
+    }
+  }
+
+  void _setImagery(_Live live, _Imagery imagery) {
+    final material = live.material;
+    if (material == null) return;
+    final ref = imagery.ref;
+    material.parameters
+      ..setTexture(
+        'imagery_texture',
+        imagery.texture.gpuTexture,
+        sampler: _tileSampling.toSamplerOptions(),
+      )
+      ..setVec4('imagery_rect', vm.Vector4(ref.u0, ref.v0, ref.scale, 0));
+    live.hasImagery = true;
+    _applyImageryMode(live);
+  }
+
   Future<void> _fetch(TileId id) async {
     _inFlight.add(id);
+    // The map tile loads alongside the terrain, so the tile appears with
+    // its imagery rather than switching over a moment later.
+    final imageryFuture = _wantsImagery ? _imageryFor(id) : null;
     try {
       final source = selector.sourceOf(id);
       final decoded = await _decode(source.archiveTile);
@@ -296,10 +443,11 @@ class TerrainStreamer {
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
+      final imagery = await imageryFuture;
       if (_disposed) return;
       _failed.remove(id);
       _waiting.add(id);
-      _ready.add(_Ready(id, mesh, material));
+      _ready.add(_Ready(id, mesh, material, imagery));
     } on Object catch (e) {
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
@@ -377,7 +525,7 @@ class TerrainStreamer {
     final tris = r.mesh.indices.length ~/ 3;
     stats.vertices += verts;
     stats.triangles += tris;
-    _live[r.id] = _Live(
+    final live = _Live(
       node,
       verts,
       tris,
@@ -386,6 +534,13 @@ class TerrainStreamer {
       waterNode,
       material,
     );
+    final imagery = r.imagery;
+    if (imagery != null) {
+      _setImagery(live, imagery);
+    } else {
+      _applyImageryMode(live);
+    }
+    _live[r.id] = live;
   }
 
   /// Terrain height (local y) under local point (x, z) from the finest live
@@ -448,8 +603,18 @@ class TerrainStreamer {
     _waiting.clear();
     _failed.clear();
     _decoded.clear();
+    _imageryTextures.clear();
+    _imageryRetryAt.clear();
   }
 }
+
+/// The shader's `imagery_mode` for a surface mode (see `lake_terrain.fmat`):
+/// 0 depth colours, 1 imagery everywhere, 2 imagery on the shore only.
+double imageryModeOf(SeascapeSurfaceMode mode) => switch (mode) {
+  SeascapeSurfaceMode.depth => 0,
+  SeascapeSurfaceMode.imagery => 1,
+  SeascapeSurfaceMode.blend => 2,
+};
 
 /// Decodes tile bytes with the platform codec (WebP in 4 to 10 ms on a
 /// phone in the spike, far faster than pure Dart). Returns null for bytes

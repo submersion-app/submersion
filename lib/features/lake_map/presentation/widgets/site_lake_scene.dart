@@ -154,6 +154,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
     final staticMarkers = _markers(overlay);
+    final imagery = ref.watch(lakeImageryClientProvider);
 
     return Stack(
       fit: StackFit.expand,
@@ -164,7 +165,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration',
+                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration'
+                '_${imagery.style.name}',
               ),
               water: water,
               readTile: (z, x, y) => repository.tile(water, z, x, y),
@@ -176,6 +178,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               exaggeration: exaggeration,
               look: look,
+              imagery: (read: imagery.tile, maxZoom: imagery.maxZoom),
               showWater: true,
               paths: paths,
               showPaths:
@@ -214,6 +217,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               sources: manifest == null
                   ? const <LakeSource>[]
                   : lakeSourcesOf(manifest, water),
+              imageryCredit: look.wantsImagery ? imagery.attribution : null,
             ),
           ),
         ],

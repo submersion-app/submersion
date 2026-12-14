@@ -72,6 +72,24 @@ void main() {
       expect(ranged.legendDeepestMeters, 40);
       expect(ranged.rampBands, 0);
     });
+
+    test('takes the surface mode of the appearance', () {
+      for (final mode in SeascapeSurfaceMode.values) {
+        final look = LakeTerrainLook.from(
+          SeascapeAppearance(surfaceMode: mode),
+          contours: true,
+          walls: false,
+          feet: false,
+        );
+        expect(look.surface, mode);
+        expect(look.wantsImagery, mode != SeascapeSurfaceMode.depth);
+      }
+      expect(
+        const LakeTerrainLook(),
+        isNot(const LakeTerrainLook(surface: SeascapeSurfaceMode.imagery)),
+        reason: 'a surface change restyles the tiles',
+      );
+    });
   });
 
   group('LakeOverlayPath.pointAt', () {

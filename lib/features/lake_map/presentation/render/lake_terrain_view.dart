@@ -65,8 +65,9 @@ enum LakeViewStatus { starting, ready, unsupported }
 /// scene and [markers] as widgets over it, built by [markerBuilder] at their
 /// screen position.
 ///
-/// [exaggeration] is built into every tile mesh: a change needs a new view
-/// (give it a key that includes the value). [look], [showWater],
+/// [exaggeration] is built into every tile mesh and [imagery] into the
+/// streamer: a change needs a new view (give it a key that includes them).
+/// [look] (the surface mode too), [showWater],
 /// [showPaths], [paths] and [markers] change in place.
 class LakeTerrainView extends StatefulWidget {
   const LakeTerrainView({
@@ -84,6 +85,7 @@ class LakeTerrainView extends StatefulWidget {
     this.showWater = true,
     this.look = const LakeTerrainLook(),
     this.exaggeration = 1.0,
+    this.imagery,
     this.focus,
     this.insideScrollingPage = false,
   });
@@ -106,6 +108,10 @@ class LakeTerrainView extends StatefulWidget {
   final bool showWater;
   final LakeTerrainLook look;
   final double exaggeration;
+
+  /// Map tiles the terrain drapes when [look] asks for imagery; null keeps
+  /// depth colours. Like [exaggeration], a change needs a new view.
+  final LakeImagerySource? imagery;
 
   /// Where the camera starts, looking at it from the south; null starts over
   /// the whole lake.
@@ -284,6 +290,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       waterLevel: water.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
+      imagery: widget.imagery,
       pool: await widget.pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );

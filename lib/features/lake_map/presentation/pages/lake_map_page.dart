@@ -171,12 +171,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       feet: feet,
     );
     final center = focus?.center;
+    final imagery = ref.watch(lakeImageryClientProvider);
     return Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration',
+            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration'
+            '_${imagery.style.name}',
           ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
@@ -186,6 +188,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           paths: focus?.paths ?? const [],
           look: look,
           exaggeration: exaggeration,
+          imagery: (read: imagery.tile, maxZoom: imagery.maxZoom),
           focus: center == null
               ? null
               : LakeOverlayPoint(
@@ -213,7 +216,12 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           Positioned(
             left: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(child: LakeMapAttribution(sources: sources)),
+            child: SafeArea(
+              child: LakeMapAttribution(
+                sources: sources,
+                imageryCredit: look.wantsImagery ? imagery.attribution : null,
+              ),
+            ),
           ),
         ],
       ],

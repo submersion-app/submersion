@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/features/bathymetry/presentation/terrain_imagery_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/imagery/lake_imagery_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -106,6 +108,16 @@ final lakeMapControlsNotifierProvider =
     NotifierProvider<LakeMapControlsNotifier, LakeMapControls>(
       LakeMapControlsNotifier.new,
     );
+
+/// Map tiles in the diver's map style for the lake terrain's imagery
+/// surface, the style the 3D seascape drapes too. A style change is a new
+/// client (and a new lake view: its key carries the style).
+final lakeImageryClientProvider = Provider.autoDispose<LakeImageryClient>((
+  ref,
+) {
+  final style = ref.watch(settingsProvider.select((s) => s.mapStyle));
+  return LakeImageryClient(ref.watch(terrainImageryHttpClientProvider), style);
+});
 
 /// Worker isolates for lake tile meshes, one pool for the app's lifetime and
 /// every lake view, so switching lakes leaves no idle isolates behind. Two
