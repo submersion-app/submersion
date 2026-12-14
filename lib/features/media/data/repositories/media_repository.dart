@@ -649,14 +649,13 @@ class MediaRepository {
     bool Function(MediaData row, MediaOwners owners)? keepIf,
   }) => _deleteMultipleMedia(ids, keepIf: keepIf);
 
-  /// [deleteMultipleMedia] that also spares every id [spared] returns, read
-  /// inside the same transaction: for a rule that needs its own query, such
-  /// as [mediaAwaitingOwner].
+  /// [deleteMultipleMedia] that spares every id [spared] returns, read
+  /// inside the same transaction: for a rule that needs its own queries,
+  /// such as the orphan sweep's [getSweepableOrphanIds].
   Future<List<String>> deleteMultipleMediaSparing(
     List<String> ids, {
-    required bool Function(MediaData row, MediaOwners owners) keepIf,
     required Future<Set<String>> Function() spared,
-  }) => _deleteMultipleMedia(ids, keepIf: keepIf, spared: spared);
+  }) => _deleteMultipleMedia(ids, spared: spared);
 
   Future<List<String>> _deleteMultipleMedia(
     List<String> ids, {
@@ -701,8 +700,10 @@ class MediaRepository {
         }
         return targets;
       });
-      SyncEventBus.notifyLocalChange();
-      _log.info('Deleted ${ids.length} media items');
+      // What the transaction removed: a row [keepIf] or [spared] kept
+      // changed nothing.
+      if (deleted.isNotEmpty) SyncEventBus.notifyLocalChange();
+      _log.info('Deleted ${deleted.length} media items');
       return deleted;
     } catch (e, stackTrace) {
       _log.error(
@@ -3075,10 +3076,6 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// The rows [mediaAwaitingOwner] names: unlinked, but waiting for an
-  /// owner a sync has not brought yet (issue #5719).
-  Future<Set<String>> getMediaAwaitingOwner() => mediaAwaitingOwner(_db);
-
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
   /// row with no dive and no site has no business in the library, unless
   /// the diver kept it there with no place (`retain_in_library`, issue
@@ -3100,7 +3097,7 @@ class MediaRepository {
       );
     final rows = await query.get();
     if (rows.isEmpty) return const [];
-    final awaiting = await getMediaAwaitingOwner();
+    final awaiting = await mediaAwaitingOwner(_db);
     return [
       for (final r in rows)
         if (!awaiting.contains(r.read(id)!)) r.read(id)!,

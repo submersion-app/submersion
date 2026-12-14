@@ -71,16 +71,13 @@ class MediaDeletionCoordinator {
     undoable: holdRemoteDelete,
   );
 
-  /// [deleteMultipleMedia] for ids chosen earlier (the orphan sweep): a row
-  /// [keepIf] keeps, or whose id [spared] returns, judged inside the
-  /// delete's own transaction (see
+  /// [deleteMultipleMedia] for ids chosen earlier (the orphan sweep): every
+  /// id [spared] returns, read inside the delete's own transaction (see
   /// [MediaRepository.deleteMultipleMediaSparing]), survives.
   Future<void> deleteMultipleMediaSparing(
     List<String> ids, {
-    required bool Function(MediaData row, MediaOwners owners) keepIf,
     required Future<Set<String>> Function() spared,
-  }) =>
-      _delete(ids, const <String, MediaItem>{}, keepIf: keepIf, spared: spared);
+  }) => _delete(ids, const <String, MediaItem>{}, spared: spared);
 
   /// Lets the worker take the intents a held delete queued.
   Future<void> drainHeldDeletes() => _kick('held media delete');
@@ -154,7 +151,8 @@ class MediaDeletionCoordinator {
 
   /// [known] short-circuits the per-id read for callers that already hold
   /// the row; ids absent from it are read back as before. [undoable] is
-  /// handed to the cache purge.
+  /// handed to the cache purge. A caller passes [keepIf] or [spared], not
+  /// both.
   Future<void> _delete(
     List<String> ids,
     Map<String, MediaItem> known, {
@@ -198,7 +196,6 @@ class MediaDeletionCoordinator {
                     )
                   : await _mediaRepository.deleteMultipleMediaSparing(
                       ids,
-                      keepIf: keepIf ?? (_, _) => false,
                       spared: spared,
                     ))
               .toSet();

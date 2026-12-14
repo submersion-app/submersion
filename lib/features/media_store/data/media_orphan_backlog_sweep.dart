@@ -47,10 +47,18 @@ class MediaOrphanBacklogSweep {
         body: () => _coordinator.deleteMultipleMediaSparing(
           ids,
           // A sync between the read above and the delete can link a row,
-          // or name an owner it has not brought yet (issue #5719).
-          keepIf: (row, owners) =>
-              row.retainInLibrary || owners.refs.isNotEmpty,
-          spared: _mediaRepository.getMediaAwaitingOwner,
+          // or name an owner it has not brought yet (issue #5719). The
+          // same query, asked again inside the delete, spares every row it
+          // no longer returns.
+          spared: () async {
+            final still = (await _mediaRepository.getSweepableOrphanIds(
+              olderThan: cutoff,
+            )).toSet();
+            return {
+              for (final id in ids)
+                if (!still.contains(id)) id,
+            };
+          },
         ),
       );
     }

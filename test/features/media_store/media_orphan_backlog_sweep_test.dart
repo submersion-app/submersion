@@ -20,16 +20,21 @@ class _ThrowingMediaRepository extends MediaRepository {
   }
 }
 
-/// Returns the ids a sweep read before the library changed under it.
+/// Answers the sweep's first read with the ids it read before the library
+/// changed under it, and every later one as the library now stands.
 class _StaleMediaRepository extends MediaRepository {
-  _StaleMediaRepository(this._ids);
+  _StaleMediaRepository(this._stale);
 
-  final List<String> _ids;
+  List<String>? _stale;
 
   @override
   Future<List<String>> getSweepableOrphanIds({
     required DateTime olderThan,
-  }) async => _ids;
+  }) async {
+    final stale = _stale;
+    _stale = null;
+    return stale ?? super.getSweepableOrphanIds(olderThan: olderThan);
+  }
 }
 
 void main() {
