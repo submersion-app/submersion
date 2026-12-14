@@ -198,6 +198,67 @@ void main() {
       });
     });
 
+    group('rangeSlider', () {
+      const middle = RangeValues(0.3, 0.7);
+
+      testWidgets('a free range ticks when a thumb arrives at its end', (
+        tester,
+      ) async {
+        final recorded = recordHaptics();
+        final haptics = await hapticsUnder(tester, scopeEnabled: true);
+        final seen = <RangeValues>[];
+
+        haptics.rangeSlider(seen.add, values: middle)!(
+          const RangeValues(0.2, 0.7),
+        );
+        haptics.rangeSlider(seen.add, values: middle)!(
+          const RangeValues(0, 0.7),
+        );
+        haptics.rangeSlider(seen.add, values: middle)!(
+          const RangeValues(0.3, 1),
+        );
+        await tester.pump();
+
+        expect(seen, hasLength(3));
+        expect(recorded, [Haptic.selection, Haptic.selection]);
+      });
+
+      testWidgets('a thumb resting at its end stays quiet', (tester) async {
+        final recorded = recordHaptics();
+        final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+        haptics.rangeSlider((_) {}, values: const RangeValues(0, 0.5))!(
+          const RangeValues(0, 0.6),
+        );
+        await tester.pump();
+
+        expect(recorded, isEmpty);
+      });
+
+      testWidgets('a stepped range ticks on every change', (tester) async {
+        final recorded = recordHaptics();
+        final haptics = await hapticsUnder(tester, scopeEnabled: true);
+        final onChanged = haptics.rangeSlider(
+          (_) {},
+          values: middle,
+          max: 10,
+          stepped: true,
+        )!;
+
+        onChanged(const RangeValues(0.3, 0.8));
+        onChanged(middle);
+        await tester.pump();
+
+        expect(recorded, [Haptic.selection]);
+      });
+
+      testWidgets('a disabled range slider stays disabled', (tester) async {
+        final haptics = await hapticsUnder(tester, scopeEnabled: true);
+
+        expect(haptics.rangeSlider(null, values: middle), isNull);
+      });
+    });
+
     testWidgets('a disabled scope stays silent', (tester) async {
       final recorded = recordHaptics();
       final haptics = await hapticsUnder(tester, scopeEnabled: false);

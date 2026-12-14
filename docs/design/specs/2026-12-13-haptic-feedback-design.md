@@ -100,7 +100,13 @@ Consequences, each intended:
 - **Sliders:** `selection()` per step for sliders with divisions, and at the
   min and max only for continuous sliders, through one helper
   (`AppHaptics.slider`) wrapping the `onChanged` of every `Slider` in the app
-  (65 sites, shared wrappers such as `UnitSlider` included).
+  (65 sites, shared wrappers such as `UnitSlider` included). The two
+  `RangeSlider`s (the connections timeline and a GPS track's range) use
+  `AppHaptics.rangeSlider`, the same rule per thumb.
+- **List scrubber:** the thumb at the edge of the dive list and the media
+  library (`ListScrubber`) confirms when grabbed and ticks with
+  `selection()` as it crosses a boundary of the labels beside its track,
+  and at either end (`ScrubberHaptics`, see decision 18).
 - **Dive computer download:** `selection()` when dives start to arrive
   (the phase turns to downloading), `success()` when complete, `warning()` on
   error, in `DownloadStepWidget`, the one screen that shows a download.
@@ -188,6 +194,14 @@ Cross-examination of the concept against the code (13.12.2026).
     succeeded failed on the pending timer of the second `success()` tap,
     in test files that know nothing about haptics. Tests that check haptics
     wrap their widget in `withHaptics` from `test/support`.
+18. **List scrubber: detents at the labels.** The scrubber ticks when its
+    thumb crosses a boundary of the buckets its track is labelled with (a
+    month or a year by date, a letter by site, a step by depth), not on every
+    slot: on a log of 15,000 dives a tick per dive would be a buzz. Ticks
+    closer than 50 ms are dropped, so a fast sweep over twenty years is a fine
+    rattle; the ends always tick, and the drop adds nothing, since the list
+    already jumps there. Rejected: a tick per slot, and ticks only at the
+    ends, which would say nothing about where the thumb is.
 
 ## Out of scope
 

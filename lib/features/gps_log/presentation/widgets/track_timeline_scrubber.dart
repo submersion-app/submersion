@@ -117,13 +117,18 @@ class _TrackTimelineScrubberState extends ConsumerState<TrackTimelineScrubber> {
             min: min,
             max: max,
             labels: RangeLabels(_label(_low), _label(_high)),
-            onChanged: (v) {
-              setState(() {
-                _low = v.start;
-                _high = v.end;
-              });
-              widget.onChanged(v.start.toInt(), v.end.toInt());
-            },
+            onChanged: AppHaptics.of(context).rangeSlider(
+              (v) {
+                setState(() {
+                  _low = v.start;
+                  _high = v.end;
+                });
+                widget.onChanged(v.start.toInt(), v.end.toInt());
+              },
+              values: RangeValues(_low, _high),
+              min: min,
+              max: max,
+            ),
             onChangeEnd: widget.onChangeEnd == null
                 ? null
                 : (v) => widget.onChangeEnd!(v.start.toInt(), v.end.toInt()),

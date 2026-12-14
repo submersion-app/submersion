@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show RangeValues;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -75,6 +76,28 @@ class AppHaptics {
     return (value) {
       if (stepped || value <= min || value >= max) selection();
       onChanged(value);
+    };
+  }
+
+  /// [onChanged] for a `RangeSlider` showing [values] between [min] and
+  /// [max], ticking as [slider] does for each thumb: on every step when
+  /// [stepped], otherwise when a thumb arrives at its end of the track. The
+  /// thumb held at an end while the other one moves stays quiet. Null stays
+  /// null.
+  ValueChanged<RangeValues>? rangeSlider(
+    ValueChanged<RangeValues>? onChanged, {
+    required RangeValues values,
+    double min = 0,
+    double max = 1,
+    bool stepped = false,
+  }) {
+    if (onChanged == null) return null;
+    return (next) {
+      final arrived =
+          (next.start <= min && values.start > min) ||
+          (next.end >= max && values.end < max);
+      if ((stepped && next != values) || arrived) selection();
+      onChanged(next);
     };
   }
 
