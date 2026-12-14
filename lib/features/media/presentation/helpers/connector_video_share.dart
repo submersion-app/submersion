@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -73,7 +74,7 @@ Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
     } finally {
       await sink.close();
     }
-    return await part.rename(target.path);
+    return await settleShareDownload(part, target);
   } on Object catch (e, stackTrace) {
     _log.warning(
       'Downloading an Immich video to share failed',
@@ -86,5 +87,29 @@ Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
       // Left in the temp folder, which the OS clears.
     }
     return null;
+  }
+}
+
+/// Moves the finished download [part] to [target]. Two shares of one video
+/// at once each download a part of their own, and the second rename can be
+/// refused where a file cannot be replaced (Windows, or a target the first
+/// share's reader holds open): the file already there is then the same
+/// whole original, so it is used and [part] dropped. Anything else rethrows.
+@visibleForTesting
+Future<File> settleShareDownload(
+  File part,
+  File target, {
+  Future<File> Function(File part, String to)? rename,
+}) async {
+  try {
+    return await (rename ?? (part, to) => part.rename(to))(part, target.path);
+  } on FileSystemException {
+    if (!await target.exists() || await target.length() == 0) rethrow;
+    try {
+      await part.delete();
+    } on FileSystemException {
+      // Left in the temp folder, which the OS clears.
+    }
+    return target;
   }
 }

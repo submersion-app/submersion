@@ -119,4 +119,53 @@ void main() {
       expect(await file!.readAsBytes(), [1, 2, 3, 4, 5, 6]);
     }
   });
+
+  // Where a rename cannot replace a file (Windows, a target another share
+  // holds open), the share that finished second must still go out.
+  group('settleShareDownload', () {
+    late Directory temp;
+
+    setUp(() async {
+      temp = await Directory.systemTemp.createTemp('connector_settle_');
+      addTearDown(() => deleteTempDir(temp));
+    });
+
+    Future<File> refused(File part, String to) async =>
+        throw FileSystemException('Cannot rename over an open file', to);
+
+    test('a rename refused because another share completed the file uses '
+        'that file, and drops its own part', () async {
+      final target = File(p.join(temp.path, 'VID_1.mp4'))
+        ..writeAsBytesSync([1, 2, 3]);
+      final part = File(p.join(temp.path, 'VID_1.mp4.x.part'))
+        ..writeAsBytesSync([1, 2, 3]);
+
+      final settled = await settleShareDownload(part, target, rename: refused);
+
+      expect(settled.path, target.path);
+      expect(part.existsSync(), isFalse);
+    });
+
+    test('a rename refused with no complete file there still fails', () async {
+      final target = File(p.join(temp.path, 'VID_1.mp4'));
+      final part = File(p.join(temp.path, 'VID_1.mp4.x.part'))
+        ..writeAsBytesSync([1, 2, 3]);
+
+      await expectLater(
+        settleShareDownload(part, target, rename: refused),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
+
+    test('a rename that works moves the part into place', () async {
+      final target = File(p.join(temp.path, 'VID_1.mp4'));
+      final part = File(p.join(temp.path, 'VID_1.mp4.x.part'))
+        ..writeAsBytesSync([4, 5]);
+
+      final settled = await settleShareDownload(part, target);
+
+      expect(await settled.readAsBytes(), [4, 5]);
+      expect(part.existsSync(), isFalse);
+    });
+  });
 }
