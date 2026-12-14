@@ -72273,6 +72273,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => 'Oldaljárat vége';
 
   @override
+  String get plannerOverhead_node_wayInEnd => 'A befelé út vége';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage, a kijárat része';
   }

@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}：{direction}，{speed}",
   "plannerOverhead_passageName": "通道 {number}（{from} 至 {to}）",
   "plannerOverhead_node_sideEnd": "支道终点",
+  "plannerOverhead_node_wayInEnd": "进入路程终点",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}，属于出口路线",
   "plannerOverhead_sketch_semanticsTurn": "团队在{passage}折返",
   "plannerOverhead_sketch_schematicBent": "示意图。某条通道的航向和长度无法到达其通往的岔口，因此弯折绘制以吻合。",

@@ -69709,6 +69709,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => '脇道の終点';
 
   @override
+  String get plannerOverhead_node_wayInEnd => '往路の終点';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage、出口ルート';
   }

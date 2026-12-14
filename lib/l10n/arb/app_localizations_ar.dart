@@ -73894,6 +73894,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => 'نهاية الممر الجانبي';
 
   @override
+  String get plannerOverhead_node_wayInEnd => 'نهاية طريق الدخول';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage، ضمن الخروج';
   }

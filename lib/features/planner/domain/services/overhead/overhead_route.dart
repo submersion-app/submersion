@@ -39,6 +39,10 @@ const overheadEntranceNode = '';
 /// character, which no label the diver types holds.
 const overheadBendNodePrefix = '\u0000bend';
 
+/// The node where the way in ends: the furthest the team swims before the
+/// exit. The ends of side passages are named after it with a number.
+const overheadWayInEndNode = '\u0000end';
+
 /// One straight piece of depth over time: what a resolved segment is, without
 /// its place in a chain.
 class RouteLeg {
@@ -715,7 +719,7 @@ class OverheadRoute {
         }
       }
     }
-    const endNode = '\u0000end';
+    const endNode = overheadWayInEndNode;
     closePassage(endNode);
     // A route ending on a marker leaves an empty last passage.
     final usable = [

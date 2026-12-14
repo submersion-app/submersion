@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}، {speed}",
   "plannerOverhead_passageName": "الممر {number}، من {from} إلى {to}",
   "plannerOverhead_node_sideEnd": "نهاية الممر الجانبي",
+  "plannerOverhead_node_wayInEnd": "نهاية طريق الدخول",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}، ضمن الخروج",
   "plannerOverhead_sketch_semanticsTurn": "يستدير الفريق في {passage}",
   "plannerOverhead_sketch_schematicBent": "مخطط تخطيطي. اتجاه أحد الممرات وطوله لا يصلان إلى التقاطع الذي يؤدي إليه، لذا يُرسم منحنيًا ليتوافق.",

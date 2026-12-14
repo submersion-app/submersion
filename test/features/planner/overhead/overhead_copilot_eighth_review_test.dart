@@ -101,45 +101,48 @@ void main() {
     expect(back.turnPressureBar, closeTo(170, 1e-6));
   });
 
-  OverheadSketch circuit({required double closing, String to = 'T1'}) =>
-      OverheadSketch.layout(
-        overheadRouteFor(
-          _plan(
-            segments: [
-              _seg('down', 12, 60, 0),
-              _seg('a', 12, 600, 1),
-              _seg('b', 12, 600, 2),
-              _seg('c', 12, 600, 3),
-            ],
-            overhead: PlanOverhead(
-              entrancePassage: const PassageInfo(headingDeg: 0),
-              markers: [
-                const RouteMarker(
-                  id: 'j1',
-                  afterSegmentId: 'a',
-                  kind: RouteMarkerKind.junction,
-                  label: 'T1',
-                  next: PassageInfo(headingDeg: 90),
-                ),
-                RouteMarker(
-                  id: 'j2',
-                  afterSegmentId: 'b',
-                  kind: RouteMarkerKind.junction,
-                  label: 'T2',
-                  next: PassageInfo(headingDeg: closing),
-                ),
-                RouteMarker(
-                  id: 'j3',
-                  afterSegmentId: 'c',
-                  kind: RouteMarkerKind.junction,
-                  label: to,
-                ),
-              ],
+  OverheadSketch circuit({
+    required double? closing,
+    String to = 'T1',
+    bool headed = true,
+  }) => OverheadSketch.layout(
+    overheadRouteFor(
+      _plan(
+        segments: [
+          _seg('down', 12, 60, 0),
+          _seg('a', 12, 600, 1),
+          _seg('b', 12, 600, 2),
+          _seg('c', 12, 600, 3),
+        ],
+        overhead: PlanOverhead(
+          entrancePassage: PassageInfo(headingDeg: headed ? 0 : null),
+          markers: [
+            RouteMarker(
+              id: 'j1',
+              afterSegmentId: 'a',
+              kind: RouteMarkerKind.junction,
+              label: 'T1',
+              next: PassageInfo(headingDeg: headed ? 90 : null),
             ),
-          ),
-        )!,
-        turnSeconds: 660 + 300,
-      );
+            RouteMarker(
+              id: 'j2',
+              afterSegmentId: 'b',
+              kind: RouteMarkerKind.junction,
+              label: 'T2',
+              next: PassageInfo(headingDeg: closing),
+            ),
+            RouteMarker(
+              id: 'j3',
+              afterSegmentId: 'c',
+              kind: RouteMarkerKind.junction,
+              label: to,
+            ),
+          ],
+        ),
+      ),
+    )!,
+    turnSeconds: 660 + 300,
+  );
 
   group('a circuit back to a junction', () {
     OverheadSketch sketch({required double closing, String to = 'T1'}) =>
@@ -158,6 +161,54 @@ void main() {
 
     test('is schematic when a passage loops back to where it left', () {
       expect(sketch(closing: 270, to: 'T2').toScale, isFalse);
+    });
+
+    test('without headings asks for them rather than saying it was bent', () {
+      final drawn = circuit(closing: null, headed: false);
+      expect(drawn.toScale, isFalse);
+      expect(drawn.bentToFit, isFalse);
+    });
+
+    test('stays to scale when the miss is small against the whole circuit', () {
+      // East, south and west 150 m each, the west one 10% long, then north
+      // 120 m to T4 and a 30 m passage back to T1: it misses T1 by 15 m,
+      // half the closing passage but a fortieth of the circuit.
+      RouteMarker at(String id, String after, String label, double? heading) =>
+          RouteMarker(
+            id: id,
+            afterSegmentId: after,
+            kind: RouteMarkerKind.junction,
+            label: label,
+            next: PassageInfo(headingDeg: heading),
+          );
+      final drawn = OverheadSketch.layout(
+        overheadRouteFor(
+          _plan(
+            segments: [
+              _seg('down', 12, 60, 0),
+              _seg('a', 12, 600, 1),
+              _seg('b', 12, 600, 2),
+              _seg('c', 12, 600, 3),
+              _seg('d', 12, 660, 4),
+              _seg('e', 12, 480, 5),
+              _seg('f', 12, 120, 6),
+            ],
+            overhead: PlanOverhead(
+              entrancePassage: const PassageInfo(headingDeg: 0),
+              markers: [
+                at('j1', 'a', 'T1', 90),
+                at('j2', 'b', 'T2', 180),
+                at('j3', 'c', 'T3', 270),
+                at('j4', 'd', 'T4', 0),
+                at('j5', 'e', 'T5', 0),
+                at('j6', 'f', 'T1', null),
+              ],
+            ),
+          ),
+        )!,
+      );
+      expect(drawn.bentToFit, isFalse);
+      expect(drawn.toScale, isTrue);
     });
   });
 
@@ -240,7 +291,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining(RegExp(r'Passage 1, Entrance to .*: Flows out, 3')),
+        find.textContaining(
+          'Passage 1, Entrance to End of the way in: Flows out, 3',
+        ),
         findsOneWidget,
       );
     });

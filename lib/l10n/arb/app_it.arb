@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Passaggio {number}, da {from} a {to}",
   "plannerOverhead_node_sideEnd": "Fine del passaggio laterale",
+  "plannerOverhead_node_wayInEnd": "Fine dell'andata",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, parte dell'uscita",
   "plannerOverhead_sketch_semanticsTurn": "La squadra inverte la rotta in {passage}",
   "plannerOverhead_sketch_schematicBent": "Schematico. Rotta e lunghezza di un passaggio non raggiungono l'incrocio a cui porta, quindi è piegato per adattarsi.",

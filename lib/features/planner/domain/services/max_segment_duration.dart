@@ -190,8 +190,9 @@ bool _hasReadableCylinder(PlanOutcome outcome, BailoutOutcome? bailout) =>
 /// Finds the longest whole-minute duration a segment can take before a gas
 /// limit is reached (#5426): reserve, minimum gas and turn pressure on the
 /// plan's cylinders, on an overhead plan the team's worst case, and on a
-/// loop plan the reserve of every bailout cylinder in the worst case. The whole plan is recomputed for every probe, so the
-/// following segments' gas and the extra decompression count.
+/// loop plan the reserve of every bailout cylinder in the worst case. The
+/// whole plan is recomputed for every probe, so the following segments' gas
+/// and the extra decompression count.
 ///
 /// The probes grow the duration exponentially until one breaks a limit, then
 /// halve the gap: every limit only tightens with a longer segment, so the

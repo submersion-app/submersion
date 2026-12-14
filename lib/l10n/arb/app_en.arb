@@ -41845,6 +41845,7 @@
   "plannerOverhead_passageName": "Passage {number}, {from} to {to}",
   "@plannerOverhead_passageName": {"placeholders": {"number": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
   "plannerOverhead_node_sideEnd": "End of side passage",
+  "plannerOverhead_node_wayInEnd": "End of the way in",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, on the exit",
   "@plannerOverhead_sketch_semanticsOnExit": {"placeholders": {"passage": {"type": "String"}}},
   "plannerOverhead_sketch_semanticsTurn": "The team turns in {passage}",

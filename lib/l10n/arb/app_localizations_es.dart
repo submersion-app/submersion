@@ -72756,6 +72756,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => 'Fin de la galería lateral';
 
   @override
+  String get plannerOverhead_node_wayInEnd => 'Fin de la ida';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage, parte de la salida';
   }

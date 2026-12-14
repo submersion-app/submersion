@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Passagem {number}, de {from} a {to}",
   "plannerOverhead_node_sideEnd": "Fim da passagem lateral",
+  "plannerOverhead_node_wayInEnd": "Fim da ida",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, parte da saída",
   "plannerOverhead_sketch_semanticsTurn": "A equipe retorna em {passage}",
   "plannerOverhead_sketch_schematicBent": "Esquemático. O rumo e o comprimento de uma passagem não chegam à junção a que leva, então ela é dobrada para se encaixar.",

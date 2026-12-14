@@ -72285,6 +72285,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => 'Einde van de zijgang';
 
   @override
+  String get plannerOverhead_node_wayInEnd => 'Einde van de heenweg';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage, deel van de uitgang';
   }

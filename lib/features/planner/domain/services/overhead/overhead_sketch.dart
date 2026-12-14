@@ -182,6 +182,9 @@ class OverheadSketch {
     // Whether every passage swum is drawn where its heading and length put
     // it: a circuit that does not close, or a loop, is bent to fit.
     var asEntered = true;
+    // How long each drawn passage is between the nodes it joins, metres,
+    // to measure a circuit a closing passage completes.
+    final drawnLengths = <({String a, String b, double length})>[];
 
     for (final passage in route.passages) {
       final from = nodes[passage.fromNode] ?? (x: 0.0, y: 0.0);
@@ -214,13 +217,25 @@ class OverheadSketch {
       } else if (existing != null) {
         to = existing;
         if (swum &&
-            !_meets(_towards(from, direction, length), existing, length)) {
+            !_meets(
+              _towards(from, direction, length),
+              existing,
+              length: length,
+              rest: _pathLength(drawnLengths, passage.toNode, passage.fromNode),
+            )) {
           asEntered = false;
         }
       } else {
         to = _towards(from, direction, length);
         nodes[passage.toNode] = to;
         arrival[passage.toNode] = direction;
+      }
+      if (passage.toNode != passage.fromNode) {
+        drawnLengths.add((
+          a: passage.fromNode,
+          b: passage.toNode,
+          length: length,
+        ));
       }
       drawn.add(
         SketchPassage(
@@ -236,33 +251,70 @@ class OverheadSketch {
       );
     }
 
+    // Without a heading on every passage the drawing picks directions of
+    // its own, so a circuit missing its junction says nothing about the
+    // diver's headings: the note asks for headings instead.
+    final headed = route.passages.every(
+      (p) => p.legs.isEmpty || p.info.headingDeg != null,
+    );
     final turnAt = turnSeconds ?? route.wayInSeconds;
     return OverheadSketch(
       nodes: nodes,
       passages: drawn,
       turnPoint: _pointAt(route, drawn, turnAt),
       turnPassageIndex: _pieceAt(route, turnAt)?.step.passage.index,
-      bentToFit: !asEntered,
+      bentToFit: headed && !asEntered,
       // A passage with nothing swum in it, between two markers after one
       // segment, has no heading to give and no length to draw.
       toScale:
-          asEntered &&
-          route.passages.any((p) => p.legs.isNotEmpty) &&
-          route.passages.every(
-            (p) => p.legs.isEmpty || p.info.headingDeg != null,
-          ),
+          asEntered && headed && route.passages.any((p) => p.legs.isNotEmpty),
     );
   }
 
   /// Whether a passage of [length] metres whose heading ends at [drawnEnd]
-  /// meets [node] closely enough to count as drawn to scale. Headings and
-  /// lengths from a pace are estimates, so a circuit closes within a
-  /// quarter of the passage or [_closeMeters], whichever is more.
-  static bool _meets(SketchPoint drawnEnd, SketchPoint node, double length) {
+  /// meets [node] closely enough to count as drawn to scale, [rest] metres
+  /// being the way round the circuit it closes. Headings and lengths from a
+  /// pace are estimates whose errors add up round a circuit, so it closes
+  /// within a quarter of the passage, a tenth of the whole circuit or
+  /// [_closeMeters], whichever is most.
+  static bool _meets(
+    SketchPoint drawnEnd,
+    SketchPoint node, {
+    required double length,
+    required double rest,
+  }) {
     final miss = math.sqrt(
       math.pow(drawnEnd.x - node.x, 2) + math.pow(drawnEnd.y - node.y, 2),
     );
-    return miss <= math.max(_closeMeters, length / 4);
+    final circuit = rest.isFinite ? length + rest : length;
+    return miss <= [_closeMeters, length / 4, circuit / 10].reduce(math.max);
+  }
+
+  /// The shortest way from [from] to [to] along [edges], metres; infinite
+  /// when they do not join.
+  static double _pathLength(
+    List<({String a, String b, double length})> edges,
+    String from,
+    String to,
+  ) {
+    final best = <String, double>{from: 0};
+    final done = <String>{};
+    while (true) {
+      String? node;
+      for (final MapEntry(:key, :value) in best.entries) {
+        if (done.contains(key)) continue;
+        if (node == null || value < best[node]!) node = key;
+      }
+      if (node == null) return double.infinity;
+      if (node == to) return best[node]!;
+      done.add(node);
+      for (final e in edges) {
+        final next = e.a == node ? e.b : (e.b == node ? e.a : null);
+        if (next == null || done.contains(next)) continue;
+        final via = best[node]! + e.length;
+        if (via < (best[next] ?? double.infinity)) best[next] = via;
+      }
+    }
   }
 
   /// The least a circuit may miss its junction by and stay to scale, metres.

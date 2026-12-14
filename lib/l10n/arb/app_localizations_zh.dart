@@ -68161,6 +68161,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_node_sideEnd => '支道终点';
 
   @override
+  String get plannerOverhead_node_wayInEnd => '进入路程终点';
+
+  @override
   String plannerOverhead_sketch_semanticsOnExit(String passage) {
     return '$passage，属于出口路线';
   }

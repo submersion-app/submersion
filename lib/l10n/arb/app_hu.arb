@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "{number}. járat, {from} és {to} között",
   "plannerOverhead_node_sideEnd": "Oldaljárat vége",
+  "plannerOverhead_node_wayInEnd": "A befelé út vége",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, a kijárat része",
   "plannerOverhead_sketch_semanticsTurn": "A csapat itt fordul vissza: {passage}",
   "plannerOverhead_sketch_schematicBent": "Sematikus. Egy járat iránya és hossza nem ér el ahhoz az elágazáshoz, ahová vezet, ezért illeszkedésre hajlítva látható.",

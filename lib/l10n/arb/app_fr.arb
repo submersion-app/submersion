@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage} : {direction}, {speed}",
   "plannerOverhead_passageName": "Galerie {number}, de {from} à {to}",
   "plannerOverhead_node_sideEnd": "Fin de la galerie latérale",
+  "plannerOverhead_node_wayInEnd": "Fin de l'aller",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, sur la sortie",
   "plannerOverhead_sketch_semanticsTurn": "L'équipe fait demi-tour dans {passage}",
   "plannerOverhead_sketch_schematicBent": "Schématique. Le cap et la longueur d'une galerie ne rejoignent pas la jonction où elle mène, elle est donc pliée pour s'ajuster.",

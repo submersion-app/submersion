@@ -20998,6 +20998,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Gang {number}, {from} bis {to}",
   "plannerOverhead_node_sideEnd": "Ende des Seitengangs",
+  "plannerOverhead_node_wayInEnd": "Ende des Hinwegs",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, Teil des Ausgangs",
   "plannerOverhead_sketch_semanticsTurn": "Das Team kehrt in {passage} um",
   "plannerOverhead_sketch_schematicBent": "Schema. Kurs und Länge eines Gangs treffen die Abzweigung nicht, zu der er führt, daher ist er passend gebogen.",

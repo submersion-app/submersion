@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "מעבר {number}, בין {from} לבין {to}",
   "plannerOverhead_node_sideEnd": "סוף מעבר צדדי",
+  "plannerOverhead_node_wayInEnd": "סוף דרך הכניסה",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, חלק מהיציאה",
   "plannerOverhead_sketch_semanticsTurn": "הצוות מסתובב במקטע: {passage}",
   "plannerOverhead_sketch_schematicBent": "סכמטי. הכיוון והאורך של מעבר אינם מגיעים לצומת שאליו הוא מוביל, ולכן הוא מצויר מכופף כדי להתאים.",

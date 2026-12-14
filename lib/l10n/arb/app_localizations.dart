@@ -112970,6 +112970,12 @@ abstract class AppLocalizations {
   /// **'End of side passage'**
   String get plannerOverhead_node_sideEnd;
 
+  /// No description provided for @plannerOverhead_node_wayInEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the way in'**
+  String get plannerOverhead_node_wayInEnd;
+
   /// No description provided for @plannerOverhead_sketch_semanticsOnExit.
   ///
   /// In en, this message translates to:

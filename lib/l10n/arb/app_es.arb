@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Galería {number}, de {from} a {to}",
   "plannerOverhead_node_sideEnd": "Fin de la galería lateral",
+  "plannerOverhead_node_wayInEnd": "Fin de la ida",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, parte de la salida",
   "plannerOverhead_sketch_semanticsTurn": "El equipo da la vuelta en {passage}",
   "plannerOverhead_sketch_schematicBent": "Esquemático. El rumbo y la longitud de una galería no llegan al cruce al que lleva, así que se dibuja doblada para encajar.",

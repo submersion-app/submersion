@@ -20873,6 +20873,7 @@
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Gang {number}, {from} naar {to}",
   "plannerOverhead_node_sideEnd": "Einde van de zijgang",
+  "plannerOverhead_node_wayInEnd": "Einde van de heenweg",
   "plannerOverhead_sketch_semanticsOnExit": "{passage}, deel van de uitgang",
   "plannerOverhead_sketch_semanticsTurn": "Het team keert om in {passage}",
   "plannerOverhead_sketch_schematicBent": "Schematisch. Koers en lengte van een gang komen niet uit bij de splitsing waar hij heen leidt, dus is hij passend gebogen.",
