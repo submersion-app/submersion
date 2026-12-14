@@ -97,42 +97,56 @@ Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
               '${_ownerExists(c, 'NEW.${c.column}')})',
         )
         .join(' OR ');
-    await _replaceTrigger(
-      db,
-      '${fold.itemTable}_owner_fold_i',
-      'AFTER INSERT ON ${fold.itemTable} WHEN $when BEGIN $body END',
-    );
-    await _replaceTrigger(
-      db,
-      '${fold.itemTable}_owner_fold_u',
-      'AFTER UPDATE OF ${present.map((c) => c.column).join(', ')} '
+    await _replaceTriggers(db, {
+      '${fold.itemTable}_owner_fold_i':
+          'AFTER INSERT ON ${fold.itemTable} WHEN $when BEGIN $body END',
+      '${fold.itemTable}_owner_fold_u':
+          'AFTER UPDATE OF ${present.map((c) => c.column).join(', ')} '
           'ON ${fold.itemTable} WHEN $when BEGIN $body END',
-    );
+    });
   }
 }
 
-/// Creates trigger [name] as [definition], replacing one stored with any
-/// other definition. Both database isolates run the open-time backstop, so
-/// two can find the same stale trigger and drop it: the create is IF NOT
-/// EXISTS, and the one that comes second keeps what the first made, which
-/// is the same definition.
-Future<void> _replaceTrigger(
+/// Creates each trigger of [definitions] (name to definition), replacing
+/// the set when any is stored with another definition.
+///
+/// The replacement is one transaction: both database isolates run the
+/// open-time backstop, and a write the other connection commits while a
+/// trigger is dropped, or while only one of the pair is new, would skip the
+/// fold or run the old body. A transaction holds the write lock from its
+/// first drop to its commit, so no other write lands in between. The create
+/// is IF NOT EXISTS, so the isolate that comes second keeps the identical
+/// pair the first made.
+Future<void> _replaceTriggers(
   AppDatabase db,
-  String name,
-  String definition,
+  Map<String, String> definitions,
 ) async {
-  // SQLite stores the statement without its IF NOT EXISTS.
-  final stored = await db
-      .customSelect(
-        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
-        variables: [Variable<String>(name)],
-      )
-      .getSingleOrNull();
-  if (stored?.read<String?>('sql') == 'CREATE TRIGGER $name $definition') {
-    return;
-  }
-  await db.customStatement('DROP TRIGGER IF EXISTS $name');
-  await db.customStatement('CREATE TRIGGER IF NOT EXISTS $name $definition');
+  // SQLite stores a CREATE without its IF NOT EXISTS.
+  final stored = {
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' "
+              'AND name IN (${definitions.keys.map((_) => '?').join(', ')})',
+              variables: [for (final n in definitions.keys) Variable(n)],
+            )
+            .get())
+      r.read<String>('name'): r.read<String?>('sql'),
+  };
+  final current = definitions.entries.every(
+    (e) => stored[e.key] == 'CREATE TRIGGER ${e.key} ${e.value}',
+  );
+  if (current) return;
+  await db.transaction(() async {
+    for (final name in definitions.keys) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $name');
+    }
+    for (final MapEntry(key: name, value: definition) in definitions.entries) {
+      await db.customStatement(
+        'CREATE TRIGGER IF NOT EXISTS $name $definition',
+      );
+    }
+  });
 }
 
 /// Folds every owner column already set into links (the v433 rung, and the

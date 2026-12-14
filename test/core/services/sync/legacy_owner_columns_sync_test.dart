@@ -11,6 +11,7 @@ import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -427,6 +428,49 @@ void main() {
     expect(await rows("SELECT trip_id FROM media WHERE id = 'm2'"), [
       {'trip_id': null},
     ]);
+  });
+
+  // A photo whose owner a sync has not brought yet has no link, but it is
+  // not an orphan: the daily sweep leaves it for the owner to arrive.
+  group('the orphan sweep and a photo awaiting its owner', () {
+    Future<List<String>> sweepable() => MediaRepository().getSweepableOrphanIds(
+      olderThan: DateTime.now().add(const Duration(days: 1)),
+    );
+
+    setUp(() async {
+      await db.customStatement(
+        'INSERT INTO media (id, file_path, created_at, updated_at) '
+        "VALUES ('loose', '/p/loose.jpg', 1, 1)",
+      );
+    });
+
+    test('keeps one whose trip the repair holds', () async {
+      await buildService().debugApplyPayload(
+        payloadOf(
+          SyncData(
+            media: [
+              await legacyRow('media', 'm1', {'tripId': 'later'}),
+            ],
+          ),
+        ),
+      );
+
+      expect(await sweepable(), isNot(contains('m1')));
+      expect(await sweepable(), contains('loose'));
+    });
+
+    // An upgraded install's media.trip_id has no foreign key, so the
+    // column itself is kept rather than held.
+    test('keeps one whose old trip column is kept', () async {
+      await db.customStatement('PRAGMA foreign_keys = OFF');
+      await db.customStatement(
+        "UPDATE media SET trip_id = 'later' WHERE id = 'm1'",
+      );
+      await db.customStatement('PRAGMA foreign_keys = ON');
+
+      expect(await sweepable(), isNot(contains('m1')));
+      expect(await sweepable(), contains('loose'));
+    });
   });
 
   test('a media owner link travels as its own record', () async {

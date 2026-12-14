@@ -19,6 +19,7 @@ import 'package:submersion/features/media/data/repositories/media_owner_link_rep
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/data/services/repair/media_repair_service.dart';
+import 'package:submersion/features/media/data/repositories/media_awaiting_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -3058,8 +3059,9 @@ class MediaRepository {
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
   /// row with no dive and no site has no business in the library, unless
   /// the diver kept it there with no place (`retain_in_library`, issue
-  /// #5122). The age guard only exists so an insert racing this query is
-  /// never caught mid-flight.
+  /// #5122), or a sync is still to bring the owner an older peer named for
+  /// it ([mediaAwaitingOwner], issue #5719). The age guard only exists so
+  /// an insert racing this query is never caught mid-flight.
   Future<List<String>> getSweepableOrphanIds({
     required DateTime olderThan,
   }) async {
@@ -3074,7 +3076,12 @@ class MediaRepository {
             ),
       );
     final rows = await query.get();
-    return rows.map((r) => r.read(id)!).toList();
+    if (rows.isEmpty) return const [];
+    final awaiting = await mediaAwaitingOwner(_db);
+    return [
+      for (final r in rows)
+        if (!awaiting.contains(r.read(id)!)) r.read(id)!,
+    ];
   }
 
   /// Every row with a content hash, grouped by hash, with the facts that
