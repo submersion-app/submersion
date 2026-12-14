@@ -216,7 +216,8 @@ void main() {
         const [9000],
         const [],
       ),
-      throwsA(anything),
+      // Raised reading the base, after the clear: the rollback restores it.
+      throwsA(isA<FileSystemException>()),
     );
 
     expect(await rows('SELECT record_id FROM deletion_log'), [
