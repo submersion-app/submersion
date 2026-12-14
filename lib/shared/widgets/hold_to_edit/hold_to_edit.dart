@@ -25,7 +25,7 @@ class HoldToEdit extends StatefulWidget {
     required this.onEdit,
     required this.child,
     this.delay = holdDelay,
-    this.explicitChildNodes = false,
+    this.cardLabel,
   });
 
   /// How long the finger rests on a list row before the ring appears.
@@ -59,10 +59,11 @@ class HoldToEdit extends StatefulWidget {
   /// How long the finger rests before the ring appears.
   final Duration delay;
 
-  /// Whether what [child] says to a screen reader keeps its own nodes, as a
-  /// record page's card needs (issue #5746), rather than merging into the
-  /// one that carries the Edit action, as a list row reads as one.
-  final bool explicitChildNodes;
+  /// The card's title, for a hold on a record page's card (issue #5746):
+  /// while the card can be held, its Edit action sits on a node of its own
+  /// named after the card, and the card's rows keep their own nodes. Null
+  /// for a list row, which reads as one with its Edit action.
+  final String? cardLabel;
 
   final Widget child;
 
@@ -191,8 +192,11 @@ class _HoldToEditState extends State<HoldToEdit>
     // The same widgets with or without an editor, so turning multi-select on
     // or off keeps every row's state; without one there is no recognizer and
     // no action, and the row behaves as if unwrapped.
+    final cardLabel = onEdit == null ? null : widget.cardLabel;
     return Semantics(
-      explicitChildNodes: widget.explicitChildNodes,
+      container: cardLabel != null,
+      explicitChildNodes: cardLabel != null,
+      label: cardLabel,
       customSemanticsActions: onEdit == null
           ? null
           : {

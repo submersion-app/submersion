@@ -68,8 +68,8 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
     final unlock = RecordEditScope.cardUnlockOf<T>(context);
     final held = HoldToEdit(
       delay: HoldToEdit.cardHoldDelay,
-      // A card's rows read on their own, not as one block.
-      explicitChildNodes: true,
+      // The Edit action named after its card; the rows read on their own.
+      cardLabel: card.title(context),
       onEdit: controller != null && !controller.isUnlocked && unlock != null
           ? () => controller.unlockAndOpen(card.id, unlock)
           : null,

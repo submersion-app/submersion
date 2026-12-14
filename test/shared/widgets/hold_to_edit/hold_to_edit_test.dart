@@ -271,35 +271,67 @@ void main() {
       for (final id in actions) CustomSemanticsAction.getAction(id)?.label,
     ];
     expect(labels, contains('Edit'));
+    // The Edit action stands in for the hold: no long press to trigger it.
+    expect(
+      node.getSemanticsData().hasAction(SemanticsAction.longPress),
+      isFalse,
+    );
 
     semantics.dispose();
   });
 
-  testWidgets("a card's rows keep their own labels for screen readers", (
+  testWidgets("a card's Edit action is its own, and its rows read alone", (
     tester,
   ) async {
+    // Disposed in finally: the end-of-test handle check runs before any
+    // addTearDown callback.
     final semantics = tester.ensureSemantics();
-    Widget card({required bool explicit}) => MaterialApp(
+    Widget cards({String? label}) => MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: HoldToEdit(
-          onEdit: () => edits++,
-          explicitChildNodes: explicit,
-          child: const Column(children: [Text('Cozumel'), Text('Mexico')]),
+        body: Column(
+          children: [
+            HoldToEdit(
+              onEdit: () => edits++,
+              cardLabel: label,
+              child: const Column(children: [Text('Cozumel'), Text('Mexico')]),
+            ),
+            HoldToEdit(
+              onEdit: () {},
+              cardLabel: label == null ? null : 'Other',
+              child: const Text('Elsewhere'),
+            ),
+          ],
         ),
       ),
     );
 
-    await tester.pumpWidget(card(explicit: true));
-    expect(find.bySemanticsLabel('Cozumel'), findsOneWidget);
-    expect(find.bySemanticsLabel('Mexico'), findsOneWidget);
+    try {
+      await tester.pumpWidget(cards(label: 'Location'));
+      expect(find.bySemanticsLabel('Cozumel'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mexico'), findsOneWidget);
+      final node = tester.getSemantics(find.bySemanticsLabel('Location'));
+      final ids = node.getSemanticsData().customSemanticsActionIds ?? [];
+      final edit = ids.singleWhere(
+        (id) => CustomSemanticsAction.getAction(id)?.label == 'Edit',
+      );
+      tester.binding.performSemanticsAction(
+        SemanticsActionEvent(
+          type: SemanticsAction.customAction,
+          viewId: tester.view.viewId,
+          nodeId: node.id,
+          arguments: edit,
+        ),
+      );
+      expect(edits, 1, reason: "the action is this card's, not the other's");
 
-    // A list row's default: the labels merge into the node with the action.
-    await tester.pumpWidget(card(explicit: false));
-    expect(find.bySemanticsLabel('Cozumel'), findsNothing);
-
-    semantics.dispose();
+      // A list row's default: the labels merge into the node with the action.
+      await tester.pumpWidget(cards());
+      expect(find.bySemanticsLabel('Cozumel'), findsNothing);
+    } finally {
+      semantics.dispose();
+    }
   });
 }
