@@ -10,6 +10,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/maps/presentation/widgets/offline_maps_section_header.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/byte_format.dart';
+import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// The Offline Maps page's section for the 3D lake map (issue #5327): the
 /// tiles cached while viewing lakes, and each lake of the lake pack to
@@ -69,9 +70,9 @@ class LakeOfflineSection extends ConsumerWidget {
         else if (manifest.hasError && !manifest.hasValue)
           ListTile(
             title: Text(l10n.lakeMap_error_load),
-            trailing: TextButton(
+            subtitle: TileSubtitleAction(
+              label: l10n.common_action_retry,
               onPressed: () => ref.invalidate(lakePackManifestProvider),
-              child: Text(l10n.common_action_retry),
             ),
           )
         else if (waters.isEmpty)
