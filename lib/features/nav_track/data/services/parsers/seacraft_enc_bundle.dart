@@ -87,27 +87,43 @@ bool isSeacraftEncBundleBytes(Uint8List bytes) =>
     bytes[2] == 0x03 &&
     bytes[3] == 0x04;
 
-/// True when [fileNames], an archive's files, are the console's and nothing
-/// else: one `NNN.DAT`, and at most its `NNN.LOC`, its `NNN.T` and the
-/// manifest, in any folder. macOS's `__MACOSX` copies and hidden files do not
-/// count. For callers that see every kind of ZIP: an archive of other files
-/// that happens to hold a recording is someone else's, not a route.
+/// True when [fileNames], an archive's files, are one route's and nothing
+/// else: one `NNN.DAT`, and at most its `NNN.LOC`, its `NNN.T`, the
+/// manifest and the official app's CSV export of it (`... NNN.DAT.csv`), in
+/// any folder. macOS's `__MACOSX` copies and hidden files do not count. For
+/// callers that see every kind of ZIP: an archive of other files that
+/// happens to hold a recording is someone else's, not a route.
 bool isSeacraftEncBundleMembers(Iterable<String> fileNames) {
-  String? route;
+  final routes = <String>{};
   var recordings = 0;
   for (final name in fileNames) {
-    final segments = name.split(RegExp(r'[/\\]'));
+    // `.` and empty segments are no folder (`./013.DAT`, `/013.DAT`).
+    final segments = [
+      for (final s in name.split(RegExp(r'[/\\]')))
+        if (s.isNotEmpty && s != '.') s,
+    ];
+    if (segments.isEmpty) continue;
     if (segments.any((s) => s.startsWith('.') || s == '__MACOSX')) continue;
     final base = segments.last;
     if (base == kSeacraftEncManifestName) continue;
-    final match = _memberName.firstMatch(base);
-    if (match == null) return false;
-    if (route != null && route != match.group(1)) return false;
-    route = match.group(1);
-    if (match.group(2)!.toUpperCase() == 'DAT') recordings++;
+    final member = _memberName.firstMatch(base);
+    if (member != null) {
+      routes.add(member.group(1)!);
+      if (member.group(2)!.toUpperCase() == 'DAT') recordings++;
+      continue;
+    }
+    final export = _csvExportName.firstMatch(base);
+    if (export == null) return false;
+    routes.add(export.group(1)!);
   }
-  return recordings == 1;
+  return recordings == 1 && routes.length == 1;
 }
+
+/// The official app's CSV export of a recording, `Route <date> NNN.DAT.csv`.
+final _csvExportName = RegExp(
+  r'(?:^|\D)(\d{3})\.dat\.csv$',
+  caseSensitive: false,
+);
 
 /// [isSeacraftEncBundleMembers] for a ZIP in memory; false for anything that
 /// is not a readable ZIP.

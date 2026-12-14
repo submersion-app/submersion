@@ -291,7 +291,8 @@ on import. A `.dat` must keep its `NNN.DAT` name (any prefix is fine): its
 records carry no signature and other apps write `.dat` files, so any other
 name is turned away as not a console log rather than imported as route `000`.
 The dive import wizard hands both on to the route review, as it does the CSV:
-it keeps a ZIP of only the console's files whole instead of unpacking it, and
+it keeps a ZIP of only one route's files (its CSV export may be among them)
+whole instead of unpacking it, and
 any other ZIP, even one holding a recording, is unpacked as dive logs.
 
 D13. **The CSV path is unchanged.** CSV import, markers and export behave as

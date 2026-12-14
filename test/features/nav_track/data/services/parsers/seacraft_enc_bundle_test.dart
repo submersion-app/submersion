@@ -158,6 +158,24 @@ void main() {
       );
     });
 
+    test('takes the route folder with its CSV export, and ./ paths', () {
+      expect(
+        isSeacraftEncBundleMembers([
+          '013.DAT',
+          '013.LOC',
+          'Route 2026.11.03 013.DAT.csv',
+        ]),
+        isTrue,
+      );
+      expect(isSeacraftEncBundleMembers(['./013.DAT', './013.T']), isTrue);
+      // Another route's CSV is another route.
+      expect(
+        isSeacraftEncBundleMembers(['013.DAT', 'Route 014.DAT.csv']),
+        isFalse,
+      );
+      expect(isSeacraftEncBundleMembers(['Route 013.DAT.csv']), isFalse);
+    });
+
     test('turns away an archive of anything else', () {
       // Someone's dive logs with a recording among them.
       expect(isSeacraftEncBundleMembers(['013.DAT', 'dive.uddf']), isFalse);

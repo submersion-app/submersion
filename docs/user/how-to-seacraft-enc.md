@@ -57,7 +57,7 @@ You can always move the route on its alignment page.
 
 ## What is kept
 
-Submersion keeps the console's files exactly as they came, with the route. On the route's page, **Export original files** hands them back as a ZIP. You can also import such a ZIP, or a `.dat` file exported by the Seacraft PC software, with **Import** on the **Tracks** page, with the dive import (which hands it on to the route review), by opening it in Submersion from another app, or by dropping it on the window. A `.dat` file must keep the console's name for it, a three-digit route number such as `013.DAT` (anything in front of the number is fine): other apps write `.dat` files too, and the name is how Submersion tells the console's apart.
+Submersion keeps the console's files exactly as they came, with the route. On the route's page, **Export original files** hands them back as a ZIP. You can also import such a ZIP, or a `.dat` file exported by the Seacraft PC software, with **Import** on the **Tracks** page, with the dive import (which hands it on to the route review when the ZIP holds only one route's files, its CSV export included; any other ZIP it opens as dive logs), by opening it in Submersion from another app, or by dropping it on the window. A `.dat` file must keep the console's name for it, a three-digit route number such as `013.DAT` (anything in front of the number is fine): other apps write `.dat` files too, and the name is how Submersion tells the console's apart.
 
 The time on the console is world time (UTC). Submersion converts it to the time of your dives, using your logged dives where it can and the device's time zone otherwise.
 
