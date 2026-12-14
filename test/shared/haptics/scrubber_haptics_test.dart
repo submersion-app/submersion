@@ -101,7 +101,7 @@ void main() {
       expect(recorded, [Haptic.vibrate, Haptic.light]);
     });
 
-    testWidgets('a boundary right after an entry tick waits for its gap', (
+    testWidgets('a boundary right after an entry pulse still detents', (
       tester,
     ) async {
       final recorded = recordHaptics();
@@ -110,11 +110,57 @@ void main() {
       haptics.moved(8, 9);
       now += const Duration(milliseconds: 20);
       haptics.moved(9, 10);
-      now += ScrubberHaptics.boundaryGap;
-      haptics.moved(19, 20);
       await tester.pump();
 
       expect(recorded, [Haptic.light, Haptic.vibrate]);
+    });
+
+    testWidgets('boundaries closer than their gap pulse instead', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(9, 10);
+      now += const Duration(milliseconds: 60);
+      haptics.moved(19, 20);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate, Haptic.light]);
+    });
+
+    testWidgets('on a fast drag the pulse runs on through the detents', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      // Two boundaries 200 ms apart: fast, so no pause after the second.
+      haptics.moved(9, 10);
+      now += const Duration(milliseconds: 200);
+      haptics.moved(19, 20);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(20, 21);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate, Haptic.vibrate, Haptic.light]);
+    });
+
+    testWidgets('a slow drag pauses again after a fast one', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(9, 10);
+      now += const Duration(milliseconds: 200);
+      haptics.moved(19, 20);
+      // A second later the next boundary is slow again.
+      now += const Duration(seconds: 1);
+      haptics.moved(29, 30);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(30, 31);
+      await tester.pump();
+
+      expect(recorded, List.filled(3, Haptic.vibrate));
     });
 
     testWidgets('a jump over several boundaries gives one detent', (

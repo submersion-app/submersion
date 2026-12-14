@@ -202,8 +202,14 @@ Cross-examination of the concept against the code (13.12.2026).
     40 ms, so a fast drag hums as an even pulse instead of a continuous
     buzz. Crossing a boundary of the buckets its track is labelled with (a
     month or a year by date, a letter by site, a step by depth) gives the
-    firmest single feedback (`detent()`), at most one per 50 ms, and so do
-    both ends; the pulse then pauses for 120 ms so the detent stands clear.
+    firmest single feedback (`detent()`), and so do both ends. How a
+    boundary stands out depends on the pace: crossing boundaries slowly, the
+    pulse pauses for 120 ms after each detent; crossing them faster than one
+    per 400 ms, the pulse runs on through the detents, which then feel like
+    bumps in a hum. Boundaries closer than 120 ms drop their detent and pulse
+    like an entry, so a sweep over many years never becomes an even thumping
+    (on a phone the first pause-always version left only the years to feel
+    on a fast drag).
     The drop adds nothing, since the list already jumps there. Android ranks
     its feedback constants differently from iOS (`mediumImpact` is a weak
     keyboard tap there, `selectionClick` a faint clock tick), so
