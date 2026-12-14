@@ -42,7 +42,8 @@ ignore:
   - "test/**"
   - "integration_test/**"
   # GPU-only renderer code of the 3D lake map (issue #5327): it uploads
-  # meshes and textures through Flutter GPU, which the headless test runner
-  # does not have, so no test can execute it. Its decisions live in pure
-  # classes with their own tests (level of detail, tile meshes, camera).
+  # meshes, lines and textures through Flutter GPU, which the headless test
+  # runner does not have, so no test can execute it. Its decisions live in
+  # pure classes with their own tests (level of detail, tile meshes, camera).
   - "lib/features/lake_map/presentation/render/terrain_streamer.dart"
+  - "lib/features/lake_map/presentation/render/lake_path_layer.dart"

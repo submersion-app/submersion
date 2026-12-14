@@ -70,6 +70,15 @@ void main() {
     expect(c.position.z, closeTo(0, 1e-3));
   });
 
+  test('inside a scrolling page the wheel alone does not zoom', () {
+    final c = camera()..scrollZooms = false;
+    c.handleScroll(-100);
+    expect(c.position, vm.Vector3(0, 100, 0));
+    c.scrollZooms = true;
+    c.handleScroll(-100);
+    expect(c.position.z, greaterThan(0), reason: 'zooms ahead, northwards');
+  });
+
   group('project', () {
     test('a point straight ahead lands in the middle of the view', () {
       final c = camera()..update(1 / 60);
