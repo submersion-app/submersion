@@ -733,5 +733,17 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move. Numbered 443: main holds 442 (#5677).
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
+
+    // v445 (issue #5754): notes a Diving Log import stored as the comment's
+    // RTF source become its plain text (a dive's notes, a site's
+    // description, and buddy, trip, equipment and dive centre notes). Each
+    // is an edit the next sync publishes (its hlc cleared for
+    // backfillMissingHlc), because a device below v445 can still import
+    // RTF, so no device rewrites what it receives. The columns join
+    // changeLogRewrittenColumns with changeLogValuesRewrittenBefore. Data
+    // only, so the floor does not move. Numbered 445: open work (#5737,
+    // #5738) claims 444.
+    if (from < 445) await _repairRtfNotes();
+    if (from < 445) await reportProgress();
   }
 }
