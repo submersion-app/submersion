@@ -8,8 +8,9 @@
 
    The eight records in REPORTER_GAS_LIST are copied byte for byte from the
    reporter's dive 18 (Handset, firmware 2.36.12, binary log version 1.13,
-   CSV format 1.03), whose CSV export reads GAS1 28/0 enabled and GAS2 to GAS5 disabled. Only the
-   flag at offset 5 tells GAS1 from the others; DIL1 carries it too.
+   CSV format 1.03), whose CSV export reads GAS1 28/0 enabled and GAS2 to
+   GAS5 disabled. Only the flag at offset 5 tells GAS1 from the others;
+   DIL1 carries it too.
 
    This test pins:
    - an OC dive keeps only the enabled GAS slots (no diluent);
@@ -22,7 +23,10 @@
      lists every slot, as before, rather than none; so does an OC list
      whose only slot turned on is a diluent, a slot written twice is listed
      once, and a transmitter ahead of the first depth record already finds
-     the full list, including a slot written after that transmitter;
+     the full list, including a slot written after that transmitter, and
+     so does a transmitter ahead of every gas config record;
+   - a gas from an ID_GAS_SWITCH record does not stop the fallback;
+   - a gas switch after the fallback still switches;
    - a slot first seen after the first depth record, never kept aside, is
      listed without a gas switch, as before.
 
@@ -35,14 +39,14 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-
 #include <stdint.h>
+#include <string.h>
 
 #include "libdc_wrapper.h"
 
 #define ID_HEADER 0x01
 #define ID_DEPTH 0x03
+#define ID_GAS_SWITCH 0x02
 #define ID_GAS_TRANSMITTER 0x06
 #define ID_GAS_CONFIG 0x11
 #define HEADER_SIZE 64
@@ -298,6 +302,66 @@ static void test_slot_after_the_fallback_is_listed(void) {
     printf("  PASS: a slot after the fallback is listed\n");
 }
 
+static void test_transmitter_before_any_slot_still_falls_back(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_transmitter(&log, 0);     /* ahead of every gas config record */
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a transmitter before any slot still falls back\n");
+}
+
+static void test_gas_switch_record_does_not_stop_the_fallback(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    const unsigned char gas_switch[] = {ID_GAS_SWITCH, 4, 0x15, 0x00}; /* 21/0 */
+    put(&log, gas_switch, sizeof(gas_switch));
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 3);
+    assert(near(dive.gasmixes[0].oxygen, 0.21));
+    assert(near(dive.gasmixes[1].oxygen, 0.28));
+    assert(near(dive.gasmixes[2].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a gas switch record does not stop the fallback\n");
+}
+
+static void test_switch_after_the_fallback_switches(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+    put_gas(&log, 0, 0x1c, 0, 1); /* start on GAS1 */
+    put_depth(&log, 600);
+    put_gas(&log, 1, 0x32, 0, 1); /* switch to GAS2 */
+    put_depth(&log, 590);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(dive.sample_count == 3);
+    assert(dive.samples[0].gasmix == 0); /* the start switch */
+    assert(dive.samples[2].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a switch after the fallback switches\n");
+}
+
 static void test_slot_first_seen_after_depth_lists_without_a_switch(void) {
     log_t log = {{0}, 0};
     put_header(&log, MODE_OC);
@@ -328,6 +392,9 @@ int main(void) {
     test_repeated_off_slot_is_listed_once();
     test_transmitter_before_depth_finds_the_fallback_list();
     test_slot_after_the_fallback_is_listed();
+    test_transmitter_before_any_slot_still_falls_back();
+    test_gas_switch_record_does_not_stop_the_fallback();
+    test_switch_after_the_fallback_switches();
     test_slot_first_seen_after_depth_lists_without_a_switch();
     return 0;
 }
