@@ -1,3 +1,4 @@
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
@@ -18,9 +19,24 @@ final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
     apiClient: () async =>
         lightroom == null ? null : ref.read(lightroomApiClientProvider),
     catalogId: () async => lightroom?.accountIdentifier,
-    cache: () => ref
-        .read(mediaStoreRuntimeProvider.future)
-        .then((runtime) => runtime?.cache),
+    // The cache the store runtime would hand over, opened here: the runtime
+    // is built over the registry, this resolver among it, so asking it is a
+    // provider reading one that depends on it, and Riverpod refuses every
+    // such read with a CircularDependencyError. As with the runtime's, only
+    // on a device attached to a store, and never in a browser. A cache that
+    // cannot open only costs the caching: the fetch goes ahead without it.
+    cache: () async {
+      if (ref.read(deviceCapabilitiesProvider).isBrowser) return null;
+      try {
+        final attached = await ref
+            .read(mediaStoreAttachStateProvider)
+            .attachedStoreId();
+        if (attached == null) return null;
+        return await openMediaCacheStore(mediaCachePrefsOrNull(ref));
+      } on Object {
+        return null;
+      }
+    },
     immichAccountIds: ref.watch(immichAccountIdsProvider),
     immichSignedInIds: ref.watch(immichSignedInIdsProvider).value ?? const {},
     immichClient: (accountId) async {
