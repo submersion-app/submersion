@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
+import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
@@ -94,6 +95,14 @@ bool _isMultiGas(TankConfigurationDive dive) {
 /// dive (no profile, no switches, no drops) breathed every cylinder it
 /// lists, since nothing else says otherwise; a recorded dive with no switch
 /// stayed on its starting gas.
+///
+/// A cylinder the diver added by hand to a downloaded dive counts too
+/// (issue #5730): the computer never knew of it, so its missing switch says
+/// nothing, and the diver logged it because it was carried to be breathed.
+/// Its pressures alone can say otherwise, when both are logged and did not
+/// drop. A dive is downloaded when one of its cylinders carries the
+/// computer's stamp; with none (a file import, a download from before the
+/// stamp), a hand-added cylinder cannot be told apart from the computer's.
 List<DiveTank> _breathed(TankConfigurationDive dive) {
   final tanks = dive.tanks;
   if (tanks.isEmpty) return const [];
@@ -116,8 +125,18 @@ List<DiveTank> _breathed(TankConfigurationDive dive) {
       ? first.tankId
       : sacReferenceTankOf(tanks)!.id;
   final switched = {for (final s in switches) s.tankId};
+  final downloaded = tanks.any(isComputerRecordedTank);
+  bool addedByHand(DiveTank t) {
+    if (!downloaded || isComputerRecordedTank(t)) return false;
+    return t.startPressure == null || t.endPressure == null;
+  }
+
   return [
     for (final t in tanks)
-      if (dropped(t) || switched.contains(t.id) || t.id == startingId) t,
+      if (dropped(t) ||
+          switched.contains(t.id) ||
+          t.id == startingId ||
+          addedByHand(t))
+        t,
   ];
 }

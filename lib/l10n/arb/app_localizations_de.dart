@@ -69691,7 +69691,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt oder ihr Druck sinkt, und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
+      'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt, ihr Druck sinkt oder sie einem heruntergeladenen Tauchgang von Hand hinzugefügt wurde (außer Anfangs- und Enddruck sind gleich), und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
 
   @override
   String get info_insights_sacRecords_summary =>

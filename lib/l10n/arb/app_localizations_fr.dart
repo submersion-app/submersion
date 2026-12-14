@@ -69969,7 +69969,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne ou si sa pression baisse, et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
+      'Compte les plongées où deux mélanges différents ont été respirés en circuit ouvert. Un bloc compte comme respiré si la plongée commence sur lui, si un changement de gaz le désigne, si sa pression baisse ou s\'il a été ajouté à la main à une plongée téléchargée (sauf si ses pressions de début et de fin sont égales), et sur une plongée sans profil, changement de gaz ni baisse de pression, tous les blocs comptent.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -20080,7 +20080,7 @@
   "info_insights_gasMix_summary": "Quantos mergulhos usaram cada mistura como gás de fundo.",
   "info_insights_tankConfig_summary": "Como os cilindros estavam configurados em cada mergulho. Cada linha é contada a partir dos papéis registados dos cilindros, exceto que a linha Rebreather também conta mergulhos com um rebreather como modo de mergulho e a linha Vários gases conta as misturas respiradas.",
   "info_insights_tankConfig_decoGasBody": "Conta os mergulhos que levavam um cilindro com o papel Deco, respirado ou não.",
-  "info_insights_tankConfig_multiGasBody": "Conta os mergulhos em que duas misturas diferentes foram respiradas em circuito aberto. Um cilindro conta como respirado se o mergulho começa com ele, se uma troca de gás o indica ou se sua pressão cai, e num mergulho sem perfil, troca de gás ou queda de pressão contam todos os cilindros.",
+  "info_insights_tankConfig_multiGasBody": "Conta os mergulhos em que duas misturas diferentes foram respiradas em circuito aberto. Um cilindro conta como respirado se o mergulho começa com ele, se uma troca de gás o indica, se sua pressão cai ou se foi adicionado à mão a um mergulho baixado (a menos que as pressões inicial e final coincidam), e num mergulho sem perfil, troca de gás ou queda de pressão contam todos os cilindros.",
   "info_insights_sacRecords_summary": "Os mergulhos com o consumo de gás mais baixo e mais alto do intervalo.",
   "info_insights_ascentDescent_summary": "Velocidade média a descer e a subir, calculada a partir dos perfis.",
   "info_insights_verticalDistance_maxDepthsSummary": "Cada mergulho conta direto até a profundidade máxima e direto de volta, ignorando qualquer mudança de profundidade pelo caminho. Um mergulho sem profundidade máxima não é contado.",
