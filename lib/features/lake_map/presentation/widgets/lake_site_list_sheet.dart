@@ -15,6 +15,7 @@ Future<DiveSite?> showLakeSiteListSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (context) => LakeSiteListSheet(sites: sites),
 );
 
