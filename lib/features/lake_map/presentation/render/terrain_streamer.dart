@@ -108,12 +108,13 @@ class TerrainStreamer {
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
-    this.imagery,
+    LakeImagerySource? imagery,
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
     this.maxDropped = 120,
-  }) : _look = look;
+  }) : _look = look,
+       _imagery = imagery;
 
   final Scene scene;
   final TerrainLodSelector selector;
@@ -123,8 +124,23 @@ class TerrainStreamer {
   final double waterLevel;
   final double exaggeration;
 
-  /// Map tiles for the imagery surface; null draws depth colours only.
-  final LakeImagerySource? imagery;
+  LakeImagerySource? _imagery;
+
+  /// Map tiles for the imagery surface; null draws depth colours only. A
+  /// new source (another map style) takes the imagery off every tile, which
+  /// then asks the new one, without fetching or meshing the terrain again.
+  LakeImagerySource? get imagery => _imagery;
+  set imagery(LakeImagerySource? value) {
+    if (value == _imagery) return;
+    _imagery = value;
+    _imageryTextures.clear();
+    _imageryRetryAt.clear();
+    for (final live in [..._live.values, ..._dropped.values]) {
+      live.hasImagery = false;
+      _applyImageryMode(live);
+    }
+  }
+
   final TileMeshPool? pool;
   final int maxInFlight;
   final int applyBudget;
@@ -337,6 +353,29 @@ class TerrainStreamer {
 
   static const _imageryRetry = Duration(seconds: 30);
 
+  /// How long a new terrain tile waits for its map tile, so it usually
+  /// appears with its imagery rather than switching over a moment later.
+  /// Never longer: on a slow or hanging connection the terrain (perhaps
+  /// from an offline lake) must not wait for the map.
+  static const _imageryWait = Duration(milliseconds: 800);
+
+  /// The imagery for a new terrain tile if it arrives within
+  /// [_imageryWait]. One still on its way is picked up by [_requestImagery]
+  /// once the tile is drawn; one that failed waits for the retry.
+  Future<_Imagery?> _imageryAtOnce(TileId id) async {
+    final result = await Future.any([
+      _imageryFor(id).then((imagery) => (done: true, imagery: imagery)),
+      Future.delayed(
+        _imageryWait,
+        () => (done: false, imagery: null as _Imagery?),
+      ),
+    ]);
+    if (result.done && result.imagery == null) {
+      _imageryRetryAt[id] = DateTime.now().add(_imageryRetry);
+    }
+    return result.imagery;
+  }
+
   /// Map tiles on the GPU, shared by the terrain tiles below the map's
   /// finest zoom that drape parts of them. Insertion-ordered LRU; a texture
   /// a tile still uses stays alive through its material.
@@ -364,7 +403,9 @@ class TerrainStreamer {
       _imageryTextures.remove(_imageryTextures.keys.first);
     }
     final texture = await future;
-    return texture == null ? null : _Imagery(texture, ref);
+    // A map tile of a source swapped out meanwhile must not land.
+    if (texture == null || source != _imagery) return null;
+    return _Imagery(texture, ref);
   }
 
   Future<Texture2D?> _loadImageryTexture(
@@ -405,9 +446,6 @@ class TerrainStreamer {
 
   Future<void> _fetch(TileId id) async {
     _inFlight.add(id);
-    // The map tile loads alongside the terrain, so the tile appears with
-    // its imagery rather than switching over a moment later.
-    final imageryFuture = _wantsImagery ? _imageryFor(id) : null;
     try {
       final source = selector.sourceOf(id);
       final decoded = await _decode(source.archiveTile);
@@ -443,7 +481,7 @@ class TerrainStreamer {
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
-      final imagery = await imageryFuture;
+      final imagery = _wantsImagery ? await _imageryAtOnce(id) : null;
       if (_disposed) return;
       _failed.remove(id);
       _waiting.add(id);
@@ -565,6 +603,7 @@ class TerrainStreamer {
   }
 
   void _remove(TileId id) {
+    _imageryRetryAt.remove(id);
     final live = _live.remove(id);
     if (live == null) return;
     if (live.water != null) scene.remove(live.water!);

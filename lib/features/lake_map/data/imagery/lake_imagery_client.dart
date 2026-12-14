@@ -13,11 +13,20 @@ import 'package:submersion/core/constants/map_tile_config.dart';
 /// same time. A tile that fails (offline, an HTTP error) is not kept: the
 /// terrain shows its depth colours there and the next ask tries again.
 class LakeImageryClient {
-  LakeImageryClient(this._client, this.style, {this.maxCached = 256});
+  LakeImageryClient(
+    this._client,
+    this.style, {
+    this.maxCached = 256,
+    this.timeout = const Duration(seconds: 15),
+  });
 
   final http.Client _client;
   final MapStyle style;
   final int maxCached;
+
+  /// A request that has not answered by then counts as failed, so a hanging
+  /// connection frees its place for the next tile.
+  final Duration timeout;
 
   /// Insertion-ordered LRU; a running fetch is in it too.
   final Map<String, Future<Uint8List?>> _tiles = {};
@@ -49,10 +58,12 @@ class LakeImageryClient {
 
   Future<Uint8List?> _fetch(int z, int x, int y) async {
     try {
-      final response = await _client.get(
-        Uri.parse(MapTileConfig.tileUrl(style, z, x, y)),
-        headers: const {'User-Agent': 'app.submersion'},
-      );
+      final response = await _client
+          .get(
+            Uri.parse(MapTileConfig.tileUrl(style, z, x, y)),
+            headers: const {'User-Agent': 'app.submersion'},
+          )
+          .timeout(timeout);
       if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
         return null;
       }

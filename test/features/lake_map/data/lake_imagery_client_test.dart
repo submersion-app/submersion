@@ -71,6 +71,21 @@ void main() {
     expect(requests, 3);
   });
 
+  test('a request that hangs counts as failed after the timeout', () async {
+    var requests = 0;
+    final client = LakeImageryClient(
+      MockClient((request) {
+        requests++;
+        return Completer<http.Response>().future; // never answers
+      }),
+      MapStyle.openStreetMap,
+      timeout: const Duration(milliseconds: 50),
+    );
+    expect(await client.tile(14, 1, 2), isNull);
+    expect(await client.tile(14, 1, 2), isNull);
+    expect(requests, 2, reason: 'not kept: asked again');
+  });
+
   test('an empty answer counts as no tile', () async {
     final client = LakeImageryClient(
       MockClient((request) async => http.Response.bytes(const [], 200)),

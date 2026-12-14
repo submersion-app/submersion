@@ -165,8 +165,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration'
-                '_${imagery?.style.name}',
+                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration',
               ),
               water: water,
               readTile: (z, x, y) => repository.tile(water, z, x, y),

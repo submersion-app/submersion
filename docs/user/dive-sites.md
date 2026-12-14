@@ -204,7 +204,7 @@ For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D,
 | **Imagery** | The map | The map |
 | **Blend** | Depth colours | The map |
 
-The map is your basemap (Street Map, Topographic or Satellite). Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
+The map is your basemap (Street Map, Topographic or Satellite). Steep slopes keep their depth and land colours, since a map seen from above would be stretched into streaks there. Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
 
 **Offline:** **Settings > Data > Offline maps** has a **3D lake map** section: download a lake to view it without a connection, update or remove an offline copy, and delete the lake tiles kept from viewing. The map imagery is not part of an offline lake.
 

@@ -208,8 +208,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration'
-            '_${imagery?.style.name}',
+            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration',
           ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
