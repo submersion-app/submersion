@@ -85,7 +85,7 @@ class SpatialSitePage extends ConsumerWidget {
         playbackContext: DivePlaybackContext(diveId),
       ),
     );
-    if (lakeMapOffered) {
+    if (ref.watch(lakeMapOfferedProvider)) {
       final lakeAsync = ref.watch(siteLakeProvider(siteId));
       if (!lakeAsync.hasSettled) {
         return Scaffold(

@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('from its zoom on, tapping a lake opens it', (tester) async {
     final opened = await pumpMap(tester, 11);
-    expect(find.byType(PolygonLayer<String>), findsOneWidget);
+    expect(find.byType(PolygonLayer<String>), findsNWidgets(2));
     await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
     await tester.pumpAndSettle();
     expect(opened, ['ch-test']);

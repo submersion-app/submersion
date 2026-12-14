@@ -221,7 +221,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   @override
   Widget build(BuildContext context) {
     LakeWater? lake;
-    if (lakeMapOffered && !_lakeUnsupported) {
+    if (ref.watch(lakeMapOfferedProvider) && !_lakeUnsupported) {
       final lakeAsync = ref.watch(siteLakeProvider(widget.siteId));
       // Waiting for the lake before building the seascape: it would be
       // thrown away for a site in a lake.

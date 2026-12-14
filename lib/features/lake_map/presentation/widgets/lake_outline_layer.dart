@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
@@ -30,10 +31,15 @@ class LakeOutlineLayer extends ConsumerStatefulWidget {
 class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   final LayerHitNotifier<String> _hit = ValueNotifier(null);
 
-  /// The polygons of the last locator and colour, rebuilt only when either
-  /// changes: the layer rebuilds on every camera move, and the outlines hold
-  /// thousands of points.
-  ({LakeLocator locator, Color color, List<Polygon<String>> polygons})? _built;
+  /// The polygons of the last locator, rebuilt only when it changes: the
+  /// layer rebuilds on every camera move, and the outlines hold thousands of
+  /// points. The first list draws the light halo, the second the lakes.
+  ({
+    LakeLocator locator,
+    List<Polygon<String>> halo,
+    List<Polygon<String>> lakes,
+  })?
+  _built;
 
   @override
   void dispose() {
@@ -41,32 +47,47 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
     super.dispose();
   }
 
-  List<Polygon<String>> _polygons(LakeLocator locator, Color color) {
+  ({List<Polygon<String>> halo, List<Polygon<String>> lakes}) _polygons(
+    LakeLocator locator,
+  ) {
     final built = _built;
-    if (built != null &&
-        identical(built.locator, locator) &&
-        built.color == color) {
-      return built.polygons;
+    if (built != null && identical(built.locator, locator)) {
+      return (halo: built.halo, lakes: built.lakes);
     }
-    final polygons = [
-      for (final outline in locator.outlines)
-        for (final polygon in outline.polygons)
+    final halo = <Polygon<String>>[];
+    final lakes = <Polygon<String>>[];
+    for (final outline in locator.outlines) {
+      for (final polygon in outline.polygons) {
+        final points = [
+          for (final p in polygon.outer) LatLng(p.latitude, p.longitude),
+        ];
+        final holes = [
+          for (final hole in polygon.holes)
+            [for (final p in hole) LatLng(p.latitude, p.longitude)],
+        ];
+        // Fixed colours: the map tiles under them do not follow the theme.
+        halo.add(
           Polygon<String>(
-            points: [
-              for (final p in polygon.outer) LatLng(p.latitude, p.longitude),
-            ],
-            holePointsList: [
-              for (final hole in polygon.holes)
-                [for (final p in hole) LatLng(p.latitude, p.longitude)],
-            ],
-            color: color.withValues(alpha: 0.12),
-            borderColor: color.withValues(alpha: 0.7),
+            points: points,
+            holePointsList: holes,
+            borderColor: MapTrackColors.halo,
+            borderStrokeWidth: 3.5,
+          ),
+        );
+        lakes.add(
+          Polygon<String>(
+            points: points,
+            holePointsList: holes,
+            color: MapTrackColors.lakeOutline.withValues(alpha: 0.15),
+            borderColor: MapTrackColors.lakeOutline,
             borderStrokeWidth: 1.5,
             hitValue: outline.waterId,
           ),
-    ];
-    _built = (locator: locator, color: color, polygons: polygons);
-    return polygons;
+        );
+      }
+    }
+    _built = (locator: locator, halo: halo, lakes: lakes);
+    return (halo: halo, lakes: lakes);
   }
 
   @override
@@ -76,7 +97,16 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
     if (locator == null || zoom < LakeOutlineLayer.minZoom) {
       return const SizedBox.shrink();
     }
-    final polygons = _polygons(locator, Theme.of(context).colorScheme.primary);
+    final polygons = _polygons(locator);
+    return Stack(
+      children: [
+        IgnorePointer(child: PolygonLayer<String>(polygons: polygons.halo)),
+        _tappable(context, polygons.lakes),
+      ],
+    );
+  }
+
+  Widget _tappable(BuildContext context, List<Polygon<String>> polygons) {
     return MouseRegion(
       // Only over a lake: the rest of the map keeps its own cursor.
       hitTestBehavior: HitTestBehavior.deferToChild,

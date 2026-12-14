@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The 3D lake map is built behind a compile-time flag while it is new
 /// (issue #5327): `flutter run --dart-define=LAKE_MAP=true`.
@@ -9,3 +10,7 @@ const lakeMapFlag = bool.fromEnvironment('LAKE_MAP');
 /// Flutter GPU is told so by the page itself, when the renderer fails to
 /// start.
 bool get lakeMapOffered => lakeMapFlag && !kIsWeb;
+
+/// [lakeMapOffered] for widgets that decide on it at runtime, so a test can
+/// switch the lake map on without the compile-time flag.
+final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
