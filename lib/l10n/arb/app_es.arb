@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "Datos dañados. Inténtalo de nuevo.",
   "seacraftEnc_download_failedNoAnswer": "La consola dejó de responder.",
   "seacraftEnc_download_failedConnection": "Se perdió la conexión.",
-  "seacraftEnc_download_recordedAt": "Grabada el {date}"
+  "seacraftEnc_download_recordedAt": "Grabada el {date}",
+  "diveDetailSection_incidents_name": "Casi incidentes",
+  "diveDetailSection_incidents_description": "Casi incidentes de la inmersión, por categoría y gravedad",
+  "diveIncidents_empty": "No hay casi incidentes vinculados a esta inmersión.",
+  "diveIncidents_contributingFactors": "Qué contribuyó",
+  "diveIncidents_lessonsLearned": "Qué ayudaría la próxima vez"
 }

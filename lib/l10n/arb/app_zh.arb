@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "数据损坏，请重试。",
   "seacraftEnc_download_failedNoAnswer": "控制台已停止响应。",
   "seacraftEnc_download_failedConnection": "连接已断开。",
-  "seacraftEnc_download_recordedAt": "记录于 {date}"
+  "seacraftEnc_download_recordedAt": "记录于 {date}",
+  "diveDetailSection_incidents_name": "未遂事件",
+  "diveDetailSection_incidents_description": "本次潜水的未遂事件，按类别和严重程度显示",
+  "diveIncidents_empty": "此潜水没有关联的未遂事件。",
+  "diveIncidents_contributingFactors": "促成因素",
+  "diveIncidents_lessonsLearned": "下次有帮助的做法"
 }

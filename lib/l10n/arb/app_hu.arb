@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "Sérült adatok. Próbálja újra.",
   "seacraftEnc_download_failedNoAnswer": "A konzol nem válaszol.",
   "seacraftEnc_download_failedConnection": "Megszakadt a kapcsolat.",
-  "seacraftEnc_download_recordedAt": "Rögzítve: {date}"
+  "seacraftEnc_download_recordedAt": "Rögzítve: {date}",
+  "diveDetailSection_incidents_name": "Kvázibalesetek",
+  "diveDetailSection_incidents_description": "A merülés kvázibalesetei kategória és súlyosság szerint",
+  "diveIncidents_empty": "Ehhez a merüléshez nem kapcsolódik kvázibaleset.",
+  "diveIncidents_contributingFactors": "Mi járult hozzá",
+  "diveIncidents_lessonsLearned": "Mi segítene legközelebb"
 }

@@ -69576,4 +69576,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String seacraftEnc_download_recordedAt(String date) {
     return '記録日時: $date';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'ヒヤリハット';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'このダイブのヒヤリハット（カテゴリと深刻度別）';
+
+  @override
+  String get diveIncidents_empty => 'このダイブに紐づくヒヤリハットはありません。';
+
+  @override
+  String get diveIncidents_contributingFactors => '要因';
+
+  @override
+  String get diveIncidents_lessonsLearned => '次回に役立つこと';
 }

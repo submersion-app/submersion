@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "Données endommagées. Réessayez.",
   "seacraftEnc_download_failedNoAnswer": "La console ne répond plus.",
   "seacraftEnc_download_failedConnection": "La connexion a été perdue.",
-  "seacraftEnc_download_recordedAt": "Enregistrée le {date}"
+  "seacraftEnc_download_recordedAt": "Enregistrée le {date}",
+  "diveDetailSection_incidents_name": "Presque-accidents",
+  "diveDetailSection_incidents_description": "Presque-accidents de la plongée, par catégorie et gravité",
+  "diveIncidents_empty": "Aucun presque-accident lié à cette plongée.",
+  "diveIncidents_contributingFactors": "Ce qui a contribué",
+  "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois"
 }

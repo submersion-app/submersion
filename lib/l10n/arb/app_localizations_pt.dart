@@ -72552,4 +72552,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String seacraftEnc_download_recordedAt(String date) {
     return 'Gravada em $date';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Quase acidentes';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Quase acidentes do mergulho, por categoria e gravidade';
+
+  @override
+  String get diveIncidents_empty =>
+      'Nenhum quase acidente ligado a este mergulho.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'O que contribuiu';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
 }

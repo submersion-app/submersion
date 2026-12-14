@@ -72436,4 +72436,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String seacraftEnc_download_recordedAt(String date) {
     return 'Aufgezeichnet $date';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Beinahe-Unfälle';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad';
+
+  @override
+  String get diveIncidents_empty =>
+      'Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Was beigetragen hat';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
 }

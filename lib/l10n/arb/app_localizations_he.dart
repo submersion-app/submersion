@@ -71095,4 +71095,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String seacraftEnc_download_recordedAt(String date) {
     return 'הוקלט $date';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'כמעט-תאונות';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'כמעט-תאונות בצלילה, לפי קטגוריה וחומרה';
+
+  @override
+  String get diveIncidents_empty => 'אין כמעט-תאונות המקושרות לצלילה זו.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'מה תרם';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 }

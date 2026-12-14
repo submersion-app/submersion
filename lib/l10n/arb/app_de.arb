@@ -20966,5 +20966,10 @@
   "seacraftEnc_download_failedDamaged": "Daten beschädigt. Erneut versuchen.",
   "seacraftEnc_download_failedNoAnswer": "Die Konsole antwortet nicht mehr.",
   "seacraftEnc_download_failedConnection": "Die Verbindung ist abgebrochen.",
-  "seacraftEnc_download_recordedAt": "Aufgezeichnet {date}"
+  "seacraftEnc_download_recordedAt": "Aufgezeichnet {date}",
+  "diveDetailSection_incidents_name": "Beinahe-Unfälle",
+  "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
+  "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
+  "diveIncidents_contributingFactors": "Was beigetragen hat",
+  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
 }

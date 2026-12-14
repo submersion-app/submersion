@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "Dati danneggiati. Riprova.",
   "seacraftEnc_download_failedNoAnswer": "La console ha smesso di rispondere.",
   "seacraftEnc_download_failedConnection": "La connessione si è interrotta.",
-  "seacraftEnc_download_recordedAt": "Registrato il {date}"
+  "seacraftEnc_download_recordedAt": "Registrato il {date}",
+  "diveDetailSection_incidents_name": "Quasi incidenti",
+  "diveDetailSection_incidents_description": "Quasi incidenti dell'immersione, per categoria e gravità",
+  "diveIncidents_empty": "Nessun quasi incidente collegato a questa immersione.",
+  "diveIncidents_contributingFactors": "Cosa ha contribuito",
+  "diveIncidents_lessonsLearned": "Cosa aiuterebbe la prossima volta"
 }

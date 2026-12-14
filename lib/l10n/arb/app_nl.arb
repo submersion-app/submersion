@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "Beschadigde gegevens. Probeer het opnieuw.",
   "seacraftEnc_download_failedNoAnswer": "De console reageert niet meer.",
   "seacraftEnc_download_failedConnection": "De verbinding is verbroken.",
-  "seacraftEnc_download_recordedAt": "Opgenomen op {date}"
+  "seacraftEnc_download_recordedAt": "Opgenomen op {date}",
+  "diveDetailSection_incidents_name": "Bijna-ongevallen",
+  "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
+  "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
+  "diveIncidents_contributingFactors": "Wat bijdroeg",
+  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
 }

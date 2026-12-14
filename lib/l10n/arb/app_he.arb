@@ -20841,5 +20841,10 @@
   "seacraftEnc_download_failedDamaged": "הנתונים פגומים. נסו שוב.",
   "seacraftEnc_download_failedNoAnswer": "הקונסולה הפסיקה להגיב.",
   "seacraftEnc_download_failedConnection": "החיבור נותק.",
-  "seacraftEnc_download_recordedAt": "הוקלט {date}"
+  "seacraftEnc_download_recordedAt": "הוקלט {date}",
+  "diveDetailSection_incidents_name": "כמעט-תאונות",
+  "diveDetailSection_incidents_description": "כמעט-תאונות בצלילה, לפי קטגוריה וחומרה",
+  "diveIncidents_empty": "אין כמעט-תאונות המקושרות לצלילה זו.",
+  "diveIncidents_contributingFactors": "מה תרם",
+  "diveIncidents_lessonsLearned": "מה יעזור בפעם הבאה"
 }

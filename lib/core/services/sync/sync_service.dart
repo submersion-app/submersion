@@ -88,6 +88,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:uuid/uuid.dart';
 
 part 'sync_service_replace_join.dart';
@@ -1816,6 +1817,11 @@ class SyncService {
         stackTrace: st,
       );
     }
+    // Every diver shares the Near-misses key, so a merge can keep one
+    // device's copy and lose a diver the other named; the diver's own
+    // section list still has the choice. Outside the repairs above, so that
+    // one of them failing does not skip it; logs its own failure.
+    await DiverSettingsRepository().reconcileIncidentsShown();
   }
 
   Future<_MergeResult> _applyRemotePayloadInner(
@@ -5390,6 +5396,11 @@ class SyncService {
         );
         await _markPendingForConflict(entityType, recordId);
         break;
+    }
+    // A peer's settings row kept here writes its section list past the
+    // repository, so the Near-misses key follows it as after an apply.
+    if (entityType == 'diverSettings') {
+      await DiverSettingsRepository().reconcileIncidentsShown();
     }
   }
 

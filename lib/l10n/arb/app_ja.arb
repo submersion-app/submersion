@@ -20840,5 +20840,10 @@
   "seacraftEnc_download_failedDamaged": "データが破損しています。もう一度お試しください。",
   "seacraftEnc_download_failedNoAnswer": "コンソールが応答しなくなりました。",
   "seacraftEnc_download_failedConnection": "接続が切れました。",
-  "seacraftEnc_download_recordedAt": "記録日時: {date}"
+  "seacraftEnc_download_recordedAt": "記録日時: {date}",
+  "diveDetailSection_incidents_name": "ヒヤリハット",
+  "diveDetailSection_incidents_description": "このダイブのヒヤリハット（カテゴリと深刻度別）",
+  "diveIncidents_empty": "このダイブに紐づくヒヤリハットはありません。",
+  "diveIncidents_contributingFactors": "要因",
+  "diveIncidents_lessonsLearned": "次回に役立つこと"
 }
