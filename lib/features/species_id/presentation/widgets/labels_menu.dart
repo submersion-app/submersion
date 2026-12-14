@@ -71,7 +71,7 @@ marineLifeLabelsAction(
       .watch(mediaIdentificationProgressProvider(item.id))
       .value;
   // A photo service's video is downloaded for its scan first.
-  final downloading = item.sourceType == MediaSourceType.serviceConnector
+  final downloading = _downloadsForScan(item)
       ? ref.watch(scanVideoDownloadProgressProvider(item.id)).value
       : null;
   final status = labelsButtonStatus(state: state, busy: busy ?? false);
@@ -163,7 +163,7 @@ Future<void> showMarineLifeLabelsMenu(
     found: known.found,
     busy: ref.read(mediaIdentificationBusyProvider(item.id)).value ?? false,
     progress: ref.read(mediaIdentificationProgressProvider(item.id)).value,
-    downloading: item.sourceType == MediaSourceType.serviceConnector
+    downloading: _downloadsForScan(item)
         ? ref.read(scanVideoDownloadProgressProvider(item.id)).value
         : null,
   );
@@ -177,6 +177,9 @@ Future<void> showMarineLifeLabelsMenu(
       marineLifeIdEnabled &&
       (item.mediaType == MediaType.photo ||
           visionVideoRuns(defaultTargetPlatform));
+  final downloads = _downloadsForScan(item)
+      ? ref.read(scanVideoDownloadsProvider)
+      : null;
   final tell = _AnalysedTeller(
     messenger: ScaffoldMessenger.maybeOf(anchor),
     l10n: l10n,
@@ -185,6 +188,9 @@ Future<void> showMarineLifeLabelsMenu(
     mode: mode,
     modes: modes,
     showing: showing ?? () => anchor.mounted,
+    downloadFailed: downloads == null
+        ? null
+        : (item) => downloads.failedLast(item.id),
   );
   CheckedPopupMenuItem<_Pick> modeItem(
     String key,
@@ -277,6 +283,7 @@ class _AnalysedTeller {
     required this.mode,
     required this.modes,
     required this.showing,
+    this.downloadFailed,
   });
 
   final ScaffoldMessengerState? messenger;
@@ -286,6 +293,10 @@ class _AnalysedTeller {
   final LabelMode mode;
   final LabelModeNotifier modes;
   final bool Function() showing;
+
+  /// Whether the download a scan of an item reads from failed (a video on
+  /// a photo service); null for an item scanned from a file here.
+  final bool Function(MediaItem item)? downloadFailed;
 
   /// What is stored for [item] now, or null (none, or not read).
   Future<MediaIdentificationRun?> runOf(MediaItem item) async {
@@ -308,6 +319,19 @@ class _AnalysedTeller {
     if (messenger == null || !showing()) return;
     try {
       final run = await repository.runFor(item.id);
+      // Nothing new stored because the video could not be downloaded: the
+      // diver is told, or the Analyse would seem to do nothing.
+      if ((run == null || run == before) &&
+          (downloadFailed?.call(item) ?? false)) {
+        messenger.showSnackBar(
+          SnackBar(
+            key: const ValueKey('labels_download_failed'),
+            persist: false,
+            content: Text(l10n.media_labels_downloadFailed),
+          ),
+        );
+        return;
+      }
       // Never analysed (dropped, or unreadable), or a video left part way:
       // nothing to say of it.
       if (run == null ||
@@ -366,3 +390,10 @@ String _statusText(
     model.found,
   ),
 };
+
+/// Whether a scan of [item] reads a video downloaded for it: one on a
+/// photo service (a connector photo is read from the image the viewer
+/// shows, and such a video reaches the labels only where it can be
+/// downloaded).
+bool _downloadsForScan(MediaItem item) =>
+    item.isVideo && item.sourceType == MediaSourceType.serviceConnector;

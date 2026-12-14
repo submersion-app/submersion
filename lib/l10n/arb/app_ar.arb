@@ -17461,6 +17461,7 @@
   "media_labels_statusAnalysing": "جارٍ التحليل...",
   "media_labels_statusAnalysingPercent": "جارٍ التحليل، {percent}",
   "media_labels_statusDownloadingPercent": "جارٍ تنزيل الفيديو، {percent}",
+  "media_labels_downloadFailed": "تعذّر تنزيل الفيديو لتحليله",
   "media_labels_statusFound": "{count, plural, =0{لم يُعثر على شيء} =1{عُثر على واحد} two{عُثر على اثنين} few{عُثر على {count}} many{عُثر على {count}} other{عُثر على {count}}}",
   "media_labels_statusPartlyFound": "{count, plural, =0{حُلِّل جزئيًا، لم يُعثر على شيء} =1{حُلِّل جزئيًا، عُثر على واحد} two{حُلِّل جزئيًا، عُثر على اثنين} few{حُلِّل جزئيًا، عُثر على {count}} many{حُلِّل جزئيًا، عُثر على {count}} other{حُلِّل جزئيًا، عُثر على {count}}}",
   "media_labels_buttonNotAnalysed": "تسميات الأنواع: لم يُحلَّل",

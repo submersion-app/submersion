@@ -56251,6 +56251,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get media_labels_downloadFailed => '无法下载视频进行分析';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

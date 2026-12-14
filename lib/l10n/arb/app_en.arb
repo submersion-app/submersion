@@ -35940,6 +35940,8 @@
   "@media_labels_statusAnalysingPercent": {"placeholders": {"percent": {"type": "String"}}},
   "media_labels_statusDownloadingPercent": "Downloading the video, {percent}",
   "@media_labels_statusDownloadingPercent": {"description": "Labels menu status while a video kept on a photo service (Immich) downloads so it can be scanned for marine life; percent is how far the download has got, already formatted", "placeholders": {"percent": {"type": "String"}}},
+  "media_labels_downloadFailed": "The video could not be downloaded to analyse it",
+  "@media_labels_downloadFailed": {"description": "Notice after Analyse on a video kept on a photo service (Immich) when the video could not be downloaded to scan it for marine life"},
   "media_labels_statusFound": "{count, plural, =0{Nothing found} =1{{count} found} other{{count} found}}",
   "@media_labels_statusFound": {"placeholders": {"count": {"type": "int"}}},
   "media_labels_statusPartlyFound": "{count, plural, =0{Partly analysed, nothing found} =1{Partly analysed, {count} found} other{Partly analysed, {count} found}}",

@@ -57517,6 +57517,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_labels_downloadFailed => '解析のために動画をダウンロードできませんでした';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

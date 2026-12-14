@@ -59674,6 +59674,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get media_labels_downloadFailed =>
+      'A videót nem sikerült letölteni az elemzéshez';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -59874,6 +59874,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get media_labels_downloadFailed =>
+      'Das Video konnte nicht zum Analysieren geladen werden';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

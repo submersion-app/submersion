@@ -16,11 +16,13 @@ void main() {
     String key,
     List<int> bytes, {
     bool sized = true,
+    String? type,
   }) => () async {
     opened.add(key);
     return (
       bytes: Stream.fromIterable([bytes.sublist(0, 2), bytes.sublist(2)]),
       length: sized ? bytes.length : null,
+      type: type,
     );
   };
 
@@ -58,22 +60,92 @@ void main() {
     expect(opened, ['a1']);
   });
 
-  test('the next video replaces the last: one is kept at a time', () async {
+  test('two videos are kept, so a scan put back for another resumes on '
+      'its file; a third evicts the oldest', () async {
     final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
     final aPath = await a((path) async => path);
     final b = downloads.readerFor('b2', server('b2', [7, 8, 9]));
+    final bPath = await b((path) async => path);
 
-    final read = await b((path) => File(path).readAsBytes());
+    // A resumes after B: its file is still here, fetched once.
+    expect(await a((path) => File(path).readAsBytes()), [1, 2, 3]);
+    expect(opened, ['a1', 'b2']);
 
-    expect(read, [7, 8, 9]);
-    expect(File(aPath!).existsSync(), isFalse);
+    final c = downloads.readerFor('c3', server('c3', [4, 5, 6]));
+    await c((path) async => path);
+
+    // A was read after B, so B is the oldest and goes.
+    expect(File(aPath!).existsSync(), isTrue);
+    expect(File(bPath!).existsSync(), isFalse);
+    expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(2));
+  });
+
+  test(
+    'a download that fails removes no video kept for another scan',
+    () async {
+      final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+      final aPath = await a((path) async => path);
+      final b = downloads.readerFor(
+        'b2',
+        () async => throw const HttpException('down'),
+      );
+
+      expect(await b((path) async => path), isNull);
+      expect(File(aPath!).existsSync(), isTrue);
+    },
+  );
+
+  test('downloads of two videos at once both stay accounted for', () async {
+    final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+    final b = downloads.readerFor('b2', server('b2', [7, 8, 9]));
+    final c = downloads.readerFor('c3', server('c3', [4, 5, 6]));
+
+    await Future.wait([a((path) async => path), b((path) async => path)]);
+    await c((path) async => path);
+
+    // The two kept, never a third left behind untracked.
+    expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(2));
+  });
+
+  test('a video left by an earlier run (the app was killed) is cleared '
+      'before the first download', () async {
+    final stale = File(p.join(root.path, 'videos', 'old.mp4'))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([9, 9, 9]);
+    final reader = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+
+    await reader((path) async => path);
+
+    expect(stale.existsSync(), isFalse);
     expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(1));
   });
 
-  test('the file keeps the extension it was named with', () async {
+  test('without a type from the server, the file keeps the extension it '
+      'was named with', () async {
     final reader = downloads.readerFor(
       'a1',
       server('a1', [1, 2, 3]),
+      extension: '.mov',
+    );
+
+    expect(await reader((path) async => p.extension(path)), '.mov');
+  });
+
+  test('the file is named for what the server sent: an MKV original '
+      'served as Immich\'s MP4 copy is an .mp4', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      server('a1', [1, 2, 3], type: 'video/mp4; charset=binary'),
+      extension: '.mkv',
+    );
+
+    expect(await reader((path) async => p.extension(path)), '.mp4');
+  });
+
+  test('a type it does not know leaves the named extension', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      server('a1', [1, 2, 3], type: 'application/octet-stream'),
       extension: '.mov',
     );
 
@@ -92,18 +164,21 @@ void main() {
             Stream.error(const SocketException('gone')),
           ),
           length: 3,
+          type: null,
         );
       }
-      return (bytes: Stream<List<int>>.value([1, 2, 3]), length: 3);
+      return (bytes: Stream<List<int>>.value([1, 2, 3]), length: 3, type: null);
     });
 
     expect(await reader((path) async => path), isNull);
     expect(Directory(p.join(root.path, 'videos')).listSync(), isEmpty);
     expect(downloads.progressOf('a1'), isNull);
+    expect(downloads.failedLast('a1'), isTrue);
 
     fail = false;
     expect(await reader((path) => File(path).readAsBytes()), [1, 2, 3]);
     expect(opened, ['a1', 'a1']);
+    expect(downloads.failedLast('a1'), isFalse);
   });
 
   test('a server that refuses reads as no file', () async {
@@ -121,7 +196,7 @@ void main() {
       final body = StreamController<List<int>>();
       final reader = downloads.readerFor(
         'a1',
-        () async => (bytes: body.stream, length: 200),
+        () async => (bytes: body.stream, length: 200, type: null),
       );
       final seen = <double?>[];
       final watching = downloads.changes.listen(
@@ -168,6 +243,7 @@ void main() {
         () async => (
           bytes: Stream.fromIterable(List.generate(1000, (_) => [1])),
           length: 1000,
+          type: null,
         ),
       );
       var told = 0;

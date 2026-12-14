@@ -73,10 +73,14 @@ Future<VideoFileReader?> immichScanVideoReaderOf(
 /// How far the download of the video of media [mediaId] has got for a
 /// scan, 0 to 1; null when none is under way or its size is not known.
 final scanVideoDownloadProgressProvider = StreamProvider.autoDispose
-    .family<double?, String>((ref, mediaId) async* {
+    .family<double?, String>((ref, mediaId) {
+      // Taken as the provider builds: a stream body runs only once it is
+      // listened to, by when a provider read once and let go is disposed.
       final downloads = ref.watch(scanVideoDownloadsProvider);
-      yield downloads.progressOf(mediaId);
-      await for (final _ in downloads.changes) {
+      Stream<double?> follow() async* {
         yield downloads.progressOf(mediaId);
+        yield* downloads.changes.map((_) => downloads.progressOf(mediaId));
       }
+
+      return follow();
     });

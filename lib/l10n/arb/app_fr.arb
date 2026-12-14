@@ -17461,6 +17461,7 @@
   "media_labels_statusAnalysing": "Analyse en cours...",
   "media_labels_statusAnalysingPercent": "Analyse en cours, {percent}",
   "media_labels_statusDownloadingPercent": "Téléchargement de la vidéo, {percent}",
+  "media_labels_downloadFailed": "Impossible de télécharger la vidéo pour l'analyser",
   "media_labels_statusFound": "{count, plural, =0{Rien trouvé} =1{{count} trouvé} other{{count} trouvés}}",
   "media_labels_statusPartlyFound": "{count, plural, =0{Analysé en partie, rien trouvé} =1{Analysé en partie, {count} trouvé} other{Analysé en partie, {count} trouvés}}",
   "media_labels_buttonNotAnalysed": "Étiquettes d'espèces : non analysé",

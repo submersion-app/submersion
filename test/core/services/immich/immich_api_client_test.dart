@@ -214,6 +214,39 @@ void main() {
     });
   });
 
+  group('playbackDownload', () {
+    test('streams the playback copy with its length and type, for the '
+        'scan\'s progress and file name', () async {
+      late http.Request sent;
+      final download = await client((request) async {
+        sent = request;
+        return http.Response.bytes(
+          [1, 2, 3, 4],
+          200,
+          headers: {'content-type': 'video/mp4'},
+        );
+      }).playbackDownload('v1');
+
+      expect(await download.bytes.expand((chunk) => chunk).toList(), [
+        1,
+        2,
+        3,
+        4,
+      ]);
+      expect(download.length, 4);
+      expect(download.type, 'video/mp4');
+      expect(sent.url.toString(), '$baseUrl/api/assets/v1/video/playback');
+      expect(sent.headers['x-api-key'], apiKey);
+    });
+
+    test('a refused key reads as keyRejected, as for the other calls', () {
+      expect(
+        client((_) async => http.Response('', 401)).playbackDownload('v1'),
+        throwsKind(ImmichErrorKind.keyRejected),
+      );
+    });
+  });
+
   test('partners lists who shares their library with the user', () async {
     late Uri sent;
     final partners = await client((request) async {

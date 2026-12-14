@@ -51,6 +51,7 @@ void main() {
   );
 
   late ProviderContainer container;
+  late _AttachState attachState;
   final asked = <Uri>[];
 
   setUp(() async {
@@ -67,6 +68,7 @@ void main() {
       }),
     );
     await adapter.saveApiKey('im1', 'key');
+    attachState = _AttachState();
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -75,6 +77,7 @@ void main() {
         immichAccountsProvider.overrideWith((ref) async => [account]),
         immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
         immichAccountAdapterProvider.overrideWithValue(adapter),
+        mediaStoreAttachStateProvider.overrideWithValue(attachState),
         // As on an attached device: the runtime is built over the registry.
         mediaStoreRuntimeProvider.overrideWith((ref) async {
           ref.watch(mediaSourceResolverRegistryProvider);
@@ -109,9 +112,7 @@ void main() {
 
   test('attached to a store, the tile is still fetched: the cache is '
       'opened here rather than asked of the runtime', () async {
-    SharedPreferences.setMockInitialValues({
-      MediaStoreAttachState.storeIdKey: 'store1',
-    });
+    attachState.attached = 'store1';
     final resolver = container.read(connectorMediaResolverProvider);
 
     final data = await resolver.resolveTileThumbnail(
@@ -119,6 +120,9 @@ void main() {
       target: const Size(200, 200),
     );
 
+    // The cache was looked for through the attach state, not the runtime,
+    // and a cache that would not open here cost only the caching.
+    expect(attachState.asked, greaterThan(0));
     expect(data, isA<BytesData>());
     expect(asked, hasLength(1));
   });
@@ -131,4 +135,16 @@ void main() {
     expect(data, isA<BytesData>());
     expect(asked.single.queryParameters['size'], 'preview');
   });
+}
+
+/// Says which store this device is attached to, and counts being asked.
+class _AttachState extends MediaStoreAttachState {
+  String? attached;
+  var asked = 0;
+
+  @override
+  Future<String?> attachedStoreId() async {
+    asked++;
+    return attached;
+  }
 }

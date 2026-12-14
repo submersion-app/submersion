@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
 
@@ -40,6 +43,16 @@ class _StoredRepository extends MediaIdentificationRepository {
   Future<(MediaIdentificationRun?, List<MediaIdentification>)> forMediaWithRun(
     String mediaId,
   ) async => (run, rows);
+}
+
+/// A download holder whose last download of each of [failed] failed.
+class _Downloads extends ScanVideoDownloads {
+  _Downloads({this.failed = const {}}) : super(root: 'unused');
+
+  final Set<String> failed;
+
+  @override
+  bool failedLast(String key) => failed.contains(key);
 }
 
 MediaIdentificationRun _run(String mediaId, {int? scannedMs, int? lengthMs}) =>
@@ -83,6 +96,7 @@ void main() {
     MediaItem? item,
     LabelMode mode = LabelMode.names,
     MediaAnalysisState state = MediaAnalysisState.partial,
+    List<Object> extra = const [],
   }) async {
     final shown = item ?? testMediaItem(id: 'm1');
     final overrides = await getBaseOverrides();
@@ -106,6 +120,7 @@ void main() {
           mediaIdentificationProgressProvider(
             shown.id,
           ).overrideWith((ref) => Stream.value(null)),
+          ...extra,
         ],
         child: Scaffold(
           body: Consumer(
@@ -204,6 +219,50 @@ void main() {
     stored.run = null;
     await analyse(tester);
     expect(notice(), findsNothing);
+  });
+
+  group('a video on a photo service, downloaded for its scan', () {
+    final immichVideo = testMediaItem(id: 'v1', mediaType: MediaType.video)
+        .copyWith(
+          sourceType: MediaSourceType.serviceConnector,
+          connectorAccountId: 'im1',
+          remoteAssetId: 'asset1',
+        );
+    Finder failed() => find.byKey(const ValueKey('labels_download_failed'));
+
+    testWidgets('a download that failed says so, rather than seeming to do '
+        'nothing', (tester) async {
+      stored.run = null;
+      await analyse(
+        tester,
+        item: immichVideo,
+        state: MediaAnalysisState.notAnalysed,
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+        ],
+      );
+      expect(failed(), findsOneWidget);
+      expect(
+        find.text('The video could not be downloaded to analyse it'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one that downloaded and stored nothing new says nothing', (
+      tester,
+    ) async {
+      stored.run = null;
+      await analyse(
+        tester,
+        item: immichVideo,
+        state: MediaAnalysisState.notAnalysed,
+        extra: [scanVideoDownloadsProvider.overrideWithValue(_Downloads())],
+      );
+      expect(failed(), findsNothing);
+      expect(notice(), findsNothing);
+    });
   });
 
   testWidgets('an Analyse that stored nothing new (it failed, or was '

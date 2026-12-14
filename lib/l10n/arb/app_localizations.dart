@@ -93618,6 +93618,12 @@ abstract class AppLocalizations {
   /// **'Downloading the video, {percent}'**
   String media_labels_statusDownloadingPercent(String percent);
 
+  /// Notice after Analyse on a video kept on a photo service (Immich) when the video could not be downloaded to scan it for marine life
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be downloaded to analyse it'**
+  String get media_labels_downloadFailed;
+
   /// No description provided for @media_labels_statusFound.
   ///
   /// In en, this message translates to:

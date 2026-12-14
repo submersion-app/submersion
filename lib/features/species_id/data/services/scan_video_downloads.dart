@@ -8,31 +8,59 @@ import 'package:submersion/features/species_id/data/services/video_identificatio
 
 final _log = LoggerService.forClass(ScanVideoDownloads);
 
-/// A video to download: its bytes, and their number when the server says.
-typedef ScanVideoSource = ({Stream<List<int>> bytes, int? length});
+/// A video to download: its bytes, their number when the server says, and
+/// the media type it was sent as, when given.
+typedef ScanVideoSource = ({
+  Stream<List<int>> bytes,
+  int? length,
+  String? type,
+});
+
+/// The extension a file of each video type is opened by: a decoder that
+/// picks the format by name reads an MP4 named `.mkv` as a Matroska file.
+const _extensionOfType = {
+  'video/mp4': '.mp4',
+  'video/quicktime': '.mov',
+  'video/webm': '.webm',
+  'video/x-matroska': '.mkv',
+  'video/x-msvideo': '.avi',
+  'video/3gpp': '.3gp',
+  'video/mp2t': '.ts',
+};
 
 /// Videos a scan reads from a file here though they live on a server (an
 /// Immich video streams to the player and is never stored on the device).
 ///
 /// A scan reads its video chunk by chunk, each through the same reader, so
 /// the video is downloaded on the first read and every later chunk reads
-/// that file. One video is kept at a time: downloading another removes the
-/// last, so a scan of a long clip costs its size once, never a library's.
-/// How far a download has got is told through [progressOf] and [changes].
+/// that file. The [kept] most recently used videos stay: a scan put back
+/// while another video is analysed resumes on its own file, and older ones
+/// are removed, so a run of scans costs a few clips' space, never a
+/// library's. What an earlier run left (the app was killed before it could
+/// tidy) is cleared before the first download. How far a download has got
+/// is told through [progressOf] and [changes].
 class ScanVideoDownloads {
-  ScanVideoDownloads({required String root}) : _root = root;
+  ScanVideoDownloads({required String root, this.kept = 2}) : _root = root;
 
   final String _root;
 
-  /// The key of the video kept in [_root], and its file.
-  String? _keptKey;
-  String? _keptPath;
+  /// How many downloaded videos stay at a time.
+  final int kept;
+
+  /// The videos here, least recently used first.
+  final _files = <({String key, String path})>[];
 
   /// Downloads under way, by key, so chunks asking at once share one.
   final _pending = <String, Future<String?>>{};
 
   /// How far each download under way has got, 0 to 1, by key.
   final _progress = <String, double>{};
+
+  /// Keys whose last download failed.
+  final _failed = <String>{};
+
+  /// Clearing what an earlier run left, once, before any download writes.
+  Future<void>? _swept;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -43,10 +71,15 @@ class ScanVideoDownloads {
   /// way, or the server did not say how big the video is.
   double? progressOf(String key) => _progress[key];
 
+  /// Whether the last download of [key] failed, so a scan of it read no
+  /// file. Cleared by the next download that succeeds.
+  bool failedLast(String key) => _failed.contains(key);
+
   /// A reader over the video [key] names, fetched from [open] when first
-  /// read. The reader answers null when the video cannot be fetched (the
-  /// server refused it, the connection dropped): a scan reads that as a
-  /// file that cannot be opened. A later read tries again.
+  /// read, into a file named with [extension] unless the server says what
+  /// type it sent. The reader answers null when the video cannot be
+  /// fetched (the server refused it, the connection dropped): a scan reads
+  /// that as a file that cannot be opened. A later read tries again.
   VideoFileReader readerFor(
     String key,
     Future<ScanVideoSource> Function() open, {
@@ -62,9 +95,14 @@ class ScanVideoDownloads {
     Future<ScanVideoSource> Function() open,
     String extension,
   ) async {
-    final kept = _keptPath;
-    if (_keptKey == key && kept != null && File(kept).existsSync()) {
-      return kept;
+    final at = _files.indexWhere((f) => f.key == key);
+    if (at >= 0) {
+      final file = _files.removeAt(at);
+      if (File(file.path).existsSync()) {
+        // Used now: the last to go.
+        _files.add(file);
+        return file.path;
+      }
     }
     final pending = _pending[key];
     if (pending != null) return pending;
@@ -83,11 +121,12 @@ class ScanVideoDownloads {
     String extension,
   ) async {
     final name = key.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    final path = p.join(_root, '$name$extension');
-    final part = File('$path.part');
+    final part = File(p.join(_root, '$name.part'));
+    // This attempt answers for itself: an earlier failure no longer counts.
+    _failed.remove(key);
     try {
+      await (_swept ??= _sweep());
       await Directory(_root).create(recursive: true);
-      await _removeKept();
       final source = await open();
       final length = source.length;
       final sink = part.openWrite();
@@ -118,14 +157,20 @@ class ScanVideoDownloads {
       } finally {
         await sink.close();
       }
+      final path = p.join(
+        _root,
+        '$name${_extensionFor(source.type, extension)}',
+      );
       await part.rename(path);
-      _keptKey = key;
-      _keptPath = path;
+      _failed.remove(key);
+      _files.add((key: key, path: path));
+      await _evict();
       return path;
     } on Object catch (e) {
       // Names neither the server nor the key: the error says only what
       // went wrong.
       _log.warning('Could not download a video to scan: $e');
+      _failed.add(key);
       try {
         if (await part.exists()) await part.delete();
       } on Object {
@@ -137,33 +182,45 @@ class ScanVideoDownloads {
     }
   }
 
-  void _tell() {
-    if (!_changes.isClosed) _changes.add(null);
+  /// The extension for what the server sent as [type] (its parameters
+  /// aside), else [named].
+  static String _extensionFor(String? type, String named) {
+    final bare = type?.split(';').first.trim().toLowerCase();
+    return _extensionOfType[bare] ?? named;
   }
 
-  Future<void> _removeKept() async {
-    final kept = _keptPath;
-    _keptKey = null;
-    _keptPath = null;
-    if (kept == null) return;
-    try {
-      await File(kept).delete();
-    } on FileSystemException {
-      // Already gone.
+  /// Removes the least recently used videos past [kept].
+  Future<void> _evict() async {
+    while (_files.length > kept) {
+      final oldest = _files.removeAt(0);
+      try {
+        await File(oldest.path).delete();
+      } on FileSystemException {
+        // Already gone.
+      }
     }
   }
 
-  /// Removes every video downloaded here.
-  Future<void> dispose() async {
-    _keptKey = null;
-    _keptPath = null;
-    _progress.clear();
-    await _changes.close();
+  /// Clears the folder of what an earlier run left.
+  Future<void> _sweep() async {
     try {
       final root = Directory(_root);
       if (await root.exists()) await root.delete(recursive: true);
     } on FileSystemException {
       // The system clears its temporary folder in time.
     }
+  }
+
+  void _tell() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  /// Removes every video downloaded here.
+  Future<void> dispose() async {
+    _files.clear();
+    _progress.clear();
+    _failed.clear();
+    await _changes.close();
+    await _sweep();
   }
 }

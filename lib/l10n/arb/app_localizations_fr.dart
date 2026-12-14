@@ -60126,6 +60126,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get media_labels_downloadFailed =>
+      'Impossible de télécharger la vidéo pour l\'analyser';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

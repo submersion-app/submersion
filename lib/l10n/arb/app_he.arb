@@ -17461,6 +17461,7 @@
   "media_labels_statusAnalysing": "מנתח...",
   "media_labels_statusAnalysingPercent": "מנתח, {percent}",
   "media_labels_statusDownloadingPercent": "מוריד את הסרטון, {percent}",
+  "media_labels_downloadFailed": "לא ניתן היה להוריד את הסרטון כדי לנתח אותו",
   "media_labels_statusFound": "{count, plural, =0{לא נמצא דבר} =1{נמצא אחד} other{נמצאו {count}}}",
   "media_labels_statusPartlyFound": "{count, plural, =0{נותח חלקית, לא נמצא דבר} =1{נותח חלקית, נמצא אחד} other{נותח חלקית, נמצאו {count}}}",
   "media_labels_buttonNotAnalysed": "תוויות מינים: לא נותח",
