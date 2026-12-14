@@ -104,6 +104,15 @@ class TerrainStreamer {
   final Map<TileId, _Live> _live = {};
   final Map<TileId, _Live> _dropped = {};
   final Set<TileId> _inFlight = {};
+
+  /// Tiles meshed and waiting for their upload: not live yet, but not to be
+  /// fetched again either.
+  final Set<TileId> _waiting = {};
+
+  /// Tiles whose last fetch failed, with when to try again and how often it
+  /// failed: an unreachable tile is asked for again after 1, 2, 4 ... up to
+  /// 60 seconds, not every frame.
+  final Map<TileId, ({DateTime retryAt, int failures})> _failed = {};
   final List<_Ready> _ready = [];
   Set<TileId> _render = {};
   bool _limiting = false;
@@ -154,8 +163,11 @@ class TerrainStreamer {
     }
 
     if (_live.length >= selector.maxLive) return;
+    final now = DateTime.now();
     for (final id in selector.missing(selection, at, _stateOf)) {
-      if (_inFlight.contains(id)) continue;
+      if (_inFlight.contains(id) || _waiting.contains(id)) continue;
+      final failed = _failed[id];
+      if (failed != null && now.isBefore(failed.retryAt)) continue;
       final cached = _dropped.remove(id);
       if (cached != null) {
         _attach(id, cached);
@@ -193,6 +205,13 @@ class TerrainStreamer {
     final future = _decodeUncached(id);
     if (id.z == selector.maxZoom) {
       _decoded[id] = future;
+      // A failed read must not stay cached: the tile is tried again later.
+      future.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_decoded[id], future)) _decoded.remove(id);
+        },
+      );
       while (_decoded.length > _maxDecoded) {
         _decoded.remove(_decoded.keys.first);
       }
@@ -244,12 +263,25 @@ class TerrainStreamer {
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
       if (_disposed) return;
+      _failed.remove(id);
+      _waiting.add(id);
       _ready.add(_Ready(id, mesh, material));
     } on Object catch (e) {
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
       stats.failed++;
-      _log.warning('Lake tile $id failed', error: e);
+      final failures = (_failed[id]?.failures ?? 0) + 1;
+      final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
+      _failed[id] = (
+        retryAt: DateTime.now().add(
+          wait > const Duration(seconds: 60)
+              ? const Duration(seconds: 60)
+              : wait,
+        ),
+        failures: failures,
+      );
+      // One line per tile, not one per retry.
+      if (failures == 1) _log.warning('Lake tile $id failed', error: e);
     } finally {
       _inFlight.remove(id);
     }
@@ -260,6 +292,7 @@ class TerrainStreamer {
     var applied = 0;
     while (!_disposed && _ready.isNotEmpty && applied < applyBudget) {
       final r = _ready.removeAt(0);
+      _waiting.remove(r.id);
       if (_live.containsKey(r.id)) continue;
       applied++;
       _upload(r);
@@ -376,6 +409,8 @@ class TerrainStreamer {
     }
     _dropped.clear();
     _ready.clear();
+    _waiting.clear();
+    _failed.clear();
     _decoded.clear();
   }
 }

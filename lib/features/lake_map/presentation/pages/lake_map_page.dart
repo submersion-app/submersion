@@ -61,25 +61,51 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
         ],
       ),
-      body: switch ((water, repository)) {
-        (AsyncError(), _) || (_, AsyncError()) => LakeMapMessage(
-          text: l10n.lakeMap_error_load,
-          onRetry: () {
-            ref.invalidate(lakePackManifestProvider);
-            ref.invalidate(lakeTileRepositoryProvider);
-          },
-        ),
-        (AsyncData(value: final w?), AsyncData(value: final r?)) => _body(
-          context,
-          w,
-          r,
-          manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
-        ),
-        (AsyncData(value: null), _) || (_, AsyncData(value: null)) =>
-          LakeMapMessage(text: l10n.lakeMap_error_noPack),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      body: _content(context, water, repository, manifest),
     );
+  }
+
+  /// Keeps the view while a provider reloads (a reload is loading with the
+  /// old value still there): switching to a spinner would tear the view down
+  /// and lose the camera and every loaded tile.
+  Widget _content(
+    BuildContext context,
+    AsyncValue<LakeWater?> water,
+    AsyncValue<LakeTileRepository?> repository,
+    LakePackManifest? manifest,
+  ) {
+    final l10n = context.l10n;
+    if (water.hasValue && repository.hasValue) {
+      final w = water.value;
+      final r = repository.value;
+      if (w == null || r == null) {
+        return LakeMapMessage(text: l10n.lakeMap_error_noPack);
+      }
+      return _body(
+        context,
+        w,
+        r,
+        manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
+      );
+    }
+    if (water.hasError || repository.hasError) {
+      return LakeMapMessage(
+        text: l10n.lakeMap_error_load,
+        onRetry: () {
+          // Reload what failed, down to its source: the repository waits on
+          // the cache and the offline store, and an error there would come
+          // back unchanged otherwise.
+          if (water.hasError) ref.invalidate(lakePackManifestProvider);
+          if (repository.hasError) {
+            ref
+              ..invalidate(lakeTileCacheProvider)
+              ..invalidate(lakeOfflineStoreProvider)
+              ..invalidate(lakeTileRepositoryProvider);
+          }
+        },
+      );
+    }
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _body(

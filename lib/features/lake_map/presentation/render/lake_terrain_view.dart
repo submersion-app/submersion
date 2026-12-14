@@ -114,6 +114,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _applyControls();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
+    // A new view starts over, whatever the page saw from an earlier one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _status == LakeViewStatus.starting) {
+        widget.onStatus?.call(LakeViewStatus.starting);
+      }
+    });
     _start();
   }
 
