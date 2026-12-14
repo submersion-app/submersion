@@ -237,6 +237,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
         movementSmoothing: 0.1,
       )
       ..home = start.clone()
+      ..homeYaw = math.pi
+      ..homePitch = pitch
       ..bounds = (
         minX: -halfX - margin,
         maxX: halfX + margin,
@@ -267,11 +269,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     ];
   }
 
-  void _goHome() {
-    _camera.stopFlight();
-    final home = _camera.home;
-    if (home != null) _camera.position = home.clone();
-  }
+  void _goHome() => _camera.flyHome();
 
   void _fly() {
     final target = widget.flyRequests?.target;

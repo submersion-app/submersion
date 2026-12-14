@@ -54,26 +54,40 @@ class LakeCameraController extends FlyCameraController {
   /// the current heading and [height] metres above the water surface. Any
   /// input takes the camera back from the flight.
   void flyTo(vm.Vector3 target, {double height = 160, double distance = 320}) {
-    final f = forward;
-    final yaw = math.atan2(-f.x, -f.z);
-    final pitch = math.asin(f.y.clamp(-1.0, 1.0));
-    final heading = vm.Vector3(f.x, 0, f.z);
-    if (heading.length2 < 1e-9) {
-      heading.setValues(-math.sin(yaw), 0, -math.cos(yaw));
-    }
-    heading.normalize();
+    final now = _pose();
+    final heading = vm.Vector3(-math.sin(now.yaw), 0, -math.cos(now.yaw));
     final end = target - heading * distance
       ..y = height;
-    final from = (position: position, yaw: yaw, pitch: pitch);
-    _flightPose = from;
-    _flight = LakeFlight(
-      from: from,
-      to: (
-        position: end,
-        yaw: yaw,
-        pitch: -math.atan2(height - target.y, distance),
-      ),
+    _fly((
+      position: end,
+      yaw: now.yaw,
+      pitch: -math.atan2(height - target.y, distance),
+    ));
+  }
+
+  /// Flies back to [home], looking along [homeYaw] and [homePitch]: after
+  /// turning the map, putting back the position alone could leave the view
+  /// facing away from the lake.
+  void flyHome() {
+    final h = home;
+    if (h == null) return;
+    _fly((position: h.clone(), yaw: homeYaw, pitch: homePitch));
+  }
+
+  /// The camera's current pose, read from its view direction.
+  LakePose _pose() {
+    final f = forward;
+    return (
+      position: position,
+      yaw: math.atan2(-f.x, -f.z),
+      pitch: math.asin(f.y.clamp(-1.0, 1.0)),
     );
+  }
+
+  void _fly(LakePose to) {
+    final from = _pose();
+    _flightPose = from;
+    _flight = LakeFlight(from: from, to: to);
   }
 
   /// Moves the camera along the flight by [dt] seconds; call once per frame
@@ -351,6 +365,10 @@ class LakeCameraController extends FlyCameraController {
   /// Where the Home key puts the camera back.
   vm.Vector3? home;
 
+  /// The view direction at [home].
+  double homeYaw = 0;
+  double homePitch = 0;
+
   /// Allowed camera area (local x/z, metres) and ceiling; null = unbounded.
   ({double minX, double maxX, double minZ, double maxZ, double maxY})? bounds;
 
@@ -377,7 +395,7 @@ class LakeCameraController extends FlyCameraController {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {
-      position = home!;
+      flyHome();
       return true;
     }
     return super.handleKeyEvent(event);

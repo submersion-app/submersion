@@ -97,6 +97,24 @@ void main() {
       expect(c.position, stopped);
     });
 
+    test('home flies back to the start pose, heading included', () {
+      final c = camera()
+        ..home = vm.Vector3(0, 500, 0)
+        ..homeYaw = math.pi
+        ..homePitch = -0.3;
+      c.rotateMap(1.2); // no ground known: turns the view only
+      c.update(1 / 60);
+      c.position = vm.Vector3(800, 300, -400);
+      c.flyHome();
+      run(c, 3);
+      expect(c.position.x, closeTo(0, 1e-3));
+      expect(c.position.y, closeTo(500, 1e-3));
+      expect(c.position.z, closeTo(0, 1e-3));
+      final f = c.forward;
+      expect(math.atan2(-f.x, -f.z).abs(), closeTo(math.pi, 1e-3));
+      expect(math.asin(f.y), closeTo(-0.3, 1e-3));
+    });
+
     test('a wheel turn and a pinch take it back too', () {
       final c = camera()..flyTo(vm.Vector3(2000, 0, 4000));
       c.handleScroll(-100);
