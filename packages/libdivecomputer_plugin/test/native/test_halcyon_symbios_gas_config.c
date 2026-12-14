@@ -17,7 +17,9 @@
    - a gas switch to a slot left out as disabled brings that gas in and
      switches to it, so a gas the diver breathed is never dropped;
    - a tank transmitter naming a disabled slot does the same, instead of
-     failing the whole dive with "Invalid gas mix id".
+     failing the whole dive with "Invalid gas mix id";
+   - a list with no slot turned on (a firmware that leaves offset 5 at 0)
+     lists every slot, as before, rather than none.
 
    The rest of the log is built here: a header record (sample interval at
    offset 10, dive mode at offset 13), the gas list, then depth records.
@@ -195,11 +197,32 @@ static void test_transmitter_on_a_disabled_gas_brings_it_in(void) {
     printf("  PASS: a transmitter on a disabled gas brings it in\n");
 }
 
+static void test_no_slot_turned_on_lists_every_slot(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+    put_transmitter(&log, 1);
+    put_depth(&log, 1900);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.samples[0].gasmix == 1);
+    release(&dive);
+    printf("  PASS: no slot turned on lists every slot\n");
+}
+
 int main(void) {
     printf("test_halcyon_symbios_gas_config\n");
     test_oc_dive_keeps_only_the_enabled_gas();
     test_ccr_dive_keeps_the_enabled_diluent();
     test_switch_to_a_disabled_gas_brings_it_in();
     test_transmitter_on_a_disabled_gas_brings_it_in();
+    test_no_slot_turned_on_lists_every_slot();
     return 0;
 }
