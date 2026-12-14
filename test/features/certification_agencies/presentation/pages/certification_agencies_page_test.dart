@@ -364,12 +364,15 @@ void main() {
       expect(find.text('Gas and tec'), findsOneWidget);
       expect(find.text('Rebreather'), findsOneWidget);
       expect(find.text('Specialty courses'), findsOneWidget);
+      expect(find.text('Instructor ratings'), findsOneWidget);
       expect(find.text('Specialties'), findsNothing);
 
       expect(find.text('GDL* Sports Diver'), findsOneWidget);
-      expect(find.text('Trimix*'), findsOneWidget);
-      expect(find.text('CCR Basic'), findsOneWidget);
-      expect(find.text('Eistauchen'), findsOneWidget);
+      expect(find.text('GDL Trimix Diver'), findsOneWidget);
+      expect(find.text('GDL CCR BASIC Diver'), findsOneWidget);
+      expect(find.text('GDL Ice Diver'), findsOneWidget);
+      expect(find.text('GDL Medical Instructor'), findsOneWidget);
+      expect(find.text('GDL Environmental Instructor**'), findsOneWidget);
       // The CMAS stars VDST used to borrow are no longer offered.
       expect(find.text('1★ Diver'), findsNothing);
     });

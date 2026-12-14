@@ -1364,6 +1364,7 @@
   "certifications_edit_group_vdstGasAndTec": "气体与技术潜水",
   "certifications_edit_group_vdstRebreather": "循环呼吸器",
   "certifications_edit_group_vdstSpecialtyCourses": "专项课程",
+  "certifications_edit_group_vdstInstructorRatings": "教练资格",
   "certifications_edit_help_expiryDate": "不会过期的证书请留空",
   "certifications_edit_helper_title": "可选。留空则使用所选证书",
   "certifications_edit_hint_cardNumber": "输入证书卡号",

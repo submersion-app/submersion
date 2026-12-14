@@ -157,6 +157,57 @@ void main() {
     test('VDST display names are the GDL names', () {
       expect(CertificationLevel.vdstDtsa1.displayName, 'GDL* Sports Diver');
       expect(CertificationLevel.vdstTl3.displayName, 'GDL Instructor Trainer');
+      expect(
+        CertificationLevel.vdstTecBasic.displayName,
+        'GDL Technical Skills Diver',
+      );
+      expect(
+        CertificationLevel.vdstGasBlender1.displayName,
+        'GDL Gas Blender*',
+      );
+      expect(
+        CertificationLevel.vdstNitrox1.displayName,
+        'GDL Basic Nitrox Diver',
+      );
+      expect(
+        CertificationLevel.vdstCurrentDiving.displayName,
+        'GDL Seawater Drift Diver',
+      );
+      expect(
+        CertificationLevel.vdstNormoxicTrimixInstructor.displayName,
+        'GDL Normoxic Trimix Instructor',
+      );
+    });
+
+    test('every VDST level shows a GDL name, never an old DTSA or German '
+        'course name', () {
+      final vdst = CertificationLevel.values.where(
+        (l) => l.name.startsWith('vdst'),
+      );
+      for (final level in vdst) {
+        expect(level.displayName, startsWith('GDL'), reason: level.name);
+      }
+    });
+
+    test('VDST instructor ratings are specialties, not ladder rungs '
+        '(issue #5735)', () {
+      final ladder = CertificationLevelCatalog.ladderFor(
+        CertificationAgency.vdst,
+      );
+      final specialties = CertificationLevelCatalog.specialtiesFor(
+        CertificationAgency.vdst,
+      );
+      for (final level in const [
+        CertificationLevel.vdstChildrenDivingInstructor,
+        CertificationLevel.vdstNitroxInstructorTrainer,
+        CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer,
+        CertificationLevel.vdstMedicalInstructor,
+        CertificationLevel.vdstPhotoInstructor3,
+        CertificationLevel.vdstEnvironmentalInstructor2,
+      ]) {
+        expect(ladder, isNot(contains(level)), reason: level.name);
+        expect(specialties, contains(level), reason: level.name);
+      }
     });
 
     test('ensure appends an out-of-catalog level before other', () {
@@ -228,7 +279,7 @@ void main() {
       final specialties = CertificationLevelCatalog.specialtiesFor(
         CertificationAgency.vdst,
       );
-      expect(specialties, hasLength(25));
+      expect(specialties, hasLength(51));
       expect(specialties, contains(CertificationLevel.vdstNitrox1));
       expect(specialties, contains(CertificationLevel.vdstCcrBasic));
       expect(specialties, contains(CertificationLevel.vdstIceDiving));

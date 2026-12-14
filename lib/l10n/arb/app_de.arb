@@ -1310,6 +1310,7 @@
   "certifications_edit_group_vdstGasAndTec": "Gase und TEC",
   "certifications_edit_group_vdstRebreather": "Kreislaufgerät",
   "certifications_edit_group_vdstSpecialtyCourses": "Aufbau- und Spezialkurse",
+  "certifications_edit_group_vdstInstructorRatings": "Ausbilderqualifikationen",
   "certifications_edit_help_expiryDate": "Leer lassen für Zertifizierungen ohne Ablaufdatum",
   "certifications_edit_helper_title": "Optional. Leer lassen, um die Zertifizierung zu verwenden",
   "certifications_edit_hint_cardNumber": "Kartennummer der Zertifizierung eingeben",

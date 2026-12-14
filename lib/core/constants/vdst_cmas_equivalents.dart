@@ -8,7 +8,9 @@ import 'package:submersion/features/certifications/domain/entities/certification
 ///
 /// A level not listed has no CMAS equivalent with a built-in level: the
 /// pool and basic grades, the assistant instructor, TL4 (CMAS M4 is a
-/// separate appointment) and the courses CMAS does not issue. Every value
+/// separate appointment), the courses CMAS does not issue, and the
+/// instructor ratings of the Prüferordnung: most include a CMAS instructor
+/// brevet, but CMAS's catalog has no specialty instructor level. Every value
 /// is a level CMAS's own catalog lists, so the row the editor adds reads as
 /// a CMAS course, not as an off-catalog extra: Trimix 2 and Dive Safety and
 /// Rescue stay out, because CMAS's catalog has no advanced trimix and no

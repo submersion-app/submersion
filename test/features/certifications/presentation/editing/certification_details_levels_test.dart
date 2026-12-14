@@ -413,6 +413,7 @@ void main() {
       'Gas and tec',
       'Rebreather',
       'Specialty courses',
+      'Instructor ratings',
     ]) {
       await tester.scrollUntilVisible(
         find.text(label),
@@ -421,6 +422,13 @@ void main() {
       );
       expect(find.text(label), findsOneWidget);
     }
+    // The ratings render under their own header, not as ladder rungs.
+    await tester.scrollUntilVisible(
+      find.text('GDL Trimix Instructor Trainer'),
+      100.0,
+      scrollable: menuScrollable,
+    );
+    expect(find.text('GDL Trimix Instructor Trainer'), findsOneWidget);
     expect(find.text('Specialties'), findsNothing);
   });
 

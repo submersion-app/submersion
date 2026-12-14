@@ -47,6 +47,21 @@ void main() {
         vdstCourseCategoryOf(CertificationLevel.vdstIceDiving),
         VdstCourseCategory.specialtyCourses,
       );
+      expect(
+        vdstCourseCategoryOf(CertificationLevel.vdstSndInstructor),
+        VdstCourseCategory.instructorRatings,
+      );
+    });
+
+    test('every instructor-level VDST specialty is an instructor rating, and '
+        'every rating is an instructor level', () {
+      for (final level in CertificationLevelCatalog.specialtiesFor(
+        CertificationAgency.vdst,
+      )) {
+        final isRating =
+            vdstCourseCategoryOf(level) == VdstCourseCategory.instructorRatings;
+        expect(level.isInstructorLevel, isRating, reason: level.name);
+      }
     });
   });
 }

@@ -4741,6 +4741,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_edit_group_vdstSpecialtyCourses => 'קורסי התמחות';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings => 'הסמכות מדריך';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'השאר ריק להסמכות ללא תפוגה';
 

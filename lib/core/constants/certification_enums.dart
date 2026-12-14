@@ -477,33 +477,64 @@ enum CertificationLevel {
   vdstTl3('GDL Instructor Trainer'),
   vdstTl4('GDL Course Director'),
   // Gas and tec
-  vdstNitrox1('Nitrox*'),
-  vdstNitrox2('Nitrox**'),
-  vdstNitrox3('Nitrox*** / Accelerated Decompression'),
-  vdstTecBasic('TEC Basic'),
-  vdstTrimix1('Trimix*'),
-  vdstTrimix2('Trimix**'),
-  vdstGasBlender1('Gasmischer*'),
-  vdstGasBlender2('Gasmischer**'),
-  vdstSidemount('Sidemount Taucher*'),
+  vdstNitrox1('GDL Basic Nitrox Diver'),
+  vdstNitrox2('GDL Advanced Nitrox Diver'),
+  vdstNitrox3('GDL Accelerated Decompression Diver'),
+  vdstTecBasic('GDL Technical Skills Diver'),
+  vdstTrimix1('GDL Trimix Diver'),
+  vdstTrimix2('GDL Advanced Trimix Diver'),
+  vdstGasBlender1('GDL Gas Blender*'),
+  vdstGasBlender2('GDL Gas Blender**'),
+  vdstSidemount('GDL Sidemount Diver*'),
   // Rebreather
-  vdstScrRec('SCR REC'),
-  vdstCcrBasic('CCR Basic'),
-  vdstCcrRec('CCR REC'),
-  vdstCcrNormoxicTrimix('CCR Normoxic Trimix'),
-  vdstCcrAdvancedTrimix('CCR Advanced Trimix'),
+  vdstScrRec('GDL SCR REC Diver'),
+  vdstCcrBasic('GDL CCR BASIC Diver'),
+  vdstCcrRec('GDL CCR REC Diver'),
+  vdstCcrNormoxicTrimix('GDL CCR Normoxic Trimix Diver'),
+  vdstCcrAdvancedTrimix('GDL CCR Advanced Trimix Diver'),
   // Specialty courses (AK/SK)
-  vdstOrientation('Orientierung'),
-  vdstDiveSafetyRescue('Tauchsicherheit und Rettung'),
-  vdstNightDiving('Nachttauchen'),
-  vdstDrysuit('Trockentauchen'),
-  vdstCurrentDiving('Strömungstauchen'),
-  vdstWreck('Wracktauchen'),
-  vdstCavern('Meeresgrotten / Cavern'),
-  vdstIceDiving('Eistauchen'),
-  vdstScooter('Scooter'),
-  vdstGroupLeading('Gruppenführung'),
-  vdstDeepDiving('Tiefer Tauchen'),
+  vdstOrientation('GDL Navigation Diver'),
+  vdstDiveSafetyRescue('GDL Safety & Rescue Diver'),
+  vdstNightDiving('GDL Night Diver'),
+  vdstDrysuit('GDL Dry Suit Diver'),
+  vdstCurrentDiving('GDL Seawater Drift Diver'),
+  vdstWreck('GDL Wreck Diver'),
+  vdstCavern('GDL Cavern Diver'),
+  vdstIceDiving('GDL Ice Diver'),
+  vdstScooter('GDL DPV Scooter Diver'),
+  vdstGroupLeading('GDL Dive Group Leader'),
+  vdstDeepDiving('GDL Deep Diver'),
+  // Instructor ratings (Prüferordnung): taught beside the TL track, not rungs
+  vdstChildrenDivingInstructor('GDL Children Diving Instructor'),
+  vdstSndInstructor('GDL SND Instructor'),
+  vdstSidemountInstructor('GDL Sidemount Instructor'),
+  vdstBasicNitroxInstructor('GDL Basic Nitrox Instructor'),
+  vdstAdvancedNitroxInstructor('GDL Advanced Nitrox Instructor'),
+  vdstNitroxInstructorTrainer('GDL Nitrox Instructor Trainer'),
+  vdstNormoxicTrimixInstructor('GDL Normoxic Trimix Instructor'),
+  vdstTrimixInstructor('GDL Trimix Instructor'),
+  vdstTrimixInstructorTrainer('GDL Trimix Instructor Trainer'),
+  vdstScrRecInstructor('GDL SCR REC Instructor'),
+  vdstCcrRecInstructor('GDL CCR REC Instructor'),
+  vdstCcrNormoxicTrimixInstructor('GDL CCR Normoxic Trimix Instructor'),
+  vdstCcrAdvancedTrimixInstructor('GDL CCR Advanced Trimix Instructor'),
+  vdstScrRecInstructorTrainer('GDL SCR REC Instructor Trainer'),
+  vdstCcrRecInstructorTrainer('GDL CCR REC Instructor Trainer'),
+  vdstCcrNormoxicTrimixInstructorTrainer(
+    'GDL CCR Normoxic Trimix Instructor Trainer',
+  ),
+  vdstCcrAdvancedTrimixInstructorTrainer(
+    'GDL CCR Advanced Trimix Instructor Trainer',
+  ),
+  vdstMedicalInstructor('GDL Medical Instructor'),
+  vdstPhotoInstructor1('GDL Photo Instructor*'),
+  vdstPhotoInstructor2('GDL Photo Instructor**'),
+  vdstPhotoInstructor3('GDL Photo Instructor***'),
+  vdstVideoInstructor1('GDL Video Instructor*'),
+  vdstVideoInstructor2('GDL Video Instructor**'),
+  vdstVideoInstructor3('GDL Video Instructor***'),
+  vdstEnvironmentalInstructor1('GDL Environmental Instructor*'),
+  vdstEnvironmentalInstructor2('GDL Environmental Instructor**'),
   other('Other');
 
   final String displayName;
@@ -544,7 +575,34 @@ enum CertificationLevel {
     CertificationLevel.vdstTl1 ||
     CertificationLevel.vdstTl2 ||
     CertificationLevel.vdstTl3 ||
-    CertificationLevel.vdstTl4 => true,
+    CertificationLevel.vdstTl4 ||
+    // VDST instructor ratings (Prüferordnung), each a licence to teach
+    CertificationLevel.vdstChildrenDivingInstructor ||
+    CertificationLevel.vdstSndInstructor ||
+    CertificationLevel.vdstSidemountInstructor ||
+    CertificationLevel.vdstBasicNitroxInstructor ||
+    CertificationLevel.vdstAdvancedNitroxInstructor ||
+    CertificationLevel.vdstNitroxInstructorTrainer ||
+    CertificationLevel.vdstNormoxicTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructorTrainer ||
+    CertificationLevel.vdstScrRecInstructor ||
+    CertificationLevel.vdstCcrRecInstructor ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructor ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructor ||
+    CertificationLevel.vdstScrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer ||
+    CertificationLevel.vdstMedicalInstructor ||
+    CertificationLevel.vdstPhotoInstructor1 ||
+    CertificationLevel.vdstPhotoInstructor2 ||
+    CertificationLevel.vdstPhotoInstructor3 ||
+    CertificationLevel.vdstVideoInstructor1 ||
+    CertificationLevel.vdstVideoInstructor2 ||
+    CertificationLevel.vdstVideoInstructor3 ||
+    CertificationLevel.vdstEnvironmentalInstructor1 ||
+    CertificationLevel.vdstEnvironmentalInstructor2 => true,
     _ => false,
   };
 

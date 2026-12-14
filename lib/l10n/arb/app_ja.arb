@@ -1350,6 +1350,7 @@
   "certifications_edit_group_vdstGasAndTec": "ガスとテクニカル",
   "certifications_edit_group_vdstRebreather": "リブリーザー",
   "certifications_edit_group_vdstSpecialtyCourses": "スペシャルティコース",
+  "certifications_edit_group_vdstInstructorRatings": "インストラクター資格",
   "certifications_edit_help_expiryDate": "有効期限のない認定の場合は空欄にしてください",
   "certifications_edit_helper_title": "任意。空欄の場合は認定名を使用します",
   "certifications_edit_hint_cardNumber": "Cカードの番号を入力",

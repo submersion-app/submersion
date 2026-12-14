@@ -7386,6 +7386,12 @@ abstract class AppLocalizations {
   /// **'Specialty courses'**
   String get certifications_edit_group_vdstSpecialtyCourses;
 
+  /// No description provided for @certifications_edit_group_vdstInstructorRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor ratings'**
+  String get certifications_edit_group_vdstInstructorRatings;
+
   /// No description provided for @certifications_edit_help_expiryDate.
   ///
   /// In en, this message translates to:

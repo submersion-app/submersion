@@ -4647,6 +4647,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_edit_group_vdstSpecialtyCourses => 'スペシャルティコース';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings => 'インストラクター資格';
+
+  @override
   String get certifications_edit_help_expiryDate => '有効期限のない認定の場合は空欄にしてください';
 
   @override

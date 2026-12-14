@@ -4560,6 +4560,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_edit_group_vdstSpecialtyCourses => '专项课程';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings => '教练资格';
+
+  @override
   String get certifications_edit_help_expiryDate => '不会过期的证书请留空';
 
   @override

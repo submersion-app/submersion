@@ -4810,6 +4810,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Specialisatiecursussen';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructeurskwalificaties';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'Laat leeg voor certificeringen die niet verlopen';
 

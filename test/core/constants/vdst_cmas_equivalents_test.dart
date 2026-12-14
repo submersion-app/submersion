@@ -60,6 +60,17 @@ void main() {
     expect(CertificationLevel.vdstDiveSafetyRescue.impliedCredential, isNull);
   });
 
+  test('a VDST instructor rating implies no CMAS credential: CMAS has no '
+      'built-in specialty instructor level', () {
+    final ratings = CertificationLevelCatalog.specialtiesFor(
+      CertificationAgency.vdst,
+    ).where((level) => level.isInstructorLevel);
+    expect(ratings, hasLength(26));
+    for (final rating in ratings) {
+      expect(rating.impliedCredential, isNull, reason: rating.name);
+    }
+  });
+
   test("every implied level is in CMAS's own catalog", () {
     final cmasLevels = CertificationLevelCatalog.levelsFor(
       CertificationAgency.cmas,

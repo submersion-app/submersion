@@ -3,7 +3,8 @@ import 'package:submersion/features/certification_agencies/domain/certification_
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The groups VDST's own courses beside the DTSA ladder fall into (issue
-/// #5735): gas and tec, rebreather, and the specialty courses (AK/SK).
+/// #5735): gas and tec, rebreather, the specialty courses (AK/SK) and the
+/// instructor ratings of the Prüferordnung.
 /// Display-only: it decides which header a VDST specialty renders under in
 /// the certification dropdown and on the agency page, and has no bearing on
 /// what is stored or on [CertificationLevelCatalog]'s ladder/specialty
@@ -14,7 +15,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum VdstCourseCategory {
   gasAndTec,
   rebreather,
-  specialtyCourses;
+  specialtyCourses,
+  instructorRatings;
 
   String label(AppLocalizations l10n) => switch (this) {
     VdstCourseCategory.gasAndTec =>
@@ -23,6 +25,8 @@ enum VdstCourseCategory {
       l10n.certifications_edit_group_vdstRebreather,
     VdstCourseCategory.specialtyCourses =>
       l10n.certifications_edit_group_vdstSpecialtyCourses,
+    VdstCourseCategory.instructorRatings =>
+      l10n.certifications_edit_group_vdstInstructorRatings,
   };
 }
 
@@ -52,6 +56,48 @@ const Map<CertificationLevel, VdstCourseCategory> _categories = {
   CertificationLevel.vdstScooter: VdstCourseCategory.specialtyCourses,
   CertificationLevel.vdstGroupLeading: VdstCourseCategory.specialtyCourses,
   CertificationLevel.vdstDeepDiving: VdstCourseCategory.specialtyCourses,
+  CertificationLevel.vdstChildrenDivingInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstSndInstructor: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstSidemountInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstBasicNitroxInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstAdvancedNitroxInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstNitroxInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstNormoxicTrimixInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstTrimixInstructor: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstTrimixInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstScrRecInstructor: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrRecInstructor: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrNormoxicTrimixInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrAdvancedTrimixInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstScrRecInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrRecInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstMedicalInstructor:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstPhotoInstructor1: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstPhotoInstructor2: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstPhotoInstructor3: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstVideoInstructor1: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstVideoInstructor2: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstVideoInstructor3: VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstEnvironmentalInstructor1:
+      VdstCourseCategory.instructorRatings,
+  CertificationLevel.vdstEnvironmentalInstructor2:
+      VdstCourseCategory.instructorRatings,
 };
 
 /// The VDST course category [level] belongs to, or null for anything else

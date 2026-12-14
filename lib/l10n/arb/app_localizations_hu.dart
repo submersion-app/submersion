@@ -4822,6 +4822,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Speciális tanfolyamok';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Oktatói minősítések';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'Hagyja üresen a le nem járó képesítéseknél';
 

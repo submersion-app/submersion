@@ -4953,6 +4953,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certifications_edit_group_vdstSpecialtyCourses => 'دورات التخصص';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'مؤهلات المدربين';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'اتركه فارغاً للشهادات التي لا تنتهي صلاحيتها';
 

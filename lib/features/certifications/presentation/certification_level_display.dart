@@ -266,7 +266,33 @@ extension CertificationLevelDisplay on CertificationLevel {
     CertificationLevel.vdstIceDiving ||
     CertificationLevel.vdstScooter ||
     CertificationLevel.vdstGroupLeading ||
-    CertificationLevel.vdstDeepDiving => displayName,
+    CertificationLevel.vdstDeepDiving ||
+    CertificationLevel.vdstChildrenDivingInstructor ||
+    CertificationLevel.vdstSndInstructor ||
+    CertificationLevel.vdstSidemountInstructor ||
+    CertificationLevel.vdstBasicNitroxInstructor ||
+    CertificationLevel.vdstAdvancedNitroxInstructor ||
+    CertificationLevel.vdstNitroxInstructorTrainer ||
+    CertificationLevel.vdstNormoxicTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructor ||
+    CertificationLevel.vdstTrimixInstructorTrainer ||
+    CertificationLevel.vdstScrRecInstructor ||
+    CertificationLevel.vdstCcrRecInstructor ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructor ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructor ||
+    CertificationLevel.vdstScrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrRecInstructorTrainer ||
+    CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer ||
+    CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer ||
+    CertificationLevel.vdstMedicalInstructor ||
+    CertificationLevel.vdstPhotoInstructor1 ||
+    CertificationLevel.vdstPhotoInstructor2 ||
+    CertificationLevel.vdstPhotoInstructor3 ||
+    CertificationLevel.vdstVideoInstructor1 ||
+    CertificationLevel.vdstVideoInstructor2 ||
+    CertificationLevel.vdstVideoInstructor3 ||
+    CertificationLevel.vdstEnvironmentalInstructor1 ||
+    CertificationLevel.vdstEnvironmentalInstructor2 => displayName,
     CertificationLevel.other => l10n.enum_certificationLevel_other,
   };
 }

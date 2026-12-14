@@ -1284,6 +1284,7 @@
   "certifications_edit_group_vdstGasAndTec": "Gaz et plongée technique",
   "certifications_edit_group_vdstRebreather": "Recycleur",
   "certifications_edit_group_vdstSpecialtyCourses": "Cours de spécialité",
+  "certifications_edit_group_vdstInstructorRatings": "Qualifications de moniteur",
   "certifications_edit_help_expiryDate": "Laisse vide pour les certifications sans expiration",
   "certifications_edit_helper_title": "Facultatif. Laisser vide pour utiliser la certification",
   "certifications_edit_hint_cardNumber": "Entrez le numéro de carte de certification",

@@ -1284,6 +1284,7 @@
   "certifications_edit_group_vdstGasAndTec": "Gases e mergulho técnico",
   "certifications_edit_group_vdstRebreather": "Rebreather",
   "certifications_edit_group_vdstSpecialtyCourses": "Cursos de especialidade",
+  "certifications_edit_group_vdstInstructorRatings": "Qualificações de instrutor",
   "certifications_edit_help_expiryDate": "Deixe vazio para certificações que não expiram",
   "certifications_edit_helper_title": "Opcional. Deixe vazio para usar a certificação",
   "certifications_edit_hint_cardNumber": "Insira o número do cartão de certificação",

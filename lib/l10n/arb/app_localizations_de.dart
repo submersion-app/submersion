@@ -4836,6 +4836,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aufbau- und Spezialkurse';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Ausbilderqualifikationen';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'Leer lassen für Zertifizierungen ohne Ablaufdatum';
 

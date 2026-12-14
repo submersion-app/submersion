@@ -4850,6 +4850,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cours de spécialité';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Qualifications de moniteur';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'Laisse vide pour les certifications sans expiration';
 

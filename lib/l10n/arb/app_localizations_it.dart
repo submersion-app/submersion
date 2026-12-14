@@ -4842,6 +4842,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Corsi di specialità';
 
   @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Qualifiche da istruttore';
+
+  @override
   String get certifications_edit_help_expiryDate =>
       'Lascia vuoto per certificazioni senza scadenza';
 

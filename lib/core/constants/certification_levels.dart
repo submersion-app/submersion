@@ -343,7 +343,9 @@ abstract final class CertificationLevelCatalog {
   ];
 
   /// VDST's own specialties (issue #5735): the gas and tec courses, the
-  /// rebreather courses and the specialty courses (AK/SK). Replaces the
+  /// rebreather courses, the specialty courses (AK/SK) and the instructor
+  /// ratings of the Prüferordnung. The ratings are not rungs: a TL teaches
+  /// them beside the TL track, not in place of a TL grade. Replaces the
   /// shared [specialties] pool for VDST the same way TDI and IART replace
   /// it with their own. Other VDST courses stay out; a diver adds them as a
   /// custom level.
@@ -373,6 +375,32 @@ abstract final class CertificationLevelCatalog {
     CertificationLevel.vdstScooter,
     CertificationLevel.vdstGroupLeading,
     CertificationLevel.vdstDeepDiving,
+    CertificationLevel.vdstChildrenDivingInstructor,
+    CertificationLevel.vdstSndInstructor,
+    CertificationLevel.vdstSidemountInstructor,
+    CertificationLevel.vdstBasicNitroxInstructor,
+    CertificationLevel.vdstAdvancedNitroxInstructor,
+    CertificationLevel.vdstNitroxInstructorTrainer,
+    CertificationLevel.vdstNormoxicTrimixInstructor,
+    CertificationLevel.vdstTrimixInstructor,
+    CertificationLevel.vdstTrimixInstructorTrainer,
+    CertificationLevel.vdstScrRecInstructor,
+    CertificationLevel.vdstCcrRecInstructor,
+    CertificationLevel.vdstCcrNormoxicTrimixInstructor,
+    CertificationLevel.vdstCcrAdvancedTrimixInstructor,
+    CertificationLevel.vdstScrRecInstructorTrainer,
+    CertificationLevel.vdstCcrRecInstructorTrainer,
+    CertificationLevel.vdstCcrNormoxicTrimixInstructorTrainer,
+    CertificationLevel.vdstCcrAdvancedTrimixInstructorTrainer,
+    CertificationLevel.vdstMedicalInstructor,
+    CertificationLevel.vdstPhotoInstructor1,
+    CertificationLevel.vdstPhotoInstructor2,
+    CertificationLevel.vdstPhotoInstructor3,
+    CertificationLevel.vdstVideoInstructor1,
+    CertificationLevel.vdstVideoInstructor2,
+    CertificationLevel.vdstVideoInstructor3,
+    CertificationLevel.vdstEnvironmentalInstructor1,
+    CertificationLevel.vdstEnvironmentalInstructor2,
   ];
 
   /// Core progression ladder for an agency, in rank order. A null agency
