@@ -29,6 +29,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -1518,17 +1520,22 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             };
             return KeyboardListItem(
               navigationKey: row.navKey,
-              child: framed
-                  ? AssemblyRowFrame(
-                      depth: row.depth,
-                      reserveChevron: true,
-                      isExpanded: row.foldKey == null ? null : row.isExpanded,
-                      onToggle: row.foldKey == null
-                          ? null
-                          : () => _toggleFold(row.foldKey!, collapsed),
-                      child: tile,
-                    )
-                  : tile,
+              child: HoldToEdit(
+                onEdit: _isSelectionMode
+                    ? null
+                    : () => openForEdit(context, ref, '/equipment/${item.id}'),
+                child: framed
+                    ? AssemblyRowFrame(
+                        depth: row.depth,
+                        reserveChevron: true,
+                        isExpanded: row.foldKey == null ? null : row.isExpanded,
+                        onToggle: row.foldKey == null
+                            ? null
+                            : () => _toggleFold(row.foldKey!, collapsed),
+                        child: tile,
+                      )
+                    : tile,
+              ),
             );
           },
         ),

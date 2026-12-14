@@ -51,6 +51,8 @@ import 'package:submersion/features/weather/presentation/widgets/fetch_condition
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -2435,7 +2437,15 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         isHighlighted: isMasterSelected || isHighlighted,
         onTap: () => _handleRowTap(dive.id, visibleDives),
       );
-      return KeyboardListItem(navigationKey: dive.id, child: item);
+      return KeyboardListItem(
+        navigationKey: dive.id,
+        child: HoldToEdit(
+          onEdit: _isSelectionMode
+              ? null
+              : () => openForEdit(context, ref, '/dives/${dive.id}'),
+          child: item,
+        ),
+      );
     }
 
     Widget sliverForEntries(List<DiveListEntry> entries) {

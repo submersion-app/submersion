@@ -27,6 +27,8 @@ import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -1759,7 +1761,15 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         onTap: () => _handleRowTap(site.id, orderedSites),
       ),
     };
-    return KeyboardListItem(navigationKey: site.id, child: tile);
+    return KeyboardListItem(
+      navigationKey: site.id,
+      child: HoldToEdit(
+        onEdit: _isSelectionMode
+            ? null
+            : () => openForEdit(context, ref, '/sites/${site.id}'),
+        child: tile,
+      ),
+    );
   }
 
   Widget _buildEmptyState(BuildContext context, bool hasActiveFilters) {

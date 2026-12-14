@@ -175,9 +175,8 @@ void main() {
             (ref) => _MockPaginatedNotifier(summaries),
           ),
         ],
-        // Routed through the callback rather than context.push so the row's
-        // tap has somewhere to land: with no long-press handler the hold now
-        // resolves as an ordinary tap on release, which is the point.
+        // Routed through the callback rather than context.push, so a row
+        // that opened would show here.
         child: DiveListContent(showAppBar: false, onItemSelected: opened.add),
       ),
     );
@@ -190,7 +189,9 @@ void main() {
 
     // The contextual bar is the tell: it only exists in selection mode.
     expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
-    expect(opened, ['d1']);
+    // A hold now charges hold-to-edit (#5732): released before the ring is
+    // full it neither selects, nor opens the dive as a tap would.
+    expect(opened, isEmpty);
   });
 
   testWidgets('Combine action appears only with 2+ selected', (tester) async {

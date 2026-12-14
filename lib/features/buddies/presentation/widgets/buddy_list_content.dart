@@ -10,6 +10,8 @@ import 'package:submersion/features/query/presentation/widgets/query_chips_frame
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -1007,7 +1009,15 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                 onTap: () => _handleRowTap(buddy.id, buddies),
               ),
             };
-            return KeyboardListItem(navigationKey: buddy.id, child: tile);
+            return KeyboardListItem(
+              navigationKey: buddy.id,
+              child: HoldToEdit(
+                onEdit: _isSelectionMode
+                    ? null
+                    : () => openForEdit(context, ref, '/buddies/${buddy.id}'),
+                child: tile,
+              ),
+            );
           },
         ),
       ),

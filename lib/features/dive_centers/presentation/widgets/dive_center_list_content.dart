@@ -8,6 +8,8 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -782,7 +784,19 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
                 onCheckChanged: onCheckChanged,
               ),
             };
-            return KeyboardListItem(navigationKey: center.id, child: tile);
+            return KeyboardListItem(
+              navigationKey: center.id,
+              child: HoldToEdit(
+                onEdit: _isSelectionMode
+                    ? null
+                    : () => openForEdit(
+                        context,
+                        ref,
+                        '/dive-centers/${center.id}',
+                      ),
+                child: tile,
+              ),
+            );
           },
         ),
       ),

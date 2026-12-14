@@ -1251,9 +1251,8 @@ void main() {
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            // Routed through the callback rather than context.push: with no
-            // long-press handler the hold resolves as an ordinary tap on
-            // release, which would otherwise try to navigate.
+            // Routed through the callback rather than context.push, so a
+            // row that opened would show here.
             home: Scaffold(
               body: SiteListContent(
                 showAppBar: false,
@@ -1269,7 +1268,9 @@ void main() {
 
       expect(find.text('1 selected'), findsNothing);
       expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
-      expect(opened, ['s1']);
+      // A hold now charges hold-to-edit (#5732): released before the ring
+      // is full it neither selects, nor opens the site as a tap would.
+      expect(opened, isEmpty);
     });
 
     testWidgets('unchecking the last site keeps the deliberate mode open', (
