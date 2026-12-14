@@ -2110,11 +2110,16 @@ class AppDatabase extends _$AppDatabase {
     // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
     // Numbered 442: main holds 441 (#5578) and open work (#5647) claims 438.
     442,
+    // v443: a logged dive starts at its entry time where the two disagreed
+    // on the same day (issue #5702). Data only, rewritten alike by every
+    // device, so the floor does not move. Numbered 443: main holds 442
+    // (#5677).
+    443,
     // v444: dive_plans.overhead_json, the overhead (cave) settings of an
     // open-circuit plan (issue #5534). Additive and nullable, no backfill;
     // the floor does not move. Renumbered from 435, which main passed while
     // this was open: a database at 442 would never run a rung below it.
-    // Numbered 444: main holds 442 and open work claims 443.
+    // Numbered 444: main holds 443 (#5702).
     444,
   ];
 

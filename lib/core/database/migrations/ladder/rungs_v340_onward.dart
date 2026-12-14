@@ -722,12 +722,23 @@ extension RungsFromV340 on AppDatabase {
     if (from < 442) await _assertUndatedTripsSchema();
     if (from < 442) await reportProgress();
 
+    // v443 (issue #5702): a logged dive whose entry time and start disagree
+    // on the same day starts at its entry time. Filling a planned dive or a
+    // draft from a download moved the entry time only, so the dive list kept
+    // the planned guess. A dive with a source at an offset keeps its zero.
+    // Every device makes the same rewrite, so nothing is stamped; it runs
+    // again wherever a dive can come back in that shape (listed on
+    // repairDiveStartTimes), and a revert repairs what it puts back rather
+    // than the column joining changeLogRewrittenColumns. Data only, so the
+    // floor does not move. Numbered 443: main holds 442 (#5677).
+    if (from < 443) await repairDiveStartTimes(this);
+    if (from < 443) await reportProgress();
+
     // v444 (issue #5534): dive_plans.overhead_json, the overhead (cave)
     // settings of an open-circuit plan. Additive and nullable, no backfill;
     // re-asserted in beforeOpen. The floor does not move. Renumbered from
     // 435, which main passed while this was open: a database at 442 never
-    // runs a rung below it. Numbered 444: main holds 442 and open work
-    // claims 443.
+    // runs a rung below it. Numbered 444: main holds 443 (#5702).
     if (from < 444) await _assertPlanOverheadColumn();
     if (from < 444) await reportProgress();
   }
