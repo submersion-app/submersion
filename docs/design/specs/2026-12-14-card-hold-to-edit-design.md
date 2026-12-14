@@ -40,9 +40,9 @@ once unlocked, opens the card. `unlock` sets the sitting synchronously, so
 the card opens in the same call, as the trip page already does for its plan
 row.
 
-A shared library document's reader has no lock (issue #4713). The document
-page now says so through `offersEditing`, so neither a held card nor the
-unlock key, which ignored the hidden lock until now, unlocks it.
+A shared library document's reader has no lock (issue #4713). Since #5742
+the document page says so through `offersEditing`, so a held card on it
+does not unlock it either.
 
 ### The hold beside other long presses
 
