@@ -119,7 +119,8 @@ class EncDownloadController extends ChangeNotifier {
 
   /// How long a scan's stop is waited for before the next step goes ahead
   /// anyway: a radio that never answers must not leave the page searching
-  /// or connecting for good.
+  /// or connecting for good. A stop that answers after the next scan began
+  /// does not end that scan: the connector starts it again.
   final Duration _scanStopLimit;
 
   EncDownloadPhase _phase = EncDownloadPhase.preparing;

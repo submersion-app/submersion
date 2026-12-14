@@ -28,8 +28,16 @@ class _ScanRadio extends UniversalBlePlatform {
     log.add('started');
   }
 
+  /// Holds the next stop until completed.
+  Completer<void>? holdNextStop;
+
   @override
-  Future<void> stopScan() async => log.add('stop');
+  Future<void> stopScan() async {
+    final hold = holdNextStop;
+    holdNextStop = null;
+    await hold?.future;
+    log.add('stop');
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -72,6 +80,34 @@ void main() {
         await second.cancel();
       },
     );
+
+    test('a stop that lands after the next scan started restarts it', () async {
+      const connector = EncBleConnector();
+      final first = connector.scan().listen((_) {});
+      await Future<void>.delayed(Duration.zero);
+
+      // The platform answers the first stop only after the next scan began,
+      // as when the page gave up waiting for it.
+      final hold = radio.holdNextStop = Completer<void>();
+      final firstStopped = first.cancel();
+      await Future<void>.delayed(Duration.zero);
+      final second = connector.scan().listen((_) {});
+      await Future<void>.delayed(Duration.zero);
+      hold.complete();
+      await firstStopped;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(radio.log, [
+        'start',
+        'started',
+        'start',
+        'started',
+        'stop',
+        'start',
+        'started',
+      ]);
+      await second.cancel();
+    });
   });
 
   group('encBluetoothStateOf', () {

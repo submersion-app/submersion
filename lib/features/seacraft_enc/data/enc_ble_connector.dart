@@ -34,6 +34,10 @@ EncBluetoothState encBluetoothStateOf(AvailabilityState state) =>
       AvailabilityState.unsupported => EncBluetoothState.unsupported,
     };
 
+/// Starts the radio scanning again for the console scan that is listening
+/// now, if any. The radio is one for the whole app, so this is too.
+Future<void> Function()? _restartLiveScan;
+
 /// [EncConsoleConnector] over `universal_ble` (design spec
 /// 2026-12-09-seacraft-enc-ble-import-design.md, D8). Scans by name only, so
 /// the dive computer scan is not involved and never shows the console.
@@ -74,6 +78,7 @@ class EncBleConnector implements EncConsoleConnector {
     late final StreamController<EncConsoleSighting> controller;
     StreamSubscription<BleDevice>? subscription;
     Future<void>? starting;
+    Future<void> Function()? ours;
     var cancelled = false;
 
     controller = StreamController<EncConsoleSighting>(
@@ -86,14 +91,21 @@ class EncBleConnector implements EncConsoleConnector {
             EncConsoleSighting(deviceId: device.deviceId, name: name),
           );
         }, onError: controller.addError);
-        final start = starting = UniversalBle.startScan(
-          scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
-        );
-        try {
-          await start;
-        } on Object catch (e, stackTrace) {
-          if (!cancelled) controller.addError(e, stackTrace);
+        Future<void> start() async {
+          // A scan already being stopped is not started again.
+          if (cancelled) return;
+          final started = starting = UniversalBle.startScan(
+            scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
+          );
+          try {
+            await started;
+          } on Object catch (e, stackTrace) {
+            if (!cancelled) controller.addError(e, stackTrace);
+          }
         }
+
+        _restartLiveScan = ours = start;
+        await start();
       },
       onCancel: () async {
         cancelled = true;
@@ -111,6 +123,15 @@ class EncBleConnector implements EncConsoleConnector {
           await UniversalBle.stopScan();
         } on Object catch (e) {
           _log.info('Stopping the console scan failed: $e');
+        }
+        // A stop that took so long that a newer scan started meanwhile (the
+        // page waits for it only so long) stopped that scan too: start it
+        // again. Ours is no longer the live one once another has started.
+        final live = _restartLiveScan;
+        if (live == ours) {
+          _restartLiveScan = null;
+        } else if (live != null) {
+          await live();
         }
       },
     );
