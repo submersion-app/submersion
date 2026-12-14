@@ -20,6 +20,7 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/editing/document_edit_fields.dart';
 import 'package:submersion/features/documents/presentation/pages/document_detail_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
@@ -115,7 +116,11 @@ void main() {
     );
   }
 
-  Future<void> pump(WidgetTester t, {Size size = const Size(420, 900)}) async {
+  Future<void> pump(
+    WidgetTester t, {
+    Size size = const Size(420, 900),
+    bool openUnlocked = false,
+  }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -133,8 +138,10 @@ void main() {
         ),
         GoRoute(
           path: '/documents/:id',
-          builder: (_, state) =>
-              DocumentDetailPage(documentId: state.pathParameters['id']!),
+          builder: (_, state) => DocumentDetailPage(
+            documentId: state.pathParameters['id']!,
+            openUnlocked: openUnlocked,
+          ),
         ),
       ],
     );
@@ -180,6 +187,20 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     }
   });
+
+  // An edit link or a held list row (issue #5732) opens the page unlocked
+  // only where its lock would unlock it.
+  for (final editor in [false, true]) {
+    testWidgets("opened unlocked, the ${editor ? "editor's" : "reader's"} page "
+        "${editor ? 'unlocks' : 'stays locked'}", (t) async {
+      await t.runAsync(() => seed(editor: editor));
+      await pump(t, openUnlocked: true);
+      expect(
+        find.byType(RecordEditBar),
+        editor ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   for (final (name, size) in [
     ('phone', const Size(420, 900)),

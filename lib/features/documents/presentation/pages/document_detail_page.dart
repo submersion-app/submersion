@@ -181,7 +181,12 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
             ),
           );
         }
-        openUnlockedOnce(record);
+        // Only where the page offers editing now: an edit link or a held
+        // row (issue #5732) opens a library reader's document locked, and an
+        // editor's once the role has loaded (issue #4713).
+        if (_offersEditingFor(record.document, watch: true)) {
+          openUnlockedOnce(record);
+        }
         final shown = shownRecord(record);
         final doc = shown.document;
         // The entry with the sitting's document, so the details and the
@@ -259,14 +264,28 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
   }
 
   /// Whether the active profile may change [doc]'s library (issue #4713);
-  /// true for a document on no library site.
-  bool _libraryEditable(Document doc) {
+  /// true for a document on no library site, false while the role loads.
+  /// [watch] in `build`, a read anywhere else.
+  bool _libraryEditable(Document doc, {bool watch = true}) {
     final siteId = doc.owner.id;
     if (doc.owner.kind != DocumentOwnerKind.site || siteId == null) {
       return true;
     }
-    final view = ref.watch(siteLibraryViewProvider(siteId)).value;
+    final provider = siteLibraryViewProvider(siteId);
+    final view = (watch ? ref.watch(provider) : ref.read(provider)).value;
     return view?.canEdit ?? false;
+  }
+
+  /// Whether the page offers editing [doc]: not to a shared library
+  /// document's reader, whose page has no lock (issue #4713).
+  bool _offersEditingFor(Document doc, {bool watch = false}) =>
+      !doc.isShared || _libraryEditable(doc, watch: watch);
+
+  /// Neither the unlock key nor an edit link unlocks a reader's page.
+  @override
+  bool get offersEditing {
+    final doc = storedForUnlock?.document;
+    return doc == null || _offersEditingFor(doc);
   }
 
   /// The library card of [doc], above its details.
