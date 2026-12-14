@@ -90,8 +90,10 @@ class ContingencyService {
   /// descent that never holds at depth, gets no '+time' variant: it would
   /// equal the base plan, and 'both' would equal 'deeper' (#4849).
   bool canLengthen(domain.DivePlan plan) {
-    final ordered = List<PlanSegment>.from(plan.segments)
-      ..sort((a, b) => a.order.compareTo(b.order));
+    // An overhead plan's bottom is on its way in, where [deviatePlan]
+    // lengthens it: its generated exit swims the bottom back, and would
+    // otherwise be found instead (issue #5534).
+    final ordered = withoutOverheadSegments(plan.segments);
     const chain = SegmentChain();
     return chain.bottomLegIndex(
           chain.resolve(ordered),

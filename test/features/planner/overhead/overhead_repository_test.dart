@@ -1,5 +1,8 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart'
+    show AppDatabase, DivePlanSegmentsCompanion;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
@@ -69,9 +72,10 @@ List<String> _own(domain.DivePlan plan) => [
 
 void main() {
   late DivePlanRepository plans;
+  late AppDatabase db;
 
   setUp(() async {
-    await setUpTestDatabase();
+    db = await setUpTestDatabase();
     plans = DivePlanRepository();
   });
 
@@ -238,5 +242,78 @@ void main() {
       ],
     );
     expect(kept.map((s) => overheadReturnMarkerId(s, 'b')), contains('m2'));
+  });
+  test('a generated id another plan holds is never taken from it', () async {
+    await plans.savePlan(_cavePlan('other'));
+    // Another plan's row already holds an id plan a generates, as a copy
+    // written without this backstop (a sync, an older write) can leave it.
+    const held = '${overheadSegmentIdPrefix}a-exit-0';
+    await (db.update(db.divePlanSegments)
+          ..where((t) => t.id.equals('other-main')))
+        .write(const DivePlanSegmentsCompanion(id: Value(held)));
+
+    final source = _cavePlan('a');
+    final stored = await plans.savePlan(source);
+    final a = (await plans.getPlan('a'))!;
+
+    final row = await (db.select(
+      db.divePlanSegments,
+    )..where((t) => t.id.equals(held))).getSingle();
+    expect(row.planId, 'other');
+    final ids = [for (final s in a.segments) s.id];
+    expect(ids.toSet(), hasLength(ids.length));
+    expect(ids, isNot(contains(held)));
+    expect(a.segments, hasLength(source.segments.length));
+    expect(
+      stored.segments
+          .where(isOverheadGeneratedSegment)
+          .every((s) => s.id.startsWith('${overheadSegmentIdPrefix}a-')),
+      isTrue,
+    );
+    expect(
+      [for (final s in a.segments) s.durationSeconds],
+      [for (final s in source.segments) s.durationSeconds],
+    );
+  });
+
+  test('a generated id that names no piece is kept as built', () async {
+    // Built at a 10 m/min descent with a rate-split first leg: a cache built
+    // again at the planner's defaults would time it differently.
+    final own = withoutOverheadSegments(_cavePlan('a').segments);
+    final built = withOverheadSegments(
+      _cavePlan('a').copyWith(
+        segments: [
+          own.first.copyWith(splitAtConfiguredRate: true),
+          ...own.skip(1),
+        ],
+      ),
+      descentRate: 10,
+    );
+    var n = 0;
+    final odd = built.copyWith(
+      segments: [
+        for (final s in built.segments)
+          isOverheadGeneratedSegment(s)
+              ? s.copyWith(id: '${overheadSegmentIdPrefix}hand${n++}')
+              : s,
+      ],
+    );
+
+    await plans.savePlan(odd);
+    final a = (await plans.getPlan('a'))!;
+
+    final kept = a.segments.where(isOverheadGeneratedSegment).toList();
+    expect(kept, hasLength(n));
+    expect(
+      kept.every((s) => s.id.startsWith('${overheadSegmentIdPrefix}a-')),
+      isTrue,
+    );
+    expect(
+      [for (final s in kept) s.durationSeconds],
+      [
+        for (final s in built.segments)
+          if (isOverheadGeneratedSegment(s)) s.durationSeconds,
+      ],
+    );
   });
 }

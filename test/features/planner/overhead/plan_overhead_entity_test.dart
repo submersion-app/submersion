@@ -209,6 +209,23 @@ void main() {
     expect(read.teamPace, PlanOverhead.defaultTeamPaceMetersPerMinute);
   });
 
+  test('a label holding a NUL character is not read', () {
+    // The route names its own nodes (the end of the way in, bends) with a
+    // leading NUL: a junction from a file must never share one.
+    for (final label in ['\u0000end', 'T\u00001']) {
+      expect(
+        RouteMarker.tryFromJson({
+          'id': 'm',
+          'after': 's',
+          'kind': 'junction',
+          'label': label,
+        }),
+        isNull,
+        reason: label,
+      );
+    }
+  });
+
   test('values out of range are clamped, never trusted', () {
     final buddy = OverheadBuddy.tryFromJson({
       'id': 'b',

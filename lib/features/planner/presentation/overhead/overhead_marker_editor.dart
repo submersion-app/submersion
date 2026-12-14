@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_passage_fields.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
@@ -60,6 +61,21 @@ class _MarkerEditor extends StatefulWidget {
 class _MarkerEditorState extends State<_MarkerEditor> {
   late final _label = TextEditingController(text: widget.marker.label);
   late RouteMarker _draft = widget.marker;
+
+  /// Keys so Save can commit a value still being typed: on a touch screen
+  /// tapping a button leaves the focus in the box, and a value out of its
+  /// range reaches [_draft] only on a commit.
+  final _heading = GlobalKey<PlanNumberFieldState>();
+  final _current = GlobalKey<PlanNumberFieldState>();
+
+  void _save() {
+    _heading.currentState?.commit();
+    _current.currentState?.commit();
+    final bend = _draft.kind == RouteMarkerKind.bend;
+    Navigator.of(
+      context,
+    ).pop(MarkerSaved(_draft.copyWith(label: bend ? '' : _label.text.trim())));
+  }
 
   @override
   void dispose() {
@@ -149,8 +165,11 @@ class _MarkerEditorState extends State<_MarkerEditor> {
             OverheadPassageFields(
               info: _draft.next,
               units: widget.units,
-              onChanged: (info) =>
-                  setState(() => _draft = _draft.copyWith(next: info)),
+              headingKey: _heading,
+              currentKey: _current,
+              onEdit: (edit) => setState(
+                () => _draft = _draft.copyWith(next: edit(_draft.next)),
+              ),
             ),
           ],
         ),
@@ -167,13 +186,7 @@ class _MarkerEditorState extends State<_MarkerEditor> {
         ),
         FilledButton(
           key: const Key('overheadMarkerSave'),
-          onPressed: _valid
-              ? () => Navigator.of(context).pop(
-                  MarkerSaved(
-                    _draft.copyWith(label: bend ? '' : _label.text.trim()),
-                  ),
-                )
-              : null,
+          onPressed: _valid ? _save : null,
           child: Text(l10n.common_action_save),
         ),
       ],

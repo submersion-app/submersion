@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -215,5 +216,57 @@ void main() {
       [for (final s in container.read(divePlanNotifierProvider).segments) s.id],
       ['passage', 'descent', 'up'],
     );
+  });
+  testWidgets('a flat leg the way in ends on is no stop on an overhead plan', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier
+      ..addSegment(
+        PlanSegment.travel(
+          id: 'descent',
+          fromDepth: 0,
+          targetDepth: 30,
+          ratePerMinute: 18,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+        ),
+      )
+      ..addSegment(
+        PlanSegment.travel(
+          id: 'up',
+          fromDepth: 30,
+          targetDepth: 20,
+          ratePerMinute: 9,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+          order: 1,
+        ),
+      )
+      ..addSegment(
+        PlanSegment.hold(
+          id: 'along',
+          depth: 20,
+          durationMinutes: 10,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+          order: 2,
+        ),
+      );
+    await tester.pumpAndSettle();
+    Finder inList(IconData icon) => find.descendant(
+      of: find.byType(SegmentList),
+      matching: find.byIcon(icon),
+    );
+    // On an open-water plan the flat leg at 20 m after 30 m reads as a stop.
+    expect(inList(Icons.stop_circle), findsOneWidget);
+
+    notifier.setOverheadEnabled(true);
+    await tester.pumpAndSettle();
+
+    // In a cave the team swims on from there and back the way it came.
+    expect(inList(Icons.stop_circle), findsNothing);
   });
 }

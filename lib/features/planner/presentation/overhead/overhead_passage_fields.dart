@@ -13,12 +13,22 @@ class OverheadPassageFields extends StatelessWidget {
     super.key,
     required this.info,
     required this.units,
-    required this.onChanged,
+    required this.onEdit,
+    this.headingKey,
+    this.currentKey,
   });
 
   final PassageInfo info;
   final OverheadUnits units;
-  final ValueChanged<PassageInfo> onChanged;
+
+  /// Receives each change as an edit of the passage as it is when the change
+  /// lands, so two fields a dialog's Save commits in one frame both count.
+  final void Function(PassageInfo Function(PassageInfo info) edit) onEdit;
+
+  /// Keys for a form that commits the fields before it saves (see
+  /// [PlanNumberFieldState.commit]).
+  final GlobalKey<PlanNumberFieldState>? headingKey;
+  final GlobalKey<PlanNumberFieldState>? currentKey;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +42,7 @@ class OverheadPassageFields extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PlanNumberField(
+          key: headingKey,
           label: l10n.plannerOverhead_heading,
           value: info.headingDeg,
           hintValue: 0,
@@ -39,13 +50,14 @@ class OverheadPassageFields extends StatelessWidget {
           decimals: 0,
           min: 0,
           max: 359,
-          onChanged: (v) => onChanged(
-            v == null
-                ? info.copyWith(clearHeading: true)
-                : info.copyWith(headingDeg: v % 360),
+          onChanged: (v) => onEdit(
+            (i) => v == null
+                ? i.copyWith(clearHeading: true)
+                : i.copyWith(headingDeg: v % 360),
           ),
         ),
         PlanNumberField(
+          key: currentKey,
           label: l10n.plannerOverhead_current,
           value: speed == null ? null : units.speedDisplay(speed),
           hintValue: 0,
@@ -54,12 +66,17 @@ class OverheadPassageFields extends StatelessWidget {
           min: 0,
           onChanged: (v) {
             if (v == null || v == 0) {
-              onChanged(info.copyWith(clearCurrent: true));
+              onEdit((i) => i.copyWith(clearCurrent: true));
               return;
             }
             final metres = units.speedMetersPerMin(v);
-            onChanged(
-              info.copyWith(currentMetersPerMinute: out ? metres : -metres),
+            // Keeps the direction the passage has when the change lands.
+            onEdit(
+              (i) => i.copyWith(
+                currentMetersPerMinute: (i.currentMetersPerMinute ?? 1) >= 0
+                    ? metres
+                    : -metres,
+              ),
             );
           },
         ),
@@ -76,9 +93,10 @@ class OverheadPassageFields extends StatelessWidget {
               ),
             ],
             selected: {out},
-            onSelectionChanged: (s) => onChanged(
-              info.copyWith(currentMetersPerMinute: s.single ? speed : -speed),
-            ),
+            onSelectionChanged: (s) => onEdit((i) {
+              final now = (i.currentMetersPerMinute ?? 0).abs();
+              return i.copyWith(currentMetersPerMinute: s.single ? now : -now);
+            }),
           ),
       ],
     );

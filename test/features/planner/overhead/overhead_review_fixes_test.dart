@@ -340,6 +340,23 @@ void main() {
     expect(state.overheadReturnsInProfile, isFalse);
   });
 
+  test('a "back to" no junction leads to puts no returns in the profile', () {
+    // The junction was removed and its "back to" kept: the route ignores it,
+    // so the profile holds no return and its waypoints stay editable.
+    final state = stateFromDivePlan(
+      _plan(
+        segments: _sideSegments,
+        overhead: PlanOverhead(
+          markers: [
+            for (final m in _sidePassage)
+              if (m.kind == RouteMarkerKind.turnBack) m,
+          ],
+        ),
+      ),
+    );
+    expect(state.overheadReturnsInProfile, isFalse);
+  });
+
   test('the ascent check charges no part of the exit swim', () {
     // Entered at 9 m, deepest at the far end: the exit swims 30 min back
     // at 9 m, which the team check already holds.

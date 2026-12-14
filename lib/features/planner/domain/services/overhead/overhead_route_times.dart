@@ -91,6 +91,7 @@ extension OverheadRouteTimes on OverheadRoute {
       );
     }
 
+    final byIndex = {for (final p in passages) p.index: p};
     for (var i = 0; i + 1 < wayIn.length; i++) {
       final here = wayIn[i].step;
       final next = wayIn[i + 1].step;
@@ -98,11 +99,31 @@ extension OverheadRouteTimes on OverheadRoute {
           here.forward == next.forward) {
         continue;
       }
-      pass(
-        here.endNode,
-        wayIn[i].endSeconds,
-        heading: next.forward ? next.passage.info.headingDeg : null,
-      );
+      final at = wayIn[i].endSeconds;
+      final heading = next.forward ? next.passage.info.headingDeg : null;
+      if (next.startNode == here.endNode) {
+        pass(here.endNode, at, heading: heading);
+        continue;
+      }
+      // Markers on one segment join through passages with nothing swum in
+      // them, which have no piece of their own: the team passes their
+      // nodes at once, on to where the next piece starts.
+      pass(here.endNode, at);
+      final joined = <String>[];
+      for (var k = next.passage.index - 1; ; k--) {
+        final p = byIndex[k];
+        if (p == null || p.legs.isNotEmpty) break;
+        joined.insert(0, p.toNode);
+        if (p.fromNode == here.endNode) break;
+      }
+      if (joined.isEmpty || joined.last != next.startNode) {
+        joined
+          ..clear()
+          ..add(next.startNode);
+      }
+      for (final node in joined) {
+        pass(node, at, heading: node == next.startNode ? heading : null);
+      }
     }
     for (final (i, end) in exitStepEnds.indexed) {
       pass(exitSteps[i].endNode, end, onExit: true);

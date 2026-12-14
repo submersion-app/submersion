@@ -218,6 +218,10 @@ class RouteMarker extends Equatable {
       );
     }
     if (label is! String || label.trim().isEmpty) return null;
+    // The route names its own nodes (the end of the way in, a bend) with a
+    // leading NUL, which no label the diver types holds: a label from a file
+    // that holds one could stand for such a node.
+    if (label.contains('\u0000')) return null;
     return RouteMarker(
       id: id,
       afterSegmentId: after,

@@ -112,12 +112,15 @@ class SegmentList extends ConsumerWidget {
     );
     // A segment after a "back to" starts at that junction's depth: its start
     // and phase come from the chain with the returns, everything else stays
-    // the diver's own.
+    // the diver's own. The exit counts too: a flat leg the way in ends on,
+    // shallower than its deepest point, is the team swimming on, which the
+    // chain without the exit would call a stop.
     final withReturns = _legsWithReturns(resolvedPlan.segments);
     final legs = [
       for (final leg in authoredLegs)
         if (withReturns[leg.segment.id] case final placed?
-            when placed.startDepth != leg.startDepth)
+            when placed.startDepth != leg.startDepth ||
+                placed.phase != leg.phase)
           ResolvedLeg(
             segment: leg.segment,
             startDepth: placed.startDepth,

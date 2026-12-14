@@ -157,8 +157,8 @@ class OverheadSection extends ConsumerWidget {
             OverheadPassageFields(
               info: overhead.entrancePassage,
               units: units,
-              onChanged: (info) => notifier.editOverhead(
-                (o) => o.copyWith(entrancePassage: info),
+              onEdit: (edit) => notifier.editOverhead(
+                (o) => o.copyWith(entrancePassage: edit(o.entrancePassage)),
               ),
             ),
             PlanNumberField(
