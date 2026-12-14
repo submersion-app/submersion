@@ -13,6 +13,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_course_links_schema.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/legacy_sample_staging.dart';
 import 'package:submersion/core/database/profile_series_pack.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
@@ -3730,6 +3731,9 @@ class SyncDataSerializer {
   /// peer's row may not carry: a linked route's owner (see
   /// [alignLinkedRouteOwners]).
   Future<void> repairDanglingForeignKeys() async {
+    // Before the repair, which would hold an old owner column whose owner
+    // this apply wrote after the item (issue #5719).
+    await foldArrivedLegacyOwners(_db);
     await _repairDanglingReferences();
     await _rederivePeerValues();
   }

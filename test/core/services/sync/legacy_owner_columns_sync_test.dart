@@ -160,6 +160,174 @@ void main() {
     ]);
   });
 
+  // Issue #5719. The fold triggers' INSERT OR IGNORE gives way to the
+  // conflict policy of the statement that fires them, and the upsert's
+  // update branch aborts, so a row already folded once failed the next
+  // time an older peer sent it.
+  group('an older peer re-sending a row already folded', () {
+    setUp(() async {
+      await db.customStatement(
+        'INSERT INTO trips (id, name, created_at, updated_at) '
+        "VALUES ('t1', 'Bonaire', 0, 0)",
+      );
+    });
+
+    test('applies a document filed under a trip again', () async {
+      final service = buildService();
+      Future<SyncPayload> resend() async => payloadOf(
+        SyncData(
+          documents: [
+            await legacyRow('documents', 'x1', {'tripId': 't1'}),
+          ],
+        ),
+      );
+
+      await service.debugApplyPayload(await resend());
+      final again = await service.debugApplyPayload(await resend());
+
+      expect(again.recordsFailed, 0);
+      expect(await rows('SELECT id FROM document_owner_links'), [
+        {'id': documentOwnerLinkId('x1', 'trip', 't1')},
+      ]);
+      expect(await rows("SELECT trip_id FROM documents WHERE id = 'x1'"), [
+        {'trip_id': null},
+      ]);
+    });
+
+    test('applies a photo filed under a dive again', () async {
+      final service = buildService();
+      Future<SyncPayload> resend() async => payloadOf(
+        SyncData(
+          media: [
+            await legacyRow('media', 'm1', {'diveId': 'd1'}),
+          ],
+        ),
+      );
+
+      await service.debugApplyPayload(await resend());
+      final again = await service.debugApplyPayload(await resend());
+
+      expect(again.recordsFailed, 0);
+      expect(await rows('SELECT id FROM media_owner_links'), [
+        {'id': mediaOwnerLinkId('m1', 'dive', 'd1')},
+      ]);
+    });
+
+    /// Writes [data] as a base file and returns its path.
+    Future<String> baseFile(SyncData data) async {
+      final dir = await Directory.systemTemp.createTemp('adopt_owner_fold');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File(p.join(dir.path, 'base.json'));
+      await file.writeAsBytes(
+        utf8.encode(jsonEncode(payloadOf(data).toJson())),
+      );
+      return file.path;
+    }
+
+    // The library of the issue: one device past v433 publishes the link,
+    // and a later base from a device below it names the trip in the old
+    // column, so its document updates the row the first base made.
+    test('adopts a library mixing a v433 base with an older one', () async {
+      final link = documentOwnerLinkId('x1', 'trip', 't1');
+      final upgraded = await baseFile(
+        SyncData(
+          divers: [(await serializer.fetchRecord('divers', 'diver'))!],
+          trips: [(await serializer.fetchRecord('trips', 't1'))!],
+          documents: [(await serializer.fetchRecord('documents', 'x1'))!],
+          documentOwnerLinks: [
+            {
+              'id': link,
+              'documentId': 'x1',
+              'tripId': 't1',
+              'createdAt': 5,
+              'hlc': const Hlc(5, 0, 'peer-dev').toString(),
+            },
+          ],
+        ),
+      );
+      final older = await baseFile(
+        SyncData(
+          divers: [(await serializer.fetchRecord('divers', 'diver'))!],
+          trips: [(await serializer.fetchRecord('trips', 't1'))!],
+          documents: [
+            await legacyRow('documents', 'x1', {'tripId': 't1'}),
+          ],
+        ),
+      );
+
+      await buildService().debugAdoptStreaming(
+        [upgraded, older],
+        [9000, 9500],
+        const [],
+      );
+
+      expect(await rows('SELECT id FROM document_owner_links'), [
+        {'id': link},
+      ]);
+      expect(await rows('SELECT trip_id FROM documents'), [
+        {'trip_id': null},
+      ]);
+    });
+
+    // A base lists media and documents before trips, so the trigger runs
+    // before the trip is there.
+    test(
+      "adopting an older peer's base keeps what is filed under a trip",
+      () async {
+        final base = await baseFile(
+          SyncData(
+            divers: [(await serializer.fetchRecord('divers', 'diver'))!],
+            trips: [(await serializer.fetchRecord('trips', 't1'))!],
+            media: [
+              await legacyRow('media', 'm1', {'tripId': 't1'}),
+            ],
+            documents: [
+              await legacyRow('documents', 'x1', {'tripId': 't1'}),
+            ],
+          ),
+        );
+
+        await buildService().debugAdoptStreaming([base], [9000], const []);
+
+        expect(await rows('SELECT id FROM media_owner_links'), [
+          {'id': mediaOwnerLinkId('m1', 'trip', 't1')},
+        ]);
+        expect(await rows('SELECT id FROM document_owner_links'), [
+          {'id': documentOwnerLinkId('x1', 'trip', 't1')},
+        ]);
+        expect(await rows('SELECT trip_id FROM documents'), [
+          {'trip_id': null},
+        ]);
+        expect(await rows('SELECT trip_id FROM media'), [
+          {'trip_id': null},
+        ]);
+      },
+    );
+
+    // An owner the apply never brings is not kept dangling: the repair
+    // holds it until the owner arrives.
+    test(
+      'adopting a document whose trip never arrives makes no link',
+      () async {
+        final base = await baseFile(
+          SyncData(
+            divers: [(await serializer.fetchRecord('divers', 'diver'))!],
+            documents: [
+              await legacyRow('documents', 'x1', {'tripId': 't1'}),
+            ],
+          ),
+        );
+
+        await buildService().debugAdoptStreaming([base], [9000], const []);
+
+        expect(await rows('SELECT id FROM document_owner_links'), isEmpty);
+        expect(await rows('SELECT trip_id FROM documents'), [
+          {'trip_id': null},
+        ]);
+      },
+    );
+  });
+
   test('a media owner link travels as its own record', () async {
     final id = mediaOwnerLinkId('m1', 'dive', 'd1');
     final payload = payloadOf(

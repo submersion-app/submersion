@@ -226,6 +226,57 @@ void main() {
     );
   });
 
+  // Issue #5719: an install that made the first trigger body, whose
+  // INSERT OR IGNORE gave way to an upsert's ABORT, gets this build's body
+  // when it next opens.
+  test('an earlier fold trigger is replaced on open', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (db) async {
+        await db.customStatement(
+          'CREATE TRIGGER documents_owner_fold_u AFTER UPDATE OF trip_id '
+          'ON documents WHEN NEW.trip_id IS NOT NULL BEGIN SELECT 1; END',
+        );
+      }),
+    );
+
+    final stored = await rows(
+      db,
+      "SELECT sql FROM sqlite_master WHERE type = 'trigger' "
+      "AND name = 'documents_owner_fold_u'",
+    );
+    expect(stored, hasLength(1));
+    expect(
+      stored.single['sql'],
+      contains('NOT EXISTS (SELECT 1 FROM document_owner_links'),
+    );
+  });
+
+  test('an upsert of a row already folded keeps its one link', () async {
+    final db = reopen(
+      await databaseAt(
+        429,
+        (db) => db.customStatement(
+          'INSERT INTO documents (id, diver_id, site_id, type, created_at, '
+          "updated_at) VALUES ('x1', 'diver', 's1', 'permit', 1, 1)",
+        ),
+      ),
+    );
+
+    await db.customStatement(
+      'INSERT INTO documents (id, diver_id, site_id, type, created_at, '
+      "updated_at) VALUES ('x1', 'diver', 's1', 'permit', 1, 2) "
+      'ON CONFLICT (id) DO UPDATE SET site_id = excluded.site_id, '
+      'updated_at = excluded.updated_at',
+    );
+
+    expect(await rows(db, 'SELECT id FROM document_owner_links'), [
+      {'id': documentOwnerLinkId('x1', 'site', 's1')},
+    ]);
+    expect(await rows(db, 'SELECT site_id FROM documents'), [
+      {'site_id': null},
+    ]);
+  });
+
   test('a link to the same owner is made once', () async {
     final db = reopen(
       await databaseAt(429, (db) => insertMedia(db, 'm1', diveId: 'd1')),

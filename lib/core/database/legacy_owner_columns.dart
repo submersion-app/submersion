@@ -59,38 +59,105 @@ const List<_Fold> _folds = [
 ///
 /// - the link id is [mediaOwnerLinkId] / [documentOwnerLinkId], so every
 ///   device folds a column to the same row;
+/// - a link that already exists is left as it is. The insert checks for it
+///   rather than relying on OR IGNORE, which gives way to the conflict
+///   policy of the statement that fires the trigger: under a sync upsert's
+///   DO UPDATE that policy is ABORT, so an older peer re-sending a row
+///   already folded failed the whole apply (issue #5719);
 /// - a link a tombstone says was removed is not made again, so a link
 ///   removed on an upgraded device stays removed when an older peer
 ///   re-sends the column;
-/// - an owner that does not exist makes no link;
+/// - an owner that does not exist makes no link, and its column is kept:
+///   a sync apply can write the item before its owner, and
+///   [foldArrivedLegacyOwners] folds it once the owner is there;
 /// - a new link has no hlc, so the next sync's HLC backfill publishes it.
 ///
-/// Idempotent, and guarded on every table and column, since migration
-/// fixtures build partial schemas. Triggers are not recursive here (SQLite's
-/// default), so clearing the columns does not fire them again.
+/// Idempotent: a trigger whose body differs from this build's is replaced,
+/// so an install that made the earlier body gets this one on its next open.
+/// Guarded on every table and column, since migration fixtures build
+/// partial schemas. Recursive triggers are on (the change log needs them),
+/// so clearing the columns fires the update trigger again; it does nothing
+/// then, since no column it would fold is left.
 Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
   for (final fold in _folds) {
     final present = await _presentColumns(db, fold);
     if (present.isEmpty) continue;
     final body = _triggerBody(fold, present);
-    final when = present.map((c) => 'NEW.${c.column} IS NOT NULL').join(' OR ');
-    await db.customStatement(
-      'CREATE TRIGGER IF NOT EXISTS ${fold.itemTable}_owner_fold_i '
+    // Only a column whose owner exists starts a fold. The change log turns
+    // recursive triggers on, so the clear below fires these triggers again,
+    // and a kept column must not start the fold over.
+    final when = present
+        .map(
+          (c) =>
+              '(NEW.${c.column} IS NOT NULL AND '
+              '${_ownerExists(c, 'NEW.${c.column}')})',
+        )
+        .join(' OR ');
+    await _replaceTrigger(
+      db,
+      '${fold.itemTable}_owner_fold_i',
       'AFTER INSERT ON ${fold.itemTable} WHEN $when BEGIN $body END',
     );
-    await db.customStatement(
-      'CREATE TRIGGER IF NOT EXISTS ${fold.itemTable}_owner_fold_u '
+    await _replaceTrigger(
+      db,
+      '${fold.itemTable}_owner_fold_u',
       'AFTER UPDATE OF ${present.map((c) => c.column).join(', ')} '
-      'ON ${fold.itemTable} WHEN $when BEGIN $body END',
+          'ON ${fold.itemTable} WHEN $when BEGIN $body END',
     );
   }
 }
 
+/// Creates trigger [name] as [definition], replacing one stored with any
+/// other definition.
+Future<void> _replaceTrigger(
+  AppDatabase db,
+  String name,
+  String definition,
+) async {
+  final sql = 'CREATE TRIGGER $name $definition';
+  final stored = await db
+      .customSelect(
+        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+        variables: [Variable<String>(name)],
+      )
+      .getSingleOrNull();
+  if (stored?.read<String?>('sql') == sql) return;
+  await db.customStatement('DROP TRIGGER IF EXISTS $name');
+  await db.customStatement(sql);
+}
+
 /// Folds every owner column already set into links (the v433 rung):
 /// installs the triggers and rewrites each set column in place, which
-/// fires them. Returns how many links it created.
+/// fires them. A column whose owner no longer exists is cleared in the same
+/// statement, so no old column is left set and none dangles for a moment
+/// under immediate foreign keys. Returns how many links it created.
 Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
   await assertLegacyOwnerTriggers(db);
+  return _refold(
+    db,
+    (fold, c) =>
+        'CASE WHEN ${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
+        'THEN ${c.column} ELSE NULL END',
+  );
+}
+
+/// Folds the old owner columns still set whose owner now exists (issue
+/// #5719). A sync apply writes a peer's rows in the order its payload lists
+/// them, and that order puts `media` and `documents` before trips, courses
+/// and dive centers, so the trigger saw no owner and kept the column. Run
+/// after every apply, inside its deferred foreign keys and before its
+/// repair holds what is still missing; a held column the repair writes back
+/// fires the trigger itself. A no-op once every column is empty. Returns
+/// how many links it created.
+Future<int> foldArrivedLegacyOwners(AppDatabase db) =>
+    _refold(db, (_, c) => c.column);
+
+/// Sets each old owner column still set to [value], which fires the
+/// triggers, and counts the links that made.
+Future<int> _refold(
+  AppDatabase db,
+  String Function(_Fold fold, LegacyOwnerColumn c) value,
+) async {
   var created = 0;
   for (final fold in _folds) {
     final present = await _presentColumns(db, fold);
@@ -98,13 +165,22 @@ Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
     final before = await _count(db, fold.linkTable);
     await db.customStatement(
       'UPDATE ${fold.itemTable} SET '
-      '${present.map((c) => '${c.column} = ${c.column}').join(', ')} '
-      'WHERE ${present.map((c) => '${c.column} IS NOT NULL').join(' OR ')}',
+      '${present.map((c) => '${c.column} = ${value(fold, c)}').join(', ')} '
+      'WHERE ${_anySet(present)}',
     );
     created += await _count(db, fold.linkTable) - before;
   }
   return created;
 }
+
+String _anySet(List<LegacyOwnerColumn> present) =>
+    present.map((c) => '${c.column} IS NOT NULL').join(' OR ');
+
+/// Whether the [c] owner [ownerId] names exists. [ownerId] is qualified,
+/// since an owner table can have a column of the same name (`dives` has a
+/// `trip_id`).
+String _ownerExists(LegacyOwnerColumn c, String ownerId) =>
+    'EXISTS (SELECT 1 FROM ${c.table} WHERE ${c.table}.id = $ownerId)';
 
 String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
   final inserts = [
@@ -115,15 +191,24 @@ String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
             '(id, ${fold.itemColumn}, ${c.column}, created_at) '
             'SELECT $id, NEW.id, NEW.${c.column}, NEW.created_at '
             'WHERE NEW.${c.column} IS NOT NULL '
-            'AND EXISTS (SELECT 1 FROM ${c.table} WHERE id = NEW.${c.column}) '
+            'AND ${_ownerExists(c, 'NEW.${c.column}')} '
+            'AND NOT EXISTS (SELECT 1 FROM ${fold.linkTable} '
+            'WHERE id = $id OR (${fold.itemColumn} = NEW.id '
+            'AND ${c.column} = NEW.${c.column})) '
             'AND NOT EXISTS (SELECT 1 FROM deletion_log '
             "WHERE entity_type = '${fold.entityType}' AND record_id = $id);";
       }(),
   ];
+  // A column whose owner is not here yet is kept for
+  // [foldArrivedLegacyOwners].
+  final cleared = [
+    for (final c in present)
+      '${c.column} = CASE WHEN '
+          '${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
+          'THEN NULL ELSE ${c.column} END',
+  ];
   final clear =
-      'UPDATE ${fold.itemTable} SET '
-      '${present.map((c) => '${c.column} = NULL').join(', ')} '
-      'WHERE id = NEW.id;';
+      'UPDATE ${fold.itemTable} SET ${cleared.join(', ')} WHERE id = NEW.id;';
   return '${inserts.join(' ')} $clear';
 }
 
