@@ -73,14 +73,8 @@ class EncBleConnector implements EncConsoleConnector {
     final seen = <String>{};
     late final StreamController<EncConsoleSighting> controller;
     StreamSubscription<BleDevice>? subscription;
+    Future<void>? starting;
     var cancelled = false;
-    Future<void> stopScan() async {
-      try {
-        await UniversalBle.stopScan();
-      } on Object catch (e) {
-        _log.info('Stopping the console scan failed: $e');
-      }
-    }
 
     controller = StreamController<EncConsoleSighting>(
       onListen: () async {
@@ -92,13 +86,11 @@ class EncBleConnector implements EncConsoleConnector {
             EncConsoleSighting(deviceId: device.deviceId, name: name),
           );
         }, onError: controller.addError);
+        final start = starting = UniversalBle.startScan(
+          scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
+        );
         try {
-          await UniversalBle.startScan(
-            scanFilter: ScanFilter(withNamePrefix: const [kEncNamePrefix]),
-          );
-          // Cancelled while the scan was starting: onCancel's stop came
-          // before the start, so stop again now that it runs.
-          if (cancelled) await stopScan();
+          await start;
         } on Object catch (e, stackTrace) {
           if (!cancelled) controller.addError(e, stackTrace);
         }
@@ -106,7 +98,20 @@ class EncBleConnector implements EncConsoleConnector {
       onCancel: () async {
         cancelled = true;
         await subscription?.cancel();
-        await stopScan();
+        // A stop sent while the start is still under way can land before
+        // it (Apple and Windows run BLE commands side by side), and a stop
+        // sent after this returns could stop the next scan instead. So the
+        // cancel waits for the start and then stops, and only then is done.
+        try {
+          await starting;
+        } on Object {
+          // Reported to the listener, if any; the stop still runs.
+        }
+        try {
+          await UniversalBle.stopScan();
+        } on Object catch (e) {
+          _log.info('Stopping the console scan failed: $e');
+        }
       },
     );
     return controller.stream;

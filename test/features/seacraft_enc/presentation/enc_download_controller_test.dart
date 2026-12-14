@@ -92,6 +92,27 @@ void main() {
     controller.dispose();
   });
 
+  test('a scan stop that never answers holds up the next scan only so '
+      'long', () async {
+    final connector = FakeConnector(FakeConnection(files()));
+    final controller = EncDownloadController(
+      connector: connector,
+      storedPointCounts: () async => const {},
+      scanStopLimit: const Duration(milliseconds: 20),
+    );
+    await controller.start();
+    connector.stopGate = Completer<void>();
+
+    await controller.rescan().timeout(const Duration(seconds: 1));
+    connector.sightings.add(_console);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.phase, EncDownloadPhase.scanning);
+    expect(controller.consoles.single.name, 'SEACRAFT-TEST');
+    connector.stopGate!.complete();
+    controller.dispose();
+  });
+
   test('lists the routes and preselects the new recordings', () async {
     final connector = FakeConnector(FakeConnection(files()));
     final controller = controllerFor(

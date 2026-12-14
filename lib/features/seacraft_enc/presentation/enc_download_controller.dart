@@ -107,13 +107,20 @@ class EncDownloadController extends ChangeNotifier {
     required EncConsoleConnector connector,
     required Future<Map<String, Set<int>>> Function() storedPointCounts,
     EncSession Function(EncTransport transport)? sessionFor,
+    Duration scanStopLimit = const Duration(seconds: 5),
   }) : _connector = connector,
        _storedPointCounts = storedPointCounts,
-       _sessionFor = sessionFor ?? EncSession.new;
+       _sessionFor = sessionFor ?? EncSession.new,
+       _scanStopLimit = scanStopLimit;
 
   final EncConsoleConnector _connector;
   final Future<Map<String, Set<int>>> Function() _storedPointCounts;
   final EncSession Function(EncTransport transport) _sessionFor;
+
+  /// How long a scan's stop is waited for before the next step goes ahead
+  /// anyway: a radio that never answers must not leave the page searching
+  /// or connecting for good.
+  final Duration _scanStopLimit;
 
   EncDownloadPhase _phase = EncDownloadPhase.preparing;
   EncBluetoothState? _bluetooth;
@@ -219,7 +226,7 @@ class EncDownloadController extends ChangeNotifier {
     _scan = null;
     return _scanStopped = _scanStopped.then((_) async {
       try {
-        await previous?.cancel();
+        await previous?.cancel().timeout(_scanStopLimit);
       } catch (e) {
         _log.warning('Console scan stop failed: $e');
       }
