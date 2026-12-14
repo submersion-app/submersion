@@ -111,9 +111,7 @@ class TracksListPane extends ConsumerWidget {
             trackLocationOf(item),
             // Marked on the list when the diver comes back, as a tap marks
             // it (issue #4024), once the hold really opens the track.
-            onLeave: () =>
-                ref.read(highlightedTrackKeyProvider.notifier).state =
-                    item.selectionKey,
+            onLeave: () => markOpenedTrack(ref, item),
           ),
           child: row,
         );

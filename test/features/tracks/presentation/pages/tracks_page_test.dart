@@ -446,9 +446,13 @@ void main() {
     final row = find.text('Wreck dive');
     final container = ProviderScope.containerOf(tester.element(row));
     // Unsaved changes elsewhere, and the diver chooses to keep editing.
+    var asked = 0;
     final blocker = AppExitBlocker(
       hasUnsavedWork: () => true,
-      confirmLeaving: () async => false,
+      confirmLeaving: () async {
+        asked++;
+        return false;
+      },
     );
     final guard = container.read(appExitGuardProvider)..hold(blocker);
     addTearDown(() => guard.release(blocker));
@@ -460,6 +464,7 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
 
+    expect(asked, 1, reason: 'the hold reached the unsaved-changes guard');
     expect(find.text('UNDERWATER-DETAIL r1'), findsNothing);
     expect(container.read(highlightedTrackKeyProvider), isNull);
   });
