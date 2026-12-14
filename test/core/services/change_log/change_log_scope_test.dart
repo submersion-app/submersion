@@ -347,6 +347,52 @@ void main() {
     expect((await _context(db))['suppressed_until'], isNull);
   });
 
+  // Work left over from an ended suppression is not inside another job's
+  // that holds the lease now: it holds its own, and the other job ending
+  // meanwhile does not end it.
+  test('a suppression run from an ended one is not nested in another '
+      "job's", () async {
+    late Zone leftover;
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async => leftover = Zone.current,
+    );
+    final otherStarted = Completer<void>();
+    final otherMayEnd = Completer<void>();
+    final other = ChangeLogScope.suppressed(
+      db,
+      label: 'catalogue',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async {
+        otherStarted.complete();
+        await otherMayEnd.future;
+      },
+    );
+    await otherStarted.future;
+
+    await leftover.run(
+      () => ChangeLogScope.suppressed(
+        db,
+        label: 'repair',
+        source: ChangeLogSource.system,
+        recordSummary: false,
+        body: () async {
+          otherMayEnd.complete();
+          await other;
+          await _edit(db, 'Repaired');
+        },
+      ),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
   test('a summary takes the newest event id, so it sorts first', () async {
     await _edit(db, 'Before');
     final newest = (await logEvents(db)).last['id'];

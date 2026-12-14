@@ -148,17 +148,24 @@ void main() {
   /// [start], beside a second computer at the same zero: that keeps the
   /// resync off the cylinders and profile, whose writes would queue the
   /// dive anyway.
-  Future<void> seedTwoComputerDive({required DateTime start}) async {
+  Future<void> seedTwoComputerDive({
+    required DateTime start,
+    DateTime? entry,
+    String? handSetFields,
+  }) async {
     await db
         .into(db.dives)
         .insert(
           DivesCompanion.insert(
             id: diveId,
             diveDateTime: start.millisecondsSinceEpoch,
-            entryTime: Value(dived.millisecondsSinceEpoch),
-            exitTime: Value(dived.add(runtime).millisecondsSinceEpoch),
+            entryTime: Value((entry ?? dived).millisecondsSinceEpoch),
+            exitTime: Value(
+              (entry ?? dived).add(runtime).millisecondsSinceEpoch,
+            ),
             runtime: Value(runtime.inSeconds),
             maxDepth: const Value(20.0),
+            handSetFields: Value(handSetFields),
             createdAt: 1000,
             updatedAt: 1000,
           ),
@@ -251,5 +258,26 @@ void main() {
         )
         .getSingle();
     expect(logged.read<int>('n'), 0);
+  });
+
+  // A start the diver set by hand stays where they put it. The editor
+  // writes it to both columns, so it never has the shape the repair reads.
+  test('a resync keeps a start set by hand', () async {
+    final byHand = DateTime.utc(2026, 12, 13, 8, 50);
+    await seedTwoComputerDive(
+      start: byHand,
+      entry: byHand,
+      handSetFields: '["entryTime"]',
+    );
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: fileDive(),
+      now: DateTime(2026, 12, 13, 12),
+    );
+
+    final after = await storedDive();
+    expect(after.diveDateTime, byHand.millisecondsSinceEpoch);
+    expect(after.entryTime, byHand.millisecondsSinceEpoch);
   });
 }

@@ -94,9 +94,15 @@ abstract final class ChangeLogScope {
   /// In a scope's zone, so a bulk action can tell it is part of one.
   static final _scopeKey = Object();
 
-  /// Set inside a [suppressed] body, so a suppression started there can
-  /// tell its caller's from one a job that died left in the shared row.
+  /// Set inside a [suppressed] body to the token of the suppression it
+  /// runs under, so a suppression started there can tell its caller's from
+  /// another job's or one a job that died left in the shared row.
   static final _suppressionKey = Object();
+
+  /// The tokens of the suppressions this process holds. The shared row ends
+  /// only when the last one does: a job ending while another still runs
+  /// would otherwise log the rest of the other's body.
+  static final _holders = <Object>{};
 
   /// The operation of the scope running in this zone.
   static String? get currentOperationId => Zone.current[_scopeKey] as String?;
@@ -244,24 +250,36 @@ abstract final class ChangeLogScope {
     // Inside the body of another suppression still in place, such as a
     // library adoption running a data repair that silences its own writes
     // (issue #5702), that one is left as it stands: ending it here would log
-    // the rest of its body. A lease a job that died left behind is no
-    // caller's, so it is taken over and ended as before.
+    // the rest of its body. Work left over from a suppression that ended
+    // holds its own, as does a caller meeting another job's lease or one a
+    // job that died left behind.
+    final outer = Zone.current[_suppressionKey];
     final nested =
-        Zone.current[_suppressionKey] != null && await _isSuppressed(db);
+        outer != null && _holders.contains(outer) && await _isSuppressed(db);
+    final token = Object();
     final held = !nested && await _suppress(db, lease);
+    if (held) _holders.add(token);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
+    Future<void> release() async {
+      renewal?.cancel();
+      if (!held) return;
+      _holders.remove(token);
+      if (_holders.isEmpty) await _endSuppression(db);
+    }
+
     final T result;
     try {
-      result = await runZoned(body, zoneValues: {_suppressionKey: true});
+      result = await runZoned(
+        body,
+        zoneValues: {_suppressionKey: held ? token : outer},
+      );
     } catch (_) {
-      renewal?.cancel();
-      if (held) await _endSuppression(db);
+      await release();
       rethrow;
     }
-    renewal?.cancel();
-    if (held) await _endSuppression(db);
+    await release();
     if (!recordSummary) return result;
     await summary(
       db,
