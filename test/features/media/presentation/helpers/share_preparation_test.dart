@@ -226,6 +226,82 @@ void main() {
       expect(ready.files.single.name, 'iv.mp4');
     });
 
+    // The download is the whole original, gigabytes for a long clip: it is
+    // kept only while it may still go out.
+    File download() => File(p.join(temp.path, 'iv.mov'))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1, 2, 3]);
+
+    testWidgets('with a correction made, its download is deleted: the copy '
+        'is what goes out', (tester) async {
+      final downloaded = download();
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(adjustment: _warm)],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: _FakeEncoder([_Outcome.ok]),
+        connectorVideo: (_) async => downloaded,
+      );
+      final ready = result as ShareReady;
+      expect(ready.files.single.name, 'iv.mp4');
+      expect(await exists(tester, downloaded.path), isFalse);
+      expect(ready.correctedCopies.map((f) => f.path), [
+        isNot(downloaded.path),
+      ]);
+    });
+
+    testWidgets('with a correction that failed, its download stays for the '
+        'original and goes with the copies if the diver declines', (
+      tester,
+    ) async {
+      final downloaded = download();
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(adjustment: _warm)],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: _FakeEncoder([_Outcome.fail]),
+        connectorVideo: (_) async => downloaded,
+      );
+      final ready = result as ShareReady;
+      expect(ready.failedVideos.single.id, 'iv');
+      expect(await exists(tester, downloaded.path), isTrue);
+      expect(
+        ready.correctedCopies.map((f) => f.path),
+        contains(downloaded.path),
+      );
+    });
+
+    testWidgets('a share cancelled during its correction deletes its '
+        'download', (tester) async {
+      final downloaded = download();
+      final result = await withRef(
+        tester,
+        (ref) {
+          final cancel = ColorEncodeCancel();
+          return prepareShareFiles(
+            ref,
+            [immichVideo(adjustment: _warm)],
+            onProgress: (p) {
+              if (p.fraction != null) cancel.cancel();
+            },
+            cancel: cancel,
+          );
+        },
+        encoder: _FakeEncoder([_Outcome.waitForCancel]),
+        connectorVideo: (_) async => downloaded,
+      );
+      expect(result, isA<ShareCancelled>());
+      expect(await exists(tester, downloaded.path), isFalse);
+    });
+
     testWidgets('that cannot be fetched shares nothing in its place', (
       tester,
     ) async {

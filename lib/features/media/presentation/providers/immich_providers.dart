@@ -248,7 +248,9 @@ final immichAutoPollProvider = FutureProvider<void>((ref) async {
     try {
       await service.poll(account: account, state: state);
       await state.setLastError(null);
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
+      // Any throw, an Error too: one account's odd answer must never leave
+      // the accounts after it unchecked.
       await state.setLastError(e.toString());
       LoggerService.forClass(
         ImmichScanService,

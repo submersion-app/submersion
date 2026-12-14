@@ -82,10 +82,13 @@ class _WrongAdapter extends AccountProviderAdapter {
   Future<void> disconnect(domain.ConnectedAccount account) async {}
 }
 
-/// A scan service whose poll only counts, and fails with [error] if set.
+/// A scan service whose poll only counts, and fails with [error] if set,
+/// or for [failing]'s account only.
 class _PollCounter extends Fake implements ImmichScanService {
   int polls = 0;
+  final polled = <String>[];
   Object? error;
+  ({String accountId, Object error})? failing;
 
   @override
   Future<ConnectorScanSummary> poll({
@@ -93,7 +96,14 @@ class _PollCounter extends Fake implements ImmichScanService {
     required ConnectorScanState state,
   }) async {
     polls++;
+    polled.add(account.id);
     if (error case final error?) throw error;
+    if (failing case (
+      :final accountId,
+      :final error,
+    ) when accountId == account.id) {
+      throw error;
+    }
     return ConnectorScanSummary();
   }
 }
@@ -533,5 +543,40 @@ void main() {
 
       expect(service.polls, 1);
     });
+
+    test(
+      'an account whose check throws an Error never stops the others',
+      () async {
+        // Not only an Exception: a StateError from odd server data must not
+        // end the loop, or every account after it goes unchecked.
+        await adapter.saveApiKey('acc-1', _key);
+        await adapter.saveApiKey('acc-2', _key);
+        final service = _PollCounter()
+          ..failing = (accountId: 'acc-1', error: StateError('odd answer'));
+        final states = {'acc-1': _PollState(), 'acc-2': _PollState()};
+        final accounts = _FakeAccounts([_account('acc-1'), _account('acc-2')]);
+        final c = ProviderContainer(
+          retry: (_, _) => null,
+          overrides: [
+            connectedAccountsRepositoryProvider.overrideWithValue(accounts),
+            accountProviderRegistryProvider.overrideWithValue(
+              AccountProviderRegistry([adapter]),
+            ),
+            immichScanServiceProvider.overrideWithValue(service),
+            immichConnectorStateProvider.overrideWith((ref, id) => states[id]!),
+          ],
+        );
+        addTearDown(() async {
+          c.dispose();
+          await accounts.changes.close();
+        });
+
+        await c.read(immichAutoPollProvider.future);
+
+        expect(service.polled, ['acc-1', 'acc-2']);
+        expect(states['acc-1']!.errors.single, contains('odd answer'));
+        expect(states['acc-2']!.errors, [null]);
+      },
+    );
   });
 }

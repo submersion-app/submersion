@@ -319,10 +319,14 @@ class _AnalysedTeller {
     if (messenger == null || !showing()) return;
     try {
       final run = await repository.runFor(item.id);
-      // Nothing new stored because the video could not be downloaded: the
-      // diver is told, or the Analyse would seem to do nothing.
-      if ((run == null || run == before) &&
+      // Nothing scanned because the video could not be downloaded: the
+      // diver is told, or the Analyse would seem to do nothing. A scan from
+      // the start stores its run before it reads the video, so a stored
+      // run that scanned nothing is as good as none.
+      if ((run == null || run == before || run.scanned.stretches.isEmpty) &&
           (downloadFailed?.call(item) ?? false)) {
+        // Brief as the notice below is: never over the next page.
+        if (!showing()) return;
         messenger.showSnackBar(
           SnackBar(
             key: const ValueKey('labels_download_failed'),

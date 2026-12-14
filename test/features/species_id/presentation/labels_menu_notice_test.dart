@@ -30,9 +30,15 @@ class _StoredRepository extends MediaIdentificationRepository {
   List<MediaIdentification> rows;
   var _reads = 0;
 
+  /// Runs as the finished Analyse is read: the diver leaving meanwhile.
+  void Function()? onFinishedRead;
+
   @override
-  Future<MediaIdentificationRun?> runFor(String mediaId) async =>
-      _reads++ == 0 ? before : run;
+  Future<MediaIdentificationRun?> runFor(String mediaId) async {
+    if (_reads++ == 0) return before;
+    onFinishedRead?.call();
+    return run;
+  }
 
   @override
   Future<List<MediaIdentification>> forMedia(String mediaId) async => rows;
@@ -47,7 +53,7 @@ class _StoredRepository extends MediaIdentificationRepository {
 
 /// A download holder whose last download of each of [failed] failed.
 class _Downloads extends ScanVideoDownloads {
-  _Downloads({this.failed = const {}}) : super(root: 'unused');
+  _Downloads({this.failed = const {}}) : super(root: () async => 'unused');
 
   final Set<String> failed;
 
@@ -248,6 +254,66 @@ void main() {
         find.text('The video could not be downloaded to analyse it'),
         findsOneWidget,
       );
+    });
+
+    // A scan from the start stores its run before it reads the video: what
+    // a failed download leaves is that run, with nothing scanned.
+    testWidgets('a first Analyse whose download failed says so, though its '
+        'scan stored its start', (tester) async {
+      stored
+        ..before = null
+        ..run = _run('v1', scannedMs: 0);
+      await analyse(
+        tester,
+        item: immichVideo,
+        state: MediaAnalysisState.notAnalysed,
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+        ],
+      );
+      expect(failed(), findsOneWidget);
+    });
+
+    testWidgets('Analyse again whose download failed says so', (tester) async {
+      stored
+        ..before = _run('v1', scannedMs: 30000, lengthMs: 30000)
+        ..run = _run(
+          'v1',
+          scannedMs: 0,
+          lengthMs: 30000,
+        ).copyWith(analysedAt: DateTime.utc(2026, 12, 14));
+      await analyse(
+        tester,
+        item: immichVideo,
+        state: MediaAnalysisState.analysed,
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+        ],
+      );
+      expect(failed(), findsOneWidget);
+    });
+
+    testWidgets('a failed download says nothing once the diver has left', (
+      tester,
+    ) async {
+      stored
+        ..run = null
+        ..onFinishedRead = () => showing = false;
+      await analyse(
+        tester,
+        item: immichVideo,
+        state: MediaAnalysisState.notAnalysed,
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+        ],
+      );
+      expect(failed(), findsNothing);
     });
 
     testWidgets('one that downloaded and stored nothing new says nothing', (

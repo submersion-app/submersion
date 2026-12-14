@@ -58,7 +58,8 @@ final class ShareReady extends SharePreparation {
   final List<XFile> files;
   final List<MediaItem> failedVideos;
 
-  /// The corrected copies written, to delete if the share is abandoned.
+  /// The corrected copies written, and the photo service originals still
+  /// downloaded for them, to delete if the share is abandoned.
   final List<File> correctedCopies;
 }
 
@@ -137,9 +138,16 @@ Future<SharePreparation> _prepare(
     onProgress(VideoShareProgress(index: index, total: total));
     final current = index;
     // A photo service's video is fetched first: the app holds only its
-    // poster frame.
+    // poster frame. The download is the whole original, so it goes with
+    // the copies when the share goes no further (cancelled, interrupted,
+    // or the original declined after a failed correction), and at once
+    // when its corrected copy is made, which is what goes out instead.
+    final download = isConnectorVideo(item)
+        ? await ref.read(connectorVideoShareProvider)(item)
+        : null;
+    if (download != null) written.add(download);
     final path = isConnectorVideo(item)
-        ? (await ref.read(connectorVideoShareProvider)(item))?.path
+        ? download?.path
         : await _filePathFor(ref, item);
     final bookmarkRef = item.bookmarkRef;
     if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) {
@@ -181,6 +189,10 @@ Future<SharePreparation> _prepare(
       if (opened == null) {
         failed.add(item);
         continue;
+      }
+      if (download != null) {
+        written.remove(download);
+        await deleteShareCopies([download]);
       }
       written.add(output);
       files.add(XFile(output.path, mimeType: 'video/mp4', name: filename));

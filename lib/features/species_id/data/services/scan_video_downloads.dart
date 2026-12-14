@@ -39,10 +39,18 @@ const _extensionOfType = {
 /// library's. What an earlier run left (the app was killed before it could
 /// tidy) is cleared before the first download. How far a download has got
 /// is told through [progressOf] and [changes].
+///
+/// The folder is [root]'s answer, asked when the first download starts, so
+/// nothing is looked up for a scan that downloads nothing.
 class ScanVideoDownloads {
-  ScanVideoDownloads({required String root, this.kept = 2}) : _root = root;
+  ScanVideoDownloads({required Future<String> Function() root, this.kept = 2})
+    : _rootOf = root;
 
-  final String _root;
+  final Future<String> Function() _rootOf;
+
+  /// The folder, once found. A lookup that failed is not kept: the next
+  /// download asks again.
+  String? _root;
 
   /// How many downloaded videos stay at a time.
   final int kept;
@@ -121,12 +129,14 @@ class ScanVideoDownloads {
     String extension,
   ) async {
     final name = key.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    final part = File(p.join(_root, '$name.part'));
+    File? part;
     // This attempt answers for itself: an earlier failure no longer counts.
     _failed.remove(key);
     try {
-      await (_swept ??= _sweep());
-      await Directory(_root).create(recursive: true);
+      final root = await _rootPath();
+      part = File(p.join(root, '$name.part'));
+      await (_swept ??= _sweep(root));
+      await Directory(root).create(recursive: true);
       final source = await open();
       final length = source.length;
       final sink = part.openWrite();
@@ -158,7 +168,7 @@ class ScanVideoDownloads {
         await sink.close();
       }
       final path = p.join(
-        _root,
+        root,
         '$name${_extensionFor(source.type, extension)}',
       );
       await part.rename(path);
@@ -172,7 +182,7 @@ class ScanVideoDownloads {
       _log.warning('Could not download a video to scan: $e');
       _failed.add(key);
       try {
-        if (await part.exists()) await part.delete();
+        if (part != null && await part.exists()) await part.delete();
       } on Object {
         // Gone with the folder at the latest.
       }
@@ -201,13 +211,15 @@ class ScanVideoDownloads {
     }
   }
 
-  /// Clears the folder of what an earlier run left.
-  Future<void> _sweep() async {
+  Future<String> _rootPath() async => _root ??= await _rootOf();
+
+  /// Clears [root] of what an earlier run left.
+  static Future<void> _sweep(String root) async {
     try {
-      final root = Directory(_root);
-      if (await root.exists()) await root.delete(recursive: true);
+      final folder = Directory(root);
+      if (await folder.exists()) await folder.delete(recursive: true);
     } on FileSystemException {
-      // The system clears its temporary folder in time.
+      // Cleared at the next run's first download.
     }
   }
 
@@ -221,6 +233,8 @@ class ScanVideoDownloads {
     _progress.clear();
     _failed.clear();
     await _changes.close();
-    await _sweep();
+    // A folder never looked up holds nothing of this run's.
+    final root = _root;
+    if (root != null) await _sweep(root);
   }
 }

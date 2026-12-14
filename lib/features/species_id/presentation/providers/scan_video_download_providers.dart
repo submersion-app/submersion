@@ -1,21 +1,25 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 
-/// The one video a scan the diver asked for has downloaded, in the
-/// system's temporary folder, removed with the app's providers.
+/// The videos scans the diver asked for have downloaded (the two most
+/// recently used), in the app's own regenerable cache folder: never the
+/// system's shared temporary one, which a hardened macOS build is denied
+/// (issue #509) and other users of a Linux machine share. Removed with the
+/// app's providers, and what a killed app left at the next run's first
+/// download.
 final scanVideoDownloadsProvider = Provider<ScanVideoDownloads>((ref) {
   final downloads = ScanVideoDownloads(
-    root: p.join(Directory.systemTemp.path, 'submersion_scan_videos'),
+    root: () async => (await cacheLocation()).scanVideos.path,
   );
   ref.onDispose(() => unawaited(downloads.dispose()));
   return downloads;

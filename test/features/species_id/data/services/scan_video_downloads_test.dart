@@ -29,7 +29,9 @@ void main() {
   setUp(() async {
     opened.clear();
     root = await Directory.systemTemp.createTemp('scan_video_downloads_');
-    downloads = ScanVideoDownloads(root: p.join(root.path, 'videos'));
+    downloads = ScanVideoDownloads(
+      root: () async => p.join(root.path, 'videos'),
+    );
   });
 
   tearDown(() async {
@@ -255,6 +257,62 @@ void main() {
 
       // 0% to 100%, and the end.
       expect(told, lessThanOrEqualTo(102));
+    });
+  });
+
+  group('the folder, found by the app', () {
+    test('is looked up once, at the first download', () async {
+      var lookups = 0;
+      final found = ScanVideoDownloads(
+        root: () async {
+          lookups++;
+          return p.join(root.path, 'found');
+        },
+      );
+      addTearDown(found.dispose);
+      expect(lookups, 0);
+
+      await found.readerFor('a1', server('a1', [1, 2]))((path) async => path);
+      await found.readerFor('b2', server('b2', [3, 4]))((path) async => path);
+
+      expect(lookups, 1);
+      expect(Directory(p.join(root.path, 'found')).listSync(), hasLength(2));
+    });
+
+    test(
+      'that cannot be found fails that read, and a later one finds it',
+      () async {
+        var fail = true;
+        final found = ScanVideoDownloads(
+          root: () async {
+            if (fail) throw StateError('no cache directory yet');
+            return p.join(root.path, 'found');
+          },
+        );
+        addTearDown(found.dispose);
+        final reader = found.readerFor('a1', server('a1', [1, 2, 3]));
+
+        expect(await reader((path) async => path), isNull);
+        expect(found.failedLast('a1'), isTrue);
+
+        fail = false;
+        expect(await reader((path) => File(path).readAsBytes()), [1, 2, 3]);
+        expect(found.failedLast('a1'), isFalse);
+      },
+    );
+
+    test('never looked up, nothing is removed at dispose', () async {
+      var lookups = 0;
+      final found = ScanVideoDownloads(
+        root: () async {
+          lookups++;
+          return p.join(root.path, 'found');
+        },
+      );
+
+      await found.dispose();
+
+      expect(lookups, 0);
     });
   });
 

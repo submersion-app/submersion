@@ -68,7 +68,7 @@ void main() {
           currentDeviceCapabilities(),
         ),
         scanVideoDownloadsProvider.overrideWithValue(
-          ScanVideoDownloads(root: p.join(root.path, 'videos')),
+          ScanVideoDownloads(root: () async => p.join(root.path, 'videos')),
         ),
       ],
     );
