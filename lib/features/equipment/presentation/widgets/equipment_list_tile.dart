@@ -112,7 +112,7 @@ class EquipmentListTile extends ConsumerWidget {
     final isOverdue = ends.isOverdue;
     // The chip block under the name is drawn only when it has something
     // to show.
-    final index = ref.watch(equipmentComponentsIndexProvider).value;
+    final index = ref.watch(equipmentInServiceComponentsIndexProvider).value;
     final hasChips =
         index != null &&
         AssemblyChips.showsAny(
