@@ -70,10 +70,11 @@ const Map<int, String> rtfCodePageHighHalves = {
 };
 
 /// The code page an RTF `\fcharset` names, for the charsets that have one in
-/// [rtfCodePageHighHalves]. `\fcharset0` (ANSI) is Windows-1252; a charset
-/// not listed here leaves the document's code page in force.
+/// [rtfCodePageHighHalves]. `\fcharset0` (ANSI) is absent on purpose: it
+/// means the document's own ANSI code page (`\ansicpg`), so a 1250 document
+/// whose fonts all say charset 0 still reads as 1250. A charset not listed
+/// here leaves the document's code page in force.
 const Map<int, int> rtfCharsetCodePages = {
-  0: 1252,
   161: 1253,
   162: 1254,
   186: 1257,

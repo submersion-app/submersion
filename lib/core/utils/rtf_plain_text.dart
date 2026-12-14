@@ -51,6 +51,14 @@ int _documentEnd(String text, int start) {
   for (var i = start; i < text.length; i++) {
     switch (text[i]) {
       case r'\':
+        // `\binN` is followed by N bytes of raw data, any of which may be a
+        // brace; the reader skips them, so the boundary scan does too.
+        final bin = _binWord.matchAsPrefix(text, i);
+        if (bin != null) {
+          final length = int.tryParse(bin.group(1)!) ?? 0;
+          i = bin.end + (length > 0 ? length : 0) - 1;
+          continue;
+        }
         // An escaped brace or backslash is text, not structure.
         i++;
       case '{':
@@ -62,6 +70,9 @@ int _documentEnd(String text, int start) {
   }
   return text.length;
 }
+
+/// `\binN` and its one delimiting space, at a backslash.
+final _binWord = RegExp(r'\\bin(-?\d+) ?');
 
 /// Destinations whose content is not part of the text.
 const _ignoredDestinations = {

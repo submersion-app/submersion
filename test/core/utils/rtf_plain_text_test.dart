@@ -57,6 +57,16 @@ void main() {
       expect(rtfToPlainText(r"{\rtf1\ansi\ansicpg1250 Ry\'b9}"), 'Ry\u0105');
     });
 
+    test('reads a charset 0 font in the document code page', () {
+      // Polish: \'b9 in Windows-1250, in a font that declares ANSI.
+      expect(
+        rtfToPlainText(
+          r"{\rtf1\ansi\ansicpg1250{\fonttbl{\f0\fcharset0 Arial;}}\f0 Ry\'b9}",
+        ),
+        'Ry${String.fromCharCode(0x105)}',
+      );
+    });
+
     test('reads bytes in the code page of the current font', () {
       // A Cyrillic font (charset 204, Windows-1251) in a 1252 document.
       expect(
@@ -162,6 +172,13 @@ void main() {
 
     test('finds the end of a document past escaped braces', () {
       expect(replaceEmbeddedRtf(r'{\rtf1 a\}b} tail'), 'a}b tail');
+    });
+
+    test('finds the end of a document past a binary payload', () {
+      expect(
+        replaceEmbeddedRtf(r'{\rtf1 a{\*\pict\bin3 }}}}b} tail'),
+        'ab tail',
+      );
     });
 
     test('returns the same string when there is no RTF', () {
