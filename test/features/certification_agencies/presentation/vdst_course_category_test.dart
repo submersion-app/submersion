@@ -1,7 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/certification_levels.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/vdst_course_category.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 void main() {
   group('vdstCourseCategoryOf', () {
@@ -62,6 +66,56 @@ void main() {
             vdstCourseCategoryOf(level) == VdstCourseCategory.instructorRatings;
         expect(level.isInstructorLevel, isRating, reason: level.name);
       }
+    });
+  });
+
+  group('VdstCourseCategory.label', () {
+    test('every category has its own label', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final labels = VdstCourseCategory.values
+          .map((c) => c.label(l10n))
+          .toList();
+      expect(labels, [
+        'Gas and tec',
+        'Rebreather',
+        'Specialty courses',
+        'Instructor ratings',
+      ]);
+    });
+  });
+
+  group('groupLevelEntriesByVdstCategory', () {
+    test('puts built-in courses under their category and the rest in '
+        'uncategorized', () {
+      const trimix = LevelEntry(
+        id: 'vdstTrimix1',
+        name: 'Trimix 1',
+        builtIn: CertificationLevel.vdstTrimix1,
+      );
+      const ccr = LevelEntry(
+        id: 'vdstCcrRec',
+        name: 'CCR Rec',
+        builtIn: CertificationLevel.vdstCcrRec,
+      );
+      const custom = LevelEntry(id: 'custom-1', name: 'Club course');
+      const ladder = LevelEntry(
+        id: 'other',
+        name: 'Other',
+        builtIn: CertificationLevel.other,
+      );
+
+      final grouped = groupLevelEntriesByVdstCategory([
+        trimix,
+        custom,
+        ccr,
+        ladder,
+      ]);
+
+      expect(grouped.byCategory, {
+        VdstCourseCategory.gasAndTec: [trimix],
+        VdstCourseCategory.rebreather: [ccr],
+      });
+      expect(grouped.uncategorized, [custom, ladder]);
     });
   });
 }
