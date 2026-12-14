@@ -55,7 +55,7 @@ void main() {
     });
   });
 
-  test('the Home key puts the camera back', () {
+  test('the Home key takes the camera back home', () {
     final c = camera(at: vm.Vector3(50, 60, 70))..home = vm.Vector3(0, 100, 0);
     final handled = c.handleKeyEvent(
       const KeyDownEvent(
@@ -65,6 +65,11 @@ void main() {
       ),
     );
     expect(handled, isTrue);
+    // The Home key flies back to the start view.
+    for (var i = 0; i < 300; i++) {
+      c.advanceFlight(1 / 60);
+      c.update(1 / 60);
+    }
     expect(c.position.x, closeTo(0, 1e-3));
     expect(c.position.y, closeTo(100, 1e-3));
     expect(c.position.z, closeTo(0, 1e-3));
