@@ -146,6 +146,31 @@ void main() {
     expect(taps, 1, reason: 'a held row taps on release, as before');
   });
 
+  testWidgets('the ring sits under the finger in a zoomed app', (
+    tester,
+  ) async {
+    // The display size setting scales the whole app (DisplayZoomScope), so
+    // the overlay's coordinates are not the screen's.
+    await tester.pumpWidget(
+      Transform.scale(
+        scale: 1.25,
+        alignment: Alignment.topLeft,
+        child: host(),
+      ),
+    );
+
+    final at = tester.getCenter(row());
+    final finger = await tester.startGesture(at);
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final ring = tester.getCenter(find.byKey(HoldToEdit.ringKey));
+    expect((ring - at).distance, lessThan(1));
+
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('screen readers get an Edit action instead of the hold', (
     tester,
   ) async {

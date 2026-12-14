@@ -111,11 +111,16 @@ class _HoldToEditState extends State<HoldToEdit>
     _removeRing();
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
+    // The display size setting scales the app (DisplayZoomScope), so the
+    // overlay's coordinates differ from the screen's: place the ring in the
+    // overlay's own space, under the finger.
+    final box = overlay.context.findRenderObject();
+    final center = box is RenderBox ? box.globalToLocal(_origin) : _origin;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final entry = OverlayEntry(
       builder: (_) => Positioned(
-        left: _origin.dx - HoldToEdit.ringSize / 2,
-        top: _origin.dy - HoldToEdit.ringSize / 2,
+        left: center.dx - HoldToEdit.ringSize / 2,
+        top: center.dy - HoldToEdit.ringSize / 2,
         width: HoldToEdit.ringSize,
         height: HoldToEdit.ringSize,
         child: IgnorePointer(
