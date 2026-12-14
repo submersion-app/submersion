@@ -1764,7 +1764,10 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     return KeyboardListItem(
       navigationKey: site.id,
       child: HoldToEdit(
-        onEdit: _isSelectionMode || site.id == widget.selectedId
+        onEdit:
+            _isSelectionMode ||
+                // The pane, not the map, holds a sitting for it.
+                (!widget.isMapMode && site.id == widget.selectedId)
             ? null
             : () => openForEdit(context, ref, '/sites/${site.id}'),
         child: tile,

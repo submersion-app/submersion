@@ -241,6 +241,51 @@ void main() {
     expect(opened, ['d1']);
   });
 
+  testWidgets('in map mode the dive the map picked still holds to edit', (
+    tester,
+  ) async {
+    final summaries = [
+      _makeDive(
+        id: 'd1',
+        site: const DiveSite(id: 's1', name: 'Aaa'),
+      ),
+    ].map(DiveSummary.fromDive).toList();
+    final base = await getBaseOverrides();
+
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...base,
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _MockPaginatedNotifier(summaries),
+          ),
+        ],
+        // The map, not a pane, shows d1: no sitting stands beside the list.
+        child: DiveListContent(
+          showAppBar: false,
+          selectedId: 'd1',
+          isMapMode: true,
+          onItemSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(
+      tester.getCenter(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      ),
+    );
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(HoldToEdit.ringKey), findsOneWidget);
+
+    // Let go early: nothing to push to here.
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Combine action appears only with 2+ selected', (tester) async {
     final dives = [
       _makeDive(

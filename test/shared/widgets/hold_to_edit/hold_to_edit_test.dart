@@ -185,6 +185,35 @@ void main() {
     expect(find.byKey(HoldToEdit.ringKey), findsNothing);
   });
 
+  testWidgets('a row rebuilt for another record mid-hold opens the first', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    Widget rowFor(String id) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: HoldToEdit(
+          onEdit: () => opened.add(id),
+          child: const ListTile(title: Text('Row')),
+        ),
+      ),
+    );
+    await tester.pumpWidget(rowFor('a'));
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 200));
+    // A sync puts another record in this slot while the finger holds.
+    await tester.pumpWidget(rowFor('b'));
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(opened, ['a']);
+  });
+
   testWidgets('switching the editor off and on keeps the row itself', (
     tester,
   ) async {

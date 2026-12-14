@@ -105,7 +105,13 @@ class TracksListPane extends ConsumerWidget {
         // only shows), so every row opens its track for editing on a hold.
         return HoldToEdit(
           key: ValueKey('hold-${item.selectionKey}'),
-          onEdit: () => openForEdit(context, ref, trackLocationOf(item)),
+          onEdit: () {
+            // Marked on the list when the diver comes back, as a tap marks
+            // it (issue #4024).
+            ref.read(highlightedTrackKeyProvider.notifier).state =
+                item.selectionKey;
+            openForEdit(context, ref, trackLocationOf(item));
+          },
           child: row,
         );
       },

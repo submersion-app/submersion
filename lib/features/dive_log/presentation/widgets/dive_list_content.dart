@@ -2440,7 +2440,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       return KeyboardListItem(
         navigationKey: dive.id,
         child: HoldToEdit(
-          onEdit: _isSelectionMode || dive.id == widget.selectedId
+          onEdit:
+              _isSelectionMode ||
+                  // The pane, not the map, holds a sitting for it.
+                  (!widget.isMapMode && dive.id == widget.selectedId)
               ? null
               : () => openForEdit(context, ref, '/dives/${dive.id}'),
           child: item,

@@ -15,8 +15,9 @@ import 'package:submersion/shared/haptics/charge_haptics.dart';
 /// away, runs the ring back and does nothing; before [holdDelay] the row's
 /// own tap and the list's scroll work as ever.
 ///
-/// With a null [onEdit] (multi-select active, or nothing to edit) the row is
-/// returned unchanged, without a recognizer. The gesture answers touch and
+/// With a null [onEdit] (multi-select active, or nothing to edit) the row
+/// keeps the same wrappers, so it keeps its state, but they register no
+/// recognizer and no action: the row behaves as if unwrapped. The gesture answers touch and
 /// stylus only; screen readers get an "Edit" action instead of the hold.
 class HoldToEdit extends StatefulWidget {
   const HoldToEdit({super.key, required this.onEdit, required this.child});
@@ -60,6 +61,10 @@ class _HoldToEditState extends State<HoldToEdit>
   Offset _origin = Offset.zero;
   ChargeHaptics? _haptics;
 
+  /// The editor the hold started for: a list that rebuilds this row for
+  /// another record during the hold does not open that one.
+  VoidCallback? _onEdit;
+
   /// A hold is under way and has not yet opened the editor.
   bool _charging = false;
 
@@ -81,6 +86,7 @@ class _HoldToEditState extends State<HoldToEdit>
   void _start(LongPressStartDetails details) {
     final onEdit = widget.onEdit;
     if (onEdit == null) return;
+    _onEdit = onEdit;
     _origin = details.globalPosition;
     _haptics = ChargeHaptics(
       AppHaptics.of(context),
@@ -101,6 +107,7 @@ class _HoldToEditState extends State<HoldToEdit>
     if (!_charging) return;
     _charging = false;
     _haptics = null;
+    _onEdit = null;
     _fill.reverse().whenCompleteOrCancel(() {
       if (!_charging && mounted) _removeRing();
     });
@@ -114,7 +121,9 @@ class _HoldToEditState extends State<HoldToEdit>
     _haptics = null;
     _removeRing();
     _fill.value = 0;
-    widget.onEdit?.call();
+    final onEdit = _onEdit;
+    _onEdit = null;
+    onEdit?.call();
   }
 
   void _showRing() {

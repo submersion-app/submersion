@@ -787,7 +787,10 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             return KeyboardListItem(
               navigationKey: center.id,
               child: HoldToEdit(
-                onEdit: _isSelectionMode || center.id == widget.selectedId
+                onEdit:
+                    _isSelectionMode ||
+                        // The pane, not the map, holds a sitting for it.
+                        (!widget.isMapMode && center.id == widget.selectedId)
                     ? null
                     : () => openForEdit(
                         context,

@@ -42,6 +42,7 @@ import 'package:submersion/features/tracks/presentation/widgets/tracks_overview_
 import 'package:submersion/features/tracks/presentation/widgets/tracks_summary_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
@@ -409,6 +410,31 @@ void main() {
     await tester.tap(find.text('Wreck dive'));
     await tester.pumpAndSettle();
     expect(find.text('UNDERWATER-DETAIL r1'), findsOneWidget);
+  });
+
+  testWidgets('holding a row opens its track for editing, and marks it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await app(underwater: [_uw()]));
+    await tester.pumpAndSettle();
+
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Wreck dive')),
+    );
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    final page = find.text('UNDERWATER-DETAIL r1');
+    expect(page, findsOneWidget);
+    expect(
+      GoRouterState.of(tester.element(page)).uri.queryParameters['mode'],
+      'edit',
+    );
+    final container = ProviderScope.containerOf(tester.element(page));
+    expect(container.read(highlightedTrackKeyProvider), 'underwater:r1');
   });
 
   testWidgets('match reports positioned dives and links to the site review', (
