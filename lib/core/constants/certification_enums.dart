@@ -462,18 +462,20 @@ enum CertificationLevel {
   // VDST, Verband Deutscher Sporttaucher (issue #5735). VDST's own names from
   // its DTSA, Spezialkurs and Prüfer rulebooks (status 01.01.2026), kept
   // untranslated. Cards print the older DTSA name and the GDL name; the
-  // display name is the GDL one, VDST's international name since 2021. The
-  // CMAS brevet each grade includes is in vdst_cmas_equivalents.dart.
+  // display name is the GDL one, VDST's international name since 2021. Its
+  // star grades read "GDL 2★ ..." like the CMAS levels, not the rulebooks'
+  // "GDL**". The CMAS brevet each grade includes is in
+  // vdst_cmas_equivalents.dart.
   // Diver grades and the teaching track (the ladder)
   vdstGrundtauchschein('GDL Pool Diver'),
   vdstBasic('GDL Basic Diver'),
-  vdstDtsa1('GDL* Sports Diver'),
-  vdstDtsa2('GDL** Advanced Sports Diver'),
-  vdstDtsa3('GDL*** Dive Leader'),
-  vdstDtsa4('GDL**** Experienced Diver'),
+  vdstDtsa1('GDL 1★ Sports Diver'),
+  vdstDtsa2('GDL 2★ Advanced Sports Diver'),
+  vdstDtsa3('GDL 3★ Dive Leader'),
+  vdstDtsa4('GDL 4★ Experienced Diver'),
   vdstAssistantInstructor('GDL Assistant Instructor'),
-  vdstTl1('GDL Instructor*'),
-  vdstTl2('GDL Instructor**'),
+  vdstTl1('GDL 1★ Instructor'),
+  vdstTl2('GDL 2★ Instructor'),
   vdstTl3('GDL Instructor Trainer'),
   vdstTl4('GDL Course Director'),
   // Gas and tec
@@ -483,9 +485,9 @@ enum CertificationLevel {
   vdstTecBasic('GDL Technical Skills Diver'),
   vdstTrimix1('GDL Trimix Diver'),
   vdstTrimix2('GDL Advanced Trimix Diver'),
-  vdstGasBlender1('GDL Gas Blender*'),
-  vdstGasBlender2('GDL Gas Blender**'),
-  vdstSidemount('GDL Sidemount Diver*'),
+  vdstGasBlender1('GDL 1★ Gas Blender'),
+  vdstGasBlender2('GDL 2★ Gas Blender'),
+  vdstSidemount('GDL 1★ Sidemount Diver'),
   // Rebreather
   vdstScrRec('GDL SCR REC Diver'),
   vdstCcrBasic('GDL CCR Basic Diver'),
@@ -527,14 +529,14 @@ enum CertificationLevel {
     'GDL CCR Advanced Trimix Instructor Trainer',
   ),
   vdstMedicalInstructor('GDL Medical Instructor'),
-  vdstPhotoInstructor1('GDL Photo Instructor*'),
-  vdstPhotoInstructor2('GDL Photo Instructor**'),
-  vdstPhotoInstructor3('GDL Photo Instructor***'),
-  vdstVideoInstructor1('GDL Video Instructor*'),
-  vdstVideoInstructor2('GDL Video Instructor**'),
-  vdstVideoInstructor3('GDL Video Instructor***'),
-  vdstEnvironmentalInstructor1('GDL Environmental Instructor*'),
-  vdstEnvironmentalInstructor2('GDL Environmental Instructor**'),
+  vdstPhotoInstructor1('GDL 1★ Photo Instructor'),
+  vdstPhotoInstructor2('GDL 2★ Photo Instructor'),
+  vdstPhotoInstructor3('GDL 3★ Photo Instructor'),
+  vdstVideoInstructor1('GDL 1★ Video Instructor'),
+  vdstVideoInstructor2('GDL 2★ Video Instructor'),
+  vdstVideoInstructor3('GDL 3★ Video Instructor'),
+  vdstEnvironmentalInstructor1('GDL 1★ Environmental Instructor'),
+  vdstEnvironmentalInstructor2('GDL 2★ Environmental Instructor'),
   other('Other');
 
   final String displayName;

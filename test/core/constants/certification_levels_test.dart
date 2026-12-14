@@ -155,7 +155,7 @@ void main() {
     });
 
     test('VDST display names are the GDL names', () {
-      expect(CertificationLevel.vdstDtsa1.displayName, 'GDL* Sports Diver');
+      expect(CertificationLevel.vdstDtsa1.displayName, 'GDL 1★ Sports Diver');
       expect(CertificationLevel.vdstTl3.displayName, 'GDL Instructor Trainer');
       expect(
         CertificationLevel.vdstTecBasic.displayName,
@@ -163,7 +163,7 @@ void main() {
       );
       expect(
         CertificationLevel.vdstGasBlender1.displayName,
-        'GDL Gas Blender*',
+        'GDL 1★ Gas Blender',
       );
       expect(
         CertificationLevel.vdstNitrox1.displayName,
