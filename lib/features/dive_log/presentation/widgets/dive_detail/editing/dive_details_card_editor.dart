@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
-import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_picker.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_text_suggestion_field.dart';
-import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_details_derived_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
@@ -35,22 +32,21 @@ const _pickerPadding = EdgeInsets.fromLTRB(14, 10, 14, 10);
 ///
 /// It edits the dive's types, trip, dive center, operator, boat, captain,
 /// courses, visibility and water type, and the two statistics switches.
-/// The rows the card shows without owning stay where the read card has
-/// them, as rows that cannot be typed in, so nothing the card showed
-/// disappears when it opens: dive mode (edited with the tanks), average
-/// depth (edited with the dive's times and depths), and everything that is
-/// calculated or imported.
-class DiveDetailsCardEditor extends ConsumerStatefulWidget {
+/// What is calculated or imported stays where the read card has it, in the
+/// read card's own rows, so nothing of that disappears when it opens. A
+/// value another card edits is left to that card: the dive mode (the
+/// Cylinders card, which the Dive card links to) and the average depth (the
+/// Dive card). A copy here looked editable and did nothing (issue #5577).
+class DiveDetailsCardEditor extends StatefulWidget {
   const DiveDetailsCardEditor({super.key, required this.session});
 
   final EditSession<Dive> session;
 
   @override
-  ConsumerState<DiveDetailsCardEditor> createState() =>
-      _DiveDetailsCardEditorState();
+  State<DiveDetailsCardEditor> createState() => _DiveDetailsCardEditorState();
 }
 
-class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
+class _DiveDetailsCardEditorState extends State<DiveDetailsCardEditor> {
   // The text bindings, each made when its row first needs it. Never made on
   // the way out: an editor that goes before it has built must not start
   // listening to a sitting that may already have ended.
@@ -98,7 +94,6 @@ class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final units = ref.watch(unitFormatterProvider);
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
@@ -122,10 +117,6 @@ class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
                 },
               ),
             ),
-            FormRow.display(
-              label: l10n.diveLog_diveMode_title,
-              value: diveModeLabel(l10n, dive.diveMode),
-            ),
             DiveTripRow(session: session),
             DiveCenterRow(session: session),
             DiveCostRows(session: session),
@@ -139,11 +130,6 @@ class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
               ),
             ),
             DiveVisibilityRow(session: session),
-            if (dive.avgDepth != null)
-              FormRow.display(
-                label: l10n.diveLog_detail_label_avgDepth,
-                value: units.formatDepth(dive.avgDepth),
-              ),
             EnumPickerRow<WaterType>(
               label: l10n.diveLog_edit_label_waterType,
               value: session.valueOf(diveWaterTypeField),

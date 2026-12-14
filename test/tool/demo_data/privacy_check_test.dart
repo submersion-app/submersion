@@ -111,5 +111,38 @@ void main() {
         expect(violations, isEmpty);
       },
     );
+
+    test('schema identifiers in the change log are never compared', () async {
+      // change_log_events.table_name ends in "name" but holds the app's own
+      // table names, which every logbook that syncs carries too.
+      await db.customStatement(
+        'INSERT INTO change_log_events (table_name, record_id, action, '
+        "changed_at, schema_version) VALUES ('dives', 'x', 'I', 0, 1)",
+      );
+
+      final violations = await run(
+        hashes: {Harvester.hashString('pepper', 'dives')},
+      );
+
+      expect(violations, isEmpty);
+    });
+
+    test('change log column names are not personal text', () {
+      final columns = {
+        for (final t in db.allTables)
+          for (final c in t.$columns) '${t.actualTableName}.${c.name}': c,
+      };
+
+      expect(
+        PrivacyCheck.isPersonalText(columns['change_log_events.table_name']!),
+        isFalse,
+      );
+      expect(
+        PrivacyCheck.isPersonalText(columns['change_log_fields.column_name']!),
+        isFalse,
+      );
+      // A real name column stays under the check.
+      expect(PrivacyCheck.isPersonalText(columns['divers.name']!), isTrue);
+    });
   });
 }

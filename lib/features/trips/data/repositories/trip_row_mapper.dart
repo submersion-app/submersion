@@ -1,6 +1,25 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
+
+/// Most recent start first, and trips with no dates (issue #5287) after
+/// every dated one, as the trip list reads them.
+final List<OrderClauseGenerator<$TripsTable>> tripsLatestFirst = [
+  (t) => OrderingTerm.asc(t.startDate.isNull()),
+  (t) => OrderingTerm.desc(t.startDate),
+];
+
+/// Refuses [trip] with only one of its dates (issue #5287): the entity's
+/// assert is gone in a release build, and a stored half pair reads as
+/// undated, so a write never makes one.
+void checkTripDates(domain.Trip trip) {
+  if ((trip.startDate == null) != (trip.endDate == null)) {
+    throw ArgumentError.value(trip.id, 'trip', 'has both dates or neither');
+  }
+}
 
 /// The domain trip for a Drift [row].
 domain.Trip tripFromRow(Trip row) {
@@ -8,8 +27,8 @@ domain.Trip tripFromRow(Trip row) {
     id: row.id,
     diverId: row.diverId,
     name: row.name,
-    startDate: DateTime.fromMillisecondsSinceEpoch(row.startDate),
-    endDate: DateTime.fromMillisecondsSinceEpoch(row.endDate),
+    startDate: storedTripDay(row.startDate, row.endDate),
+    endDate: storedTripDay(row.endDate, row.startDate),
     location: row.location,
     resortName: row.resortName,
     liveaboardName: row.liveaboardName,
@@ -27,6 +46,10 @@ domain.Trip tripFromRow(Trip row) {
     divesPerDayTarget: row.divesPerDayTarget,
     parentTripId: row.parentTripId,
     coverMediaId: row.coverMediaId,
+    visibilityScalePreset: tripVisibilityPresetFrom(row.visibilityScale),
+    visibilityExcellentM: row.visibilityExcellentM,
+    visibilityGoodM: row.visibilityGoodM,
+    visibilityModerateM: row.visibilityModerateM,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
   );
@@ -40,8 +63,14 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     id: data['id'] as String,
     diverId: data['diver_id'] as String?,
     name: data['name'] as String,
-    startDate: DateTime.fromMillisecondsSinceEpoch(data['start_date'] as int),
-    endDate: DateTime.fromMillisecondsSinceEpoch(data['end_date'] as int),
+    startDate: storedTripDay(
+      data['start_date'] as int?,
+      data['end_date'] as int?,
+    ),
+    endDate: storedTripDay(
+      data['end_date'] as int?,
+      data['start_date'] as int?,
+    ),
     location: data['location'] as String?,
     resortName: data['resort_name'] as String?,
     liveaboardName: data['liveaboard_name'] as String?,
@@ -62,7 +91,26 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     divesPerDayTarget: data['dives_per_day_target'] as int?,
     parentTripId: data['parent_trip_id'] as String?,
     coverMediaId: data['cover_media_id'] as String?,
+    visibilityScalePreset: tripVisibilityPresetFrom(
+      data['visibility_scale'] as String?,
+    ),
+    visibilityExcellentM: (data['visibility_excellent_m'] as num?)?.toDouble(),
+    visibilityGoodM: (data['visibility_good_m'] as num?)?.toDouble(),
+    visibilityModerateM: (data['visibility_moderate_m'] as num?)?.toDouble(),
     createdAt: DateTime.fromMillisecondsSinceEpoch(data['created_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(data['updated_at'] as int),
   );
 }
+
+/// One of a trip's two stored days, or null when the trip has no dates
+/// (issue #5287). A row carrying only one of them (a corrupt or hand-edited
+/// database; no build writes one) reads as undated rather than throwing.
+DateTime? storedTripDay(int? ms, int? otherMs) => ms == null || otherMs == null
+    ? null
+    : DateTime.fromMillisecondsSinceEpoch(ms);
+
+/// A stored trip visibility preset name (issue #5543), or null for none. A
+/// name this build does not know (a newer peer's) reads as none, so the
+/// dive falls back to the diver's own scale.
+VisibilityScalePreset? tripVisibilityPresetFrom(String? name) =>
+    name == null ? null : VisibilityScalePreset.values.asNameMap()[name];

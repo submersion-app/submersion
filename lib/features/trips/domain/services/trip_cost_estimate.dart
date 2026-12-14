@@ -39,3 +39,17 @@ List<TripCost> plannedLinesFor({
       if (quantity > 0) line(price, quantity),
   ];
 }
+
+/// Pure. What an extra's quantity starts at in a cost estimate: a day's
+/// rental runs the trip's [tripDays] (one day for a trip with no dates,
+/// issue #5287), a fill or a per-dive fee every one of the [dives] typed,
+/// anything else once.
+String estimateDefaultQuantity(
+  PriceUnit unit, {
+  required int? tripDays,
+  required int dives,
+}) => switch (unit) {
+  PriceUnit.perDay => '${tripDays ?? 1}',
+  PriceUnit.perDive || PriceUnit.perFill when dives > 0 => '$dives',
+  _ => '1',
+};

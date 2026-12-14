@@ -53,6 +53,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     await _assertDerivedMetricsTable();
     // v348 backstop: its gas-use window columns (local, idempotent).
     await _assertDerivedMetricsGasUseColumns();
+    // v439 backstop: its temperature columns (local, idempotent).
+    await _assertDerivedMetricsInWaterTempColumn();
     // v362 backstop: the computed deco verdicts (local, idempotent).
     await _assertDiveDecoStatusTable();
     // v364 backstop: what an equipment set carries besides gear (issue
@@ -217,5 +219,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v442 backstop: nullable trip dates and checklist due offsets (issue
+    // #5287; idempotent, the rebuild is skipped once both are nullable).
+    await _assertUndatedTripsSchema();
   }
 }

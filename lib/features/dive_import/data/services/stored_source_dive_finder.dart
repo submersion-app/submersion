@@ -15,11 +15,44 @@ import 'package:submersion/features/universal_import/data/parsers/import_parser.
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
 import 'package:submersion/features/universal_import/data/services/format_detector.dart';
 
+/// What a lookup of a dive in its stored file was made from: the dive's
+/// start and the primary source that names the file, as they stood when it
+/// was read. A resync parses the file outside its write, so it compares this
+/// inside the write (see [StoredSourceDiveFinder.basisNow]): a clock repair
+/// or a source change that landed meanwhile, from this device or a sync,
+/// would otherwise be overwritten by a parse matched to what came before it.
+typedef ResyncBasis = ({
+  int diveStart,
+  int? diveEntryTime,
+  String? sourceId,
+  String? importedFileId,
+  String? sourceFileFormat,
+  String? sourceFileName,
+  String? sourceDiverKey,
+  String? sourceUuid,
+  DateTime? recordedStart,
+});
+
+ResyncBasis _basisOf(Dive dive, DiveDataSourcesData? source) => (
+  diveStart: dive.diveDateTime,
+  diveEntryTime: dive.entryTime,
+  sourceId: source?.id,
+  importedFileId: source?.importedFileId,
+  sourceFileFormat: source?.sourceFileFormat,
+  sourceFileName: source?.sourceFileName,
+  sourceDiverKey: source?.sourceDiverKey,
+  sourceUuid: source?.sourceUuid,
+  recordedStart: source?.entryTime,
+);
+
 /// What [StoredSourceDiveFinder.find] found: the dive as the original file
 /// parses it now, or why it could not be found.
 class StoredSourceLookup {
   final Map<String, dynamic>? parsedDive;
   final DiveResyncFailure? failure;
+
+  /// What this lookup was made from, null for a dive that was not found.
+  final ResyncBasis? basis;
 
   /// How far the dive's clock was moved from the file's by a whole-hour
   /// clock repair (Data Quality's shift, Settings > Fix dive times), to add
@@ -37,11 +70,24 @@ class StoredSourceLookup {
     Map<String, dynamic> this.parsedDive, {
     this.clockShift = Duration.zero,
     this.startSetByHand = false,
+    this.basis,
   }) : failure = null;
   const StoredSourceLookup.failed(DiveResyncFailure this.failure)
     : parsedDive = null,
       clockShift = Duration.zero,
-      startSetByHand = false;
+      startSetByHand = false,
+      basis = null;
+
+  /// This lookup, made from [basis].
+  StoredSourceLookup _madeFrom(ResyncBasis basis) => switch (parsedDive) {
+    final parsed? => StoredSourceLookup.found(
+      parsed,
+      clockShift: clockShift,
+      startSetByHand: startSetByHand,
+      basis: basis,
+    ),
+    null => this,
+  };
 
   /// [parsedDive] with its times on the dive's clock: moved by
   /// [clockShift], everything else as the file reads it.
@@ -118,7 +164,15 @@ class StoredSourceDiveFinder {
     if (dive == null) {
       return const StoredSourceLookup.failed(DiveResyncFailure.diveMissing);
     }
-    return _match(dive, source, null);
+    return (await _match(dive, source, null))._madeFrom(_basisOf(dive, source));
+  }
+
+  /// [diveId]'s [ResyncBasis] as it stands now, read as [find] reads it;
+  /// null when the dive is gone. A resync reads it inside its write and
+  /// compares it with its lookup's.
+  static Future<ResyncBasis?> basisNow(AppDatabase db, String diveId) async {
+    final (dive, source) = await _readDiveAndPrimary(db, diveId);
+    return dive == null ? null : _basisOf(dive, source);
   }
 
   /// Whether [find] may say [diveId]'s start was set by hand, without
@@ -145,7 +199,13 @@ class StoredSourceDiveFinder {
   }
 
   /// [diveId]'s row and its primary source, either null when missing.
-  Future<(Dive?, DiveDataSourcesData?)> _diveAndPrimary(String diveId) async {
+  Future<(Dive?, DiveDataSourcesData?)> _diveAndPrimary(String diveId) =>
+      _readDiveAndPrimary(db, diveId);
+
+  static Future<(Dive?, DiveDataSourcesData?)> _readDiveAndPrimary(
+    AppDatabase db,
+    String diveId,
+  ) async {
     final dive = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
@@ -268,12 +328,28 @@ class StoredSourceDiveFinder {
     }
 
     final storedDiverKey = source.sourceDiverKey;
-    final candidates = [
+    final ofDiver = [
       for (final candidate in parsed)
         if (storedDiverKey == null ||
             candidate[SourceDiver.mapKey] == storedDiverKey)
           candidate,
     ];
+    // A file that still holds the UUID the source stored names its dive by
+    // it: any other dive, however well it matches, is a different one. A
+    // clock repair can move this dive onto the start the file gives the
+    // next, and that dive must not be taken for it. The UUIDs come from the
+    // file itself, so they are the same on every parse; a UUID the file no
+    // longer holds (a parser that changed its scheme) narrows nothing.
+    final storedUuid = source.sourceUuid;
+    final candidates =
+        storedUuid == null ||
+            storedUuid.isEmpty ||
+            !ofDiver.any((c) => c['sourceUuid'] == storedUuid)
+        ? ofDiver
+        : [
+            for (final c in ofDiver)
+              if (c['sourceUuid'] == storedUuid) c,
+          ];
 
     final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
     final atDiveStart = _matchAt(candidates, dive, source, diveStart);

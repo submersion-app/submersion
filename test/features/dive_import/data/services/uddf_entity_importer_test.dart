@@ -573,6 +573,20 @@ void main() {
       expect(dive.weatherSource, isNull);
     });
 
+    test('keeps the weather code, source and fetch time a backup carries '
+        '(#5680)', () async {
+      final fetchedAt = DateTime.utc(2026, 3, 1, 12, 30, 5);
+      final dive = await importDive({
+        'weatherCode': 95,
+        'weatherSource': 'openMeteo',
+        'weatherFetchedAt': fetchedAt,
+      });
+
+      expect(dive.weatherCode, 95);
+      expect(dive.weatherSource, WeatherSource.openMeteo);
+      expect(dive.weatherFetchedAt, fetchedAt);
+    });
+
     test('leaves weather empty when the payload has none', () async {
       final dive = await importDive({});
 
@@ -582,6 +596,8 @@ void main() {
       expect(dive.precipitation, isNull);
       expect(dive.humidity, isNull);
       expect(dive.weatherDescription, isNull);
+      expect(dive.weatherCode, isNull);
+      expect(dive.weatherFetchedAt, isNull);
     });
 
     test('maps custom fields in payload order', () async {

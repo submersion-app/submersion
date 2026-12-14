@@ -127,7 +127,13 @@ enum DiveField implements EntityField {
   excludedFromGasStats,
   windDirection,
   scrubberType,
-  scrubberDuration;
+  scrubberDuration,
+
+  // What the diver wore (#5144); last for the same reason.
+  exposureProtection,
+
+  // Fog, haze, storm, thunderstorm (#5578); last for the same reason.
+  weatherConditions;
 
   /// Set of fields available on [DiveSummary] (used for optimized list display).
   static const Set<DiveField> summaryFields = {
@@ -267,6 +273,7 @@ extension DiveFieldMetadata on DiveField {
       case DiveField.windDirection:
       case DiveField.cloudCover:
       case DiveField.precipitation:
+      case DiveField.weatherConditions:
       case DiveField.humidity:
       case DiveField.weatherDescription:
       case DiveField.surfaceConditions:
@@ -288,6 +295,7 @@ extension DiveFieldMetadata on DiveField {
         return DiveFieldCategory.weight;
 
       case DiveField.diveComputerModel:
+      case DiveField.exposureProtection:
         return DiveFieldCategory.equipment;
 
       case DiveField.gradientFactorLow:
@@ -387,6 +395,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Cloud Cover';
       case DiveField.precipitation:
         return 'Precipitation';
+      case DiveField.weatherConditions:
+        return 'Weather Conditions';
       case DiveField.humidity:
         return 'Humidity';
       case DiveField.weatherDescription:
@@ -469,6 +479,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Scrubber Type';
       case DiveField.scrubberDuration:
         return 'Scrubber Duration';
+      case DiveField.exposureProtection:
+        return 'Exposure Protection';
       case DiveField.notes:
         return 'Notes';
       case DiveField.tags:
@@ -529,6 +541,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Cloud';
       case DiveField.precipitation:
         return 'Precip';
+      case DiveField.weatherConditions:
+        return 'Conditions';
       case DiveField.humidity:
         return 'Humid';
       case DiveField.weatherDescription:
@@ -611,6 +625,8 @@ extension DiveFieldMetadata on DiveField {
         return 'Scrubber';
       case DiveField.scrubberDuration:
         return 'Scrubber Min';
+      case DiveField.exposureProtection:
+        return 'Suit';
       case DiveField.notes:
         return 'Notes';
       case DiveField.tags:
@@ -667,6 +683,8 @@ extension DiveFieldMetadata on DiveField {
       case DiveField.scrubberType:
       case DiveField.scrubberDuration:
         return Icons.filter_alt;
+      case DiveField.exposureProtection:
+        return Icons.checkroom;
       case DiveField.notes:
         return Icons.notes;
       case DiveField.tags:
@@ -743,6 +761,8 @@ extension DiveFieldMetadata on DiveField {
       case DiveField.cloudCover:
         return null;
       case DiveField.precipitation:
+        return null;
+      case DiveField.weatherConditions:
         return null;
       case DiveField.humidity:
         return null;

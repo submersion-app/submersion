@@ -6,7 +6,8 @@ import 'package:submersion/features/checklists/domain/entities/trip_checklist_it
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A single checklist row: checkbox, title, optional due chip. Tap to edit;
-/// deleting is the section editor's trailing delete button, not this tile's.
+/// deleting is the section editor's job (its delete button, or the row's
+/// menu on a narrow screen), not this tile's.
 class ChecklistItemTile extends ConsumerWidget {
   final TripChecklistItem item;
 

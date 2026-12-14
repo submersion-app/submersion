@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
@@ -110,7 +111,9 @@ class ReparseBatchService {
   final ReparseService _reparse;
 
   /// Queues the data computed from a dive's profile strands for the dives a
-  /// run rewrote. Injected in tests.
+  /// run rewrote, and a quality scan, as every other rewrite queues one: a
+  /// finding the fix removed, or a source conflict over the values it
+  /// changed, would otherwise stay open. Injected in tests.
   final void Function(List<String> diveIds) _scheduleRefresh;
 
   /// Gives a serial a re-parse read its Transmitter item (#3676). Injected
@@ -118,11 +121,21 @@ class ReparseBatchService {
   final Future<void> Function(List<String> diveIds) _registerTransmitters;
 
   static void _scheduleDerivedRefresh(List<String> diveIds) {
+    scheduleQualityScan(diveIds);
     scheduleSensorSummaryRefresh(diveIds);
     scheduleDerivedMetricsRefresh(diveIds);
   }
 
   AppDatabase get _db => _reparse.db;
+
+  /// The version a run records on the sources it rewrites, once read. The
+  /// service lives as long as its provider, so a failed read is asked again
+  /// on the next dive rather than kept: one platform error must not stop
+  /// every later run recording the version.
+  String? _libdcVersionRead;
+
+  Future<String?> _libdcVersion() async =>
+      _libdcVersionRead ??= await _reparse.currentLibdivecomputerVersion();
 
   /// Every dive with raw data, oldest first, for [diverId] (every diver when
   /// null).
@@ -361,6 +374,9 @@ class ReparseBatchService {
       computerId,
     );
     if (stop != null) return stop;
+    // Read before the write: the build's parser, not the one that parsed
+    // the bytes when they were downloaded.
+    final libdcVersion = await _libdcVersion();
 
     // The context used by SQLite's change-log triggers is database-wide.
     // Install and restore it inside the write transaction so another writer
@@ -401,7 +417,8 @@ class ReparseBatchService {
                   descriptorVendor: source.descriptorVendor,
                   descriptorProduct: source.descriptorProduct,
                   descriptorModel: source.descriptorModel,
-                  libdivecomputerVersion: source.libdivecomputerVersion,
+                  libdivecomputerVersion:
+                      libdcVersion ?? source.libdivecomputerVersion,
                   replaceHandSet: replaceHandSet,
                   registerTransmitters: false,
                 );

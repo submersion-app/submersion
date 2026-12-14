@@ -8,8 +8,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_dive_types_field.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_header_card_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_types_rows.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_reader_sitting.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -22,7 +22,7 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import 'site_editor_harness.dart';
 
-/// "Dive types here" on the site's header block (issue #2026): a site
+/// "Dive types here" on the site's Location card (issues #2026, #5693): a site
 /// follows its types until the diver chooses its own list.
 void main() {
   setUp(() async {
@@ -52,7 +52,7 @@ void main() {
     final h = await pumpSiteEditor(
       tester,
       DiveSite(id: 's1', name: 'Grotto', diveTypeIds: own),
-      (session) => SiteHeaderCardEditor(session: session),
+      (session) => SiteTypesRows(session: session),
       onStart: reader ? markReaderSitting : null,
       overrides: overrides,
     );
@@ -124,7 +124,7 @@ void main() {
   testWidgets('nothing to say or choose until the site types are read', (
     tester,
   ) async {
-    // On its own, without the header card that reads the site's types.
+    // On its own, without the rows that read the site's types.
     await pumpSiteEditor(
       tester,
       const DiveSite(id: 's1', name: 'Grotto'),

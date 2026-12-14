@@ -717,6 +717,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
         _Field(l10n.pdf_cloud, dive.cloudCover!.localizedName(l10n)),
       if (dive.precipitation != null)
         _Field(l10n.pdf_precipitation, dive.precipitation!.localizedName(l10n)),
+      if (dive.weatherConditions.isNotEmpty)
+        _Field(
+          l10n.diveLog_detail_label_weatherConditions,
+          localizedWeatherConditions(l10n, dive.weatherConditions),
+        ),
       if (dive.humidity != null)
         _Field(l10n.pdf_humidity, '${dive.humidity!.toStringAsFixed(0)}%'),
       // Swell is a height in meters, so it follows the depth unit the way the

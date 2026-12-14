@@ -129,7 +129,10 @@ class TripItineraryTab extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                context.l10n.trips_itinerary_empty,
+                // A trip not dated yet has no days to plan (issue #5287).
+                trip != null && !trip.hasDates
+                    ? context.l10n.trips_itinerary_undated
+                    : context.l10n.trips_itinerary_empty,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,

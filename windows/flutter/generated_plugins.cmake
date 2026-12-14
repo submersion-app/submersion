@@ -15,6 +15,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   geolocator_windows
   libdivecomputer_plugin
   local_auth_windows
+  media_kit_video
   objectbox_flutter_libs
   permission_handler_windows
   printing

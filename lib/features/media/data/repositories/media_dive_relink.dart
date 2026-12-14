@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -52,6 +54,156 @@ Future<void> moveMediaDiveLinks(
       );
     }
     await links.link(mediaId, target, notify: false);
+  }
+}
+
+/// The species tags pointing at [sightingIds], read before a merge or
+/// consolidation replaces those sightings, so an undo can point them back.
+Future<List<MediaSpecy>> readSightingTags(
+  AppDatabase db,
+  Iterable<String> sightingIds,
+) async => [
+  for (final chunk in seriesIdChunks(sightingIds.toSet().toList()))
+    ...await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.sightingId.isIn(chunk))).get(),
+];
+
+/// Points each species tag on one of [fromSightingIds] at [toDiveId]'s
+/// sighting of the same species. A merge or consolidation carries a dive's
+/// sightings over under new ids, and the old ones' delete would otherwise
+/// clear the tag's link (FK SET NULL) with no clock, as moving a photo to
+/// another dive relinks its tags (#5122). Call it before the old sightings
+/// are deleted. The "created the sighting" mark goes with the old link, as
+/// `MediaSpeciesRepository.setTagSighting` drops it.
+Future<void> relinkSightingTags(
+  AppDatabase db,
+  SyncRepository sync, {
+  required Iterable<String> fromSightingIds,
+  required String toDiveId,
+  required int now,
+}) async {
+  final tags = await readSightingTags(db, fromSightingIds);
+  if (tags.isEmpty) return;
+  final bySpecies = <String, String>{};
+  for (final s
+      in await (db.select(db.sightings)
+            ..where((t) => t.diveId.equals(toDiveId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get()) {
+    bySpecies.putIfAbsent(s.speciesId, () => s.id);
+  }
+  for (final tag in tags) {
+    final target = bySpecies[tag.speciesId];
+    if (target == tag.sightingId) continue;
+    await (db.update(db.mediaSpecies)..where((t) => t.id.equals(tag.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(target),
+        createdSighting: const Value(null),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: tag.id,
+      localUpdatedAt: now,
+    );
+  }
+}
+
+/// The species tags of [captured] and the kept dive's sightings, as they
+/// stood before an undo touched the dive a fold kept: what
+/// [restoreSightingTags] compares with what the fold left there.
+typedef SightingTagsBeforeUndo = ({
+  Map<String, MediaSpecy> tags,
+  Map<String, String> keptSightingBySpecies,
+});
+
+/// Reads [SightingTagsBeforeUndo] for [captured], a fold's captured tags,
+/// and [keptDiveId], the dive it kept. Call it before the undo writes.
+Future<SightingTagsBeforeUndo> readSightingTagsBeforeUndo(
+  AppDatabase db,
+  List<MediaSpecy> captured, {
+  required String keptDiveId,
+}) async {
+  final tags = <String, MediaSpecy>{};
+  for (final chunk in seriesIdChunks([for (final t in captured) t.id])) {
+    for (final row in await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.id.isIn(chunk))).get()) {
+      tags[row.id] = row;
+    }
+  }
+  final bySpecies = <String, String>{};
+  for (final s
+      in await (db.select(db.sightings)
+            ..where((t) => t.diveId.equals(keptDiveId))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .get()) {
+    bySpecies.putIfAbsent(s.speciesId, () => s.id);
+  }
+  return (tags: tags, keptSightingBySpecies: bySpecies);
+}
+
+/// Undoes [relinkSightingTags] once the captured sightings exist again.
+///
+/// A tag still as the fold left it ([before], read before the undo wrote)
+/// points at its own sighting again, with its mark: one the fold relinked
+/// to the kept dive's sighting of its species, or one already on the kept
+/// dive that the fold left alone. A tag the diver has changed since, linked
+/// to another sighting (of any dive) or unlinked, keeps that choice while
+/// the sighting it names survives the undo; one naming a sighting the undo
+/// removed (the combined dive's) goes back to its own. A tag removed since
+/// stays removed.
+Future<void> restoreSightingTags(
+  AppDatabase db,
+  SyncRepository sync,
+  List<MediaSpecy> captured, {
+  required String keptDiveId,
+  required SightingTagsBeforeUndo before,
+  required int now,
+}) async {
+  Future<Sighting?> sightingOf(String? id) async => id == null
+      ? null
+      : await (db.select(
+          db.sightings,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+  for (final was in captured) {
+    final then = before.tags[was.id];
+    if (then == null) continue;
+    final wasOnKept = (await sightingOf(was.sightingId))?.diveId == keptDiveId;
+    final foldLeft = wasOnKept
+        ? then.sightingId == was.sightingId &&
+              then.createdSighting == was.createdSighting
+        : then.createdSighting == null &&
+              then.sightingId == before.keptSightingBySpecies[was.speciesId];
+    var sightingId = was.sightingId;
+    var createdSighting = was.createdSighting;
+    if (!foldLeft &&
+        (then.sightingId == null ||
+            await sightingOf(then.sightingId) != null)) {
+      sightingId = then.sightingId;
+      createdSighting = then.createdSighting;
+    }
+    if (sightingId != null && await sightingOf(sightingId) == null) continue;
+    final current = await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.id.equals(was.id))).getSingleOrNull();
+    if (current == null ||
+        (current.sightingId == sightingId &&
+            current.createdSighting == createdSighting)) {
+      continue;
+    }
+    await (db.update(db.mediaSpecies)..where((t) => t.id.equals(was.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(sightingId),
+        createdSighting: Value(createdSighting),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: was.id,
+      localUpdatedAt: now,
+    );
   }
 }
 

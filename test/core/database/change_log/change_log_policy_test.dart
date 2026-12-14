@@ -228,6 +228,20 @@ void main() {
     }
   });
 
+  // A combine moves a folded dive's health and tide records onto the dive
+  // it keeps, and its revert must move them back; nothing else of those
+  // device readings is logged on update.
+  test('a health or tide record logs only its dive, and only when opted '
+      'in', () {
+    for (final table in ['dive_health_records', 'tide_records']) {
+      expect(changeLogTables[table], ChangeLogClass.deleteCopyOnly);
+      expect(changeLogOptInUpdateTables, contains(table));
+      expect(changeLogOptInUpdateColumns[table], {'dive_id'});
+      expect(changeLogOptInKeepsDeletes(table), isFalse, reason: table);
+      expect(changeLogOptInLogsInserts(table), isFalse, reason: table);
+    }
+  });
+
   // A gear item's sitting dismisses its condition findings (issue #4527,
   // phase 3): logged as the dive's safety findings are, under the item.
   test('equipment findings are delete copy only, under their item', () {

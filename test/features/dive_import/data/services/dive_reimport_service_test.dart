@@ -1334,8 +1334,10 @@ void main() {
       );
     });
 
-    test('falls back to runtime for bottom time, as the importer '
-        'does', () async {
+    test('leaves bottom time empty when only a runtime is given, as the '
+        'importer does', () async {
+      // The runtime counts the ascent and stops, which bottom time leaves
+      // out, so neither path takes one for the other (issue #5184).
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
 
@@ -1351,7 +1353,7 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.bottomTime, 50 * 60);
+      expect(dive.bottomTime, isNull);
     });
 
     test('leaves the dive mode alone when the parse states none', () async {
@@ -1376,10 +1378,11 @@ void main() {
       expect(dive.diveMode, 'ccr');
     });
 
-    test('clears a summary value the fixed parse no longer reports', () async {
-      // The same rule a computer re-parse applies: these columns belong to the
-      // parse, so a parser fix that stops emitting one clears the stale value
-      // instead of leaving it to contradict the rest of the dive.
+    test('keeps the summary values a file does not report', () async {
+      // The same rule a computer re-parse applies (#5527): the dive's end CNS,
+      // OTU and deco settings may have come from a download, a promoted source
+      // or a plan, so a file silent on them is no reason to drop them. The
+      // source row still records the file's own answer.
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1402,12 +1405,12 @@ void main() {
       final dive = await (db.select(
         db.dives,
       )..where((t) => t.id.equals(diveId))).getSingle();
-      expect(dive.decoAlgorithm, isNull);
-      expect(dive.gradientFactorLow, isNull);
-      expect(dive.gradientFactorHigh, isNull);
-      expect(dive.decoConservatism, isNull);
-      expect(dive.cnsEnd, isNull);
-      expect(dive.otu, isNull);
+      expect(dive.decoAlgorithm, 'buhlmann');
+      expect(dive.gradientFactorLow, 30);
+      expect(dive.gradientFactorHigh, 70);
+      expect(dive.decoConservatism, 2);
+      expect(dive.cnsEnd, 44.0);
+      expect(dive.otu, 30.0);
     });
 
     test('writes the O2 exposure the file parse carries', () async {
@@ -1461,7 +1464,7 @@ void main() {
     });
 
     test('writes the computer tissue snapshot the file parse carries, and '
-        'clears one it no longer reports', () async {
+        'keeps it when the file reports none', () async {
       const tissue = ComputerTissueSnapshot(
         start: ComputerTissueState(n2LoadPercent: 0),
         end: ComputerTissueState(n2LoadPercent: 86),
@@ -1483,14 +1486,14 @@ void main() {
       );
       expect(ComputerTissueSnapshot.decode(await stored()), tissue);
 
-      // Like the summary columns beside it, the snapshot belongs to the
-      // parse: a fixed parser that stops emitting one clears it.
+      // Like the end CNS beside it, the snapshot may have come from another
+      // source, so a file silent on it leaves it.
       await service.applyReimport(
         diveId: diveId,
         diveData: {'dateTime': DateTime(2026, 9, 1, 9)},
         now: DateTime(2026, 9, 4),
       );
-      expect(await stored(), isNull);
+      expect(ComputerTissueSnapshot.decode(await stored()), tissue);
     });
 
     test('rewrites the dive mode the parse reports', () async {
@@ -1663,8 +1666,48 @@ void main() {
       });
     });
 
-    test('keeps a user-authored annotation and re-stamps it newer than the '
-        'scope tombstone', () async {
+    test('keeps the computer a backup names an event by: the <source> '
+        'ordinal of the dive it owns', () async {
+      // A full backup names an event's computer by its <source> ordinal, and
+      // the restore resolves it; a resync of that backup reads the same
+      // ordinal, which on the one-source dive it rewrites is that source.
+      final diveId = await seedDive(notes: '', buddy: '');
+      await seedComputer('comp-1');
+      await seedSource(diveId, id: 'src-1', computerId: 'comp-1');
+
+      await service.applyReimport(
+        diveId: diveId,
+        diveData: {
+          'dateTime': DateTime(2026, 9, 1, 9),
+          'profileEvents': [
+            {
+              'eventType': 'ppO2High',
+              'timestamp': 60,
+              'value': 1.7,
+              'computerOrdinal': 0,
+            },
+            {'eventType': 'decoStopStart', 'timestamp': 120},
+          ],
+        },
+        now: DateTime(2026, 9, 3),
+      );
+
+      final events = await (db.select(
+        db.diveProfileEvents,
+      )..where((t) => t.diveId.equals(diveId))).get();
+      expect(
+        events.singleWhere((e) => e.eventType == 'ppO2High').computerId,
+        'comp-1',
+      );
+      expect(
+        events.singleWhere((e) => e.eventType == 'decoStopStart').computerId,
+        isNull,
+      );
+    });
+
+    test('keeps a user-authored annotation without re-stamping it', () async {
+      // No scope reaches a user event on a peer inside the compatibility
+      // floor, and a fresh stamp would let this copy beat a peer's move.
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
       await seedEvent(diveId, id: 'ev-old');
@@ -1694,13 +1737,10 @@ void main() {
       expect(events.map((e) => e.id), isNot(contains('ev-old')));
       final kept = events.singleWhere((e) => e.id == 'ann-1');
       expect(kept.description, 'felt sick');
-      final scope = (await db.select(db.deletionLog).get()).singleWhere(
-        (d) => d.entityType == EventScopeTombstone.entityType,
-      );
+      expect(kept.hlc, isNull, reason: 'left as it was');
       expect(
-        Hlc.parse(kept.hlc!).compareTo(Hlc.parse(scope.originHlc!)),
-        greaterThan(0),
-        reason: 'a peer applying the scope must keep the annotation',
+        (await db.select(db.syncRecords).get()).map((r) => r.recordId),
+        isNot(contains('ann-1')),
       );
     });
 
@@ -1853,6 +1893,99 @@ void main() {
       expect(mine, isEmpty);
     });
 
+    group('a restored backup dive, whose import gave the diver\'s events '
+        'fresh ids', () {
+      // A backup restored beside the dive it came from: the import gave each
+      // diver-authored event whose id the log held a fresh id, and kept no
+      // record of the original. The file still carries the original.
+      Future<String> seedRestored({required String keptId}) async {
+        final diveId = await seedDive(notes: '', buddy: '');
+        await seedSource(diveId, id: 'src-file');
+        await db
+            .into(db.diveProfileEvents)
+            .insert(
+              DiveProfileEventsCompanion.insert(
+                id: keptId,
+                diveId: diveId,
+                timestamp: 30,
+                eventType: 'bookmark',
+                source: const Value('user'),
+                description: const Value('buoy'),
+                createdAt: 0,
+              ),
+            );
+        return diveId;
+      }
+
+      Map<String, dynamic> fileWith(String eventId) => {
+        'dateTime': DateTime(2026, 9, 1, 9),
+        'events': [
+          {
+            'eventType': 'bookmark',
+            'id': eventId,
+            'source': 'user',
+            'timestamp': 30,
+            'description': 'buoy',
+          },
+        ],
+      };
+
+      Future<List<DiveProfileEvent>> eventsOf(String diveId) => (db.select(
+        db.diveProfileEvents,
+      )..where((t) => t.diveId.equals(diveId))).get();
+
+      test('does not add a copy of a bookmark on each resync', () async {
+        final diveId = await seedRestored(keptId: 'ev-copy');
+        await db
+            .into(db.dives)
+            .insert(
+              DivesCompanion(
+                id: const Value('original-dive'),
+                diveDateTime: Value(
+                  DateTime(2026, 8, 1).millisecondsSinceEpoch,
+                ),
+                createdAt: const Value(1),
+                updatedAt: const Value(1),
+              ),
+            );
+        await db
+            .into(db.diveProfileEvents)
+            .insert(
+              DiveProfileEventsCompanion.insert(
+                id: 'ev-original',
+                diveId: 'original-dive',
+                timestamp: 30,
+                eventType: 'bookmark',
+                source: const Value('user'),
+                description: const Value('buoy'),
+                createdAt: 0,
+              ),
+            );
+
+        for (final day in [3, 4]) {
+          await service.applyReimport(
+            diveId: diveId,
+            diveData: fileWith('ev-original'),
+            now: DateTime(2026, 9, day),
+          );
+        }
+
+        expect((await eventsOf(diveId)).map((e) => e.id), ['ev-copy']);
+      });
+
+      test('does not add a copy once the original dive is gone', () async {
+        final diveId = await seedRestored(keptId: 'ev-copy');
+
+        await service.applyReimport(
+          diveId: diveId,
+          diveData: fileWith('ev-original'),
+          now: DateTime(2026, 9, 3),
+        );
+
+        expect((await eventsOf(diveId)).map((e) => e.id), ['ev-copy']);
+      });
+    });
+
     test('leaves the events of a multi-source dive alone', () async {
       final diveId = await seedDive(notes: '', buddy: '');
       await seedSource(diveId, id: 'src-file');
@@ -1908,16 +2041,23 @@ void main() {
         now: DateTime(2026, 9, 3),
       );
 
-      // One tombstone for the dive's events, not one per event (#1926).
+      // A file's events carry no computer, so each deleted one has its own
+      // tombstone: a dive-wide scope would also take, on a peer, the events
+      // of a computer another device combined into the dive.
       final tombstones = await db.select(db.deletionLog).get();
       expect(
-        tombstones.where((r) => r.entityType == 'diveProfileEvents'),
+        tombstones
+            .where((r) => r.entityType == 'diveProfileEvents')
+            .map((r) => r.recordId),
+        ['ev-old'],
+      );
+      expect(
+        tombstones.where((r) => r.entityType == EventScopeTombstone.entityType),
         isEmpty,
       );
-      final scope = tombstones.singleWhere(
-        (r) => r.entityType == EventScopeTombstone.entityType,
+      final tombstone = tombstones.singleWhere(
+        (r) => r.entityType == 'diveProfileEvents',
       );
-      expect(scope.recordId, diveId);
 
       final pending = await syncRepository.getPendingRecords();
       final pendingEvents = [
@@ -1928,9 +2068,8 @@ void main() {
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(diveId))).get();
       expect(pendingEvents, unorderedEquals(fresh.map((e) => e.id)));
-      // A peer deletes only events that predate the scope; the fresh ones
-      // must be newer or they would go too.
-      final scopeClock = Hlc.parse(scope.originHlc!);
+      // The fresh events are newer than the delete, whatever their ids.
+      final scopeClock = Hlc.parse(tombstone.originHlc!);
       for (final e in fresh) {
         expect(Hlc.parse(e.hlc!).compareTo(scopeClock), greaterThan(0));
       }

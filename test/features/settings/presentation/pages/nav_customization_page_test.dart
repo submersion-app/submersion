@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/pages/nav_customization_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -137,11 +138,14 @@ void main() {
     Widget buildHarness(
       AppSettingsRepository repo, {
       DeviceCapabilities? caps,
+      Stream<SystemBarLayout?>? systemBarLayouts,
     }) {
       return ProviderScope(
         overrides: [
           appSettingsRepositoryProvider.overrideWithValue(repo),
           if (caps != null) deviceCapabilitiesProvider.overrideWithValue(caps),
+          if (systemBarLayouts != null)
+            systemBarLayoutProvider.overrideWith((ref) => systemBarLayouts),
         ],
         child: const MaterialApp(
           locale: Locale('en'),
@@ -195,6 +199,97 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('falls back to the 800 breakpoint when iOS has no bar layout', (
+      tester,
+    ) async {
+      // The iPad mini in portrait uses the phone layout below 800 wide.
+      tester.view.physicalSize = const Size(756, 1158);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        buildHarness(
+          FakeAppSettingsRepository(),
+          systemBarLayouts: Stream.value(null),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final selector = tester.widget<SegmentedButton<NavOrderScope>>(
+        find.byKey(const ValueKey('navScopeSegments')),
+      );
+      expect(selector.selected, {NavOrderScope.phone});
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
+    testWidgets('a rotation past the breakpoint keeps the scope being edited', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(buildHarness(FakeAppSettingsRepository()));
+      await tester.pumpAndSettle();
+
+      NavOrderScope selectedScope() => tester
+          .widget<SegmentedButton<NavOrderScope>>(
+            find.byKey(const ValueKey('navScopeSegments')),
+          )
+          .selected
+          .single;
+      expect(selectedScope(), NavOrderScope.phone);
+
+      // A phone turned to landscape crosses 800 wide, which shows the rail,
+      // but the diver is still editing the phone layout they opened.
+      tester.view.physicalSize = const Size(852, 393);
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.phone);
+    });
+
+    testWidgets('follows the system bar until the diver chooses a scope', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(669, 951);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final layouts = StreamController<SystemBarLayout?>.broadcast();
+      addTearDown(() {
+        unawaited(layouts.close());
+      });
+      await tester.pumpWidget(
+        buildHarness(
+          FakeAppSettingsRepository(),
+          systemBarLayouts: layouts.stream,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      NavOrderScope selectedScope() => tester
+          .widget<SegmentedButton<NavOrderScope>>(
+            find.byKey(const ValueKey('navScopeSegments')),
+          )
+          .selected
+          .single;
+
+      layouts.add(const SystemBarLayout(edge: 'horizontal'));
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.phone);
+
+      layouts.add(const SystemBarLayout(edge: 'right'));
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.desktop);
+
+      await tester.tap(find.text('Phone'));
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.phone);
+
+      layouts.add(const SystemBarLayout(edge: 'left'));
+      await tester.pumpAndSettle();
+      expect(selectedScope(), NavOrderScope.phone);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
     group('the layout stays on this device (#4454)', () {
       const note =
