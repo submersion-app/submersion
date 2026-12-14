@@ -90,7 +90,7 @@ void main() {
               body: ReorderableListView(
                 onReorderStart: AppHaptics.of(context).reorderLifted,
                 onReorderEnd: AppHaptics.of(context).reorderDropped,
-                onReorder: (_, _) {},
+                onReorderItem: (_, _) {},
                 children: [
                   for (final i in [0, 1, 2])
                     SizedBox(key: ValueKey(i), height: 60, child: Text('$i')),
