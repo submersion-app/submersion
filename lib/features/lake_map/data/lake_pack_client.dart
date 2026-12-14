@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -43,11 +45,16 @@ class LakePackException implements Exception {
 }
 
 /// Fetches the lake pack's manifest and the outlines file it links.
+///
+/// With a [store], the last manifest and outlines fetched are kept on disk
+/// and read from there when the network fails, so lakes downloaded for
+/// offline use still open without a connection.
 class LakePackClient {
   LakePackClient({
     http.Client? client,
     Uri? url,
     this.timeout = const Duration(seconds: 30),
+    this.store,
   }) : _client = client ?? http.Client(),
        _url = url ?? Uri.parse(kLakePackManifestUrl);
 
@@ -55,16 +62,26 @@ class LakePackClient {
   final Uri _url;
   final Duration timeout;
 
+  /// Where the last fetched files are kept; null keeps nothing.
+  final Future<Directory?> Function()? store;
+
+  static const _manifestFile = 'manifest.json';
+
   void close() => _client.close();
 
   /// Null when nothing is published (HTTP 404).
   Future<LakePackManifest?> fetchManifest() async {
-    final bytes = await _get(_url);
+    final (bytes, fresh) = await _getKept(_url, _manifestFile);
     if (bytes == null) return null;
     try {
       // Always UTF-8: release assets come without a charset, and
       // `response.body` would then read lake names as Latin-1.
-      return LakePackManifest.parse(utf8.decode(bytes, allowMalformed: true));
+      final manifest = LakePackManifest.parse(
+        utf8.decode(bytes, allowMalformed: true),
+      );
+      // Kept only once it parsed, so a broken file never replaces a good one.
+      if (fresh) await _keep(_manifestFile, bytes);
+      return manifest;
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat
@@ -80,7 +97,9 @@ class LakePackClient {
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
-    final bytes = await _get(asset.url);
+    // Named by checksum: the manifest read from disk names the same file.
+    final name = 'outlines-${asset.sha256.substring(0, 12)}.geojson';
+    final (bytes, fresh) = await _getKept(asset.url, name);
     if (bytes == null) {
       throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
     }
@@ -92,11 +111,62 @@ class LakePackClient {
       );
     }
     try {
-      return LakeOutline.parseCollection(utf8.decode(bytes));
+      final outlines = LakeOutline.parseCollection(utf8.decode(bytes));
+      if (fresh) await _keep(name, bytes, replacing: 'outlines-');
+      return outlines;
     } on LakeOutlineException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.detail);
     } on FormatException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.message);
+    }
+  }
+
+  /// The body from the network, or the kept copy of [name] when the network
+  /// fails; `fresh` tells which. Null on HTTP 404.
+  Future<(List<int>?, bool fresh)> _getKept(Uri url, String name) async {
+    try {
+      return (await _get(url), true);
+    } on LakePackException catch (e) {
+      if (e.reason != LakePackFailure.network) rethrow;
+      final kept = await _read(name);
+      if (kept == null) rethrow;
+      return (kept, false);
+    }
+  }
+
+  Future<List<int>?> _read(String name) async {
+    final dir = await store?.call();
+    if (dir == null) return null;
+    try {
+      final file = File(p.join(dir.path, name));
+      return await file.exists() ? await file.readAsBytes() : null;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Keeps [bytes] as [name]; with [replacing], removes the other files
+  /// starting with it (an older revision). Best effort: a failure only
+  /// means no copy for the next time offline.
+  Future<void> _keep(String name, List<int> bytes, {String? replacing}) async {
+    final dir = await store?.call();
+    if (dir == null) return;
+    try {
+      await dir.create(recursive: true);
+      final file = File(p.join(dir.path, name));
+      final part = File('${file.path}.part');
+      await part.writeAsBytes(bytes, flush: true);
+      await part.rename(file.path);
+      if (replacing != null) {
+        await for (final e in dir.list()) {
+          final base = p.basename(e.path);
+          if (e is File && base.startsWith(replacing) && base != name) {
+            await e.delete();
+          }
+        }
+      }
+    } on FileSystemException {
+      // Nothing kept this time.
     }
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,5 +144,64 @@ void main() {
     });
     final m = await client.fetchManifest();
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
+  });
+
+  group('kept copies', () {
+    late Directory temp;
+
+    setUp(() async {
+      temp = await Directory.systemTemp.createTemp('lake_pack_');
+    });
+
+    tearDown(() async {
+      if (await temp.exists()) await temp.delete(recursive: true);
+    });
+
+    LakePackClient kept(Future<http.Response> Function(http.Request) h) =>
+        LakePackClient(
+          client: MockClient(h),
+          url: _manifestUrl,
+          store: () async => temp,
+        );
+
+    Future<http.Response> online(http.Request req) async =>
+        req.url == _outlinesUrl
+        ? http.Response.bytes(_outlines, 200)
+        : http.Response.bytes(utf8.encode(_manifest()), 200);
+
+    Future<http.Response> offline(http.Request req) async =>
+        throw http.ClientException('offline');
+
+    test('without a connection the last fetched files are read', () async {
+      final first = kept(online);
+      await first.fetchOutlines((await first.fetchManifest())!);
+
+      final later = kept(offline);
+      final m = await later.fetchManifest();
+      expect(m!.waters.single.name, 'Zürichsee');
+      expect((await later.fetchOutlines(m)).single.waterId, 'ch-zuerichsee');
+    });
+
+    test('without a connection and nothing kept it still fails', () {
+      expect(kept(offline).fetchManifest(), _fails(LakePackFailure.network));
+    });
+
+    test('a broken manifest is not kept', () async {
+      await kept(online).fetchManifest();
+      await expectLater(
+        kept((req) async => http.Response('<html>', 200)).fetchManifest(),
+        _fails(LakePackFailure.malformed),
+      );
+      // The good copy from before is still there.
+      expect(await kept(offline).fetchManifest(), isNotNull);
+    });
+
+    test('a server error is not hidden behind the kept copy', () async {
+      await kept(online).fetchManifest();
+      expect(
+        kept((req) async => http.Response('', 500)).fetchManifest(),
+        _fails(LakePackFailure.httpStatus),
+      );
+    });
   });
 }

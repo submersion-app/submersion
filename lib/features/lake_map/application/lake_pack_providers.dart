@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -10,7 +14,11 @@ import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 final _log = LoggerService.forClass(LakePackClient);
 
 final lakePackClientProvider = Provider<LakePackClient>((ref) {
-  final client = LakePackClient();
+  // Kept beside the offline lakes, which need them without a connection.
+  final client = LakePackClient(
+    store: () async =>
+        Directory(p.join((await cacheLocation()).lakeOffline.path, 'pack')),
+  );
   ref.onDispose(client.close);
   return client;
 });
