@@ -98,6 +98,18 @@ void main() {
       expect(expansion.tempDirPaths, isEmpty);
     });
 
+    test('tells a console bundle by its directory alone', () async {
+      final archive = Archive()
+        ..add(ArchiveFile.bytes('013.DAT', List<int>.filled(72, 0xFF)));
+      final bundle = p.join(tmp.path, 'linked.zip');
+      await File(
+        bundle,
+      ).writeAsBytes(_asSymlinks(ZipEncoder().encodeBytes(archive)));
+      final expansion = await service.expandAll([bundle]);
+      expect(expansion.filePaths, [bundle]);
+      expect(expansion.tempDirPaths, isEmpty);
+    });
+
     test('passes non-zip paths through unchanged', () async {
       final plain = p.join(tmp.path, 'dive.zxu');
       await File(plain).writeAsBytes(_zxu());
@@ -488,4 +500,19 @@ void main() {
       },
     );
   });
+}
+
+/// [zip] with every member marked a Unix symbolic link in the central
+/// directory. The ZIP decoder inflates a link's target as soon as it lists
+/// the archive, with no cap; these targets are not UTF-8, so a check that
+/// lets it fails on them.
+Uint8List _asSymlinks(Uint8List zip) {
+  final out = Uint8List.fromList(zip);
+  final data = ByteData.sublistView(out);
+  for (var i = 0; i + 46 <= out.length; i++) {
+    if (data.getUint32(i, Endian.little) != 0x02014b50) continue;
+    out[i + 5] = 3; // made by: Unix
+    data.setUint32(i + 38, 0xA1FF << 16, Endian.little); // mode: link
+  }
+  return out;
 }

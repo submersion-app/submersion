@@ -120,19 +120,18 @@ class ZipExpansionService {
   /// Whether the ZIP at [path] holds a navigation console's files and nothing
   /// else (issue #5586). That is one route, imported whole by the route
   /// review: unpacked, its recording would lose its position and settings
-  /// files. Only the archive's directory is read.
+  /// files. Only the archive's directory is read; no member is inflated.
   Future<bool> _isConsoleBundle(String path) async {
+    final input = InputFileStream(path);
     try {
-      return await withArchiveFile(
-        path,
-        (archive) async => isSeacraftEncBundleMembers([
-          for (final entry in archive)
-            if (entry.isFile) entry.name,
-        ]),
-      );
+      return isSeacraftEncBundleMembers([
+        for (final member in seacraftEncZipMembers(input)) member.name,
+      ]);
     } catch (_) {
       // Unreadable: expanding it reports why.
       return false;
+    } finally {
+      await input.close();
     }
   }
 

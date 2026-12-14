@@ -88,6 +88,10 @@ class EncSession {
   /// Completes when the command that is running has ended, however it ended.
   Future<void>? _running;
 
+  /// Completes when the last write handed to the link has ended, however it
+  /// ended, also after [_send] stopped waiting for it.
+  Future<void>? _writing;
+
   void _onNotification(List<int> chunk) {
     final lines = _framer.add(chunk);
     if (lines.isEmpty) return;
@@ -124,11 +128,27 @@ class EncSession {
   /// Writes [command]. A write the link never accepts fails after
   /// [lineTimeout], as a silent console does: otherwise a half-dropped link
   /// would hold the transfer, its Stop and the disconnect forever.
+  ///
+  /// The timeout does not take back a write the link is still busy with, so
+  /// the next write first waits for that one to end, as long again at most:
+  /// the console takes one write at a time, and a reset sent beside a stuck
+  /// block request would race it.
   Future<void> _send(String command) async {
     final failure = _failure;
     if (failure != null) throw failure;
+    final earlier = _writing;
+    if (earlier != null) {
+      try {
+        await earlier.timeout(lineTimeout);
+      } on TimeoutException {
+        throw const EncTimeoutException('the console did not take a command');
+      }
+    }
+    final write = _transport.write(encodeEncCommand(command));
+    // Settles however the write ends; its error, if any, is the caller's.
+    _writing = write.then<void>((_) {}, onError: (Object _) {});
     try {
-      await _transport.write(encodeEncCommand(command)).timeout(lineTimeout);
+      await write.timeout(lineTimeout);
     } on TimeoutException {
       throw const EncTimeoutException('the console did not take a command');
     }

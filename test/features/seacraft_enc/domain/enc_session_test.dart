@@ -26,6 +26,30 @@ class _StuckWriteConsole extends FakeEncConsole {
   }
 }
 
+/// A console whose first block request is taken only after [delay], longer
+/// than the session waits for it. It records any write sent while that one
+/// is still in flight.
+class _SlowWriteConsole extends FakeEncConsole {
+  _SlowWriteConsole(super.files, {required this.delay});
+
+  final Duration delay;
+  var _slowSent = false;
+  var _inFlight = false;
+  final overlapping = <String>[];
+
+  @override
+  Future<void> write(Uint8List bytes) async {
+    if (_inFlight) overlapping.add(String.fromCharCodes(bytes).trimRight());
+    if (!_slowSent && bytes.length == EncCommands.nextBlock.length) {
+      _slowSent = true;
+      _inFlight = true;
+      await Future<void>.delayed(delay);
+      _inFlight = false;
+    }
+    return super.write(bytes);
+  }
+}
+
 Uint8List _bytes(int length, [int seed = 0]) =>
     Uint8List.fromList(List.generate(length, (i) => (i * 7 + seed) & 0xFF));
 
@@ -149,6 +173,22 @@ void main() {
       session.readRoute('013', expectedSize: dat.length),
       throwsA(isA<EncTimeoutException>()),
     );
+    await session.dispose();
+  });
+
+  test('sends no reset beside a write that timed out', () async {
+    final console = _SlowWriteConsole({
+      '013.DAT': dat,
+    }, delay: const Duration(milliseconds: 300));
+    final session = sessionFor(console);
+
+    await expectLater(
+      session.readRoute('013', expectedSize: dat.length),
+      throwsA(isA<EncTimeoutException>()),
+    );
+
+    expect(console.overlapping, isEmpty);
+    expect(console.commands.last, EncCommands.brk);
     await session.dispose();
   });
 

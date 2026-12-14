@@ -130,14 +130,30 @@ final _csvExportName = RegExp(
 bool isSeacraftEncBundleOnly(Uint8List bytes) {
   if (!isSeacraftEncBundleBytes(bytes)) return false;
   try {
-    final archive = ZipDecoder().decodeBytes(bytes);
     return isSeacraftEncBundleMembers([
-      for (final entry in archive)
-        if (entry.isFile) entry.name,
+      for (final member in seacraftEncZipMembers(InputMemoryStream(bytes)))
+        member.name,
     ]);
   } catch (_) {
     return false;
   }
+}
+
+/// The files of the ZIP in [input], from its central directory alone;
+/// folders are left out. Nothing is inflated here, so any ZIP, a crafted
+/// one included, is listed in the memory its directory takes: each member
+/// is inflated later by its reader, under that reader's cap. `ZipDecoder`
+/// is not used because it inflates a Unix link's target, with no cap, as
+/// soon as it lists the archive.
+List<ArchiveFile> seacraftEncZipMembers(InputStream input) {
+  final directory = ZipDirectory()..read(input);
+  return [
+    for (final header in directory.fileHeaders)
+      if (header.file case final file?
+          when !file.filename.endsWith('/') && !file.filename.endsWith('\\'))
+        ArchiveFile.file(file.filename, file.uncompressedSize, file)
+          ..compression = file.compressionMethod,
+  ];
 }
 
 /// Reads a bundle: one written by [SeacraftEncBundle.encode], or a ZIP of the
@@ -149,9 +165,9 @@ bool isSeacraftEncBundleOnly(Uint8List bytes) {
 /// of a folder works. Throws [SeacraftEncBundleException] for a damaged
 /// archive, one without exactly one `.DAT`, or a member over its cap.
 SeacraftEncBundle readSeacraftEncBundle(Uint8List bytes) {
-  final Archive archive;
+  final List<ArchiveFile> archive;
   try {
-    archive = ZipDecoder().decodeBytes(bytes, verify: true);
+    archive = seacraftEncZipMembers(InputMemoryStream(bytes));
   } catch (e) {
     throw SeacraftEncBundleException('not a readable ZIP: $e');
   }
@@ -159,7 +175,6 @@ SeacraftEncBundle readSeacraftEncBundle(Uint8List bytes) {
   final files = <String, Map<String, ArchiveFile>>{};
   ArchiveFile? manifestEntry;
   for (final entry in archive) {
-    if (!entry.isFile) continue;
     final base = entry.name.split(RegExp(r'[/\\]')).last;
     if (base == kSeacraftEncManifestName) {
       manifestEntry = entry;

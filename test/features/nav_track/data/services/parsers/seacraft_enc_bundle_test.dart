@@ -12,6 +12,21 @@ Uint8List _zip(Map<String, List<int>> files) {
   return ZipEncoder().encodeBytes(archive);
 }
 
+/// [zip] with every member marked a Unix symbolic link in the central
+/// directory. The ZIP decoder inflates a link's target as soon as it lists
+/// the archive, with no cap; these targets are not UTF-8, so a check that
+/// lets it fails on them.
+Uint8List _asSymlinks(Uint8List zip) {
+  final out = Uint8List.fromList(zip);
+  final data = ByteData.sublistView(out);
+  for (var i = 0; i + 46 <= out.length; i++) {
+    if (data.getUint32(i, Endian.little) != 0x02014b50) continue;
+    out[i + 5] = 3; // made by: Unix
+    data.setUint32(i + 38, 0xA1FF << 16, Endian.little); // mode: link
+  }
+  return out;
+}
+
 void main() {
   final dat = Uint8List.fromList(List.generate(72, (i) => i));
   final loc = Uint8List.fromList(List.generate(16, (i) => 200 - i));
@@ -197,6 +212,12 @@ void main() {
         isFalse,
       );
       expect(isSeacraftEncBundleOnly(dat), isFalse);
+    });
+
+    test('lists a ZIP without inflating any member', () {
+      final zip = _asSymlinks(_zip({'013.DAT': List<int>.filled(36, 0xFF)}));
+      expect(isSeacraftEncBundleOnly(zip), isTrue);
+      expect(readSeacraftEncBundle(zip).dat, List<int>.filled(36, 0xFF));
     });
   });
 }
