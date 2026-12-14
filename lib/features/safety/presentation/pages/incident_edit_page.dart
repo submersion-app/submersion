@@ -743,10 +743,10 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
       return false;
     }
 
-    if (stored == null) {
-      // Gone already: the delete has nothing left to check.
-      await repo.deleteIncident(id);
-    } else {
+    // Gone already: nothing to delete, so the page leaves as after a delete.
+    // No delete runs either: one by id alone would remove whatever a sync
+    // brought back under it meanwhile, unchecked.
+    if (stored != null) {
       // Read again, as Save does: the diver as it is now, the owner as
       // stored.
       if (stored.diverId != null) {
