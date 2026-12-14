@@ -82,6 +82,29 @@ const _idChunk = 500;
 /// The step every zone offset is a multiple of, a quarter hour.
 const _zoneStepMs = 15 * 60 * 1000;
 
+/// The start [repairDiveStartTimes] leaves a dive whose two starts are
+/// [diveDateTime] and [entryTime], both UTC milliseconds: [entryTime] where
+/// the two fall on the same day apart by other than whole quarter hours,
+/// [diveDateTime] otherwise. Reads only the two times, so the caller rules
+/// out what else keeps the zero: a plan, a draft, a source at an offset.
+///
+/// For a writer that compares what it would write with what is stored: a
+/// value the repair would move straight back is no change.
+int repairedDiveStart(int diveDateTime, int? entryTime) {
+  if (entryTime == null || entryTime == diveDateTime) return diveDateTime;
+  // As the SQL's date(ms / 1000, 'unixepoch'), which truncates the seconds.
+  DateTime day(int ms) =>
+      DateTime.fromMillisecondsSinceEpoch(ms ~/ 1000 * 1000, isUtc: true);
+  final a = day(diveDateTime);
+  final b = day(entryTime);
+  if (a.year != b.year || a.month != b.month || a.day != b.day) {
+    return diveDateTime;
+  }
+  return (entryTime - diveDateTime) % _zoneStepMs == 0
+      ? diveDateTime
+      : entryTime;
+}
+
 /// Repairs the qualifying dives among [ids], or every one when null.
 ///
 /// Both columns hold the wall clock as UTC milliseconds, so their UTC

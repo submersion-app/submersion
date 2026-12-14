@@ -8,7 +8,6 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -17,6 +16,7 @@ import 'package:submersion/features/dive_import/data/services/imported_profile_r
 import 'package:submersion/features/dive_import/data/services/missing_computer_attacher.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
+import 'package:submersion/features/dive_import/data/services/resynced_dive_start.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
@@ -227,23 +227,17 @@ class DiveReimportService {
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
           source: primary,
           startSetByHand: startSetByHand,
+          startFollowsEntry: startFollowsEntry(rowBefore, sourceRows),
         );
-        // A backup taken before v443 can hold a filled dive's planned start
-        // beside the computer's entry time (issue #5702). The import and
-        // every peer's sync apply start such a dive at its entry time, so a
-        // resync from that backup does too, filed with the resync so that
-        // reverting it takes the start back with the rest. Raw SQL, which
-        // Drift's streams do not see. A repair is a change of the row, so it
-        // is queued for sync: a file holding the row's own values writes
-        // nothing above and would otherwise leave the start on this device.
-        if (await repairDiveStartTimes(db, diveIds: [diveId]) > 0) {
-          await _syncRepository.markRecordPending(
-            entityType: 'dives',
-            recordId: diveId,
-            localUpdatedAt: now.millisecondsSinceEpoch,
-          );
-          db.notifyUpdates({TableUpdate.onTable(db.dives)});
-        }
+        // A dive still holding a fill's planned start beside the computer's
+        // entry starts at the entry, as the import and every peer's sync
+        // apply leave it (issue #5702).
+        await repairResyncedDiveStart(
+          db,
+          _syncRepository,
+          diveId: diveId,
+          now: now,
+        );
         // A file whose start puts the dive on another day takes its trip
         // along, as the dive editor's Save does.
         await stretchTripForMovedDive(
@@ -605,6 +599,7 @@ class DiveReimportService {
     required Iterable<HandSetChange> replaceHandSet,
     required DiveDataSourcesData? source,
     required bool startSetByHand,
+    required bool startFollowsEntry,
   }) async {
     final diveId = diveRow.id;
     final marked = startSetByHand
@@ -617,6 +612,7 @@ class DiveReimportService {
         diveData: diveData,
         now: now,
         editDepths: editDepths,
+        startFollowsEntry: startFollowsEntry,
       ),
       marked,
       replace: replaceHandSet,
@@ -710,6 +706,7 @@ class DiveReimportService {
             diveData: diveData,
             now: DateTime.now(),
             editDepths: editDepths,
+            startFollowsEntry: startFollowsEntry(storedRow, sourceRows),
           ),
           diveRow,
           source: primary,
@@ -784,11 +781,14 @@ class DiveReimportService {
 
   /// The dive row values [diveData] gives [diveId] (see [_updateDiveRow]).
   /// [editDepths] are a live profile edit's, which the dive keeps showing.
+  /// With [startFollowsEntry] the start is the one the v443 repair leaves
+  /// (see [resyncedDiveStart]).
   Future<DivesCompanion> _diveRowCompanion({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
     required ProfileDepthSummary? editDepths,
+    required bool startFollowsEntry,
   }) async {
     final dateTime = _asDateTime(diveData['dateTime']);
     final runtime = _parsedRuntime(diveData);
@@ -843,7 +843,13 @@ class DiveReimportService {
       ),
       runtime: Value(runtime?.inSeconds),
       diveDateTime: dateTime != null
-          ? Value(dateTime.millisecondsSinceEpoch)
+          ? Value(
+              resyncedDiveStart(
+                dateTime,
+                entryTime,
+                followsEntry: startFollowsEntry,
+              ),
+            )
           : const Value.absent(),
       entryTime: Value(entryTime?.millisecondsSinceEpoch),
       exitTime: Value(exitTime?.millisecondsSinceEpoch),

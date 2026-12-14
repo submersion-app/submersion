@@ -144,17 +144,17 @@ void main() {
     expect(written.first.read<String?>('operation_id'), isNotNull);
   });
 
-  test('a repair made by a resync that changes nothing else is queued '
-      'for sync', () async {
-    // The dive still holds the old shape and the file carries the same
-    // values, so the resync itself writes nothing: only the repair moves
-    // the start, and peers must hear of it.
+  /// A dive the file matches value for value but for its start, which is
+  /// [start], beside a second computer at the same zero: that keeps the
+  /// resync off the cylinders and profile, whose writes would queue the
+  /// dive anyway.
+  Future<void> seedTwoComputerDive({required DateTime start}) async {
     await db
         .into(db.dives)
         .insert(
           DivesCompanion.insert(
             id: diveId,
-            diveDateTime: planned.millisecondsSinceEpoch,
+            diveDateTime: start.millisecondsSinceEpoch,
             entryTime: Value(dived.millisecondsSinceEpoch),
             exitTime: Value(dived.add(runtime).millisecondsSinceEpoch),
             runtime: Value(runtime.inSeconds),
@@ -164,42 +164,48 @@ void main() {
           ),
         );
     final at = DateTime.utc(2026, 12, 13);
-    await db
-        .into(db.diveDataSources)
-        .insert(
-          DiveDataSourcesCompanion(
-            id: const Value('src-1'),
-            diveId: const Value(diveId),
-            isPrimary: const Value(true),
-            sourceFormat: const Value('uddf'),
-            sourceFileName: const Value('backup.uddf'),
-            entryTime: Value(dived),
-            exitTime: Value(dived.add(runtime)),
-            duration: Value(runtime.inSeconds),
-            maxDepth: const Value(20.0),
-            importedAt: Value(at),
-            createdAt: Value(at),
-          ),
-        );
-    // A second computer, at the same zero, keeps the resync off the
-    // cylinders and profile, whose writes would queue the dive anyway.
-    await db
-        .into(db.diveDataSources)
-        .insert(
-          DiveDataSourcesCompanion(
-            id: const Value('src-2'),
-            diveId: const Value(diveId),
-            isPrimary: const Value(false),
-            sourceFormat: const Value('uddf'),
-            sourceFileName: const Value('buddy.uddf'),
-            entryTime: Value(dived),
-            exitTime: Value(dived.add(runtime)),
-            duration: Value(runtime.inSeconds),
-            maxDepth: const Value(19.0),
-            importedAt: Value(at),
-            createdAt: Value(at),
-          ),
-        );
+    for (final (id, primary, depth) in [
+      ('src-1', true, 20.0),
+      ('src-2', false, 19.0),
+    ]) {
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion(
+              id: Value(id),
+              diveId: const Value(diveId),
+              isPrimary: Value(primary),
+              sourceFormat: const Value('uddf'),
+              sourceFileName: Value('$id.uddf'),
+              entryTime: Value(dived),
+              exitTime: Value(dived.add(runtime)),
+              duration: Value(runtime.inSeconds),
+              maxDepth: Value(depth),
+              importedAt: Value(at),
+              createdAt: Value(at),
+            ),
+          );
+    }
+  }
+
+  Future<List<SyncRecord>> pendingDiveRecords() =>
+      (db.select(db.syncRecords)..where(
+            (t) =>
+                t.entityType.equals('dives') &
+                t.recordId.equals(diveId) &
+                t.syncStatus.equals('pending'),
+          ))
+          .get();
+
+  Future<Dive> storedDive() =>
+      (db.select(db.dives)..where((t) => t.id.equals(diveId))).getSingle();
+
+  test('a repair made by a resync that changes nothing else is queued '
+      'for sync', () async {
+    // The dive still holds the old shape and the file carries the same
+    // values, so the resync itself writes nothing: only the repair moves
+    // the start, and peers must hear of it.
+    await seedTwoComputerDive(start: planned);
 
     await service.applyReimport(
       diveId: diveId,
@@ -207,18 +213,43 @@ void main() {
       now: DateTime(2026, 12, 13, 12),
     );
 
-    final row = await (db.select(
-      db.dives,
-    )..where((t) => t.id.equals(diveId))).getSingle();
-    expect(row.diveDateTime, dived.millisecondsSinceEpoch);
-    final pending =
-        await (db.select(db.syncRecords)..where(
-              (t) =>
-                  t.entityType.equals('dives') &
-                  t.recordId.equals(diveId) &
-                  t.syncStatus.equals('pending'),
-            ))
-            .get();
-    expect(pending, hasLength(1));
+    expect((await storedDive()).diveDateTime, dived.millisecondsSinceEpoch);
+    expect(await pendingDiveRecords(), hasLength(1));
+  });
+
+  // The rung or the import already started the dive at its entry; a file
+  // that holds only the old shape of that start changes nothing, so the
+  // dive keeps its clock (issue #5529) and its History lists no edit.
+  test('a resync from an older backup leaves a repaired dive '
+      'alone', () async {
+    await seedTwoComputerDive(start: dived);
+    final before = await storedDive();
+    final seeded = await db
+        .customSelect(
+          'SELECT COALESCE(MAX(id), 0) AS id FROM change_log_events',
+        )
+        .getSingle();
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: fileDive(),
+      now: DateTime(2026, 12, 13, 12),
+    );
+
+    final after = await storedDive();
+    expect(after.diveDateTime, dived.millisecondsSinceEpoch);
+    expect(after.hlc, before.hlc);
+    expect(await pendingDiveRecords(), isEmpty);
+    final logged = await db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM change_log_events '
+          "WHERE id > ? AND record_id = ? AND table_name = 'dives'",
+          variables: [
+            Variable<int>(seeded.read<int>('id')),
+            const Variable<String>(diveId),
+          ],
+        )
+        .getSingle();
+    expect(logged.read<int>('n'), 0);
   });
 }
