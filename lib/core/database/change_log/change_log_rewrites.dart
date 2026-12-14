@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/rtf_notes_repair.dart';
 import 'package:submersion/core/database/saved_query_gas_class_repair.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 
@@ -32,6 +33,15 @@ const Map<String, int> changeLogRewrittenColumns = {
   // after it may hold that shape on purpose, so changeLogValuesRewrittenBefore
   // repairs only a value logged before v429.
   'saved_queries.query_json': 429,
+  // v445 rewrote notes a Diving Log import stored as RTF to plain text
+  // (issue #5754). A device below v445 can still import RTF after it, so
+  // changeLogValuesRewrittenBefore repairs only a value logged before v445.
+  'dives.notes': 445,
+  'dive_sites.description': 445,
+  'buddies.notes': 445,
+  'trips.notes': 445,
+  'equipment.notes': 445,
+  'dive_centers.notes': 445,
 };
 
 /// Puts a logged value into the shape a rung has since given its column.
@@ -64,6 +74,12 @@ const Map<String, ChangeLogValueRepair> changeLogRewrittenValues = {
 /// after v429 meaning it.
 const Map<String, ChangeLogValueRepair> changeLogValuesRewrittenBefore = {
   'saved_queries.query_json': rewriteLegacyGasChipQueryJson,
+  'dives.notes': repairRtfNoteValue,
+  'dive_sites.description': repairRtfNoteValue,
+  'buddies.notes': repairRtfNoteValue,
+  'trips.notes': repairRtfNoteValue,
+  'equipment.notes': repairRtfNoteValue,
+  'dive_centers.notes': repairRtfNoteValue,
 };
 
 /// Whether a revert or restore must refuse a [table].[column] value logged
