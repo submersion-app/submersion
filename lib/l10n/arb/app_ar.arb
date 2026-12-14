@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "الحد الأدنى: الاحتياطي، {pressure}. لا حد أدنى للغاز: لا صعود مباشر في البيئة المغلقة.",
   "plannerOverhead_sheet_pace": "سرعة الفريق: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "التيار: يستغرق الخروج {factor} ضعف الزمن بدونه (k). عند 1 أو أقل يبقى لطريق الدخول {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "التيار: تيار أحد الممرات بسرعة وتيرة الفريق أو أسرع، لذا لا يمكن حساب زمن الخروج ولا يُحسب k",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}، {speed}",
   "plannerOverhead_passageName": "الممر {number}، من {from} إلى {to}",
   "plannerOverhead_node_sideEnd": "نهاية الممر الجانبي",

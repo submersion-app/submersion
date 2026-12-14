@@ -72671,6 +72671,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Corrente: a corrente de uma passagem é tão rápida quanto o ritmo da equipe ou mais, então a saída não pode ser calculada e k não é determinado';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

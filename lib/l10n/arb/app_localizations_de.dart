@@ -72551,6 +72551,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Strömung: Die Strömung eines Gangs ist so schnell wie das Teamtempo oder schneller, daher lässt sich der Rückweg nicht berechnen und k entfällt';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

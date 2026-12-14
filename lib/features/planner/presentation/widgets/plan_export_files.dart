@@ -11,35 +11,48 @@ import 'package:submersion/features/planner/data/services/plan_slate_overhead.da
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// [plan] as a `.subplan` file.
-PlanExportFile subplanExport(DivePlan plan) => (
-  bytes: utf8.encode(planToSubplanJson(plan)),
+/// [plan] as a `.subplan` file. An overhead plan's generated segments are
+/// built again at the rates [config] flies, as a save builds them: a plan
+/// stored before the diver's rates changed carries them at the old ones,
+/// and an older build reads them in place of the route (issue #5534).
+PlanExportFile subplanExport(DivePlan plan, PlanEngineConfig config) => (
+  bytes: utf8.encode(planToSubplanJson(planForStorage(plan, config))),
   fileName: subplanFileName(plan.name),
   mimeType: 'application/json',
 );
 
-/// [series] as a `.subplan` file.
-PlanExportFile seriesExport(StoredSeries series) => (
-  bytes: utf8.encode(seriesToSubplanJson(series)),
+/// [series] as a `.subplan` file, each dive's generated segments built as
+/// [subplanExport] builds them.
+PlanExportFile seriesExport(StoredSeries series, PlanEngineConfig config) => (
+  bytes: utf8.encode(
+    seriesToSubplanJson(
+      series.copyWith(
+        dives: [
+          for (final dive in series.dives)
+            dive.copyWith(plan: planForStorage(dive.plan, config)),
+        ],
+      ),
+    ),
+  ),
   fileName: subplanFileName(series.name),
   mimeType: 'application/json',
 );
 
 /// The open plan as a `.subplan` file, read from the plan as it is now.
-/// An overhead plan's generated segments are built at the rates the engine
-/// flies, so an older build reading them shows the same dive.
-PlanExportFile planFileExport(WidgetRef ref) => subplanExport(
-  divePlanForStorage(
-    ref.read(divePlanNotifierProvider),
-    ref.read(planEngineConfigProvider),
-  ),
-);
+PlanExportFile planFileExport(WidgetRef ref) {
+  final config = ref.read(planEngineConfigProvider);
+  return subplanExport(
+    divePlanForStorage(ref.read(divePlanNotifierProvider), config),
+    config,
+  );
+}
 
 /// The slate's headings in the active locale. Read before the destination
 /// sheet opens, since the export builds after it closes and must not reach

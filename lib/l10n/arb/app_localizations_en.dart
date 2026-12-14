@@ -71600,6 +71600,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Current: a passage\'s current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

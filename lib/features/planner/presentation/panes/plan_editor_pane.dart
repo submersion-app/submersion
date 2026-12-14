@@ -63,10 +63,15 @@ class _PlanEditorPaneState extends ConsumerState<PlanEditorPane> {
     final missionOn = ref.watch(
       divePlanNotifierProvider.select((s) => s.mission != null),
     );
-    // Only open circuit plans an overhead dive (D13).
+    // Only open circuit without a mission plans an overhead dive (D13,
+    // D14). A file can carry both: the mission wins, as in the engine, and
+    // its toggle stays to switch it off.
     final overheadOn = ref.watch(
       divePlanNotifierProvider.select(
-        (s) => (s.overhead?.enabled ?? false) && s.mode == PlanMode.oc,
+        (s) =>
+            (s.overhead?.enabled ?? false) &&
+            s.mode == PlanMode.oc &&
+            s.mission == null,
       ),
     );
 

@@ -86,9 +86,13 @@ class _AssumptionsSheet extends StatelessWidget {
               ? l10n.plannerOverhead_sheet_noRule
               : l10n.plannerOverhead_sheet_rule(units.percent(o.fraction!)),
         ),
+        // A current that stops the team leaves no exit to time: k is not
+        // computed, and the blocked-by-current issue says so.
+        if (currents.isNotEmpty && o.blockedByCurrent)
+          line(l10n.plannerOverhead_sheet_currentBlocked)
         // k, f and f' whenever a current is entered, also where it does
         // not slow the exit and so leaves the rule as it is (D16).
-        if (o.fraction != null && currents.isNotEmpty)
+        else if (o.fraction != null && currents.isNotEmpty)
           line(
             o.currentFactor > 1
                 ? l10n.plannerOverhead_sheet_current(

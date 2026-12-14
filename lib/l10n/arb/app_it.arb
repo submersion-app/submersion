@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "Limite minimo: la riserva, {pressure}. Nessun gas minimo: in ambiente chiuso non c'è risalita diretta.",
   "plannerOverhead_sheet_pace": "Ritmo del team: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Corrente: l'uscita richiede {factor} volte il tempo che richiederebbe senza (k). Con 1 o meno l'andata mantiene {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Corrente: la corrente di un passaggio è veloce quanto l'andatura della squadra o di più, quindi l'uscita non si può calcolare e k non viene determinato",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Passaggio {number}, da {from} a {to}",
   "plannerOverhead_node_sideEnd": "Fine del passaggio laterale",

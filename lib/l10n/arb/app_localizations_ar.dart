@@ -73877,6 +73877,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'التيار: تيار أحد الممرات بسرعة وتيرة الفريق أو أسرع، لذا لا يمكن حساب زمن الخروج ولا يُحسب k';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

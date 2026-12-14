@@ -20995,6 +20995,7 @@
   "plannerOverhead_sheet_reserve": "Untergrenze: die Reserve, {pressure}. Kein Mindestgas: Im Overhead gibt es keinen direkten Aufstieg.",
   "plannerOverhead_sheet_pace": "Team-Tempo: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Strömung: Der Rückweg dauert {factor}-mal so lang wie ohne sie (k). Bei 1 oder weniger behält der Hinweg {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Strömung: Die Strömung eines Gangs ist so schnell wie das Teamtempo oder schneller, daher lässt sich der Rückweg nicht berechnen und k entfällt",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Gang {number}, {from} bis {to}",
   "plannerOverhead_node_sideEnd": "Ende des Seitengangs",

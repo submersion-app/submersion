@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "Ondergrens: de reserve, {pressure}. Geen minimumgas: bij overhead is er geen directe opstijging.",
   "plannerOverhead_sheet_pace": "Teamtempo: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Stroming: de uitgang duurt {factor} keer zo lang als zonder (k). Bij 1 of minder houdt de heenweg {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Stroming: de stroming in een gang is even snel als het teamtempo of sneller, dus de uitgang is niet te berekenen en k wordt niet bepaald",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Gang {number}, {from} naar {to}",
   "plannerOverhead_node_sideEnd": "Einde van de zijgang",

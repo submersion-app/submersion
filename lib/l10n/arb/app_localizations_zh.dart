@@ -68144,6 +68144,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      '水流：某条通道的水流不慢于团队速度，因此无法计算脱出时间，也不计算 k';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

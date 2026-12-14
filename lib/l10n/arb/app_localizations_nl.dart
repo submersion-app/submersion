@@ -72268,6 +72268,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Stroming: de stroming in een gang is even snel als het teamtempo of sneller, dus de uitgang is niet te berekenen en k wordt niet bepaald';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

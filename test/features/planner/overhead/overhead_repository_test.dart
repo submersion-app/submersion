@@ -165,4 +165,37 @@ void main() {
     );
     expect(overheadRouteFor(b)!.ignoredMarkers, isEmpty);
   });
+
+  test('a generated segment saved under a new id stays generated', () async {
+    await plans.savePlan(_cavePlan('a'));
+    // Plan b carries plan a's generated segments, as a copy made by hand
+    // would: their ids are taken, and a plain new id would make them b's
+    // own way in.
+    final a = _cavePlan('a');
+    final reused = a.copyWith(
+      id: 'b',
+      segments: [
+        for (final s in a.segments)
+          isOverheadGeneratedSegment(s) ? s : s.copyWith(id: 'b-${s.id}'),
+      ],
+      overhead: a.overhead!.copyWith(
+        markers: [
+          for (final m in a.overhead!.markers)
+            m.copyWith(afterSegmentId: 'b-${m.afterSegmentId}'),
+        ],
+      ),
+    );
+
+    await plans.savePlan(reused);
+    final b = (await plans.getPlan('b'))!;
+
+    expect(_own(b), ['b-a-main', 'b-a-side', 'b-a-on']);
+    expect(
+      b.segments
+          .where(isOverheadGeneratedSegment)
+          .every((s) => s.id.startsWith('${overheadSegmentIdPrefix}b-')),
+      isTrue,
+    );
+    expect(b.segments.length, withOverheadSegments(b).segments.length);
+  });
 }

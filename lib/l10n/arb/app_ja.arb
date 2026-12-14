@@ -20869,6 +20869,7 @@
   "plannerOverhead_sheet_reserve": "下限：リザーブ、{pressure}。最低ガスなし：オーバーヘッドでは直接浮上できません。",
   "plannerOverhead_sheet_pace": "チームのペース：{speed}",
   "plannerOverhead_sheet_currentNoEffect": "流れ：復路は流れがない場合の{factor}倍の時間がかかります (k)。1以下のため、往路は{fraction}のままです (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "流れ：ある通路の流れがチームのペース以上の速さのため、復路の時間を計算できず、kは算出されません",
   "plannerOverhead_sheet_passageCurrent": "{passage}：{direction}、{speed}",
   "plannerOverhead_passageName": "通路{number}（{from}から{to}）",
   "plannerOverhead_node_sideEnd": "脇道の終点",

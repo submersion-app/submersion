@@ -385,11 +385,21 @@ class DivePlanRepository {
       'saving them under new ids',
     );
     final tankIdMap = {for (final id in takenTanks) id: _uuid.v4()};
-    final segmentIdMap = {for (final id in takenSegments) id: _uuid.v4()};
+    // A generated segment is never given a plain new id, which would make
+    // it the diver's own: the cache is built again for this plan instead,
+    // its ids carrying this plan's (issue #5534).
+    final generatedTaken = plan.segments.any(
+      (s) => takenSegments.contains(s.id) && isOverheadGeneratedSegment(s),
+    );
+    final segmentIdMap = {
+      for (final s in plan.segments)
+        if (takenSegments.contains(s.id) && !isOverheadGeneratedSegment(s))
+          s.id: _uuid.v4(),
+    };
     // An overhead marker names the segment it follows: it moves with it
     // (issue #5534).
     final overhead = plan.overhead;
-    return plan.copyWith(
+    final remapped = plan.copyWith(
       tanks: [
         for (final t in plan.tanks)
           tankIdMap.containsKey(t.id) ? t.copyWith(id: tankIdMap[t.id]) : t,
@@ -407,6 +417,7 @@ class DivePlanRepository {
               ],
             ),
     );
+    return generatedTaken ? withOverheadSegments(remapped) : remapped;
   }
 
   /// Returns [plan] carrying the diver it is stored for (issue #4074).

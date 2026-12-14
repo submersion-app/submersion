@@ -582,7 +582,10 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
         if (!ref.read(planSeriesNotifierProvider).isSeries) {
           return planFileExport(ref);
         }
-        return seriesExport(await currentStoredSeries(ref.container));
+        return seriesExport(
+          await currentStoredSeries(ref.container),
+          ref.read(planEngineConfigProvider),
+        );
       },
     );
   }

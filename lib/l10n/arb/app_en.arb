@@ -41840,6 +41840,7 @@
   "@plannerOverhead_sheet_pace": {"placeholders": {"speed": {"type": "String"}}},
   "plannerOverhead_sheet_currentNoEffect": "Current: the exit takes {factor} times as long as without it (k). At 1 or less the way in keeps {fraction} (f' = f)",
   "@plannerOverhead_sheet_currentNoEffect": {"placeholders": {"factor": {"type": "String"}, "fraction": {"type": "String"}}},
+  "plannerOverhead_sheet_currentBlocked": "Current: a passage's current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "@plannerOverhead_sheet_passageCurrent": {"placeholders": {"passage": {"type": "String"}, "direction": {"type": "String"}, "speed": {"type": "String"}}},
   "plannerOverhead_passageName": "Passage {number}, {from} to {to}",

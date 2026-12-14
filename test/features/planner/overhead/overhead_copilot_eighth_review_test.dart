@@ -12,7 +12,11 @@ import 'package:submersion/features/planner/domain/entities/overhead/plan_overhe
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
+import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_assumptions_sheet.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_route_sketch.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
@@ -371,6 +375,83 @@ void main() {
       final types = outcome.issues.map((i) => i.type);
       expect(types, contains(PlanIssueType.overheadShortfall));
       expect(types, contains(PlanIssueType.overheadAscentNotCovered));
+    });
+  });
+
+  group('tenth review', () {
+    testWidgets('a current that blocks the exit is not shown as no effect', (
+      tester,
+    ) async {
+      final outcome =
+          const PlanEngine(
+            config: PlanEngineConfig(gasModel: GasModel.ideal),
+          ).compute(
+            _plan(
+              overhead: const PlanOverhead(
+                entrancePassage: PassageInfo(currentMetersPerMinute: -20),
+              ),
+            ),
+          );
+      expect(outcome.overhead!.blockedByCurrent, isTrue);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showOverheadAssumptionsSheet(
+                context,
+                outcome: outcome.overhead!,
+                units: OverheadUnits(const UnitFormatter(AppSettings())),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(find.textContaining('At 1 or less'), findsNothing);
+      expect(
+        find.text(l10n.plannerOverhead_sheet_currentBlocked),
+        findsOneWidget,
+      );
+    });
+
+    test('a saved plan or series is shared with its exit at the '
+        "diver's rates", () {
+      const config = PlanEngineConfig(
+        gasModel: GasModel.ideal,
+        descentRate: 10,
+      );
+      final stored = withOverheadSegments(
+        _plan(
+          segments: [
+            _seg('down', 10, 60, 0),
+            _seg('deeper', 20, 300, 1).copyWith(splitAtConfiguredRate: true),
+            _seg('in', 20, 300, 2),
+          ],
+        ),
+      );
+      final expected = planToSubplanJson(planForStorage(stored, config));
+      expect(expected, isNot(planToSubplanJson(stored)));
+      expect(utf8.decode(subplanExport(stored, config).bytes), expected);
+
+      final series = StoredSeries(
+        id: 's',
+        name: 'Pair',
+        dives: [StoredSeriesDive(plan: stored)],
+      );
+      final exported = utf8.decode(seriesExport(series, config).bytes);
+      expect(
+        exported,
+        seriesToSubplanJson(
+          series.copyWith(
+            dives: [StoredSeriesDive(plan: planForStorage(stored, config))],
+          ),
+        ),
+      );
+      expect(exported, isNot(seriesToSubplanJson(series)));
     });
   });
 }

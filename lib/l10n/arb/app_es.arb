@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "Suelo: la reserva, {pressure}. Sin gas mínimo: en entorno cerrado no hay ascenso directo.",
   "plannerOverhead_sheet_pace": "Ritmo del equipo: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Corriente: la salida tarda {factor} veces lo que tardaría sin ella (k). Con 1 o menos, la ida mantiene {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Corriente: la corriente de una galería es tan rápida como el ritmo del equipo o más, así que la salida no se puede calcular y k no se obtiene",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "Galería {number}, de {from} a {to}",
   "plannerOverhead_node_sideEnd": "Fin de la galería lateral",

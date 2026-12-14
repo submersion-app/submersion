@@ -72256,6 +72256,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Áramlás: egy járat áramlása legalább olyan gyors, mint a csapat tempója, ezért a kijutás ideje nem számolható, és k nem határozható meg';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

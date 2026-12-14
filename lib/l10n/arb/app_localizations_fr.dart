@@ -72837,6 +72837,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Courant : le courant d\'une galerie est aussi rapide que l\'allure de l\'équipe ou plus, la sortie ne peut donc pas être chronométrée et k n\'est pas calculé';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

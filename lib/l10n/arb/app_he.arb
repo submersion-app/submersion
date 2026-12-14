@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "רצפה: העתודה, {pressure}. אין גז מינימלי: בסביבה סגורה אין עלייה ישירה.",
   "plannerOverhead_sheet_pace": "קצב הצוות: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "זרם: היציאה אורכת פי {factor} מאשר בלעדיו (k). ב-1 או פחות דרך הכניסה נשארת עם {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "זרם: הזרם באחד המעברים מהיר כקצב הצוות או מהיר ממנו, ולכן אי אפשר לחשב את זמן היציאה ו-k אינו מחושב",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "מעבר {number}, בין {from} לבין {to}",
   "plannerOverhead_node_sideEnd": "סוף מעבר צדדי",

@@ -112948,6 +112948,12 @@ abstract class AppLocalizations {
   /// **'Current: the exit takes {factor} times as long as without it (k). At 1 or less the way in keeps {fraction} (f\' = f)'**
   String plannerOverhead_sheet_currentNoEffect(String factor, String fraction);
 
+  /// No description provided for @plannerOverhead_sheet_currentBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: a passage\'s current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed'**
+  String get plannerOverhead_sheet_currentBlocked;
+
   /// No description provided for @plannerOverhead_sheet_passageCurrent.
   ///
   /// In en, this message translates to:

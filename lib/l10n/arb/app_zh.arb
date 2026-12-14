@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "下限：储备，{pressure}。无最低气量：头顶环境无法直接上升。",
   "plannerOverhead_sheet_pace": "团队速度：{speed}",
   "plannerOverhead_sheet_currentNoEffect": "水流：脱出所需时间是无水流时的 {factor} 倍 (k)。不大于 1 时，进入路程保持 {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "水流：某条通道的水流不慢于团队速度，因此无法计算脱出时间，也不计算 k",
   "plannerOverhead_sheet_passageCurrent": "{passage}：{direction}，{speed}",
   "plannerOverhead_passageName": "通道 {number}（{from} 至 {to}）",
   "plannerOverhead_node_sideEnd": "支道终点",

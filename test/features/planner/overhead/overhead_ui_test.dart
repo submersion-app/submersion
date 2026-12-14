@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
@@ -117,6 +118,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('overheadToggle')), findsNothing);
+  });
+
+  testWidgets('a plan with both a mission and overhead keeps the mission '
+      'toggle to resolve them', (tester) async {
+    final container = await _open(tester);
+    container.read(divePlanNotifierProvider.notifier)
+      ..setOverheadEnabled(true)
+      ..enableMission(const DpvMission());
+    await tester.pumpAndSettle();
+    expect(find.byType(MissionToggleRow), findsOneWidget);
   });
 
   testWidgets('off open circuit the toggle can still switch overhead off', (

@@ -412,16 +412,23 @@ class _PlanTile extends ConsumerWidget {
                       savedMessage: context.l10n.plannerCanvas_share_saved,
                       shareAnchor: anchor,
                       build: () async {
+                        // A plan's generated segments at the diver's rates
+                        // (issue #5534).
+                        final config = ref.read(planEngineConfigProvider);
                         // One dive saved as a series is shared as the plan
                         // it is; several go together, with what they carry.
                         if (row.showsDives) {
                           final series = await ref
                               .read(divePlanSeriesRepositoryProvider)
                               .getSeries(seriesId!);
-                          return series == null ? null : seriesExport(series);
+                          return series == null
+                              ? null
+                              : seriesExport(series, config);
                         }
                         final plan = await repository.getPlan(summary.id);
-                        return plan == null ? null : subplanExport(plan);
+                        return plan == null
+                            ? null
+                            : subplanExport(plan, config);
                       },
                     ),
                     _PlanTile,

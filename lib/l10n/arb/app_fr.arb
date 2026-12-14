@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "Plancher : la réserve, {pressure}. Pas de gaz minimum : un milieu fermé n'a pas de remontée directe.",
   "plannerOverhead_sheet_pace": "Allure de l'équipe : {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Courant : la sortie dure {factor} fois le temps sans lui (k). À 1 ou moins, l'aller garde {fraction} (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Courant : le courant d'une galerie est aussi rapide que l'allure de l'équipe ou plus, la sortie ne peut donc pas être chronométrée et k n'est pas calculé",
   "plannerOverhead_sheet_passageCurrent": "{passage} : {direction}, {speed}",
   "plannerOverhead_passageName": "Galerie {number}, de {from} à {to}",
   "plannerOverhead_node_sideEnd": "Fin de la galerie latérale",

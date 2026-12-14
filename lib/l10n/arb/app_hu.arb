@@ -20870,6 +20870,7 @@
   "plannerOverhead_sheet_reserve": "Alsó határ: a tartalék, {pressure}. Nincs minimális gáz: fedett környezetben nincs közvetlen emelkedés.",
   "plannerOverhead_sheet_pace": "Csapat tempója: {speed}",
   "plannerOverhead_sheet_currentNoEffect": "Áramlás: a kijutás {factor}-szor annyi ideig tart, mint nélküle (k). 1 vagy kevesebb esetén a befelé út {fraction} marad (f' = f)",
+  "plannerOverhead_sheet_currentBlocked": "Áramlás: egy járat áramlása legalább olyan gyors, mint a csapat tempója, ezért a kijutás ideje nem számolható, és k nem határozható meg",
   "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
   "plannerOverhead_passageName": "{number}. járat, {from} és {to} között",
   "plannerOverhead_node_sideEnd": "Oldaljárat vége",

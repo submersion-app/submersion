@@ -69692,6 +69692,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      '流れ：ある通路の流れがチームのペース以上の速さのため、復路の時間を計算できず、kは算出されません';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,

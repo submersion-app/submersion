@@ -71216,6 +71216,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'זרם: הזרם באחד המעברים מהיר כקצב הצוות או מהיר ממנו, ולכן אי אפשר לחשב את זמן היציאה ו-k אינו מחושב';
+
+  @override
   String plannerOverhead_sheet_passageCurrent(
     String passage,
     String direction,
