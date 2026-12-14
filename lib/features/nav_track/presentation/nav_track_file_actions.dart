@@ -113,7 +113,14 @@ class NavTrackFileActions {
     if (!context.mounted) return false;
     final parsed = read.parsed;
 
-    final warning = _updateWarning(l10n, ref, route, read.sourceRef, parsed);
+    final warning = _updateWarning(
+      l10n,
+      ref,
+      route,
+      read.sourceRef,
+      parsed,
+      pickedName: picked.name,
+    );
     if (warning != null) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -165,17 +172,20 @@ class NavTrackFileActions {
     return true;
   }
 
-  /// Why updating [route] from [parsed] (picked as [fileName]) needs the
+  /// Why updating [route] from [parsed] (kept as [fileName]) needs the
   /// diver's confirmation, or null when it is plainly the same recording.
   /// Another recording outranks another name: it is the stronger sign of a
-  /// different dive.
+  /// different dive. The keys compare [fileName]; the message names
+  /// [pickedName], the file the diver chose, which a bundle kept under its
+  /// route (`logs.zip` as `014.zip`) does not match.
   ({String title, String message})? _updateWarning(
     AppLocalizations l10n,
     WidgetRef ref,
     NavTrack route,
     String fileName,
-    ParsedNavTrack parsed,
-  ) {
+    ParsedNavTrack parsed, {
+    required String pickedName,
+  }) {
     if (!NavTrackImportService.isSameRecording(route, parsed)) {
       final units = ref.read(unitFormatterProvider);
       String day(int epochMs) => units.formatDate(
@@ -198,7 +208,7 @@ class NavTrackFileActions {
         title: l10n.navTrack_detail_updateNameMismatchTitle,
         message: l10n.navTrack_detail_updateNameMismatchMessage(
           expected,
-          fileName,
+          pickedName,
         ),
       );
     }

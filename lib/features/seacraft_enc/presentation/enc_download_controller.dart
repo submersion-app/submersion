@@ -246,6 +246,9 @@ class EncDownloadController extends ChangeNotifier {
         ]);
       _set(EncDownloadPhase.connected);
     } catch (e, stackTrace) {
+      // The page closed during the listing: its close cancelled the list,
+      // which is no failure to report.
+      if (_disposed) return;
       _log.error('Console connect failed', error: e, stackTrace: stackTrace);
       await _closeLink();
       _error = e;

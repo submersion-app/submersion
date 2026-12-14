@@ -70,8 +70,10 @@ class EncRoute {
 
 final _routeFile = RegExp(r'^(\d{3})\.(DAT|LOC|T)$', caseSensitive: false);
 
-/// The routes in a console listing, newest number first. Files that belong
-/// to no route (the console's own settings) are left out.
+/// The routes in a console listing, highest number first. The console reuses
+/// its numbers (`001` to `050`) and the listing has no dates, so this is not
+/// newest first once the numbers wrap. Files that belong to no route (the
+/// console's own settings) are left out.
 List<EncRoute> encRoutesFrom(List<EncFileEntry> entries) {
   final sizes = <String, Map<String, int>>{};
   for (final entry in entries) {

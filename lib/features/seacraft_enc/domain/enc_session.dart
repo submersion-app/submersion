@@ -160,7 +160,7 @@ class EncSession {
   }
 
   /// Ends whatever the console was doing and waits for it to settle.
-  Future<void> reset() async {
+  Future<void> _reset() async {
     _clear();
     await _send(EncCommands.brk);
     await Future<void>.delayed(settleDelay);
@@ -169,7 +169,7 @@ class EncSession {
 
   /// The files in the console's `DATA` folder.
   Future<List<EncFileEntry>> list() => _run(() async {
-    await reset();
+    await _reset();
     await _send(EncCommands.list);
     final entries = <EncFileEntry>[];
     while (true) {
@@ -208,7 +208,7 @@ class EncSession {
     try {
       // Every operation starts from a reset console, as the official app
       // does: after a listing the console would otherwise still be in it.
-      await reset();
+      await _reset();
       await _send(command);
       final first = await _nextLine();
       if (first != '!FB') {
@@ -242,12 +242,12 @@ class EncSession {
     return data.takeBytes();
   });
 
-  /// [reset] for after a transfer, where a failure to send it must not hide
+  /// [_reset] for after a transfer, where a failure to send it must not hide
   /// the transfer's own outcome.
   Future<void> _quietReset() async {
     if (_failure != null) return;
     try {
-      await reset();
+      await _reset();
     } catch (_) {
       // The link is gone or the console is stuck; the next command reports
       // that on its own.

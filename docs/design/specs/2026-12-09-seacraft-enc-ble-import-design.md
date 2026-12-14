@@ -186,7 +186,9 @@ imported abroad would match no dive.
 D4. **Anchor from the console.** In order:
 1. GPS fixes taken during the recording (within 2 s of a sample): each gives
    the anchor as the fix minus that sample's offset; the median wins. Exact,
-   because the console has re-calibrated onto GPS by then.
+   because the console has re-calibrated onto GPS by then. The longitude
+   median is taken around the first fix, so fixes on both sides of the
+   antimeridian give a longitude next to them rather than one near 0.
 2. The plan's `$` point, the origin of the X/Y frame, moved by the offset the
    parser removes to put the dive's start at 0/0 (`rebaseOnActiveStart`).
 3. Otherwise as today: site pin, the dive's entry fix, or none.
@@ -213,6 +215,9 @@ instead of the raw `sourceRef`: a name ending in `<nnn>.DAT`, `<nnn>.DAT.csv`
 or `<nnn>.zip` (any case, any prefix such as the PC software's
 `Route_SEACRAFT <serial> `) becomes `enc:<nnn>`. A route imported from a CSV is
 therefore offered for update when the same recording arrives over Bluetooth.
+A bundle saved under a name without its route number (`logs.zip`) is kept as
+`<nnn>.zip`, after the recording it holds, so it keys the same way; a dialog
+that names the file still shows the name the diver picked.
 
 D7. **Update keeps the anchor.** Updating a stored route from a bundle keeps
 every setting, as for a CSV (issue #4231). The only addition: a route with no
@@ -314,8 +319,9 @@ rather than one console's page. It has no app bar button of its own, so
 divers without a console see no Bluetooth icon on Tracks.
 
 D21. **Leaving pops at once.** After the diver confirms leaving, the page closes
-immediately; disposing its controller cancels the transfer, sends `@BRK#` and
-disconnects in the background, so a slow or dead link never holds the diver on
+immediately; disposing its controller cancels the transfer, waits for it to
+stop (the transfer sends its own `@BRK#` on the way out), sends one more
+`@BRK#` and disconnects in the background, one write at a time, so a slow or dead link never holds the diver on
 the page.
 
 D22. **The menu label follows the stored name.** "Export original files" shows

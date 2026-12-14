@@ -32,7 +32,12 @@ class _FakeImportService implements NavTrackImportService {
     this.readError,
     this.updated = true,
     this.recordedAt = 0,
+    this.storedAs,
   });
+
+  /// The name `readFile` keeps the file under, when it is not the picked
+  /// name (a bundle saved under a name without its route number).
+  final String? storedAs;
 
   /// Thrown by `readFile` when it is a [NavTrackParseException], else by
   /// `updateFromFile`.
@@ -63,7 +68,7 @@ class _FakeImportService implements NavTrackImportService {
         ],
       ),
       sourceFile: bytes,
-      sourceRef: fileName ?? 'import.csv',
+      sourceRef: storedAs ?? fileName ?? 'import.csv',
     );
   }
 
@@ -325,6 +330,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.updates.single.fileName, '024.DAT.csv');
+    });
+
+    testWidgets('names the file the diver picked when a bundle is kept under '
+        'its route', (tester) async {
+      final service = _FakeImportService(storedAs: '024.zip');
+      await _pump(
+        tester,
+        service: service,
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _file, name: 'logs.zip'),
+        ).updateFromFile(context, ref, _route()),
+      );
+
+      expect(find.textContaining('"logs.zip"'), findsOneWidget);
+      expect(find.textContaining('024.zip'), findsNothing);
+      await tester.tap(
+        find.byKey(const ValueKey('nav-track-update-mismatch-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(service.updates.single.fileName, '024.zip');
     });
 
     testWidgets('says the track is gone when it was deleted meanwhile', (
