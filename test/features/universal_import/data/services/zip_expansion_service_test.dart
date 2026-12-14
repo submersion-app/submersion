@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/universal_import/data/services/zip_expansion_service.dart';
 
+import '../../../../helpers/zip_unix_links.dart';
+
 Uint8List _buildZip(Map<String, List<int>> entries) {
   final archive = Archive();
   for (final entry in entries.entries) {
@@ -477,5 +479,41 @@ void main() {
         }
       },
     );
+  });
+
+  group('members marked as Unix links (#5755)', () {
+    // A dive file whose bytes are not UTF-8: listing the archive must not
+    // inflate it, or decode it as a link target.
+    final notUtf8 = [..._zxu(), 0xFF, 0xFE];
+
+    Uint8List linkZip() =>
+        markZipMembersAsUnixLinks(_buildZip({'dive.zxu': notUtf8}));
+
+    test('expandZipFile lists them without inflating them', () async {
+      final path = p.join(tmp.path, 'links.zip');
+      await File(path).writeAsBytes(linkZip());
+
+      final expansion = await service.expandZipFile(path);
+      addTearDown(() async {
+        for (final dir in expansion.tempDirPaths) {
+          await Directory(dir).delete(recursive: true);
+        }
+      });
+
+      expect(expansion.filePaths, hasLength(1));
+      expect(await File(expansion.filePaths.single).readAsBytes(), notUtf8);
+    });
+
+    test('expandZipBytes lists them without inflating them', () async {
+      final expansion = await service.expandZipBytes(linkZip(), 'links.zip');
+      addTearDown(() async {
+        for (final dir in expansion.tempDirPaths) {
+          await Directory(dir).delete(recursive: true);
+        }
+      });
+
+      expect(expansion.filePaths, hasLength(1));
+      expect(await File(expansion.filePaths.single).readAsBytes(), notUtf8);
+    });
   });
 }

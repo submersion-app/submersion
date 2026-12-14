@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_dir.dart';
+import 'package:submersion/core/utils/zip_listing.dart';
 
 /// Result of expanding a file selection that may contain ZIP archives.
 class ArchiveExpansion {
@@ -150,7 +151,7 @@ class ZipExpansionService {
     String archiveName,
   ) async {
     final archive = _decode(
-      () => ZipDecoder().decodeBytes(bytes, verify: false),
+      () => listZipMembers(InputMemoryStream(bytes)),
       archiveName,
     );
     return _expandArchive(archive, archiveName, bytes);
@@ -160,7 +161,9 @@ class ZipExpansionService {
   /// and closes the file afterwards, also when [use] throws.
   ///
   /// The archive's members reference byte ranges of the open file rather
-  /// than copies, so the compressed archive is never loaded whole.
+  /// than copies, so the compressed archive is never loaded whole. They are
+  /// listed from the central directory alone ([listZipMembers]), so nothing
+  /// is inflated before the size cap is checked (issue #5755).
   @visibleForTesting
   static Future<T> withArchiveFile<T>(
     String path,
@@ -168,10 +171,7 @@ class ZipExpansionService {
   ) async {
     final input = InputFileStream(path);
     try {
-      final archive = _decode(
-        () => ZipDecoder().decodeStream(input, verify: false),
-        p.basename(path),
-      );
+      final archive = _decode(() => listZipMembers(input), p.basename(path));
       return await use(archive);
     } finally {
       await input.close();
