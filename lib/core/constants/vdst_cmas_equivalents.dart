@@ -4,15 +4,17 @@ import 'package:submersion/features/certifications/domain/entities/certification
 
 /// The CMAS brevet a built-in level includes (issue #5735). One VDST course
 /// gives two brevets, the GDL one and the CMAS one, so a card of a level
-/// listed here also grants the CMAS level it maps to.
+/// listed here also grants the CMAS level it maps to. Nothing adds that
+/// brevet on its own: the diver adds it as a second recognition, and the
+/// editor's "Add recognition" presets the new row to it (newCredentialRow).
 ///
 /// A level not listed has no CMAS equivalent with a built-in level: the
 /// pool and basic grades, the assistant instructor, TL4 (CMAS M4 is a
 /// separate appointment), the courses CMAS does not issue, and the
 /// instructor ratings of the Prüferordnung: most include a CMAS instructor
 /// brevet, but CMAS's catalog has no specialty instructor level. Every value
-/// is a level CMAS's own catalog lists, so the row the editor adds reads as
-/// a CMAS course, not as an off-catalog extra: Trimix 2 and Dive Safety and
+/// is a level CMAS's own catalog lists, so the preset row reads as a CMAS
+/// course, not as an off-catalog extra: Trimix 2 and Dive Safety and
 /// Rescue stay out, because CMAS's catalog has no advanced trimix and no
 /// rescue level.
 ///

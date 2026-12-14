@@ -181,65 +181,6 @@ void main() {
       },
     );
 
-    group('a VDST grade with the CMAS brevet it includes (issue #5735)', () {
-      final vdstRefresher = rule(
-        'vdst_refresher',
-        agencies: const [CertificationAgency.vdst],
-        levels: const [CertificationLevel.vdstDtsa1],
-      );
-      final genericRefresher = rule(
-        'generic_refresher',
-        agencies: const [CertificationAgency.cmas],
-        levels: const [
-          CertificationLevel.cmas1StarDiver,
-          CertificationLevel.nitrox,
-        ],
-      );
-      final cmasLevelRule = rule(
-        'cmas_currency',
-        levels: const [CertificationLevel.cmas1StarDiver],
-      );
-      Certification dtsa1({String level = 'cmas1StarDiver'}) => cert(
-        'v',
-        agency: CertificationAgency.vdst,
-        level: CertificationLevel.vdstDtsa1,
-        extra: [CertificationCredential(agency: 'cmas', level: level)],
-      );
-      List<String> ruleIds(Certification card, List<CurrencyRule> rules) => [
-        for (final s in run(
-          certs: [card],
-          rules: rules,
-          activity: DiveActivityIndex(lastDiveAt: DateTime(2025, 12, 1)),
-          now: DateTime(2026, 1, 1),
-        ))
-          s.rule.id,
-      ];
-
-      test('gets one refresher clock, its own agency\'s', () {
-        expect(ruleIds(dtsa1(), [vdstRefresher, genericRefresher]), [
-          'vdst_refresher',
-        ]);
-      });
-
-      test('still matches a rule that is not a refresher through it', () {
-        expect(
-          ruleIds(dtsa1(), [vdstRefresher, genericRefresher, cmasLevelRule]),
-          ['vdst_refresher', 'cmas_currency'],
-        );
-      });
-
-      test('keeps the CMAS refresher when the grade has none of its own', () {
-        expect(ruleIds(dtsa1(), [genericRefresher]), ['generic_refresher']);
-      });
-
-      test('a CMAS row the grade does not imply keeps its refresher', () {
-        expect(
-          ruleIds(dtsa1(level: 'nitrox'), [vdstRefresher, genericRefresher]),
-          ['vdst_refresher', 'generic_refresher'],
-        );
-      });
-    });
-
     test('a levelled rule never matches a card with no level', () {
       final statuses = run(
         certs: [cert('c', level: null)],

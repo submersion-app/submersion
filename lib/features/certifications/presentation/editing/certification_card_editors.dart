@@ -12,7 +12,6 @@ import 'package:submersion/features/certifications/domain/certification_title.da
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
-import 'package:submersion/features/certifications/presentation/editing/implied_credential_rows.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -26,10 +25,6 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 /// sitting on a certification: the certification page's, and the dialog a
 /// buddy's certification is edited in. Each sets only its own card's
 /// values, with the old edit form's widgets and rules.
-
-/// The sitting's note for the recognition the details editor added
-/// (issue #5735).
-const String _impliedNote = 'certification.impliedCredential';
 
 /// A text binding of [field], whose blank text is a value (none, for an
 /// optional one).
@@ -74,15 +69,6 @@ class _CertificationDetailsCardEditorState
     (v) => v ?? '',
   );
 
-  /// The recognition the editor added for the primary level (issue #5735),
-  /// on a new certification only. Kept in the sitting, not in this state,
-  /// so a card that closes and opens again still knows which row it added.
-  ImpliedCredentialState get _implied =>
-      _session.recall<ImpliedCredentialState>(_impliedNote) ??
-      kImpliedCredentialInitial;
-  set _implied(ImpliedCredentialState state) =>
-      _session.remember(_impliedNote, state);
-
   /// Bumped to remount a level field after the add action, so the action
   /// row is never left showing as the selection when the dialog is
   /// cancelled.
@@ -103,17 +89,7 @@ class _CertificationDetailsCardEditorState
   /// would read as a custom title on the new ones), and back when they
   /// return, so a change undone leaves nothing to save. A title the diver
   /// can see, stored or typed in this sitting, is theirs and stays.
-  ///
-  /// On a new certification, a primary level that includes another
-  /// agency's brevet (a VDST grade's CMAS one) adds that recognition too
-  /// ([applyImpliedCredential]). A stored certification is never changed.
-  void _setRows(List<CertificationCredential> requested) {
-    var rows = requested;
-    if (_session.isNew) {
-      final applied = applyImpliedCredential(rows, _implied);
-      rows = applied.rows;
-      _implied = applied.state;
-    }
+  void _setRows(List<CertificationCredential> rows) {
     final stored = _session.stored;
     final title = _session.valueOf(certificationTitleField);
     final follows =
@@ -239,10 +215,7 @@ class _CertificationDetailsCardEditorState
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 key: const ValueKey('cert-edit-add-recognition'),
-                onPressed: () => _setRows([
-                  ..._rows,
-                  CertificationCredential(agency: _rows.first.agency),
-                ]),
+                onPressed: () => _setRows([..._rows, newCredentialRow(_rows)]),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.certifications_edit_addRecognition),
               ),
