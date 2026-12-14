@@ -145,21 +145,27 @@ Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
 /// #5719). A sync apply writes a peer's rows in the order its payload lists
 /// them, and that order puts `media` and `documents` before trips, courses
 /// and dive centers, so the trigger saw no owner and kept the column. Run
-/// after every apply, inside its deferred foreign keys and before its
+/// after every batch apply, inside its deferred foreign keys and before its
 /// repair holds what is still missing; a held column the repair writes back
-/// fires the trigger itself. A no-op once every column is empty. Returns
-/// how many links it created.
+/// fires the trigger itself. A per-row conflict resolution needs none: its
+/// one row's owner is there, and folded, or missing, and held. Cheap once
+/// every column is empty, as on a fleet past v433. Returns how many links
+/// it created.
 Future<int> foldArrivedLegacyOwners(AppDatabase db) =>
-    _refold(db, (_, c) => c.column);
+    _refold(db, (_, c) => c.column, onlyIfSet: true);
 
 /// Sets each old owner column still set to [value], which fires the
 /// triggers, and counts the links that made.
+/// With [onlyIfSet], a table with no column set is skipped before the
+/// schema reads and link counts.
 Future<int> _refold(
   AppDatabase db,
-  String Function(_Fold fold, LegacyOwnerColumn c) value,
-) async {
+  String Function(_Fold fold, LegacyOwnerColumn c) value, {
+  bool onlyIfSet = false,
+}) async {
   var created = 0;
   for (final fold in _folds) {
+    if (onlyIfSet && !await _anyColumnSet(db, fold)) continue;
     final present = await _presentColumns(db, fold);
     if (present.isEmpty) continue;
     final before = await _count(db, fold.linkTable);
@@ -171,6 +177,23 @@ Future<int> _refold(
     created += await _count(db, fold.linkTable) - before;
   }
   return created;
+}
+
+/// Whether any row of [fold]'s item table has an old owner column set.
+/// Reads the columns this build declares, which a full schema has; a
+/// partial one without them reads as set and goes on to [_presentColumns].
+Future<bool> _anyColumnSet(AppDatabase db, _Fold fold) async {
+  try {
+    final row = await db
+        .customSelect(
+          'SELECT 1 FROM ${fold.itemTable} '
+          'WHERE ${_anySet(fold.columns)} LIMIT 1',
+        )
+        .getSingleOrNull();
+    return row != null;
+  } on Exception {
+    return true;
+  }
 }
 
 String _anySet(List<LegacyOwnerColumn> present) =>

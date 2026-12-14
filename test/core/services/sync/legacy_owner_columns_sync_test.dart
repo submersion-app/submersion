@@ -304,11 +304,12 @@ void main() {
       },
     );
 
-    // An owner the apply never brings is not kept dangling: the repair
-    // holds it until the owner arrives.
+    // An owner the apply does not bring is not kept dangling: the repair
+    // holds it, and writes it back once the owner arrives.
     test(
-      'adopting a document whose trip never arrives makes no link',
+      'a document whose trip comes in a later sync is filed under it then',
       () async {
+        final trip = (await serializer.fetchRecord('trips', 't1'))!;
         final base = await baseFile(
           SyncData(
             divers: [(await serializer.fetchRecord('divers', 'diver'))!],
@@ -321,6 +322,29 @@ void main() {
         await buildService().debugAdoptStreaming([base], [9000], const []);
 
         expect(await rows('SELECT id FROM document_owner_links'), isEmpty);
+        expect(await rows('SELECT trip_id FROM documents'), [
+          {'trip_id': null},
+        ]);
+
+        // The trip arrives in a later sync: the held column is written back
+        // and folds.
+        await buildService().debugApplyPayload(
+          payloadOf(
+            SyncData(
+              trips: [
+                {
+                  ...trip,
+                  'updatedAt': 9600,
+                  'hlc': const Hlc(9600, 0, 'peer-dev').toString(),
+                },
+              ],
+            ),
+          ),
+        );
+
+        expect(await rows('SELECT id FROM document_owner_links'), [
+          {'id': documentOwnerLinkId('x1', 'trip', 't1')},
+        ]);
         expect(await rows('SELECT trip_id FROM documents'), [
           {'trip_id': null},
         ]);
