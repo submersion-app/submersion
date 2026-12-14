@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/gas_percent.dart';
@@ -164,7 +165,10 @@ class _FillSummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(fill.gasMix.name, style: theme.textTheme.headlineSmall),
+            Text(
+              fill.gasMix.localizedName(l10n),
+              style: theme.textTheme.headlineSmall,
+            ),
             const SizedBox(width: 12),
             if (fill.pressureBar != null)
               Text(units.formatPressure(fill.pressureBar)),
@@ -202,12 +206,15 @@ class _FillSummary extends StatelessWidget {
             ppo2(units.settings.ppO2MaxWorking),
           ),
         ),
-        Text(
-          l10n.passport_fill_mod(
-            units.formatDepth(limits.modDecoM),
-            ppo2(units.settings.ppO2MaxDeco),
+        // A diver whose working and deco limits match has one MOD, not two
+        // identical lines (issue #5744).
+        if (units.settings.ppO2MaxDeco != units.settings.ppO2MaxWorking)
+          Text(
+            l10n.passport_fill_mod(
+              units.formatDepth(limits.modDecoM),
+              ppo2(units.settings.ppO2MaxDeco),
+            ),
           ),
-        ),
         if (limits.endAtWorkingModM != null)
           Text(
             l10n.passport_fill_end(units.formatDepth(limits.endAtWorkingModM)),
