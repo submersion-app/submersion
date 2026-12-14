@@ -234,6 +234,56 @@ void main() {
       expect(promoted.numbers, isEmpty);
     });
 
+    test('removing the primary row keeps its number for a later row of '
+        'its agency', () {
+      const padiAow = CertificationCredential(agency: 'padi');
+      final promoted = promoteCredentialCardNumber(
+        [padiOw, cmas, padiAow],
+        'PADI-1',
+        const {'cmas': 'GER-1'},
+      );
+      expect(promoted.cardNumber, 'GER-1');
+      expect(promoted.numbers, {'padi': 'PADI-1'});
+    });
+
+    test('a primary agency change takes the new agency number', () {
+      final moved = movePrimaryCardNumber(
+        [padiOw, cmas],
+        'PADI-1',
+        const {'cmas': 'GER-1'},
+        'cmas',
+      );
+      expect(moved.cardNumber, 'GER-1');
+      expect(moved.numbers, isEmpty);
+    });
+
+    test('a primary agency change hands its number to a row of the old '
+        'agency', () {
+      final rows = [padiOw, cmas, padiOw];
+      final moved = movePrimaryCardNumber(rows, 'PADI-1', const {
+        'cmas': 'GER-1',
+      }, 'cmas');
+      expect(moved.cardNumber, 'GER-1');
+      expect(moved.numbers, {'padi': 'PADI-1'});
+      final toSsi = movePrimaryCardNumber(rows, 'PADI-1', const {
+        'cmas': 'GER-1',
+      }, 'ssi');
+      expect(toSsi.cardNumber, isNull);
+      expect(toSsi.numbers, {'cmas': 'GER-1', 'padi': 'PADI-1'});
+    });
+
+    test('a primary agency correction keeps the card number', () {
+      const numbers = {'cmas': 'GER-1'};
+      final moved = movePrimaryCardNumber(
+        [padiOw, cmas],
+        'PADI-1',
+        numbers,
+        'ssi',
+      );
+      expect(moved.cardNumber, 'PADI-1');
+      expect(moved.numbers, numbers);
+    });
+
     test('a promoted row of the primary agency keeps the card number', () {
       final promoted = promoteCredentialCardNumber(
         [padiOw, padiOw],

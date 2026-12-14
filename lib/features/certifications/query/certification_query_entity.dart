@@ -41,11 +41,17 @@ final certificationQueryEntity = QueryEntity(
   subject: QuerySubject.certifications,
   table: 'certifications',
   diverScopeColumn: 'diver_id',
-  // The certification search route's columns.
+  // The certification search route's columns, the extra credentials' card
+  // numbers included (issue #5734): a card that is also a CMAS brevet is
+  // found by its CMAS number.
   textSearchSql: const [
     "search_fold({r}.name) LIKE ? ESCAPE '\\'",
     "search_fold({r}.agency) LIKE ? ESCAPE '\\'",
     "search_fold({r}.card_number) LIKE ? ESCAPE '\\'",
+    'EXISTS (SELECT 1 FROM json_each(CASE WHEN '
+        'json_valid({r}.credential_card_numbers) '
+        'THEN {r}.credential_card_numbers END) '
+        "WHERE search_fold(value) LIKE ? ESCAPE '\\')",
   ],
   fields: [
     _text('name', 'name'),

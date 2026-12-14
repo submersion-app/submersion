@@ -106,18 +106,27 @@ class _CertificationDetailsCardEditorState
     _session.set(certificationTitleField, repeats ? stored.name : '');
   }
 
-  /// Sets row [i]'s agency, and moves the row's card number to it.
+  /// Sets row [i]'s agency, and moves the row's card number to it. The
+  /// primary row also swaps the card number with the new agency's extra
+  /// number, or hands it to an extra row of the old agency.
   void _setAgency(int i, String agency) {
     final rows = _rows;
-    _session.set(
-      certificationCredentialCardNumbersField,
-      moveCredentialCardNumber(
-        _session.valueOf(certificationCredentialCardNumbersField),
+    final numbers = _session.valueOf(certificationCredentialCardNumbersField);
+    if (i == 0) {
+      final moved = movePrimaryCardNumber(
         rows,
-        i,
+        _session.valueOf(certificationCardNumberField),
+        numbers,
         agency,
-      ),
-    );
+      );
+      _session.set(certificationCardNumberField, moved.cardNumber);
+      _session.set(certificationCredentialCardNumbersField, moved.numbers);
+    } else {
+      _session.set(
+        certificationCredentialCardNumbersField,
+        moveCredentialCardNumber(numbers, rows, i, agency),
+      );
+    }
     _setRows(
       setCredentialAgency(
         rows,

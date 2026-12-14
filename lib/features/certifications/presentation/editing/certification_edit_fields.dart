@@ -191,22 +191,62 @@ Map<String, String> moveCredentialCardNumber(
 /// [rows] is removed and the next row becomes primary: the next row's
 /// number becomes the primary one, and the removed row's number goes with
 /// it. A next row of the same agency keeps [cardNumber], the number they
-/// shared.
+/// shared. A later row of the removed row's agency keeps [cardNumber] as
+/// its own extra number, so the number is not lost.
 ({String? cardNumber, Map<String, String> numbers}) promoteCredentialCardNumber(
   List<CertificationCredential> rows,
   String? cardNumber,
   Map<String, String> numbers,
 ) {
   if (rows.length < 2) return (cardNumber: cardNumber, numbers: numbers);
+  final removed = rows.first.agency;
   final next = rows[1].agency;
-  if (next == rows.first.agency) {
+  if (next == removed) {
     return (cardNumber: cardNumber, numbers: numbers);
   }
+  final kept = cardNumber?.trim() ?? '';
+  final removedStillListed = rows.skip(2).any((r) => r.agency == removed);
   return (
     cardNumber: numbers[next],
     numbers: {
       for (final e in numbers.entries)
-        if (e.key != next) e.key: e.value,
+        if (e.key != next && e.key != removed) e.key: e.value,
+      if (removedStillListed && kept.isNotEmpty) removed: kept,
+    },
+  );
+}
+
+/// The primary card number and the extra numbers after the primary row's
+/// agency moves to [agency]. Numbers are kept by agency:
+/// - When [agency] has an extra number, that number becomes the card's own
+///   number, as it is the number of the new primary agency.
+/// - When an extra row still lists the old agency, [cardNumber] moves to
+///   that agency's extra number, so that row keeps it.
+/// - When neither is true, the change corrects the agency and [cardNumber]
+///   stays.
+/// When [agency] has a number and no row lists the old agency, the card no
+/// longer lists the agency of [cardNumber], so it is dropped, as a save
+/// drops the number of any agency the card no longer lists.
+({String? cardNumber, Map<String, String> numbers}) movePrimaryCardNumber(
+  List<CertificationCredential> rows,
+  String? cardNumber,
+  Map<String, String> numbers,
+  String agency,
+) {
+  final old = rows.first.agency;
+  if (old == agency) return (cardNumber: cardNumber, numbers: numbers);
+  final newNumber = numbers[agency]?.trim() ?? '';
+  final oldStillListed = rows.skip(1).any((r) => r.agency == old);
+  if (newNumber.isEmpty && !oldStillListed) {
+    return (cardNumber: cardNumber, numbers: numbers);
+  }
+  final kept = cardNumber?.trim() ?? '';
+  return (
+    cardNumber: newNumber.isEmpty ? null : newNumber,
+    numbers: {
+      for (final e in numbers.entries)
+        if (e.key != agency && e.key != old) e.key: e.value,
+      if (oldStillListed && kept.isNotEmpty) old: kept,
     },
   );
 }
