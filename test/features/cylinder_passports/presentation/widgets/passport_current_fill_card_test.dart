@@ -168,6 +168,18 @@ void main() {
     expect(find.textContaining('MOD'), findsOneWidget);
   });
 
+  testWidgets('one MOD line when the limits differ only by float noise', (
+    tester,
+  ) async {
+    await showFill(
+      tester,
+      newest: storedFill(),
+      ppO2Working: 1.6,
+      ppO2Deco: 1.6 + 1e-12,
+    );
+    expect(find.textContaining('MOD'), findsOneWidget);
+  });
+
   testWidgets('a MOD line for each limit when they differ', (tester) async {
     await showFill(tester, newest: storedFill());
     expect(find.textContaining('MOD'), findsNWidgets(2));

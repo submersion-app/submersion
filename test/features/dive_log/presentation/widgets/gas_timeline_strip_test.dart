@@ -30,8 +30,10 @@ Widget _strip(
   double width = 400,
   double? visibleMin,
   double? visibleMax,
+  Locale? locale,
 }) {
   return MaterialApp(
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -81,6 +83,19 @@ void main() {
   });
 
   group('GasTimelineStrip rendering', () {
+    testWidgets('names air in the app language (issue #5744)', (tester) async {
+      await tester.pumpWidget(
+        _strip(
+          [_seg(start: 0, end: 1500), _seg(start: 1500, end: 3000, o2: 50)],
+          3000,
+          locale: const Locale('de'),
+        ),
+      );
+      expect(find.text('Luft'), findsOneWidget);
+      expect(find.text('Air'), findsNothing);
+      expect(find.text('EAN50'), findsOneWidget);
+    });
+
     testWidgets('renders a Tooltip for each segment', (tester) async {
       await tester.pumpWidget(
         _strip([

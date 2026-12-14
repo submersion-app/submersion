@@ -273,13 +273,17 @@ class CylinderNamer {
       for (final tank in tanks) {
         byGas.putIfAbsent(tank.gasMix.name, () => []).add(tank);
       }
-      for (final MapEntry(key: gas, value: same) in byGas.entries) {
+      // Grouped by the English name; titled in the app language (#5744).
+      for (final same in byGas.values) {
         if (same.length == 1) {
           final tank = same.single;
           titles[tank.id] = _isOxygenSupplyOfOxygen(tank)
               ? _RoleTitle(label, hasGas: true)
               : _RoleTitle(
-                  l10n.diveLog_tank_roleWithGas(gas, label),
+                  l10n.diveLog_tank_roleWithGas(
+                    tank.gasMix.localizedName(l10n),
+                    label,
+                  ),
                   hasGas: true,
                 );
           continue;
