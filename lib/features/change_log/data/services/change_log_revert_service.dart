@@ -19,6 +19,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
+import 'package:submersion/features/change_log/data/services/change_log_restored_dive_starts.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_reviews.dart';
@@ -461,6 +462,10 @@ class ChangeLogRevertService {
           await _repairRestoredSources(applying);
           await clearRestoredTankLabels(_db, applying);
           await removeRestoredStartingSwitches(_db, _sync, applying);
+          // Raw SQL, which Drift's streams do not see.
+          if (await repairRestoredDiveStarts(_db, applying) > 0) {
+            _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
+          }
           await clearRevertedReviews(_db, _sync, applying);
         });
         await _evictTrackGeometryOf(applying);
