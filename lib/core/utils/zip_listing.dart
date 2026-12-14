@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:archive/archive.dart';
 
 /// The members of the ZIP in [input], read from its central directory alone.
@@ -35,4 +37,68 @@ Archive listZipMembers(InputStream input, {String? password}) {
     );
   }
   return archive;
+}
+
+/// The size in bytes of the central directory [listZipMembers] would walk
+/// in [zip], read from the end records alone; 0 when there is no
+/// end-of-central-directory record, as for bytes with no ZIP structure.
+///
+/// `ZipDirectory.read` builds several objects for every entry, a 46-byte
+/// minimum each, and walks the whole region the end record names, not the
+/// entry count it declares. So a caller bounds what listing costs by
+/// checking this first (issue #5759). Mirrors that read step for step: the
+/// same backward search for the end record, in 1024-byte chunks, and the
+/// ZIP64 record's size in place of the 32-bit one wherever a ZIP64 locator
+/// sits right before the end record. Throws [FormatException] where those
+/// records point outside [zip].
+int zipCentralDirectorySize(Uint8List zip) {
+  final data = ByteData.sublistView(zip);
+  int u32(int at) {
+    if (at < 0 || at + 4 > zip.length) {
+      throw const FormatException('ZIP end record out of range');
+    }
+    return data.getUint32(at, Endian.little);
+  }
+
+  // Two halves, not getUint64, which the web build lacks. A value past 32
+  // bits is past any cap or offset here, so it saturates rather than
+  // wrapping negative.
+  int u64(int at) => u32(at + 4) == 0 ? u32(at) : _past32Bits;
+
+  final eocd = _findEndRecord(zip);
+  if (eocd < 0) return 0;
+  var size = u32(eocd + 12);
+  final locator = eocd - 20;
+  if (locator >= 0 && u32(locator) == 0x07064b50) {
+    final record = u64(locator + 8);
+    if (u32(record) == 0x06064b50) size = u64(record + 40);
+  }
+  return size;
+}
+
+/// What [zipCentralDirectorySize] reads a 64-bit field past 32 bits as.
+const _past32Bits = 0x1FFFFFFFFFFFFF;
+
+/// Where `ZipDirectory` finds the end-of-central-directory record: the
+/// last signature its chunked backward search reaches, or -1.
+int _findEndRecord(Uint8List zip) {
+  if (zip.length <= 4) return -1;
+  final data = ByteData.sublistView(zip);
+  final length = zip.length - 4;
+  const bufferSize = 1024;
+  final chunkSize = length < bufferSize ? length : bufferSize;
+  var start = length - chunkSize;
+  while (start >= 0) {
+    for (var at = chunkSize - 4; at >= 0; --at) {
+      if (data.getUint32(start + at, Endian.little) == 0x06054b50) {
+        return start + at;
+      }
+    }
+    if (start > 0 && start < chunkSize) {
+      start = 0;
+    } else {
+      start -= chunkSize;
+    }
+  }
+  return -1;
 }

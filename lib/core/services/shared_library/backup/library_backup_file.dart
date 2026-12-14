@@ -18,9 +18,14 @@ Future<Uint8List> readLibraryBackupFile(
   String path, {
   int maxBytes = maxLibraryBackupFileBytes,
 }) async {
-  final file = File(path);
-  if (await file.length() > maxBytes) {
-    throw const BackupRefusedError('tooLarge');
+  // One open file, read for the length measured: a file still growing
+  // (a sync client writing it) is never read past the cap.
+  final file = await File(path).open();
+  try {
+    final length = await file.length();
+    if (length > maxBytes) throw const BackupRefusedError('tooLarge');
+    return await file.read(length);
+  } finally {
+    await file.close();
   }
-  return file.readAsBytes();
 }

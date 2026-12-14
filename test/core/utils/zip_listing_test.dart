@@ -77,4 +77,110 @@ void main() {
     expect(entry.mode & 0xF000, 0xA000);
     expect(entry.readBytes(), data);
   });
+
+  group('zipCentralDirectorySize', () {
+    int archiveReads(Uint8List zip) =>
+        (ZipDirectory()..read(InputMemoryStream(zip))).centralDirectorySize;
+
+    test('matches what ZipDirectory reads', () {
+      final plain = _zip({
+        'a.txt': [1, 2, 3],
+        'b.txt': List.filled(3000, 7),
+      });
+      // A ZIP stored inside a ZIP: its end record sits in member data, and
+      // the search must still find the outer one, as ZipDirectory does.
+      final nested = ZipEncoder().encodeBytes(
+        Archive()..addFile(
+          ArchiveFile.bytes('inner.zip', plain)
+            ..compression = CompressionType.none,
+        ),
+      );
+      final commented = ZipEncoder().encodeBytes(
+        Archive()
+          ..addFile(ArchiveFile.bytes('c.txt', [1]))
+          ..comment = 'a comment',
+      );
+      for (final zip in [plain, nested, commented]) {
+        expect(zipCentralDirectorySize(zip), archiveReads(zip));
+        expect(zipCentralDirectorySize(zip), greaterThan(0));
+      }
+    });
+
+    test('takes the ZIP64 record size where a locator precedes the end', () {
+      final plain = _zip({
+        'a.txt': [1, 2, 3],
+      });
+      final eocd = plain.length - 22;
+      final real = ByteData.sublistView(
+        plain,
+      ).getUint32(eocd + 12, Endian.little);
+      final cdOffset = ByteData.sublistView(
+        plain,
+      ).getUint32(eocd + 16, Endian.little);
+      final record = ByteData(56)
+        ..setUint32(0, 0x06064b50, Endian.little)
+        ..setUint32(4, 44, Endian.little)
+        ..setUint32(24, 1, Endian.little) // entries on this disk
+        ..setUint32(32, 1, Endian.little) // entries
+        ..setUint32(40, real, Endian.little) // directory size
+        ..setUint32(48, cdOffset, Endian.little);
+      final locator = ByteData(20)
+        ..setUint32(0, 0x07064b50, Endian.little)
+        ..setUint32(8, eocd, Endian.little)
+        ..setUint32(16, 1, Endian.little);
+      final end = Uint8List.fromList(plain.sublist(eocd));
+      // The 32-bit size says "see ZIP64".
+      ByteData.sublistView(end).setUint32(12, 0xFFFFFFFF, Endian.little);
+      final zip64 = Uint8List.fromList([
+        ...plain.sublist(0, eocd),
+        ...record.buffer.asUint8List(),
+        ...locator.buffer.asUint8List(),
+        ...end,
+      ]);
+
+      expect(archiveReads(zip64), real);
+      expect(zipCentralDirectorySize(zip64), real);
+    });
+
+    test('a 64-bit size past 32 bits saturates instead of wrapping', () {
+      final plain = _zip({
+        'a.txt': [1],
+      });
+      final eocd = plain.length - 22;
+      final record = ByteData(56)
+        ..setUint32(0, 0x06064b50, Endian.little)
+        ..setUint32(44, 0x80000000, Endian.little); // high half of the size
+      final locator = ByteData(20)
+        ..setUint32(0, 0x07064b50, Endian.little)
+        ..setUint32(8, eocd, Endian.little);
+      final zip = Uint8List.fromList([
+        ...plain.sublist(0, eocd),
+        ...record.buffer.asUint8List(),
+        ...locator.buffer.asUint8List(),
+        ...plain.sublist(eocd),
+      ]);
+
+      expect(zipCentralDirectorySize(zip), greaterThan(1 << 40));
+    });
+
+    test('no end record reads as 0; one pointing outside throws', () {
+      expect(
+        zipCentralDirectorySize(Uint8List.fromList('not a zip'.codeUnits)),
+        0,
+      );
+      final plain = _zip({
+        'a.txt': [1],
+      });
+      final eocd = plain.length - 22;
+      final locator = ByteData(20)
+        ..setUint32(0, 0x07064b50, Endian.little)
+        ..setUint32(8, 0x7FFFFFFF, Endian.little);
+      final zip = Uint8List.fromList([
+        ...plain.sublist(0, eocd),
+        ...locator.buffer.asUint8List(),
+        ...plain.sublist(eocd),
+      ]);
+      expect(() => zipCentralDirectorySize(zip), throwsFormatException);
+    });
+  });
 }

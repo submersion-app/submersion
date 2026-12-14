@@ -443,7 +443,10 @@ class LibraryBackupService {
     final library = await _store.getLibrary(libraryId);
     if (library == null) throw StateError('library $libraryId not connected');
     final t = await _memberships.transportForLibrary(library);
-    final zip = await t.readBackup(record.fileName);
+    final zip = await t.readBackup(
+      record.fileName,
+      maxBytes: maxLibraryBackupFileBytes,
+    );
     if (zip == null) throw StateError('backup ${record.fileName} is gone');
     final local = p.join(await _dirOf(libraryId), record.fileName);
     await File(local).writeAsBytes(zip, flush: true);

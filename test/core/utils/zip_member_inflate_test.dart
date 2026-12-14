@@ -67,4 +67,19 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('an empty member reads as empty, stored or deflated', () {
+    for (final compression in [null, CompressionType.none]) {
+      expect(
+        inflateZipMember(_member([], compression: compression), maxBytes: 0),
+        isEmpty,
+      );
+    }
+  });
+
+  test('a member read twice gives the same bytes', () {
+    final member = _member(text);
+    expect(inflateZipMember(member, maxBytes: 5000), text);
+    expect(inflateZipMember(member, maxBytes: 5000), text);
+  });
 }

@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
+import 'package:submersion/core/utils/zip_listing.dart';
 
 import '../../../../helpers/zip_unix_links.dart';
 
@@ -237,5 +238,24 @@ void main() {
     expect(LibraryBackupArchive.fitsCap([-1], 1 << 20), isFalse);
     expect(LibraryBackupArchive.fitsCap([1 << 19, 1 << 19], 1 << 20), isTrue);
     expect((await LibraryBackupArchive.read(zip)).files, hasLength(4));
+  });
+
+  test('a central directory past its cap is refused before listing', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: files,
+      header: header(),
+      key: key,
+    );
+    final size = zipCentralDirectorySize(zip);
+    expect(size, greaterThan(0));
+
+    await expectLater(
+      LibraryBackupArchive.read(zip, maxDirectoryBytes: size - 1),
+      refused('tooLarge'),
+    );
+    expect(
+      (await LibraryBackupArchive.read(zip, maxDirectoryBytes: size)).files,
+      hasLength(4),
+    );
   });
 }
