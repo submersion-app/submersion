@@ -12,8 +12,8 @@ void main() {
       id: 'dive-1',
       start: start,
       active: true,
-      path: ReckonedPath(
-        points: const [
+      path: const ReckonedPath(
+        points: [
           ReckonedPoint(east: 0, north: 0, depth: 0, timeSeconds: 0),
           ReckonedPoint(east: 100, north: 0, depth: 12, timeSeconds: 300),
           ReckonedPoint(east: 100, north: -50, depth: 20, timeSeconds: 900),
