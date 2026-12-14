@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/data/services/gas_usage_segments_se
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_timeline_strip.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 GasUsageSegment _seg({
   required int start,
@@ -31,6 +32,8 @@ Widget _strip(
   double? visibleMax,
 }) {
   return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SizedBox(
         width: width,
@@ -111,7 +114,7 @@ void main() {
         _strip(
           [
             _seg(start: 0, end: 240, label: 'Air'),
-            _seg(start: 240, end: 3000, label: 'EAN50'),
+            _seg(start: 240, end: 3000, o2: 50, label: 'EAN50'),
           ],
           3000,
           width: 400,
@@ -205,7 +208,7 @@ void main() {
     testWidgets('segment fully inside window renders normally', (tester) async {
       await tester.pumpWidget(
         _strip(
-          [_seg(start: 1000, end: 2000, label: 'EAN32')],
+          [_seg(start: 1000, end: 2000, o2: 32, label: 'EAN32')],
           3000,
           visibleMin: 500,
           visibleMax: 2500,
