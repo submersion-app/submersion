@@ -20,7 +20,16 @@ class PrivateCaptureBoundary extends StatefulWidget {
 
 class PrivateCaptureBoundaryState extends State<PrivateCaptureBoundary> {
   final _boundary = GlobalKey();
-  bool _hidden = false;
+
+  /// Captures still running. The private content stays hidden until the
+  /// last one ends: the first to end must not draw it back while another
+  /// still waits for its frame.
+  int _captures = 0;
+
+  /// Where the page was scrolled when the first running capture hid the
+  /// private content. A later one reads the shortened page, so this is the
+  /// offset put back once they all end.
+  double? _offsetBeforeHiding;
 
   /// Runs [snapshot] on the boundary once a frame has drawn it with the
   /// private content hidden, then draws that content again. Null when the
@@ -33,8 +42,10 @@ class PrivateCaptureBoundaryState extends State<PrivateCaptureBoundary> {
   Future<T?> capture<T>(
     Future<T> Function(RenderRepaintBoundary boundary) snapshot,
   ) async {
-    final offset = Scrollable.maybeOf(context)?.position.pixels;
-    setState(() => _hidden = true);
+    if (_captures == 0) {
+      _offsetBeforeHiding = Scrollable.maybeOf(context)?.position.pixels;
+    }
+    setState(() => _captures++);
     try {
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
@@ -43,9 +54,15 @@ class PrivateCaptureBoundaryState extends State<PrivateCaptureBoundary> {
       if (!mounted || boundary == null) return null;
       return await snapshot(boundary);
     } finally {
-      if (mounted) {
-        setState(() => _hidden = false);
-        if (offset != null) _restoreScroll(offset);
+      if (!mounted) {
+        _captures--;
+      } else {
+        setState(() => _captures--);
+        if (_captures == 0) {
+          final offset = _offsetBeforeHiding;
+          _offsetBeforeHiding = null;
+          if (offset != null) _restoreScroll(offset);
+        }
       }
     }
   }
@@ -66,6 +83,6 @@ class PrivateCaptureBoundaryState extends State<PrivateCaptureBoundary> {
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     key: _boundary,
-    child: PrivateContentScope(hidden: _hidden, child: widget.child),
+    child: PrivateContentScope(hidden: _captures > 0, child: widget.child),
   );
 }

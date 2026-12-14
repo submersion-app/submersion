@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -23,6 +24,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/record_editing/record_editor_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
+
+part 'incident_edit_page_gear.dart';
 
 /// Create/edit form for a near-miss report. Non-punitive framing: what
 /// happened, what contributed, what would help next time.
@@ -747,11 +750,13 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         if (!_isOwnReport(stored, diverId)) return kept();
       }
       // The owner just checked is checked again by the delete itself: a sync
-      // can give the report to another diver in between.
+      // can give the report to another diver in between. One a sync deleted
+      // in between is gone either way, so the page leaves as after a delete.
       if (!await repo.deleteIncident(
-        id,
-        whileOwnedBy: (diverId: stored.diverId),
-      )) {
+            id,
+            whileOwnedBy: (diverId: stored.diverId),
+          ) &&
+          await repo.getIncidentById(id) != null) {
         return kept();
       }
     }
@@ -759,47 +764,5 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
       scheduleConditionFindingsRefresh([item]);
     }
     return true;
-  }
-}
-
-/// A dialog result that can carry "none" (null id) as a real choice, which
-/// a bare nullable String could not tell apart from a dismissed dialog.
-class _EquipmentChoice {
-  final String? equipmentId;
-  const _EquipmentChoice(this.equipmentId);
-}
-
-/// One row of the gear picker: the item's name with its service status, so
-/// a diver linking an incident sees whether that gear is also overdue.
-class _GearOption extends StatelessWidget {
-  final EquipmentItem item;
-  const _GearOption({required this.item});
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Flexible(child: Text(item.name)),
-      const SizedBox(width: 8),
-      ServiceStatusIndicatorFor(
-        equipmentId: item.id,
-        density: ServiceIndicatorDensity.dot,
-      ),
-    ],
-  );
-}
-
-/// The chosen item's name, or [none]; resolves the name through the item
-/// provider so the form never blocks on it.
-class _EquipmentName extends ConsumerWidget {
-  final String? equipmentId;
-  final String none;
-  const _EquipmentName({required this.equipmentId, required this.none});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = equipmentId;
-    if (id == null) return Text(none);
-    final item = ref.watch(equipmentItemProvider(id)).value;
-    return Text(item?.name ?? id);
   }
 }

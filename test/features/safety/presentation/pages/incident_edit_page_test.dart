@@ -47,6 +47,10 @@ class _FakeIncidentRepository extends IncidentRepository {
   /// a sync between the two.
   String? ownerAtDelete;
 
+  /// Whether the delete finds the report already deleted (by a sync, say)
+  /// although the page's read just before found it.
+  bool goneAtDelete = false;
+
   @override
   Future<Incident?> getIncidentById(String id) async {
     if (error != null) throw error!;
@@ -99,6 +103,10 @@ class _FakeIncidentRepository extends IncidentRepository {
     String id, {
     ({String? diverId})? whileOwnedBy,
   }) async {
+    if (goneAtDelete && whileOwnedBy != null) {
+      result = null;
+      return false;
+    }
     if (whileOwnedBy case (
       :final diverId,
     ) when (ownerAtDelete ?? result?.diverId) != diverId) {
@@ -561,6 +569,24 @@ void main() {
 
       expect(repo.deletedId, isNull);
       expect(find.text('Near-miss report not found'), findsOneWidget);
+    });
+
+    testWidgets('a report deleted elsewhere between the check and the '
+        'delete leaves the page as deleted', (tester) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      )..goneAtDelete = true;
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await openDeleteFromMenu(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      // Gone either way: nothing left to keep, and nothing to say so about.
+      expect(find.text('Near-miss report not found'), findsNothing);
+      expect(find.text('LIST'), findsOneWidget);
     });
 
     testWidgets('a report another diver owns by Save is not written', (

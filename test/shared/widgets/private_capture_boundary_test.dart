@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,6 +67,61 @@ void main() {
     await capture(tester);
 
     expect(find.text('secret'), findsOneWidget);
+  });
+
+  testWidgets('a capture overlapping another is drawn without the private '
+      'content too', (tester) async {
+    await pump(tester);
+    final state = boundary.currentState!;
+    final releaseFirst = Completer<void>();
+    bool? secondSawSecret;
+
+    final first = state.capture((_) async {
+      await releaseFirst.future;
+      return true;
+    });
+    // The first holds its hidden frame while its snapshot is out.
+    await tester.pump();
+    final second = state.capture((_) async {
+      secondSawSecret = find.text('secret').evaluate().isNotEmpty;
+      return true;
+    });
+    releaseFirst.complete();
+    await tester.pumpAndSettle();
+
+    expect(await first, isTrue);
+    expect(await second, isTrue);
+    expect(secondSawSecret, isFalse);
+    // And back once the last of them is done.
+    expect(find.text('secret'), findsOneWidget);
+  });
+
+  testWidgets('overlapping captures leave the page where it was scrolled', (
+    tester,
+  ) async {
+    await pump(tester);
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+    final before = position.pixels;
+    final state = boundary.currentState!;
+    final releaseFirst = Completer<void>();
+
+    final first = state.capture((_) async {
+      await releaseFirst.future;
+      return true;
+    });
+    // The page is drawn short now, so the second reads a clamped offset.
+    await tester.pump();
+    final second = state.capture((_) async => true);
+    releaseFirst.complete();
+    await tester.pumpAndSettle();
+    await first;
+    await second;
+
+    expect(position.pixels, before);
   });
 
   testWidgets('the page is left where the diver had scrolled it', (

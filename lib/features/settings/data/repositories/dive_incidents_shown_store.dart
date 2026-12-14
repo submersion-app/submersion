@@ -22,14 +22,14 @@ class DiveIncidentsShownStore {
   /// [readStored] stands in for the database read that a write builds on,
   /// so a test can make it fail.
   DiveIncidentsShownStore({
-    AppSettingsRepository? settings,
     @visibleForTesting Future<String?> Function()? readStored,
-  }) : _settings = settings ?? AppSettingsRepository(),
-       _readStored = readStored ?? _readStoredValue;
+  }) : _readStored = readStored ?? _readStoredValue;
 
   static const String settingKey = 'dive_incidents_shown_divers';
 
-  final AppSettingsRepository _settings;
+  /// Not injectable: a write builds on [_readStoredValue], which reads the
+  /// app's database, so reads and writes must go to that same table.
+  final AppSettingsRepository _settings = AppSettingsRepository();
   final Future<String?> Function() _readStored;
 
   /// The divers with the section on. Empty for no key, one that does not
