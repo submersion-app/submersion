@@ -1,5 +1,5 @@
 diff --git a/src/halcyon_symbios_parser.c b/src/halcyon_symbios_parser.c
-index d048058..c5f12cf 100644
+index d048058..8f2a45a 100644
 --- a/src/halcyon_symbios_parser.c
 +++ b/src/halcyon_symbios_parser.c
 @@ -74,6 +74,12 @@
@@ -94,7 +94,7 @@ index d048058..c5f12cf 100644
  		if (type == ID_LOG_VERSION) {
  			logversion = array_uint16_be (data + offset + 2);
  			unsigned int version_major = data[offset + 2];
-@@ -482,8 +531,19 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -482,13 +531,32 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					idx++;
  				}
  				if (idx >= ngasmixes) {
@@ -103,20 +103,37 @@ index d048058..c5f12cf 100644
 +					// A slot left out of the gas list (see ID_GAS_CONFIG)
 +					// joins it once a transmitter names it.
 +					unsigned int i = halcyon_symbios_find_gasmix (skipped, nskipped, gas_id);
-+					if (i >= nskipped) {
++					if (i < nskipped) {
++						if (ngasmixes >= NGASMIXES) {
++							ERROR (abstract->context, "Maximum number of gas mixes reached.");
++							return DC_STATUS_NOMEMORY;
++						}
++						gasmix[ngasmixes] = skipped[i];
++						ngasmixes++;
++					} else if (have_depth) {
 +						ERROR (abstract->context, "Invalid gas mix id (%u).", gas_id);
 +						return DC_STATUS_DATAFORMAT;
++					} else {
++						// The gas list is still being written and the slot's
++						// record may come later: its tank gets the gas once
++						// the log is parsed.
++						idx = DC_GASMIX_UNKNOWN;
 +					}
-+					if (ngasmixes >= NGASMIXES) {
-+						ERROR (abstract->context, "Maximum number of gas mixes reached.");
-+						return DC_STATUS_NOMEMORY;
-+					}
-+					gasmix[ngasmixes] = skipped[i];
-+					ngasmixes++;
++				}
++				if (idx != DC_GASMIX_UNKNOWN) {
++					sample.gasmix = idx;
++					if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
++					gasmix_id_previous = gas_id;
++					gasmix_idx = idx;
  				}
- 				sample.gasmix = idx;
- 				if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
-@@ -513,6 +573,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+-				sample.gasmix = idx;
+-				if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
+-				gasmix_id_previous = gas_id;
+-				gasmix_idx = idx;
+ 			}
+ 
+ 			if (tank_id_previous != transmitter ||
+@@ -513,6 +581,7 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					tank[ntanks].endpressure = pressure;
  					tank[ntanks].gasmix = gasmix_idx;
  					tank[ntanks].usage = usage;
@@ -124,7 +141,7 @@ index d048058..c5f12cf 100644
  					ntanks++;
  				}
  
-@@ -648,7 +709,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -648,7 +717,26 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  			unsigned int id = data[offset + 2];
  			unsigned int o2 = data[offset + 3];
  			unsigned int he = data[offset + 4];
@@ -152,7 +169,7 @@ index d048058..c5f12cf 100644
  				unsigned int idx = 0;
  				while (idx < ngasmixes) {
  					if (id == gasmix[idx].id)
-@@ -665,6 +745,14 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -665,6 +753,14 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  					gasmix[ngasmixes].helium = he;
  					ngasmixes++;
  					have_gasmix = 1;
@@ -167,7 +184,7 @@ index d048058..c5f12cf 100644
  				} else {
  					if (gasmix[idx].oxygen != o2 ||
  						gasmix[idx].helium != he) {
-@@ -735,6 +823,28 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+@@ -735,6 +831,28 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
  		offset += length;
  	}
  

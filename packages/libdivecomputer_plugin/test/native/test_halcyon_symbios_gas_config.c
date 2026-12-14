@@ -25,7 +25,8 @@
      once, and a transmitter ahead of the first depth record already finds
      the full list, including a slot written after that transmitter, and
      so does a transmitter ahead of every gas config record, whose tank
-     gets the gas of the slot it named, even a slot that is off;
+     gets the gas of the slot it named, even a slot that is off, and so
+     does one inside the list that names a slot not written yet;
    - a gas from an ID_GAS_SWITCH record does not stop the fallback;
    - a gas switch after the fallback still switches;
    - a slot first seen after the first depth record, never kept aside, is
@@ -342,6 +343,25 @@ static void test_early_transmitter_on_an_off_slot_brings_it_in(void) {
     printf("  PASS: an early transmitter on an off slot brings it in\n");
 }
 
+static void test_transmitter_inside_the_list_waits_for_its_slot(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 1); /* GAS1 28/0 on  */
+    put_transmitter(&log, 1);     /* names GAS2 before its record */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0 off */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a transmitter inside the list waits for its slot\n");
+}
+
 static void test_gas_switch_record_does_not_stop_the_fallback(void) {
     log_t log = {{0}, 0};
     put_header(&log, MODE_OC);
@@ -416,6 +436,7 @@ int main(void) {
     test_slot_after_the_fallback_is_listed();
     test_transmitter_before_any_slot_still_falls_back();
     test_early_transmitter_on_an_off_slot_brings_it_in();
+    test_transmitter_inside_the_list_waits_for_its_slot();
     test_gas_switch_record_does_not_stop_the_fallback();
     test_switch_after_the_fallback_switches();
     test_slot_first_seen_after_depth_lists_without_a_switch();
