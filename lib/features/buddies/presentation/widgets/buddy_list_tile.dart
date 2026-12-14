@@ -4,6 +4,7 @@ import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -75,7 +76,10 @@ class BuddyListTile extends ConsumerWidget {
         ? null
         : context.certificationCatalog.agency(agencyId).primaryColor;
 
-    final adapter = BuddyFieldAdapter.withCatalog(context.certificationCatalog);
+    final adapter = localizedBuddyFieldAdapter(
+      context.certificationCatalog,
+      l10n,
+    );
     final slots = config.slots;
 
     String? slotText(BuddyField field) {

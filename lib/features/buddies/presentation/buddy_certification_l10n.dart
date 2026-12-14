@@ -9,9 +9,13 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// [Buddy.certificationLine] stays English: it feeds the CSV/Excel field
 /// extractor and the English buddy PDF, where a stable value is wanted. This
 /// renders the level and agency through the active locale for the on-screen
-/// buddy list, detail header, picker and summary. The stored "Name on the
-/// card" ([Buddy.certificationTitle]) is the diver's own text and is never
-/// translated.
+/// buddy list, detail header, picker and summary. A "Name on the card" of the
+/// diver's own is never translated.
+///
+/// Hydration fills [Buddy.certificationTitle] even when the card has no name
+/// of its own, with the English derived title (the level, else the agency).
+/// A title equal to that derived name is the app's wording, not the diver's,
+/// so it is rendered through the active locale instead (issue #5743).
 String? buddyCertificationLineL10n(
   Buddy buddy,
   AppLocalizations l10n, {
@@ -19,10 +23,24 @@ String? buddyCertificationLineL10n(
 }) {
   final c = catalog ?? CertificationCatalog.builtInOnly;
   final levelId = buddy.certificationLevel;
-  final title =
-      buddy.certificationTitle ??
-      (levelId == null ? null : c.level(levelId).localizedName(l10n));
   final agencyId = buddy.certificationAgency;
+  final stored = buddy.certificationTitle;
+  final derivedEnglish = levelId != null
+      ? c.level(levelId).interchangeName
+      : agencyId == null
+      ? null
+      : c.agency(agencyId).interchangeName;
+  final String? title;
+  if (stored != null && stored != derivedEnglish) {
+    title = stored;
+  } else if (levelId != null) {
+    title = c.level(levelId).localizedName(l10n);
+  } else if (stored != null) {
+    // Derived from the agency alone; agencyId is non-null here.
+    title = c.agency(agencyId!).localizedName(l10n);
+  } else {
+    title = null;
+  }
   if (agencyId == null || agencyId == CertificationAgency.other.name) {
     return title;
   }
