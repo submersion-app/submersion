@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
@@ -54,7 +55,7 @@ class DenseBuddyListTile extends StatelessWidget {
             isSelectionMode: isSelectionMode,
             isChecked: isChecked,
             onChanged: (_) => onTap?.call(),
-            gap: 8,
+            gap: Spacing.s8,
           ),
           // Buddy name (expanded)
           Expanded(
@@ -66,7 +67,7 @@ class DenseBuddyListTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Cert line (~100px) -- issue #1303: the "Name on the card",
           // plus the agency unless it is "Other" or already in the
           // name, so the pair alone never just reads "Other".
@@ -93,7 +94,7 @@ class DenseBuddyListTile extends StatelessWidget {
             )
           else
             const SizedBox(width: 100),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Dive count (~40px)
           SizedBox(
             width: 40,

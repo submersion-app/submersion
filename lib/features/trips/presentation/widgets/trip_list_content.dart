@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -707,7 +708,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
           if (widget.showBackButton)
             const BackButton()
           else
-            const SizedBox(width: 8),
+            const SizedBox(width: Spacing.s8),
           // Expanded, and no Spacer: the title must be the row's only flexible
           // child. Pairing Flexible with Spacer gave each flex: 1, so the
           // Spacer took exactly half the free space instead of the remainder
@@ -1029,12 +1030,12 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                 context,
               ).colorScheme.primary.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             Text(
               context.l10n.trips_list_empty_filtered_title,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               context.l10n.trips_list_empty_filtered_subtitle,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1056,12 +1057,12 @@ class _TripListContentState extends ConsumerState<TripListContent> {
             size: 80,
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Text(
             context.l10n.trips_list_empty_title,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(
             context.l10n.trips_list_empty_subtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1098,9 +1099,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Text(context.l10n.trips_list_error_loading),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           FilledButton(
             onPressed: () =>
                 ref.read(tripListNotifierProvider.notifier).refresh(),
@@ -1264,7 +1265,7 @@ class TripListTile extends ConsumerWidget {
                                 child: TripCountryFlags(
                                   tripId: trip.id,
                                   maxFlags: 3,
-                                  gap: 6,
+                                  gap: Spacing.s6,
                                 ),
                               ),
                             ],
@@ -1273,7 +1274,7 @@ class TripListTile extends ConsumerWidget {
                       : Text(trip.name),
                 ),
                 if (showSharedBadge) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: Spacing.s6),
                   Tooltip(
                     message:
                         context.l10n.accessibility_label_sharedWithProfiles,
@@ -1299,13 +1300,13 @@ class TripListTile extends ConsumerWidget {
                       color: detailColor,
                     ),
                   ),
-                const SizedBox(height: 4),
+                const SizedBox(height: Spacing.s4),
                 // A Wrap, not a Row: the runtime drops onto its own line when a
                 // narrow tile, or the checkbox column in selection mode, leaves
                 // too little width for both.
                 Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
+                  spacing: Spacing.s12,
+                  runSpacing: Spacing.s4,
                   children: [
                     CardIconLabel(
                       icon: Icons.scuba_diving,

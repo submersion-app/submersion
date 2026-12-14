@@ -110,8 +110,8 @@ class EquipmentListTile extends ConsumerWidget {
       showHoseLength: showHoseLength,
     );
     final isOverdue = ends.isOverdue;
-    // A non-null subtitle forces the two-line tile layout, so only build one
-    // when there is something to show: a differing full name, or chips.
+    // The chip block under the name is drawn only when it has something
+    // to show.
     final index = ref.watch(equipmentComponentsIndexProvider).value;
     final hasChips =
         index != null &&
@@ -137,7 +137,6 @@ class EquipmentListTile extends ConsumerWidget {
       featureId: 'equipment',
     );
 
-    final trailing = ends;
     final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
 
     return EntityListItem(
@@ -146,6 +145,7 @@ class EquipmentListTile extends ConsumerWidget {
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
+      selected: isSelected,
       // One button node for the whole card, as the ListTile it replaces
       // read: a screen reader hears the name, its detail and every badge
       // together.
@@ -193,9 +193,9 @@ class EquipmentListTile extends ConsumerWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        end: trailing.type,
+                        end: ends.type,
                       ),
-                      if (detail != null || trailing.badge != null) ...[
+                      if (detail != null || ends.badge != null) ...[
                         const SizedBox(height: Spacing.s2),
                         EquipmentEndAlignedLine(
                           // The detail wraps, as the ListTile subtitle did,
@@ -209,7 +209,7 @@ class EquipmentListTile extends ConsumerWidget {
                                     color: secondaryTextColor,
                                   ),
                                 ),
-                          end: trailing.badge,
+                          end: ends.badge,
                         ),
                       ],
                     ],

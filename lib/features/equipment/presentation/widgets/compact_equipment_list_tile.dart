@@ -103,6 +103,7 @@ class CompactEquipmentListTile extends ConsumerWidget {
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       onTap: onTap,
+      selected: isSelected,
       // One button node for the whole card, as on the detailed card.
       wrapInk: (ink) => MergeSemantics(child: ink),
       child: RecordListChevronRow(

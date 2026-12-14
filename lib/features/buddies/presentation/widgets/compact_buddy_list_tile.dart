@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
@@ -109,7 +110,7 @@ class CompactBuddyListTile extends ConsumerWidget {
               isSelectionMode: isSelectionMode,
               isChecked: isSelected,
               onChanged: (_) => onTap?.call(),
-              gap: 8,
+              gap: Spacing.s8,
             ),
             Expanded(
               child: Column(
@@ -126,7 +127,7 @@ class CompactBuddyListTile extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                       stat(
                         resolveCardSlot(slots, 'stat1', BuddyField.diveCount),
                       ),
@@ -141,7 +142,7 @@ class CompactBuddyListTile extends ConsumerWidget {
                     ],
                   ),
                   if (showSecondLine) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: Spacing.s2),
                     Row(
                       children: [
                         Expanded(
@@ -161,7 +162,7 @@ class CompactBuddyListTile extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: Spacing.s8),
                         stat(stat2Field),
                       ],
                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -75,7 +76,7 @@ class DenseTripListTile extends ConsumerWidget {
             isSelectionMode: isSelectionMode,
             isChecked: isChecked,
             onChanged: onCheckChanged,
-            gap: 8,
+            gap: Spacing.s8,
           ),
           // Trip name (expanded), then how it nests
           Expanded(
@@ -90,9 +91,9 @@ class DenseTripListTile extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TripCountryFlags(tripId: trip.id, maxFlags: 3, gap: 6),
+                TripCountryFlags(tripId: trip.id, maxFlags: 3, gap: Spacing.s6),
                 if (nestingNote != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Spacing.s8),
                   Flexible(
                     child: Text(
                       nestingNote!,
@@ -107,7 +108,7 @@ class DenseTripListTile extends ConsumerWidget {
             ),
           ),
           if (showSharedBadge) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: Spacing.s6),
             Tooltip(
               message: context.l10n.accessibility_label_sharedWithProfiles,
               child: Icon(
@@ -117,7 +118,7 @@ class DenseTripListTile extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Abbreviated date range (~100px)
           SizedBox(
             width: 100,
@@ -130,7 +131,7 @@ class DenseTripListTile extends ConsumerWidget {
               textAlign: TextAlign.right,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Dive count (~40px)
           SizedBox(
             width: 40,

@@ -4,6 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The name of the profile [ownerId], or a stand-in while names load or
+/// when the profile is gone; shared by the chip and the icon so both name an
+/// owner alike.
+String _ownerName(BuildContext context, WidgetRef ref, String? ownerId) {
+  final names = ref.watch(diverNamesByIdProvider).value ?? const {};
+  return (ownerId == null ? null : names[ownerId]) ??
+      context.l10n.equipment_owner_unknown;
+}
+
 /// A small chip naming the profile that owns an item (issue #2046), shown
 /// where the item belongs to someone other than the profile in context.
 class EquipmentOwnerChip extends ConsumerWidget {
@@ -14,10 +23,7 @@ class EquipmentOwnerChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final names = ref.watch(diverNamesByIdProvider).value ?? const {};
-    final name =
-        (ownerId == null ? null : names[ownerId]) ??
-        l10n.equipment_owner_unknown;
+    final name = _ownerName(context, ref, ownerId);
     final theme = Theme.of(context);
     return Semantics(
       label: l10n.equipment_ownerChip_semanticLabel(name),
@@ -54,10 +60,7 @@ class EquipmentOwnerIcon extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final names = ref.watch(diverNamesByIdProvider).value ?? const {};
-    final name =
-        (ownerId == null ? null : names[ownerId]) ??
-        l10n.equipment_owner_unknown;
+    final name = _ownerName(context, ref, ownerId);
     return Semantics(
       label: l10n.equipment_ownerChip_semanticLabel(name),
       excludeSemantics: true,

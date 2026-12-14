@@ -36,6 +36,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     EquipmentItem item, {
+    bool isSelected = false,
     List<Diver>? divers,
     String? activeDiverId,
   }) async {
@@ -63,7 +64,11 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: CompactEquipmentListTile(item: item, onTap: () {}),
+              child: CompactEquipmentListTile(
+                item: item,
+                isSelected: isSelected,
+                onTap: () {},
+              ),
             ),
           ),
         ),
@@ -123,6 +128,18 @@ void main() {
         ),
       ),
       findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('announces the open item as selected, as a site card does', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, retired, isSelected: true);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('Hollis drysuit'))),
+      isSemantics(isButton: true, isSelected: true, hasSelectedState: true),
     );
     semantics.dispose();
   });

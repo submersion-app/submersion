@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -481,7 +482,7 @@ class CompactDiveListTile extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Spacing.s8),
                   // The title and the date share what the badges
                   // leave. The date is capped at a share of that room
                   // rather than Flexible: a loose Flexible beside the
@@ -509,13 +510,13 @@ class CompactDiveListTile extends ConsumerWidget {
                             ),
                           ),
                           if (showSafetyBadge) ...[
-                            const SizedBox(width: 6),
+                            const SizedBox(width: Spacing.s6),
                             SafetyFindingBadge(
                               count: summary!.safetyFindingCount,
                               color: secondaryTextColor,
                             ),
                           ],
-                          const SizedBox(width: 8),
+                          const SizedBox(width: Spacing.s8),
                           ConstrainedBox(
                             constraints: BoxConstraints(
                               // Less the gap before it, so the date
@@ -538,10 +539,10 @@ class CompactDiveListTile extends ConsumerWidget {
                     ),
                   ),
                   if (chipState != null) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: Spacing.s6),
                     UnfilledDiveChip(state: chipState),
                   ],
-                  const SizedBox(width: 6),
+                  const SizedBox(width: Spacing.s6),
                   DiveModeBadge(
                     mode: summary?.diveMode ?? DiveMode.oc,
                     dense: true,

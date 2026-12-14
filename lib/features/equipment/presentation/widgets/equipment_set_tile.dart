@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
@@ -90,7 +91,7 @@ class EquipmentSetTile extends ConsumerWidget {
           children: [
             Flexible(child: Text(set.name)),
             if (set.isDefault) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: Spacing.s8),
               Chip(
                 label: Text(context.l10n.equipment_sets_defaultBadge),
                 visualDensity: VisualDensity.compact,

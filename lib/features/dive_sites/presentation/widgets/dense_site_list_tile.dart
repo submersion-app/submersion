@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -57,7 +58,7 @@ class DenseSiteListTile extends StatelessWidget {
             isSelectionMode: isSelectionMode,
             isChecked: isSelected,
             onChanged: (_) => onTap?.call(),
-            gap: 8,
+            gap: Spacing.s8,
           ),
           // Site name (expanded)
           Expanded(
@@ -70,7 +71,7 @@ class DenseSiteListTile extends StatelessWidget {
             ),
           ),
           if (showSharedBadge) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: Spacing.s6),
             Tooltip(
               message: context.l10n.accessibility_label_sharedWithProfiles,
               child: Icon(
@@ -81,7 +82,7 @@ class DenseSiteListTile extends StatelessWidget {
             ),
           ],
           if (site != null) LibrarySiteBadge(site: site!),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Location (truncated, ~100px width)
           if (location != null)
             SizedBox(
@@ -109,7 +110,7 @@ class DenseSiteListTile extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Dive count (~40px)
           SizedBox(
             width: 40,

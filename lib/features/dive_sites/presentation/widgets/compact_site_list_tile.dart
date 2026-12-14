@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -114,7 +115,7 @@ class CompactSiteListTile extends ConsumerWidget {
               isSelectionMode: isSelectionMode,
               isChecked: isSelected,
               onChanged: (_) => onTap?.call(),
-              gap: 8,
+              gap: Spacing.s8,
             ),
             Expanded(
               child: Column(
@@ -133,16 +134,16 @@ class CompactSiteListTile extends ConsumerWidget {
                       ),
                       LibrarySiteBadge(site: site),
                       if (site.rating != null) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: Spacing.s6),
                         const Icon(Icons.star, color: Colors.amber, size: 14),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: Spacing.s2),
                         Text(
                           formatRatingForDisplay(site.rating!),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
                       if (showSharedBadge) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: Spacing.s6),
                         Tooltip(
                           message: l10n.accessibility_label_sharedWithProfiles,
                           child: Icon(
@@ -152,12 +153,12 @@ class CompactSiteListTile extends ConsumerWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                       stat('stat1', SiteField.diveCount),
                     ],
                   ),
                   if (showSecondLine) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: Spacing.s2),
                     Row(
                       children: [
                         Expanded(
@@ -177,7 +178,7 @@ class CompactSiteListTile extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: Spacing.s8),
                         stat('stat2', SiteField.depthRange),
                       ],
                     ),

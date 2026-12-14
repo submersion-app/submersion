@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -103,7 +104,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
             isSelectionMode: isSelectionMode,
             isChecked: isChecked,
             onChanged: onCheckChanged,
-            gap: 8,
+            gap: Spacing.s8,
           ),
           if (isAssembly) ...[
             Icon(
@@ -111,7 +112,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
               size: 14,
               color: secondaryTextColor,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: Spacing.s4),
           ],
           // Equipment name (expanded)
           Expanded(
@@ -123,7 +124,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Type label (~80px)
           SizedBox(
             width: 80,
@@ -136,7 +137,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
               textAlign: TextAlign.right,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Service status indicator (~80px)
           SizedBox(
             width: 80,

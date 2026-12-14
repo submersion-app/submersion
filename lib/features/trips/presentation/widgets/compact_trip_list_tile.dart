@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -105,13 +106,13 @@ class CompactTripListTile extends ConsumerWidget {
                             TripCountryFlags(
                               tripId: trip.id,
                               maxFlags: 3,
-                              gap: 6,
+                              gap: Spacing.s6,
                             ),
                           ],
                         ),
                       ),
                       if (showSharedBadge) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: Spacing.s6),
                         Tooltip(
                           message: context
                               .l10n
@@ -123,7 +124,7 @@ class CompactTripListTile extends ConsumerWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(width: 8),
+                      const SizedBox(width: Spacing.s8),
                       Text(
                         dateRangeStr,
                         style: textTheme.bodySmall?.copyWith(
@@ -133,7 +134,7 @@ class CompactTripListTile extends ConsumerWidget {
                     ],
                   ),
                   // Line 2: dive count and bottom time
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Spacing.s4),
                   Row(
                     children: [
                       Icon(
@@ -141,7 +142,7 @@ class CompactTripListTile extends ConsumerWidget {
                         size: 13,
                         color: colorScheme.primary,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: Spacing.s4),
                       Text(
                         '${tripWithStats.diveCount}',
                         style: textTheme.bodySmall?.copyWith(
@@ -149,9 +150,9 @@ class CompactTripListTile extends ConsumerWidget {
                         ),
                       ),
                       if (tripWithStats.totalRuntime > 0) ...[
-                        const SizedBox(width: 12),
+                        const SizedBox(width: Spacing.s12),
                         Icon(Icons.timer, size: 13, color: colorScheme.primary),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: Spacing.s4),
                         Text(
                           tripWithStats.formattedRuntime,
                           style: textTheme.bodySmall?.copyWith(
@@ -160,7 +161,7 @@ class CompactTripListTile extends ConsumerWidget {
                         ),
                       ],
                       if (nestingNote != null) ...[
-                        const SizedBox(width: 12),
+                        const SizedBox(width: Spacing.s12),
                         Flexible(
                           child: Text(
                             nestingNote!,

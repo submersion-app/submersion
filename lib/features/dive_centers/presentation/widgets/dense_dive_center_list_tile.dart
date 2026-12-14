@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
@@ -51,7 +52,7 @@ class DenseDiveCenterListTile extends StatelessWidget {
             isSelectionMode: isSelectionMode,
             isChecked: isChecked,
             onChanged: onCheckChanged,
-            gap: 8,
+            gap: Spacing.s8,
           ),
           // A logo only when the center has one; the dense row has no
           // store icon to replace (#4460).
@@ -62,13 +63,13 @@ class DenseDiveCenterListTile extends StatelessWidget {
               shape: DiveCenterAvatarShape.roundedSquare,
               cornerRadius: 4,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: Spacing.s8),
           ],
           // Center name (expanded)
           Expanded(
             child: DiveCenterNameWithTag(
               closed: center.isPermanentlyClosed,
-              gap: 6,
+              gap: Spacing.s6,
               name: Text(
                 center.name,
                 style: Theme.of(
@@ -78,7 +79,7 @@ class DenseDiveCenterListTile extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Location (truncated, ~100px width)
           if (locationString != null)
             SizedBox(
@@ -105,7 +106,7 @@ class DenseDiveCenterListTile extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           // Dive count (~40px)
           SizedBox(
             width: 40,

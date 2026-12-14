@@ -39,7 +39,7 @@ keeps the content it shows today.
 
 ## Non-goals
 
-- Any change of look beyond the three listed under Revision. The content of
+- Any change of look beyond those listed under Design. The content of
   each row (leading, title, stats, badges, trailing) stays in its list.
 - Table mode (`ListViewMode.table`).
 - The species list, whose rows are bare ListTiles without a card or divider
@@ -82,9 +82,10 @@ corners. Before, most hand-rolled cards gave the ink a fixed 12 px radius;
 the two differ only in the splash shape under a preset with other corners,
 never at rest.
 
-After the pixel-matched rework landed, the maintainer asked for three
-deliberate changes of look, which are the only ones in this PR (the first
-covers both equipment card sizes):
+After the pixel-matched rework landed, the maintainer asked for these
+deliberate changes of look, and code review added the fixes after them; they
+are the only changes a user can see in this PR (the first covers both
+equipment card sizes):
 
 - The detailed equipment card drops its `ListTile` and lays out like the
   dive, site and buddy cards: a semibold `titleMedium` name, the 12 dp
@@ -96,13 +97,24 @@ covers both equipment card sizes):
   like the compact site and dive cards: the compact frame, no avatar, a
   one-line semibold `bodyMedium` name with the type at its end, and the
   detail with the badge at its end below. Like the other compact cards it
-  shows no tags or chips. Both cards take their line ends from
-  `equipmentEndLabels`.
+  shows no tags or chips; in place of the owner chip, another profile's
+  shared gear shows a small person icon after the name, as a compact site
+  card shows its shared icon, with the owner's name in a tooltip and read
+  out. Both cards take their line ends from `equipmentEndLabels`, read as
+  one button node, and announce the open item as selected.
 - A buddy card with no subtitle (no email) moves its stat line up under the
   name, so it leaves no blank line.
 - A buddy's flag follows the name, as on a trip card, in place of the badge
   on the avatar (issue #5001's placement). A long name wraps with the flag
-  on its last line.
+  on its last line, and the title stops at three lines, since the title
+  slot can show any field, a note included.
+
+Fixes from code review:
+
+- Global search lists equipment with the compact card, like its other
+  kinds' rows, rather than the new detailed card.
+- The compact dive center card counts dives from the translations ("1 dive",
+  not "1 dives"), a bug already on main.
 
 `RecordListCard`, the earlier shared card that only dives and tracks used, is
 folded into `EntityListItem`. `RecordCardColors` and
