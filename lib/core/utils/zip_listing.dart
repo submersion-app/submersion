@@ -12,8 +12,9 @@ import 'package:archive/archive.dart';
 ///
 /// Mirrors the decoder otherwise: a name ending in `/` or `\` is a folder,
 /// the first member of a repeated name wins, and bytes with no ZIP structure
-/// list as an empty archive. Throws what `ZipDirectory.read` throws for an
-/// archive it cannot read (an encrypted one, for example).
+/// list as an empty archive. The decoder's `verify` flag is not mirrored: in
+/// archive 4.0.9 it checks nothing. Throws what `ZipDirectory.read` throws
+/// for an archive it cannot read (an encrypted one, for example).
 Archive listZipMembers(InputStream input, {String? password}) {
   final directory = ZipDirectory()..read(input, password: password);
   final archive = Archive();
