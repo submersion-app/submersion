@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "بيانات العمق: {sources}",
   "lakeMap_error_load": "تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.",
   "lakeMap_error_noPack": "لا تتوفر بيانات للبحيرة.",
-  "lakeMap_error_unsupported": "لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد."
+  "lakeMap_error_unsupported": "لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.",
+  "lakeMap_offline_section": "خريطة البحيرات ثلاثية الأبعاد",
+  "lakeMap_offline_cache_title": "مربعات البحيرات المعروضة",
+  "lakeMap_offline_cache_subtitle": "{size} على هذا الجهاز",
+  "lakeMap_offline_cache_clear": "حذف مربعات البحيرات المعروضة",
+  "lakeMap_offline_cache_cleared": "تم حذف مربعات البحيرات المعروضة",
+  "lakeMap_offline_hint": "نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.",
+  "lakeMap_offline_saved": "دون اتصال · {size}",
+  "lakeMap_offline_progress": "{received} من {total}",
+  "lakeMap_offline_download": "تنزيل للاستخدام دون اتصال",
+  "lakeMap_offline_cancel": "إيقاف التنزيل",
+  "lakeMap_offline_remove": "إزالة النسخة دون اتصال",
+  "lakeMap_offline_removeTitle": "إزالة {lake}؟",
+  "lakeMap_offline_removeMessage": "تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.",
+  "lakeMap_offline_failed": "تعذّر تنزيل {lake}. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا."
 }

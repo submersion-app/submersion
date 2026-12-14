@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "Mélységi adatok: {sources}",
   "lakeMap_error_load": "A tó nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.",
   "lakeMap_error_noPack": "Nincs elérhető tóadat.",
-  "lakeMap_error_unsupported": "Ez az eszköz nem tudja megjeleníteni a 3D tótérképet."
+  "lakeMap_error_unsupported": "Ez az eszköz nem tudja megjeleníteni a 3D tótérképet.",
+  "lakeMap_offline_section": "3D tótérkép",
+  "lakeMap_offline_cache_title": "Megtekintett tócsempék",
+  "lakeMap_offline_cache_subtitle": "{size} ezen az eszközön",
+  "lakeMap_offline_cache_clear": "Megtekintett tócsempék törlése",
+  "lakeMap_offline_cache_cleared": "Megtekintett tócsempék törölve",
+  "lakeMap_offline_hint": "Tölts le egy tavat, hogy kapcsolat nélkül is megnézhesd 3D-ben.",
+  "lakeMap_offline_saved": "Offline · {size}",
+  "lakeMap_offline_progress": "{received} / {total}",
+  "lakeMap_offline_download": "Letöltés offline használatra",
+  "lakeMap_offline_cancel": "Letöltés leállítása",
+  "lakeMap_offline_remove": "Offline példány eltávolítása",
+  "lakeMap_offline_removeTitle": "Eltávolítod: {lake}?",
+  "lakeMap_offline_removeMessage": "Az offline példány törlődik. A tó ismét a hálózatról töltődik be.",
+  "lakeMap_offline_failed": "{lake} letöltése nem sikerült. Ellenőrizd a kapcsolatot és a szabad helyet, majd próbáld újra."
 }

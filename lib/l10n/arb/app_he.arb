@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "נתוני עומק: {sources}",
   "lakeMap_error_load": "לא ניתן לטעון את האגם. בדקו את החיבור ונסו שוב.",
   "lakeMap_error_noPack": "אין נתוני אגם זמינים.",
-  "lakeMap_error_unsupported": "מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד."
+  "lakeMap_error_unsupported": "מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.",
+  "lakeMap_offline_section": "מפת אגמים בתלת-ממד",
+  "lakeMap_offline_cache_title": "אריחי אגמים שנצפו",
+  "lakeMap_offline_cache_subtitle": "{size} במכשיר זה",
+  "lakeMap_offline_cache_clear": "מחיקת אריחי האגמים שנצפו",
+  "lakeMap_offline_cache_cleared": "אריחי האגמים שנצפו נמחקו",
+  "lakeMap_offline_hint": "הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.",
+  "lakeMap_offline_saved": "לא מקוון · {size}",
+  "lakeMap_offline_progress": "{received} מתוך {total}",
+  "lakeMap_offline_download": "הורדה לשימוש לא מקוון",
+  "lakeMap_offline_cancel": "עצירת ההורדה",
+  "lakeMap_offline_remove": "הסרת העותק הלא מקוון",
+  "lakeMap_offline_removeTitle": "להסיר את {lake}?",
+  "lakeMap_offline_removeMessage": "העותק הלא מקוון יימחק. האגם ייטען שוב דרך הרשת.",
+  "lakeMap_offline_failed": "לא ניתן היה להוריד את {lake}. בדוק את החיבור ואת המקום הפנוי ונסה שוב."
 }

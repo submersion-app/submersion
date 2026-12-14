@@ -72330,4 +72330,59 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'Dieses Gerät kann die 3D-Seekarte nicht darstellen.';
+
+  @override
+  String get lakeMap_offline_section => '3D-Seekarte';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Angesehene Seekacheln';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size auf diesem Gerät';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Angesehene Seekacheln löschen';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Angesehene Seekacheln gelöscht';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Lade einen See herunter, um ihn ohne Verbindung in 3D anzusehen.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received von $total';
+  }
+
+  @override
+  String get lakeMap_offline_download =>
+      'Für die Offline-Nutzung herunterladen';
+
+  @override
+  String get lakeMap_offline_cancel => 'Download anhalten';
+
+  @override
+  String get lakeMap_offline_remove => 'Offline-Kopie entfernen';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '$lake entfernen?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'Die Offline-Kopie wird gelöscht. Der See wird wieder über das Netz geladen.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut.';
+  }
 }

@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "Datos de profundidad: {sources}",
   "lakeMap_error_load": "No se pudo cargar el lago. Comprueba la conexión e inténtalo de nuevo.",
   "lakeMap_error_noPack": "No hay datos del lago disponibles.",
-  "lakeMap_error_unsupported": "Este dispositivo no puede mostrar el mapa 3D del lago."
+  "lakeMap_error_unsupported": "Este dispositivo no puede mostrar el mapa 3D del lago.",
+  "lakeMap_offline_section": "Mapa 3D de lagos",
+  "lakeMap_offline_cache_title": "Teselas de lagos vistas",
+  "lakeMap_offline_cache_subtitle": "{size} en este dispositivo",
+  "lakeMap_offline_cache_clear": "Eliminar las teselas de lagos vistas",
+  "lakeMap_offline_cache_cleared": "Teselas de lagos vistas eliminadas",
+  "lakeMap_offline_hint": "Descarga un lago para verlo en 3D sin conexión.",
+  "lakeMap_offline_saved": "Sin conexión · {size}",
+  "lakeMap_offline_progress": "{received} de {total}",
+  "lakeMap_offline_download": "Descargar para usar sin conexión",
+  "lakeMap_offline_cancel": "Detener la descarga",
+  "lakeMap_offline_remove": "Eliminar la copia sin conexión",
+  "lakeMap_offline_removeTitle": "¿Eliminar {lake}?",
+  "lakeMap_offline_removeMessage": "Se elimina la copia sin conexión. El lago vuelve a cargarse desde la red.",
+  "lakeMap_offline_failed": "No se pudo descargar {lake}. Comprueba la conexión y el espacio libre e inténtalo de nuevo."
 }

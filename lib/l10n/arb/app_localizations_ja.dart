@@ -69476,4 +69476,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
+
+  @override
+  String get lakeMap_offline_section => '3D湖沼マップ';
+
+  @override
+  String get lakeMap_offline_cache_title => '表示済みの湖タイル';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return 'この端末に$size';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => '表示済みの湖タイルを削除';
+
+  @override
+  String get lakeMap_offline_cache_cleared => '表示済みの湖タイルを削除しました';
+
+  @override
+  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで3D表示できます。';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'オフライン · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$total中$received';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'オフライン用にダウンロード';
+
+  @override
+  String get lakeMap_offline_cancel => 'ダウンロードを停止';
+
+  @override
+  String get lakeMap_offline_remove => 'オフラインコピーを削除';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '$lakeを削除しますか？';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'オフラインコピーは削除されます。湖は再びネットワークから読み込まれます。';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lakeをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。';
+  }
 }

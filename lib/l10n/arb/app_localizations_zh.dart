@@ -67931,4 +67931,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
+
+  @override
+  String get lakeMap_offline_section => '3D 湖泊地图';
+
+  @override
+  String get lakeMap_offline_cache_title => '已查看的湖泊瓦片';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '此设备上 $size';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => '删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_cache_cleared => '已删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return '离线 · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received / $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => '下载以供离线使用';
+
+  @override
+  String get lakeMap_offline_cancel => '停止下载';
+
+  @override
+  String get lakeMap_offline_remove => '移除离线副本';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '移除 $lake？';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage => '离线副本将被删除。该湖泊将重新通过网络加载。';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '无法下载 $lake。请检查网络连接和可用空间后重试。';
+  }
 }

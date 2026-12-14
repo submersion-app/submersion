@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "Données de profondeur : {sources}",
   "lakeMap_error_load": "Le lac n'a pas pu être chargé. Vérifiez la connexion et réessayez.",
   "lakeMap_error_noPack": "Aucune donnée de lac disponible.",
-  "lakeMap_error_unsupported": "Cet appareil ne peut pas afficher la carte 3D du lac."
+  "lakeMap_error_unsupported": "Cet appareil ne peut pas afficher la carte 3D du lac.",
+  "lakeMap_offline_section": "Carte 3D des lacs",
+  "lakeMap_offline_cache_title": "Tuiles de lacs consultées",
+  "lakeMap_offline_cache_subtitle": "{size} sur cet appareil",
+  "lakeMap_offline_cache_clear": "Supprimer les tuiles de lacs consultées",
+  "lakeMap_offline_cache_cleared": "Tuiles de lacs consultées supprimées",
+  "lakeMap_offline_hint": "Téléchargez un lac pour le voir en 3D sans connexion.",
+  "lakeMap_offline_saved": "Hors ligne · {size}",
+  "lakeMap_offline_progress": "{received} sur {total}",
+  "lakeMap_offline_download": "Télécharger pour une utilisation hors ligne",
+  "lakeMap_offline_cancel": "Arrêter le téléchargement",
+  "lakeMap_offline_remove": "Supprimer la copie hors ligne",
+  "lakeMap_offline_removeTitle": "Supprimer {lake} ?",
+  "lakeMap_offline_removeMessage": "La copie hors ligne est supprimée. Le lac se charge à nouveau par le réseau.",
+  "lakeMap_offline_failed": "{lake} n'a pas pu être téléchargé. Vérifiez la connexion et l'espace libre, puis réessayez."
 }

@@ -20940,5 +20940,19 @@
   "lakeMap_attribution": "Tiefendaten: {sources}",
   "lakeMap_error_load": "Der See konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
   "lakeMap_error_noPack": "Keine Seedaten verfügbar.",
-  "lakeMap_error_unsupported": "Dieses Gerät kann die 3D-Seekarte nicht darstellen."
+  "lakeMap_error_unsupported": "Dieses Gerät kann die 3D-Seekarte nicht darstellen.",
+  "lakeMap_offline_section": "3D-Seekarte",
+  "lakeMap_offline_cache_title": "Angesehene Seekacheln",
+  "lakeMap_offline_cache_subtitle": "{size} auf diesem Gerät",
+  "lakeMap_offline_cache_clear": "Angesehene Seekacheln löschen",
+  "lakeMap_offline_cache_cleared": "Angesehene Seekacheln gelöscht",
+  "lakeMap_offline_hint": "Lade einen See herunter, um ihn ohne Verbindung in 3D anzusehen.",
+  "lakeMap_offline_saved": "Offline · {size}",
+  "lakeMap_offline_progress": "{received} von {total}",
+  "lakeMap_offline_download": "Für die Offline-Nutzung herunterladen",
+  "lakeMap_offline_cancel": "Download anhalten",
+  "lakeMap_offline_remove": "Offline-Kopie entfernen",
+  "lakeMap_offline_removeTitle": "{lake} entfernen?",
+  "lakeMap_offline_removeMessage": "Die Offline-Kopie wird gelöscht. Der See wird wieder über das Netz geladen.",
+  "lakeMap_offline_failed": "{lake} konnte nicht heruntergeladen werden. Prüfe die Verbindung und den freien Speicher und versuche es erneut."
 }

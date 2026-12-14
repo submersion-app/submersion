@@ -70995,4 +70995,58 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
+
+  @override
+  String get lakeMap_offline_section => 'מפת אגמים בתלת-ממד';
+
+  @override
+  String get lakeMap_offline_cache_title => 'אריחי אגמים שנצפו';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size במכשיר זה';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'מחיקת אריחי האגמים שנצפו';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'אריחי האגמים שנצפו נמחקו';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'לא מקוון · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received מתוך $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'הורדה לשימוש לא מקוון';
+
+  @override
+  String get lakeMap_offline_cancel => 'עצירת ההורדה';
+
+  @override
+  String get lakeMap_offline_remove => 'הסרת העותק הלא מקוון';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'להסיר את $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'העותק הלא מקוון יימחק. האגם ייטען שוב דרך הרשת.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'לא ניתן היה להוריד את $lake. בדוק את החיבור ואת המקום הפנוי ונסה שוב.';
+  }
 }

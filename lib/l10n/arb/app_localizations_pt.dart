@@ -72447,4 +72447,60 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'Este dispositivo não consegue mostrar o mapa 3D do lago.';
+
+  @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Blocos de lagos visualizados';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size neste dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar os blocos de lagos visualizados';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Blocos de lagos visualizados eliminados';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Transfira um lago para o ver em 3D sem ligação.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Transferir para utilização offline';
+
+  @override
+  String get lakeMap_offline_cancel => 'Parar a transferência';
+
+  @override
+  String get lakeMap_offline_remove => 'Remover a cópia offline';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remover $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'A cópia offline é eliminada. O lago volta a ser carregado pela rede.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'Não foi possível transferir $lake. Verifique a ligação e o espaço livre e tente novamente.';
+  }
 }

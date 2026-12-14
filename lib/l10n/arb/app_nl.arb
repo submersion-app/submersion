@@ -20815,5 +20815,19 @@
   "lakeMap_attribution": "Dieptegegevens: {sources}",
   "lakeMap_error_load": "Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
   "lakeMap_error_noPack": "Geen meergegevens beschikbaar.",
-  "lakeMap_error_unsupported": "Dit apparaat kan de 3D-meerkaart niet weergeven."
+  "lakeMap_error_unsupported": "Dit apparaat kan de 3D-meerkaart niet weergeven.",
+  "lakeMap_offline_section": "3D-merenkaart",
+  "lakeMap_offline_cache_title": "Bekeken meertegels",
+  "lakeMap_offline_cache_subtitle": "{size} op dit apparaat",
+  "lakeMap_offline_cache_clear": "Bekeken meertegels verwijderen",
+  "lakeMap_offline_cache_cleared": "Bekeken meertegels verwijderd",
+  "lakeMap_offline_hint": "Download een meer om het zonder verbinding in 3D te bekijken.",
+  "lakeMap_offline_saved": "Offline · {size}",
+  "lakeMap_offline_progress": "{received} van {total}",
+  "lakeMap_offline_download": "Downloaden voor offline gebruik",
+  "lakeMap_offline_cancel": "Download stoppen",
+  "lakeMap_offline_remove": "Offline kopie verwijderen",
+  "lakeMap_offline_removeTitle": "{lake} verwijderen?",
+  "lakeMap_offline_removeMessage": "De offline kopie wordt verwijderd. Het meer wordt weer via het netwerk geladen.",
+  "lakeMap_offline_failed": "{lake} kon niet worden gedownload. Controleer de verbinding en de vrije ruimte en probeer het opnieuw."
 }

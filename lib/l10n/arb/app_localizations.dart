@@ -112618,6 +112618,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device cannot draw the 3D lake map.'**
   String get lakeMap_error_unsupported;
+
+  /// Offline maps page: header of the 3D lake map section
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_offline_section;
+
+  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles'**
+  String get lakeMap_offline_cache_title;
+
+  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this device'**
+  String lakeMap_offline_cache_subtitle(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Delete viewed lake tiles'**
+  String get lakeMap_offline_cache_clear;
+
+  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles deleted'**
+  String get lakeMap_offline_cache_cleared;
+
+  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  ///
+  /// In en, this message translates to:
+  /// **'Download a lake to view it in 3D without a connection.'**
+  String get lakeMap_offline_hint;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · {size}'**
+  String lakeMap_offline_saved(String size);
+
+  /// Offline maps page, 3D lake map section: progress of a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String lakeMap_offline_progress(String received, String total);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline use'**
+  String get lakeMap_offline_download;
+
+  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'Stop download'**
+  String get lakeMap_offline_cancel;
+
+  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copy'**
+  String get lakeMap_offline_remove;
+
+  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {lake}?'**
+  String lakeMap_offline_removeTitle(String lake);
+
+  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'The offline copy is deleted. The lake loads over the network again.'**
+  String get lakeMap_offline_removeMessage;
+
+  /// Offline maps page, 3D lake map section: a lake download failed
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
+  String lakeMap_offline_failed(String lake);
 }
 
 class _AppLocalizationsDelegate
