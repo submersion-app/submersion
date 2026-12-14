@@ -1,0 +1,62 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/utils/zip_listing.dart';
+
+import '../../helpers/zip_unix_links.dart';
+
+Uint8List _zip(
+  Map<String, List<int>> files, {
+  List<String> folders = const [],
+}) {
+  final archive = Archive();
+  for (final folder in folders) {
+    archive.addFile(ArchiveFile.directory(folder));
+  }
+  for (final e in files.entries) {
+    archive.addFile(ArchiveFile.bytes(e.key, e.value));
+  }
+  return ZipEncoder().encodeBytes(archive);
+}
+
+void main() {
+  test('lists files and folders with their declared sizes', () {
+    final archive = listZipMembers(
+      InputMemoryStream(
+        _zip(
+          {
+            'a/dive.zxu': [1, 2, 3],
+            'b.txt': [4],
+          },
+          folders: ['a/'],
+        ),
+      ),
+    );
+
+    expect(archive.map((e) => e.name), ['a/', 'a/dive.zxu', 'b.txt']);
+    expect(archive.findFile('a/')!.isFile, isFalse);
+    expect(archive.findFile('a/dive.zxu')!.size, 3);
+    expect(archive.findFile('a/dive.zxu')!.readBytes(), [1, 2, 3]);
+  });
+
+  test('a member marked as a Unix link is listed, not inflated', () {
+    final notUtf8 = [0xFF, 0xFE, 0x00, 0x41];
+    final zip = markZipMembersAsUnixLinks(_zip({'dive.zxu': notUtf8}));
+
+    // The decoder this replaces inflates and UTF-8 decodes the member.
+    expect(() => ZipDecoder().decodeBytes(zip), throwsFormatException);
+
+    final entry = listZipMembers(InputMemoryStream(zip)).single;
+    expect(entry.isFile, isTrue);
+    expect(entry.isSymbolicLink, isFalse);
+    expect(entry.readBytes(), notUtf8);
+  });
+
+  test('bytes with no ZIP structure list as an empty archive', () {
+    final archive = listZipMembers(
+      InputMemoryStream(Uint8List.fromList('not a zip at all'.codeUnits)),
+    );
+    expect(archive, isEmpty);
+  });
+}
