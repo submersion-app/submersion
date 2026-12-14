@@ -94,7 +94,7 @@ class ZipExpansionService {
         filePaths.add(path); // unreadable: let downstream report the error
         continue;
       }
-      if (!isZipBytes(header) || await _isConsoleBundle(path)) {
+      if (!isZipBytes(header) || await isConsoleBundleFile(path)) {
         filePaths.add(path);
         continue;
       }
@@ -121,9 +121,13 @@ class ZipExpansionService {
   /// else (issue #5586). That is one route, imported whole by the route
   /// review: unpacked, its recording would lose its position and settings
   /// files. Only the archive's directory is read; no member is inflated.
-  Future<bool> _isConsoleBundle(String path) async {
-    final input = InputFileStream(path);
+  @visibleForTesting
+  static Future<bool> isConsoleBundleFile(String path) async {
+    InputFileStream? input;
     try {
+      // Opened in here: the stream opens the file as it is made, and a file
+      // gone since its header was read is passed on, not thrown.
+      input = InputFileStream(path);
       return isSeacraftEncBundleMembers([
         for (final member in seacraftEncZipMembers(input)) member.name,
       ]);
@@ -131,7 +135,7 @@ class ZipExpansionService {
       // Unreadable: expanding it reports why.
       return false;
     } finally {
-      await input.close();
+      await input?.close();
     }
   }
 

@@ -98,6 +98,11 @@ void main() {
       expect(expansion.tempDirPaths, isEmpty);
     });
 
+    test('a file it cannot open is no console bundle', () async {
+      final gone = p.join(tmp.path, 'gone.zip');
+      expect(await ZipExpansionService.isConsoleBundleFile(gone), isFalse);
+    });
+
     test('tells a console bundle by its directory alone', () async {
       final archive = Archive()
         ..add(ArchiveFile.bytes('013.DAT', List<int>.filled(72, 0xFF)));

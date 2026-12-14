@@ -12,6 +12,18 @@ Uint8List _zip(Map<String, List<int>> files) {
   return ZipEncoder().encodeBytes(archive);
 }
 
+/// Where [part] first starts in [whole], or -1.
+int _indexOf(List<int> whole, List<int> part) {
+  for (var i = 0; i + part.length <= whole.length; i++) {
+    var j = 0;
+    while (j < part.length && whole[i + j] == part[j]) {
+      j++;
+    }
+    if (j == part.length) return i;
+  }
+  return -1;
+}
+
 /// [zip] with every member marked a Unix symbolic link in the central
 /// directory. The ZIP decoder inflates a link's target as soon as it lists
 /// the archive, with no cap; these targets are not UTF-8, so a check that
@@ -120,6 +132,22 @@ void main() {
       );
     },
   );
+
+  test('rejects a member whose bytes do not match its checksum', () {
+    final archive = Archive()
+      ..add(
+        ArchiveFile.bytes('013.DAT', dat)..compression = CompressionType.none,
+      );
+    final zip = ZipEncoder().encodeBytes(archive);
+    // Stored, the recording sits in the archive as it is: damage one byte.
+    final at = _indexOf(zip, dat);
+    expect(at, greaterThan(0));
+    zip[at + 10] ^= 0xFF;
+    expect(
+      () => readSeacraftEncBundle(zip),
+      throwsA(isA<SeacraftEncBundleException>()),
+    );
+  });
 
   test('rejects bytes that are not a ZIP', () {
     final bytes = Uint8List.fromList([0x50, 0x4B, 0x03, 0x04, 1, 2, 3]);

@@ -152,7 +152,8 @@ List<ArchiveFile> seacraftEncZipMembers(InputStream input) {
       if (header.file case final file?
           when !file.filename.endsWith('/') && !file.filename.endsWith('\\'))
         ArchiveFile.file(file.filename, file.uncompressedSize, file)
-          ..compression = file.compressionMethod,
+          ..compression = file.compressionMethod
+          ..crc32 = file.crc32,
   ];
 }
 
@@ -163,7 +164,8 @@ List<ArchiveFile> seacraftEncZipMembers(InputStream input) {
 /// manifest), each checked against its cap before it is inflated; anything
 /// else is ignored (D15). Folders inside the archive are ignored too, so a ZIP
 /// of a folder works. Throws [SeacraftEncBundleException] for a damaged
-/// archive, one without exactly one `.DAT`, or a member over its cap.
+/// archive or member (each is checked against its checksum), one without
+/// exactly one `.DAT`, or a member over its cap.
 SeacraftEncBundle readSeacraftEncBundle(Uint8List bytes) {
   final List<ArchiveFile> archive;
   try {
@@ -234,7 +236,13 @@ Uint8List _inflate(ArchiveFile entry, int cap) {
   } catch (e) {
     throw SeacraftEncBundleException('${entry.name} cannot be read: $e');
   }
-  return Uint8List.fromList(output.getBytes());
+  final bytes = Uint8List.fromList(output.getBytes());
+  // The decoder checks no checksum, and a stored member damaged in transit
+  // inflates without complaint.
+  if (entry.crc32 != null && getCrc32(bytes) != entry.crc32) {
+    throw SeacraftEncBundleException('${entry.name} is damaged');
+  }
+  return bytes;
 }
 
 /// An inflate target that refuses to grow past [cap] bytes.
