@@ -174,6 +174,33 @@ void main() {
     },
   );
 
+  test(
+    'the in-memory adopt folds a column whose link was removed here',
+    () async {
+      await SyncRepository().logDeletion(
+        entityType: 'mediaOwnerLinks',
+        recordId: mediaOwnerLinkId('m1', 'dive', 'd1'),
+      );
+      final library = {
+        ...(await serializer.exportData(
+          deviceId: 'peer-dev',
+          deletions: const [],
+        )).data.toJson(),
+        'media': [
+          await legacyRow('media', 'm1', {'diveId': 'd1'}),
+        ],
+      };
+
+      await buildService().debugAdoptInMemory([
+        payloadOf(SyncData.fromJson(library)),
+      ]);
+
+      expect(await rows('SELECT id, dive_id FROM media_owner_links'), [
+        {'id': mediaOwnerLinkId('m1', 'dive', 'd1'), 'dive_id': 'd1'},
+      ]);
+    },
+  );
+
   test('an adopt that fails keeps the tombstones it would replace', () async {
     final tombstone = documentOwnerLinkId('x1', 'site', 's1');
     await SyncRepository().logDeletion(
