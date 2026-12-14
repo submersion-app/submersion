@@ -105,6 +105,24 @@ void main() {
       expect(rtfToPlainText(r'{\rtf1\ansi Half a comm'), 'Half a comm');
     });
 
+    group('a malformed escape is dropped, never thrown on', () {
+      // Built at run time: the backslash-u sequences here are not valid
+      // characters, which is the point.
+      final bs = String.fromCharCode(92);
+
+      test('a byte escape with a sign', () {
+        expect(rtfToPlainText('{${bs}rtf1 a$bs\'-1b}'), 'a-1b');
+      });
+
+      test('a Unicode escape below the 16-bit range', () {
+        expect(rtfToPlainText('{${bs}rtf1 x${bs}u-70000?y}'), 'xy');
+      });
+
+      test('a Unicode escape past the last code point', () {
+        expect(rtfToPlainText('{${bs}rtf1 x${bs}u2000000?y}'), 'xy');
+      });
+    });
+
     test('returns text that is not RTF unchanged', () {
       expect(rtfToPlainText('Just text'), 'Just text');
     });

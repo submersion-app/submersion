@@ -241,10 +241,11 @@ class _RtfReader {
         _text(c);
       case "'":
         final hex = _i + 2 <= _rtf.length ? _rtf.substring(_i, _i + 2) : '';
-        final byte = int.tryParse(hex, radix: 16);
-        if (byte == null) return;
+        // Exactly two hex digits: int.tryParse would also take a sign, and
+        // a negative byte has no character.
+        if (!_hexByte.hasMatch(hex)) return;
         _i += 2;
-        _text(_decodeByte(byte));
+        _text(_decodeByte(int.parse(hex, radix: 16)));
       case '~':
         _text('\u00a0');
       case '_':
@@ -290,8 +291,12 @@ class _RtfReader {
       case 'uc' when param != null && param >= 0:
         _group.unicodeSkip = param;
       case 'u' when param != null:
-        if (!_group.skip) {
-          _out.writeCharCode(param < 0 ? param + 0x10000 : param);
+        // RTF writes a code unit as a signed 16-bit number. Anything that
+        // is no character at all is dropped rather than thrown on, so one
+        // malformed note cannot stop an import or the v445 upgrade.
+        final unit = param < 0 ? param + 0x10000 : param;
+        if (!_group.skip && unit >= 0 && unit <= 0x10ffff) {
+          _out.writeCharCode(unit);
         }
         _pendingSkip = _group.unicodeSkip;
       case 'bin' when param != null && param > 0:
@@ -306,6 +311,8 @@ class _RtfReader {
     final table = rtfCodePageHighHalves[page] ?? rtfCodePageHighHalves[1252]!;
     return table[byte - 0x80];
   }
+
+  static final _hexByte = RegExp(r'^[0-9a-fA-F]{2}$');
 
   static bool _isLetter(int unit) =>
       (unit >= 0x41 && unit <= 0x5a) || (unit >= 0x61 && unit <= 0x7a);

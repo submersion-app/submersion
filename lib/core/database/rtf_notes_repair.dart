@@ -1,6 +1,9 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/rtf_plain_text.dart';
+
+const _log = LoggerService('RtfNotesRepair');
 
 /// A text column the Diving Log importer filled from an RTF comment before
 /// it read RTF (issue #5754), and which rows of it the repair may touch.
@@ -58,7 +61,19 @@ Future<int> repairRtfNotes(
         .get();
     for (final row in rows) {
       final note = row.read<String>('note');
-      final next = repairRtfNoteValue(note);
+      final Object? next;
+      try {
+        next = repairRtfNoteValue(note);
+      } catch (e, stackTrace) {
+        // One note this reader cannot follow stays as it is, rather than
+        // stopping the upgrade and with it the whole library.
+        _log.warning(
+          'RTF note left as stored in $table',
+          error: e,
+          stackTrace: stackTrace,
+        );
+        continue;
+      }
       if (identical(next, note)) continue;
       await db.customUpdate(
         'UPDATE "$table" SET "$column" = ?, updated_at = ?, hlc = NULL '
