@@ -602,6 +602,7 @@ class _ListScrubberState extends State<ListScrubber> {
   }
 
   void _dragTo(double dy, double trackExtent) {
+    _haptics?.dragged(dy);
     final top = (_dragTop + dy).clamp(0.0, trackExtent);
     final position = slotPositionForTrack(
       dy: top,

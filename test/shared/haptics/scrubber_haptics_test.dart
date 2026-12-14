@@ -115,11 +115,19 @@ void main() {
       expect(recorded, [Haptic.light, Haptic.vibrate]);
     });
 
+    /// Moves the finger at [speed] logical pixels a second for 100 ms.
+    void fingerAt(ScrubberHaptics haptics, double speed) {
+      haptics.dragged(0);
+      now += const Duration(milliseconds: 100);
+      haptics.dragged(speed / 10);
+    }
+
     testWidgets('boundaries closer than their gap pulse instead', (
       tester,
     ) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
+      fingerAt(haptics, 1000);
 
       haptics.moved(9, 10);
       now += const Duration(milliseconds: 60);
@@ -129,38 +137,72 @@ void main() {
       expect(recorded, [Haptic.vibrate, Haptic.light]);
     });
 
-    testWidgets('on a fast drag the pulse runs on through the detents', (
+    testWidgets('a fast finger keeps the pulse running through a detent', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+      fingerAt(haptics, ScrubberHaptics.fastSpeed * 2);
+
+      haptics.moved(9, 10);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(10, 11);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate, Haptic.light]);
+    });
+
+    testWidgets('a slow finger pauses the pulse after a detent', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+      fingerAt(haptics, ScrubberHaptics.fastSpeed / 2);
+
+      haptics.moved(9, 10);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(10, 11);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate]);
+    });
+
+    testWidgets('slowing down brings the pause back', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+      fingerAt(haptics, ScrubberHaptics.fastSpeed * 2);
+      // Smoothed: a few slow samples pull the speed below the line.
+      for (var i = 0; i < 5; i++) {
+        fingerAt(haptics, ScrubberHaptics.fastSpeed / 4);
+      }
+
+      haptics.moved(9, 10);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(10, 11);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate]);
+    });
+
+    testWidgets('updates within one frame add up rather than spike', (
       tester,
     ) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
-      // Two boundaries 200 ms apart: fast, so no pause after the second.
-      haptics.moved(9, 10);
-      now += const Duration(milliseconds: 200);
-      haptics.moved(19, 20);
-      now += ScrubberHaptics.entryGap;
-      haptics.moved(20, 21);
-      await tester.pump();
-
-      expect(recorded, [Haptic.vibrate, Haptic.vibrate, Haptic.light]);
-    });
-
-    testWidgets('a slow drag pauses again after a fast one', (tester) async {
-      final recorded = recordHaptics();
-      final haptics = await scrubber(tester);
-
-      haptics.moved(9, 10);
-      now += const Duration(milliseconds: 200);
-      haptics.moved(19, 20);
-      // A second later the next boundary is slow again.
+      // Ten pixels at once, then nothing for a second: a slow finger, not
+      // ten pixels in no time.
+      haptics.dragged(10);
+      haptics.dragged(0);
       now += const Duration(seconds: 1);
-      haptics.moved(29, 30);
+      haptics.dragged(0);
+
+      haptics.moved(9, 10);
       now += ScrubberHaptics.entryGap;
-      haptics.moved(30, 31);
+      haptics.moved(10, 11);
       await tester.pump();
 
-      expect(recorded, List.filled(3, Haptic.vibrate));
+      expect(recorded, [Haptic.vibrate]);
     });
 
     testWidgets('a jump over several boundaries gives one detent', (

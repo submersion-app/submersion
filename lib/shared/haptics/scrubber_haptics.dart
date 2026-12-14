@@ -11,13 +11,13 @@ import 'package:submersion/shared/haptics/app_haptics.dart';
 /// feedback ([AppHaptics.detent]) instead, and reaching either end always
 /// does.
 ///
-/// How a boundary stands out depends on the pace. Crossing boundaries slowly,
-/// the pulse pauses for [detentHold] after each detent, so the detent stands
-/// clear. Crossing them faster than one per [fastCadence], the pulse runs on
-/// through the detents, which feel like bumps in a hum rather than the only
-/// thing left. Boundaries closer together than [boundaryGap] drop their
-/// detent and pulse like an entry, so a sweep over many years never turns
-/// into an even thumping.
+/// How a boundary stands out depends on how fast the finger moves, as it
+/// would over a ribbed surface. Below [fastSpeed] the pulse pauses for
+/// [detentHold] after each detent, so the detent stands clear; above it the
+/// pulse runs on through the detents, which feel like bumps in a hum rather
+/// than the only thing left. Boundaries closer together than [boundaryGap]
+/// drop their detent and pulse like an entry, so a sweep over many years
+/// never turns into an even thumping.
 class ScrubberHaptics {
   ScrubberHaptics(
     this._haptics, {
@@ -30,9 +30,14 @@ class ScrubberHaptics {
   /// The shortest time between two detents at boundaries.
   static const Duration boundaryGap = Duration(milliseconds: 120);
 
-  /// Boundaries crossed closer together than this mark a fast drag, which
-  /// keeps the pulse running through its detents.
-  static const Duration fastCadence = Duration(milliseconds: 400);
+  /// The finger speed, in logical pixels a second, above which a drag is
+  /// fast and keeps the pulse running through its detents: about 2.5 cm a
+  /// second on a phone.
+  static const double fastSpeed = 150;
+
+  /// The shortest stretch of time a speed sample covers; finer updates are
+  /// added up, so two events in one frame do not read as an infinite speed.
+  static const Duration speedSample = Duration(milliseconds: 16);
 
   /// The shortest time between an entry tick and the feedback before it,
   /// which sets the pulse of a fast drag.
@@ -49,8 +54,9 @@ class ScrubberHaptics {
   final Duration Function() _elapsed;
   Duration? _lastFeedback;
   Duration? _lastDetent;
-  Duration? _lastBoundary;
-  bool _fast = false;
+  Duration? _sampleStart;
+  double _sampleDistance = 0;
+  double? _speed;
 
   /// Time since the call, read from [clock] so tests can drive it.
   static Duration Function() _sinceNow() {
@@ -61,6 +67,27 @@ class ScrubberHaptics {
   /// The thumb was grabbed.
   void grab() => _haptics.confirm();
 
+  /// The finger moved [dy] logical pixels along the track.
+  void dragged(double dy) {
+    final now = _elapsed();
+    final start = _sampleStart;
+    _sampleDistance += dy.abs();
+    if (start == null) {
+      _sampleStart = now;
+      return;
+    }
+    final span = now - start;
+    if (span < speedSample) return;
+    final sample = _sampleDistance / (span.inMicroseconds / 1e6);
+    final speed = _speed;
+    // Smoothed, so one jerky update does not flip the feel.
+    _speed = speed == null ? sample : speed * 0.6 + sample * 0.4;
+    _sampleStart = now;
+    _sampleDistance = 0;
+  }
+
+  bool get _fast => (_speed ?? 0) > fastSpeed;
+
   /// The thumb moved from slot [from] to slot [to].
   void moved(int from, int to) {
     if (from == to) return;
@@ -70,9 +97,6 @@ class ScrubberHaptics {
       return;
     }
     if (_bucketOf(from) != _bucketOf(to)) {
-      final previous = _lastBoundary;
-      _lastBoundary = now;
-      _fast = previous != null && now - previous < fastCadence;
       if (_sinceDetent(now) >= boundaryGap) {
         _detent(now);
         return;

@@ -203,10 +203,12 @@ Cross-examination of the concept against the code (13.12.2026).
     buzz. Crossing a boundary of the buckets its track is labelled with (a
     month or a year by date, a letter by site, a step by depth) gives the
     firmest single feedback (`detent()`), and so do both ends. How a
-    boundary stands out depends on the pace: crossing boundaries slowly, the
-    pulse pauses for 120 ms after each detent; crossing them faster than one
-    per 400 ms, the pulse runs on through the detents, which then feel like
-    bumps in a hum. Boundaries closer than 120 ms drop their detent and pulse
+    boundary stands out depends on how fast the finger moves, as over a
+    ribbed surface: below about 2.5 cm a second (150 logical pixels, smoothed
+    over the drag) the pulse pauses for 120 ms after each detent; above it the
+    pulse runs on through the detents, which then feel like bumps in a hum.
+    Rejected: judging the pace by how often boundaries pass, which made the
+    same finger speed feel different on a log of three years and of thirty. Boundaries closer than 120 ms drop their detent and pulse
     like an entry, so a sweep over many years never becomes an even thumping
     (on a phone the first pause-always version left only the years to feel
     on a fast drag).
