@@ -727,9 +727,10 @@ extension RungsFromV340 on AppDatabase {
     // draft from a download moved the entry time only, so the dive list kept
     // the planned guess. A dive with a source at an offset keeps its zero.
     // Every device makes the same rewrite, so nothing is stamped; it runs
-    // again after each inbound sync apply for peers below v443, and after a
-    // UDDF import. Data only, so the floor does not move. Numbered 443: main
-    // holds 442 (#5677).
+    // again wherever a dive can come back in that shape (listed on
+    // repairDiveStartTimes), and a revert repairs what it puts back rather
+    // than the column joining changeLogRewrittenColumns. Data only, so the
+    // floor does not move. Numbered 443: main holds 442 (#5677).
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
   }

@@ -31,11 +31,18 @@ import 'package:submersion/core/database/table_columns.dart';
 /// sync apply, which is how a dive filled on a peer below v443, or held in a
 /// sync store written before it, gets the same repair; after an import of
 /// any format, which can restore a backup taken before it; after a resync
-/// from such a backup; and after a change log revert that puts back a dive
-/// logged before it. [diveIds] limits it to the dives named, and null sweeps
-/// the whole library, as the rung and a base file adoption do. The sync
-/// stamp (`updated_at`, `hlc`) does not move: every device runs this same
-/// rewrite, so they agree without a sync round.
+/// from such a backup; after a change log revert that puts back a dive
+/// logged before it; and after a data source leaves a dive by removal,
+/// split or separation, which can take away the offset that kept the rung
+/// off it. [diveIds] limits it to the dives named, and null sweeps the whole
+/// library, as the rung and a base file adoption do. The sync stamp
+/// (`updated_at`, `hlc`) does not move: every device runs this same rewrite,
+/// so they agree without a sync round.
+///
+/// `dives.dive_date_time` is not declared in `changeLogRewrittenColumns`:
+/// every dive has a start, so a revert would refuse every dive event logged
+/// before v443. A revert that puts a dive back runs this repair on it
+/// instead (`ChangeLogRevertService`).
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. Guarded on the columns it reads, for
@@ -44,6 +51,7 @@ Future<int> repairDiveStartTimes(
   DatabaseConnectionUser db, {
   Iterable<String>? diveIds,
 }) async {
+  if (diveIds != null && diveIds.isEmpty) return 0;
   final columns = await tableColumnNames(db, 'dives');
   final sourceColumns = await tableColumnNames(db, 'dive_data_sources');
   if (!columns.containsAll(const {

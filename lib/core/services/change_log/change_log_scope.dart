@@ -94,6 +94,10 @@ abstract final class ChangeLogScope {
   /// In a scope's zone, so a bulk action can tell it is part of one.
   static final _scopeKey = Object();
 
+  /// Set inside a [suppressed] body, so a suppression started there can
+  /// tell its caller's from one a job that died left in the shared row.
+  static final _suppressionKey = Object();
+
   /// The operation of the scope running in this zone.
   static String? get currentOperationId => Zone.current[_scopeKey] as String?;
 
@@ -237,16 +241,20 @@ abstract final class ChangeLogScope {
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
-    // Inside a live suppression, such as a library adoption running a data
-    // repair that silences its own writes (issue #5702), the outer one is
-    // left as it stands: ending it here would log the rest of its body.
-    final held = !await _isSuppressed(db) && await _suppress(db, lease);
+    // Inside the body of another suppression still in place, such as a
+    // library adoption running a data repair that silences its own writes
+    // (issue #5702), that one is left as it stands: ending it here would log
+    // the rest of its body. A lease a job that died left behind is no
+    // caller's, so it is taken over and ended as before.
+    final nested =
+        Zone.current[_suppressionKey] != null && await _isSuppressed(db);
+    final held = !nested && await _suppress(db, lease);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
     final T result;
     try {
-      result = await body();
+      result = await runZoned(body, zoneValues: {_suppressionKey: true});
     } catch (_) {
       renewal?.cancel();
       if (held) await _endSuppression(db);

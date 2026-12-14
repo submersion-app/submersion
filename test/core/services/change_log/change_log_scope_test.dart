@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -286,6 +287,59 @@ void main() {
       source: ChangeLogSource.system,
       recordSummary: false,
       body: () => _edit(db, 'Repaired'),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // A job killed mid-suppression leaves its lease live for up to an hour.
+  // The next suppression, a retried adoption say, is not inside it: it
+  // takes the lease over and ends it, or the log stays silent until the
+  // dead one lapses and then records the rest of the new job's body.
+  test('a lease left by a job that died is ended by the next', () async {
+    final hourAhead = DateTime.now()
+        .add(const Duration(hours: 1))
+        .millisecondsSinceEpoch;
+    await db.customStatement(
+      'UPDATE change_log_context SET suppressed_until = ?',
+      [hourAhead],
+    );
+
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Adopted'),
+    );
+    await _edit(db, 'After');
+
+    expect(await logEvents(db), hasLength(1));
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
+  // Work a suppressed body leaves running keeps its zone after the body
+  // returns; by then the suppression it sat in has ended.
+  test('a suppression run from an ended one holds its own', () async {
+    late Zone inner;
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'Library adopted',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () async => inner = Zone.current,
+    );
+
+    await inner.run(
+      () => ChangeLogScope.suppressed(
+        db,
+        label: 'repair',
+        source: ChangeLogSource.system,
+        recordSummary: false,
+        body: () => _edit(db, 'Repaired'),
+      ),
     );
     await _edit(db, 'After');
 

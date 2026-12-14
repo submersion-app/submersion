@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show TableUpdate, Value;
+import 'package:drift/drift.dart' show Value;
 import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
@@ -11,8 +11,6 @@ import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
-import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
@@ -25,6 +23,7 @@ import 'package:submersion/features/cylinder_passports/data/repositories/cylinde
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
+import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
 import 'package:submersion/features/dive_import/data/services/additional_computer_writer.dart';
 import 'package:submersion/features/dive_import/data/services/currency_restorer.dart';
 import 'package:submersion/features/dive_import/data/services/import_map_readers.dart';
@@ -3916,28 +3915,8 @@ class UddfEntityImporter {
     await settleTransmittersForDives(importedDiveIds);
 
     // A backup taken after a fill can hold a filled dive's planned start
-    // beside the computer's entry time (issue #5702). Its sources are back
-    // by now, so the v443 repair reads the dives as a peer's sync apply
-    // would, and this device keeps what every other one leaves. An importer
-    // driven by repositories with no database behind them has none to read.
-    final db = DatabaseService.instance.databaseOrNull;
-    try {
-      // Raw SQL, which Drift's streams do not see: tell open screens, as
-      // the sync apply does.
-      if (db != null &&
-          await repairDiveStartTimesUnlogged(db, diveIds: importedDiveIds) >
-              0) {
-        db.notifyUpdates({TableUpdate.onTable(db.dives)});
-      }
-    } catch (e, stackTrace) {
-      // The dives are written; losing this repair costs only their start,
-      // which the next sync apply touching them repairs, never the import.
-      _log.warning(
-        'Repairing imported dive starts failed (non-fatal)',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
+    // (issue #5702); its sources are back by now.
+    await repairImportedDiveStarts(importedDiveIds);
 
     return _DiveImportResult(
       count,
