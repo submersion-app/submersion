@@ -6,8 +6,9 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
   /// Key for capturing the profile chart as an image for PNG export
   final GlobalKey _profileChartExportKey = GlobalKey();
 
-  /// Key for capturing the entire dive details page as an image for PNG export
-  final GlobalKey _pageExportKey = GlobalKey();
+  /// Key for capturing the entire dive details page as an image for PNG
+  /// export, private content left out.
+  final GlobalKey<PrivateCaptureBoundaryState> _pageExportKey = GlobalKey();
 
   /// Whether an export is currently in progress
   bool _isExportingProfile = false;
@@ -215,7 +216,8 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
       ),
     );
 
-    if (action == null) return;
+    // Gone while the sheet was open: there is no page left to capture.
+    if (action == null || !mounted) return;
 
     _isExportingPage = true;
 
@@ -223,11 +225,13 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
       // Wait for the next frame to ensure the content is fully rendered
       await Future.delayed(const Duration(milliseconds: 100));
 
-      final boundary =
-          _pageExportKey.currentContext?.findRenderObject()
-              as RenderRepaintBoundary?;
+      // Capture at 2x resolution for better quality, drawn without the
+      // near-miss reports
+      final image = await _pageExportKey.currentState?.capture(
+        (boundary) => boundary.toImage(pixelRatio: 2.0),
+      );
 
-      if (boundary == null) {
+      if (image == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -238,8 +242,6 @@ mixin _DiveDetailPageExports on ConsumerState<DiveDetailPage> {
         return;
       }
 
-      // Capture at 2x resolution for better quality
-      final image = await boundary.toImage(pixelRatio: 2.0);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData == null) {

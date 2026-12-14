@@ -72878,4 +72878,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'Il caso peggiore lascia $left di gas principale per una risalita che ne richiede $need';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Quasi incidenti';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Quasi incidenti dell\'immersione, per categoria e gravità';
+
+  @override
+  String get diveIncidents_empty =>
+      'Nessun quasi incidente collegato a questa immersione.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Cosa ha contribuito';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Cosa aiuterebbe la prossima volta';
 }

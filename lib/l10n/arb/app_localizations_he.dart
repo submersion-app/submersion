@@ -71389,4 +71389,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'במקרה הגרוע ביותר נשאר $left גז ראשי לעלייה שדורשת $need';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'כמעט-תאונות';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'כמעט-תאונות בצלילה, לפי קטגוריה וחומרה';
+
+  @override
+  String get diveIncidents_empty => 'אין כמעט-תאונות המקושרות לצלילה זו.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'מה תרם';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 }

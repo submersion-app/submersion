@@ -20907,5 +20907,10 @@
   "plannerOverhead_issue_shortfallPair": "{minute}分での最悪の場合（ドナー：{donor}、相手：{receiver}）：リザーブを上回るのは{have}、ストレス下での脱出に必要なのは{need}",
   "plannerOverhead_issue_pastTurn": "プランはターン地点を超えています（{turn}分のうち{wayIn}）",
   "plannerOverhead_issue_blocked": "流れがチームのペースと同じかそれ以上の速さです：チームは進めません",
-  "plannerOverhead_issue_ascent": "最悪の場合、{need}が必要な浮上に対してバックガスは{left}しか残りません"
+  "plannerOverhead_issue_ascent": "最悪の場合、{need}が必要な浮上に対してバックガスは{left}しか残りません",
+  "diveDetailSection_incidents_name": "ヒヤリハット",
+  "diveDetailSection_incidents_description": "このダイブのヒヤリハット（カテゴリと深刻度別）",
+  "diveIncidents_empty": "このダイブに紐づくヒヤリハットはありません。",
+  "diveIncidents_contributingFactors": "要因",
+  "diveIncidents_lessonsLearned": "次回に役立つこと"
 }

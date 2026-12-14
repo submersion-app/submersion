@@ -72443,4 +72443,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'Het worstcasescenario laat $left hoofdgas over voor een opstijging die $need nodig heeft';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Bijna-ongevallen';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Bijna-ongevallen van de duik, per categorie en ernst';
+
+  @override
+  String get diveIncidents_empty =>
+      'Geen bijna-ongevallen gekoppeld aan deze duik.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Wat bijdroeg';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 }

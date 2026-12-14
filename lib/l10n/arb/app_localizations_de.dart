@@ -72727,4 +72727,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'Im schlimmsten Fall bleiben $left Rückengas für einen Aufstieg, der $need braucht';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Beinahe-Unfälle';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad';
+
+  @override
+  String get diveIncidents_empty =>
+      'Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Was beigetragen hat';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
 }

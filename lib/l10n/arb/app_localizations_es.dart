@@ -72915,4 +72915,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'El peor caso deja $left de gas principal para un ascenso que necesita $need';
   }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Casi incidentes';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Casi incidentes de la inmersión, por categoría y gravedad';
+
+  @override
+  String get diveIncidents_empty =>
+      'No hay casi incidentes vinculados a esta inmersión.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Qué contribuyó';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Qué ayudaría la próxima vez';
 }

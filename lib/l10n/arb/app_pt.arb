@@ -20908,5 +20908,10 @@
   "plannerOverhead_issue_shortfallPair": "Pior caso no minuto {minute}, doador {donor}, parceiro {receiver}: {have} acima da reserva, {need} necessários para a saída sob estresse",
   "plannerOverhead_issue_pastTurn": "O plano passa do ponto de retorno ({wayIn} de {turn} min)",
   "plannerOverhead_issue_blocked": "Uma corrente é tão rápida quanto o ritmo da equipe ou mais: a equipe não consegue avançar",
-  "plannerOverhead_issue_ascent": "O pior caso deixa {left} de gás principal para uma subida que precisa de {need}"
+  "plannerOverhead_issue_ascent": "O pior caso deixa {left} de gás principal para uma subida que precisa de {need}",
+  "diveDetailSection_incidents_name": "Quase acidentes",
+  "diveDetailSection_incidents_description": "Quase acidentes do mergulho, por categoria e gravidade",
+  "diveIncidents_empty": "Nenhum quase acidente ligado a este mergulho.",
+  "diveIncidents_contributingFactors": "O que contribuiu",
+  "diveIncidents_lessonsLearned": "O que ajudaria da próxima vez"
 }

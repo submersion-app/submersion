@@ -20908,5 +20908,10 @@
   "plannerOverhead_issue_shortfallPair": "Pire cas à la minute {minute}, donneur {donor}, partenaire {receiver} : {have} au-dessus de la réserve, {need} nécessaires pour la sortie sous stress",
   "plannerOverhead_issue_pastTurn": "Le plan dépasse le point de demi-tour ({wayIn} sur {turn} min)",
   "plannerOverhead_issue_blocked": "Un courant est aussi rapide que l'allure de l'équipe ou plus : l'équipe ne peut pas avancer",
-  "plannerOverhead_issue_ascent": "Le pire cas laisse {left} de gaz dorsal pour une remontée qui demande {need}"
+  "plannerOverhead_issue_ascent": "Le pire cas laisse {left} de gaz dorsal pour une remontée qui demande {need}",
+  "diveDetailSection_incidents_name": "Presque-accidents",
+  "diveDetailSection_incidents_description": "Presque-accidents de la plongée, par catégorie et gravité",
+  "diveIncidents_empty": "Aucun presque-accident lié à cette plongée.",
+  "diveIncidents_contributingFactors": "Ce qui a contribué",
+  "diveIncidents_lessonsLearned": "Ce qui aiderait la prochaine fois"
 }

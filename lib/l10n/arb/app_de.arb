@@ -21033,5 +21033,10 @@
   "plannerOverhead_issue_shortfallPair": "Schlimmster Fall bei Minute {minute}, Spender {donor}, Partner {receiver}: {have} über der Reserve, {need} nötig für den Rückweg unter Stress",
   "plannerOverhead_issue_pastTurn": "Der Plan geht über den Umkehrpunkt hinaus ({wayIn} von {turn} min)",
   "plannerOverhead_issue_blocked": "Eine Strömung ist so schnell wie das Team-Tempo oder schneller: Das Team kommt nicht voran",
-  "plannerOverhead_issue_ascent": "Im schlimmsten Fall bleiben {left} Rückengas für einen Aufstieg, der {need} braucht"
+  "plannerOverhead_issue_ascent": "Im schlimmsten Fall bleiben {left} Rückengas für einen Aufstieg, der {need} braucht",
+  "diveDetailSection_incidents_name": "Beinahe-Unfälle",
+  "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
+  "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
+  "diveIncidents_contributingFactors": "Was beigetragen hat",
+  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
 }

@@ -20908,5 +20908,10 @@
   "plannerOverhead_issue_shortfallPair": "המקרה הגרוע ביותר בדקה {minute}, תורם {donor}, שותף {receiver}: {have} מעל העתודה, נדרש {need} ליציאה בלחץ",
   "plannerOverhead_issue_pastTurn": "התוכנית חורגת מנקודת הפנייה ({wayIn} מתוך {turn} דקות)",
   "plannerOverhead_issue_blocked": "זרם מהיר כמו קצב הצוות או מהיר ממנו: הצוות לא יכול להתקדם",
-  "plannerOverhead_issue_ascent": "במקרה הגרוע ביותר נשאר {left} גז ראשי לעלייה שדורשת {need}"
+  "plannerOverhead_issue_ascent": "במקרה הגרוע ביותר נשאר {left} גז ראשי לעלייה שדורשת {need}",
+  "diveDetailSection_incidents_name": "כמעט-תאונות",
+  "diveDetailSection_incidents_description": "כמעט-תאונות בצלילה, לפי קטגוריה וחומרה",
+  "diveIncidents_empty": "אין כמעט-תאונות המקושרות לצלילה זו.",
+  "diveIncidents_contributingFactors": "מה תרם",
+  "diveIncidents_lessonsLearned": "מה יעזור בפעם הבאה"
 }

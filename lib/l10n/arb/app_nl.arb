@@ -20908,5 +20908,10 @@
   "plannerOverhead_issue_shortfallPair": "Worstcasescenario op minuut {minute}, donor {donor}, partner {receiver}: {have} boven de reserve, {need} nodig voor de uitweg onder stress",
   "plannerOverhead_issue_pastTurn": "Het plan gaat voorbij het keerpunt ({wayIn} van {turn} min)",
   "plannerOverhead_issue_blocked": "Een stroming is even snel als het teamtempo of sneller: het team kan niet vooruit komen",
-  "plannerOverhead_issue_ascent": "Het worstcasescenario laat {left} hoofdgas over voor een opstijging die {need} nodig heeft"
+  "plannerOverhead_issue_ascent": "Het worstcasescenario laat {left} hoofdgas over voor een opstijging die {need} nodig heeft",
+  "diveDetailSection_incidents_name": "Bijna-ongevallen",
+  "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
+  "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
+  "diveIncidents_contributingFactors": "Wat bijdroeg",
+  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
 }
