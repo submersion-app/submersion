@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'package:submersion/core/platform/host_platform.dart';
+
 /// Why the budget last stayed or moved, for a debug overlay.
 enum TileBudgetReason { start, memory, slow, headroom, hold }
 
@@ -23,7 +25,7 @@ class TileBudget {
   /// Budget for [memoryCeilingBytes] on this platform: a quarter of the
   /// physical memory on Android (read from /proc/meminfo), none elsewhere.
   static int? deviceCeiling() {
-    if (kIsWeb || !Platform.isAndroid) return null;
+    if (kIsWeb || !HostPlatform.isAndroid) return null;
     try {
       final line = File(
         '/proc/meminfo',
