@@ -19,7 +19,8 @@
    - a tank transmitter naming a disabled slot does the same, instead of
      failing the whole dive with "Invalid gas mix id";
    - a list with no slot turned on (a firmware that leaves offset 5 at 0)
-     lists every slot, as before, rather than none.
+     lists every slot, as before, rather than none; so does an OC list
+     whose only slot turned on is a diluent.
 
    The rest of the log is built here: a header record (sample interval at
    offset 10, dive mode at offset 13), the gas list, then depth records.
@@ -217,6 +218,24 @@ static void test_no_slot_turned_on_lists_every_slot(void) {
     printf("  PASS: no slot turned on lists every slot\n");
 }
 
+static void test_oc_list_with_only_a_diluent_on_lists_every_slot(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0 off */
+    put_gas(&log, 5, 0x15, 0, 1); /* DIL1 21/0 on  */
+    put_depth(&log, 2000);
+    put_depth(&log, 1900);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.21));
+    release(&dive);
+    printf("  PASS: OC list with only a diluent on lists every slot\n");
+}
+
 int main(void) {
     printf("test_halcyon_symbios_gas_config\n");
     test_oc_dive_keeps_only_the_enabled_gas();
@@ -224,5 +243,6 @@ int main(void) {
     test_switch_to_a_disabled_gas_brings_it_in();
     test_transmitter_on_a_disabled_gas_brings_it_in();
     test_no_slot_turned_on_lists_every_slot();
+    test_oc_list_with_only_a_diluent_on_lists_every_slot();
     return 0;
 }
