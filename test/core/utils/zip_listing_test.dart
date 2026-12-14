@@ -59,4 +59,22 @@ void main() {
     );
     expect(archive, isEmpty);
   });
+
+  test('marking links leaves member data alone', () {
+    // A stored member whose bytes hold the central directory signature, so
+    // a scan of the whole file would rewrite them.
+    final data = [0x50, 0x4B, 0x01, 0x02, ...List.filled(60, 0x41)];
+    final zip = ZipEncoder().encodeBytes(
+      Archive()..addFile(
+        ArchiveFile.bytes('dive.zxu', data)..compression = CompressionType.none,
+      ),
+    );
+
+    final entry = listZipMembers(
+      InputMemoryStream(markZipMembersAsUnixLinks(zip)),
+    ).single;
+
+    expect(entry.mode & 0xF000, 0xA000);
+    expect(entry.readBytes(), data);
+  });
 }
