@@ -186,6 +186,8 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
         // editor's once the role has loaded (issue #4713).
         if (_offersEditingFor(record.document, watch: true)) {
           openUnlockedOnce(record);
+        } else if (_libraryRoleSettled(record.document)) {
+          declineOpenUnlocked();
         }
         final shown = shownRecord(record);
         final doc = shown.document;
@@ -281,9 +283,23 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
   bool _offersEditingFor(Document doc, {bool watch = false}) =>
       !doc.isShared || _libraryEditable(doc, watch: watch);
 
-  /// Neither the unlock key nor an edit link unlocks a reader's page.
+  /// Whether [doc]'s library role has been read, so a page that offers no
+  /// editing is a reader's and not one still loading. Watched: `build`
+  /// only.
+  bool _libraryRoleSettled(Document doc) {
+    final siteId = doc.owner.id;
+    if (doc.owner.kind != DocumentOwnerKind.site || siteId == null) {
+      return true;
+    }
+    return !ref.watch(siteLibraryViewProvider(siteId)).isLoading;
+  }
+
+  /// Neither the unlock key nor an edit link unlocks a reader's page. An
+  /// open sitting keeps the editing keys (Save, Cancel) whatever the role
+  /// does meanwhile.
   @override
   bool get offersEditing {
+    if (isSittingOpen) return true;
     final doc = storedForUnlock?.document;
     return doc == null || _offersEditingFor(doc);
   }

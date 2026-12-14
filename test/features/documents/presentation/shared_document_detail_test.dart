@@ -120,6 +120,7 @@ void main() {
     WidgetTester t, {
     Size size = const Size(420, 900),
     bool openUnlocked = false,
+    VoidCallback? onSittingEnded,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -141,6 +142,7 @@ void main() {
           builder: (_, state) => DocumentDetailPage(
             documentId: state.pathParameters['id']!,
             openUnlocked: openUnlocked,
+            onSittingEnded: onSittingEnded,
           ),
         ),
       ],
@@ -194,11 +196,18 @@ void main() {
     testWidgets("opened unlocked, the ${editor ? "editor's" : "reader's"} page "
         "${editor ? 'unlocks' : 'stays locked'}", (t) async {
       await t.runAsync(() => seed(editor: editor));
-      await pump(t, openUnlocked: true);
+      var ended = 0;
+      await pump(t, openUnlocked: true, onSittingEnded: () => ended++);
+      // The reader's page has loaded, locked, rather than still loading.
+      if (!editor) {
+        expect(find.text('Shared with Brest Dive Club'), findsOneWidget);
+      }
       expect(
         find.byType(RecordEditBar),
         editor ? findsOneWidget : findsNothing,
       );
+      // A reader's pane is told at once, so it leaves edit mode.
+      expect(ended, editor ? 0 : 1);
     });
   }
 
