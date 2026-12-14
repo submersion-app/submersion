@@ -206,13 +206,18 @@ class PlanSavedTanksBar extends ConsumerWidget {
     DiveTank tank,
   ) async {
     final l10n = context.l10n;
+    final gasName = tank.gasMix.localizedName(l10n);
     final name = await showPlanNameDialog(
       context,
-      initialName: tank.name ?? tank.gasMix.localizedName(l10n),
+      initialName: tank.name ?? gasName,
       title: l10n.divePlanner_savedTanks_saveTitle,
       fieldLabel: l10n.divePlanner_savedTanks_nameField,
     );
     if (name == null || !context.mounted) return;
+    // An unnamed tank kept under the gas it was offered as stays unnamed, so
+    // the saved cylinder names its gas in the app language rather than
+    // keeping today's word for it (issue #5744).
+    final savedName = tank.name == null && name.trim() == gasName ? null : name;
 
     try {
       final repository = ref.read(cylinderConfigRepositoryProvider);
@@ -235,7 +240,9 @@ class PlanSavedTanksBar extends ConsumerWidget {
         divePlanFromState(ref.read(divePlanNotifierProvider)),
       );
       final captured = const TankConfigCapture().fromTanks(
-        tanks: [tank.copyWith(name: name, role: roles[tank.id] ?? tank.role)],
+        tanks: [
+          tank.copyWith(name: savedName, role: roles[tank.id] ?? tank.role),
+        ],
         configId: configId,
         // The repository mints ids for empty ones.
         newId: (_) => '',
