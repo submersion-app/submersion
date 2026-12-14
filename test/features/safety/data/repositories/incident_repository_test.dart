@@ -215,6 +215,90 @@ void main() {
     },
   );
 
+  test('applyIncidentChanges(whileOwnedBy:) writes only while the owner is '
+      'unchanged', () async {
+    await insertDiver('diver-1');
+    await insertDiver('diver-2');
+    final ids = <String?, String>{};
+    for (final owner in ['diver-1', 'diver-2', null]) {
+      ids[owner] = (await repo.createIncident(
+        occurredAt: when,
+        category: IncidentCategory.buoyancy,
+        severity: IncidentSeverity.minor,
+        narrative: 'Owned by $owner.',
+        diverId: owner,
+      )).id;
+    }
+    const serious = IncidentChanges(severity: IncidentSeverity.serious);
+    Future<IncidentSeverity?> severityOf(String? owner) async =>
+        (await repo.getIncidentById(ids[owner]!))?.severity;
+
+    // Read as diver-1's or nobody's, but another diver's or owned by now.
+    expect(
+      await repo.applyIncidentChanges(
+        ids['diver-2']!,
+        serious,
+        whileOwnedBy: (diverId: 'diver-1'),
+      ),
+      isFalse,
+    );
+    expect(
+      await repo.applyIncidentChanges(
+        ids[null]!,
+        serious,
+        whileOwnedBy: (diverId: 'diver-1'),
+      ),
+      isFalse,
+    );
+    expect(
+      await repo.applyIncidentChanges(
+        ids['diver-1']!,
+        serious,
+        whileOwnedBy: (diverId: null),
+      ),
+      isFalse,
+    );
+    for (final owner in ['diver-1', 'diver-2', null]) {
+      expect(await severityOf(owner), IncidentSeverity.minor);
+    }
+
+    expect(
+      await repo.applyIncidentChanges(
+        ids['diver-1']!,
+        serious,
+        whileOwnedBy: (diverId: 'diver-1'),
+      ),
+      isTrue,
+    );
+    expect(
+      await repo.applyIncidentChanges(
+        ids[null]!,
+        serious,
+        whileOwnedBy: (diverId: null),
+      ),
+      isTrue,
+    );
+    expect(await severityOf('diver-1'), IncidentSeverity.serious);
+    expect(await severityOf(null), IncidentSeverity.serious);
+    expect(await severityOf('diver-2'), IncidentSeverity.minor);
+  });
+
+  test('deleteIncident of a report already gone answers false and logs no '
+      'second tombstone', () async {
+    final incident = await repo.createIncident(
+      occurredAt: when,
+      category: IncidentCategory.buoyancy,
+      severity: IncidentSeverity.minor,
+      narrative: 'Deleted twice.',
+    );
+    expect(await repo.deleteIncident(incident.id), isTrue);
+    expect(await db.select(db.deletionLog).get(), hasLength(1));
+
+    expect(await repo.deleteIncident(incident.id), isFalse);
+    expect(await repo.deleteIncident('never-existed'), isFalse);
+    expect(await db.select(db.deletionLog).get(), hasLength(1));
+  });
+
   test('watchChanges emits when the incidents table changes', () async {
     final emissions = repo.watchChanges();
     final firstEmit = emissions.first;

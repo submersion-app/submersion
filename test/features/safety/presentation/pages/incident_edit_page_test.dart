@@ -47,6 +47,10 @@ class _FakeIncidentRepository extends IncidentRepository {
   /// a sync between the two.
   String? ownerAtDelete;
 
+  /// The owner Save's write finds, when it differs from what Save read:
+  /// a sync between the two.
+  String? ownerAtWrite;
+
   /// Whether the delete finds the report already deleted (by a sync, say)
   /// although the page's read just before found it.
   bool goneAtDelete = false;
@@ -92,10 +96,20 @@ class _FakeIncidentRepository extends IncidentRepository {
   }
 
   @override
-  Future<bool> applyIncidentChanges(String id, IncidentChanges changes) async {
+  Future<bool> applyIncidentChanges(
+    String id,
+    IncidentChanges changes, {
+    ({String? diverId})? whileOwnedBy,
+  }) async {
     if (writeError != null) throw writeError!;
+    if (result == null) return false;
+    if (whileOwnedBy case (
+      :final diverId,
+    ) when (ownerAtWrite ?? result?.diverId) != diverId) {
+      return false;
+    }
     this.changes = changes;
-    return result != null;
+    return true;
   }
 
   @override
@@ -587,6 +601,24 @@ void main() {
       // Gone either way: nothing left to keep, and nothing to say so about.
       expect(find.text('Near-miss report not found'), findsNothing);
       expect(find.text('LIST'), findsOneWidget);
+    });
+
+    testWidgets('a report taken over between Save\'s check and its write '
+        'is not written', (tester) async {
+      useTallSurface(tester);
+      final repo = _FakeIncidentRepository(
+        result: existingIncident(diverId: 'me'),
+      )..ownerAtWrite = 'other';
+      await tester.pumpWidget(page(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Equipment'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(RecordEditAction, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(repo.changes, isNull);
+      expect(find.text('Near-miss report not found'), findsOneWidget);
     });
 
     testWidgets('a report another diver owns by Save is not written', (

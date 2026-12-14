@@ -338,9 +338,14 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
     );
     // Owned as the page loaded it, but read again: one another diver's now
     // (taken over by a sync meanwhile) is left as it is, as a missing one.
+    // The owner just checked is checked again by the write itself.
     if (stored == null ||
         !_isOwnReport(stored, diverId) ||
-        !await repo.applyIncidentChanges(recordId, changes)) {
+        !await repo.applyIncidentChanges(
+          recordId,
+          changes,
+          whileOwnedBy: (diverId: stored.diverId),
+        )) {
       throw RecordSittingRefusal((l10n) => l10n.incidents_notFound);
     }
     // The incident rule reads each item's incidents, and a moved incident
