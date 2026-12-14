@@ -17460,6 +17460,7 @@
   "media_labels_statusNotAnalysed": "Non ancora analizzato",
   "media_labels_statusAnalysing": "Analisi in corso...",
   "media_labels_statusAnalysingPercent": "Analisi in corso, {percent}",
+  "media_labels_statusDownloadingPercent": "Download del video in corso, {percent}",
   "media_labels_statusFound": "{count, plural, =0{Niente trovato} =1{{count} trovato} other{{count} trovati}}",
   "media_labels_statusPartlyFound": "{count, plural, =0{Analizzato in parte, niente trovato} =1{Analizzato in parte, {count} trovato} other{Analizzato in parte, {count} trovati}}",
   "media_labels_buttonNotAnalysed": "Etichette delle specie: non analizzato",

@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/presentation/providers/label_prov
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 
 /// What the viewer's toolbar needs for the marine life labels action
 /// (issue #4825): what a tap does (null when [item] is not looked at on
@@ -43,13 +44,15 @@ marineLifeLabelsAction(
   GeoPoint? location, {
   bool Function()? showing,
 }) {
-  // A Lightroom-linked video is only its poster here, never scanned.
+  // A Lightroom-linked video is only its poster here, never scanned; an
+  // Immich one is downloaded for the scan where its key is.
   // Shown wherever results can be (issue #4876), analysed here or not.
   final applies =
       marineLifeLabelsShown &&
       (item.mediaType == MediaType.photo ||
           (item.mediaType == MediaType.video &&
-              item.sourceType != MediaSourceType.serviceConnector));
+              (item.sourceType != MediaSourceType.serviceConnector ||
+                  immichVideoScannable(ref, item))));
   final on = ref.watch(labelModeNotifierProvider) != LabelMode.off;
   if (!applies) {
     return (onPressed: null, on: on, ring: null, tone: null, status: null);
@@ -67,6 +70,10 @@ marineLifeLabelsAction(
   final progress = ref
       .watch(mediaIdentificationProgressProvider(item.id))
       .value;
+  // A photo service's video is downloaded for its scan first.
+  final downloading = item.sourceType == MediaSourceType.serviceConnector
+      ? ref.watch(scanVideoDownloadProgressProvider(item.id)).value
+      : null;
   final status = labelsButtonStatus(state: state, busy: busy ?? false);
   return (
     onPressed: (anchor) => unawaited(
@@ -79,8 +86,9 @@ marineLifeLabelsAction(
       ),
     ),
     on: on,
-    // A video fills its ring as it is scanned; a photo's spins.
-    ring: busy ?? false ? ToolbarRing(progress) : null,
+    // A video fills its ring as it is scanned (as it downloads, first, for
+    // one on a photo service); a photo's spins.
+    ring: busy ?? false ? ToolbarRing(downloading ?? progress) : null,
     tone: switch (status) {
       LabelsButtonStatus.notAnalysed => null,
       LabelsButtonStatus.analysing => ToolbarTone.active,
@@ -155,6 +163,9 @@ Future<void> showMarineLifeLabelsMenu(
     found: known.found,
     busy: ref.read(mediaIdentificationBusyProvider(item.id)).value ?? false,
     progress: ref.read(mediaIdentificationProgressProvider(item.id)).value,
+    downloading: item.sourceType == MediaSourceType.serviceConnector
+        ? ref.read(scanVideoDownloadProgressProvider(item.id)).value
+        : null,
   );
   final mode = ref.read(labelModeNotifierProvider);
   // Held now: the toolbar (and the ref with it) can go while the menu is
@@ -346,6 +357,10 @@ String _statusText(
   LabelsStatusLine.analysingPercent => l10n.media_labels_statusAnalysingPercent(
     scanPercentText(context, model.progress ?? 0),
   ),
+  LabelsStatusLine.downloadingPercent =>
+    l10n.media_labels_statusDownloadingPercent(
+      scanPercentText(context, model.progress ?? 0),
+    ),
   LabelsStatusLine.found => l10n.media_labels_statusFound(model.found),
   LabelsStatusLine.partlyFound => l10n.media_labels_statusPartlyFound(
     model.found,

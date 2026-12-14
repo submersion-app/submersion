@@ -93612,6 +93612,12 @@ abstract class AppLocalizations {
   /// **'Analysing, {percent}'**
   String media_labels_statusAnalysingPercent(String percent);
 
+  /// Labels menu status while a video kept on a photo service (Immich) downloads so it can be scanned for marine life; percent is how far the download has got, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the video, {percent}'**
+  String media_labels_statusDownloadingPercent(String percent);
+
   /// No description provided for @media_labels_statusFound.
   ///
   /// In en, this message translates to:

@@ -60917,6 +60917,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'جارٍ تنزيل الفيديو، $percent';
+  }
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

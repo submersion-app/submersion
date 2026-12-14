@@ -222,8 +222,18 @@ class ImmichApiClient {
 
   /// The original as a stream of bytes, for a file too big to hold in
   /// memory (a video being shared). Needs `asset.download`.
-  Future<Stream<List<int>>> originalStream(String id) async {
-    final request = _get(_uri('/assets/$id/original'))..headers.addAll(headers);
+  Future<Stream<List<int>>> originalStream(String id) async =>
+      (await _stream(_uri('/assets/$id/original'))).bytes;
+
+  /// The video at [playbackUri] as a stream of bytes, with its length when
+  /// the server gives one, for a scan that reads its frames from a file
+  /// here. Needs only `asset.view`.
+  Future<({Stream<List<int>> bytes, int? length})> playbackDownload(
+    String id,
+  ) => _stream(playbackUri(id));
+
+  Future<({Stream<List<int>> bytes, int? length})> _stream(Uri uri) async {
+    final request = _get(uri)..headers.addAll(headers);
     final http.StreamedResponse response;
     try {
       response = await _client.send(request).timeout(responseTimeout);
@@ -232,7 +242,9 @@ class ImmichApiClient {
     }
     final status = response.statusCode;
     final body = _paced(response.stream);
-    if (status >= 200 && status < 300) return body;
+    if (status >= 200 && status < 300) {
+      return (bytes: body, length: response.contentLength);
+    }
     try {
       await body.drain<void>();
     } on Object {

@@ -57512,6 +57512,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return '動画をダウンロード中（$percent）';
+  }
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
