@@ -55,6 +55,19 @@ class LakeMarker {
   final bool highlighted;
 }
 
+/// Asks a [LakeTerrainView] to fly its camera to a point of the lake.
+class LakeFlyRequests extends ChangeNotifier {
+  LakeOverlayPoint? _target;
+
+  /// The point of the last request.
+  LakeOverlayPoint? get target => _target;
+
+  void flyTo(LakeOverlayPoint point) {
+    _target = point;
+    notifyListeners();
+  }
+}
+
 /// Where the view stands: still starting, drawing, or unable to draw.
 enum LakeViewStatus { starting, ready, unsupported }
 
@@ -80,6 +93,7 @@ class LakeTerrainView extends StatefulWidget {
     required this.markerBuilder,
     this.onStatus,
     this.homeRequests,
+    this.flyRequests,
     this.paths = const [],
     this.showPaths = true,
     this.showWater = true,
@@ -102,6 +116,9 @@ class LakeTerrainView extends StatefulWidget {
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
+
+  /// Each request flies the camera to look at its point.
+  final LakeFlyRequests? flyRequests;
 
   final List<LakeOverlayPath> paths;
   final bool showPaths;
@@ -167,6 +184,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _applyControls();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
+    widget.flyRequests?.addListener(_fly);
     // A new view starts over, whatever the page saw from an earlier one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _status == LakeViewStatus.starting) {
@@ -249,8 +267,20 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   }
 
   void _goHome() {
+    _camera.stopFlight();
     final home = _camera.home;
     if (home != null) _camera.position = home.clone();
+  }
+
+  void _fly() {
+    final target = widget.flyRequests?.target;
+    if (target == null) return;
+    final (x, z) = _frame.toLocal(target.longitude, target.latitude);
+    _camera.flyTo(
+      vm.Vector3(x, -target.depthMeters * widget.exaggeration, z),
+      height: _focusHeight,
+      distance: _focusDistance,
+    );
   }
 
   Future<void> _start() async {
@@ -341,11 +371,16 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       old.homeRequests?.removeListener(_goHome);
       widget.homeRequests?.addListener(_goHome);
     }
+    if (old.flyRequests != widget.flyRequests) {
+      old.flyRequests?.removeListener(_fly);
+      widget.flyRequests?.addListener(_fly);
+    }
   }
 
   @override
   void dispose() {
     widget.homeRequests?.removeListener(_goHome);
+    widget.flyRequests?.removeListener(_fly);
     _paths?.dispose();
     _terrain?.dispose();
     _markerPositions.dispose();
@@ -355,6 +390,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   void _onTick(Duration elapsed, double dt) {
     final t = _terrain;
     if (t == null) return;
+    _camera.advanceFlight(dt);
     // Keep the camera over the lake and above the terrain.
     _camera.clampToBounds();
     final p = _camera.position;

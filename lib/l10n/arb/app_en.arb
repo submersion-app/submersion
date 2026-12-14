@@ -41823,5 +41823,7 @@
   "lakeMap_offline_cache_clearFailed": "Some lake tiles are in use and were not deleted. Close the lake map and try again.",
   "@lakeMap_offline_cache_clearFailed": {"description": "Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use"},
   "lakeMap_overlay_open": "{lake} in 3D",
-  "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}}
+  "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_action_sites": "Go to a dive site",
+  "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"}
 }

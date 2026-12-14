@@ -20834,5 +20834,6 @@
   "lakeMap_offline_outdated": "Copie hors ligne ancienne · mise à jour : {size}",
   "lakeMap_offline_update": "Mettre à jour la copie hors ligne",
   "lakeMap_offline_cache_clearFailed": "Certaines tuiles de lacs sont utilisées et n'ont pas été supprimées. Fermez la carte des lacs et réessayez.",
-  "lakeMap_overlay_open": "{lake} en 3D"
+  "lakeMap_overlay_open": "{lake} en 3D",
+  "lakeMap_action_sites": "Aller à un site de plongée"
 }

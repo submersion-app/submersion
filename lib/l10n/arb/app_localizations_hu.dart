@@ -72109,4 +72109,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake 3D-ben';
   }
+
+  @override
+  String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
 }

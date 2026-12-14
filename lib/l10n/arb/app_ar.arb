@@ -20834,5 +20834,6 @@
   "lakeMap_offline_outdated": "نسخة دون اتصال أقدم · تحديث: {size}",
   "lakeMap_offline_update": "تحديث النسخة دون اتصال",
   "lakeMap_offline_cache_clearFailed": "بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.",
-  "lakeMap_overlay_open": "{lake} ثلاثي الأبعاد"
+  "lakeMap_overlay_open": "{lake} ثلاثي الأبعاد",
+  "lakeMap_action_sites": "الانتقال إلى موقع غوص"
 }

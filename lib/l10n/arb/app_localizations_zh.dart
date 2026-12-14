@@ -68003,4 +68003,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake 3D 视图';
   }
+
+  @override
+  String get lakeMap_action_sites => '前往潜水点';
 }

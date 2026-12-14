@@ -69549,4 +69549,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lakeを3Dで';
   }
+
+  @override
+  String get lakeMap_action_sites => 'ダイビングサイトへ移動';
 }

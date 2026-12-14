@@ -20834,5 +20834,6 @@
   "lakeMap_offline_outdated": "Copia offline meno recente · aggiornamento: {size}",
   "lakeMap_offline_update": "Aggiorna la copia offline",
   "lakeMap_offline_cache_clearFailed": "Alcune tessere dei laghi sono in uso e non sono state eliminate. Chiudi la mappa dei laghi e riprova.",
-  "lakeMap_overlay_open": "Vedi {lake} in 3D"
+  "lakeMap_overlay_open": "Vedi {lake} in 3D",
+  "lakeMap_action_sites": "Vai a un sito di immersione"
 }

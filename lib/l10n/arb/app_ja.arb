@@ -20833,5 +20833,6 @@
   "lakeMap_offline_outdated": "古いオフラインコピー · 更新: {size}",
   "lakeMap_offline_update": "オフラインコピーを更新",
   "lakeMap_offline_cache_clearFailed": "使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。",
-  "lakeMap_overlay_open": "{lake}を3Dで"
+  "lakeMap_overlay_open": "{lake}を3Dで",
+  "lakeMap_action_sites": "ダイビングサイトへ移動"
 }

@@ -71069,4 +71069,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake בתלת-ממד';
   }
+
+  @override
+  String get lakeMap_action_sites => 'מעבר לאתר צלילה';
 }

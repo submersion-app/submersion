@@ -20834,5 +20834,6 @@
   "lakeMap_offline_outdated": "较旧的离线副本 · 更新：{size}",
   "lakeMap_offline_update": "更新离线副本",
   "lakeMap_offline_cache_clearFailed": "部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。",
-  "lakeMap_overlay_open": "{lake} 3D 视图"
+  "lakeMap_overlay_open": "{lake} 3D 视图",
+  "lakeMap_action_sites": "前往潜水点"
 }

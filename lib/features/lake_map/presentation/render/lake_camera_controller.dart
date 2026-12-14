@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/features/lake_map/presentation/render/lake_flight.dart';
+
 /// The 3D lake map's camera: a [FlyCameraController] with map-like touch and
 /// wheel input on top of the keyboard. One finger (left mouse button) looks
 /// around, a pinch (mouse wheel) moves towards the point between the fingers
@@ -40,8 +42,68 @@ class LakeCameraController extends FlyCameraController {
   Offset _oriented(Offset d) =>
       Offset(invertX ? -d.dx : d.dx, invertY ? -d.dy : d.dy);
 
+  LakeFlight? _flight;
+
+  /// The pose the last flight step set, to turn by the difference only.
+  LakePose? _flightPose;
+
+  /// Whether a [flyTo] flight is under way.
+  bool get flying => _flight != null;
+
+  /// Flies to look at local point [target] from [distance] metres back along
+  /// the current heading and [height] metres above the water surface. Any
+  /// input takes the camera back from the flight.
+  void flyTo(vm.Vector3 target, {double height = 160, double distance = 320}) {
+    final f = forward;
+    final yaw = math.atan2(-f.x, -f.z);
+    final pitch = math.asin(f.y.clamp(-1.0, 1.0));
+    final heading = vm.Vector3(f.x, 0, f.z);
+    if (heading.length2 < 1e-9) {
+      heading.setValues(-math.sin(yaw), 0, -math.cos(yaw));
+    }
+    heading.normalize();
+    final end = target - heading * distance
+      ..y = height;
+    final from = (position: position, yaw: yaw, pitch: pitch);
+    _flightPose = from;
+    _flight = LakeFlight(
+      from: from,
+      to: (
+        position: end,
+        yaw: yaw,
+        pitch: -math.atan2(height - target.y, distance),
+      ),
+    );
+  }
+
+  /// Moves the camera along the flight by [dt] seconds; call once per frame
+  /// before [update]. False when no flight is under way.
+  bool advanceFlight(double dt) {
+    final flight = _flight;
+    final last = _flightPose;
+    if (flight == null || last == null) return false;
+    final pose = flight.step(dt);
+    position = pose.position;
+    look(
+      Offset(
+        (pose.yaw - last.yaw) / lookSensitivity,
+        -(pose.pitch - last.pitch) / lookSensitivity,
+      ),
+    );
+    _flightPose = pose;
+    if (flight.done) stopFlight();
+    return true;
+  }
+
+  /// Ends a flight where it is, for input or another camera move.
+  void stopFlight() {
+    _flight = null;
+    _flightPose = null;
+  }
+
   @override
   void handleDragUpdate(Offset delta) {
+    stopFlight();
     if (!grabPan) {
       super.handleDragUpdate(_oriented(delta));
       return;
@@ -236,6 +298,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   void handleScaleUpdate(double scaleFactor, Offset focalDelta) {
+    stopFlight();
     if (rotating) return;
     if (scaleFactor > 0 && scaleFactor != 1.0) {
       // Spread (factor > 1) moves towards the point between the fingers,
@@ -259,6 +322,7 @@ class LakeCameraController extends FlyCameraController {
   /// its view turns with it, so the spot stays under the fingers.
   void rotateMap(double screenAngle) {
     if (screenAngle == 0 || !screenAngle.isFinite) return;
+    stopFlight();
     // Content follows the fingers: a clockwise turn on screen turns the
     // view to the left.
     final d = -screenAngle;
@@ -309,6 +373,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   bool handleKeyEvent(KeyEvent event) {
+    if (event is KeyDownEvent) stopFlight();
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {
@@ -321,6 +386,7 @@ class LakeCameraController extends FlyCameraController {
   @override
   void handleScroll(double scrollDelta) {
     if (!scrollZooms && !zoomModifierHeld()) return;
+    stopFlight();
     position =
         position +
         rayThrough(zoomFocus) * (-scrollDelta / 100 * _grabDistance() * 0.3);

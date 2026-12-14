@@ -72556,4 +72556,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return 'Vedi $lake in 3D';
   }
+
+  @override
+  String get lakeMap_action_sites => 'Vai a un sito di immersione';
 }

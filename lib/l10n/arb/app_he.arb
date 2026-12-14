@@ -20834,5 +20834,6 @@
   "lakeMap_offline_outdated": "עותק לא מקוון ישן · עדכון: {size}",
   "lakeMap_offline_update": "עדכון העותק הלא מקוון",
   "lakeMap_offline_cache_clearFailed": "חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.",
-  "lakeMap_overlay_open": "{lake} בתלת-ממד"
+  "lakeMap_overlay_open": "{lake} בתלת-ממד",
+  "lakeMap_action_sites": "מעבר לאתר צלילה"
 }

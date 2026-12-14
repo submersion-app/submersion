@@ -20959,5 +20959,6 @@
   "lakeMap_offline_outdated": "Ältere Offline-Kopie · Update: {size}",
   "lakeMap_offline_update": "Offline-Kopie aktualisieren",
   "lakeMap_offline_cache_clearFailed": "Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schließe die Seekarte und versuche es erneut.",
-  "lakeMap_overlay_open": "{lake} in 3D ansehen"
+  "lakeMap_overlay_open": "{lake} in 3D ansehen",
+  "lakeMap_action_sites": "Zu einem Tauchplatz fliegen"
 }

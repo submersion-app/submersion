@@ -73724,4 +73724,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake ثلاثي الأبعاد';
   }
+
+  @override
+  String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
 }
