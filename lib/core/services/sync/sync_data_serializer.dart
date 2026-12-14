@@ -3756,8 +3756,8 @@ class SyncDataSerializer {
     }
     // The owner this row may be names an old owner column an earlier apply
     // kept, which no hold writes back where the column has no foreign key
-    // (issue #5719).
-    await foldArrivedLegacyOwners(_db);
+    // (issue #5719). Reads only the columns this row's type can settle.
+    await foldArrivedLegacyOwners(_db, writtenEntityType: entityType);
     await _rederivePeerValues(writtenEntityType: entityType);
   }
 

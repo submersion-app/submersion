@@ -304,6 +304,55 @@ void main() {
       },
     );
 
+    // Adopt applies the restored library while the replaced one's
+    // tombstones are still in the log. A trip deleted here that the
+    // restore brings back, after the rows filed under it, keeps them.
+    test('adopting past a stale trip tombstone keeps the filing', () async {
+      final base = await baseFile(
+        SyncData(
+          divers: [(await serializer.fetchRecord('divers', 'diver'))!],
+          trips: [(await serializer.fetchRecord('trips', 't1'))!],
+          media: [
+            await legacyRow('media', 'm1', {'tripId': 't1'}),
+          ],
+          documents: [
+            await legacyRow('documents', 'x1', {'tripId': 't1'}),
+          ],
+        ),
+      );
+      await SyncRepository().logDeletion(entityType: 'trips', recordId: 't1');
+
+      await buildService().debugAdoptStreaming([base], [9000], const []);
+
+      expect(await rows('SELECT id FROM media_owner_links'), [
+        {'id': mediaOwnerLinkId('m1', 'trip', 't1')},
+      ]);
+      expect(await rows('SELECT id FROM document_owner_links'), [
+        {'id': documentOwnerLinkId('x1', 'trip', 't1')},
+      ]);
+    });
+
+    // A trip this device's log says was deleted, and no apply brings back,
+    // will not arrive: the column it names goes at the end of the apply.
+    test('a column naming a deleted trip is cleared after the apply', () async {
+      await SyncRepository().logDeletion(entityType: 'trips', recordId: 'gone');
+
+      await buildService().debugApplyPayload(
+        payloadOf(
+          SyncData(
+            documents: [
+              await legacyRow('documents', 'x1', {'tripId': 'gone'}),
+            ],
+          ),
+        ),
+      );
+
+      expect(await rows('SELECT id FROM document_owner_links'), isEmpty);
+      expect(await rows('SELECT trip_id FROM documents'), [
+        {'trip_id': null},
+      ]);
+    });
+
     // An owner the apply does not bring is not kept dangling: the repair
     // holds it, and writes it back once the owner arrives.
     test(

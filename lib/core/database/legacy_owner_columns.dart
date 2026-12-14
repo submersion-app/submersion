@@ -69,8 +69,11 @@ const List<_Fold> _folds = [
 ///   re-sends the column;
 /// - an owner that does not exist makes no link, and its column is kept:
 ///   a sync apply can write the item before its owner, and
-///   [foldArrivedLegacyOwners] folds it once the owner is there. An owner
-///   the deletion log names will not come, so its column is cleared;
+///   [foldArrivedLegacyOwners] folds it once the owner is there, or clears
+///   it once the deletion log says the owner is gone. The trigger reads no
+///   owner tombstone itself: adopt applies its rows while the replaced
+///   library's tombstones are still logged, and an owner the restore
+///   brings back lands after the rows filed under it;
 /// - a new link has no hlc, so the next sync's HLC backfill publishes it.
 ///
 /// Idempotent: a trigger whose body differs from this build's is replaced,
@@ -84,14 +87,14 @@ Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
     final present = await _presentColumns(db, fold);
     if (present.isEmpty) continue;
     final body = _triggerBody(fold, present);
-    // Only a column whose owner is settled starts a fold. The change log
-    // turns recursive triggers on, so the clear below fires these triggers
-    // again, and a kept column must not start the fold over.
+    // Only a column whose owner exists starts a fold. The change log turns
+    // recursive triggers on, so the clear below fires these triggers again,
+    // and a kept column must not start the fold over.
     final when = present
         .map(
           (c) =>
               '(NEW.${c.column} IS NOT NULL AND '
-              '${_ownerSettled(c, 'NEW.${c.column}')})',
+              '${_ownerExists(c, 'NEW.${c.column}')})',
         )
         .join(' OR ');
     await _replaceTrigger(
@@ -139,21 +142,22 @@ Future<void> _replaceTrigger(
 /// A column with a foreign key whose owner does not exist is cleared in the
 /// same statement, since it would fail the immediate check. One without a
 /// key (`media.equipment_id`, `trip_id` and `dive_center_id` on an install
-/// that added them by ALTER TABLE) is kept: no repair holds it, so the
-/// apply that brings its owner folds it, after any number of opens (issue
-/// #5719). Returns how many links it created.
+/// that added them by ALTER TABLE) is kept unless the deletion log says its
+/// owner is gone: no repair holds it, so the apply that brings its owner
+/// folds it, after any number of opens (issue #5719). Returns how many links
+/// it created.
 Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
   await assertLegacyOwnerTriggers(db);
   final keyed = {
     for (final fold in _folds) fold.itemTable: await _keyedColumns(db, fold),
   };
-  return _refold(
-    db,
-    (fold, c) => keyed[fold.itemTable]!.contains(c.column)
-        ? 'CASE WHEN ${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
+  return _refold(db, (fold, c) {
+    final column = '${fold.itemTable}.${c.column}';
+    return keyed[fold.itemTable]!.contains(c.column)
+        ? 'CASE WHEN ${_ownerExists(c, column)} '
               'THEN ${c.column} ELSE NULL END'
-        : c.column,
-  );
+        : _keptUnlessDeleted(c, column);
+  });
 }
 
 /// The columns of [fold]'s item table that have a foreign key.
@@ -165,32 +169,53 @@ Future<Set<String>> _keyedColumns(AppDatabase db, _Fold fold) async => {
     r.read<String>('from'),
 };
 
-/// Folds the old owner columns still set whose owner now exists (issue
-/// #5719). A sync apply writes a peer's rows in the order its payload lists
-/// them, and that order puts `media` and `documents` before trips, courses
-/// and dive centers, so the trigger saw no owner and kept the column. Run
-/// after every batch apply, inside its deferred foreign keys and before its
-/// repair holds what is still missing; a held column the repair writes back
-/// fires the trigger itself. A per-row conflict resolution needs none: its
-/// one row's owner is there, and folded, or missing, and held. Cheap once
-/// every column is empty, as on a fleet past v433. Returns how many links
-/// it created.
-Future<int> foldArrivedLegacyOwners(AppDatabase db) =>
-    _refold(db, (_, c) => c.column, onlyIfSet: true);
+/// Settles the old owner columns an apply kept (issue #5719): folds each
+/// whose owner now exists, and clears each whose owner the deletion log
+/// says is gone. A sync apply writes a peer's rows in the order its payload
+/// lists them, which puts `media` and `documents` before trips, courses and
+/// dive centers, so the trigger saw no owner and kept the column.
+///
+/// Run inside an apply's deferred foreign keys, once its rows have landed:
+/// after a batch apply, before its repair holds what is still missing (a
+/// held column the repair writes back fires the trigger itself), and after
+/// a conflict resolution writes one row, since a column with no foreign key
+/// has no hold to write it back. [writtenEntityType] names that one row's
+/// type, and only the columns it can settle are read: a row of an owner
+/// table settles the columns naming that kind, a media or document row its
+/// own columns, and any other row none. Each column is probed by its own
+/// index, so a long list of conflicts reads no whole table per row. Returns
+/// how many links it created.
+Future<int> foldArrivedLegacyOwners(
+  AppDatabase db, {
+  String? writtenEntityType,
+}) => _refold(
+  db,
+  (fold, c) => _keptUnlessDeleted(c, '${fold.itemTable}.${c.column}'),
+  onlyIfSet: true,
+  include: writtenEntityType == null
+      ? null
+      : (fold, c) =>
+            writtenEntityType == fold.itemTable ||
+            writtenEntityType == _ownerEntityTypes[c.table],
+);
 
 /// Sets each old owner column still set to [value], which fires the
-/// triggers, and counts the links that made.
-/// With [onlyIfSet], a table with no column set is skipped before the
-/// schema reads and link counts.
+/// triggers, and counts the links that made. [include] narrows the columns
+/// read and written. With [onlyIfSet], a table with none of them set is
+/// skipped before the schema reads and link counts.
 Future<int> _refold(
   AppDatabase db,
   String Function(_Fold fold, LegacyOwnerColumn c) value, {
   bool onlyIfSet = false,
+  bool Function(_Fold fold, LegacyOwnerColumn c)? include,
 }) async {
   var created = 0;
   for (final fold in _folds) {
-    if (onlyIfSet && !await _anyColumnSet(db, fold)) continue;
-    final present = await _presentColumns(db, fold);
+    bool wanted(LegacyOwnerColumn c) => include?.call(fold, c) ?? true;
+    final columns = fold.columns.where(wanted).toList();
+    if (columns.isEmpty) continue;
+    if (onlyIfSet && !await _anyColumnSet(db, fold, columns)) continue;
+    final present = (await _presentColumns(db, fold)).where(wanted).toList();
     if (present.isEmpty) continue;
     final before = await _count(db, fold.linkTable);
     await db.customStatement(
@@ -203,18 +228,25 @@ Future<int> _refold(
   return created;
 }
 
-/// Whether any row of [fold]'s item table has an old owner column set.
-/// Reads the columns this build declares, which a full schema has; a
-/// partial one without them reads as set and goes on to [_presentColumns].
-Future<bool> _anyColumnSet(AppDatabase db, _Fold fold) async {
+/// Whether any row of [fold]'s item table has one of [columns] set. One
+/// probe per column, so each reads that column's index; ORed together in
+/// one WHERE they read the whole table. A partial schema without one of
+/// [columns] reads as set and goes on to [_presentColumns].
+Future<bool> _anyColumnSet(
+  AppDatabase db,
+  _Fold fold,
+  List<LegacyOwnerColumn> columns,
+) async {
+  final probes = [
+    for (final c in columns)
+      'EXISTS (SELECT 1 FROM ${fold.itemTable} '
+          'WHERE ${c.column} IS NOT NULL)',
+  ];
   try {
     final row = await db
-        .customSelect(
-          'SELECT 1 FROM ${fold.itemTable} '
-          'WHERE ${_anySet(fold.columns)} LIMIT 1',
-        )
-        .getSingleOrNull();
-    return row != null;
+        .customSelect('SELECT ${probes.join(' OR ')} AS any_set')
+        .getSingle();
+    return row.read<int>('any_set') != 0;
   } on Exception {
     return true;
   }
@@ -229,15 +261,16 @@ String _anySet(List<LegacyOwnerColumn> present) =>
 String _ownerExists(LegacyOwnerColumn c, String ownerId) =>
     'EXISTS (SELECT 1 FROM ${c.table} WHERE ${c.table}.id = $ownerId)';
 
-/// Whether nothing is left to wait for on the [c] owner [ownerId] names:
-/// it exists, or some device deleted it and it will never arrive. The
-/// column of a settled owner is cleared; only a pending one is kept, as
-/// the foreign-key repair drops a hold on a tombstoned parent. A column
-/// with no foreign key has no other repair to clear it.
-String _ownerSettled(LegacyOwnerColumn c, String ownerId) =>
-    '(${_ownerExists(c, ownerId)} OR EXISTS (SELECT 1 FROM deletion_log '
-    "WHERE deletion_log.entity_type = '${_ownerEntityTypes[c.table]!}' "
-    'AND deletion_log.record_id = $ownerId))';
+/// [column] as it stands, or null when its owner is gone for good: not
+/// here, and the deletion log says some device deleted it. Read only once
+/// an apply's rows have landed, so an owner the apply brought back counts
+/// as here whatever an older tombstone says. The foreign-key repair drops
+/// a hold on a tombstoned parent the same way; a column with no foreign
+/// key has only this to clear it.
+String _keptUnlessDeleted(LegacyOwnerColumn c, String column) =>
+    'CASE WHEN NOT ${_ownerExists(c, column)} AND EXISTS (SELECT 1 FROM '
+    "deletion_log WHERE deletion_log.entity_type = '${_ownerEntityTypes[c.table]!}' "
+    'AND deletion_log.record_id = $column) THEN NULL ELSE ${c.column} END';
 
 /// The sync entity type of each owner table, as the deletion log names it.
 const Map<String, String> _ownerEntityTypes = {
@@ -268,12 +301,12 @@ String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
             "WHERE entity_type = '${fold.entityType}' AND record_id = $id);";
       }(),
   ];
-  // A column whose owner is not here yet, and not deleted, is kept for
+  // A column whose owner is not here yet is kept for
   // [foldArrivedLegacyOwners].
   final cleared = [
     for (final c in present)
       '${c.column} = CASE WHEN '
-          '${_ownerSettled(c, '${fold.itemTable}.${c.column}')} '
+          '${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
           'THEN NULL ELSE ${c.column} END',
   ];
   final clear =
