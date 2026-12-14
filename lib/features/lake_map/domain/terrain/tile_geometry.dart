@@ -77,6 +77,10 @@ class LocalFrame {
     return (TileId(zoom, tx, ty), fx - tx, fy - ty);
   }
 
+  /// Local (x east, z north) of a WGS84 point.
+  (double, double) toLocal(double lon, double lat) =>
+      ((lonToMercX(lon) - mercX0) * scale, (latToMercY(lat) - mercY0) * scale);
+
   /// Local (x, z) of a tile's centre.
   (double, double) tileCenter(TileId t) {
     final (x, z) = tileNorthWest(t);

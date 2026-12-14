@@ -20787,5 +20787,19 @@
   "transmitters_onConfiguration": "Configuré par les configurations de blocs",
   "transmitters_field_onConfiguration": "Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d'après la configuration qui correspond à la plongée, et non d'après les réglages ci-dessous.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Choisissez une configuration de blocs",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n'a donc préparé leurs blocs. Ouvrez les blocs d'une plongée et utilisez Appliquer une configuration."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n'a donc préparé leurs blocs. Ouvrez les blocs d'une plongée et utilisez Appliquer une configuration.",
+  "lakeMap_title": "Carte 3D du lac",
+  "lakeMap_action_open": "Carte 3D du lac",
+  "lakeMap_lakes_title": "Lacs en 3D",
+  "lakeMap_action_home": "Revenir à la vue de départ",
+  "lakeMap_controls_title": "Commandes",
+  "lakeMap_controls_help": "Un doigt regarde autour, un pincement zoome vers les doigts, deux doigts déplacent la carte et tourner deux doigts la fait pivoter. À la souris, le bouton gauche regarde autour, la molette zoome et le bouton du milieu déplace la carte ; W, A, S, D, Q et E font voler.",
+  "lakeMap_controls_invertX": "Inverser gauche et droite en regardant",
+  "lakeMap_controls_invertY": "Inverser haut et bas en regardant",
+  "lakeMap_controls_invertGrab": "Inverser le déplacement de la carte",
+  "lakeMap_legend_deeper": "{depth}+",
+  "lakeMap_attribution": "Données de profondeur : {sources}",
+  "lakeMap_error_load": "Le lac n'a pas pu être chargé. Vérifiez la connexion et réessayez.",
+  "lakeMap_error_noPack": "Aucune donnée de lac disponible.",
+  "lakeMap_error_unsupported": "Cet appareil ne peut pas afficher la carte 3D du lac."
 }

@@ -20787,5 +20787,19 @@
   "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
   "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "اختر إعداد الأسطوانات",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.",
+  "lakeMap_title": "خريطة البحيرة ثلاثية الأبعاد",
+  "lakeMap_action_open": "خريطة البحيرة ثلاثية الأبعاد",
+  "lakeMap_lakes_title": "البحيرات ثلاثية الأبعاد",
+  "lakeMap_action_home": "العودة إلى العرض الأولي",
+  "lakeMap_controls_title": "عناصر التحكم",
+  "lakeMap_controls_help": "إصبع واحد للنظر حولك، والقرص للتكبير نحو الأصابع، وإصبعان لسحب الخريطة، وتدوير إصبعين لتدويرها. بالفأرة: الزر الأيسر للنظر حولك، والعجلة للتكبير، والزر الأوسط لسحب الخريطة؛ والمفاتيح W وA وS وD وQ وE للطيران.",
+  "lakeMap_controls_invertX": "عكس اليسار واليمين عند النظر",
+  "lakeMap_controls_invertY": "عكس الأعلى والأسفل عند النظر",
+  "lakeMap_controls_invertGrab": "عكس سحب الخريطة",
+  "lakeMap_legend_deeper": "{depth}+",
+  "lakeMap_attribution": "بيانات العمق: {sources}",
+  "lakeMap_error_load": "تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.",
+  "lakeMap_error_noPack": "لا تتوفر بيانات للبحيرة.",
+  "lakeMap_error_unsupported": "لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد."
 }

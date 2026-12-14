@@ -20787,5 +20787,19 @@
   "transmitters_onConfiguration": "Ingesteld via flesconfiguraties",
   "transmitters_field_onConfiguration": "Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Kies een flesconfiguratie",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.",
+  "lakeMap_title": "3D-meerkaart",
+  "lakeMap_action_open": "3D-meerkaart",
+  "lakeMap_lakes_title": "Meren in 3D",
+  "lakeMap_action_home": "Terug naar het startbeeld",
+  "lakeMap_controls_title": "Bediening",
+  "lakeMap_controls_help": "Eén vinger kijkt rond, knijpen zoomt naar de vingers toe, twee vingers slepen de kaart en twee vingers draaien draait hem. Met een muis kijkt de linkerknop rond, zoomt het wiel en sleept de middelste knop de kaart; W, A, S, D, Q en E vliegen.",
+  "lakeMap_controls_invertX": "Links en rechts omkeren bij rondkijken",
+  "lakeMap_controls_invertY": "Boven en onder omkeren bij rondkijken",
+  "lakeMap_controls_invertGrab": "Slepen van de kaart omkeren",
+  "lakeMap_legend_deeper": "{depth}+",
+  "lakeMap_attribution": "Dieptegegevens: {sources}",
+  "lakeMap_error_load": "Het meer kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
+  "lakeMap_error_noPack": "Geen meergegevens beschikbaar.",
+  "lakeMap_error_unsupported": "Dit apparaat kan de 3D-meerkaart niet weergeven."
 }

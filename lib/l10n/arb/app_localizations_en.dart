@@ -71285,4 +71285,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
+
+  @override
+  String get lakeMap_title => '3D lake map';
+
+  @override
+  String get lakeMap_action_open => '3D lake map';
+
+  @override
+  String get lakeMap_lakes_title => 'Lakes in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Back to the start view';
+
+  @override
+  String get lakeMap_controls_title => 'Controls';
+
+  @override
+  String get lakeMap_controls_help =>
+      'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Reverse left and right when looking';
+
+  @override
+  String get lakeMap_controls_invertY => 'Reverse up and down when looking';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Reverse dragging the map';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Depth data: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'The lake could not be loaded. Check the connection and try again.';
+
+  @override
+  String get lakeMap_error_noPack => 'No lake data is available.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'This device cannot draw the 3D lake map.';
 }

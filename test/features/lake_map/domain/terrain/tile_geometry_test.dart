@@ -50,4 +50,14 @@ void main() {
     expect(world.every((t) => t.x >= 0 && t.x < 4), isTrue);
     expect(world.every((t) => t.y >= 0 && t.y < 4), isTrue);
   });
+
+  test('toLocal puts the reference point at the origin, east and north up', () {
+    final frame = LocalFrame(8.3, 47.0);
+    final (x0, z0) = frame.toLocal(8.3, 47.0);
+    expect(x0, closeTo(0, 1e-6));
+    expect(z0, closeTo(0, 1e-6));
+    final (x, z) = frame.toLocal(8.31, 47.01);
+    expect(x, closeTo(760, 15)); // 0.01 degrees east at 47 N
+    expect(z, closeTo(1112, 15)); // 0.01 degrees north
+  });
 }

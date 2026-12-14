@@ -69385,4 +69385,51 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+
+  @override
+  String get lakeMap_title => '3D湖マップ';
+
+  @override
+  String get lakeMap_action_open => '3D湖マップ';
+
+  @override
+  String get lakeMap_lakes_title => '3Dで見る湖';
+
+  @override
+  String get lakeMap_action_home => '開始ビューに戻る';
+
+  @override
+  String get lakeMap_controls_title => '操作';
+
+  @override
+  String get lakeMap_controls_help =>
+      '1本指で見回し、ピンチで指の方向へズーム、2本指でマップをドラッグ、2本指を回すとマップが回転します。マウスでは左ボタンで見回し、ホイールでズーム、中ボタンでマップをドラッグします。W、A、S、D、Q、Eで飛行します。';
+
+  @override
+  String get lakeMap_controls_invertX => '見回すときの左右を反転';
+
+  @override
+  String get lakeMap_controls_invertY => '見回すときの上下を反転';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'マップのドラッグを反転';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return '水深データ: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load => '湖を読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
+
+  @override
+  String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
 }

@@ -72518,4 +72518,55 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get lakeMap_title => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_action_open => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_lakes_title => 'Lacs en 3D';
+
+  @override
+  String get lakeMap_action_home => 'Revenir à la vue de départ';
+
+  @override
+  String get lakeMap_controls_title => 'Commandes';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un doigt regarde autour, un pincement zoome vers les doigts, deux doigts déplacent la carte et tourner deux doigts la fait pivoter. À la souris, le bouton gauche regarde autour, la molette zoome et le bouton du milieu déplace la carte ; W, A, S, D, Q et E font voler.';
+
+  @override
+  String get lakeMap_controls_invertX =>
+      'Inverser gauche et droite en regardant';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverser haut et bas en regardant';
+
+  @override
+  String get lakeMap_controls_invertGrab =>
+      'Inverser le déplacement de la carte';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Données de profondeur : $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Le lac n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Cet appareil ne peut pas afficher la carte 3D du lac.';
 }

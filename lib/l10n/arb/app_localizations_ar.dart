@@ -73557,4 +73557,53 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get lakeMap_title => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_open => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_home => 'العودة إلى العرض الأولي';
+
+  @override
+  String get lakeMap_controls_title => 'عناصر التحكم';
+
+  @override
+  String get lakeMap_controls_help =>
+      'إصبع واحد للنظر حولك، والقرص للتكبير نحو الأصابع، وإصبعان لسحب الخريطة، وتدوير إصبعين لتدويرها. بالفأرة: الزر الأيسر للنظر حولك، والعجلة للتكبير، والزر الأوسط لسحب الخريطة؛ والمفاتيح W وA وS وD وQ وE للطيران.';
+
+  @override
+  String get lakeMap_controls_invertX => 'عكس اليسار واليمين عند النظر';
+
+  @override
+  String get lakeMap_controls_invertY => 'عكس الأعلى والأسفل عند النظر';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'عكس سحب الخريطة';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'بيانات العمق: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
 }

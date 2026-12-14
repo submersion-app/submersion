@@ -20787,5 +20787,19 @@
   "transmitters_onConfiguration": "Palackkonfigurációkkal beállítva",
   "transmitters_field_onConfiguration": "Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Válassz palackkonfigurációt",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.",
+  "lakeMap_title": "3D tótérkép",
+  "lakeMap_action_open": "3D tótérkép",
+  "lakeMap_lakes_title": "Tavak 3D-ben",
+  "lakeMap_action_home": "Vissza a kezdő nézethez",
+  "lakeMap_controls_title": "Vezérlés",
+  "lakeMap_controls_help": "Egy ujj körbenéz, a csippentés az ujjak felé nagyít, két ujj húzza a térképet, két ujj elforgatása elforgatja. Egérrel a bal gomb körbenéz, a görgő nagyít, a középső gomb húzza a térképet; a W, A, S, D, Q és E repül.",
+  "lakeMap_controls_invertX": "Bal és jobb megfordítása körbenézéskor",
+  "lakeMap_controls_invertY": "Fel és le megfordítása körbenézéskor",
+  "lakeMap_controls_invertGrab": "A térkép húzásának megfordítása",
+  "lakeMap_legend_deeper": "{depth}+",
+  "lakeMap_attribution": "Mélységi adatok: {sources}",
+  "lakeMap_error_load": "A tó nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "lakeMap_error_noPack": "Nincs elérhető tóadat.",
+  "lakeMap_error_unsupported": "Ez az eszköz nem tudja megjeleníteni a 3D tótérképet."
 }
