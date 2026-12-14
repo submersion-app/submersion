@@ -6,10 +6,6 @@
 > production cards; the branch now frames every list's existing content with
 > `EntityListItem` instead. Kept as the record of what was tried.
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans
-> to implement this plan task-by-task, inline in this session. Steps use
-> checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Draw every entity list row, in detailed and compact mode, with one
 shared flat-row widget, and delete the per-feature tiles.
 

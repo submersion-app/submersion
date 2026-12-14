@@ -42,6 +42,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         testApp(
+          locale: const Locale('en'),
           child: CompactDiveCenterListTile(
             center: _makeCenter(),
             diveCount: 1,
