@@ -20,10 +20,21 @@ import 'package:submersion/shared/haptics/charge_haptics.dart';
 /// recognizer and no action: the row behaves as if unwrapped. The gesture answers touch and
 /// stylus only; screen readers get an "Edit" action instead of the hold.
 class HoldToEdit extends StatefulWidget {
-  const HoldToEdit({super.key, required this.onEdit, required this.child});
+  const HoldToEdit({
+    super.key,
+    required this.onEdit,
+    required this.child,
+    this.delay = holdDelay,
+  });
 
-  /// How long the finger rests before the ring appears.
+  /// How long the finger rests on a list row before the ring appears.
   static const Duration holdDelay = Duration(milliseconds: 300);
+
+  /// How long the finger rests on a record page's card before the ring
+  /// appears: past the 500 ms a long press of its own takes, so a copyable
+  /// row, the profile's cursor or a map inside the card keeps its gesture
+  /// (issue #5746).
+  static const Duration cardHoldDelay = Duration(milliseconds: 600);
 
   /// How long the ring takes to fill.
   static const Duration fillTime = Duration(milliseconds: 800);
@@ -43,6 +54,9 @@ class HoldToEdit extends StatefulWidget {
 
   /// Opens the record for editing, or null to leave the row as it is.
   final VoidCallback? onEdit;
+
+  /// How long the finger rests before the ring appears.
+  final Duration delay;
 
   final Widget child;
 
@@ -187,7 +201,7 @@ class _HoldToEditState extends State<HoldToEdit>
                       LongPressGestureRecognizer
                     >(
                       () => LongPressGestureRecognizer(
-                        duration: HoldToEdit.holdDelay,
+                        duration: widget.delay,
                         supportedDevices: const {
                           PointerDeviceKind.touch,
                           PointerDeviceKind.stylus,

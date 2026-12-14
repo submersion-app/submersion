@@ -193,6 +193,13 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
       ],
       onStart: (session) => onSittingStart(session, container),
     )..addListener(onEditChanged);
+    // A card held on the locked page unlocks it as the lock does (issue
+    // #5746); a new record's page is unlocked already.
+    controller.unlockRequest = () {
+      if (!offersEditing || isCreating) return;
+      final stored = storedForUnlock;
+      if (stored != null) controller.unlock(shownRecord(stored));
+    };
     _exitBlocker = RecordSittingExitBlocker<T>(
       controller: controller,
       guard: container.read(appExitGuardProvider),

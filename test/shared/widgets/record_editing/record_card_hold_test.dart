@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
+
+import 'fake_note_record.dart';
+
+/// Holding a card on a locked record page unlocks it and opens that card
+/// (issue #5746).
+void main() {
+  Set<String> openCards(WidgetTester tester) => tester
+      .state<FakeNotePageState>(find.byType(FakeNotePage))
+      .editController
+      .openCardIds;
+
+  Future<TestGesture> holdOnText(WidgetTester tester) =>
+      tester.startGesture(tester.getCenter(find.byKey(const ValueKey('text'))));
+
+  testWidgets('a full hold on a card unlocks the page and opens the card', (
+    tester,
+  ) async {
+    await pumpFakeNotes(tester, const FakeNotePage());
+    expect(find.byType(RecordEditBar), findsNothing);
+
+    final finger = await holdOnText(tester);
+    await tester.pump(HoldToEdit.cardHoldDelay);
+    await tester.pump(HoldToEdit.fillTime);
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordEditBar), findsOneWidget);
+    expect(openCards(tester), {fakeTextCard.id});
+  });
+
+  testWidgets('a hold shorter than the card delay shows no ring', (
+    tester,
+  ) async {
+    await pumpFakeNotes(tester, const FakeNotePage());
+
+    final finger = await holdOnText(tester);
+    // Past a list row's delay, short of a card's.
+    await tester.pump(HoldToEdit.holdDelay + const Duration(milliseconds: 50));
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordEditBar), findsNothing);
+  });
+
+  testWidgets('letting go early leaves the page locked', (tester) async {
+    await pumpFakeNotes(tester, const FakeNotePage());
+
+    final finger = await holdOnText(tester);
+    await tester.pump(HoldToEdit.cardHoldDelay);
+    await tester.pump(HoldToEdit.fillTime ~/ 2);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordEditBar), findsNothing);
+  });
+
+  testWidgets('on an unlocked page a hold does nothing', (tester) async {
+    await pumpFakeNotes(tester, const FakeNotePage());
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    expect(openCards(tester), isEmpty);
+
+    final finger = await holdOnText(tester);
+    await tester.pump(HoldToEdit.cardHoldDelay + HoldToEdit.fillTime);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(openCards(tester), isEmpty);
+  });
+}

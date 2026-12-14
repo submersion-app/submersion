@@ -226,6 +226,39 @@ void main() {
     expect(tester.element(find.byType(ListTile)), same(before));
   });
 
+  testWidgets('a long press of the child wins over a later hold', (
+    tester,
+  ) async {
+    var childHeld = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HoldToEdit(
+            delay: HoldToEdit.cardHoldDelay,
+            onEdit: () => edits++,
+            child: GestureDetector(
+              onLongPress: () => childHeld++,
+              child: const SizedBox(width: 200, height: 80, child: Text('Row')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final finger = await tester.startGesture(tester.getCenter(row()));
+    await tester.pump(HoldToEdit.cardHoldDelay + HoldToEdit.fillTime);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    // The child's own 500 ms long press came first: a copyable row keeps
+    // copying inside a held card.
+    expect(childHeld, 1);
+    expect(edits, 0);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+  });
+
   testWidgets('screen readers get an Edit action instead of the hold', (
     tester,
   ) async {

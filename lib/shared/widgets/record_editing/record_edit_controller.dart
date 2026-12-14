@@ -239,6 +239,22 @@ class RecordEditController<T> extends ChangeNotifier {
     onStart?.call(session);
   }
 
+  /// Unlocks the page from one of its cards, as a card held on a locked page
+  /// asks (issue #5746). The page sets it to its lock's own unlock, which
+  /// starts the sitting on the record as shown; null where the page cannot
+  /// be unlocked from a card.
+  VoidCallback? unlockRequest;
+
+  /// Whether a card can unlock the page and open itself ([unlockAndOpen]).
+  bool get canUnlockAndOpen => !isUnlocked && unlockRequest != null;
+
+  /// Unlocks the page, as its lock would, and opens [cardId]'s editor. The
+  /// unlock starts the sitting at once, so the card opens in the same call.
+  void unlockAndOpen(String cardId) {
+    if (!isUnlocked) unlockRequest?.call();
+    if (isUnlocked) openCard(cardId);
+  }
+
   /// Ends the sitting and discards whatever it held. Refused while a save
   /// is running: the write would carry on with nothing tracking it, and a
   /// new sitting could start underneath it. The save ends the sitting
