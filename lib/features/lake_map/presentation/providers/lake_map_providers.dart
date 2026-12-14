@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/features/bathymetry/presentation/terrain_imagery_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -112,10 +113,15 @@ final lakeMapControlsNotifierProvider =
 /// Map tiles in the diver's map style for the lake terrain's imagery
 /// surface, the style the 3D seascape drapes too. A style change is a new
 /// client (and a new lake view: its key carries the style).
-final lakeImageryClientProvider = Provider.autoDispose<LakeImageryClient>((
+///
+/// Null for the nautical style: its ocean chart has no data inland and
+/// answers a lake with "Map data not yet available" tiles, so the lake
+/// terrain keeps its depth colours there.
+final lakeImageryClientProvider = Provider.autoDispose<LakeImageryClient?>((
   ref,
 ) {
   final style = ref.watch(settingsProvider.select((s) => s.mapStyle));
+  if (style == MapStyle.nautical) return null;
   return LakeImageryClient(ref.watch(terrainImageryHttpClientProvider), style);
 });
 

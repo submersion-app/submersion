@@ -166,7 +166,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             return LakeTerrainView(
               key: ValueKey(
                 'siteLake_${water.id}_${water.asset.sha256}_$exaggeration'
-                '_${imagery.style.name}',
+                '_${imagery?.style.name}',
               ),
               water: water,
               readTile: (z, x, y) => repository.tile(water, z, x, y),
@@ -178,7 +178,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               exaggeration: exaggeration,
               look: look,
-              imagery: (read: imagery.tile, maxZoom: imagery.maxZoom),
+              imagery: imagery == null
+                  ? null
+                  : (read: imagery.tile, maxZoom: imagery.maxZoom),
               showWater: true,
               paths: paths,
               showPaths:
@@ -217,7 +219,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               sources: manifest == null
                   ? const <LakeSource>[]
                   : lakeSourcesOf(manifest, water),
-              imageryCredit: look.wantsImagery ? imagery.attribution : null,
+              imageryCredit: look.wantsImagery ? imagery?.attribution : null,
             ),
           ),
         ],

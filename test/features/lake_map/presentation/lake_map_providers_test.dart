@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -17,6 +19,27 @@ void main() {
       expect(withShore.map((s) => s.attribution), ['Survey A', 'Survey B']);
       final bedOnly = lakeSourcesOf(manifest, manifest.waters.last);
       expect(bedOnly.map((s) => s.attribution), ['Survey A']);
+    });
+  });
+
+  group('lakeImageryClientProvider', () {
+    test('follows the map style, and leaves the nautical chart out', () async {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _MapStyleSettings()),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(lakeImageryClientProvider, (_, _) {});
+      addTearDown(sub.close);
+      expect(sub.read()?.style, const AppSettings().mapStyle);
+
+      final settings = container.read(settingsProvider.notifier);
+      await settings.setMapStyle(MapStyle.esriSatellite);
+      expect(sub.read()?.style, MapStyle.esriSatellite);
+
+      await settings.setMapStyle(MapStyle.nautical);
+      expect(sub.read(), isNull, reason: 'the ocean chart has no data inland');
     });
   });
 
@@ -112,4 +135,16 @@ void main() {
       );
     });
   });
+}
+
+class _MapStyleSettings extends StateNotifier<AppSettings>
+    implements SettingsNotifier {
+  _MapStyleSettings() : super(const AppSettings());
+
+  @override
+  Future<void> setMapStyle(MapStyle style) async =>
+      state = state.copyWith(mapStyle: style);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
