@@ -102,19 +102,19 @@ void main() {
     final session = await pumpEditor(tester, isNew: true);
 
     await selectVdst(tester);
-    await selectLevel(tester, 'DTSA* / GDL* Sports Diver');
+    await selectLevel(tester, 'GDL* Sports Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstDtsa1'),
       CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
     ]);
 
-    await selectLevel(tester, 'DTSA** / GDL** Advanced Sports Diver');
+    await selectLevel(tester, 'GDL** Advanced Sports Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstDtsa2'),
       CertificationCredential(agency: 'cmas', level: 'cmas2StarDiver'),
     ]);
 
-    await selectLevel(tester, 'DTSA Basic / GDL Basic Diver');
+    await selectLevel(tester, 'GDL Basic Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstBasic'),
     ]);
@@ -125,13 +125,13 @@ void main() {
     final session = await pumpEditor(tester, isNew: true);
 
     await selectVdst(tester);
-    await selectLevel(tester, 'DTSA* / GDL* Sports Diver');
+    await selectLevel(tester, 'GDL* Sports Diver');
     expect(rows(session), hasLength(2));
 
     await pumpOn(tester, session, editor: false);
     await pumpOn(tester, session);
 
-    await selectLevel(tester, 'DTSA** / GDL** Advanced Sports Diver');
+    await selectLevel(tester, 'GDL** Advanced Sports Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstDtsa2'),
       CertificationCredential(agency: 'cmas', level: 'cmas2StarDiver'),
@@ -143,14 +143,14 @@ void main() {
     final session = await pumpEditor(tester, isNew: true);
 
     await selectVdst(tester);
-    await selectLevel(tester, 'DTSA* / GDL* Sports Diver');
+    await selectLevel(tester, 'GDL* Sports Diver');
     expect(rows(session), hasLength(2));
 
     await tester.tap(find.byIcon(Icons.close).last);
     await tester.pumpAndSettle();
     expect(rows(session), hasLength(1));
 
-    await selectLevel(tester, 'DTSA** / GDL** Advanced Sports Diver');
+    await selectLevel(tester, 'GDL** Advanced Sports Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstDtsa2'),
     ]);
@@ -160,7 +160,7 @@ void main() {
     final session = await pumpEditor(tester, isNew: false);
 
     await selectVdst(tester);
-    await selectLevel(tester, 'DTSA* / GDL* Sports Diver');
+    await selectLevel(tester, 'GDL* Sports Diver');
     expect(rows(session), const [
       CertificationCredential(agency: 'vdst', level: 'vdstDtsa1'),
     ]);

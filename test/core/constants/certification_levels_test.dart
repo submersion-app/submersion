@@ -154,15 +154,9 @@ void main() {
       );
     });
 
-    test('VDST display names show the DTSA and the GDL name', () {
-      expect(
-        CertificationLevel.vdstDtsa1.displayName,
-        'DTSA* / GDL* Sports Diver',
-      );
-      expect(
-        CertificationLevel.vdstTl3.displayName,
-        'VDST Tauchlehrer*** (TL3) / GDL Instructor Trainer',
-      );
+    test('VDST display names are the GDL names', () {
+      expect(CertificationLevel.vdstDtsa1.displayName, 'GDL* Sports Diver');
+      expect(CertificationLevel.vdstTl3.displayName, 'GDL Instructor Trainer');
     });
 
     test('ensure appends an out-of-catalog level before other', () {

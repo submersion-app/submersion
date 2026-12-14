@@ -366,7 +366,7 @@ void main() {
       expect(find.text('Specialty courses'), findsOneWidget);
       expect(find.text('Specialties'), findsNothing);
 
-      expect(find.text('DTSA* / GDL* Sports Diver'), findsOneWidget);
+      expect(find.text('GDL* Sports Diver'), findsOneWidget);
       expect(find.text('Trimix*'), findsOneWidget);
       expect(find.text('CCR Basic'), findsOneWidget);
       expect(find.text('Eistauchen'), findsOneWidget);
