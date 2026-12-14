@@ -34,8 +34,7 @@ void main() {
     name: 'Long hose',
     type: EquipmentType.hose,
   );
-  // A twin set retired once its tanks went to sidemount (#5745). Legacy
-  // rows reach the active list with a retired status, so it is listed.
+  // A twin set retired once its tanks went to sidemount (#5745).
   const twin = EquipmentItem(
     id: 'twin',
     name: 'Steel twin 10l',
@@ -58,7 +57,8 @@ void main() {
       equipmentComponentsIndexProvider.overrideWith(
         (ref) async => ComponentsIndex.fromRows(edges),
       ),
-      activeEquipmentProvider.overrideWith(
+      activeEquipmentProvider.overrideWith((ref) async => [reg, yoke, hose]),
+      allEquipmentProvider.overrideWith(
         (ref) async => [reg, yoke, hose, twin, left],
       ),
     ],

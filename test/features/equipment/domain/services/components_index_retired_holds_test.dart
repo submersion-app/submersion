@@ -20,7 +20,10 @@ void main() {
         edge('twin', 'right'),
       ]);
 
-      final held = index.withoutRetiredHolds({'left', 'right'});
+      final held = index.withoutRetiredHolds(
+        inService: {'left', 'right'},
+        leftKit: {'twin'},
+      );
 
       expect(held.componentCount('twin'), 0);
       expect(held.isAssembly('twin'), isFalse);
@@ -35,7 +38,10 @@ void main() {
       ]);
 
       // Only the right tank went back into service.
-      final held = index.withoutRetiredHolds({'right'});
+      final held = index.withoutRetiredHolds(
+        inService: {'right'},
+        leftKit: {'twin', 'left'},
+      );
 
       expect(held.byParent['twin']!.map((e) => e.componentEquipmentId), [
         'left',
@@ -51,7 +57,10 @@ void main() {
         edge('old-reg', 'second'),
       ]);
 
-      final held = index.withoutRetiredHolds({'reg', 'first', 'second'});
+      final held = index.withoutRetiredHolds(
+        inService: {'reg', 'first', 'second'},
+        leftKit: {'old-reg'},
+      );
 
       expect(held.byParent['reg']!.map((e) => e.componentEquipmentId), [
         'first',
@@ -66,19 +75,55 @@ void main() {
     test('a retired part of an assembly in service stays its part', () {
       final index = ComponentsIndex.fromRows([edge('reg', 'old-hose')]);
 
-      final held = index.withoutRetiredHolds({'reg'});
+      final held = index.withoutRetiredHolds(
+        inService: {'reg'},
+        leftKit: {'old-hose'},
+      );
 
       expect(held.parentIdsOf('old-hose'), ['reg']);
+    });
+
+    test('a wishlist assembly keeps the owned parts planned for it', () {
+      final index = ComponentsIndex.fromRows([edge('wanted-reg', 'hose')]);
+
+      // Wanted gear is neither in service nor gone from the kit.
+      final held = index.withoutRetiredHolds(
+        inService: {'hose'},
+        leftKit: const {},
+      );
+
+      expect(held.parentIdsOf('hose'), ['wanted-reg']);
+    });
+
+    test('an assembly of unknown status keeps its parts', () {
+      // Another profile's twin set, not shared with this one.
+      final index = ComponentsIndex.fromRows([edge('their-twin', 'left')]);
+
+      final held = index.withoutRetiredHolds(
+        inService: {'left'},
+        leftKit: const {},
+      );
+
+      expect(held.parentIdsOf('left'), ['their-twin']);
     });
 
     test('is the same index when nothing is dropped', () {
       final index = ComponentsIndex.fromRows([edge('reg', 'first')]);
 
       expect(
-        identical(index.withoutRetiredHolds({'reg', 'first'}), index),
+        identical(
+          index.withoutRetiredHolds(inService: {'reg', 'first'}, leftKit: {}),
+          index,
+        ),
         isTrue,
       );
-      expect(identical(index.withoutRetiredHolds(const {}), index), isTrue);
+      expect(
+        identical(
+          index.withoutRetiredHolds(inService: const {}, leftKit: const {}),
+          index,
+        ),
+        isTrue,
+      );
     });
   });
 }

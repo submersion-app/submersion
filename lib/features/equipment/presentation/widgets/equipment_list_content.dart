@@ -1349,10 +1349,15 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     // it re-scrolls to the selected item the same way.
     // Nesting moves rows too: the switch, and the components index landing
     // after the first frame, re-scroll to the selected item (issue #5071).
+    // So do the gear statuses landing after it, which move a retired
+    // assembly's parts out of its fold (issue #5745).
+    final gear = ref.watch(allEquipmentProvider);
     final typeAxis = (
       _typeAxisOf(arrangement, Localizations.localeOf(context)),
       locationSections != null,
-      nest && ref.watch(equipmentInServiceComponentsIndexProvider).hasValue,
+      nest &&
+          ref.watch(equipmentInServiceComponentsIndexProvider).hasValue &&
+          (gear.hasValue || gear.hasError),
     );
     _currentTypeAxis = typeAxis;
     if (selectedId != null &&
