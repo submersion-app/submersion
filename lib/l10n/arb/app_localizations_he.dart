@@ -40753,6 +40753,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => 'רזרבת bailout';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'המקרה הגרוע ביותר';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'במשך זה: $notes';
   }

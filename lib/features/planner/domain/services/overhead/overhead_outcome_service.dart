@@ -124,10 +124,10 @@ List<PlanIssue> _overheadIssues(
         value: shortfall.haveLiters,
         threshold: shortfall.needLiters,
         // On a team, which donor and partner fall short.
-        names: [
+        people: [
           if (shortfall.receiver case final receiver?) ...[
-            shortfall.donor.name,
-            receiver.name,
+            _person(overhead, shortfall.donor),
+            _person(overhead, receiver),
           ],
         ],
       ),
@@ -167,6 +167,21 @@ List<PlanIssue> _overheadIssues(
     }
   }
   return issues;
+}
+
+/// [diver] of [overhead]'s team as an issue names them: an unnamed buddy
+/// by their place among the buddies, as the result card and the slate
+/// number them.
+PlanIssuePerson _person(OverheadOutcome overhead, OverheadDiver diver) {
+  if (diver.isActive) return const PlanIssuePerson.planDiver();
+  final buddies = [
+    for (final d in overhead.divers)
+      if (!d.diver.isActive) d.diver,
+  ];
+  return PlanIssuePerson.buddy(
+    name: diver.name.trim(),
+    number: buddies.indexWhere((b) => identical(b, diver)) + 1,
+  );
 }
 
 /// What the ascent after the exit draws from the active diver's back gas

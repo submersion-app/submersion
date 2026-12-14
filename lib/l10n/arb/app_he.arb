@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "לחץ חזרה",
   "divePlanner_maxDuration_limitReserve": "רזרבה",
   "divePlanner_maxDuration_limitBailoutReserve": "רזרבת bailout",
+  "divePlanner_maxDuration_limitWorstCase": "המקרה הגרוע ביותר",
   "divePlanner_maxDuration_notes": "במשך זה: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS מעל 100%",
   "divePlanner_maxDuration_noteCnsWarning": "CNS גבוה",

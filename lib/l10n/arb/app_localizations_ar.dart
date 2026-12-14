@@ -42393,6 +42393,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => 'احتياطي الإنقاذ';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'أسوأ حالة';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'عند هذه المدة: $notes';
   }

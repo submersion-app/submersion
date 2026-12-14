@@ -43,7 +43,7 @@ void main() {
               segmentId: 's1',
               value: 1.5,
               threshold: 1.4,
-              names: ['Ana', 'Ben'],
+              people: [PlanIssuePerson.buddy(name: 'Ana', number: 1)],
             ),
           ),
         ),

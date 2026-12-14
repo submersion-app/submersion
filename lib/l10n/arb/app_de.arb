@@ -4110,6 +4110,7 @@
   "divePlanner_maxDuration_limitTurn": "Umkehrdruck",
   "divePlanner_maxDuration_limitReserve": "Reserve",
   "divePlanner_maxDuration_limitBailoutReserve": "Bailout-Reserve",
+  "divePlanner_maxDuration_limitWorstCase": "Schlimmster Fall",
   "divePlanner_maxDuration_notes": "Bei dieser Dauer: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS über 100 %",
   "divePlanner_maxDuration_noteCnsWarning": "CNS hoch",

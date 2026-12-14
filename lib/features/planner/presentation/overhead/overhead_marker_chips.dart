@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
@@ -137,7 +138,13 @@ Future<void> reorderOverheadSegment(
     return;
   }
   final choice = await _askAboutCutOff(context, cut.first.label, cut.length);
-  if (choice == null) return;
+  if (choice == null || !context.mounted) return;
+  // The answer was about the list as it stood: one that changed while the
+  // question was open moves nothing, as the indices name other segments.
+  final now = [
+    for (final s in ref.read(divePlanNotifierProvider).segments) s.id,
+  ];
+  if (!listEquals(now, before)) return;
   notifier.reorderSegments(oldIndex, newIndex);
   if (choice) {
     final cutIds = {for (final m in cut) m.id};

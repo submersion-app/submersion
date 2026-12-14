@@ -20,6 +20,7 @@ import 'package:submersion/features/planner/domain/services/bailout_solver.dart'
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_best_mix.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
@@ -384,9 +385,20 @@ PlanCanvasSeries buildCanvasSeries({
   // and BailoutSolver.solve, so an unset Deco/Rates field expands the same
   // segments here as it did for [outcome].
   final resolvedConfig = config.resolvedFor(resolvedPlan);
+  // An overhead plan's returns and exit as the engine flew them (issue
+  // #5534): at its rates, which the diver's settings can set, and with the
+  // exit's final climb followed up to the floor it used. The plan's own
+  // generated segments are a cache at the plan's rates that ends at the
+  // foot of that climb.
+  final flownPlan = withOverheadSegments(
+    resolvedPlan,
+    descentRate: resolvedConfig.descentRate,
+    ascentRate: resolvedConfig.ascentRate,
+    climbFloorMeters: outcome.overhead?.climbFloorMeters ?? double.infinity,
+  );
   final sorted = withDiluentSwitchTime(
     expandRateSplitSegments(
-      List<PlanSegment>.from(resolvedPlan.segments)
+      List<PlanSegment>.from(flownPlan.segments)
         ..sort((a, b) => a.order.compareTo(b.order)),
       resolvedPlan,
       descentRate: resolvedConfig.descentRate,

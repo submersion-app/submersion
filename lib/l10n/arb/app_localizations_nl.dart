@@ -41490,6 +41490,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => 'bailoutreserve';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'worstcasescenario';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'Bij deze duur: $notes';
   }

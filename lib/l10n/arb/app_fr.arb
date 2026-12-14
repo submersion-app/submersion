@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "pression de demi-tour",
   "divePlanner_maxDuration_limitReserve": "réserve",
   "divePlanner_maxDuration_limitBailoutReserve": "réserve de bailout",
+  "divePlanner_maxDuration_limitWorstCase": "pire cas",
   "divePlanner_maxDuration_notes": "À cette durée : {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS au-dessus de 100 %",
   "divePlanner_maxDuration_noteCnsWarning": "CNS élevé",

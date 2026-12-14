@@ -123,8 +123,14 @@ void main() {
     final issue = outcome.issues.singleWhere(
       (i) => i.type == PlanIssueType.overheadShortfall,
     );
-    expect(issue.names, hasLength(2));
-    expect(issue.names, containsAll(['', 'Ben']));
+    expect(issue.people, hasLength(2));
+    expect(
+      issue.people,
+      containsAll([
+        const PlanIssuePerson.planDiver(),
+        const PlanIssuePerson.buddy(name: 'Ben', number: 1),
+      ]),
+    );
   });
 
   test('an air break on back gas counts in the ascent check', () {

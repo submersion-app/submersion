@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "折返压力",
   "divePlanner_maxDuration_limitReserve": "储备",
   "divePlanner_maxDuration_limitBailoutReserve": "应急储备",
+  "divePlanner_maxDuration_limitWorstCase": "最坏情况",
   "divePlanner_maxDuration_notes": "在此时长下:{notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS 超过 100%",
   "divePlanner_maxDuration_noteCnsWarning": "CNS 偏高",

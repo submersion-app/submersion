@@ -64933,6 +64933,12 @@ abstract class AppLocalizations {
   /// **'bailout reserve'**
   String get divePlanner_maxDuration_limitBailoutReserve;
 
+  /// No description provided for @divePlanner_maxDuration_limitWorstCase.
+  ///
+  /// In en, this message translates to:
+  /// **'worst case'**
+  String get divePlanner_maxDuration_limitWorstCase;
+
   /// No description provided for @divePlanner_maxDuration_notes.
   ///
   /// In en, this message translates to:

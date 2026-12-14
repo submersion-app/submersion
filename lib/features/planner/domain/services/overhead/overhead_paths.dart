@@ -155,3 +155,56 @@ List<PassageStep>? retraceTo(
   }
   return path;
 }
+
+/// The legs of [step] behind (towards its start) or ahead of the team,
+/// [behindSeconds] into it, in the order they would be swum.
+List<RouteLeg> partialStepLegs(
+  PassageStep step,
+  int behindSeconds, {
+  required bool towardsStart,
+}) {
+  final directed = step.forward
+      ? step.passage.legs
+      : [for (final l in step.passage.legs.reversed) l.reversed()];
+  final result = <RouteLeg>[];
+  var t = 0;
+  for (final leg in directed) {
+    final start = t;
+    final end = t + leg.durationSeconds;
+    t = end;
+    final cut = behindSeconds.clamp(start, end);
+    final fraction = leg.durationSeconds == 0
+        ? 0.0
+        : (cut - start) / leg.durationSeconds;
+    final depthAtCut =
+        leg.startDepth + (leg.endDepth - leg.startDepth) * fraction;
+    if (towardsStart) {
+      if (cut <= start) continue;
+      result.add(
+        RouteLeg(
+          startDepth: leg.startDepth,
+          endDepth: depthAtCut,
+          durationSeconds: cut - start,
+          tankId: leg.tankId,
+          gasMix: leg.gasMix,
+        ),
+      );
+    } else {
+      if (cut >= end) continue;
+      result.add(
+        RouteLeg(
+          startDepth: depthAtCut,
+          endDepth: leg.endDepth,
+          durationSeconds: end - cut,
+          tankId: leg.tankId,
+          gasMix: leg.gasMix,
+        ),
+      );
+    }
+  }
+  // Back towards the start means swimming these the other way round.
+  if (towardsStart) {
+    return [for (final l in result.reversed) l.reversed()];
+  }
+  return result;
+}

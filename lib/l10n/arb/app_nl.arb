@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "keerdruk",
   "divePlanner_maxDuration_limitReserve": "reserve",
   "divePlanner_maxDuration_limitBailoutReserve": "bailoutreserve",
+  "divePlanner_maxDuration_limitWorstCase": "worstcasescenario",
   "divePlanner_maxDuration_notes": "Bij deze duur: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS boven 100%",
   "divePlanner_maxDuration_noteCnsWarning": "CNS hoog",

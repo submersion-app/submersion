@@ -25140,6 +25140,7 @@
   "divePlanner_maxDuration_limitTurn": "turn pressure",
   "divePlanner_maxDuration_limitReserve": "reserve",
   "divePlanner_maxDuration_limitBailoutReserve": "bailout reserve",
+  "divePlanner_maxDuration_limitWorstCase": "worst case",
   "divePlanner_maxDuration_notes": "At this duration: {notes}",
   "@divePlanner_maxDuration_notes": {"placeholders": {"notes": {"type": "String"}}},
   "divePlanner_maxDuration_noteCnsCritical": "CNS over 100%",

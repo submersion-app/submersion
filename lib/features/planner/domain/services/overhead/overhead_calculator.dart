@@ -165,6 +165,11 @@ class OverheadOutcome extends Equatable {
   /// the figure the plan's gas row shows (D12).
   final Map<String, double> turnByCylinder;
 
+  /// Where the exit's final climb ends, metres: the first stop the dive
+  /// owes, or 0 when it follows its passage to the surface (D25). The
+  /// profile draws the exit up to here, as the engine flew it.
+  final double climbFloorMeters;
+
   const OverheadOutcome({
     required this.route,
     required this.fraction,
@@ -179,6 +184,7 @@ class OverheadOutcome extends Equatable {
     required this.problemSolvingMinutes,
     required this.reserveBar,
     required this.turnByCylinder,
+    this.climbFloorMeters = 0,
   });
 
   /// The plan goes on past the point the team turns by rule.
@@ -201,6 +207,7 @@ class OverheadOutcome extends Equatable {
     problemSolvingMinutes,
     reserveBar,
     turnByCylinder,
+    climbFloorMeters,
   ];
 }
 
@@ -366,8 +373,10 @@ class OverheadCalculator {
 
     final worstByDonor = <OverheadDiver, ({double have, double need})>{};
     OverheadShortfall? worst;
-    for (final t in points.toList()..sort()) {
-      final exitLegs = route.exitLegsAt(t);
+    final sorted = points.toList()..sort();
+    final exits = route.exitLegsAtEach(sorted);
+    for (final t in sorted) {
+      final exitLegs = exits[t];
       final legs = exitLegs == null
           ? null
           : _climbingTo(exitLegs, climbFloorMeters);
@@ -448,6 +457,7 @@ class OverheadCalculator {
       problemSolvingMinutes: problemSolvingMinutes,
       reserveBar: reserveBar,
       turnByCylinder: turnByCylinder,
+      climbFloorMeters: climbFloorMeters,
     );
   }
 

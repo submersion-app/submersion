@@ -18,6 +18,11 @@ enum SegmentGasLimit {
   /// A back gas leaves the bottom under its rock-bottom minimum.
   minGas,
 
+  /// An overhead plan's team cannot get out in the worst case from some
+  /// point of the way in (issue #5534): the check that stands in for
+  /// minimum gas there (D5). Not a cylinder's: its breach names none.
+  overheadWorstCase,
+
   /// A back gas leaves the bottom under the plan's turn pressure.
   turnPressure,
 
@@ -151,6 +156,12 @@ SegmentGasBreach? firstGasBreach(
       found.add(SegmentGasBreach(SegmentGasLimit.reserve, usage.tankId));
     }
   }
+  // An overhead plan's back gas carries no minimum gas (D5): the team check
+  // replaces it, and a worst case the team cannot get out of limits the
+  // bottom as minimum gas does.
+  if (overhead?.shortfall != null) {
+    found.add(const SegmentGasBreach(SegmentGasLimit.overheadWorstCase, ''));
+  }
   for (final usage in bailout?.bailoutTankUsages ?? const <PlanTankUsage>[]) {
     if (usage.litersUsed <= 0) continue;
     final remaining = usage.remainingPressure;
@@ -178,8 +189,8 @@ bool _hasReadableCylinder(PlanOutcome outcome, BailoutOutcome? bailout) =>
 
 /// Finds the longest whole-minute duration a segment can take before a gas
 /// limit is reached (#5426): reserve, minimum gas and turn pressure on the
-/// plan's cylinders, and on a loop plan the reserve of every bailout cylinder
-/// in the worst case. The whole plan is recomputed for every probe, so the
+/// plan's cylinders, on an overhead plan the team's worst case, and on a
+/// loop plan the reserve of every bailout cylinder in the worst case. The whole plan is recomputed for every probe, so the
 /// following segments' gas and the extra decompression count.
 ///
 /// The probes grow the duration exponentially until one breaks a limit, then

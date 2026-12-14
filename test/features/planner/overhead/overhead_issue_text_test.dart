@@ -71,7 +71,10 @@ void main() {
         value: 327,
         threshold: 3570,
         atRuntime: 30 * 60,
-        names: ['Ana', 'Ben'],
+        people: [
+          PlanIssuePerson.buddy(name: 'Ana', number: 1),
+          PlanIssuePerson.buddy(name: 'Ben', number: 2),
+        ],
       ),
     );
     expect(message, contains('Ana'));
@@ -91,11 +94,36 @@ void main() {
         value: 327,
         threshold: 3570,
         atRuntime: 30 * 60,
-        names: ['', 'Ben'],
+        people: [
+          PlanIssuePerson.planDiver(),
+          PlanIssuePerson.buddy(name: 'Ben', number: 1),
+        ],
       ),
     );
     expect(message, contains('You'));
     expect(message, contains('Ben'));
+  });
+
+  testWidgets('a buddy without a name reads as Diver n, never as You', (
+    tester,
+  ) async {
+    final message = await _message(
+      tester,
+      const PlanIssue(
+        type: PlanIssueType.overheadShortfall,
+        severity: PlanIssueSeverity.critical,
+        message: '',
+        value: 327,
+        threshold: 3570,
+        atRuntime: 30 * 60,
+        people: [
+          PlanIssuePerson.buddy(name: '', number: 2),
+          PlanIssuePerson.planDiver(),
+        ],
+      ),
+    );
+    expect(message, contains('Diver 2'));
+    expect('You'.allMatches(message), hasLength(1));
   });
 
   testWidgets('past the turn names the turn and the end of the way in', (

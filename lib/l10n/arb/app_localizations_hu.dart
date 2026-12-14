@@ -41532,6 +41532,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => 'bailout tartalék';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'legrosszabb eset';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'Ennél az időtartamnál: $notes';
   }

@@ -23,16 +23,21 @@ domain.DivePlan divePlanFromState(
 }
 
 /// [state] as the plan to store or share: [divePlanFromState], with an
-/// overhead plan's generated segments built at the rates [config] resolves
-/// for it, the diver's settings filling what the plan leaves open. Those
-/// segments are a cache that older builds read in place of the route, so
-/// they must match the profile this build computes (issue #5534).
+/// overhead plan's generated segments built as [planForStorage] builds them.
 domain.DivePlan divePlanForStorage(
   DivePlanState state,
   PlanEngineConfig config, {
   domain.DivePlan? existing,
-}) {
-  final plan = _divePlanFromState(state, existing: existing);
+}) => planForStorage(_divePlanFromState(state, existing: existing), config);
+
+/// [plan] as the plan to store or share, with an overhead plan's generated
+/// segments built at the rates [config] resolves for it, the diver's
+/// settings filling what the plan leaves open. Those segments are a cache
+/// that older builds read in place of the route, so they must match the
+/// profile this build computes (issue #5534). Every path that stores a plan
+/// for a diver goes through here: a save, a series, an export, an import
+/// and an agent's write.
+domain.DivePlan planForStorage(domain.DivePlan plan, PlanEngineConfig config) {
   final resolved = config.resolvedFor(plan);
   return withOverheadSegments(
     plan,

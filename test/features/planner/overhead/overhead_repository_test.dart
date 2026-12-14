@@ -108,6 +108,46 @@ void main() {
     expect(overheadRouteFor(copy)!.ignoredMarkers, isEmpty);
   });
 
+  test('a duplicate keeps the exit its source stored', () async {
+    // The source's main passage is reached at its diver's 10 m/min: its
+    // stored exit holds less time at depth than the planner's default 18
+    // m/min would give.
+    final base = _cavePlan('a');
+    final source = withOverheadSegments(
+      base.copyWith(
+        segments: [
+          for (final s in withoutOverheadSegments(base.segments))
+            s.id == 'a-main' ? s.copyWith(splitAtConfiguredRate: true) : s,
+        ],
+      ),
+      descentRate: 10,
+      ascentRate: 9,
+    );
+    await plans.savePlan(source);
+
+    final copy = (await plans.duplicatePlan('a'))!;
+    int generatedSeconds(domain.DivePlan p) => p.segments
+        .where(isOverheadGeneratedSegment)
+        .fold(0, (sum, s) => sum + s.durationSeconds);
+    expect(generatedSeconds(copy), generatedSeconds(source));
+    expect(
+      generatedSeconds(copy),
+      isNot(generatedSeconds(withOverheadSegments(copy))),
+    );
+    // Generated under the copy's own id, on the copy's own cylinder.
+    final generated = copy.segments.where(isOverheadGeneratedSegment);
+    expect(generated, isNotEmpty);
+    expect(
+      generated.every(
+        (s) => s.id.startsWith('$overheadSegmentIdPrefix${copy.id}-'),
+      ),
+      isTrue,
+    );
+    final tanks = {for (final t in copy.tanks) t.id};
+    expect(generated.every((s) => tanks.contains(s.tankId)), isTrue);
+    expect(overheadRouteFor(copy)!.ignoredMarkers, isEmpty);
+  });
+
   test('segments saved under new ids keep their markers', () async {
     await plans.savePlan(_cavePlan('a'));
     // Plan b reuses plan a's segment ids, so the save gives them new ones.

@@ -39232,6 +39232,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => '应急储备';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => '最坏情况';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return '在此时长下:$notes';
   }

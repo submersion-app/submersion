@@ -329,7 +329,11 @@ class OverheadRoute {
       final target = math.max(leg.targetDepth, floorMeters);
       // The share of the leg swum before the floor.
       final share = (depth - target) / (depth - leg.targetDepth);
-      final atRate = ((depth - target) / ascentRate * 60).ceil();
+      // A plan with no ascent rate (a hand-written file can carry 0) sets
+      // no least time, as the engine's own ascent then takes none.
+      final atRate = ascentRate > 0
+          ? ((depth - target) / ascentRate * 60).ceil()
+          : 0;
       result.add(
         leg.copyWith(
           targetDepth: target,
@@ -368,6 +372,29 @@ class OverheadRoute {
     return legs == null ? null : _climbingAtRate(legs);
   }
 
+  /// [exitLegsAt] for each of [seconds]. The ways out are searched once for
+  /// each set of passages swum by then, not once for every point: the team
+  /// check reads hundreds of points, and only a passage swum end to end
+  /// changes them.
+  Map<int, List<RouteLeg>?> exitLegsAtEach(
+    Iterable<int> seconds, {
+    bool withCurrent = true,
+  }) {
+    final searched =
+        <String, Map<String, ({int seconds, List<RouteLeg> legs})>>{};
+    return {
+      for (final t in seconds)
+        t: switch (_exitLegsAt(
+          t,
+          withCurrent: withCurrent,
+          searched: searched,
+        )) {
+          final legs? => _climbingAtRate(legs),
+          null => null,
+        },
+    };
+  }
+
   /// [legs] with their final climb to the surface, the rising legs at the
   /// end, stretched to take at least as long as [ascentRate] allows.
   List<RouteLeg> _climbingAtRate(List<RouteLeg> legs) {
@@ -394,7 +421,13 @@ class OverheadRoute {
     ];
   }
 
-  List<RouteLeg>? _exitLegsAt(int seconds, {required bool withCurrent}) {
+  /// [searched] keeps the ways out already found, by the passages swum,
+  /// for a caller that reads many points (see [exitLegsAtEach]).
+  List<RouteLeg>? _exitLegsAt(
+    int seconds, {
+    required bool withCurrent,
+    Map<String, Map<String, ({int seconds, List<RouteLeg> legs})>>? searched,
+  }) {
     if (wayIn.isEmpty) return const [];
     final clamped = seconds.clamp(0, wayInSeconds);
     var index = wayIn.indexWhere((p) => clamped < p.endSeconds);
@@ -402,7 +435,7 @@ class OverheadRoute {
     final piece = wayIn[index];
     final swum = piece.stepOffsetSeconds + (clamped - piece.startSeconds);
     // A generated return is swum at its current's pace (see _stepLegs), but
-    // _partialLegs cuts the passage's own legs: measure it in those.
+    // partialStepLegs cuts the passage's own legs: measure it in those.
     final returnFactor = piece.step.forward
         ? 1.0
         : piece.step.passage.backwardFactor(paceMpm) ?? 1.0;
@@ -415,24 +448,26 @@ class OverheadRoute {
             p.stepOffsetSeconds + p.leg.durationSeconds >= p.stepTotalSeconds)
           p.step.passage.index,
     };
-    final graph = [
+    Map<String, ({int seconds, List<RouteLeg> legs})> search() => _dijkstra([
       for (final p in passages)
         if (complete.contains(p.index)) p,
-    ];
-    final distances = _dijkstra(graph, withCurrent: withCurrent);
+    ], withCurrent: withCurrent);
+    final distances = searched == null
+        ? search()
+        : searched.putIfAbsent((complete.toList()..sort()).join(','), search);
 
     final step = piece.step;
     final options = <({List<RouteLeg> legs, String node, bool passageForward})>[
       // Back along what is behind the team on this traversal.
       (
-        legs: _partialLegs(step, behind, towardsStart: true),
+        legs: partialStepLegs(step, behind, towardsStart: true),
         node: step.startNode,
         passageForward: !step.forward,
       ),
       // Onward only through a passage already swum end to end.
       if (complete.contains(step.passage.index))
         (
-          legs: _partialLegs(step, behind, towardsStart: false),
+          legs: partialStepLegs(step, behind, towardsStart: false),
           node: step.endNode,
           passageForward: step.forward,
         ),
@@ -456,59 +491,6 @@ class OverheadRoute {
       }
     }
     return best;
-  }
-
-  /// The legs of [step] behind (towards its start) or ahead of the team,
-  /// [behindSeconds] into it, in the order they would be swum.
-  static List<RouteLeg> _partialLegs(
-    PassageStep step,
-    int behindSeconds, {
-    required bool towardsStart,
-  }) {
-    final directed = step.forward
-        ? step.passage.legs
-        : [for (final l in step.passage.legs.reversed) l.reversed()];
-    final result = <RouteLeg>[];
-    var t = 0;
-    for (final leg in directed) {
-      final start = t;
-      final end = t + leg.durationSeconds;
-      t = end;
-      final cut = behindSeconds.clamp(start, end);
-      final fraction = leg.durationSeconds == 0
-          ? 0.0
-          : (cut - start) / leg.durationSeconds;
-      final depthAtCut =
-          leg.startDepth + (leg.endDepth - leg.startDepth) * fraction;
-      if (towardsStart) {
-        if (cut <= start) continue;
-        result.add(
-          RouteLeg(
-            startDepth: leg.startDepth,
-            endDepth: depthAtCut,
-            durationSeconds: cut - start,
-            tankId: leg.tankId,
-            gasMix: leg.gasMix,
-          ),
-        );
-      } else {
-        if (cut >= end) continue;
-        result.add(
-          RouteLeg(
-            startDepth: depthAtCut,
-            endDepth: leg.endDepth,
-            durationSeconds: end - cut,
-            tankId: leg.tankId,
-            gasMix: leg.gasMix,
-          ),
-        );
-      }
-    }
-    // Back towards the start means swimming these the other way round.
-    if (towardsStart) {
-      return [for (final l in result.reversed) l.reversed()];
-    }
-    return result;
   }
 
   Map<String, ({int seconds, List<RouteLeg> legs})> _dijkstra(

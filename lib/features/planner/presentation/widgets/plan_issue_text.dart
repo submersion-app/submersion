@@ -171,9 +171,14 @@ String planIssueMessage(
       final need = units.formatVolume(issue.threshold ?? 0);
       final minute = ((issue.atRuntime ?? 0) / 60).floor().toString();
       // On a team, the pair that falls short (issue #5534).
-      if (issue.names case [final donor, final receiver]) {
-        String named(String name) =>
-            name.isEmpty ? l10n.plannerOverhead_team_you : name;
+      if (issue.people case [final donor, final receiver]) {
+        // Named as the result card names the team: "You", a buddy's name,
+        // or "Diver n" for a buddy without one.
+        String named(PlanIssuePerson person) => person.isPlanDiver
+            ? l10n.plannerOverhead_team_you
+            : person.name.isEmpty
+            ? l10n.plannerOverhead_team_defaultName(person.number)
+            : person.name;
         return l10n.plannerOverhead_issue_shortfallPair(
           have,
           need,

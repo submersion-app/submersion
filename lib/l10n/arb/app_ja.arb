@@ -12156,6 +12156,7 @@
   "divePlanner_maxDuration_limitTurn": "ターンプレッシャー",
   "divePlanner_maxDuration_limitReserve": "リザーブ",
   "divePlanner_maxDuration_limitBailoutReserve": "ベイルアウトリザーブ",
+  "divePlanner_maxDuration_limitWorstCase": "最悪の場合",
   "divePlanner_maxDuration_notes": "この時間では: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS 100%超",
   "divePlanner_maxDuration_noteCnsWarning": "CNS 高",

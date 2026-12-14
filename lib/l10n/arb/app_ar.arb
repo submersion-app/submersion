@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "ضغط العودة",
   "divePlanner_maxDuration_limitReserve": "الاحتياطي",
   "divePlanner_maxDuration_limitBailoutReserve": "احتياطي الإنقاذ",
+  "divePlanner_maxDuration_limitWorstCase": "أسوأ حالة",
   "divePlanner_maxDuration_notes": "عند هذه المدة: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS فوق 100%",
   "divePlanner_maxDuration_noteCnsWarning": "CNS مرتفع",

@@ -41737,6 +41737,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'reserva de bailout';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'pior caso';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'Com esta duração: $notes';
   }

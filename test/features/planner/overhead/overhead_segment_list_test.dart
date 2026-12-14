@@ -170,6 +170,38 @@ void main() {
     expect(markers.map((m) => m.id), ['j']);
   });
 
+  testWidgets('a drag the list moved under while asking moves nothing', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    List<String> order() => [
+      for (final s in container.read(divePlanNotifierProvider).segments) s.id,
+    ];
+    tester
+        .widget<ReorderableListView>(find.byType(ReorderableListView))
+        .onReorderItem!(1, 2);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
+
+    // The list changes while the question is open.
+    container.read(divePlanNotifierProvider.notifier).reorderSegments(0, 2);
+    await tester.pumpAndSettle();
+    expect(order(), ['passage', 'up', 'descent']);
+
+    await tester.tap(find.text('Remove them too'));
+    await tester.pumpAndSettle();
+    // The answer was about another order: nothing moves or goes.
+    expect(order(), ['passage', 'up', 'descent']);
+    expect(
+      container
+          .read(divePlanNotifierProvider)
+          .overhead!
+          .markers
+          .map((m) => m.id),
+      ['j', 'b'],
+    );
+  });
+
   testWidgets('a drag that keeps the junction first moves without asking', (
     tester,
   ) async {

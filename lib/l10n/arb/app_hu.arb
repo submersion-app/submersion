@@ -19177,6 +19177,7 @@
   "divePlanner_maxDuration_limitTurn": "fordulási nyomás",
   "divePlanner_maxDuration_limitReserve": "tartalék",
   "divePlanner_maxDuration_limitBailoutReserve": "bailout tartalék",
+  "divePlanner_maxDuration_limitWorstCase": "legrosszabb eset",
   "divePlanner_maxDuration_notes": "Ennél az időtartamnál: {notes}",
   "divePlanner_maxDuration_noteCnsCritical": "CNS 100% felett",
   "divePlanner_maxDuration_noteCnsWarning": "CNS magas",

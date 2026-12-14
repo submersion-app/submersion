@@ -41771,6 +41771,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'riserva di bailout';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'caso peggiore';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'A questa durata: $notes';
   }
