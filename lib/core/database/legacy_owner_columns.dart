@@ -126,20 +126,38 @@ Future<void> _replaceTrigger(
   await db.customStatement(sql);
 }
 
-/// Folds every owner column already set into links (the v433 rung):
-/// installs the triggers and rewrites each set column in place, which
-/// fires them. A column whose owner no longer exists is cleared in the same
-/// statement, so no old column is left set and none dangles for a moment
-/// under immediate foreign keys. Returns how many links it created.
+/// Folds every owner column already set into links (the v433 rung, and the
+/// open-time backstop): installs the triggers and rewrites each set column
+/// in place, which fires them.
+///
+/// A column with a foreign key whose owner does not exist is cleared in the
+/// same statement, since it would fail the immediate check. One without a
+/// key (`media.equipment_id`, `trip_id` and `dive_center_id` on an install
+/// that added them by ALTER TABLE) is kept: no repair holds it, so the
+/// apply that brings its owner folds it, after any number of opens (issue
+/// #5719). Returns how many links it created.
 Future<int> foldLegacyOwnerColumns(AppDatabase db) async {
   await assertLegacyOwnerTriggers(db);
+  final keyed = {
+    for (final fold in _folds) fold.itemTable: await _keyedColumns(db, fold),
+  };
   return _refold(
     db,
-    (fold, c) =>
-        'CASE WHEN ${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
-        'THEN ${c.column} ELSE NULL END',
+    (fold, c) => keyed[fold.itemTable]!.contains(c.column)
+        ? 'CASE WHEN ${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
+              'THEN ${c.column} ELSE NULL END'
+        : c.column,
   );
 }
+
+/// The columns of [fold]'s item table that have a foreign key.
+Future<Set<String>> _keyedColumns(AppDatabase db, _Fold fold) async => {
+  for (final r
+      in await db
+          .customSelect('PRAGMA foreign_key_list(${fold.itemTable})')
+          .get())
+    r.read<String>('from'),
+};
 
 /// Folds the old owner columns still set whose owner now exists (issue
 /// #5719). A sync apply writes a peer's rows in the order its payload lists

@@ -186,6 +186,51 @@ void main() {
     );
 
     expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+    expect(await rows(db, 'SELECT dive_id FROM media'), [
+      {'dive_id': null},
+    ]);
+  });
+
+  // An install upgraded through ALTER TABLE has media.trip_id with no
+  // foreign key. A trip a sync has not brought yet is kept there, open
+  // after open, for the apply that brings it to fold (issue #5719).
+  test('a missing owner in a column with no foreign key is kept', () async {
+    final db = reopen(
+      await databaseAt(AppDatabase.currentSchemaVersion, (db) async {
+        final before = await rows(
+          db,
+          "SELECT sql FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'media'",
+        );
+        await db.customStatement('PRAGMA writable_schema = ON');
+        await db.customStatement(
+          "UPDATE sqlite_master SET sql = replace(sql, "
+          "' REFERENCES trips (id) ON DELETE SET NULL', '') "
+          "WHERE type = 'table' AND name = 'media'",
+        );
+        await db.customStatement('PRAGMA writable_schema = OFF');
+        final after = await rows(
+          db,
+          "SELECT sql FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'media'",
+        );
+        // The fixture must really have dropped the key.
+        expect(after.single['sql'], isNot(before.single['sql']));
+        // This connection still holds the old schema; the reopen reads
+        // the edited one.
+        await db.customStatement('PRAGMA foreign_keys = OFF');
+        await insertMedia(db, 'm1');
+        await db.customStatement(
+          "UPDATE media SET trip_id = 'later' WHERE id = 'm1'",
+        );
+        await db.customStatement('PRAGMA foreign_keys = ON');
+      }),
+    );
+
+    expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
+    expect(await rows(db, 'SELECT trip_id FROM media'), [
+      {'trip_id': 'later'},
+    ]);
   });
 
   test('v433 drops the per-owner asset unique indexes', () async {
