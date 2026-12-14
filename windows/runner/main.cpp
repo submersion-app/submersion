@@ -5,6 +5,24 @@
 #include "flutter_window.h"
 #include "utils.h"
 
+namespace {
+
+// Flutter GPU for the 3D lake map (flutter_scene). Impeller is already the
+// Windows default; this only exposes the GPU API to Dart. The project setting
+// arrived in Flutter 3.47.3: an older engine has none, and the lake map then
+// says the device cannot draw it. Picked at compile time, so the runner
+// builds with either.
+template <typename Project>
+auto EnableFlutterGpu(Project& project, int)
+    -> decltype(project.set_enable_flutter_gpu(true), void()) {
+  project.set_enable_flutter_gpu(true);
+}
+
+template <typename Project>
+void EnableFlutterGpu(Project&, long) {}
+
+}  // namespace
+
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   // Attach to console when present (e.g., 'flutter run') or create a
@@ -18,9 +36,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   flutter::DartProject project(L"data");
-  // Flutter GPU for the 3D lake map (flutter_scene). Impeller is already the
-  // Windows default; this only exposes the GPU API to Dart.
-  project.set_enable_flutter_gpu(true);
+  EnableFlutterGpu(project, 0);
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
