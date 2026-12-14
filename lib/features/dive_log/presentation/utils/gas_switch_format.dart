@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/deco/gas_switch/gas_switch_efficiency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -25,8 +26,8 @@ String formatMinSec(int seconds) {
   return '$minutes:${rest.toString().padLeft(2, '0')}';
 }
 
-String gasSwitchGasLabel(double fO2, double fHe) =>
-    GasMix(o2: fO2 * 100, he: fHe * 100).name;
+String gasSwitchGasLabel(AppLocalizations l10n, double fO2, double fHe) =>
+    GasMix(o2: fO2 * 100, he: fHe * 100).localizedName(l10n);
 
 String lateSwitchTooltipLabel(GasSwitchWindow window, AppLocalizations l10n) =>
     window.isMissed
@@ -36,8 +37,8 @@ String lateSwitchTooltipLabel(GasSwitchWindow window, AppLocalizations l10n) =>
 /// The switch row's value: the gas that should have been breathed. The
 /// delay and the extra deco get rows of their own, because a row value only
 /// gets half the profile tooltip's capped width.
-String lateSwitchTooltipValue(GasSwitchWindow window) =>
-    gasSwitchGasLabel(window.fO2, window.fHe);
+String lateSwitchTooltipValue(GasSwitchWindow window, AppLocalizations l10n) =>
+    gasSwitchGasLabel(l10n, window.fO2, window.fHe);
 
 /// The delay row's value (`m:ss`, plus the depth delay when there is one), or
 /// null for a missed switch, which has no switch to be late by.

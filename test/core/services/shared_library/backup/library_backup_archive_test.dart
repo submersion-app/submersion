@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
 
+import '../../../../helpers/zip_unix_links.dart';
+
 void main() {
   late LibrarySigningKey key;
 
@@ -124,5 +126,23 @@ void main() {
       LibraryBackupArchive.contentHash(files),
       LibraryBackupArchive.contentHash(reversed),
     );
+  });
+
+  test('members marked as Unix links are read as plain files', () async {
+    // Not UTF-8: listing the archive must not decode it as a link target
+    // (#5755). The read never parses a library file, only hashes it.
+    final notUtf8 = {...files, 'sites/site-s2.json': Uint8List(4)..[0] = 0xFF};
+    final zip = await LibraryBackupArchive.build(
+      files: notUtf8,
+      header: header(),
+      key: key,
+    );
+
+    final read = await LibraryBackupArchive.read(
+      markZipMembersAsUnixLinks(zip),
+    );
+
+    expect(read.files['sites/site-s2.json'], notUtf8['sites/site-s2.json']);
+    expect(read.header.backupId, 'b1');
   });
 }

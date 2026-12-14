@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';
@@ -26,6 +27,7 @@ class _Tank {
     this.computerId,
     this.sourceId,
     this.shared,
+    this.sourceTankIndex,
   });
 
   final String role;
@@ -39,6 +41,7 @@ class _Tank {
   final String? computerId;
   final String? sourceId;
   final String? shared;
+  final int? sourceTankIndex;
 }
 
 /// Issue #3804: the classifier reached through its SQL functions gives what
@@ -85,6 +88,7 @@ void main() {
           computerId: Value(t.computerId),
           sourceId: Value(t.sourceId),
           sharedComputerIds: Value(t.shared),
+          sourceTankIndex: Value(t.sourceTankIndex),
         ),
       );
 
@@ -187,6 +191,8 @@ void main() {
               gasMix: domain.GasMix(o2: t.o2, he: t.he),
               role: TankRole.values.asNameMap()[t.role] ?? TankRole.backGas,
               order: i,
+              computerId: t.computerId,
+              sourceTankIndex: t.sourceTankIndex,
             ),
         ],
         gasSwitches: [
@@ -367,6 +373,103 @@ void main() {
         );
       },
     );
+  });
+
+  // Issue #5730: a stage the diver added by hand to a downloaded dive, with
+  // no pressures and no switch, was carried to be breathed.
+  group('a cylinder added by hand to a downloaded dive', () {
+    test('counts as breathed beside a computer\'s cylinder', () async {
+      await insertComputer('perdix');
+      await expectClassified(
+        'a',
+        const [
+          _Tank(
+            'backGas',
+            o2: 25,
+            volume: 15,
+            start: 223,
+            end: 86,
+            computerId: 'perdix',
+            sourceTankIndex: 0,
+          ),
+          _Tank('stage', o2: 46, volume: 10),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.stages,
+          TankConfigurationExtra.multiGas,
+        },
+      );
+    });
+
+    test('counts beside a cylinder stamped only by its source index', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90, sourceTankIndex: 0),
+          _Tank('deco', o2: 50, volume: 7),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.decoGas,
+          TankConfigurationExtra.multiGas,
+        },
+      );
+    });
+
+    test('a computer row a series exchange left at -1 is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90, sourceTankIndex: 0),
+          _Tank('deco', o2: 50, volume: 7, sourceTankIndex: kNoSourceTankIndex),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {TankConfigurationExtra.decoGas},
+      );
+    });
+
+    test('an unstamped row listed before the stamped ones is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90),
+          _Tank('deco', o2: 50, volume: 7),
+          _Tank('stage', volume: 7, sourceTankIndex: 2),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.stages,
+          TankConfigurationExtra.decoGas,
+        },
+      );
+    });
+
+    test('does not count when its pressure did not change', () async {
+      await insertComputer('perdix');
+      await expectClassified(
+        'a',
+        const [
+          _Tank(
+            'backGas',
+            volume: 12,
+            start: 200,
+            end: 90,
+            computerId: 'perdix',
+          ),
+          _Tank('stage', o2: 50, volume: 7, start: 200, end: 200),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {TankConfigurationExtra.stages},
+      );
+    });
   });
 
   group('stored values this build cannot read', () {

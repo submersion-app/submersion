@@ -66,6 +66,10 @@ class PlanSlateLabels {
   /// The overhead section's strings (issue #5534); null leaves it out.
   final PlanSlateOverheadLabels? overhead;
 
+  /// A gas's name in the slate's language (issue #5744): air translates,
+  /// mix designations do not. Defaults to the English [GasMix.name].
+  final String Function(GasMix gas) gasName;
+
   const PlanSlateLabels({
     required this.runtimeTable,
     required this.gasPlan,
@@ -90,8 +94,12 @@ class PlanSlateLabels {
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
     this.overhead,
+    this.gasName = planSlateEnglishGasName,
   });
 }
+
+/// [gas]'s English name, for a slate built without the app's language.
+String planSlateEnglishGasName(GasMix gas) => gas.name;
 
 /// One Turn or Min gas cell of the slate's gas table: the figure where the
 /// engine computed it, the missing input on a back gas it could not compute
@@ -168,12 +176,16 @@ String planSlateHeaderLine(
 
 /// One line of the slate's runtime table, in column order: depth, duration,
 /// runtime, gas. Top-level for the reason [planSlateHeaderLine] gives.
-List<String> planSlateRuntimeCells(ScheduleLine line, UnitFormatter units) => [
+List<String> planSlateRuntimeCells(
+  ScheduleLine line,
+  UnitFormatter units, {
+  String Function(GasMix gas) gasName = planSlateEnglishGasName,
+}) => [
   '${PlanSlatePdfService._pdfGlyph(line.row.kind)} '
       '${units.formatDepth(line.row.depthMeters, decimals: 0)}',
   line.durationLabel(),
   '${line.runtimeMinutes}',
-  GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0).name,
+  gasName(GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0)),
 ];
 
 /// One row of the slate's notes table (#3533), in column order: runtime,
@@ -269,7 +281,7 @@ class PlanSlatePdfService {
               pw.SizedBox(height: 6),
             ],
             for (final lost in lostGas) ...[
-              _subTitle(labels.lostGasLabel(lost.tank.gasMix.name)),
+              _subTitle(labels.lostGasLabel(labels.gasName(lost.tank.gasMix))),
               _runtimeTable(lost.outcome, units, labels),
               pw.SizedBox(height: 6),
             ],
@@ -389,7 +401,12 @@ class PlanSlatePdfService {
         for (final line in scheduleLines(outcome.schedule))
           pw.TableRow(
             children: [
-              for (final text in planSlateRuntimeCells(line, units)) cell(text),
+              for (final text in planSlateRuntimeCells(
+                line,
+                units,
+                gasName: labels.gasName,
+              ))
+                cell(text),
             ],
           ),
       ],
@@ -456,7 +473,7 @@ class PlanSlatePdfService {
     String tankLabel(String tankId) {
       final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
-      return tank.name ?? tank.gasMix.name;
+      return tank.name ?? labels.gasName(tank.gasMix);
     }
 
     pw.Widget cell(String text, {bool header = false}) => pw.Padding(

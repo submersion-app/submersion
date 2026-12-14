@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -47,7 +48,10 @@ class CompactBuddyListTile extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
     final slots = ref.watch(buddyCompactCardConfigProvider).slots;
-    final adapter = BuddyFieldAdapter.withCatalog(context.certificationCatalog);
+    final adapter = localizedBuddyFieldAdapter(
+      context.certificationCatalog,
+      l10n,
+    );
     final secondaryTextColor = colorScheme.onSurfaceVariant;
     final cardColor = (isSelected || isHighlighted)
         ? colorScheme.primaryContainer.withValues(alpha: 0.5)

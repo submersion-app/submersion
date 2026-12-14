@@ -677,6 +677,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,
                               textDirection: direction,
+                              l10n: context.l10n,
                             ),
                           ),
                         ),

@@ -22,6 +22,7 @@ import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The most of line 1's text room the date slot may take, once the number
 /// and the badges have theirs. The title takes the rest, so a short date
@@ -157,12 +158,18 @@ class CompactDiveListTile extends ConsumerWidget {
 
   /// The raw value of [field] from [fullDive] when there is one, else from
   /// [summary]; null when neither is set. RMV follows the diver's gas model.
-  dynamic _extract(DiveField field, UnitFormatter units) {
+  /// [l10n] names a gas field in the app language (issue #5744).
+  dynamic _extract(
+    DiveField field,
+    UnitFormatter units, [
+    AppLocalizations? l10n,
+  ]) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
+        l10n: l10n,
       );
     }
     return summary == null
@@ -190,16 +197,16 @@ class CompactDiveListTile extends ConsumerWidget {
   /// Returns the display string for the title slot.
   String _buildTitleText(UnitFormatter units, BuildContext context) {
     if (_hasSlotData && titleField != DiveField.siteName) {
-      final value = _extract(titleField, units);
+      final value = _extract(titleField, units, context.l10n);
       return titleField.formatValue(value, units);
     }
     return siteName ?? context.l10n.diveLog_listPage_unknownSite;
   }
 
   /// Returns the display string for the date slot.
-  String _buildDateText(UnitFormatter units) {
+  String _buildDateText(UnitFormatter units, AppLocalizations l10n) {
     if (_hasSlotData && dateField != DiveField.dateTime) {
-      final value = _extract(dateField, units);
+      final value = _extract(dateField, units, l10n);
       return dateField.formatValue(value, units);
     }
     return units.formatDateTime(dateTime, l10n: null);
@@ -210,9 +217,10 @@ class CompactDiveListTile extends ConsumerWidget {
     DiveField field,
     DiveField defaultField,
     UnitFormatter units,
+    AppLocalizations l10n,
   ) {
     if (_hasSlotData && field != defaultField) {
-      final value = _extract(field, units);
+      final value = _extract(field, units, l10n);
       return field.formatValue(value, units);
     }
     // Use legacy parameters for default fields
@@ -225,7 +233,7 @@ class CompactDiveListTile extends ConsumerWidget {
       return field.formatValue(duration, units);
     }
     // Fallback for any other field value
-    final value = _extract(field, units);
+    final value = _extract(field, units, l10n);
     return field.formatValue(value, units);
   }
 
@@ -393,9 +401,19 @@ class CompactDiveListTile extends ConsumerWidget {
     final labelCountry = flagCode != null && !slotSpeaksCountry
         ? siteCountry!.trim()
         : null;
-    final dateText = _buildDateText(units);
-    final stat1Text = _buildStatText(stat1Field, DiveField.maxDepth, units);
-    final stat2Text = _buildStatText(stat2Field, DiveField.runtime, units);
+    final dateText = _buildDateText(units, context.l10n);
+    final stat1Text = _buildStatText(
+      stat1Field,
+      DiveField.maxDepth,
+      units,
+      context.l10n,
+    );
+    final stat2Text = _buildStatText(
+      stat2Field,
+      DiveField.runtime,
+      units,
+      context.l10n,
+    );
 
     final statStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
       fontWeight: FontWeight.w600,

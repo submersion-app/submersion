@@ -85,7 +85,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // selects the whole row, for the same reason.
     await _assertPlanAnnotationsColumn();
 
-    // v444: dive_plans.overhead_json (issue #5534), for the same reason.
+    // v446: dive_plans.overhead_json (issue #5534), for the same reason.
     await _assertPlanOverheadColumn();
 
     // v338: incidents.observation_id (issue #3062), for the same reason.

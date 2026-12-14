@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/utils/hours_minutes.dart';
@@ -124,7 +125,7 @@ String planIssueMessage(
           : units.formatRmv(lpm, decimals: units.loopFlowDecimals);
       return l10n.plannerCanvas_issue_scrFlowTooLow(
         flow(issue.value),
-        issue.gasMix?.name ?? '--',
+        issue.gasMix?.localizedName(l10n) ?? '--',
         flow(issue.threshold),
       );
     case PlanIssueType.minGasViolation:

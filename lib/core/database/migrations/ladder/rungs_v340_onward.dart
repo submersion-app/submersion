@@ -734,12 +734,24 @@ extension RungsFromV340 on AppDatabase {
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
 
-    // v444 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // v445 (issue #5754): notes a Diving Log import stored as the comment's
+    // RTF source become its plain text (a dive's notes, a site's
+    // description, and buddy, trip, equipment and dive centre notes). Each
+    // is an edit the next sync publishes (its hlc cleared for
+    // backfillMissingHlc), because a device below v445 can still import
+    // RTF, so no device rewrites what it receives. The columns join
+    // changeLogRewrittenColumns with changeLogValuesRewrittenBefore. Data
+    // only, so the floor does not move. Numbered 445: open work (#5737,
+    // #5738) claims 444.
+    if (from < 445) await _repairRtfNotes();
+    if (from < 445) await reportProgress();
+
+    // v446 (issue #5534): dive_plans.overhead_json, the overhead (cave)
     // settings of an open-circuit plan. Additive and nullable, no backfill;
     // re-asserted in beforeOpen. The floor does not move. Renumbered from
-    // 435, which main passed while this was open: a database at 442 never
-    // runs a rung below it. Numbered 444: main holds 443 (#5702).
-    if (from < 444) await _assertPlanOverheadColumn();
-    if (from < 444) await reportProgress();
+    // 444, which main passed while this was open: a database at 445 never
+    // runs a rung below it. Numbered 446: main holds 445 (#5754).
+    if (from < 446) await _assertPlanOverheadColumn();
+    if (from < 446) await reportProgress();
   }
 }

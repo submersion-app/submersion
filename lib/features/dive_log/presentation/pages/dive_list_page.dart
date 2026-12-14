@@ -71,6 +71,7 @@ import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.da
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -1090,7 +1091,12 @@ class DiveListTile extends ConsumerWidget {
                             spacing: 16,
                             runSpacing: 4,
                             children: extraFields.map((field) {
-                              final value = _slotValue(field, summary, units);
+                              final value = _slotValue(
+                                field,
+                                summary,
+                                units,
+                                context.l10n,
+                              );
                               final formatted = field.formatValue(value, units);
                               return SizedBox(
                                 width: useOneColumn
@@ -1221,7 +1227,7 @@ class DiveListTile extends ConsumerWidget {
     Color accentColor,
     Color secondaryTextColor,
   ) {
-    final value = _slotValue(field, summary, units);
+    final value = _slotValue(field, summary, units, context.l10n);
     final formatted = field.formatValue(value, units);
     final color = value != null ? accentColor : secondaryTextColor;
     final icon = field.icon;
@@ -1245,12 +1251,14 @@ class DiveListTile extends ConsumerWidget {
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    AppLocalizations l10n,
   ) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
+        l10n: l10n,
       );
     }
     if (summary == null) return _fallbackValue(field);

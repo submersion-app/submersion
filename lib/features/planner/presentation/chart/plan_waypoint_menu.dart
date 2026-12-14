@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -41,8 +42,8 @@ Future<WaypointMenuAction?> showWaypointMenu({
           value: SwitchGasAction(tank),
           child: Text(
             tank.name == null || tank.name!.isEmpty
-                ? tank.gasMix.name
-                : '${tank.name} · ${tank.gasMix.name}',
+                ? tank.gasMix.localizedName(context.l10n)
+                : '${tank.name} · ${tank.gasMix.localizedName(context.l10n)}',
           ),
         ),
       if (tanks.isNotEmpty) const PopupMenuDivider(),

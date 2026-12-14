@@ -261,7 +261,7 @@ class _ForeignPassportPageState extends ConsumerState<ForeignPassportPage> {
                   const SizedBox(height: 8),
                   Text(
                     l10n.passport_foreign_fillSummary(
-                      fillSummary(fill.gasMix, fill.pressureBar, units),
+                      fillSummary(l10n, fill.gasMix, fill.pressureBar, units),
                       units.formatDate(fill.filledAt.toLocal()),
                     ),
                   ),

@@ -662,7 +662,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'content_hash': 'Media store - content identity + upload confirmation stamps',
     'display_size': '\'large\' or \'tile\'',
     'dive_center_id': 'dive center photo',
-    'dive_id': 'Pre-v433 owner column, always null from v433: a media item\'s owners live in `media_owner_links`',
+    'dive_id': 'Pre-v433 owner column: a media item\'s owners live in `media_owner_links`',
     'duration_seconds': 'For videos',
     'equipment_id': 'equipment attachment',
     'file_type': 'photo, video, instructor_signature',
