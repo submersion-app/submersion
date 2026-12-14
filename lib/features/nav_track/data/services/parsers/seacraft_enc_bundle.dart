@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import 'package:submersion/core/utils/zip_listing.dart';
+
 /// The name of the manifest inside a bundle.
 const String kSeacraftEncManifestName = 'submersion-enc.json';
 
@@ -139,23 +141,15 @@ bool isSeacraftEncBundleOnly(Uint8List bytes) {
   }
 }
 
-/// The files of the ZIP in [input], from its central directory alone;
-/// folders are left out. Nothing is inflated here, so any ZIP, a crafted
-/// one included, is listed in the memory its directory takes: each member
-/// is inflated later by its reader, under that reader's cap. `ZipDecoder`
-/// is not used because it inflates a Unix link's target, with no cap, as
-/// soon as it lists the archive.
-List<ArchiveFile> seacraftEncZipMembers(InputStream input) {
-  final directory = ZipDirectory()..read(input);
-  return [
-    for (final header in directory.fileHeaders)
-      if (header.file case final file?
-          when !file.filename.endsWith('/') && !file.filename.endsWith('\\'))
-        ArchiveFile.file(file.filename, file.uncompressedSize, file)
-          ..compression = file.compressionMethod
-          ..crc32 = file.crc32,
-  ];
-}
+/// The files of the ZIP in [input], from its central directory alone
+/// ([listZipMembers]); folders are left out. Nothing is inflated here, so
+/// any ZIP, a crafted one included, is listed in the memory its directory
+/// takes: each member is inflated later by its reader, under that reader's
+/// cap.
+List<ArchiveFile> seacraftEncZipMembers(InputStream input) => [
+  for (final member in listZipMembers(input))
+    if (member.isFile) member,
+];
 
 /// Reads a bundle: one written by [SeacraftEncBundle.encode], or a ZIP of the
 /// console's files put together by hand.
