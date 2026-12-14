@@ -71982,4 +71982,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Bijna-ongevallen';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Bijna-ongevallen van de duik, per categorie en ernst';
+
+  @override
+  String get diveIncidents_empty =>
+      'Geen bijna-ongevallen gekoppeld aan deze duik.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Wat bijdroeg';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 }

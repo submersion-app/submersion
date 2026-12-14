@@ -72450,4 +72450,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Casi incidentes';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Casi incidentes de la inmersión, por categoría y gravedad';
+
+  @override
+  String get diveIncidents_empty =>
+      'No hay casi incidentes vinculados a esta inmersión.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Qué contribuyó';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Qué ayudaría la próxima vez';
 }
