@@ -134,9 +134,12 @@ mixin _FakeNoteHost<W extends ConsumerStatefulWidget>
 /// The record's own page: both cards, and a button that opens the
 /// satellite, handing it the sitting in progress.
 class FakeNotePage extends ConsumerStatefulWidget {
-  const FakeNotePage({super.key, this.noteId = 'n1'});
+  const FakeNotePage({super.key, this.noteId = 'n1', this.editable = true});
 
   final String noteId;
+
+  /// Whether the page offers editing ([RecordEditHost.offersEditing]).
+  final bool editable;
 
   @override
   ConsumerState<FakeNotePage> createState() => FakeNotePageState();
@@ -146,6 +149,9 @@ class FakeNotePageState extends ConsumerState<FakeNotePage>
     with RecordEditHost<FakeNotePage, FakeNote>, _FakeNoteHost<FakeNotePage> {
   @override
   String get noteId => widget.noteId;
+
+  @override
+  bool get offersEditing => widget.editable;
 
   @override
   Iterable<EditCard<FakeNote>> get hostEditCards => [

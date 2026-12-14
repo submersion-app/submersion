@@ -62,12 +62,14 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
     final controller = RecordEditScope.maybeOf<T>(context);
     final session = controller?.session;
     // Held on a locked page, the card unlocks it and opens itself (issue
-    // #5746). The wrapper stays in every state, so unlocking never remounts
-    // the card; unlocked, the pencil is the way and the hold is off.
+    // #5746), only where the page's own lock would unlock it. The wrapper
+    // stays in every state, so unlocking never remounts the card; unlocked,
+    // the pencil is the way and the hold is off.
+    final unlock = RecordEditScope.cardUnlockOf<T>(context);
     final held = HoldToEdit(
       delay: HoldToEdit.cardHoldDelay,
-      onEdit: controller != null && controller.canUnlockAndOpen
-          ? () => controller.unlockAndOpen(card.id)
+      onEdit: controller != null && !controller.isUnlocked && unlock != null
+          ? () => controller.unlockAndOpen(card.id, unlock)
           : null,
       child: widget.child,
     );

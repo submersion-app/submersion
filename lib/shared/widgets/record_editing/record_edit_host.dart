@@ -193,13 +193,6 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
       ],
       onStart: (session) => onSittingStart(session, container),
     )..addListener(onEditChanged);
-    // A card held on the locked page unlocks it as the lock does (issue
-    // #5746); a new record's page is unlocked already.
-    controller.unlockRequest = () {
-      if (!offersEditing || isCreating) return;
-      final stored = storedForUnlock;
-      if (stored != null) controller.unlock(shownRecord(stored));
-    };
     _exitBlocker = RecordSittingExitBlocker<T>(
       controller: controller,
       guard: container.read(appExitGuardProvider),
@@ -217,6 +210,28 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
     );
     return controller;
   }
+
+  /// Whether the page's own lock would unlock it now: a page that joined
+  /// its record's sitting has no lock of its own, a new record's page opens
+  /// unlocked, and a record not yet read has nothing to start from.
+  bool get _canUnlockFromPage =>
+      _joined == null &&
+      offersEditing &&
+      !isCreating &&
+      storedForUnlock != null;
+
+  /// Unlocks the page as its lock does, on the record as shown: the unlock
+  /// key's and a held card's (issue #5746). Does nothing where the lock
+  /// would not unlock ([_canUnlockFromPage]).
+  void _unlockFromPage() {
+    if (!_canUnlockFromPage) return;
+    final stored = storedForUnlock;
+    if (stored != null) editController.unlock(shownRecord(stored));
+  }
+
+  /// The unlock a card held on the locked page uses, while the page's lock
+  /// would unlock it; a tear-off, so it stays the same between builds.
+  VoidCallback? get _cardUnlock => _canUnlockFromPage ? _unlockFromPage : null;
 
   /// Called on every change of the controller. Redraws the page; a page
   /// with more to do on a change overrides it and calls `super`.
@@ -251,13 +266,7 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
     final joined = identical(controller, _joined);
     final target = _shortcutTarget = RecordEditShortcutTarget(
       controller: controller,
-      unlock: () {
-        // A new record's page opens unlocked, and a joined page has no lock
-        // of its own: there is nothing to unlock.
-        if (joined || !offersEditing || isCreating) return;
-        final stored = storedForUnlock;
-        if (stored != null) controller.unlock(shownRecord(stored));
-      },
+      unlock: joined ? () {} : _unlockFromPage,
       save: joined ? finishJoinedSitting : saveAndReport,
       cancel: joined ? finishJoinedSitting : cancelOrLeave,
       // The page in view: not under a page, sheet or menu.
@@ -505,6 +514,7 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
     final controller = editController;
     final pane = RecordEditScope<T>(
       controller: controller,
+      cardUnlock: _cardUnlock,
       child: Column(
         children: [
           header,
@@ -591,7 +601,11 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
         // cards are added and closed; the page under it stays where it is.
         body: AddStripLayout(
           strip: _editStrip(controller, shown),
-          body: RecordEditScope<T>(controller: controller, child: content),
+          body: RecordEditScope<T>(
+            controller: controller,
+            cardUnlock: _cardUnlock,
+            child: content,
+          ),
         ),
       ),
     );

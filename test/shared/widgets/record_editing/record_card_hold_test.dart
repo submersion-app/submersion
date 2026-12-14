@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
@@ -74,4 +76,46 @@ void main() {
 
     expect(openCards(tester), isEmpty);
   });
+
+  testWidgets('a page that offers no editing shows no ring', (tester) async {
+    await pumpFakeNotes(tester, const FakeNotePage(editable: false));
+
+    final finger = await holdOnText(tester);
+    await tester.pump(HoldToEdit.cardHoldDelay + HoldToEdit.fillTime);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordEditBar), findsNothing);
+  });
+
+  testWidgets(
+    "a page that joined its record's sitting does not unlock the record",
+    (tester) async {
+      await pumpFakeNotes(tester, const FakeNotePage());
+      final parent = tester
+          .state<FakeNotePageState>(find.byType(FakeNotePage))
+          .editController;
+      // Joined while the record's page is locked, as after its sitting
+      // ended: the satellite has no lock of its own.
+      unawaited(
+        Navigator.of(tester.element(find.byType(FakeNotePage))).push(
+          MaterialPageRoute<void>(
+            builder: (_) => FakeSatellitePage(joined: parent),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('satelliteExtra'))),
+      );
+      await tester.pump(HoldToEdit.cardHoldDelay + HoldToEdit.fillTime);
+      expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(parent.isUnlocked, isFalse);
+    },
+  );
 }

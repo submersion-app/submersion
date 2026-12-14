@@ -48,36 +48,32 @@ RecordEditController<_Rec> _controller({
 
 void main() {
   group('unlockAndOpen (#5746)', () {
-    test('without an unlock request it does nothing', () {
+    test('unlocks through the page and opens the card', () {
       final controller = _controller();
 
-      expect(controller.canUnlockAndOpen, isFalse);
-      controller.unlockAndOpen('notes');
-
-      expect(controller.isUnlocked, isFalse);
-      expect(controller.openCardIds, isEmpty);
-    });
-
-    test('unlocks through the request and opens the card', () {
-      final controller = _controller();
-      controller.unlockRequest = () => controller.unlock(const _Rec());
-
-      expect(controller.canUnlockAndOpen, isTrue);
-      controller.unlockAndOpen('notes');
+      controller.unlockAndOpen('notes', () => controller.unlock(const _Rec()));
 
       expect(controller.isUnlocked, isTrue);
       expect(controller.openCardIds, {'notes'});
-      expect(controller.canUnlockAndOpen, isFalse, reason: 'already unlocked');
     });
 
-    test('a request that does not unlock opens nothing', () {
+    test('an unlock that refuses opens nothing', () {
       final controller = _controller();
-      controller.unlockRequest = () {};
 
-      controller.unlockAndOpen('notes');
+      controller.unlockAndOpen('notes', () {});
 
       expect(controller.isUnlocked, isFalse);
       expect(controller.openCardIds, isEmpty);
+    });
+
+    test('on an unlocked page it only opens the card', () {
+      final controller = _controller()..unlock(const _Rec());
+      var unlocks = 0;
+
+      controller.unlockAndOpen('notes', () => unlocks++);
+
+      expect(unlocks, 0);
+      expect(controller.openCardIds, {'notes'});
     });
   });
 

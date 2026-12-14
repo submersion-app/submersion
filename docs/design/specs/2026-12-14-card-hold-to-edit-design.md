@@ -27,12 +27,22 @@ the way, and an open card shows its editor in place of the child.
 ### Unlock, then open the card
 
 The controller cannot unlock by itself: `unlock` needs the stored record,
-which only the page holds. `RecordEditController` gains a hook the page sets,
-`unlockRequest`, with the same body as the lock's shortcut (`storedForUnlock`,
-`shownRecord`, and no unlock on a joined, creating or read-only page), and
-`unlockAndOpen(cardId)`, which runs it and, once unlocked, opens the card.
-`unlock` sets the sitting synchronously, so the card opens in the same call,
-as the trip page already does for its plan row.
+which only the page holds. The page hands its own unlock to its cards through
+its `RecordEditScope` (`cardUnlock`), the same one the unlock key uses
+(`_unlockFromPage`, one body for both). The scope carries it only while the
+page's lock would unlock it: not on a page that joined its record's sitting
+(a passport has no lock of its own, and its scope holds the record page's
+controller), not where the page offers no editing, not on a new record's
+page and not before the record is read. Without it the frame passes
+`onEdit: null`, so there is no ring, no haptics and no screen reader action.
+`RecordEditController.unlockAndOpen(cardId, unlock)` runs the unlock and,
+once unlocked, opens the card. `unlock` sets the sitting synchronously, so
+the card opens in the same call, as the trip page already does for its plan
+row.
+
+A shared library document's reader has no lock (issue #4713). The document
+page now says so through `offersEditing`, so neither a held card nor the
+unlock key, which ignored the hidden lock until now, unlocks it.
 
 ### The hold beside other long presses
 
@@ -64,3 +74,12 @@ keep up to date: a card that gains such an element later keeps it working.
    hold would add a second way that does the same.
 5. **Over a map the hold does nothing.** `FlutterMap` takes every long press.
    The map is part of the card; the title row and the rest of the card hold.
+6. **A hold only where the lock would unlock.** The page's unlock travels
+   in its own scope rather than on the controller, which a joined page
+   shares with the record's page. Rejected: an unlock hook on the
+   controller, which let a passport unlock its record after the sitting
+   ended.
+7. **Content that only drags is not exempt.** A finger that rests 600 ms
+   on a photo strip before moving charges the ring, and the move then
+   cancels it, as with any long press over a scroller. Maps keep theirs,
+   since `FlutterMap` has a long press of its own.
