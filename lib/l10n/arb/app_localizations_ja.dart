@@ -69687,6 +69687,42 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return '流れ：復路は流れがない場合の$factor倍の時間がかかります (k)。1以下のため、往路は$fractionのままです (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage：$direction、$speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return '通路$number（$fromから$to）';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => '脇道の終点';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage、出口ルート';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'チームは$passageで引き返します';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      '模式図です。ある通路の方位と長さが接続先の分岐点に届かないため、合うように曲げて描画しています。';
+
+  @override
   String get plannerOverhead_sheet_divers => 'ダイバー';
 
   @override

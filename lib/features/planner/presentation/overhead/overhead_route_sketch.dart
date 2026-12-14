@@ -8,8 +8,10 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_passage_names.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The height of the route sketch in the planner: tall enough to tell side
@@ -204,7 +206,8 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
         SizedBox(
           height: _sketchHeight,
           child: Semantics(
-            label: l10n.plannerOverhead_sketch_title,
+            key: const Key('overheadSketchSemantics'),
+            label: overheadSketchDescription(l10n, sketch),
             child: LayoutBuilder(
               builder: (context, constraints) => MouseRegion(
                 onHover: spans.isEmpty
@@ -296,13 +299,40 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
           Padding(
             padding: const EdgeInsets.only(top: Spacing.s4),
             child: Text(
-              l10n.plannerOverhead_sketch_schematic,
+              // Headings on every passage cannot help a drawing bent to
+              // meet its junctions: say why it is schematic.
+              sketch.bentToFit
+                  ? l10n.plannerOverhead_sketch_schematicBent
+                  : l10n.plannerOverhead_sketch_schematic,
+              key: const Key('overheadSketchSchematic'),
               style: legendStyle,
             ),
           ),
       ],
     );
   }
+}
+
+/// What a screen reader says for [sketch]: its title, then each passage by
+/// number and the nodes it joins, those on the exit marked, and the
+/// passage the team turns in. One line each.
+@visibleForTesting
+String overheadSketchDescription(AppLocalizations l10n, OverheadSketch sketch) {
+  String name(SketchPassage p) => overheadPassageLabel(
+    l10n,
+    index: p.index,
+    fromNode: p.fromNode,
+    toNode: p.toNode,
+  );
+  final turn = sketch.passages
+      .where((p) => p.index == sketch.turnPassageIndex)
+      .firstOrNull;
+  return [
+    l10n.plannerOverhead_sketch_title,
+    for (final p in sketch.passages)
+      p.onExit ? l10n.plannerOverhead_sketch_semanticsOnExit(name(p)) : name(p),
+    if (turn != null) l10n.plannerOverhead_sketch_semanticsTurn(name(turn)),
+  ].join('\n');
 }
 
 /// Where a label of [size] for the point [anchor] goes: beside it, on the

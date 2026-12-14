@@ -161,8 +161,9 @@ class OverheadOutcome extends Equatable {
   final double problemSolvingMinutes;
   final double reserveBar;
 
-  /// The turn pressure by rule per back-gas cylinder of the active diver,
-  /// the figure the plan's gas row shows (D12).
+  /// The team turn pressure per back-gas cylinder of the active diver, the
+  /// figure the plan's gas row shows (D12): what they read when the team
+  /// turns, their own rule pressure unless a buddy turns the team first.
   final Map<String, double> turnByCylinder;
 
   /// Where the exit's final climb ends, metres: the first stop the dive
@@ -337,6 +338,8 @@ class OverheadCalculator {
     // Each diver's turn: when their use reaches their share.
     var turn = end;
     var turnedByRule = false;
+    // The divers whose share is used up when the team turns.
+    final turnedBy = <OverheadDiver>{};
     final shares = <OverheadDiver, double?>{};
     for (final d in divers) {
       final share = adjusted == null ? null : adjusted * d.usableLiters;
@@ -346,8 +349,10 @@ class OverheadCalculator {
       // A share used up exactly at the end of the way in still turns the
       // team by the rule.
       if (at != null && at <= turn) {
+        if (at < turn) turnedBy.clear();
         turn = at;
         turnedByRule = true;
+        turnedBy.add(d);
       }
     }
 
@@ -420,12 +425,20 @@ class OverheadCalculator {
       }
     }
 
+    // The team turn pressure (D12): where a buddy's share turns the team
+    // first, what the diver will read then, as the part of their own usable
+    // gas used by the turn; otherwise their own rule pressure, which is
+    // what turns the team, or the limit where the way in ends first.
     final turnByCylinder = <String, double>{};
     if (adjusted != null) {
       for (final d in divers.where((d) => d.isActive)) {
+        final usedPart =
+            turnedByRule && !turnedBy.contains(d) && d.usableLiters > 0
+            ? math.min(adjusted, usedBy(d, turn) / d.usableLiters)
+            : adjusted;
         for (final MapEntry(:key, :value) in d.cylinders.entries) {
           final floor = math.min(reserveBar, value.start);
-          turnByCylinder[key] = value.start - adjusted * (value.start - floor);
+          turnByCylinder[key] = value.start - usedPart * (value.start - floor);
         }
       }
     }

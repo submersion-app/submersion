@@ -71211,6 +71211,42 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'זרם: היציאה אורכת פי $factor מאשר בלעדיו (k). ב-1 או פחות דרך הכניסה נשארת עם $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'מעבר $number, בין $from לבין $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'סוף מעבר צדדי';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, חלק מהיציאה';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'הצוות מסתובב במקטע: $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'סכמטי. הכיוון והאורך של מעבר אינם מגיעים לצומת שאליו הוא מוביל, ולכן הוא מצויר מכופף כדי להתאים.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'צוללים';
 
   @override

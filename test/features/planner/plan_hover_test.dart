@@ -302,6 +302,8 @@ void main() {
           to: (x: 0, y: -100),
           onExit: true,
           byHeading: false,
+          fromNode: '',
+          toNode: 'T1',
         ),
         SketchPassage(
           index: 1,
@@ -309,6 +311,8 @@ void main() {
           to: (x: 100, y: -100),
           onExit: true,
           byHeading: false,
+          fromNode: 'T1',
+          toNode: 'T2',
         ),
       ],
       turnPoint: (x: 100, y: -100),

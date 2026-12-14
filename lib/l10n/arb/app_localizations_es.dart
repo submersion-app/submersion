@@ -72734,6 +72734,42 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Corriente: la salida tarda $factor veces lo que tardaría sin ella (k). Con 1 o menos, la ida mantiene $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Galería $number, de $from a $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Fin de la galería lateral';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, parte de la salida';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'El equipo da la vuelta en $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Esquemático. El rumbo y la longitud de una galería no llegan al cruce al que lleva, así que se dibuja doblada para encajar.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Buceadores';
 
   @override

@@ -72263,6 +72263,42 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Stroming: de uitgang duurt $factor keer zo lang als zonder (k). Bij 1 of minder houdt de heenweg $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Gang $number, $from naar $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Einde van de zijgang';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, deel van de uitgang';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'Het team keert om in $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schematisch. Koers en lengte van een gang komen niet uit bij de splitsing waar hij heen leidt, dus is hij passend gebogen.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Duikers';
 
   @override

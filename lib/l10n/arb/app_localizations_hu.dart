@@ -72251,6 +72251,42 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Áramlás: a kijutás $factor-szor annyi ideig tart, mint nélküle (k). 1 vagy kevesebb esetén a befelé út $fraction marad (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return '$number. járat, $from és $to között';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Oldaljárat vége';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, a kijárat része';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'A csapat itt fordul vissza: $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Sematikus. Egy járat iránya és hossza nem ér el ahhoz az elágazáshoz, ahová vezet, ezért illeszkedésre hajlítva látható.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Búvárok';
 
   @override

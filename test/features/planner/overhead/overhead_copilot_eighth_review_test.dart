@@ -1,0 +1,256 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_assumptions_sheet.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_sketch.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../helpers/test_app.dart';
+
+/// Regressions for the eighth review of PR #5536 (issue #5534): the team
+/// turn pressure in the gas row, the sketch's scale and what a screen reader
+/// hears of it, and the current in the assumptions sheet.
+const _air = GasMix(o2: 21);
+
+PlanSegment _seg(String id, double depth, int seconds, int order) =>
+    PlanSegment(
+      id: id,
+      targetDepth: depth,
+      durationSeconds: seconds,
+      tankId: 'back',
+      gasMix: _air,
+      order: order,
+    );
+
+domain.DivePlan _plan({
+  List<OverheadBuddy> team = const [],
+  List<PlanSegment>? segments,
+  PlanOverhead? overhead,
+}) => domain.DivePlan(
+  id: 'cave',
+  name: 'Cave',
+  mode: domain.PlanMode.oc,
+  turnPressureRule: domain.TurnPressureRule.thirds,
+  sacBottom: 20,
+  sacDeco: 20,
+  sacStressed: 20,
+  reservePressure: 50,
+  tanks: const [
+    DiveTank(
+      id: 'back',
+      volume: 24,
+      startPressure: 230,
+      gasMix: _air,
+      role: TankRole.backGas,
+    ),
+  ],
+  segments: segments ?? [_seg('down', 12, 60, 0), _seg('in', 12, 3600, 1)],
+  overhead: overhead ?? PlanOverhead(team: team),
+  createdAt: DateTime.utc(2026, 12, 14),
+  updatedAt: DateTime.utc(2026, 12, 14),
+);
+
+void main() {
+  test('the gas row shows the pressure the diver reads when a buddy turns '
+      'the team first (D12)', () {
+    // A buddy on half the gas at the same SAC reaches their third first.
+    final outcome =
+        const PlanEngine(
+          config: PlanEngineConfig(gasModel: GasModel.ideal),
+        ).compute(
+          _plan(
+            team: const [
+              OverheadBuddy(
+                id: 'b',
+                name: 'Ben',
+                sacLitersPerMinute: 20,
+                cylinderLiters: 12,
+                startBar: 230,
+                reserveBar: 50,
+              ),
+            ],
+          ),
+        );
+    final overhead = outcome.overhead!;
+    expect(overhead.turnedByRule, isTrue);
+    final me = overhead.divers.singleWhere((d) => d.diver.isActive);
+    final back = outcome.tankUsages.singleWhere((u) => u.tankId == 'back');
+    // Thirds of 230 - 50 bar would say 170 bar; the team turns at 200.
+    expect(me.turnByRuleBar, closeTo(170, 1e-6));
+    expect(back.turnPressureBar, closeTo(me.pressureAtTurnBar, 1e-6));
+    expect(back.turnPressureBar, closeTo(200, 1));
+  });
+
+  test('a diver who turns the team first keeps the rule pressure', () {
+    final outcome = const PlanEngine(
+      config: PlanEngineConfig(gasModel: GasModel.ideal),
+    ).compute(_plan(team: const []));
+    final back = outcome.tankUsages.singleWhere((u) => u.tankId == 'back');
+    expect(back.turnPressureBar, closeTo(170, 1e-6));
+  });
+
+  OverheadSketch circuit({required double closing, String to = 'T1'}) =>
+      OverheadSketch.layout(
+        overheadRouteFor(
+          _plan(
+            segments: [
+              _seg('down', 12, 60, 0),
+              _seg('a', 12, 600, 1),
+              _seg('b', 12, 600, 2),
+              _seg('c', 12, 600, 3),
+            ],
+            overhead: PlanOverhead(
+              entrancePassage: const PassageInfo(headingDeg: 0),
+              markers: [
+                const RouteMarker(
+                  id: 'j1',
+                  afterSegmentId: 'a',
+                  kind: RouteMarkerKind.junction,
+                  label: 'T1',
+                  next: PassageInfo(headingDeg: 90),
+                ),
+                RouteMarker(
+                  id: 'j2',
+                  afterSegmentId: 'b',
+                  kind: RouteMarkerKind.junction,
+                  label: 'T2',
+                  next: PassageInfo(headingDeg: closing),
+                ),
+                RouteMarker(
+                  id: 'j3',
+                  afterSegmentId: 'c',
+                  kind: RouteMarkerKind.junction,
+                  label: to,
+                ),
+              ],
+            ),
+          ),
+        )!,
+        turnSeconds: 660 + 300,
+      );
+
+  group('a circuit back to a junction', () {
+    OverheadSketch sketch({required double closing, String to = 'T1'}) =>
+        circuit(closing: closing, to: to);
+
+    test('stays to scale when its heading and length meet the junction', () {
+      // T1 to T2 east, then the same length west back to T1.
+      expect(sketch(closing: 270).toScale, isTrue);
+    });
+
+    test('is schematic when the drawing has to bend it to meet the '
+        'junction', () {
+      // Heading south from T2 lands far from T1.
+      expect(sketch(closing: 180).toScale, isFalse);
+    });
+
+    test('is schematic when a passage loops back to where it left', () {
+      expect(sketch(closing: 270, to: 'T2').toScale, isFalse);
+    });
+  });
+
+  test('a screen reader hears each passage, the exit and the turn', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final text = overheadSketchDescription(l10n, circuit(closing: 270));
+    final lines = text.split('\n');
+    expect(lines.first, l10n.plannerOverhead_sketch_title);
+    expect(text, contains('Passage 1, Entrance to T1, on the exit'));
+    expect(text, contains('Passage 2, T1 to T2'));
+    expect(text, contains('Passage 3, T2 to T1'));
+    // Turned halfway along the passage from T1 to T2.
+    expect(lines.last, 'The team turns in Passage 2, T1 to T2');
+  });
+
+  testWidgets('a bent sketch says why it is schematic', (tester) async {
+    Future<String> note(OverheadSketch sketch) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: SizedBox(
+            width: 400,
+            child: OverheadRouteSketch(sketch: sketch),
+          ),
+        ),
+      );
+      return tester
+          .widget<Text>(find.byKey(const Key('overheadSketchSchematic')))
+          .data!;
+    }
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(
+      await note(circuit(closing: 180)),
+      l10n.plannerOverhead_sketch_schematicBent,
+    );
+    final semantics = tester.getSemantics(
+      find.byKey(const Key('overheadSketchSemantics')),
+    );
+    expect(semantics.label, contains('Passage 3, T2 to T1'));
+  });
+
+  group('the assumptions sheet with a current', () {
+    Future<void> open(WidgetTester tester, double current) async {
+      final outcome =
+          const PlanEngine(
+            config: PlanEngineConfig(gasModel: GasModel.ideal),
+          ).compute(
+            _plan(
+              overhead: PlanOverhead(
+                entrancePassage: PassageInfo(currentMetersPerMinute: current),
+              ),
+            ),
+          );
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showOverheadAssumptionsSheet(
+                context,
+                outcome: outcome.overhead!,
+                units: OverheadUnits(const UnitFormatter(AppSettings())),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows k and the unchanged rule when it speeds the exit', (
+      tester,
+    ) async {
+      await open(tester, 3);
+      expect(
+        find.textContaining('At 1 or less the way in keeps 33'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(RegExp(r'Passage 1, Entrance to .*: Flows out, 3')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the adjusted rule and the passage when it slows it', (
+      tester,
+    ) async {
+      await open(tester, -3);
+      expect(find.textContaining("f' = f / k"), findsOneWidget);
+      expect(find.textContaining('Flows in, 3'), findsOneWidget);
+    });
+  });
+}

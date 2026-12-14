@@ -72546,6 +72546,42 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Strömung: Der Rückweg dauert $factor-mal so lang wie ohne sie (k). Bei 1 oder weniger behält der Hinweg $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Gang $number, $from bis $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Ende des Seitengangs';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, Teil des Ausgangs';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'Das Team kehrt in $passage um';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schema. Kurs und Länge eines Gangs treffen die Abzweigung nicht, zu der er führt, daher ist er passend gebogen.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Taucher';
 
   @override

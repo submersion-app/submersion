@@ -72697,6 +72697,42 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Corrente: l\'uscita richiede $factor volte il tempo che richiederebbe senza (k). Con 1 o meno l\'andata mantiene $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Passaggio $number, da $from a $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Fine del passaggio laterale';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, parte dell\'uscita';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'La squadra inverte la rotta in $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schematico. Rotta e lunghezza di un passaggio non raggiungono l\'incrocio a cui porta, quindi è piegato per adattarsi.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Subacquei';
 
   @override

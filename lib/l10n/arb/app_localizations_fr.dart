@@ -72832,6 +72832,42 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Courant : la sortie dure $factor fois le temps sans lui (k). À 1 ou moins, l\'aller garde $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage : $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Galerie $number, de $from à $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Fin de la galerie latérale';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, sur la sortie';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'L\'équipe fait demi-tour dans $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schématique. Le cap et la longueur d\'une galerie ne rejoignent pas la jonction où elle mène, elle est donc pliée pour s\'ajuster.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'Plongeurs';
 
   @override

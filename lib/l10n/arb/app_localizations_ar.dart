@@ -73872,6 +73872,42 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'التيار: يستغرق الخروج $factor ضعف الزمن بدونه (k). عند 1 أو أقل يبقى لطريق الدخول $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction، $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'الممر $number، من $from إلى $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'نهاية الممر الجانبي';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage، ضمن الخروج';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'يستدير الفريق في $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'مخطط تخطيطي. اتجاه أحد الممرات وطوله لا يصلان إلى التقاطع الذي يؤدي إليه، لذا يُرسم منحنيًا ليتوافق.';
+
+  @override
   String get plannerOverhead_sheet_divers => 'الغواصون';
 
   @override

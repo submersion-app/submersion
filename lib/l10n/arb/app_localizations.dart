@@ -112942,6 +112942,52 @@ abstract class AppLocalizations {
   /// **'Team pace: {speed}'**
   String plannerOverhead_sheet_pace(String speed);
 
+  /// No description provided for @plannerOverhead_sheet_currentNoEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: the exit takes {factor} times as long as without it (k). At 1 or less the way in keeps {fraction} (f\' = f)'**
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_passageCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'{passage}: {direction}, {speed}'**
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  );
+
+  /// No description provided for @plannerOverhead_passageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage {number}, {from} to {to}'**
+  String plannerOverhead_passageName(String number, String from, String to);
+
+  /// No description provided for @plannerOverhead_node_sideEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of side passage'**
+  String get plannerOverhead_node_sideEnd;
+
+  /// No description provided for @plannerOverhead_sketch_semanticsOnExit.
+  ///
+  /// In en, this message translates to:
+  /// **'{passage}, on the exit'**
+  String plannerOverhead_sketch_semanticsOnExit(String passage);
+
+  /// No description provided for @plannerOverhead_sketch_semanticsTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The team turns in {passage}'**
+  String plannerOverhead_sketch_semanticsTurn(String passage);
+
+  /// No description provided for @plannerOverhead_sketch_schematicBent.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic. A passage\'s heading and length do not meet the junction it leads to, so it is bent to fit.'**
+  String get plannerOverhead_sketch_schematicBent;
+
   /// No description provided for @plannerOverhead_sheet_divers.
   ///
   /// In en, this message translates to:

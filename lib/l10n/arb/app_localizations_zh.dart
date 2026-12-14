@@ -68139,6 +68139,42 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return '水流：脱出所需时间是无水流时的 $factor 倍 (k)。不大于 1 时，进入路程保持 $fraction (f\' = f)';
+  }
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage：$direction，$speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return '通道 $number（$from 至 $to）';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => '支道终点';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage，属于出口路线';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return '团队在$passage折返';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      '示意图。某条通道的航向和长度无法到达其通往的岔口，因此弯折绘制以吻合。';
+
+  @override
   String get plannerOverhead_sheet_divers => '潜水员';
 
   @override

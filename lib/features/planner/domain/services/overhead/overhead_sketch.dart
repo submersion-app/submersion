@@ -32,6 +32,11 @@ class SketchPassage {
   /// Whether the drawing follows a compass heading the diver entered.
   final bool byHeading;
 
+  /// The nodes it joins, in the direction it was first swum, for reading
+  /// the route out.
+  final String fromNode;
+  final String toNode;
+
   /// Corners drawn between [from] and [to]. A passage that leads back to
   /// the junction it left would otherwise be a line of no length: it is
   /// drawn as a loop through these.
@@ -43,6 +48,8 @@ class SketchPassage {
     required this.to,
     required this.onExit,
     required this.byHeading,
+    required this.fromNode,
+    required this.toNode,
     this.via = const [],
   });
 
@@ -92,15 +99,27 @@ class OverheadSketch {
   /// Where the team is when it turns; null without a way in.
   final SketchPoint? turnPoint;
 
-  /// Whether every passage carries a heading, so the drawing is to scale
-  /// rather than schematic.
+  /// The index of the passage the team turns in; null without a way in.
+  final int? turnPassageIndex;
+
+  /// Whether every passage carries a heading and is drawn as entered, so
+  /// the drawing is to scale rather than schematic. A passage the layout
+  /// has to bend, to meet a junction its heading and length miss or to
+  /// loop back to where it left, makes it schematic.
   final bool toScale;
+
+  /// Whether a passage is drawn bent, to meet a junction its heading and
+  /// length miss or to loop back to where it left, so the drawing cannot be
+  /// to scale whatever headings it has.
+  final bool bentToFit;
 
   const OverheadSketch({
     required this.nodes,
     required this.passages,
     required this.turnPoint,
     required this.toScale,
+    this.turnPassageIndex,
+    this.bentToFit = false,
   });
 
   bool get isEmpty => passages.isEmpty;
@@ -160,6 +179,9 @@ class OverheadSketch {
     final leaving = <String, int>{};
     final exitIndices = {for (final s in route.exitSteps) s.passage.index};
     final drawn = <SketchPassage>[];
+    // Whether every passage swum is drawn where its heading and length put
+    // it: a circuit that does not close, or a loop, is bent to fit.
+    var asEntered = true;
 
     for (final passage in route.passages) {
       final from = nodes[passage.fromNode] ?? (x: 0.0, y: 0.0);
@@ -179,7 +201,9 @@ class OverheadSketch {
       final existing = nodes[passage.toNode];
       final SketchPoint to;
       var via = const <SketchPoint>[];
+      final swum = passage.legs.isNotEmpty;
       if (passage.toNode == passage.fromNode) {
+        if (swum) asEntered = false;
         // A loop: out along its direction and back, its three sides about
         // as long as the passage.
         to = from;
@@ -189,6 +213,10 @@ class OverheadSketch {
         ];
       } else if (existing != null) {
         to = existing;
+        if (swum &&
+            !_meets(_towards(from, direction, length), existing, length)) {
+          asEntered = false;
+        }
       } else {
         to = _towards(from, direction, length);
         nodes[passage.toNode] = to;
@@ -202,21 +230,51 @@ class OverheadSketch {
           onExit: onExit,
           byHeading: heading != null,
           via: via,
+          fromNode: passage.fromNode,
+          toNode: passage.toNode,
         ),
       );
     }
 
+    final turnAt = turnSeconds ?? route.wayInSeconds;
     return OverheadSketch(
       nodes: nodes,
       passages: drawn,
-      turnPoint: _pointAt(route, drawn, turnSeconds ?? route.wayInSeconds),
+      turnPoint: _pointAt(route, drawn, turnAt),
+      turnPassageIndex: _pieceAt(route, turnAt)?.step.passage.index,
+      bentToFit: !asEntered,
       // A passage with nothing swum in it, between two markers after one
       // segment, has no heading to give and no length to draw.
       toScale:
+          asEntered &&
           route.passages.any((p) => p.legs.isNotEmpty) &&
           route.passages.every(
             (p) => p.legs.isEmpty || p.info.headingDeg != null,
           ),
+    );
+  }
+
+  /// Whether a passage of [length] metres whose heading ends at [drawnEnd]
+  /// meets [node] closely enough to count as drawn to scale. Headings and
+  /// lengths from a pace are estimates, so a circuit closes within a
+  /// quarter of the passage or [_closeMeters], whichever is more.
+  static bool _meets(SketchPoint drawnEnd, SketchPoint node, double length) {
+    final miss = math.sqrt(
+      math.pow(drawnEnd.x - node.x, 2) + math.pow(drawnEnd.y - node.y, 2),
+    );
+    return miss <= math.max(_closeMeters, length / 4);
+  }
+
+  /// The least a circuit may miss its junction by and stay to scale, metres.
+  static const _closeMeters = 5.0;
+
+  /// The piece of the way in the team is on at [seconds]; null without one.
+  static WayInPiece? _pieceAt(OverheadRoute route, int seconds) {
+    if (route.wayIn.isEmpty) return null;
+    final clamped = seconds.clamp(0, route.wayInSeconds);
+    return route.wayIn.firstWhere(
+      (p) => clamped <= p.endSeconds,
+      orElse: () => route.wayIn.last,
     );
   }
 
@@ -225,12 +283,9 @@ class OverheadSketch {
     List<SketchPassage> drawn,
     int seconds,
   ) {
-    if (route.wayIn.isEmpty) return null;
+    final piece = _pieceAt(route, seconds);
+    if (piece == null) return null;
     final clamped = seconds.clamp(0, route.wayInSeconds);
-    final piece = route.wayIn.firstWhere(
-      (p) => clamped <= p.endSeconds,
-      orElse: () => route.wayIn.last,
-    );
     final step = piece.step;
     final passage = drawn
         .where((p) => p.index == step.passage.index)
