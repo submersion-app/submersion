@@ -43,6 +43,13 @@ extension BuddyMigrations on AppDatabase {
   Future<void> _assertCertificationCredentialCardNumbersColumn() =>
       _addColumnIfMissing('certifications', 'credential_card_numbers', 'TEXT');
 
+  /// The beforeOpen backstop for both certification credential columns:
+  /// v199 additional_credentials and v444 credential_card_numbers.
+  Future<void> _assertCertificationCredentialColumns() async {
+    await _assertCertificationCredentialsColumn();
+    await _assertCertificationCredentialCardNumbersColumn();
+  }
+
   /// v223: buddies.linked_diver_id and dives.outing_id (issue #2002).
   /// Idempotent, so it is safe from both onUpgrade and the beforeOpen
   /// backstop, and a no-op for either table when it does not exist yet.

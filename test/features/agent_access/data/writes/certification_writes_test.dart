@@ -176,18 +176,18 @@ void main() {
 
     test('a number for an agency the card does not list is refused', () async {
       final id = await dualCard();
-      final plan = await h.preview([
-        updateOp('certifications', id, {
-          'credential_card_numbers': {'ssi': 'SSI-1'},
-        }),
-        updateOp('certifications', id, {
-          'credential_card_numbers': {'ffessm': 'FF-2'},
-        }),
-        updateOp('certifications', id, {'credential_card_numbers': 'GER-1'}),
-      ]);
-      expect(plan.items[0].block!.reason, BlockReason.invalidValue);
-      expect(plan.items[1].block!.reason, BlockReason.invalidValue);
-      expect(plan.items[2].block, isNotNull);
+      // One preview per change: a set may name a record only once.
+      Future<PlanBlock?> block(Object? numbers) async => (await h.preview([
+        updateOp('certifications', id, {'credential_card_numbers': numbers}),
+      ])).items.single.block;
+
+      expect((await block({'ssi': 'SSI-1'}))!.reason, BlockReason.invalidValue);
+      // The primary agency's number is card_number, not an extra one.
+      expect(
+        (await block({'ffessm': 'FF-2'}))!.reason,
+        BlockReason.invalidValue,
+      );
+      expect(await block('GER-1'), isNotNull);
     });
   });
 }
