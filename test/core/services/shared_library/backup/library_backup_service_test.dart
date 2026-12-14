@@ -174,6 +174,22 @@ void main() {
     expect(await t.readBackup(a.fileName, maxBytes: 1 << 20), isNotNull);
   });
 
+  test('a stored backup of unknown size is refused unread', () async {
+    final a = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    final t = SharedLibraryTransport(cloud, prefix: 'site-sync');
+    cloud.omitListedSizes = true;
+    addTearDown(() => cloud.omitListedSizes = false);
+
+    await expectLater(
+      t.readBackup(a.fileName, maxBytes: 1 << 20),
+      throwsA(
+        isA<BackupRefusedError>().having((e) => e.reason, 'reason', 'tooLarge'),
+      ),
+    );
+    // Without a cap the old behaviour stands.
+    expect(await t.readBackup(a.fileName), isNotNull);
+  });
+
   test("another owner's index written meanwhile keeps this backup", () async {
     final first = await backups.backUp(libraryId: lib.id, diverId: 'd1');
     // The next index write is followed at once by another owner's write

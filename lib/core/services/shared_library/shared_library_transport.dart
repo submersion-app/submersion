@@ -669,12 +669,14 @@ class SharedLibraryTransport {
 
   /// The backup file [name], or null when it is gone. Throws
   /// [BackupRefusedError] (`tooLarge`) without downloading it when storage
-  /// reports it larger than [maxBytes] (issue #5759).
+  /// reports it larger than [maxBytes], or reports no size at all: the
+  /// download is held whole in memory, so an unknown size is never risked
+  /// (issue #5759).
   Future<Uint8List?> readBackup(String name, {int? maxBytes}) async {
     final f = await _find(await _backupsId(), name);
     if (f == null) return null;
     final size = f.sizeBytes;
-    if (maxBytes != null && size != null && size > maxBytes) {
+    if (maxBytes != null && (size == null || size > maxBytes)) {
       throw const BackupRefusedError('tooLarge');
     }
     return _provider.downloadFile(f.id);
