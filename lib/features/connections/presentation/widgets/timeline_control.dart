@@ -62,6 +62,12 @@ class TimelineRangeSlider extends ConsumerWidget {
       dayIndex(span.start, range.start).toDouble(),
       dayIndex(span.start, range.end).toDouble(),
     );
+    // The thumbs show whole days, so the haptics compare whole days: a raw
+    // value half a day from an end already shows as the end, and comparing
+    // it raw would miss the arrival.
+    final onDays = AppHaptics.of(
+      context,
+    ).rangeSlider((v) => notifier.dragTo(days(v)), values: values, max: max)!;
     return RangeSlider(
       key: const ValueKey('timeline-slider'),
       min: 0,
@@ -70,9 +76,8 @@ class TimelineRangeSlider extends ConsumerWidget {
       semanticFormatterCallback: (v) =>
           units.formatDate(dayAt(span.start, v.round())),
       onChangeStart: (_) => notifier.dragStart(),
-      onChanged: AppHaptics.of(
-        context,
-      ).rangeSlider((v) => notifier.dragTo(days(v)), values: values, max: max),
+      onChanged: (v) =>
+          onDays(RangeValues(v.start.roundToDouble(), v.end.roundToDouble())),
       onChangeEnd: (v) => notifier.dragEnd(days(v)),
     );
   }

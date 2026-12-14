@@ -22,9 +22,10 @@ class ScrubberHaptics {
   ScrubberHaptics(
     this._haptics, {
     required Iterable<int> boundaries,
-    required this.lastSlot,
+    required int lastSlot,
     Duration Function()? elapsed,
   }) : _boundaries = boundaries.toList()..sort(),
+       _lastSlot = lastSlot,
        _elapsed = elapsed ?? _sinceNow();
 
   /// The shortest time between two detents at boundaries.
@@ -39,6 +40,11 @@ class ScrubberHaptics {
   /// added up, so two events in one frame do not read as an infinite speed.
   static const Duration speedSample = Duration(milliseconds: 16);
 
+  /// A sample after a pause this long replaces the smoothed speed rather
+  /// than blending into it, so a finger that rests and then creeps is slow at
+  /// once.
+  static const Duration speedReset = Duration(milliseconds: 100);
+
   /// The shortest time between an entry tick and the feedback before it,
   /// which sets the pulse of a fast drag.
   static const Duration entryGap = Duration(milliseconds: 40);
@@ -46,11 +52,14 @@ class ScrubberHaptics {
   /// How long the pulse stays quiet after a detent on a slow drag.
   static const Duration detentHold = Duration(milliseconds: 120);
 
-  /// The last slot of the track, the bottom end.
-  final int lastSlot;
-
   final AppHaptics _haptics;
-  final List<int> _boundaries;
+  List<int> _boundaries;
+  int _lastSlot;
+
+  /// The end the thumb last arrived at, 0 or the last slot, or null once it
+  /// has left it; an end gives its detent on arrival, not again while the
+  /// thumb jitters there.
+  int? _atEnd;
   final Duration Function() _elapsed;
   Duration? _lastFeedback;
   Duration? _lastDetent;
@@ -67,6 +76,13 @@ class ScrubberHaptics {
   /// The thumb was grabbed.
   void grab() => _haptics.confirm();
 
+  /// The list changed under the thumb: new [boundaries] or a new
+  /// [lastSlot], as rows load or a sync adds some.
+  void track({required Iterable<int> boundaries, required int lastSlot}) {
+    _boundaries = boundaries.toList()..sort();
+    _lastSlot = lastSlot;
+  }
+
   /// The finger moved [dy] logical pixels along the track.
   void dragged(double dy) {
     final now = _elapsed();
@@ -80,8 +96,11 @@ class ScrubberHaptics {
     if (span < speedSample) return;
     final sample = _sampleDistance / (span.inMicroseconds / 1e6);
     final speed = _speed;
-    // Smoothed, so one jerky update does not flip the feel.
-    _speed = speed == null ? sample : speed * 0.6 + sample * 0.4;
+    // Smoothed, so one jerky update does not flip the feel; a sample after a
+    // pause starts afresh.
+    _speed = speed == null || span >= speedReset
+        ? sample
+        : speed * 0.6 + sample * 0.4;
     _sampleStart = now;
     _sampleDistance = 0;
   }
@@ -92,17 +111,27 @@ class ScrubberHaptics {
   void moved(int from, int to) {
     if (from == to) return;
     final now = _elapsed();
-    if (to <= 0 || to >= lastSlot) {
-      _detent(now);
+    if (to <= 0 || to >= _lastSlot) {
+      final end = to <= 0 ? 0 : _lastSlot;
+      if (_atEnd != end) _detent(now);
+      _atEnd = end;
       return;
     }
+    // The end is left only two slots away, so a finger trembling between
+    // the end and its neighbour does not detent again and again.
+    final atEnd = _atEnd;
+    if (atEnd != null && (to - atEnd).abs() >= 2) _atEnd = null;
+    var droppedBoundary = false;
     if (_bucketOf(from) != _bucketOf(to)) {
       if (_sinceDetent(now) >= boundaryGap) {
         _detent(now);
         return;
       }
+      droppedBoundary = true;
     }
-    if (_since(now) >= entryGap && !_holding(now)) {
+    // A boundary too close to the last detent still pulses, even within the
+    // pause, so no boundary passes unfelt.
+    if (_since(now) >= entryGap && (droppedBoundary || !_holding(now))) {
       _feedback(now, _haptics.pulse);
     }
   }

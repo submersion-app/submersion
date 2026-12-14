@@ -168,6 +168,14 @@ class _ListScrubberState extends State<ListScrubber> {
       oldWidget.controller.removeListener(_onScroll);
       widget.controller.addListener(_onScroll);
     }
+    if (_haptics != null &&
+        (!identical(oldWidget.markers, widget.markers) ||
+            oldWidget.slotCount != widget.slotCount)) {
+      _haptics!.track(
+        boundaries: [for (final m in widget.markers) m.slot],
+        lastSlot: _maxSlot,
+      );
+    }
     if (oldWidget.busyLabel != null && widget.busyLabel == null) {
       _scheduleHide();
     }
@@ -602,8 +610,9 @@ class _ListScrubberState extends State<ListScrubber> {
   }
 
   void _dragTo(double dy, double trackExtent) {
-    _haptics?.dragged(dy);
     final top = (_dragTop + dy).clamp(0.0, trackExtent);
+    // What the thumb travelled, not the finger past either end.
+    _haptics?.dragged(top - _dragTop);
     final position = slotPositionForTrack(
       dy: top,
       trackExtent: trackExtent,

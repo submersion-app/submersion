@@ -254,5 +254,95 @@ void main() {
 
       expect(recorded, [Haptic.light, Haptic.vibrate]);
     });
+
+    testWidgets('a finger trembling at an end detents once', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(97, 98);
+      now += const Duration(seconds: 1);
+      for (var i = 0; i < 5; i++) {
+        haptics.moved(98, 99);
+        now += const Duration(milliseconds: 16);
+        haptics.moved(99, 98);
+        now += const Duration(milliseconds: 16);
+      }
+      await tester.pump();
+
+      expect(recorded.where((h) => h == Haptic.vibrate), hasLength(1));
+    });
+
+    testWidgets('leaving an end and coming back detents again', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(98, 99);
+      now += const Duration(seconds: 1);
+      haptics.moved(99, 95);
+      now += const Duration(seconds: 1);
+      haptics.moved(95, 99);
+      await tester.pump();
+
+      expect(recorded.where((h) => h == Haptic.vibrate), hasLength(2));
+    });
+
+    testWidgets('a list that grows mid-drag moves the end', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.track(boundaries: const [0, 10, 20, 30], lastSlot: 199);
+      now += const Duration(seconds: 1);
+      haptics.moved(98, 99);
+      now += const Duration(seconds: 1);
+      haptics.moved(198, 199);
+      await tester.pump();
+
+      expect(recorded, [Haptic.light, Haptic.vibrate]);
+    });
+
+    testWidgets('new labels mid-drag move the boundaries', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.track(boundaries: const [0, 50], lastSlot: 99);
+      haptics.moved(9, 10);
+      now += const Duration(seconds: 1);
+      haptics.moved(49, 50);
+      await tester.pump();
+
+      expect(recorded, [Haptic.light, Haptic.vibrate]);
+    });
+
+    testWidgets('a boundary dropped on a slow drag still pulses', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(9, 10);
+      now += const Duration(milliseconds: 60);
+      haptics.moved(19, 20);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate, Haptic.light]);
+    });
+
+    testWidgets('after a pause a creeping finger is slow at once', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+      fingerAt(haptics, 1000);
+      // A second at rest, then one slow sample.
+      now += const Duration(seconds: 1);
+      haptics.dragged(3);
+
+      haptics.moved(9, 10);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(10, 11);
+      await tester.pump();
+
+      expect(recorded, [Haptic.vibrate]);
+    });
   });
 }
