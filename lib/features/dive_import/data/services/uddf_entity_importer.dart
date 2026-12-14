@@ -23,6 +23,7 @@ import 'package:submersion/features/cylinder_passports/data/repositories/cylinde
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
+import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
 import 'package:submersion/features/dive_import/data/services/additional_computer_writer.dart';
 import 'package:submersion/features/dive_import/data/services/currency_restorer.dart';
 import 'package:submersion/features/dive_import/data/services/import_map_readers.dart';
@@ -3199,7 +3200,9 @@ class UddfEntityImporter {
       final bottomTimeSeed = statedBottomTime(diveData);
       final parsedEntryTime = diveData['entryTime'] as DateTime?;
       final entryTime = parsedEntryTime ?? dateTime;
-      final exitTime = runtime != null ? dateTime.add(runtime) : null;
+      // The runtime runs from the entry, which a filled dive's backup holds
+      // apart from its planned start (issue #5702).
+      final exitTime = runtime != null ? entryTime.add(runtime) : null;
       // Parser-emitted profile events; persisted as ProfileEvents after the
       // dive row is created. SSRF and DL7 fill `events`, the UDDF path fills
       // `profileEvents` (the app's own <profileevents> extension), the same
@@ -3910,6 +3913,10 @@ class UddfEntityImporter {
     // arrives configured, filling what the file left empty (issue #4388),
     // as a download's does.
     await settleTransmittersForDives(importedDiveIds);
+
+    // A backup taken after a fill can hold a filled dive's planned start
+    // (issue #5702); its sources are back by now.
+    await repairImportedDiveStarts(importedDiveIds);
 
     return _DiveImportResult(
       count,
