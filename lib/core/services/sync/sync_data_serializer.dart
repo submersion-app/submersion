@@ -3754,6 +3754,10 @@ class SyncDataSerializer {
     if (dangling.isNotEmpty || await _restoreHeldReferences()) {
       await _repairDanglingReferences();
     }
+    // The owner this row may be names an old owner column an earlier apply
+    // kept, which no hold writes back where the column has no foreign key
+    // (issue #5719).
+    await foldArrivedLegacyOwners(_db);
     await _rederivePeerValues(writtenEntityType: entityType);
   }
 

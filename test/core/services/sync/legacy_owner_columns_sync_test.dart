@@ -352,6 +352,34 @@ void main() {
     );
   });
 
+  // A conflict resolution writes one row and runs the per-row repair. An
+  // owner it writes folds an old column an earlier apply kept for it, as a
+  // batch apply does (an upgraded install's media.trip_id has no foreign
+  // key, so no hold writes it back).
+  test('a conflict resolution writing the owner folds its column', () async {
+    await serializer.applyInDeferredFkTransaction(() async {
+      await db.customStatement(
+        'INSERT INTO media (id, file_path, trip_id, created_at, updated_at) '
+        "VALUES ('m2', '/p/m2.jpg', 't9', 1, 1)",
+      );
+      await db.customStatement(
+        'INSERT INTO trips (id, name, created_at, updated_at) '
+        "VALUES ('t9', 'Coron', 0, 0)",
+      );
+      await serializer.repairAfterRowWrite('trips');
+    });
+
+    expect(
+      await rows("SELECT id FROM media_owner_links WHERE media_id = 'm2'"),
+      [
+        {'id': mediaOwnerLinkId('m2', 'trip', 't9')},
+      ],
+    );
+    expect(await rows("SELECT trip_id FROM media WHERE id = 'm2'"), [
+      {'trip_id': null},
+    ]);
+  });
+
   test('a media owner link travels as its own record', () async {
     final id = mediaOwnerLinkId('m1', 'dive', 'd1');
     final payload = payloadOf(
