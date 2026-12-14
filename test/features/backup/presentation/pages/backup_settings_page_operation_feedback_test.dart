@@ -54,21 +54,23 @@ void main() {
     if (tempDir.existsSync()) await tempDir.delete(recursive: true);
   });
 
-  Widget buildApp() => ProviderScope(
-    overrides: [
-      localeProvider.overrideWithValue('en'),
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      backupServiceProvider.overrideWithValue(service),
-      cloudStorageProviderProvider.overrideWithValue(null),
-      quarantinedDatabasesProvider.overrideWith((ref) async => const []),
-      backupHistoryProvider.overrideWith((ref) async => const []),
-    ],
-    child: const MaterialApp(
-      // English labels are asserted, so the locale is pinned.
-      locale: Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BackupSettingsPage(),
+  Widget buildApp() => withHaptics(
+    ProviderScope(
+      overrides: [
+        localeProvider.overrideWithValue('en'),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        backupServiceProvider.overrideWithValue(service),
+        cloudStorageProviderProvider.overrideWithValue(null),
+        quarantinedDatabasesProvider.overrideWith((ref) async => const []),
+        backupHistoryProvider.overrideWith((ref) async => const []),
+      ],
+      child: const MaterialApp(
+        // English labels are asserted, so the locale is pinned.
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BackupSettingsPage(),
+      ),
     ),
   );
 
@@ -84,15 +86,17 @@ void main() {
   /// The page in [container], or a blank screen when [showPage] is false,
   /// as when the diver has left it.
   Widget buildIn(ProviderContainer container, {bool showPage = true}) =>
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: showPage
-              ? const BackupSettingsPage()
-              : const Scaffold(body: SizedBox()),
+      withHaptics(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: showPage
+                ? const BackupSettingsPage()
+                : const Scaffold(body: SizedBox()),
+          ),
         ),
       );
 

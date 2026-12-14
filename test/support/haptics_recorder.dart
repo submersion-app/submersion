@@ -1,5 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Records the haptic feedback the app asks the platform for.
 ///
@@ -31,3 +34,7 @@ abstract final class Haptic {
   static const medium = 'HapticFeedbackType.mediumImpact';
   static const heavy = 'HapticFeedbackType.heavyImpact';
 }
+
+/// [child] under a [HapticsScope] that allows feedback, as the app shell puts
+/// it above every screen. Without one `AppHaptics.of` stays silent.
+Widget withHaptics(Widget child) => HapticsScope(enabled: true, child: child);

@@ -319,19 +319,21 @@ void main() {
       final haptics = recordHaptics();
       final base = await getBaseOverrides();
       await tester.pumpWidget(
-        testApp(
-          overrides: [
-            ...base,
-            diveListViewModeProvider.overrideWith(
-              (ref) => ListViewMode.detailed,
-            ),
-            paginatedDiveListProvider.overrideWith(
-              (ref) => _UndoableNotifier([
-                DiveSummary.fromDive(_makeDive(id: 'd1')),
-              ], complete: complete),
-            ),
-          ],
-          child: const DiveListContent(showAppBar: false),
+        withHaptics(
+          testApp(
+            overrides: [
+              ...base,
+              diveListViewModeProvider.overrideWith(
+                (ref) => ListViewMode.detailed,
+              ),
+              paginatedDiveListProvider.overrideWith(
+                (ref) => _UndoableNotifier([
+                  DiveSummary.fromDive(_makeDive(id: 'd1')),
+                ], complete: complete),
+              ),
+            ],
+            child: const DiveListContent(showAppBar: false),
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -41,8 +41,8 @@ them all off.
   | `warning()` | `heavyImpact` | an operation failed, a plan limit was newly crossed |
 
 - Fires only when the setting is on, the app does not run on the web, and the
-  target platform is iOS or Android. Outside a `HapticsScope` (pop-out
-  window, isolated widget tests) the default applies: on.
+  target platform is iOS or Android. Outside a `HapticsScope` it stays
+  off (see decision 17).
 
 ### 2. Setting
 
@@ -179,6 +179,15 @@ Cross-examination of the concept against the code (13.12.2026).
     chosen few: a slider that ticks next to one that does not would feel
     broken. Continuous ones (scrubbers, volume) tick only at their ends, so
     they stay quiet while sliding.
+17. **No scope, no haptics.** `AppHaptics.of` stays silent without a
+    `HapticsScope`. The app shell puts one above every route, dialog and
+    overlay, so this only affects the startup screen, the desktop-only
+    pop-out windows and widgets pumped on their own in tests. Rejected:
+    defaulting to on, as the first version did. Every widget test then got
+    haptics it did not ask for, and one that ended right after an operation
+    succeeded failed on the pending timer of the second `success()` tap,
+    in test files that know nothing about haptics. Tests that check haptics
+    wrap their widget in `withHaptics` from `test/support`.
 
 ## Out of scope
 

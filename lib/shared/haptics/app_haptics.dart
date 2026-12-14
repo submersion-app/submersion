@@ -14,14 +14,16 @@ import 'package:flutter/widgets.dart';
 class AppHaptics {
   const AppHaptics._(this.enabled);
 
-  /// Haptics for [context]: off when the nearest [HapticsScope] says so, or
-  /// when the platform has no haptics. Without a scope (a pop-out window, an
-  /// isolated widget test) the setting's default applies: on.
+  /// Haptics for [context]: on when the nearest [HapticsScope] allows it and
+  /// the platform has haptics. Without a scope it stays off: the app puts one
+  /// above every route, dialog and overlay, so only a widget pumped on its own
+  /// in a test has none, and that test should not get haptics, nor the
+  /// pending timer of [success], unless it asks for them with a scope.
   ///
   /// Registers [context] as a dependent of the scope.
   static AppHaptics of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<HapticsScope>();
-    return AppHaptics._((scope?.enabled ?? true) && platformSupported);
+    return AppHaptics._((scope?.enabled ?? false) && platformSupported);
   }
 
   /// Whether this platform gives haptic feedback at all: the native iOS and

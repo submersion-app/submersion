@@ -462,14 +462,16 @@ void main() {
     Future<_SpyNotifier> pumpAtImport(WidgetTester tester) async {
       final spy = _SpyNotifier();
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: UnifiedImportWizard(
-              adapter: _FakeAdapter(),
-              initialPageOverride: 2,
-              notifierFactoryOverride: (_) => spy,
+        withHaptics(
+          ProviderScope(
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: UnifiedImportWizard(
+                adapter: _FakeAdapter(),
+                initialPageOverride: 2,
+                notifierFactoryOverride: (_) => spy,
+              ),
             ),
           ),
         ),

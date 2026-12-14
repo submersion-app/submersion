@@ -58,14 +58,16 @@ void main() {
       final recorded = recordHaptics();
       var refreshed = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: RefreshIndicator(
-                onRefresh: AppHaptics.of(context).refreshing(() async {
-                  refreshed++;
-                }),
-                child: ListView(children: const [SizedBox(height: 2000)]),
+        withHaptics(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: RefreshIndicator(
+                  onRefresh: AppHaptics.of(context).refreshing(() async {
+                    refreshed++;
+                  }),
+                  child: ListView(children: const [SizedBox(height: 2000)]),
+                ),
               ),
             ),
           ),
@@ -84,17 +86,19 @@ void main() {
     ) async {
       final recorded = recordHaptics();
       await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: ReorderableListView(
-                onReorderStart: AppHaptics.of(context).reorderLifted,
-                onReorderEnd: AppHaptics.of(context).reorderDropped,
-                onReorderItem: (_, _) {},
-                children: [
-                  for (final i in [0, 1, 2])
-                    SizedBox(key: ValueKey(i), height: 60, child: Text('$i')),
-                ],
+        withHaptics(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ReorderableListView(
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+                  onReorderItem: (_, _) {},
+                  children: [
+                    for (final i in [0, 1, 2])
+                      SizedBox(key: ValueKey(i), height: 60, child: Text('$i')),
+                  ],
+                ),
               ),
             ),
           ),
@@ -124,21 +128,23 @@ void main() {
         final values = <double>[];
         var value = 0.5;
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 400,
-                  child: StatefulBuilder(
-                    builder: (context, setState) => Slider(
-                      value: value,
-                      divisions: divisions,
-                      onChanged: AppHaptics.of(context).slider(
-                        (v) => setState(() {
-                          values.add(v);
-                          value = v;
-                        }),
-                        stepped: divisions != null,
+          withHaptics(
+            MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 400,
+                    child: StatefulBuilder(
+                      builder: (context, setState) => Slider(
+                        value: value,
+                        divisions: divisions,
+                        onChanged: AppHaptics.of(context).slider(
+                          (v) => setState(() {
+                            values.add(v);
+                            value = v;
+                          }),
+                          stepped: divisions != null,
+                        ),
                       ),
                     ),
                   ),
@@ -206,14 +212,18 @@ void main() {
       expect(haptics.enabled, isFalse);
     });
 
-    testWidgets('without a scope haptics are on', (tester) async {
+    testWidgets('without a scope haptics are off', (tester) async {
       final recorded = recordHaptics();
       final haptics = await hapticsUnder(tester);
 
       haptics.confirm();
+      // Off means no pending timer either: a widget test that ends right
+      // after an operation succeeds must not fail on the second tap.
+      haptics.success();
       await tester.pump();
 
-      expect(recorded, [Haptic.medium]);
+      expect(haptics.enabled, isFalse);
+      expect(recorded, isEmpty);
     });
 
     for (final platform in [

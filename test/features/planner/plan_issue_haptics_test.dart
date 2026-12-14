@@ -44,11 +44,13 @@ void main() {
   ) async {
     final recorded = recordHaptics();
     await tester.pumpWidget(
-      Builder(
-        builder: (context) {
-          planIssueHaptics(AppHaptics.of(context), previous, next);
-          return const SizedBox();
-        },
+      withHaptics(
+        Builder(
+          builder: (context) {
+            planIssueHaptics(AppHaptics.of(context), previous, next);
+            return const SizedBox();
+          },
+        ),
       ),
     );
     await tester.pump();

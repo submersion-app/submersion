@@ -15,11 +15,13 @@ void main() {
   }) async {
     final recorded = recordHaptics();
     await tester.pumpWidget(
-      Builder(
-        builder: (context) {
-          syncOutcomeHaptics(AppHaptics.of(context), status, synced: synced);
-          return const SizedBox();
-        },
+      withHaptics(
+        Builder(
+          builder: (context) {
+            syncOutcomeHaptics(AppHaptics.of(context), status, synced: synced);
+            return const SizedBox();
+          },
+        ),
       ),
     );
     await tester.pump(AppHaptics.successGap);

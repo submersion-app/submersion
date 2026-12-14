@@ -11,11 +11,13 @@ void main() {
   Future<AppHaptics> haptics(WidgetTester tester) async {
     late AppHaptics result;
     await tester.pumpWidget(
-      Builder(
-        builder: (context) {
-          result = AppHaptics.of(context);
-          return const SizedBox();
-        },
+      withHaptics(
+        Builder(
+          builder: (context) {
+            result = AppHaptics.of(context);
+            return const SizedBox();
+          },
+        ),
       ),
     );
     return result;
