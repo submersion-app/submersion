@@ -53,26 +53,35 @@ void main() {
     );
   }
 
-  testWidgets('grabbing confirms, a boundary and the end tick', (tester) async {
+  testWidgets('grab, entries, a boundary and the end each give feedback', (
+    tester,
+  ) async {
+    const pause = Duration(milliseconds: 100);
     final recorded = recordHaptics();
     await tester.pumpWidget(host(enabled: true));
     final gesture = await grabThumb(tester);
-    // The grab is a drag start, which needs the pointer to move first.
+    // The grab is a drag start, which needs the pointer to move first; the
+    // move passes entries before slot 150, its only inner boundary.
     await gesture.moveBy(const Offset(0, 276));
-    await tester.pump();
-    expect(recorded, [Haptic.medium], reason: 'no boundary before slot 150');
-
-    await gesture.moveBy(const Offset(0, 200));
-    await tester.pump();
+    await tester.pump(pause);
     expect(recorded, [Haptic.medium, Haptic.selection]);
 
+    await gesture.moveBy(const Offset(0, 200));
+    await tester.pump(pause);
+    expect(recorded, [Haptic.medium, Haptic.selection, Haptic.light]);
+
     await gesture.moveBy(const Offset(0, 600));
-    await tester.pump();
-    expect(recorded, [Haptic.medium, Haptic.selection, Haptic.selection]);
+    await tester.pump(pause);
+    expect(recorded, [
+      Haptic.medium,
+      Haptic.selection,
+      Haptic.light,
+      Haptic.light,
+    ]);
 
     await gesture.up();
     await tester.pump();
-    expect(recorded, hasLength(3), reason: 'the drop adds nothing');
+    expect(recorded, hasLength(4), reason: 'the drop adds nothing');
   });
 
   testWidgets('stays silent when the setting is off', (tester) async {

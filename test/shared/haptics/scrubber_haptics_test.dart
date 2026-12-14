@@ -47,58 +47,75 @@ void main() {
       expect(recorded, [Haptic.medium]);
     });
 
-    testWidgets('moving within one bucket stays silent', (tester) async {
+    testWidgets('each entry within a bucket ticks finely', (tester) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
-      haptics.moved(11, 15);
-      haptics.moved(15, 19);
+      haptics.moved(11, 12);
+      now += ScrubberHaptics.entryGap;
+      haptics.moved(12, 13);
       await tester.pump();
 
-      expect(recorded, isEmpty);
+      expect(recorded, [Haptic.selection, Haptic.selection]);
     });
 
-    testWidgets('crossing a boundary ticks, in either direction', (
+    testWidgets('a fast drag pulses instead of buzzing', (tester) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      // Ten entries in 100 ms: a tick at 0 and at 70 ms, the rest dropped.
+      for (var slot = 11; slot < 20; slot++) {
+        haptics.moved(slot, slot + 1);
+        now += const Duration(milliseconds: 10);
+      }
+      await tester.pump();
+
+      expect(recorded, [Haptic.selection, Haptic.selection]);
+    });
+
+    testWidgets('crossing a boundary gives a firmer detent, either way', (
       tester,
     ) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
       haptics.moved(9, 10);
-      now += ScrubberHaptics.minGap;
+      now += ScrubberHaptics.boundaryGap;
       haptics.moved(10, 9);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.selection]);
+      expect(recorded, [Haptic.light, Haptic.light]);
     });
 
-    testWidgets('a jump over several boundaries ticks once', (tester) async {
+    testWidgets('a boundary right after an entry tick waits for its gap', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      final haptics = await scrubber(tester);
+
+      haptics.moved(8, 9);
+      now += const Duration(milliseconds: 20);
+      haptics.moved(9, 10);
+      now += ScrubberHaptics.boundaryGap;
+      haptics.moved(19, 20);
+      await tester.pump();
+
+      expect(recorded, [Haptic.selection, Haptic.light]);
+    });
+
+    testWidgets('a jump over several boundaries gives one detent', (
+      tester,
+    ) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester);
 
       haptics.moved(5, 35);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection]);
+      expect(recorded, [Haptic.light]);
     });
 
-    testWidgets('ticks closer than the minimum gap are dropped', (
-      tester,
-    ) async {
-      final recorded = recordHaptics();
-      final haptics = await scrubber(tester);
-
-      haptics.moved(9, 10);
-      now += const Duration(milliseconds: 20);
-      haptics.moved(19, 20);
-      now += ScrubberHaptics.minGap;
-      haptics.moved(29, 30);
-      await tester.pump();
-
-      expect(recorded, [Haptic.selection, Haptic.selection]);
-    });
-
-    testWidgets('reaching either end ticks, even inside the gap', (
+    testWidgets('reaching either end gives a detent, even inside the gap', (
       tester,
     ) async {
       final recorded = recordHaptics();
@@ -107,11 +124,10 @@ void main() {
       haptics.moved(9, 10);
       haptics.moved(50, 99);
       haptics.moved(99, 99);
-      now += ScrubberHaptics.minGap;
       haptics.moved(3, 0);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.selection, Haptic.selection]);
+      expect(recorded, [Haptic.light, Haptic.light, Haptic.light]);
     });
 
     testWidgets('unsorted boundaries work too', (tester) async {
@@ -121,10 +137,12 @@ void main() {
       haptics.moved(15, 25);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection]);
+      expect(recorded, [Haptic.light]);
     });
 
-    testWidgets('no boundaries leaves only the ends', (tester) async {
+    testWidgets('without boundaries only entries and ends tick', (
+      tester,
+    ) async {
       final recorded = recordHaptics();
       final haptics = await scrubber(tester, boundaries: const []);
 
@@ -132,7 +150,7 @@ void main() {
       haptics.moved(60, 99);
       await tester.pump();
 
-      expect(recorded, [Haptic.selection]);
+      expect(recorded, [Haptic.selection, Haptic.light]);
     });
   });
 }

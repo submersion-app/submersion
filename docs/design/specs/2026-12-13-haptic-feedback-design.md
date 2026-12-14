@@ -36,6 +36,7 @@ them all off.
   | Intent | Feedback | Used for |
   |---|---|---|
   | `selection()` | `selectionClick` | selection changes, a stepped value moves, a list hits its edge |
+  | `detent()` | `lightImpact` | a scrubber thumb crosses a labelled boundary or reaches an end |
   | `confirm()` | `mediumImpact` | an action happened: copied, lifted, refreshed, deleted |
   | `success()` | `lightImpact`, then `lightImpact` 100 ms later | a longer operation finished |
   | `warning()` | `heavyImpact` | an operation failed, a plan limit was newly crossed |
@@ -104,9 +105,10 @@ Consequences, each intended:
   `RangeSlider`s (the connections timeline and a GPS track's range) use
   `AppHaptics.rangeSlider`, the same rule per thumb.
 - **List scrubber:** the thumb at the edge of the dive list and the media
-  library (`ListScrubber`) confirms when grabbed and ticks with
-  `selection()` as it crosses a boundary of the labels beside its track,
-  and at either end (`ScrubberHaptics`, see decision 18).
+  library (`ListScrubber`) confirms when grabbed, pulses finely with
+  `selection()` over the entries it passes, and gives a firmer
+  `detent()` at each boundary of the labels beside its track and at either
+  end (`ScrubberHaptics`, see decision 18).
 - **Dive computer download:** `selection()` when dives start to arrive
   (the phase turns to downloading), `success()` when complete, `warning()` on
   error, in `DownloadStepWidget`, the one screen that shows a download.
@@ -194,14 +196,15 @@ Cross-examination of the concept against the code (13.12.2026).
     succeeded failed on the pending timer of the second `success()` tap,
     in test files that know nothing about haptics. Tests that check haptics
     wrap their widget in `withHaptics` from `test/support`.
-18. **List scrubber: detents at the labels.** The scrubber ticks when its
-    thumb crosses a boundary of the buckets its track is labelled with (a
-    month or a year by date, a letter by site, a step by depth), not on every
-    slot: on a log of 15,000 dives a tick per dive would be a buzz. Ticks
-    closer than 50 ms are dropped, so a fast sweep over twenty years is a fine
-    rattle; the ends always tick, and the drop adds nothing, since the list
-    already jumps there. Rejected: a tick per slot, and ticks only at the
-    ends, which would say nothing about where the thumb is.
+18. **List scrubber: entries pulse, labels detent.** Every entry the thumb
+    passes gives the finest tick (`selection()`), at most one per 70 ms, so
+    a fast drag pulses evenly instead of buzzing. Crossing a boundary of the
+    buckets its track is labelled with (a month or a year by date, a letter
+    by site, a step by depth) gives a firmer detent (`detent()`, a light
+    impact), at most one per 50 ms, and so do both ends. The drop adds
+    nothing, since the list already jumps there. Rejected: a tick per entry
+    without a pulse limit, a buzz on a log of 15,000 dives; and boundaries
+    alone, which the diver found too sparse between them.
 
 ## Out of scope
 

@@ -35,11 +35,17 @@ void main() {
       final haptics = await hapticsUnder(tester, scopeEnabled: true);
 
       haptics.selection();
+      haptics.detent();
       haptics.confirm();
       haptics.warning();
       await tester.pump();
 
-      expect(recorded, [Haptic.selection, Haptic.medium, Haptic.heavy]);
+      expect(recorded, [
+        Haptic.selection,
+        Haptic.light,
+        Haptic.medium,
+        Haptic.heavy,
+      ]);
     });
 
     testWidgets('success taps twice, the second after a beat', (tester) async {

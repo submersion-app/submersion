@@ -45,6 +45,10 @@ class AppHaptics {
   /// edge.
   void selection() => _fire(HapticFeedback.selectionClick);
 
+  /// A dragged thumb crossed a marked boundary or reached an end: a detent,
+  /// a step firmer than [selection].
+  void detent() => _fire(HapticFeedback.lightImpact);
+
   /// An action was carried out: copied, lifted, refreshed, deleted.
   void confirm() => _fire(HapticFeedback.mediumImpact);
 
