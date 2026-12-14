@@ -63,6 +63,10 @@ class OverheadBuddy extends Equatable {
     if (sac is! num || liters is! num || start is! num || reserve is! num) {
       return null;
     }
+    // JSON reads 1e999 as infinity: an endless RMV would make the exit's
+    // need endless, which the team check reads as cut off by current and
+    // so warns of nothing. NaN passes every comparison below.
+    if (![sac, liters, start, reserve].every((v) => v.isFinite)) return null;
     if (sac <= 0 || liters <= 0 || start <= 0) return null;
     return OverheadBuddy(
       id: id,
@@ -123,8 +127,12 @@ class PassageInfo extends Equatable {
     final heading = json['heading'];
     final current = json['current'];
     return PassageInfo(
-      headingDeg: heading is num ? heading.toDouble() % 360 : null,
-      currentMetersPerMinute: current is num ? current.toDouble() : null,
+      headingDeg: heading is num && heading.isFinite
+          ? heading.toDouble() % 360
+          : null,
+      currentMetersPerMinute: current is num && current.isFinite
+          ? current.toDouble()
+          : null,
     );
   }
 
@@ -393,7 +401,9 @@ class PlanOverhead extends Equatable {
           for (final entry in markers) ?RouteMarker.tryFromJson(entry),
       ],
       entrancePassage: PassageInfo.fromJson(json['entrance']),
-      teamPaceMetersPerMinute: pace is num && pace > 0 ? pace.toDouble() : null,
+      teamPaceMetersPerMinute: pace is num && pace.isFinite && pace > 0
+          ? pace.toDouble()
+          : null,
     );
   }
 

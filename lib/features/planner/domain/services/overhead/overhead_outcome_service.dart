@@ -56,12 +56,14 @@ PlanOutcome applyOverhead({
     sacLitersPerMinute: sacLitersPerMinute,
     stressFactor: stress,
   );
+  // With no diver whose gas can be checked the route is still flown: the
+  // outcome keeps it, its turn and its climb floor, for the profile to
+  // match the schedule, and "no usable gas" says what is wrong.
   final divers = [
     ?active,
     for (final buddy in plan.overhead!.team)
       OverheadCalculator.buddyDiver(buddy, stress),
   ];
-  if (divers.isEmpty) return outcome;
   final overhead = const OverheadCalculator().compute(
     route: route,
     divers: divers,
@@ -146,12 +148,16 @@ List<PlanIssue> _overheadIssues(
     );
   }
   final ascent = overheadAscentLitersShared(overhead, outcome, environment);
-  if (shortfall == null && ascent != null) {
-    // Where current cuts the team off the need is endless: the
-    // blocked-by-current issue says so, not an ascent warning.
+  if (ascent != null) {
+    // The diver's own margin, whatever a buddy's: a buddy falling short
+    // does not make the diver's ascent covered. Where current cuts the team
+    // off the need is endless, and where the diver is short already the
+    // shortfall says so: neither is an ascent warning.
     final margins = [
       for (final d in overhead.divers)
-        if (d.diver.isActive && d.needLiters.isFinite)
+        if (d.diver.isActive &&
+            d.needLiters.isFinite &&
+            d.haveLiters >= d.needLiters)
           d.haveLiters - d.needLiters,
     ];
     if (margins.isNotEmpty && margins.first < ascent) {

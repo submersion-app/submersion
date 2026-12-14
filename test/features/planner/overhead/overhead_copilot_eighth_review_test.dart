@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -7,6 +9,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
@@ -38,19 +41,21 @@ domain.DivePlan _plan({
   List<OverheadBuddy> team = const [],
   List<PlanSegment>? segments,
   PlanOverhead? overhead,
+  double volume = 24,
+  domain.TurnPressureRule? rule = domain.TurnPressureRule.thirds,
 }) => domain.DivePlan(
   id: 'cave',
   name: 'Cave',
   mode: domain.PlanMode.oc,
-  turnPressureRule: domain.TurnPressureRule.thirds,
+  turnPressureRule: rule,
   sacBottom: 20,
   sacDeco: 20,
   sacStressed: 20,
   reservePressure: 50,
-  tanks: const [
+  tanks: [
     DiveTank(
       id: 'back',
-      volume: 24,
+      volume: volume,
       startPressure: 230,
       gasMix: _air,
       role: TankRole.backGas,
@@ -304,6 +309,68 @@ void main() {
       await open(tester, -3);
       expect(find.textContaining("f' = f / k"), findsOneWidget);
       expect(find.textContaining('Flows in, 3'), findsOneWidget);
+    });
+  });
+
+  group('ninth review', () {
+    test('a buddy, passage or pace a file gives out of range is not read', () {
+      // 1e999 parses as infinity: a hand-written file can carry it.
+      Map<String, Object?> buddy(String field) =>
+          (jsonDecode(
+                  '{"id": "b", "name": "B", "sac": 20, "liters": 12, '
+                  '"start": 230, "reserve": 50}',
+                )
+                as Map<String, Object?>)
+            ..[field] = jsonDecode('1e999');
+      for (final field in ['sac', 'liters', 'start', 'reserve']) {
+        expect(OverheadBuddy.tryFromJson(buddy(field)), isNull, reason: field);
+      }
+      expect(
+        OverheadBuddy.tryFromJson(buddy('sac')..['sac'] = double.nan),
+        isNull,
+      );
+      final passage = PassageInfo.fromJson(
+        jsonDecode('{"heading": 1e999, "current": -1e999}'),
+      );
+      expect(passage.headingDeg, isNull);
+      expect(passage.currentMetersPerMinute, isNull);
+    });
+
+    test('a plan without usable gas of its own keeps its overhead route', () {
+      final plan = _plan();
+      final outcome = const PlanEngine(
+        config: PlanEngineConfig(gasModel: GasModel.ideal),
+      ).compute(plan.copyWith(tanks: [plan.tanks.single.copyWith(volume: 0)]));
+      expect(outcome.overhead, isNotNull);
+      expect(outcome.overhead!.divers, isEmpty);
+      // The engine's own gas issue still says what is wrong.
+      expect(outcome.issues.map((i) => i.type), contains(PlanIssueType.gasOut));
+    });
+
+    test('a buddy falling short does not hide the diver\'s own ascent', () {
+      final outcome =
+          const PlanEngine(
+            config: PlanEngineConfig(gasModel: GasModel.ideal),
+          ).compute(
+            _plan(
+              volume: 30,
+              segments: [_seg('down', 40, 120, 0), _seg('in', 40, 12 * 60, 1)],
+              team: const [
+                OverheadBuddy(
+                  id: 'b',
+                  name: 'B',
+                  sacLitersPerMinute: 20,
+                  cylinderLiters: 3,
+                  startBar: 230,
+                  reserveBar: 50,
+                ),
+              ],
+              rule: null,
+            ),
+          );
+      final types = outcome.issues.map((i) => i.type);
+      expect(types, contains(PlanIssueType.overheadShortfall));
+      expect(types, contains(PlanIssueType.overheadAscentNotCovered));
     });
   });
 }
