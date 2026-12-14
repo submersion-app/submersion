@@ -20835,5 +20835,10 @@
   "settings_immich_autoPoll_failed": "Az utolsó automatikus keresés sikertelen volt",
   "settings_immich_partners_title": "Partnerek fotóinak bevonása",
   "settings_immich_partners_subtitle": "Tőlük: {names}",
-  "settings_immich_partners_noneInTimeline": "Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek"
+  "settings_immich_partners_noneInTimeline": "Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek",
+  "diveDetailSection_incidents_name": "Kvázibalesetek",
+  "diveDetailSection_incidents_description": "A merülés kvázibalesetei kategória és súlyosság szerint",
+  "diveIncidents_empty": "Ehhez a merüléshez nem kapcsolódik kvázibaleset.",
+  "diveIncidents_contributingFactors": "Mi járult hozzá",
+  "diveIncidents_lessonsLearned": "Mi segítene legközelebb"
 }

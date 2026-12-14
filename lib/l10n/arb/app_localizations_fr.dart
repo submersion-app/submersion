@@ -72709,4 +72709,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'Ouvrir dans Immich';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Presque-accidents';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Presque-accidents de la plongée, par catégorie et gravité';
+
+  @override
+  String get diveIncidents_empty =>
+      'Aucun presque-accident lié à cette plongée.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Ce qui a contribué';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Ce qui aiderait la prochaine fois';
 }

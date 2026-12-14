@@ -20835,5 +20835,10 @@
   "settings_immich_autoPoll_failed": "La última búsqueda automática falló",
   "settings_immich_partners_title": "Incluir fotos de compañeros",
   "settings_immich_partners_subtitle": "De {names}",
-  "settings_immich_partners_noneInTimeline": "Muestra a un compañero en tu cronología de Immich para incluir sus fotos"
+  "settings_immich_partners_noneInTimeline": "Muestra a un compañero en tu cronología de Immich para incluir sus fotos",
+  "diveDetailSection_incidents_name": "Casi incidentes",
+  "diveDetailSection_incidents_description": "Casi incidentes de la inmersión, por categoría y gravedad",
+  "diveIncidents_empty": "No hay casi incidentes vinculados a esta inmersión.",
+  "diveIncidents_contributingFactors": "Qué contribuyó",
+  "diveIncidents_lessonsLearned": "Qué ayudaría la próxima vez"
 }

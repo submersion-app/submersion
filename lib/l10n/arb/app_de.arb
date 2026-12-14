@@ -20960,5 +20960,10 @@
   "settings_immich_autoPoll_failed": "Die letzte automatische Suche ist fehlgeschlagen",
   "settings_immich_partners_title": "Fotos von Partnern einbeziehen",
   "settings_immich_partners_subtitle": "Von {names}",
-  "settings_immich_partners_noneInTimeline": "Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen"
+  "settings_immich_partners_noneInTimeline": "Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen",
+  "diveDetailSection_incidents_name": "Beinahe-Unfälle",
+  "diveDetailSection_incidents_description": "Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad",
+  "diveIncidents_empty": "Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.",
+  "diveIncidents_contributingFactors": "Was beigetragen hat",
+  "diveIncidents_lessonsLearned": "Was beim nächsten Mal hilft"
 }

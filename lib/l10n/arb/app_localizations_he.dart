@@ -71082,4 +71082,20 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'פתח ב-Immich';
+
+  @override
+  String get diveDetailSection_incidents_name => 'כמעט-תאונות';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'כמעט-תאונות בצלילה, לפי קטגוריה וחומרה';
+
+  @override
+  String get diveIncidents_empty => 'אין כמעט-תאונות המקושרות לצלילה זו.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'מה תרם';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
 }

@@ -72142,4 +72142,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'Openen in Immich';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Bijna-ongevallen';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Bijna-ongevallen van de duik, per categorie en ernst';
+
+  @override
+  String get diveIncidents_empty =>
+      'Geen bijna-ongevallen gekoppeld aan deze duik.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Wat bijdroeg';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 }

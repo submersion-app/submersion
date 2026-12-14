@@ -20834,5 +20834,10 @@
   "settings_immich_autoPoll_failed": "前回の自動確認に失敗しました",
   "settings_immich_partners_title": "パートナーの写真を含める",
   "settings_immich_partners_subtitle": "{names} から",
-  "settings_immich_partners_noneInTimeline": "パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください"
+  "settings_immich_partners_noneInTimeline": "パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください",
+  "diveDetailSection_incidents_name": "ヒヤリハット",
+  "diveDetailSection_incidents_description": "このダイブのヒヤリハット（カテゴリと深刻度別）",
+  "diveIncidents_empty": "このダイブに紐づくヒヤリハットはありません。",
+  "diveIncidents_contributingFactors": "要因",
+  "diveIncidents_lessonsLearned": "次回に役立つこと"
 }

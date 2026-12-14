@@ -20835,5 +20835,10 @@
   "settings_immich_autoPoll_failed": "החיפוש האוטומטי האחרון נכשל",
   "settings_immich_partners_title": "לכלול תמונות של שותפים",
   "settings_immich_partners_subtitle": "מאת {names}",
-  "settings_immich_partners_noneInTimeline": "הצג שותף בציר הזמן שלך ב-Immich כדי לכלול את התמונות שלו"
+  "settings_immich_partners_noneInTimeline": "הצג שותף בציר הזמן שלך ב-Immich כדי לכלול את התמונות שלו",
+  "diveDetailSection_incidents_name": "כמעט-תאונות",
+  "diveDetailSection_incidents_description": "כמעט-תאונות בצלילה, לפי קטגוריה וחומרה",
+  "diveIncidents_empty": "אין כמעט-תאונות המקושרות לצלילה זו.",
+  "diveIncidents_contributingFactors": "מה תרם",
+  "diveIncidents_lessonsLearned": "מה יעזור בפעם הבאה"
 }

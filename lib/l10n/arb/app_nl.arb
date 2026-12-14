@@ -20835,5 +20835,10 @@
   "settings_immich_autoPoll_failed": "De laatste automatische zoekactie is mislukt",
   "settings_immich_partners_title": "Foto's van partners meenemen",
   "settings_immich_partners_subtitle": "Van {names}",
-  "settings_immich_partners_noneInTimeline": "Toon een partner in je Immich-tijdlijn om diens foto's mee te nemen"
+  "settings_immich_partners_noneInTimeline": "Toon een partner in je Immich-tijdlijn om diens foto's mee te nemen",
+  "diveDetailSection_incidents_name": "Bijna-ongevallen",
+  "diveDetailSection_incidents_description": "Bijna-ongevallen van de duik, per categorie en ernst",
+  "diveIncidents_empty": "Geen bijna-ongevallen gekoppeld aan deze duik.",
+  "diveIncidents_contributingFactors": "Wat bijdroeg",
+  "diveIncidents_lessonsLearned": "Wat de volgende keer helpt"
 }

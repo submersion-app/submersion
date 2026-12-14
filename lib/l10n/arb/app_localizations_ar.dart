@@ -73744,4 +73744,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'فتح في Immich';
+
+  @override
+  String get diveDetailSection_incidents_name => 'الحوادث الوشيكة';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'الحوادث الوشيكة في الغطسة حسب الفئة والخطورة';
+
+  @override
+  String get diveIncidents_empty => 'لا توجد حوادث وشيكة مرتبطة بهذه الغطسة.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'ما الذي ساهم';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
 }

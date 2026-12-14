@@ -41824,5 +41824,15 @@
   "settings_immich_partners_noneInTimeline": "Show a partner in your Immich timeline to include their photos",
   "@settings_immich_partners_noneInTimeline": {"description": "Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos"},
   "media_immich_openInImmich": "Open in Immich",
-  "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"}
+  "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"},
+  "diveDetailSection_incidents_name": "Near-misses",
+  "@diveDetailSection_incidents_name": {"description": "Dive page: title of the optional Near-misses section, which lists the near-miss reports linked to the dive; also its name in the section settings list"},
+  "diveDetailSection_incidents_description": "Near-miss reports for the dive, by category and severity",
+  "@diveDetailSection_incidents_description": {"description": "Dive page section settings: one-line description of the Near-misses section under its name"},
+  "diveIncidents_empty": "No near-misses linked to this dive.",
+  "@diveIncidents_empty": {"description": "Dive page Near-misses section: shown when no near-miss report is linked to the dive"},
+  "diveIncidents_contributingFactors": "What contributed",
+  "@diveIncidents_contributingFactors": {"description": "Dive page Near-misses section: label above the factors that contributed to the near-miss"},
+  "diveIncidents_lessonsLearned": "What would help next time",
+  "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"}
 }

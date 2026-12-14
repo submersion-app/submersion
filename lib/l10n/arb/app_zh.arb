@@ -20835,5 +20835,10 @@
   "settings_immich_autoPoll_failed": "上次自动检查失败",
   "settings_immich_partners_title": "包含伙伴的照片",
   "settings_immich_partners_subtitle": "来自 {names}",
-  "settings_immich_partners_noneInTimeline": "在 Immich 时间线中显示某位伙伴，即可包含其照片"
+  "settings_immich_partners_noneInTimeline": "在 Immich 时间线中显示某位伙伴，即可包含其照片",
+  "diveDetailSection_incidents_name": "未遂事件",
+  "diveDetailSection_incidents_description": "本次潜水的未遂事件，按类别和严重程度显示",
+  "diveIncidents_empty": "此潜水没有关联的未遂事件。",
+  "diveIncidents_contributingFactors": "促成因素",
+  "diveIncidents_lessonsLearned": "下次有帮助的做法"
 }

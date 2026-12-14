@@ -40,11 +40,11 @@ const Map<String, Set<String>> deviceLocalSyncColumns = {
 /// `share_new_records_by_default`, `gas_blender_prefs`,
 /// `equipment_arrangement`, `gas_mod_calculator_prefs`,
 /// `media_upload_quality_photo`, `media_upload_quality_video`,
-/// `media_library_view_mode`, `media_library_sort` and
-/// `media_watcher_auto_apply`, plus the keys of each connected Lightroom or
-/// Immich account, `<connector>_<account>_album_ids`,
-/// `<connector>_<account>_auto_poll` and (Immich only)
-/// `<connector>_<account>_include_partners`, written by
+/// `media_library_view_mode`, `media_library_sort`,
+/// `media_watcher_auto_apply` and `dive_incidents_shown_divers`, plus the
+/// keys of each connected Lightroom or Immich account,
+/// `<connector>_<account>_album_ids`, `<connector>_<account>_auto_poll` and
+/// (Immich only) `<connector>_<account>_include_partners`, written by
 /// `ConnectorScanState`. `equipment_arrangement` and
 /// `equipment_group_by_location` moved into each diver's settings (issue
 /// #3748); this build only reads them, as the fallback for a diver who has

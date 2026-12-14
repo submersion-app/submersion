@@ -69562,4 +69562,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_immich_openInImmich => 'Immichで開く';
+
+  @override
+  String get diveDetailSection_incidents_name => 'ヒヤリハット';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'このダイブのヒヤリハット（カテゴリと深刻度別）';
+
+  @override
+  String get diveIncidents_empty => 'このダイブに紐づくヒヤリハットはありません。';
+
+  @override
+  String get diveIncidents_contributingFactors => '要因';
+
+  @override
+  String get diveIncidents_lessonsLearned => '次回に役立つこと';
 }
