@@ -69,7 +69,8 @@ const List<_Fold> _folds = [
 ///   re-sends the column;
 /// - an owner that does not exist makes no link, and its column is kept:
 ///   a sync apply can write the item before its owner, and
-///   [foldArrivedLegacyOwners] folds it once the owner is there;
+///   [foldArrivedLegacyOwners] folds it once the owner is there. An owner
+///   the deletion log names will not come, so its column is cleared;
 /// - a new link has no hlc, so the next sync's HLC backfill publishes it.
 ///
 /// Idempotent: a trigger whose body differs from this build's is replaced,
@@ -83,14 +84,14 @@ Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
     final present = await _presentColumns(db, fold);
     if (present.isEmpty) continue;
     final body = _triggerBody(fold, present);
-    // Only a column whose owner exists starts a fold. The change log turns
-    // recursive triggers on, so the clear below fires these triggers again,
-    // and a kept column must not start the fold over.
+    // Only a column whose owner is settled starts a fold. The change log
+    // turns recursive triggers on, so the clear below fires these triggers
+    // again, and a kept column must not start the fold over.
     final when = present
         .map(
           (c) =>
               '(NEW.${c.column} IS NOT NULL AND '
-              '${_ownerExists(c, 'NEW.${c.column}')})',
+              '${_ownerSettled(c, 'NEW.${c.column}')})',
         )
         .join(' OR ');
     await _replaceTrigger(
@@ -108,22 +109,27 @@ Future<void> assertLegacyOwnerTriggers(AppDatabase db) async {
 }
 
 /// Creates trigger [name] as [definition], replacing one stored with any
-/// other definition.
+/// other definition. Both database isolates run the open-time backstop, so
+/// two can find the same stale trigger and drop it: the create is IF NOT
+/// EXISTS, and the one that comes second keeps what the first made, which
+/// is the same definition.
 Future<void> _replaceTrigger(
   AppDatabase db,
   String name,
   String definition,
 ) async {
-  final sql = 'CREATE TRIGGER $name $definition';
+  // SQLite stores the statement without its IF NOT EXISTS.
   final stored = await db
       .customSelect(
         "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND name = ?",
         variables: [Variable<String>(name)],
       )
       .getSingleOrNull();
-  if (stored?.read<String?>('sql') == sql) return;
+  if (stored?.read<String?>('sql') == 'CREATE TRIGGER $name $definition') {
+    return;
+  }
   await db.customStatement('DROP TRIGGER IF EXISTS $name');
-  await db.customStatement(sql);
+  await db.customStatement('CREATE TRIGGER IF NOT EXISTS $name $definition');
 }
 
 /// Folds every owner column already set into links (the v433 rung, and the
@@ -223,6 +229,28 @@ String _anySet(List<LegacyOwnerColumn> present) =>
 String _ownerExists(LegacyOwnerColumn c, String ownerId) =>
     'EXISTS (SELECT 1 FROM ${c.table} WHERE ${c.table}.id = $ownerId)';
 
+/// Whether nothing is left to wait for on the [c] owner [ownerId] names:
+/// it exists, or some device deleted it and it will never arrive. The
+/// column of a settled owner is cleared; only a pending one is kept, as
+/// the foreign-key repair drops a hold on a tombstoned parent. A column
+/// with no foreign key has no other repair to clear it.
+String _ownerSettled(LegacyOwnerColumn c, String ownerId) =>
+    '(${_ownerExists(c, ownerId)} OR EXISTS (SELECT 1 FROM deletion_log '
+    "WHERE deletion_log.entity_type = '${_ownerEntityTypes[c.table]!}' "
+    'AND deletion_log.record_id = $ownerId))';
+
+/// The sync entity type of each owner table, as the deletion log names it.
+const Map<String, String> _ownerEntityTypes = {
+  'dives': 'dives',
+  'dive_sites': 'diveSites',
+  'trips': 'trips',
+  'equipment': 'equipment',
+  'courses': 'courses',
+  'certifications': 'certifications',
+  'buddies': 'buddies',
+  'dive_centers': 'diveCenters',
+};
+
 String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
   final inserts = [
     for (final c in present)
@@ -240,12 +268,12 @@ String _triggerBody(_Fold fold, List<LegacyOwnerColumn> present) {
             "WHERE entity_type = '${fold.entityType}' AND record_id = $id);";
       }(),
   ];
-  // A column whose owner is not here yet is kept for
+  // A column whose owner is not here yet, and not deleted, is kept for
   // [foldArrivedLegacyOwners].
   final cleared = [
     for (final c in present)
       '${c.column} = CASE WHEN '
-          '${_ownerExists(c, '${fold.itemTable}.${c.column}')} '
+          '${_ownerSettled(c, '${fold.itemTable}.${c.column}')} '
           'THEN NULL ELSE ${c.column} END',
   ];
   final clear =

@@ -223,13 +223,24 @@ void main() {
         await db.customStatement(
           "UPDATE media SET trip_id = 'later' WHERE id = 'm1'",
         );
+        // A trip some device deleted never arrives: its column goes, as
+        // the foreign-key repair drops a hold on a tombstoned parent.
+        await db.customStatement(
+          'INSERT INTO deletion_log (id, entity_type, record_id, deleted_at) '
+          "VALUES ('t-gone', 'trips', 'gone', 1)",
+        );
+        await insertMedia(db, 'm2');
+        await db.customStatement(
+          "UPDATE media SET trip_id = 'gone' WHERE id = 'm2'",
+        );
         await db.customStatement('PRAGMA foreign_keys = ON');
       }),
     );
 
     expect(await rows(db, 'SELECT id FROM media_owner_links'), isEmpty);
-    expect(await rows(db, 'SELECT trip_id FROM media'), [
-      {'trip_id': 'later'},
+    expect(await rows(db, 'SELECT id, trip_id FROM media ORDER BY id'), [
+      {'id': 'm1', 'trip_id': 'later'},
+      {'id': 'm2', 'trip_id': null},
     ]);
   });
 
