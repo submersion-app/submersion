@@ -60159,6 +60159,18 @@ abstract class AppLocalizations {
   /// **'No dives in this trip yet'**
   String get trips_detail_dives_empty;
 
+  /// No description provided for @trips_detail_dives_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to add dives'**
+  String get trips_detail_dives_undated;
+
+  /// No description provided for @trips_detail_dives_undatedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set dates'**
+  String get trips_detail_dives_undatedAction;
+
   /// Marks a dive or photo a trip page holds until Save (issue #4527)
   ///
   /// In en, this message translates to:
@@ -60548,6 +60560,30 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get trips_edit_returnFlightNotSet;
 
+  /// No description provided for @trips_edit_clearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get trips_edit_clearDates;
+
+  /// No description provided for @trips_edit_clearDatesRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has dives, so it keeps its dates. Move or remove its dives first.'**
+  String get trips_edit_clearDatesRefused;
+
+  /// No description provided for @trips_edit_label_dates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get trips_edit_label_dates;
+
+  /// No description provided for @trips_edit_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get trips_edit_datesNotSet;
+
   /// No description provided for @trips_edit_label_startDate.
   ///
   /// In en, this message translates to:
@@ -60679,6 +60715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Past Trips'**
   String get trips_list_pastSection;
+
+  /// No description provided for @trips_list_undatedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Dated Yet'**
+  String get trips_list_undatedSection;
+
+  /// No description provided for @trips_list_datesNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates not set'**
+  String get trips_list_datesNotSet;
 
   /// No description provided for @trips_list_sort_title.
   ///
@@ -62163,6 +62211,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No itinerary yet. Generate one from the trip dates.'**
   String get trips_itinerary_empty;
+
+  /// No description provided for @trips_itinerary_undated.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the trip\'s dates to plan its days'**
+  String get trips_itinerary_undated;
 
   /// No description provided for @trips_itinerary_fillMissing.
   ///
@@ -112450,6 +112504,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// Dive page: title of the optional Near-misses section, which lists the near-miss reports linked to the dive; also its name in the section settings list
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get diveDetailSection_incidents_name;
+
+  /// Dive page section settings: one-line description of the Near-misses section under its name
+  ///
+  /// In en, this message translates to:
+  /// **'Near-miss reports for the dive, by category and severity'**
+  String get diveDetailSection_incidents_description;
+
+  /// Dive page Near-misses section: shown when no near-miss report is linked to the dive
+  ///
+  /// In en, this message translates to:
+  /// **'No near-misses linked to this dive.'**
+  String get diveIncidents_empty;
+
+  /// Dive page Near-misses section: label above the factors that contributed to the near-miss
+  ///
+  /// In en, this message translates to:
+  /// **'What contributed'**
+  String get diveIncidents_contributingFactors;
+
+  /// Dive page Near-misses section: label above what the diver noted would help avoid it next time
+  ///
+  /// In en, this message translates to:
+  /// **'What would help next time'**
+  String get diveIncidents_lessonsLearned;
 
   /// 3D lake map page: title while the lake's name is not known yet
   ///

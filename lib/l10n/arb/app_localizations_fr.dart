@@ -38485,6 +38485,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune plongée dans ce voyage pour le moment';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Définissez les dates du voyage pour ajouter des plongées';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Définir les dates';
+
+  @override
   String get trips_sitting_notSaved => 'Pas encore enregistré';
 
   @override
@@ -38760,6 +38767,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Non défini';
 
   @override
+  String get trips_edit_clearDates => 'Effacer les dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ce voyage contient des plongées, il garde donc ses dates. Déplacez ou retirez d’abord ses plongées.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Non défini';
+
+  @override
   String get trips_edit_label_startDate => 'Date de début';
 
   @override
@@ -38848,6 +38868,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Voyages passés';
+
+  @override
+  String get trips_list_undatedSection => 'Pas encore datés';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates non définies';
 
   @override
   String get trips_list_sort_title => 'Trier les voyages';
@@ -39915,6 +39941,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Pas encore d\'itinéraire. Générez-en un à partir des dates du voyage.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Définissez les dates du voyage pour planifier ses journées';
 
   @override
   String get trips_itinerary_fillMissing => 'Compléter les jours manquants';
@@ -72518,6 +72548,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Presque-accidents';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Presque-accidents de la plongée, par catégorie et gravité';
+
+  @override
+  String get diveIncidents_empty =>
+      'Aucun presque-accident lié à cette plongée.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Ce qui a contribué';
+
+  @override
+  String get diveIncidents_lessonsLearned =>
+      'Ce qui aiderait la prochaine fois';
 
   @override
   String get lakeMap_title => 'Carte 3D du lac';

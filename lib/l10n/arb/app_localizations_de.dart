@@ -38301,6 +38301,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Tauchgänge in dieser Reise';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Lege das Datum der Reise fest, um Tauchgänge hinzuzufügen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datum festlegen';
+
+  @override
   String get trips_sitting_notSaved => 'Noch nicht gespeichert';
 
   @override
@@ -38572,6 +38579,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Nicht festgelegt';
 
   @override
+  String get trips_edit_clearDates => 'Datum entfernen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Diese Reise hat Tauchgänge und behält daher ihr Datum. Verschiebe oder entferne zuerst ihre Tauchgänge.';
+
+  @override
+  String get trips_edit_label_dates => 'Datum';
+
+  @override
+  String get trips_edit_datesNotSet => 'Nicht festgelegt';
+
+  @override
   String get trips_edit_label_startDate => 'Startdatum';
 
   @override
@@ -38662,6 +38682,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Vergangene Reisen';
+
+  @override
+  String get trips_list_undatedSection => 'Noch ohne Datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Kein Datum festgelegt';
 
   @override
   String get trips_list_sort_title => 'Reisen sortieren';
@@ -39730,6 +39756,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Noch keine Reiseroute. Erstelle eine aus den Reisedaten.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Lege das Datum der Reise fest, um ihre Tage zu planen';
 
   @override
   String get trips_itinerary_fillMissing => 'Fehlende Tage ergänzen';
@@ -72233,6 +72263,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Beinahe-Unfälle';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad';
+
+  @override
+  String get diveIncidents_empty =>
+      'Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Was beigetragen hat';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
 
   @override
   String get lakeMap_title => '3D-Seekarte';

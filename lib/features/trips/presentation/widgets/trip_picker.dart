@@ -73,6 +73,7 @@ class _TripPickerState extends ConsumerState<TripPicker> {
 
   String _formatTripDates(Trip trip) {
     final units = ref.watch(unitFormatterProvider);
+    if (!trip.hasDates) return context.l10n.trips_list_datesNotSet;
     return '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
   }
 
@@ -137,6 +138,8 @@ class _TripPickerState extends ConsumerState<TripPicker> {
         expand: false,
         builder: (_, scrollController) => TripPickerSheet(
           scrollController: scrollController,
+          // A dive is never put on a trip not dated yet (issue #5287).
+          datedOnly: true,
           selectedTrip: widget.selectedTrip,
           diveDate: widget.diveDate,
           onTripSelected: (trip) {

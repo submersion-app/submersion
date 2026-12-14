@@ -23,6 +23,8 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  'lib/features/settings/data/repositories/dive_incidents_shown_store.dart:*':
+      'a copy of a diver\'s dive page section choice, not a logbook record',
   // Issue #2026: which dive types a site type adds when a site is assigned.
   'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
       'a diver\'s defaults for new dive types, like the dive type default in '
@@ -263,6 +265,8 @@ final exempt = <String, String>{
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:clearChecklistDueDatesFromOffsets',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:fillChecklistDueDatesFromOffsets',
     'lib/features/connections/data/repositories/connection_map_repository.dart:restore',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:relinkToEquipment',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:unlinkFromDeletedEquipment',

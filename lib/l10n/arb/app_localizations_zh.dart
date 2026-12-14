@@ -36089,6 +36089,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_detail_dives_empty => '此旅行暂无潜水记录';
 
   @override
+  String get trips_detail_dives_undated => '设置行程日期后即可添加潜水';
+
+  @override
+  String get trips_detail_dives_undatedAction => '设置日期';
+
+  @override
   String get trips_sitting_notSaved => '尚未保存';
 
   @override
@@ -36338,6 +36344,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => '未设置';
 
   @override
+  String get trips_edit_clearDates => '清除日期';
+
+  @override
+  String get trips_edit_clearDatesRefused => '此行程包含潜水记录，因此保留其日期。请先移动或移除这些潜水。';
+
+  @override
+  String get trips_edit_label_dates => '日期';
+
+  @override
+  String get trips_edit_datesNotSet => '未设置';
+
+  @override
   String get trips_edit_label_startDate => '开始日期';
 
   @override
@@ -36421,6 +36439,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => '过往旅行';
+
+  @override
+  String get trips_list_undatedSection => '尚未定日期';
+
+  @override
+  String get trips_list_datesNotSet => '未设置日期';
 
   @override
   String get trips_list_sort_title => '排序旅行';
@@ -37433,6 +37457,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => '还没有行程。根据旅行日期生成一个。';
+
+  @override
+  String get trips_itinerary_undated => '设置行程日期后即可规划每日安排';
 
   @override
   String get trips_itinerary_fillMissing => '补全缺少的天数';
@@ -67842,6 +67869,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String get diveDetailSection_incidents_name => '未遂事件';
+
+  @override
+  String get diveDetailSection_incidents_description => '本次潜水的未遂事件，按类别和严重程度显示';
+
+  @override
+  String get diveIncidents_empty => '此潜水没有关联的未遂事件。';
+
+  @override
+  String get diveIncidents_contributingFactors => '促成因素';
+
+  @override
+  String get diveIncidents_lessonsLearned => '下次有帮助的做法';
 
   @override
   String get lakeMap_title => '3D湖泊地图';

@@ -100,8 +100,8 @@ void main() {
         TripsCompanion.insert(
           id: id,
           name: id,
-          startDate: stale,
-          endDate: stale,
+          startDate: const Value(stale),
+          endDate: const Value(stale),
           diverId: const Value('diver-a'),
           isShared: Value(isShared),
           createdAt: stale,
@@ -290,8 +290,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip-b',
               name: 'Their trip',
-              startDate: stale,
-              endDate: stale,
+              startDate: const Value(stale),
+              endDate: const Value(stale),
               createdAt: stale,
               updatedAt: stale,
               diverId: const Value('diver-b'),

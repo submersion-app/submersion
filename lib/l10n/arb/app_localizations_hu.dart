@@ -38183,6 +38183,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_detail_dives_empty => 'Még nincsenek merülések ezen az úton';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Add meg az út dátumait, hogy merüléseket adhass hozzá';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Dátumok megadása';
+
+  @override
   String get trips_sitting_notSaved => 'Még nincs mentve';
 
   @override
@@ -38447,6 +38454,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Nincs megadva';
 
   @override
+  String get trips_edit_clearDates => 'Dátumok törlése';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Ehhez az úthoz merülések tartoznak, ezért megtartja a dátumait. Előbb helyezd át vagy távolítsd el a merüléseit.';
+
+  @override
+  String get trips_edit_label_dates => 'Dátumok';
+
+  @override
+  String get trips_edit_datesNotSet => 'Nincs megadva';
+
+  @override
   String get trips_edit_label_startDate => 'Kezdés dátuma';
 
   @override
@@ -38535,6 +38555,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Korábbi utak';
+
+  @override
+  String get trips_list_undatedSection => 'Még dátum nélkül';
+
+  @override
+  String get trips_list_datesNotSet => 'Nincs dátum megadva';
 
   @override
   String get trips_list_sort_title => 'Utak rendezése';
@@ -39598,6 +39624,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Még nincs útiterv. Készíts egyet az utazás dátumaiból.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Add meg az út dátumait a napok megtervezéséhez';
 
   @override
   String get trips_itinerary_fillMissing => 'Hiányzó napok kitöltése';
@@ -71938,6 +71968,23 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get diveDetailSection_incidents_name => 'Kvázibalesetek';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'A merülés kvázibalesetei kategória és súlyosság szerint';
+
+  @override
+  String get diveIncidents_empty =>
+      'Ehhez a merüléshez nem kapcsolódik kvázibaleset.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Mi járult hozzá';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Mi segítene legközelebb';
 
   @override
   String get lakeMap_title => '3D tótérkép';

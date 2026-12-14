@@ -116,13 +116,18 @@ class TripEditSaveService {
       // From the dates as stored now: a dive assigned outside them has
       // stretched the trip to cover it.
       final stored = await _trips.getTripById(trip.id) ?? trip;
-      if (stored.tripType == TripType.liveaboard &&
+      final start = stored.startDate, end = stored.endDate;
+      // A liveaboard saved with no dates gets its days once it has them
+      // (issue #5287).
+      if (start != null &&
+          end != null &&
+          stored.tripType == TripType.liveaboard &&
           (await _days.getByTripId(trip.id)).isEmpty) {
         await _days.saveAll(
           ItineraryDay.generateForTrip(
             tripId: trip.id,
-            startDate: stored.startDate,
-            endDate: stored.endDate,
+            startDate: start,
+            endDate: end,
           ),
         );
       }
@@ -132,8 +137,9 @@ class TripEditSaveService {
   );
 
   /// What the trip's new values leave behind: the vessel of a liveaboard
-  /// that is one no longer, and plan-only days outside its dates. [written]
-  /// is null when the sitting left the trip's own row as it was.
+  /// that is one no longer, plan-only days outside its dates, and the days
+  /// of a liveaboard dated for the first time. [written] is null when the
+  /// sitting left the trip's own row as it was.
   Future<void> _tidy(({Trip stored, Trip merged})? written, String id) async {
     final trip = written?.merged ?? await _trips.getTripById(id);
     if (trip == null) return;
@@ -142,12 +148,26 @@ class TripEditSaveService {
         trip.tripType != TripType.liveaboard) {
       await _vessels.deleteByTripId(trip.id);
     }
-    try {
-      await _days.deleteBarePlanDaysOutside(
-        trip.id,
-        trip.startDate,
-        trip.endDate,
+    // A trip whose dates were cleared keeps its days, hidden until it is
+    // dated again (issue #5287).
+    final start = trip.startDate, end = trip.endDate;
+    if (start == null || end == null) return;
+    // A liveaboard made with no dates gets its days in the Save that dates
+    // it, as one made with dates got them at create (issue #5287).
+    if (written != null &&
+        !written.stored.hasDates &&
+        trip.tripType == TripType.liveaboard &&
+        (await _days.getByTripId(trip.id)).isEmpty) {
+      await _days.saveAll(
+        ItineraryDay.generateForTrip(
+          tripId: trip.id,
+          startDate: start,
+          endDate: end,
+        ),
       );
+    }
+    try {
+      await _days.deleteBarePlanDaysOutside(trip.id, start, end);
     } catch (e, stackTrace) {
       // Cleanup only, as the form's save treated it: the trip is saved.
       _log.error(

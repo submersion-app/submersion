@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/dive_computer_connection_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -1623,7 +1624,12 @@ class UniversalAdapter implements ImportSourceAdapter {
       // The importer creates no trip without a name.
       sourceTrip: sourceName == null || sourceName.isEmpty
           ? null
-          : (name: sourceName, start: startDate, end: endDate),
+          : (
+              name: sourceName,
+              start: startDate,
+              end: endDate,
+              undated: data[tripDatesNotSetKey] == true,
+            ),
     );
   }
 

@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 441;
+  static const int currentSchemaVersion = 443;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -603,7 +603,14 @@ class AppDatabase extends _$AppDatabase {
   /// deletions back. Peers below 433 are held until they update. Their own
   /// payloads still arrive here: the old columns keep their JSON keys, and
   /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
-  static const int minimumCompatibleSchemaVersion = 433;
+  ///
+  /// Raised 433 -> 442 by trips without dates (#5287): from v442 a trip may
+  /// have no start or end date. A reader below 442 holds both columns as
+  /// NOT NULL, so it would reject such a row or fail to map it. Peers below
+  /// 442 are held until they update. Their own payloads still arrive here:
+  /// they always carry both dates. The same rung adds the synced
+  /// trip_checklist_items.due_offset_days, which older payloads omit.
+  static const int minimumCompatibleSchemaVersion = 442;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2099,6 +2106,15 @@ class AppDatabase extends _$AppDatabase {
     // older peer omits, so the floor does not move. Numbered 441: main holds
     // 440 and open work claims 438 (#5647).
     441,
+    // v442: trips without dates (issue #5287): nullable trip dates (a
+    // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
+    // Numbered 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    442,
+    // v443: a logged dive starts at its entry time where the two disagreed
+    // on the same day (issue #5702). Data only, rewritten alike by every
+    // device, so the floor does not move. Numbered 443: main holds 442
+    // (#5677).
+    443,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

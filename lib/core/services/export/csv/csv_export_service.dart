@@ -158,7 +158,15 @@ class CsvExportService {
   }
 
   /// Export trips to CSV format and share via system sheet.
-  Future<String> exportTripsToCsv(List<Trip> trips) async {
+  Future<String> exportTripsToCsv(List<Trip> trips) async => saveAndShareFile(
+    generateTripsCsvContent(trips),
+    'trips_export.csv',
+    'text/csv',
+  );
+
+  /// Generate CSV content for trips (without sharing). A trip not dated
+  /// yet has empty date and duration cells (issue #5287).
+  String generateTripsCsvContent(List<Trip> trips) {
     final headers = [
       'Name',
       'Trip Type',
@@ -178,9 +186,10 @@ class CsvExportService {
       rows.add([
         sanitizeCsvField(trip.name),
         trip.tripType.name,
-        _dateFormat.format(trip.startDate),
-        _dateFormat.format(trip.endDate),
-        trip.durationDays,
+        // Empty for a trip not dated yet (issue #5287).
+        trip.startDate == null ? '' : _dateFormat.format(trip.startDate!),
+        trip.endDate == null ? '' : _dateFormat.format(trip.endDate!),
+        trip.durationDays ?? '',
         sanitizeCsvField(trip.location),
         sanitizeCsvField(trip.resortName),
         sanitizeCsvField(trip.liveaboardName),
@@ -189,8 +198,7 @@ class CsvExportService {
       ]);
     }
 
-    final csvData = const ListToCsvConverter().convert(rows);
-    return saveAndShareFile(csvData, 'trips_export.csv', 'text/csv');
+    return const ListToCsvConverter().convert(rows);
   }
 
   /// A trip's own visibility scale (issue #5543): the preset's name, a
