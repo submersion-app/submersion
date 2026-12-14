@@ -6283,6 +6283,10 @@ class SyncService {
       }
     }
 
+    // This device's tombstones are replaced too, before any row lands, as
+    // the streaming path does (#5727).
+    await _syncRepository.clearAllDeletions();
+
     // Delete local rows the restored library does not contain.
     for (final entry in localSnapshot.data.toJson().entries) {
       final entityType = entry.key;
@@ -6467,6 +6471,13 @@ class SyncService {
     // `tank_pressure_profiles`; an inbound row now stages in a per-connection
     // staging table instead), so the clear loop skips them; the series tables,
     // which [entityHasUpdatedAt] already lists, get no special treatment.
+    //
+    // This device's tombstones go first: the library replaces them along
+    // with the rows. Cleared after the apply, they still blocked whatever
+    // reads them as rows land, such as the v433 owner-column fold, which
+    // then skipped a filing removed here that the library has (#5727).
+    // Inside the caller's transaction, so a failed adopt keeps them.
+    await _syncRepository.clearAllDeletions();
     for (final entity in _baseApplyEntityFlags.keys) {
       if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
       await _serializer.deleteAllRecords(entity);
