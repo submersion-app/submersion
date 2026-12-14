@@ -12,19 +12,24 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 /// own on [initial]. Done returns the certification as edited, for the
 /// buddy's sitting to hold until its Save; Cancel returns null, and
 /// changes nothing. A certification with neither a title nor a level stays
-/// open.
+/// open. [isNew] says [initial] is a certification being added, not one
+/// the buddy holds: only a new one gets the recognitions its level implies
+/// (issue #5735).
 Future<Certification?> showBuddyCertificationDialog(
   BuildContext context, {
   required Certification initial,
+  bool isNew = false,
 }) => showDialog<Certification>(
   context: context,
-  builder: (context) => _BuddyCertificationDialog(initial: initial),
+  builder: (context) =>
+      _BuddyCertificationDialog(initial: initial, isNew: isNew),
 );
 
 class _BuddyCertificationDialog extends StatefulWidget {
-  const _BuddyCertificationDialog({required this.initial});
+  const _BuddyCertificationDialog({required this.initial, required this.isNew});
 
   final Certification initial;
+  final bool isNew;
 
   @override
   State<_BuddyCertificationDialog> createState() =>
@@ -32,7 +37,10 @@ class _BuddyCertificationDialog extends StatefulWidget {
 }
 
 class _BuddyCertificationDialogState extends State<_BuddyCertificationDialog> {
-  late final EditSession<Certification> _session = EditSession(widget.initial);
+  late final EditSession<Certification> _session = EditSession(
+    widget.initial,
+    isNew: widget.isNew,
+  );
 
   @override
   void dispose() {

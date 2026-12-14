@@ -105,6 +105,7 @@ class _BuddyCertificationsCardEditorState
     final edited = await showBuddyCertificationDialog(
       context,
       initial: initial,
+      isNew: existing == null,
     );
     final current = buddyCertificationsList.current(_session);
     if (edited == null || current == null || _session.isDisposed) return;

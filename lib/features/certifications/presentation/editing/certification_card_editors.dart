@@ -12,6 +12,7 @@ import 'package:submersion/features/certifications/domain/certification_title.da
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
+import 'package:submersion/features/certifications/presentation/editing/implied_credential_rows.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -69,6 +70,10 @@ class _CertificationDetailsCardEditorState
     (v) => v ?? '',
   );
 
+  /// The recognition the editor added for the primary level (issue #5735),
+  /// on a new certification only.
+  ImpliedCredentialState _implied = kImpliedCredentialInitial;
+
   /// Bumped to remount a level field after the add action, so the action
   /// row is never left showing as the selection when the dialog is
   /// cancelled.
@@ -89,7 +94,17 @@ class _CertificationDetailsCardEditorState
   /// would read as a custom title on the new ones), and back when they
   /// return, so a change undone leaves nothing to save. A title the diver
   /// can see, stored or typed in this sitting, is theirs and stays.
-  void _setRows(List<CertificationCredential> rows) {
+  ///
+  /// On a new certification, a primary level that includes another
+  /// agency's brevet (a VDST grade's CMAS one) adds that recognition too
+  /// ([applyImpliedCredential]). A stored certification is never changed.
+  void _setRows(List<CertificationCredential> requested) {
+    var rows = requested;
+    if (_session.isNew) {
+      final applied = applyImpliedCredential(rows, _implied);
+      rows = applied.rows;
+      _implied = applied.state;
+    }
     final stored = _session.stored;
     final title = _session.valueOf(certificationTitleField);
     final follows =
