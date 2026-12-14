@@ -435,6 +435,8 @@ void main() {
       );
 
       expect(numberText(tester, 1, 'cmas'), 'GER-1');
+      // The label names the agency, so it does not read as the card's own.
+      expect(find.text('CMAS Card Number'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('cert-edit-card-number-0-padi')),
         findsNothing,

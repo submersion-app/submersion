@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -81,10 +83,16 @@ class _CredentialCardNumberFieldState extends State<CredentialCardNumberField> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final agencyName = context.certificationCatalog
+        .agency(widget.agency)
+        .localizedName(l10n);
     return TextField(
       controller: _controller,
       decoration: InputDecoration(
-        labelText: l10n.certifications_edit_label_cardNumber,
+        // Names the agency, so it does not read as the card's own number.
+        labelText: l10n.certifications_detail_label_credentialCardNumber(
+          agencyName,
+        ),
         prefixIcon: const Icon(Icons.numbers),
         hintText: l10n.certifications_edit_hint_cardNumber,
         isDense: true,
