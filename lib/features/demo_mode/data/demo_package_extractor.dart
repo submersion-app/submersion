@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
-import 'package:submersion/core/utils/bounded_output.dart';
+import 'package:submersion/core/utils/zip_member_inflate.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 
 /// Unpacks a verified sample logbook package into the demo directory.
@@ -42,8 +42,8 @@ class DemoPackageExtractor {
       throw const FormatException('Sample logbook has no database');
     }
     // The sizes the archive declares, before anything is inflated. A header
-    // can understate them, so each entry also inflates into a sink that
-    // stops at whatever the limit has left.
+    // can understate them, so each entry also inflates no further than
+    // whatever the limit has left.
     final declared = files.fold<int>(0, (sum, f) => sum + f.size);
     if (declared > maxExtractedBytes) {
       throw const FormatException('Sample logbook expands past its limit');
@@ -52,12 +52,11 @@ class DemoPackageExtractor {
     await Directory(paths.photosDir).create(recursive: true);
     var written = 0;
     for (final f in files) {
-      final out = BoundedOutput(
-        maxExtractedBytes - written,
+      final bytes = inflateZipMember(
+        f,
+        maxBytes: maxExtractedBytes - written,
         message: 'Sample logbook expands past its limit',
       );
-      f.decompress(out);
-      final bytes = out.getBytes();
       written += bytes.length;
       final target = f.name == databaseEntry
           ? paths.databaseFile

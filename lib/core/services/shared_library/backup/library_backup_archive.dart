@@ -7,7 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
-import 'package:submersion/core/utils/bounded_output.dart';
+import 'package:submersion/core/utils/zip_member_inflate.dart';
 import 'package:submersion/core/utils/zip_listing.dart';
 
 /// A backup a device will not trust: [reason] is `notABackup`, `hash` (a
@@ -227,8 +227,8 @@ abstract final class LibraryBackupArchive {
   ///
   /// Nothing is inflated until the sizes the archive declares fit
   /// [maxBytes] in all and [maxHeaderBytes] for the header, and each member
-  /// then inflates into a sink holding only what those caps have left, so
-  /// a member that understates its size is stopped too (issue #5759).
+  /// then inflates no further than what those caps have left, so a member
+  /// that understates its size is stopped too (issue #5759).
   static Future<LibraryBackupContents> read(
     Uint8List zip, {
     int maxBytes = LibraryBackupArchive.maxBytes,
@@ -299,16 +299,14 @@ abstract final class LibraryBackupArchive {
     return LibraryBackupContents(header: header, files: files);
   }
 
-  /// [f]'s bytes, inflated into a sink that holds at most [limit].
+  /// [f]'s bytes, inflated no further than [limit].
   static Uint8List _inflate(ArchiveFile f, int limit) {
-    final out = BoundedOutput(limit, message: 'backup expands past its cap');
     try {
-      f.decompress(out);
+      return inflateZipMember(f, maxBytes: limit);
     } on OutputLimitExceeded {
       throw const BackupRefusedError('tooLarge');
     } catch (_) {
       throw const BackupRefusedError('notABackup');
     }
-    return out.getBytes();
   }
 }

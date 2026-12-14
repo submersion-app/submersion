@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_file.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_record.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
@@ -456,7 +457,7 @@ class LibraryBackupService {
     required String libraryId,
     required String path,
   }) async {
-    final bytes = await File(path).readAsBytes();
+    final bytes = await readLibraryBackupFile(path);
     final contents = await LibraryBackupArchive.read(bytes);
     if (contents.header.libraryId != libraryId) {
       throw const BackupRefusedError('otherLibrary');
