@@ -65520,7 +65520,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶或压力下降的气瓶计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
+      '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶、压力下降的气瓶或手动添加到已下载潜水中的气瓶（备用小瓶、应急气瓶及起止压力相同者除外）计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';

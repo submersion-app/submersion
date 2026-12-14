@@ -69416,7 +69416,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt of zijn druk daalt, en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>
