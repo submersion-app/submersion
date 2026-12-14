@@ -50,12 +50,16 @@ class EquipmentOwnerChip extends ConsumerWidget {
 }
 
 /// The compact form of [EquipmentOwnerChip] (issue #5542): a small person
-/// icon for a one-line card, like the shared icon on a compact site card.
+/// icon for a compact card or a dense row, like the shared icon on a site.
 /// The owner's name shows in a tooltip and is read out.
 class EquipmentOwnerIcon extends ConsumerWidget {
   final String? ownerId;
 
-  const EquipmentOwnerIcon({super.key, required this.ownerId});
+  /// The icon's size: 16 on a compact card, 14 in a dense row, matching
+  /// the row's other small icons.
+  final double size;
+
+  const EquipmentOwnerIcon({super.key, required this.ownerId, this.size = 16});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,7 +73,7 @@ class EquipmentOwnerIcon extends ConsumerWidget {
         child: Icon(
           Icons.person_outline,
           key: ValueKey('equipment-owner-icon-$ownerId'),
-          size: 16,
+          size: size,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),

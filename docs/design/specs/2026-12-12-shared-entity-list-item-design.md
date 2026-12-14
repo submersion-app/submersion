@@ -100,7 +100,7 @@ equipment card sizes):
   shows no tags or chips; in place of the owner chip, another profile's
   shared gear shows a small person icon after the name, as a compact site
   card shows its shared icon, with the owner's name in a tooltip and read
-  out. Both cards take their line ends from `equipmentEndLabels`, read as
+  out. The dense equipment row shows the same icon after the name. Both cards take their line ends from `equipmentEndLabels`, read as
   one button node, and announce the open item as selected.
 - A buddy card with no subtitle (no email) moves its stat line up under the
   name, so it leaves no blank line.
