@@ -44,7 +44,7 @@ Size displaySizeInPointsOf(BuildContext context) {
 /// Two times the screen's long side is 5736 px on an iPhone 17 Pro Max: a
 /// 50 MP photo keeps about 70% of its pixels, sharp to about 4x zoom, and
 /// holds about 146 MiB (#4699). The cost grows with the square of this.
-const double _viewerZoomHeadroom = 2.0;
+const double viewerZoomHeadroom = 2.0;
 
 /// Universal display widget for any [MediaItem] regardless of its source
 /// type.
@@ -623,7 +623,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ? (target.longestSide * dpr).round()
             : (MediaQuery.sizeOf(context).longestSide *
                       dpr *
-                      _viewerZoomHeadroom)
+                      viewerZoomHeadroom)
                   .round();
         if (!snapshot.hasData) {
           // A tile scrolling back into view: resolution is asynchronous, but

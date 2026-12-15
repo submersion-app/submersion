@@ -61,13 +61,22 @@ void main() {
   testWidgets('the Photos tab offers no date-based scan', (tester) async {
     await pumpTripPage(tester, trip: undated, size: const Size(1000, 1600));
     await showTab(tester, l.trips_detail_tab_photos);
+    // Add photos alone is left: a plain button, no menu holding a scan.
+    expect(find.byTooltip(l.trips_photos_addPhotos), findsOneWidget);
+    expect(find.byType(PopupMenuButton<int>), findsNothing);
     expect(find.byTooltip(l.trips_photos_tooltip_scan), findsNothing);
   });
 
   testWidgets('a dated trip keeps its photo scan', (tester) async {
     await pumpTripPage(tester, size: const Size(1000, 1600));
     await showTab(tester, l.trips_detail_tab_photos);
-    expect(find.byTooltip(l.trips_photos_tooltip_scan), findsOneWidget);
+    // The scan sits in the add menu, under Add photos.
+    await tester.tap(find.byTooltip(l.trips_photos_addPhotos));
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(PopupMenuItem<int>, l.trips_photos_tooltip_scan),
+      findsOneWidget,
+    );
   });
 
   testWidgets('unlocked, the Overview shows its Plan row and the strip does '

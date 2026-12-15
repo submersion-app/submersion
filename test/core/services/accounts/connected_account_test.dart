@@ -15,6 +15,13 @@ void main() {
     test('adobeLightroom has no cloud provider type', () {
       expect(AccountKind.adobeLightroom.cloudProviderType, isNull);
     });
+
+    test('only the connector kinds are media connectors', () {
+      expect(AccountKind.values.where((k) => k.isMediaConnector).toSet(), {
+        AccountKind.adobeLightroom,
+        AccountKind.immich,
+      });
+    });
   });
 
   group('ConnectedAccount', () {

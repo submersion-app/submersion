@@ -32024,6 +32024,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'A(z) $name Immich-szerver már nem fogadja el ennek az eszköznek az API-kulcsát';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'A(z) $name Immich-szerveren nem sikerült ellenőrizni a fotókat';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59682,6 +59692,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Videó letöltése, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'A videót nem sikerült letölteni az elemzéshez';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67679,6 +67698,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Fotók összekapcsolva a felhőbeli másolatokkal';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Új fotók összekapcsolva az Immichből';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Nem használt fájlok törölve';
 
   @override
@@ -72476,6 +72499,154 @@ class AppLocalizationsHu extends AppLocalizations {
   String plannerOverhead_issue_ascent(String left, String need) {
     return 'A legrosszabb eset $left fő gázt hagy egy olyan emelkedéshez, amelyhez $need kell';
   }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Fotók és videók összekapcsolása az Immich-szerveredről a merülésekkel';
+
+  @override
+  String get settings_immich_description =>
+      'A Submersion összekapcsolja az Immich-szervereden lévő, merüléseid közben készült fotókat és videókat. A szervercím szinkronizálódik a többi eszközöddel. Az API-kulcs ezen az eszközön marad.';
+
+  @override
+  String get settings_immich_serverUrl => 'Szervercím';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Adj meg egy https:// vagy http:// kezdetű címet';
+
+  @override
+  String get settings_immich_apiKey => 'API-kulcs';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Hozz létre kulcsot az Immichben a Fiókbeállítások > API-kulcsok menüben ezekkel a jogosultságokkal: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'https nélkül az API-kulcs titkosítatlanul utazik';
+
+  @override
+  String get settings_immich_save => 'Teszt és mentés';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Csatlakozva az Immichhez mint $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Bejelentkezve mint $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'A szerver nem érhető el';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'A szerver nem fogadta el az API-kulcsot';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Ez az Immich-verzió túl régi a Submersionhoz';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'A cím nem úgy válaszol, mint egy Immich-szerver';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'A szerver $code hibával válaszolt';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'A kiválasztott albumok közül egyik sem olvasható. Ellenőrizd őket az Átnézendő albumok alatt.';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Összes merülés átvizsgálása';
+
+  @override
+  String get settings_immich_scan_running => 'Immich vizsgálata...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached összekapcsolva, $suggested javasolva, $skipped már összekapcsolva';
+  }
+
+  @override
+  String get settings_immich_scan_failed =>
+      'Az utolsó vizsgálat sikertelen volt';
+
+  @override
+  String get media_immich_scanTooltip => 'Fotók keresése az Immichben';
+
+  @override
+  String get media_scanMenu_tooltip => 'Fotók keresése';
+
+  @override
+  String get media_immich_suggestions_title => 'Javaslatok az Immichből';
+
+  @override
+  String get settings_immich_albums_title => 'Átnézendő albumok';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Az idővonalad és minden megosztott album';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count album',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Ennek az Immich-fióknak nincsenek albumai.';
+
+  @override
+  String get settings_immich_autoPoll_title => 'Új fotók automatikus keresése';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Az alkalmazás indításakor összekapcsolja az elmúlt 90 nap merüléseinek fotóit';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'Az utolsó automatikus keresés sikertelen volt';
+
+  @override
+  String get settings_immich_partners_title => 'Partnerek fotóinak bevonása';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Tőlük: $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek';
+
+  @override
+  String get media_immich_openInImmich => 'Megnyitás az Immichben';
 
   @override
   String get navTrack_detail_menuExportOriginalFiles =>

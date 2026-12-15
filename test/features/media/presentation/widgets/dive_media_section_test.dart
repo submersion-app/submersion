@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_scan_icon.dart';
 import 'package:submersion/features/media/presentation/widgets/dive_media_section.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 
@@ -80,6 +82,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add photos or videos'), findsOneWidget);
     expect(find.text('Add document'), findsOneWidget);
+    // The gallery scan lives in the same menu, not in the header.
+    expect(find.text('Scan gallery for photos'), findsOneWidget);
+    expect(find.text('Scan Immich for photos'), findsNothing);
+  });
+
+  testWidgets('with Immich signed in its scan joins the menu, and the header '
+      'keeps one add control', (tester) async {
+    await tester.pumpWidget(
+      await host(
+        lockable: unlocked(),
+        open: true,
+        overrides: [
+          immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.image_search), findsNothing);
+    expect(find.byType(ImmichScanIcon), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.add_photo_alternate));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan Immich for photos'), findsOneWidget);
+    expect(find.byType(ImmichScanIcon), findsOneWidget);
   });
 
   testWidgets('a card without a sitting offers no add, scan or select '

@@ -52,6 +52,10 @@ enum LabelsStatusLine {
   notAnalysed,
   analysing,
   analysingPercent,
+
+  /// A video on a photo service still downloading for its scan: how far
+  /// the download has got, before the scan's own percentage.
+  downloadingPercent,
   found,
 
   /// Looked at only in part (issue #4958): what was found so far, and that
@@ -71,16 +75,27 @@ typedef LabelsMenuModel = ({
 
 /// The menu for an item in [state] with [found] animals stored, [busy]
 /// while queued or being analysed, [progress] being how far a video's
-/// scan has got.
+/// scan has got, and [downloading] how far the download it is scanned from
+/// has (a video on a photo service, fetched for the scan).
 LabelsMenuModel labelsMenuModel({
   required MediaAnalysisState state,
   required int found,
   required bool busy,
   required double? progress,
+  double? downloading,
 }) {
   final action = state == MediaAnalysisState.analysed
       ? AnalyseAction.analyseAgain
       : AnalyseAction.analyse;
+  if (busy && downloading != null) {
+    return (
+      line: LabelsStatusLine.downloadingPercent,
+      found: found,
+      progress: downloading,
+      action: action,
+      actionEnabled: false,
+    );
+  }
   if (busy) {
     return (
       line: progress != null
