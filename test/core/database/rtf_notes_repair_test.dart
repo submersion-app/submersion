@@ -132,5 +132,50 @@ void main() {
 
       expect(await pending('diveSites'), isNot(contains('s1')));
     });
+
+    // A row from before the HLC rollout has no stamp either, and its merge
+    // falls back to updated_at. The backfill must not make it a fresh local
+    // edit, which would beat a peer's newer one.
+    test('the backfill leaves an unstamped row the repair did not touch '
+        'alone', () async {
+      await db.customStatement(
+        'INSERT INTO dives (id, dive_date_time, notes, created_at, '
+        "updated_at, hlc) VALUES ('d2', 0, 'plain', 0, 22, NULL)",
+      );
+      await db.customStatement(
+        "INSERT INTO buddies (id, name, notes, created_at, updated_at, hlc) "
+        "VALUES ('b2', 'Bo', 'plain', 0, 22, NULL)",
+      );
+      await db.customStatement(
+        'INSERT INTO trips (id, name, start_date, end_date, notes, '
+        "created_at, updated_at, hlc) VALUES ('t2', 'Trip', 0, 0, 'plain', "
+        '0, 22, NULL)',
+      );
+      await db.customStatement(
+        'INSERT INTO dive_sites (id, name, description, created_at, '
+        "updated_at, hlc) VALUES ('s2', 'Reef', 'plain', 0, 22, NULL)",
+      );
+      await db.customStatement(
+        'INSERT INTO dive_centers (id, name, notes, created_at, updated_at, '
+        "hlc) VALUES ('c2', 'Shop', 'plain', 0, 22, NULL)",
+      );
+
+      expect(await repairRtfNotes(db, nowMs: 5000), 0);
+      await SyncRepository().backfillMissingHlc();
+
+      for (final (table, entityType, id) in [
+        ('dives', 'dives', 'd2'),
+        ('buddies', 'buddies', 'b2'),
+        ('trips', 'trips', 't2'),
+        ('dive_sites', 'diveSites', 's2'),
+        ('dive_centers', 'diveCenters', 'c2'),
+      ]) {
+        final row = await db
+            .customSelect("SELECT hlc FROM $table WHERE id = '$id'")
+            .getSingle();
+        expect(row.read<String?>('hlc'), isNull, reason: table);
+        expect(await pending(entityType), isNot(contains(id)), reason: table);
+      }
+    });
   });
 }
