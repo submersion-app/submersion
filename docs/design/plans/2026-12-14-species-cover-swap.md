@@ -150,3 +150,18 @@
 
 - [ ] After shots with the throwaway golden (never committed): phone and desktop page with the chip, the open sheet (light and dark, phone).
 - [ ] Spec: record the picker detail (gallery-only picker over the whole library; first pick becomes the cover).
+
+## Changed after review
+
+The tasks above are the plan as executed; code review on PR #5774 then
+changed the adopter and the upload rule. The code is the reference:
+
+- `SpeciesCoverAdopter` takes `matcher` as a function (built per pick), plus
+  `linkedGalleryAssets` and `storeScope`, and has `useTile` for the strip
+  and the sheet's tiles.
+- Queueing asks `MediaRepository.isUploadCandidate`, the backfill's own rule
+  read against the attached store, and only after the cover is written; an
+  import for a cover queues nothing itself.
+- A cover counts for cloud copies only as a photo that still carries the
+  species' tag (`isSpeciesCover`), and store switches count such covers as
+  held only in the old store.

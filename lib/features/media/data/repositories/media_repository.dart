@@ -3383,13 +3383,14 @@ class MediaRepository {
     return (copied: row.read(copied) ?? 0, total: row.read(total) ?? 0);
   }
 
-  /// How many logbook photos and videos only [storeId] holds (issue #3482):
-  /// cloud-backed rows whose stamps were made there or name no store. A
-  /// device that moves its copies to another store can no longer open them.
+  /// How many logbook photos and videos, and species covers, only [storeId]
+  /// holds (issues #3482, #5771): cloud-backed rows whose stamps were made
+  /// there or name no store. A device that moves its copies to another store
+  /// can no longer open them.
   Future<int> countHeldOnlyInStore(String storeId) async {
     final held = countAll(
       filter:
-          isLinkedToLogbook(_db.media) &
+          _keptInCloudCopies &
           _db.media.sourceType.equals('mediaStore') &
           (_db.media.remoteStoreId.isNull() |
               _db.media.remoteStoreId.equals(storeId)),
@@ -3399,6 +3400,16 @@ class MediaRepository {
     )..addColumns([held])).getSingle();
     return row.read(held) ?? 0;
   }
+
+  /// The rows cloud copies are for, whoever uploads them: on a record of
+  /// the logbook, or a photo that is the live cover of a species (issue
+  /// #5771). A cover kept with no place is uploaded only as a photo: a
+  /// species is never worth a whole video's upload. Shared by
+  /// [_uploadEligible] and [countHeldOnlyInStore], so what is uploaded is
+  /// what a store switch warns about.
+  Expression<bool> get _keptInCloudCopies =>
+      isLinkedToLogbook(_db.media) |
+      (isSpeciesCover(_db.media) & _db.media.fileType.equals('photo'));
 
   /// Rows the media store holds a copy of once uploaded: linked to the
   /// logbook or a photo that is the cover of a species (the one row kept
@@ -3410,10 +3421,7 @@ class MediaRepository {
   /// unavailable" failure. Rows from before origin tracking carry no id and
   /// keep today's verdict.
   Expression<bool> _uploadEligible(String thisDevice) =>
-      (isLinkedToLogbook(_db.media) |
-          // A cover kept with no place is uploaded only as a photo: a
-          // species is never worth a whole video's upload.
-          (isSpeciesCover(_db.media) & _db.media.fileType.equals('photo'))) &
+      _keptInCloudCopies &
       (_db.media.originDeviceId.isNull() |
           _db.media.originDeviceId.equals(thisDevice)) &
       // Photos from any uploadable source.

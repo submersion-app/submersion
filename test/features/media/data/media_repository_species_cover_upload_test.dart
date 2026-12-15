@@ -183,4 +183,32 @@ void main() {
       );
     });
   });
+
+  group('countHeldOnlyInStore', () {
+    /// [photo] as converted to cloud-backed: only [store] holds it.
+    Future<void> heldOnlyIn(MediaItem photo, String store) =>
+        (db.update(db.media)..where((t) => t.id.equals(photo.id))).write(
+          MediaCompanion(
+            sourceType: const Value('mediaStore'),
+            remoteUploadedAt: const Value(1),
+            remoteStoreId: Value(store),
+            platformAssetId: const Value(null),
+          ),
+        );
+
+    test('counts a kept cover only the store holds', () async {
+      final photo = await unplaced('cloud-cover.jpg');
+      await coverOf(photo);
+      await heldOnlyIn(photo, 'store-a');
+
+      expect(await repo.countHeldOnlyInStore('store-a'), 1);
+    });
+
+    test('not a kept photo that is no cover', () async {
+      final photo = await unplaced('cloud-kept.jpg');
+      await heldOnlyIn(photo, 'store-a');
+
+      expect(await repo.countHeldOnlyInStore('store-a'), 0);
+    });
+  });
 }
