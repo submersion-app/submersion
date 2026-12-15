@@ -508,7 +508,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                         ),
                     onInvoke: () => _unlinkSelected(context, selectionMedia),
                   ),
-                  // The checked photo as the dive's cover (issue #2023).
+                  // The checked photo or video as the dive's cover (issue #2023).
                   ?coverSelectionAction(
                     context,
                     editing: widget.editing,

@@ -236,8 +236,21 @@ void main() {
       diveId: diveId,
       type: MediaType.instructorSignature,
     );
+    // A buddy signature and the legacy camelCase instructor spelling have
+    // no MediaType of their own: written here as stored.
+    final buddy = await addMedia(diveId: diveId);
+    final legacySignature = await addMedia(diveId: diveId);
+    for (final (id, type) in [
+      (buddy, 'buddy_signature'),
+      (legacySignature, 'instructorSignature'),
+    ]) {
+      await db.customStatement('UPDATE media SET file_type = ? WHERE id = ?', [
+        type,
+        id,
+      ]);
+    }
     expect(await covers.coverFor(CoverOwner.site, siteId, doc), isNull);
-    for (final mediaId in [diveDoc, signature]) {
+    for (final mediaId in [diveDoc, signature, buddy, legacySignature]) {
       expect(await covers.coverFor(CoverOwner.dive, diveId, mediaId), isNull);
       expect(await covers.coverFor(CoverOwner.trip, tripId, mediaId), isNull);
     }

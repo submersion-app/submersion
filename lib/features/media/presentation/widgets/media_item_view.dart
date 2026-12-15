@@ -508,7 +508,8 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   }
 
   /// The movie placeholder for a video with no poster frame here, reported
-  /// to [MediaItemView.onImageFailed] as no image.
+  /// to [MediaItemView.onImageFailed] as no image, so a caller waiting on
+  /// one (a card behind a video cover, issue #5767) falls back.
   Widget _videoPlaceholderReportingFailure() {
     _reportFailed(widget.item.id);
     return const _VideoThumbnailPlaceholder();
@@ -655,9 +656,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         }
         final resolution = snapshot.data!;
         if (resolution.videoPosterMissing) {
-          // No image will come: a caller waiting on one falls back.
-          _reportFailed(widget.item.id);
-          return const _VideoThumbnailPlaceholder();
+          return _videoPlaceholderReportingFailure();
         }
         final data = resolution.data;
         // A document resolves to raw document bytes (PDF, docx, ...), which
@@ -676,9 +675,6 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // it is a JPEG derived from the video, and only its producer can
           // tell the two apart. (Connector video posters arrive as BytesData
           // JPEGs below and render normally.)
-          // No image will come from the raw file either, so a caller
-          // waiting on one (a card behind a video cover, issue #5767) hears
-          // it failed and falls back.
           FileData(isPoster: false) when widget.item.isVideo =>
             _videoPlaceholderReportingFailure(),
           FileData(file: final f) => _fileImage(memo, f, cacheWidth),

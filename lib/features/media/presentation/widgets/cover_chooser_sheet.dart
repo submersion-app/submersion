@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/theme/foreground_on.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -101,41 +102,74 @@ class CoverChooserSheet extends ConsumerWidget {
                           itemCount: items.length,
                           itemBuilder: (context, index) {
                             final item = items[index];
-                            final current = item.id == currentId;
-                            return InkWell(
+                            return _CoverChoiceTile(
                               key: ValueKey('cover-choice-${item.id}'),
+                              item: item,
+                              current: item.id == currentId,
                               onTap: () => Navigator.of(context).pop(item.id),
-                              child: DecoratedBox(
-                                position: DecorationPosition.foreground,
-                                decoration: BoxDecoration(
-                                  border: current
-                                      ? Border.all(
-                                          color: theme.colorScheme.primary,
-                                          width: Spacing.s4,
-                                        )
-                                      : null,
-                                ),
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    MediaItemView(
-                                      item: item,
-                                      thumbnail: true,
-                                      targetSize: const Size(
-                                        _tileExtent,
-                                        _tileExtent,
-                                      ),
-                                    ),
-                                    if (item.isVideo) const _VideoBadge(),
-                                  ],
-                                ),
-                              ),
                             );
                           },
                         ),
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One choice in the chooser: the photo or video's thumbnail, framed when
+/// it is the current cover, with a badge on a video.
+class _CoverChoiceTile extends StatelessWidget {
+  const _CoverChoiceTile({
+    super.key,
+    required this.item,
+    required this.current,
+    required this.onTap,
+  });
+
+  final MediaItem item;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // A screen reader hears what each tile is and which is the cover: the
+    // badge and the frame say it only to the eye.
+    return Semantics(
+      container: true,
+      button: true,
+      selected: current,
+      label: item.isVideo
+          ? l10n.media_info_typeVideo
+          : l10n.media_info_typePhoto,
+      child: InkWell(
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: current
+                  ? Border.all(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: Spacing.s4,
+                    )
+                  : null,
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                MediaItemView(
+                  item: item,
+                  thumbnail: true,
+                  targetSize: const Size(_tileExtent, _tileExtent),
+                ),
+                if (item.isVideo) const _VideoBadge(),
+              ],
+            ),
           ),
         ),
       ),
@@ -152,7 +186,8 @@ class _VideoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     // The badge sits on the picture, whatever its colours, so it takes the
     // scrim in every theme rather than a surface role.
-    final scrim = Theme.of(context).colorScheme.scrim;
+    final scheme = Theme.of(context).colorScheme;
+    final scrim = scheme.scrim;
     return PositionedDirectional(
       top: Spacing.s4,
       end: Spacing.s4,
@@ -165,7 +200,7 @@ class _VideoBadge extends StatelessWidget {
         child: Icon(
           Icons.videocam,
           size: _badgeIconSize,
-          color: blackOrWhiteOn(scrim),
+          color: foregroundOn(scheme, scrim),
         ),
       ),
     );

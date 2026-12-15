@@ -72,6 +72,24 @@ void main() {
     );
   });
 
+  // A resize (a window or pane dragged on desktop) must not resolve the
+  // cover again on every pixel: for a video that is a fresh poster request
+  // each frame (issue #5767). The decode width moves in steps.
+  testWidgets('the decode size moves in steps as the band widens', (
+    tester,
+  ) async {
+    Size? target() =>
+        tester.widget<MediaItemView>(find.byType(MediaItemView)).targetSize;
+    final video = testMediaItem(id: 'v1', mediaType: MediaType.video);
+    await pumpBand(tester, item: video, width: 390);
+    final narrow = target();
+    await pumpBand(tester, item: video, width: 400);
+    expect(target(), narrow);
+    await pumpBand(tester, item: video, width: 700);
+    expect(target()!.width, greaterThan(narrow!.width));
+    expect(target()!.width, greaterThanOrEqualTo(700));
+  });
+
   testWidgets('a long title stays on one line at 320 px', (tester) async {
     await pumpBand(
       tester,
@@ -132,6 +150,7 @@ void main() {
       WidgetTester tester,
       List<String> ids, {
       Set<String> videos = const {},
+      String? currentId,
       Future<void> Function()? then,
       bool fails = false,
     }) async {
@@ -162,6 +181,7 @@ void main() {
                   context,
                   owner: CoverOwner.site,
                   ownerId: 's1',
+                  currentId: currentId,
                 ),
                 child: const Text('open'),
               ),
@@ -205,6 +225,38 @@ void main() {
       );
       expect(badgeIn('v1'), findsOneWidget);
       expect(badgeIn('m1'), findsNothing);
+    });
+
+    // A screen reader hears which tiles are videos and which is the cover.
+    testWidgets('tiles name their type and mark the current cover', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, ['m1', 'v1'], videos: {'v1'}, currentId: 'v1');
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('cover-choice-v1'))),
+        matchesSemantics(
+          label: 'Video',
+          isSelected: true,
+          hasSelectedState: true,
+          isButton: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('cover-choice-m1'))),
+        matchesSemantics(
+          label: 'Photo',
+          hasSelectedState: true,
+          isButton: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
     });
 
     testWidgets('no photos shows the empty state', (tester) async {
