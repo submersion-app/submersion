@@ -198,6 +198,26 @@ void main() {
     }
   });
 
+  // The pending mark is what lets backfillMissingHlc tell a rewritten row
+  // from one unstamped since before the HLC rollout, which it leaves alone.
+  test('each rewritten note is marked pending, and only those', () async {
+    final db = reopen(await databaseAt(443));
+
+    final pending = await db
+        .customSelect(
+          "SELECT id FROM sync_records WHERE sync_status = 'pending'",
+        )
+        .get();
+    expect(pending.map((r) => r.read<String>('id')).toSet(), {
+      'dives_rtf',
+      'diveSites_rtf',
+      'buddies_rtf',
+      'trips_rtf',
+      'equipment_rtf',
+      'diveCenters_rtf',
+    });
+  });
+
   test('a plain note keeps its text and its stamp', () async {
     final db = reopen(await databaseAt(443));
 
