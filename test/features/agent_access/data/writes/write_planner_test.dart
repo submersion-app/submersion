@@ -319,12 +319,29 @@ void main() {
 
   test('null on a required field is blocked', () async {
     final plan = await preview([
-      update('dives', 'd1', fields: {'notes': null}),
+      update('dives', 'd1', fields: {'date_time': null}),
     ]);
 
     expect(plan.items.single.block?.reason, BlockReason.invalidValue);
-    expect(plan.items.single.block?.detail, contains('notes'));
+    expect(plan.items.single.block?.detail, contains('date_time'));
     expect(plan.applicable, isFalse);
+  });
+
+  // Notes are optional to the diver, but their column holds no null, so a
+  // clear stores the empty text a blank does.
+  test('null clears a text that may be blank, as a blank does', () async {
+    for (final cleared in [null, '']) {
+      final plan = await preview([
+        update('dives', 'd1', fields: {'notes': cleared}),
+      ]);
+
+      final item = plan.items.single;
+      expect(item.block, isNull);
+      expect(item.fields['notes']!.oldValue, 'seeded');
+      expect(item.fields['notes']!.newValue, '');
+      expect(item.values['notes'], '');
+      expect(plan.applicable, isTrue);
+    }
   });
 
   test('a missing record is blocked', () async {

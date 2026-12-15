@@ -22,7 +22,7 @@ abstract class FieldCodec {
   /// Plain text, stored exactly as sent, or with its ends trimmed when
   /// [trim], for a column whose repository trims it. A required field refuses
   /// a blank unless [allowBlank], for a column that holds no null but may be
-  /// empty.
+  /// empty; null then clears it to the empty text.
   const factory FieldCodec.text({
     int? maxLength,
     bool nullable,
@@ -159,12 +159,15 @@ class _TextCodec extends FieldCodec {
   String get describe => 'text';
 
   /// A repository that trims a nullable text stores a blank one as null, so
-  /// the plan does too.
+  /// the plan does too. A text that may be blank but holds no null reads a
+  /// clear as the empty text, which is what its column stores for none.
   @override
-  Object? parse(Object? raw) =>
-      trim && nullable && raw is String && raw.trim().isEmpty
-      ? null
-      : super.parse(raw);
+  Object? parse(Object? raw) {
+    if (raw == null && !nullable && allowBlank) return '';
+    return trim && nullable && raw is String && raw.trim().isEmpty
+        ? null
+        : super.parse(raw);
+  }
 
   @override
   Object parseValue(Object raw) {

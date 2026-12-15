@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
+import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 
 enum _Mood { calm, rough }
 
@@ -56,10 +57,31 @@ void main() {
     expect(const FieldCodec.text(nullable: true).parse(''), '');
   });
 
-  test('a required text may allow a blank but not a clear', () {
+  // A column that holds no null but may be empty: null clears it to the
+  // empty text, which is what a blank stores.
+  test('a text that may be blank reads a clear as the empty text', () {
     const codec = FieldCodec.text(allowBlank: true);
     expect(codec.parse(''), '');
-    expect(() => codec.parse(null), _refused('required'));
+    expect(codec.parse(null), '');
+    expect(const FieldCodec.text(allowBlank: true, trim: true).parse(null), '');
+    expect(() => codec.parse(7), _refused('text'));
+  });
+
+  // The item schema lists the key as required, so leaving it out is still
+  // refused, while a null sent for it clears it.
+  test('a list item refuses a required key left out', () {
+    const codec = ObjectListCodec({'notes': FieldCodec.text(allowBlank: true)});
+    expect(() => codec.parse([<String, Object?>{}]), _refused('required'));
+    expect(
+      codec.wire(
+        codec.parse([
+          {'notes': null},
+        ]),
+      ),
+      [
+        {'notes': ''},
+      ],
+    );
   });
 
   test('text keeps inner whitespace', () {
