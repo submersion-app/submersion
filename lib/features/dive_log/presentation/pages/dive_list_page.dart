@@ -66,6 +66,7 @@ import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
@@ -1190,12 +1191,13 @@ class DiveListTile extends ConsumerWidget {
     }
 
     // A tap highlights the dive in the same frame its ink splash starts, and
-    // the highlight drops the map for the selection fill. RecordListCard
+    // the highlight drops the map for the selection fill. EntityListItem
     // keeps everything down to its InkWell unchanged across that (issue
     // #3474); what differs between the looks sits in the child. The
     // highlight is the fill, not an edge stripe; the key only marks the row
     // for tests.
-    return RecordListCard(
+    return EntityListItem(
+      padding: EdgeInsets.zero,
       margin: margin,
       color: cardColor,
       clipBehavior: (shouldShowMap || shouldShowPhoto) ? Clip.antiAlias : null,
@@ -1206,6 +1208,8 @@ class DiveListTile extends ConsumerWidget {
         siteName,
         diveName: namedTitle?.name,
       ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: Container(

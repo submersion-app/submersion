@@ -57,6 +57,8 @@ class _RecordingRepository extends NavTrackRepository {
     required List<NavTrackPoint> points,
     required Uint8List sourceFile,
     String? sourceRef,
+    GeoPoint? anchorIfMissing,
+    Map<String, Object?>? sourceMetadata,
   }) async {
     calls.add('update $routeId');
     return !gone.contains(routeId);
@@ -129,8 +131,12 @@ void main() {
     expect(repository.calls, ['unlink a from d1']);
   });
 
-  StagedRouteFileUpdate stagedUpdate() =>
-      (points: kTestNavTrackPoints, sourceFile: Uint8List.fromList([1, 2]));
+  StagedRouteFileUpdate stagedUpdate() => (
+    points: kTestNavTrackPoints,
+    sourceFile: Uint8List.fromList([1, 2]),
+    anchor: null,
+    sourceMetadata: null,
+  );
 
   test('writes a staged update before linking the route', () async {
     final repository = _RecordingRepository();
@@ -214,6 +220,8 @@ void main() {
         draft: DiveRouteLinkDraft.initial(linked).updated(linked.single, (
           points: kTestNavTrackPoints,
           sourceFile: file,
+          anchor: null,
+          sourceMetadata: null,
         )),
       );
 

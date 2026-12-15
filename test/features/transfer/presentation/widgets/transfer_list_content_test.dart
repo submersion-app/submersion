@@ -35,6 +35,23 @@ void main() {
     expect(find.text('Dive Computers'), findsOneWidget);
   });
 
+  testWidgets('natively navigation consoles follow the dive computers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: TransferListContent(showAppBar: false, onItemSelected: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final computers = tester.getTopLeft(find.text('Dive Computers')).dy;
+    final consoles = tester.getTopLeft(find.text('Navigation consoles')).dy;
+    final cloud = tester.getTopLeft(find.text('Cloud')).dy;
+    expect(consoles, greaterThan(computers));
+    expect(consoles, lessThan(cloud));
+  });
+
   test('every section a browser leaves out cannot be opened by URL '
       'either', () {
     final container = ProviderContainer(
@@ -70,5 +87,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('File Import'), findsOneWidget);
     expect(find.text('Dive Computers'), findsNothing);
+    expect(find.text('Navigation consoles'), findsNothing);
   });
 }
