@@ -329,7 +329,7 @@ class DivingLogDbReader {
               place: rowString(row, 'Place'),
               buddy: rowString(row, 'Buddy'),
               divemaster: rowString(row, 'Divemaster'),
-              comments: rowString(row, 'Comments'),
+              comments: rowRichText(row, 'Comments'),
               depthMeters: rowDouble(row, 'Depth'),
               avgDepthMeters: positiveOrNull(rowDouble(row, 'DepthAvg')),
               diveTimeMinutes: rowDouble(row, 'Divetime'),

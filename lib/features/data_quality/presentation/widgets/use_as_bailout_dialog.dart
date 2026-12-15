@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/as_imported_gas_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_bailout_timeline.dart';
@@ -98,8 +99,8 @@ class _UseAsBailoutDialogState extends State<UseAsBailoutDialog> {
                 child: Text(
                   line(
                     l10n.cylinderConfigs_fieldGasMix,
-                    tank.gasMix.name,
-                    oc.gasMix.name,
+                    tank.gasMix.localizedName(l10n),
+                    oc.gasMix.localizedName(l10n),
                   ),
                 ),
               ),

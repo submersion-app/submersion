@@ -36939,7 +36939,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'הקלט מסלול GPS בטלפון במהלך יום צלילה, או ייבא קובצי GPX, KML, CSV או FIT ויומני ניווט של Seacraft ENC. מסלולי GPS מותאמים לצלילות שלך באופן אוטומטי, ואת הצלילה של כל מסלול תת-ימי בוחרים ידנית.';
+      'הקלט מסלול GPS בטלפון במהלך יום צלילה, או ייבא קובצי GPX, KML, CSV או FIT ויומני קונסולות ניווט. מסלולי GPS מותאמים לצלילות שלך באופן אוטומטי, ואת הצלילה של כל מסלול תת-ימי בוחרים ידנית.';
 
   @override
   String get tracks_empty_clearFilters => 'ניקוי מסננים';
@@ -36972,6 +36972,20 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'ייבוא צלילות דרך Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'קונסולות ניווט';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'הורדת מסלולים תת-ימיים מקונסולה';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'הורדת מסלולים תת-ימיים דרך Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle => 'ייבוא מ-Apple Watch';
@@ -41077,6 +41091,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'ייבוא מסלול...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'ייבוא קובץ...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'בדיקת ייבוא';
@@ -62305,7 +62322,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'יומן Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'יומן קונסולת ניווט';
 
   @override
   String get navTrack_review_nameHint => 'שם (אופציונלי)';
@@ -62443,7 +62460,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'למסלול הזה אין נוף תת-ימי שמיש.';
 
   @override
-  String get navTrack_handoff_recognized => 'זוהה יומן ניווט Seacraft ENC';
+  String get navTrack_handoff_recognized => 'זוהה יומן קונסולת ניווט';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -62560,11 +62577,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'קובץ זה אינו יומן ניווט Seacraft ENC.';
+      'קובץ זה אינו יומן קונסולת ניווט.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'לא ניתן היה לקרוא את הקובץ הזה כיומן ניווט Seacraft ENC.';
+      'לא ניתן היה לקרוא את הקובץ הזה כיומן קונסולת ניווט.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -68395,7 +68412,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו או כשהלחץ שלו יורד, ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
+      'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו, כשהלחץ שלו יורד או כשהוא נוסף ידנית לצלילה שהורדה (אלא אם הוא בלון פוני או בלון חירום, או שלחץ ההתחלה והסיום שלו זהים), ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70930,6 +70947,154 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => 'ייצוא הקבצים המקוריים';
+
+  @override
+  String get tracks_import_fromNavConsole => 'הורדה מקונסולת ניווט';
+
+  @override
+  String get seacraftEnc_download_title => 'הורדה מ-Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth כבוי. הפעל אותו כדי להגיע לקונסולה.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'ל-Submersion אין הרשאה להשתמש ב-Bluetooth. אפשר זאת בהגדרות המערכת.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth אינו זמין במכשיר זה.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'נסה שוב';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'הפעל את הקונסולה וסגור את אפליקציית Seacraft: כל עוד היא מחוברת, הקונסולה לא תימצא.';
+
+  @override
+  String get seacraftEnc_download_searching => 'מחפש קונסולות...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'החיפוש אחר קונסולות נכשל. ודא ש-Bluetooth מופעל ואז חפש שוב.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'מתחבר אל $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'לא ניתן לקרוא את הקונסולה. ודא שהיא פועלת וקרובה, ואז חפש שוב.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'חפש שוב';
+
+  @override
+  String get seacraftEnc_download_disconnected => 'החיבור לקונסולה נותק.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'אין מסלולים בקונסולה.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'מסלול $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, כ-$duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'עם GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'מיקומי GPS בלבד, ללא הקלטה';
+
+  @override
+  String get seacraftEnc_download_imported => 'כבר יובא';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הורדת $count מסלולים',
+      one: 'הורדת מסלול אחד',
+      zero: 'הורדה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'ממתין';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'סקירה';
+
+  @override
+  String get seacraftEnc_download_saved => 'נשמר';
+
+  @override
+  String get seacraftEnc_download_failed => 'נכשל';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'לצאת מההורדה?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'מסלולים שעדיין יורדים או שלא נשמרו יאבדו. תוכל להוריד אותם שוב מאוחר יותר.';
+
+  @override
+  String get seacraftEnc_download_leave => 'יציאה';
+
+  @override
+  String get seacraftEnc_download_stay => 'הישאר';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'להחליף קונסולה?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'מסלולים שהורדת מ-$console ועדיין לא בדקת יימחקו. הם עדיין שמורים בקונסולה ההיא.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'החלפה';
+
+  @override
+  String get seacraftEnc_download_stop => 'עצירה';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'בחירת הכול';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'ביטול הבחירה';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => 'הנתונים פגומים. נסו שוב.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => 'הקונסולה הפסיקה להגיב.';
+
+  @override
+  String get seacraftEnc_download_failedConnection => 'החיבור נותק.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'הוקלט $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => 'כמעט-תאונות';

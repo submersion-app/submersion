@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -75,7 +76,9 @@ class _Result extends ConsumerWidget {
     final tanks = ref.watch(divePlanNotifierProvider.select((s) => s.tanks));
     String limitText(SegmentGasBreach breach) {
       final tank = tanks.where((t) => t.id == breach.tankId).firstOrNull;
-      final cylinder = tank == null ? '--' : (tank.name ?? tank.gasMix.name);
+      final cylinder = tank == null
+          ? '--'
+          : (tank.name ?? tank.gasMix.localizedName(l10n));
       return l10n.divePlanner_maxDuration_limitOn(
         gasLimitName(l10n, breach.limit),
         cylinder,
