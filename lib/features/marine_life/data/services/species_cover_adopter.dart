@@ -2,6 +2,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
+import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
@@ -18,20 +19,26 @@ class SpeciesCoverAdopter {
   SpeciesCoverAdopter({
     required MediaImportService imports,
     required MediaRepository media,
-    required ExistingMediaMatcher matcher,
+    required ExistingMediaMatcher Function() matcher,
+    required LinkedGalleryAssets linkedGalleryAssets,
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
   }) : _imports = imports,
        _media = media,
        _matcher = matcher,
+       _linked = linkedGalleryAssets,
        _tagging = tagging,
        _covers = covers,
        _enqueueUpload = enqueueUpload;
 
   final MediaImportService _imports;
   final MediaRepository _media;
-  final ExistingMediaMatcher _matcher;
+
+  /// Built for each pick: a matcher holds a database, which a restore or a
+  /// library adopt can swap while the adopter lives.
+  final ExistingMediaMatcher Function() _matcher;
+  final LinkedGalleryAssets _linked;
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
@@ -49,26 +56,27 @@ class SpeciesCoverAdopter {
       // file, anything else a photo library asset.
       final path = asset.filePath;
       final isFile = path != null && path.isNotEmpty;
-      final existing =
-          await _matcher.match(
-            platformAssetId: isFile ? null : asset.id,
-            localPath: isFile ? path : null,
-            diverId: diverId,
-          ) ??
-          await _media.findUnplacedMatch(
-            platformAssetId: isFile ? null : asset.id,
-            localPath: isFile ? path : null,
-          );
-      final mediaId = existing ?? await _importKept(asset);
+      final owned = await _matcher().match(
+        platformAssetId: isFile ? null : asset.id,
+        localPath: isFile ? path : null,
+        diverId: diverId,
+      );
+      final kept = owned != null
+          ? null
+          : await _media.findUnplacedMatch(
+              platformAssetId: isFile ? null : asset.id,
+              localPath: isFile ? path : null,
+            );
+      final mediaId = owned ?? kept ?? await _importKept(asset);
       await _tagging.tagPhoto(mediaId: mediaId, speciesId: speciesId);
       await _covers.setCover(
         diverId: diverId,
         speciesId: speciesId,
         mediaId: mediaId,
       );
-      // A new row was queued by the import; a reused one may never have
-      // been eligible before.
-      if (existing != null) _enqueueUpload(mediaId);
+      // A new row was queued by the import, and a row on the diver's
+      // records was eligible already; only a kept row is newly eligible.
+      if (kept != null) _enqueueUpload(mediaId);
       return mediaId;
     } catch (e, stackTrace) {
       _log.error(
@@ -87,6 +95,16 @@ class SpeciesCoverAdopter {
     }
     if (result.imported.isNotEmpty) return result.imported.single.id;
     if (result.linked.isNotEmpty) return result.linked.single;
+    // Skipped as a picture already kept with no place, under the asset id
+    // of the device that kept it (#885): the row this device knows it by.
+    // That device holds the file and uploads it, so nothing is queued here.
+    if (asset.filePath == null || asset.filePath!.isEmpty) {
+      for (final row in await _media.getGalleryLinksUnplaced()) {
+        if ((await _linked.idsOnThisDevice([row])).contains(asset.id)) {
+          return row.id;
+        }
+      }
+    }
     throw StateError('The picture was not imported');
   }
 }

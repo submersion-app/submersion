@@ -10,6 +10,7 @@ import 'package:submersion/features/media/presentation/pages/media_import_view.d
 import 'package:submersion/features/media/presentation/pages/photo_picker_launch.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 
@@ -18,7 +19,9 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
   (ref) => SpeciesCoverAdopter(
     imports: ref.watch(mediaImportServiceProvider),
     media: ref.watch(mediaRepositoryProvider),
-    matcher: ExistingMediaMatcher(DatabaseService.instance.database),
+    // Built per pick, so a swapped database is the one matched against.
+    matcher: () => ExistingMediaMatcher(DatabaseService.instance.database),
+    linkedGalleryAssets: ref.watch(linkedGalleryAssetsProvider),
     tagging: ref.watch(speciesTaggingServiceProvider),
     covers: ref.watch(speciesCoverRepositoryProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),

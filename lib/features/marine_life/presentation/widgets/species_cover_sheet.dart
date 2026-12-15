@@ -148,7 +148,10 @@ class _SpeciesCoverSheet extends StatelessWidget {
     return Semantics(
       button: true,
       selected: entry.isCover,
-      label: context.l10n.marineLife_speciesDetail_useAsCover,
+      // The cover says what it is; the rest say what a tap does.
+      label: entry.isCover
+          ? context.l10n.marineLife_speciesDetail_cover
+          : context.l10n.marineLife_speciesDetail_useAsCover,
       child: InkWell(
         key: ValueKey('species_cover_sheet_tile_${entry.key}'),
         onTap: onTap,

@@ -55,7 +55,7 @@
 **Files:**
 - Modify: `lib/features/media/data/repositories/media_repository.dart`: add `Future<String?> findUnplacedMatch({String? platformAssetId, String? localPath})`, the oldest live row with `retain_in_library = 1`, no owner link, and either identity equal; null when both identities are null or empty.
 - Create: `lib/features/marine_life/data/services/species_cover_adopter.dart`
-- Modify: `lib/features/marine_life/presentation/providers/species_gallery_providers.dart`: add `speciesCoverAdopterProvider`.
+- Create: `lib/features/marine_life/presentation/providers/species_cover_providers.dart`: add `speciesCoverAdopterProvider`.
 - Test: `test/features/marine_life/data/services/species_cover_adopter_test.dart` (real test database via `setUpTestDatabase`, real repositories, a recording `onMediaCreated`/enqueue)
 
 **Interfaces:**
@@ -107,7 +107,7 @@
   class CoverAutomatic extends SpeciesCoverChoice {}
   Future<SpeciesCoverChoice?> showSpeciesCoverSheet(BuildContext context, {required List<SpeciesStripEntry> entries, required List<MediaItem> media, required bool hasCover});
   ```
-- Sheet: `showModalBottomSheet(isScrollControlled: true, showDragHandle: true, useSafeArea: true)`; title `marineLife_coverSheet_title`; a `Wrap` of 96-point tiles (named constant `kSpeciesCoverSheetTile`) inside a `Flexible` + `SingleChildScrollView`, the cover outlined with `colorScheme.primary`; then `ListTile`s `marineLife_coverSheet_fromOutside` (`Icons.add_photo_alternate_outlined`) and, when `hasCover`, `marineLife_coverSheet_automatic` (`Icons.auto_awesome_outlined`). Keys: `species_cover_sheet_tile_<entry.key>`, `species_cover_sheet_outside`, `species_cover_sheet_automatic`.
+- Sheet: `showModalBottomSheet(isScrollControlled: true, showDragHandle: true, useSafeArea: true)`; title `marineLife_coverSheet_title`; a `Wrap` of tiles sized by the strip's `kSpeciesStripTile` inside a `Flexible` + `SingleChildScrollView`, the cover outlined with `colorScheme.primary`; then `ListTile`s `marineLife_coverSheet_fromOutside` (`Icons.add_photo_alternate_outlined`) and, when `hasCover`, `marineLife_coverSheet_automatic` (`Icons.auto_awesome_outlined`). Keys: `species_cover_sheet_tile_<entry.key>`, `species_cover_sheet_outside`, `species_cover_sheet_automatic`.
 - New strings (en): `marineLife_speciesDetail_changeCover` "Change cover", `marineLife_coverSheet_title` "Choose a cover", `marineLife_coverSheet_fromOutside` "From your photos or files", `marineLife_coverSheet_automatic` "Let the app choose".
 
 - [ ] **Step 1: Write the failing tests**
@@ -125,7 +125,7 @@
 
 **Files:**
 - Modify: `lib/features/marine_life/presentation/pages/species_detail_page_layout.dart` (`_heroFor` Stack; a `_changeCover(Species)` handler)
-- Modify: `lib/features/marine_life/presentation/providers/species_gallery_providers.dart`: `speciesCoverPickerProvider = Provider<Future<List<AssetInfo>?> Function(BuildContext)>` whose default calls `showPhotoPicker(context: c, diveStartTime: MediaImportView.libraryWindowStart, diveEndTime: DateTime.now().add(const Duration(days: 1)), buffer: Duration.zero, galleryOnly: true)`.
+- Modify: `lib/features/marine_life/presentation/providers/species_cover_providers.dart`: `speciesCoverPickerProvider = Provider<Future<List<AssetInfo>?> Function(BuildContext)>` whose default calls `showPhotoPicker(context: c, diveStartTime: MediaImportView.libraryWindowStart, diveEndTime: DateTime.now().add(const Duration(days: 1)), buffer: Duration.zero, galleryOnly: true)`.
 - Test: `test/features/marine_life/presentation/pages/species_detail_page_cover_test.dart` (uses `pumpSpeciesPage` with `speciesMedia`; overrides `speciesCoverRepositoryProvider` with a recording fake, `speciesCoverPickerProvider`, `speciesCoverAdopterProvider`)
 
 **Interfaces:**

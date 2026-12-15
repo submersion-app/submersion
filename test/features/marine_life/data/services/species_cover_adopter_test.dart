@@ -5,8 +5,10 @@ import 'package:submersion/features/marine_life/data/repositories/species_reposi
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
 import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
+import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
@@ -46,6 +48,28 @@ void main() {
   late _Tagging tagging;
   late List<String> enqueued;
   late SpeciesCoverAdopter adopter;
+  late int matchersBuilt;
+
+  SpeciesCoverAdopter build({
+    LinkedGalleryAssets linked = const LinkedGalleryAssets(),
+  }) => SpeciesCoverAdopter(
+    imports: MediaImportService(
+      mediaRepository: media,
+      enrichmentService: const EnrichmentService(),
+      onMediaCreated: enqueued.add,
+      linkedGalleryAssets: linked,
+      linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
+    ),
+    media: media,
+    matcher: () {
+      matchersBuilt++;
+      return ExistingMediaMatcher(db);
+    },
+    linkedGalleryAssets: linked,
+    tagging: tagging,
+    covers: covers,
+    enqueueUpload: enqueued.add,
+  );
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -53,21 +77,10 @@ void main() {
     covers = SpeciesCoverRepository();
     tagging = _Tagging();
     enqueued = [];
+    matchersBuilt = 0;
     await insertTestDiver('d1');
     await insertTestSpecies(id: 's1', name: 'Manta');
-    adopter = SpeciesCoverAdopter(
-      imports: MediaImportService(
-        mediaRepository: media,
-        enrichmentService: const EnrichmentService(),
-        onMediaCreated: enqueued.add,
-        linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
-      ),
-      media: media,
-      matcher: ExistingMediaMatcher(db),
-      tagging: tagging,
-      covers: covers,
-      enqueueUpload: enqueued.add,
-    );
+    adopter = build();
   });
   tearDown(tearDownTestDatabase);
 
@@ -146,7 +159,8 @@ void main() {
     expect(id, existing.id);
     expect(await mediaCount(), before);
     expect((await covers.coversFor('d1'))['s1']!.mediaId, existing.id);
-    expect(enqueued, [existing.id]);
+    // Already eligible through its dive: nothing new to upload.
+    expect(enqueued, isEmpty);
   });
 
   test('a picture already kept with no place is reused', () async {
@@ -164,6 +178,51 @@ void main() {
     expect(id, existing.id);
     expect(await mediaCount(), before);
     expect(enqueued, [existing.id]);
+  });
+
+  test('a picture another device kept with no place is reused', () async {
+    // The row synced from the iPhone carries its asset id; this device
+    // knows the same photo by another.
+    adopter = build(
+      linked: LinkedGalleryAssets(
+        resolve: (item) async => item.platformAssetId == 'iphone-1'
+            ? const ResolutionResult(
+                localAssetId: 'ipad-1',
+                status: ResolutionStatus.resolved,
+              )
+            : const ResolutionResult(status: ResolutionStatus.unavailable),
+      ),
+    );
+    final existing = await media.createMedia(
+      row(platformAssetId: 'iphone-1', retain: true),
+    );
+    final before = await mediaCount();
+
+    final id = await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: galleryAsset('ipad-1'),
+    );
+
+    expect(id, existing.id);
+    expect(await mediaCount(), before);
+    expect((await covers.coversFor('d1'))['s1']!.mediaId, existing.id);
+    // The iPhone holds the file and uploads it; this device cannot.
+    expect(enqueued, isEmpty);
+  });
+
+  test('the matcher is built for each pick, never kept', () async {
+    await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: galleryAsset('x1'),
+    );
+    await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: galleryAsset('x2'),
+    );
+    expect(matchersBuilt, 2);
   });
 
   test('when tagging fails the cover is unchanged', () async {

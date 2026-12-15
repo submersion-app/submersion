@@ -80,6 +80,21 @@ void main() {
     expect(choices, [const CoverFromOutside(), const CoverAutomatic()]);
   });
 
+  testWidgets('the cover tile is announced as the cover', (tester) async {
+    await pump(
+      tester,
+      entries: speciesStripEntries(
+        crops: const [],
+        uncropped: [photo, testPhoto('p3')],
+        coverMediaId: 'p2',
+      ),
+    );
+    final cover = tester.getSemantics(tile('p2'));
+    expect(cover.label, isNot(contains('Use as cover')));
+    expect(cover.label, contains('Cover'));
+    expect(tester.getSemantics(tile('p3')).label, contains('Use as cover'));
+  });
+
   testWidgets('no cover: no Let the app choose', (tester) async {
     await pump(tester, hasCover: false);
     expect(
