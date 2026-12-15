@@ -56410,6 +56410,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: ' $species 个建议物种',
+    );
+    return '$_temp0中有$_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -56573,6 +56588,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => '所有潜水全部是';
+
+  @override
+  String get speciesReview_noToAll => '全部否';
+
+  @override
+  String get speciesReview_noToAllDives => '所有潜水全部否';
 
   @override
   String speciesReview_more(int count) {
