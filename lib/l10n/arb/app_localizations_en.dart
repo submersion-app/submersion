@@ -59268,6 +59268,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species suggested species',
+      one: '1 suggested species',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '1 dive',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59433,6 +59450,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'Yes to all dives';
+
+  @override
+  String get speciesReview_noToAll => 'No to all';
+
+  @override
+  String get speciesReview_noToAllDives => 'No to all dives';
 
   @override
   String speciesReview_more(int count) {
