@@ -144,13 +144,15 @@ void main() {
   );
 
   test(
-    'surface interval lookups seek idx_dives_entry_date, never scan',
+    "surface interval lookups seek the diver's own dives, never scan",
     () async {
       final p = await plan(
         db,
         'SELECT d.id, ${diveSurfaceIntervalSecondsSql('d')} FROM dives d',
       );
-      expect(p, contains('idx_dives_entry_date'));
+      // The previous dive is the same diver's, so both seeks lead with it.
+      expect(p, contains('idx_dives_diver_entrytime (diver_id=? AND'));
+      expect(p, contains('idx_dives_diver_datetime (diver_id=? AND'));
       expect(p, isNot(contains('SCAN $kSurfaceIntervalPreviousAlias')));
       expect(p, isNot(contains('SCAN undived_sibling')));
     },

@@ -19,7 +19,7 @@ import 'package:submersion/shared/widgets/forms/form_overline.dart';
 import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-/// "Dive types here" on the site's header block (issue #2026).
+/// "Dive types here" on the site's Location card (issues #2026, #5693).
 ///
 /// A site that follows its types shows what they add under the diver's
 /// mapping, live as the sitting's types change, with a way to choose its

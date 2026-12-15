@@ -2352,6 +2352,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed => '无法撤销此次编辑。';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud 不可用。请在设备设置中登录 iCloud。';
 
@@ -6607,9 +6610,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_quickActions_logDive => '记录潜水';
 
   @override
-  String get dashboard_quickActions_planDive => '计划潜水';
-
-  @override
   String get dashboard_recentDives_empty => '尚未记录潜水';
 
   @override
@@ -7771,6 +7771,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => '水流强度';
 
   @override
+  String get diveLog_detail_label_exposureProtection => '保暖防护';
+
+  @override
   String get diveLog_detail_label_diveComputer => '潜水电脑';
 
   @override
@@ -8193,6 +8196,15 @@ class AppLocalizationsZh extends AppLocalizations {
       '你使用的装备，用于统计其潜水次数和保养记录。列在这里的气瓶不提供气体数据；请同时在气瓶中添加它。';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      '你穿的潜水服。用于不在装备中的潜水服，例如租用的；潜水服统计优先使用装备中的潜水服。';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return '由本次潜水装备中的$suit决定。';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return '加载潜水类型出错：$error';
   }
@@ -8299,6 +8311,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => '水流强度';
 
   @override
+  String get diveLog_edit_label_exposureProtection => '保暖防护';
+
+  @override
   String get diveLog_edit_label_diveTypes => '潜水类型';
 
   @override
@@ -8342,6 +8357,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => '精确';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale标准（来自旅行）';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale标准（来自$trip）';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale标准';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => '水温';
@@ -9362,7 +9392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => '手动记录潜水';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => '计划一次潜水';
+  String get diveLog_listPage_bottomSheet_planDive => '提前记录';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13141,6 +13171,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_bulkEdit_failed => '无法保存更改，请重试。';
 
   @override
+  String get diveSites_bulkEdit_undoFailed => '无法撤销此次编辑。';
+
+  @override
   String get diveSites_bulkEdit_loadFailed => '无法加载所选潜水地点。';
 
   @override
@@ -14440,6 +14473,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => '强';
+
+  @override
+  String get enum_exposureProtection_none => '无';
+
+  @override
+  String get enum_exposureProtection_shorty => '短款湿衣';
+
+  @override
+  String get enum_exposureProtection_wetsuit => '湿衣';
+
+  @override
+  String get enum_exposureProtection_semiDry => '半干衣';
+
+  @override
+  String get enum_exposureProtection_drysuit => '干衣';
 
   @override
   String get enum_diveMode_ccr => '密闭循环呼吸器';
@@ -24542,6 +24590,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_reefHealth_description => '潜水点的卫星水况';
 
   @override
+  String get siteDetailSection_nearby_description => '附近您的其他潜水点和内置潜水点';
+
+  @override
   String get siteDetailSection_marineLife_description => '在此潜水点见到的物种';
 
   @override
@@ -29911,6 +29962,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -35554,7 +35608,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及 Seacraft ENC 导航日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
+      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及导航控制台日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
 
   @override
   String get tracks_empty_clearFilters => '清除筛选';
@@ -35585,6 +35639,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfer_computers_appleWatchSubtitle => '通过 Apple HealthKit 导入潜水';
+
+  @override
+  String get transfer_section_navConsolesTitle => '导航控制台';
+
+  @override
+  String get transfer_section_navConsolesSubtitle => '从控制台下载水下路线';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle => '通过蓝牙下载水下路线';
 
   @override
   String get transfer_computers_appleWatchTitle => '从 Apple Watch 导入';
@@ -36035,6 +36101,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_detail_dives_empty => '此旅行暂无潜水记录';
 
   @override
+  String get trips_detail_dives_undated => '设置行程日期后即可添加潜水';
+
+  @override
+  String get trips_detail_dives_undatedAction => '设置日期';
+
+  @override
   String get trips_sitting_notSaved => '尚未保存';
 
   @override
@@ -36188,6 +36260,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => '例如：MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => '能见度标准';
+
+  @override
+  String get trips_visibilityScale_useDefault => '使用我的默认标准';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle => '设置中的标准，按水域类型';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      '选择此旅行的潜水中哪些测得的距离算作极佳、良好、一般或较差。保存时可重新评定已用选项评定的潜水。';
+
+  @override
+  String get trips_visibilityReRate_title => '重新评定能见度？';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      '此旅行中的部分潜水使用旧标准的能见度选项评定。要按新标准重新评定吗？';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+    );
+    return '$band：$from 变为 $to（$_temp0）';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => '重新评定';
+
+  @override
+  String get trips_visibilityReRate_keep => '保持原记录';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已重新评定 $count 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => '例如：埃及，红海';
 
   @override
@@ -36231,6 +36354,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_edit_returnFlightNotSet => '未设置';
+
+  @override
+  String get trips_edit_clearDates => '清除日期';
+
+  @override
+  String get trips_edit_clearDatesRefused => '此行程包含潜水记录，因此保留其日期。请先移动或移除这些潜水。';
+
+  @override
+  String get trips_edit_label_dates => '日期';
+
+  @override
+  String get trips_edit_datesNotSet => '未设置';
 
   @override
   String get trips_edit_label_startDate => '开始日期';
@@ -36316,6 +36451,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => '过往旅行';
+
+  @override
+  String get trips_list_undatedSection => '尚未定日期';
+
+  @override
+  String get trips_list_datesNotSet => '未设置日期';
 
   @override
   String get trips_list_sort_title => '排序旅行';
@@ -36434,7 +36575,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_picker_sheetTitle => '选择旅行';
 
   @override
-  String get trips_detail_dives_planDive => '计划潜水';
+  String get trips_detail_dives_planDive => '提前记录潜水';
 
   @override
   String get trips_picker_section_diveDate => '在此潜水日期';
@@ -37328,6 +37469,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_itinerary_empty => '还没有行程。根据旅行日期生成一个。';
+
+  @override
+  String get trips_itinerary_undated => '设置行程日期后即可规划每日安排';
 
   @override
   String get trips_itinerary_fillMissing => '补全缺少的天数';
@@ -39411,6 +39555,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gpsTrack_import_action => '导入轨迹...';
 
   @override
+  String get gpsTrack_import_fromFile => '导入文件...';
+
+  @override
   String get gpsTrack_import_reviewTitle => '检查导入';
 
   @override
@@ -40194,6 +40341,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_precipitation => '降水';
 
   @override
+  String get diveLog_edit_label_weatherConditions => '天气现象';
+
+  @override
   String get diveLog_edit_label_humidity => '湿度';
 
   @override
@@ -40231,6 +40381,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => '降水';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => '天气现象';
 
   @override
   String get diveLog_detail_label_humidity => '湿度';
@@ -40301,6 +40454,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => '冰雹';
+
+  @override
+  String get enum_weatherCondition_fog => '雾';
+
+  @override
+  String get enum_weatherCondition_haze => '霾';
+
+  @override
+  String get enum_weatherCondition_storm => '暴风';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => '雷暴';
 
   @override
   String get columnConfig_title => '潜水详情列表字段';
@@ -41003,6 +41168,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       '无法重新同步：原始文件中多次包含此潜水记录，而此潜水记录未保存它来自哪一份副本';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      '无法重新同步：读取原始文件时潜水记录已被更改，因此未写入任何内容。请稍后重试';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -43501,6 +43670,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => '半干式';
+
+  @override
+  String get insights_suitType_none => '无潜水服';
 
   @override
   String get diveLog_filter_sectionSuitThickness => '潜水服厚度（毫米）';
@@ -46704,6 +46876,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveField_precipitation => '降水';
 
   @override
+  String get enum_diveField_weatherConditions => '天气现象';
+
+  @override
   String get enum_diveField_humidity => '湿度';
 
   @override
@@ -46891,6 +47066,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => '降水';
+
+  @override
+  String get enum_diveField_weatherConditions_short => '现象';
 
   @override
   String get enum_diveField_humidity_short => '湿度';
@@ -47148,6 +47326,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => '吸收罐分钟';
+
+  @override
+  String get enum_diveField_exposureProtection => '保暖防护';
+
+  @override
+  String get enum_diveField_exposureProtection_short => '防寒服';
 
   @override
   String get enum_diveField_weatherDescription_short => '天气';
@@ -53215,6 +53399,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName，$label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteName 的潜水草稿';
   }
@@ -56289,6 +56483,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: ' $species 个建议物种',
+    );
+    return '$_temp0中有$_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -56452,6 +56661,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => '所有潜水全部是';
+
+  @override
+  String get speciesReview_noToAll => '全部否';
+
+  @override
+  String get speciesReview_noToAllDives => '所有潜水全部否';
 
   @override
   String speciesReview_more(int count) {
@@ -57905,6 +58120,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_conditions_precipitation_subtitle => '您潜水时的降雨、降雪等降水情况';
+
+  @override
+  String get insights_conditions_weatherConditions_title => '天气现象';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      '潜水时的雾、霾和风暴；有多种现象的潜水在每一项中都计入';
 
   @override
   String get insights_conditions_windSpeed_title => '风速';
@@ -59566,7 +59788,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC 日志';
+  String get navTrack_review_sourceLabel => '导航控制台日志';
 
   @override
   String get navTrack_review_nameHint => '名称（可选）';
@@ -59693,7 +59915,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_seascape_trackNoScene => '此轨迹没有可用的海景。';
 
   @override
-  String get navTrack_handoff_recognized => '已识别 Seacraft ENC 导航日志';
+  String get navTrack_handoff_recognized => '已识别导航控制台日志';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -59803,11 +60025,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '此轨迹属于另一次潜水。请在那次潜水中更新它，或将文件作为新轨迹导入。';
 
   @override
-  String get navTrack_importError_unsupportedFormat =>
-      '此文件不是 Seacraft ENC 导航日志。';
+  String get navTrack_importError_unsupportedFormat => '此文件不是导航控制台日志。';
 
   @override
-  String get navTrack_importError_unreadable => '无法将此文件作为 Seacraft ENC 导航日志读取。';
+  String get navTrack_importError_unreadable => '无法将此文件作为导航控制台日志读取。';
 
   @override
   String get navTrack_importError_trackTooShort => '此记录的样本太少，无法成为可用的水下轨迹。';
@@ -60291,6 +60512,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => '出水方式';
+
+  @override
+  String get query_dives_exposureProtection => '保暖防护';
+
+  @override
+  String get query_dives_weatherConditions => '天气现象';
 
   @override
   String get query_dives_favorite => '收藏';
@@ -61193,6 +61420,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_trigger_afterManualSite => '手动创建潜点后';
 
   @override
+  String get rules_trigger_afterEditDive => '编辑潜水后';
+
+  @override
+  String get rules_trigger_afterEditSite => '编辑潜点后';
+
+  @override
   String get rules_trigger_onDemandOnly => '仅在你手动运行时';
 
   @override
@@ -61382,6 +61615,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_field_precipitation => '降水';
 
   @override
+  String get rules_field_weatherConditions => '天气现象';
+
+  @override
   String get rules_field_humidity => '湿度';
 
   @override
@@ -61473,6 +61709,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rules_edit_runNote => '你随时可以在规则页面或对所选项目手动运行规则。';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      '编辑时，只有保存使条件成立时规则才会运行。添加条件即可在编辑后运行。';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      '编辑时，只有保存使条件成立或记录计划潜水时规则才会运行。添加条件即可在其他编辑后运行。';
 
   @override
   String get rules_edit_if => '如果';
@@ -61728,6 +61972,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => '手动创建';
 
   @override
+  String get rules_history_triggerEdited => '手动编辑';
+
+  @override
   String get rules_history_triggerOnDemandAll => '手动对全部运行';
 
   @override
@@ -61820,6 +62067,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return '规则更改了这些潜点：$rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return '规则更改了这些潜水：$rules';
   }
 
   @override
@@ -63661,6 +63913,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
 
   @override
+  String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
+
+  @override
   String get changeLog_label_updatePlannedDives => '已更新计划潜水';
 
   @override
@@ -65364,7 +65619,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_gasMix_summary => '以每种混合气作为底部气体的潜水次数。';
 
   @override
-  String get info_insights_tankConfig_summary => '每次潜水的气瓶配置，依据记录的气瓶用途统计。';
+  String get info_insights_tankConfig_summary =>
+      '每次潜水的气瓶配置。每一行都依据记录的气瓶角色统计，但循环呼吸器也统计潜水模式为循环呼吸器的潜水，多种气体依据实际呼吸的混合气统计。';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      '统计携带了角色为减压的气瓶的潜水，无论是否呼吸过该气瓶。';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      '统计以开放式呼吸了两种不同混合气的潜水。潜水开始时使用的气瓶、某次换气指向的气瓶、压力下降的气瓶或手动添加到已下载潜水中的气瓶（备用小瓶、应急气瓶及起止压力相同者除外）计为已呼吸；没有剖面、换气或压力下降的潜水则计入所有气瓶。';
 
   @override
   String get info_insights_sacRecords_summary => '范围内耗气最低和最高的潜水。';
@@ -66173,7 +66437,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_recentDives => '最近潜水';
 
   @override
-  String get dashboard_panel_colSite => '潜点';
+  String get dashboard_panel_colDive => '潜水';
 
   @override
   String get dashboard_panel_colDate => '日期';
@@ -66863,7 +67127,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      '添加你希望在这次旅行中潜水的潜点。可以从任意潜点计划潜水；在那里记录潜水后即会勾选。';
+      '添加你希望在这次旅行中潜水的潜点。可以在任意潜点提前记录潜水；在那里记录潜水后即会勾选。';
 
   @override
   String get trips_siteWishes_errorLoading => '无法加载想潜的潜点';
@@ -66901,7 +67165,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => '潜点选项';
 
   @override
-  String get trips_siteWishes_planDive => '在此计划潜水';
+  String get trips_siteWishes_planDive => '在此提前记录潜水';
 
   @override
   String get trips_siteWishes_openDive => '打开潜水';
@@ -67111,6 +67375,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return '每潜 $amount 起';
+  }
+
+  @override
   String diveCenters_prices_packageName(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67224,7 +67493,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get enum_sortField_singleDivePrice => '单次潜水价格';
+  String get enum_sortField_singleDivePrice => '每潜价格';
 
   @override
   String get diveLog_edit_row_cost => '费用';
@@ -67708,4 +67977,162 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => '导出原始文件';
+
+  @override
+  String get tracks_import_fromNavConsole => '从导航控制台下载';
+
+  @override
+  String get seacraftEnc_download_title => '从 Seacraft ENC 下载';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff => '蓝牙已关闭。请打开蓝牙以连接控制台。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion 无权使用蓝牙。请在系统设置中允许。';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported => '此设备不支持蓝牙。';
+
+  @override
+  String get seacraftEnc_download_tryAgain => '重试';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      '请打开控制台并关闭 Seacraft 应用：应用连接期间无法找到控制台。';
+
+  @override
+  String get seacraftEnc_download_searching => '正在搜索控制台...';
+
+  @override
+  String get seacraftEnc_download_scanFailed => '搜索控制台失败。请确认蓝牙已开启，然后重新搜索。';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return '正在连接 $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      '无法读取控制台。请确认它已开机且在附近，然后重新搜索。';
+
+  @override
+  String get seacraftEnc_download_searchAgain => '重新搜索';
+
+  @override
+  String get seacraftEnc_download_disconnected => '与控制台的连接已断开。';
+
+  @override
+  String get seacraftEnc_download_noRoutes => '控制台上没有路线。';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return '路线 $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size，约 $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => '含 GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => '仅 GPS 位置，无记录';
+
+  @override
+  String get seacraftEnc_download_imported => '已导入';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '下载 $count 条路线',
+      zero: '下载',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => '等待中';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => '查看';
+
+  @override
+  String get seacraftEnc_download_saved => '已保存';
+
+  @override
+  String get seacraftEnc_download_failed => '失败';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => '离开下载？';
+
+  @override
+  String get seacraftEnc_download_leaveMessage => '仍在下载或尚未保存的路线将丢失。您可以稍后重新下载。';
+
+  @override
+  String get seacraftEnc_download_leave => '离开';
+
+  @override
+  String get seacraftEnc_download_stay => '留下';
+
+  @override
+  String get seacraftEnc_download_switchTitle => '切换控制台？';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return '你从 $console 下载但尚未查看的路线将被丢弃。它们仍保存在该控制台上。';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => '切换';
+
+  @override
+  String get seacraftEnc_download_stop => '停止';
+
+  @override
+  String get seacraftEnc_download_selectAll => '全选';
+
+  @override
+  String get seacraftEnc_download_selectNone => '全不选';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => '数据损坏，请重试。';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer => '控制台已停止响应。';
+
+  @override
+  String get seacraftEnc_download_failedConnection => '连接已断开。';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return '记录于 $date';
+  }
+
+  @override
+  String get diveDetailSection_incidents_name => '未遂事件';
+
+  @override
+  String get diveDetailSection_incidents_description => '本次潜水的未遂事件，按类别和严重程度显示';
+
+  @override
+  String get diveIncidents_empty => '此潜水没有关联的未遂事件。';
+
+  @override
+  String get diveIncidents_contributingFactors => '促成因素';
+
+  @override
+  String get diveIncidents_lessonsLearned => '下次有帮助的做法';
 }

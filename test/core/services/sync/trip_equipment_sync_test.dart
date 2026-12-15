@@ -24,8 +24,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Bonaire',
-            startDate: t,
-            endDate: t,
+            startDate: Value(t),
+            endDate: Value(t),
             createdAt: t,
             updatedAt: t,
           ),

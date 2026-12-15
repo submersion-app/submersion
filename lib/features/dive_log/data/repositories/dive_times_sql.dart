@@ -326,14 +326,15 @@ const kSurfaceIntervalPreviousAlias = 'si_prev';
 ///
 /// The stored `surface_interval_seconds` wins. Otherwise it is the gap from
 /// the previous dive's exit to this dive's start, where "previous" is what
-/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: any
-/// diver, the dive whose `entry_time` is latest before this dive's start
-/// (ties by `dive_date_time`), and only when no such dive exists, the
-/// latest dive with no `entry_time` whose `dive_date_time` is before it.
-/// That ranking is spelled as two subqueries so each is an index range seek
-/// on `idx_dives_entry_date` rather than a scan of `dives` per row. A plan
-/// nobody has dived ([diveUndivedSql]) is skipped unless this dive is one too
-/// (issue #3924).
+/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: of the
+/// same diver's dives (`IS`, so unassigned dives pair only with each other),
+/// the dive whose `entry_time` is latest before this dive's start (ties by
+/// `dive_date_time`), and only when no such dive exists, the latest dive with
+/// no `entry_time` whose `dive_date_time` is before it. That ranking is
+/// spelled as two subqueries so each is an index range seek, on
+/// `idx_dives_diver_entrytime` and `idx_dives_diver_datetime`, rather than a
+/// scan of `dives` per row. A plan nobody has dived ([diveUndivedSql]) is
+/// skipped unless this dive is one too (issue #3924).
 ///
 /// The previous dive's exit is its `exit_time`, else its start plus
 /// [effectiveRuntimeSecondsSql]. A negative gap (overlapping dives) is
@@ -354,6 +355,7 @@ String diveSurfaceIntervalSecondsSql(
       '(SELECT MAX(0, CAST(($start - $previousExit) '
       '/ $_millisecondsPerSecond AS INTEGER)) '
       'FROM dives $p WHERE $p.id != $alias.id AND $where '
+      'AND $p.diver_id IS $alias.diver_id '
       'AND (NOT ${diveUndivedSql(p)} OR ${diveUndivedSql(alias)})'
       '$previousScope '
       'ORDER BY $order LIMIT 1)';

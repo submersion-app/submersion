@@ -589,10 +589,13 @@ void main() {
       controller
         ..openCard('tags')
         ..addCard('details')
+        ..showCard('details')
+        ..showCard('notes')
         ..closeCard('notes');
 
       expect(controller.openCardIds, {'notes'});
       expect(controller.addedCardIds, isEmpty);
+      expect(controller.revealRequest, isNull);
       expect(told, 0);
 
       gate.complete();

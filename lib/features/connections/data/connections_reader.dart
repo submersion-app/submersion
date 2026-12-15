@@ -310,9 +310,13 @@ NodeSubtitle? _subtitle(ConnectionKind kind, QueryRow r) {
       // Trip dates are local instants, as the trip editor's date picker
       // saves them and TripRepository reads them back; a UTC decode put the
       // range a day early for divers east of UTC (issue #2808).
+      // A trip not dated yet has no range to show (issue #5287).
+      final start = r.readNullable<int>('start_date');
+      final end = r.readNullable<int>('end_date');
+      if (start == null || end == null) return null;
       return DateRangeSubtitle(
-        DateTime.fromMillisecondsSinceEpoch(r.read<int>('start_date')),
-        DateTime.fromMillisecondsSinceEpoch(r.read<int>('end_date')),
+        DateTime.fromMillisecondsSinceEpoch(start),
+        DateTime.fromMillisecondsSinceEpoch(end),
       );
     case ConnectionKind.diveCenter:
       final c = text('country');

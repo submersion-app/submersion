@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -189,7 +190,7 @@ class BlenderCylinderCard extends ConsumerWidget {
           content: Text(
             l10n.gasCalculators_blender_filledFrom(
               tank.name,
-              newest.gasMix.name,
+              newest.gasMix.localizedName(l10n),
             ),
           ),
         ),

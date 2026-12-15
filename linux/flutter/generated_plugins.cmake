@@ -10,6 +10,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_secure_storage_linux
   gtk
   libdivecomputer_plugin
+  media_kit_libs_linux
+  media_kit_video
   objectbox_flutter_libs
   printing
   screen_retriever_linux

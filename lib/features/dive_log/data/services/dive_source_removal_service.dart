@@ -9,14 +9,18 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
+import 'package:submersion/features/dive_log/data/services/source_departure_dive_start.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// What a source removal did, for its Undo.
 class SourceRemoval {
@@ -426,15 +430,27 @@ class DiveSourceRemovalService {
           leavingProfileIds: leavingProfileIds,
           now: now,
         );
+      } else if (leavingProfiles.any((s) => s.isPrimary)) {
+        // A source that is not primary can still have live samples (each
+        // segment of a combined dive). The stored review graded them, and
+        // they are gone, as a promotion's own clear says for the primary.
+        await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
       }
       await (_db.update(
         _db.dives,
       )..where((t) => t.id.equals(diveId))).write(diveUpdate);
+      // A value the promotion refreshed from the next source is no longer
+      // the one the diver set, so its mark goes, as Split does (#4909).
+      await carryHandSetMarks(_db, diveId, [diveRow]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: diveId,
         localUpdatedAt: now,
       );
+      await repairStartAfterSourceLeft(_db, diveId);
+      // A promoted source that starts the dive on another day takes its
+      // trip along, as the dive editor's Save does.
+      await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
     });
 
     SyncEventBus.notifyLocalChange();

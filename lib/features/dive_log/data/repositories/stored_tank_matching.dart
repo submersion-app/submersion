@@ -43,3 +43,32 @@ Map<int, DiveTank> matchStoredTanks(
   }
   return matched;
 }
+
+/// Whether [row], a cylinder with no computer and no source index, is one
+/// the diver added in the editor rather than a legacy row of [computerId]'s
+/// download, so a re-parse or Replace Source never pairs it by order alone.
+///
+/// [sourceAccounted] settles it: a download since #5520 accounts for its
+/// dive, and a re-parse accounts for one only once every row it matched has
+/// gained a source index. Otherwise a row of [computerId] with a source
+/// index (downloaded since v200) shows the download indexed what it wrote,
+/// but only for a row listed after it: an older Replace Source appended an
+/// indexed cylinder after a legacy row it paired by order without indexing,
+/// and that legacy row sits before it, while a cylinder the diver adds is
+/// listed after the computer's.
+bool isDiverAddedTank(
+  DiveTank row,
+  List<DiveTank> stored, {
+  required String? computerId,
+  required bool sourceAccounted,
+}) {
+  if (row.computerId != null || row.sourceTankIndex != null) return false;
+  if (sourceAccounted) return true;
+  return computerId != null &&
+      stored.any(
+        (r) =>
+            r.computerId == computerId &&
+            r.sourceTankIndex != null &&
+            r.tankOrder < row.tankOrder,
+      );
+}

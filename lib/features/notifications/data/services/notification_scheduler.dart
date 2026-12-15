@@ -345,7 +345,14 @@ class NotificationScheduler {
     final trips = await _tripRepository.getAllTrips(diverId: diverId);
     final now = DateTime.now();
     for (final trip in trips) {
-      if (!trip.startDate.isAfter(now)) continue;
+      final tripStart = trip.startDate, tripEnd = trip.endDate;
+      // A trip with no dates has no start to remind before; one whose
+      // dates were cleared drops the reminder it had (issue #5287).
+      if (tripStart == null || tripEnd == null) {
+        await _notificationService.cancelTripServiceReminder(trip.id);
+        continue;
+      }
+      if (!tripStart.isAfter(now)) continue;
 
       // Count distinct ITEMS with any blocking clock -- the notification
       // says "N items", and one item with hydro + VIP both due is still one
@@ -355,17 +362,16 @@ class NotificationScheduler {
         for (final status in statusesByItem[item.id] ?? const []) {
           final blocks =
               status.severity == ServiceClockSeverity.overdue ||
-              (status.dueDate != null &&
-                  status.dueDate!.isBefore(trip.endDate));
+              (status.dueDate != null && status.dueDate!.isBefore(tripEnd));
           if (blocks) blockedItemIds.add(item.id);
         }
       }
       if (blockedItemIds.isEmpty) continue;
 
       final fireAt = DateTime(
-        trip.startDate.year,
-        trip.startDate.month,
-        trip.startDate.day,
+        tripStart.year,
+        tripStart.month,
+        tripStart.day,
         settings.reminderTime.hour,
         settings.reminderTime.minute,
       ).subtract(Duration(days: settings.tripServiceLeadDays));

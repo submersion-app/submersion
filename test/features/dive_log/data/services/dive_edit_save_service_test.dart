@@ -479,7 +479,7 @@ void main() {
     }
 
     Future<DateTime> startOf(String tripId) async =>
-        (await trips.getTripById(tripId))!.startDate;
+        (await trips.getTripById(tripId))!.startDate!;
 
     bool isFirstOfJanuary(DateTime day) =>
         (day.year, day.month, day.day) == (1970, 1, 1);

@@ -106,8 +106,9 @@ class LatestVsAveragePanel extends ConsumerWidget {
       );
     }
 
-    // Its site, or its own name without one, as the other panels name it.
-    final name = dive.site?.name ?? dive.name;
+    // Its name, or its site without one, as its card and the other panels
+    // name it (issue #5470).
+    final name = dive.effectiveName ?? dive.site?.name;
     return HomePanel(
       icon: Icons.compare_arrows,
       accentKey: HomeAccentKeys.dives,

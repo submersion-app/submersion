@@ -23,10 +23,11 @@ import 'package:submersion/core/database/tables/trip_tables.dart';
 /// [sharedLibraryId] set and no [diverId]: it belongs to the library, as a
 /// library site does, and is filed under that one site.
 ///
-/// The eight `legacy*` columns are the pre-v433 single owner, always null
-/// from v433. A trigger folds whatever is written to them into links and
-/// clears them, as when a peer below v433 sends them; their JSON keys keep
-/// the old names for that.
+/// The eight `legacy*` columns are the pre-v433 single owner. A trigger
+/// folds whatever is written to them into links and clears them, as when a
+/// peer below v433 sends them; their JSON keys keep the old names for that.
+/// They are null but for an owner a sync has not brought yet, kept until it
+/// arrives or is known deleted (issue #5719, see foldArrivedLegacyOwners).
 @DataClassName('DocumentRow')
 class Documents extends Table {
   TextColumn get id => text()();

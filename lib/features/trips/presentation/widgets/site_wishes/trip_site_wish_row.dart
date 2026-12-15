@@ -23,7 +23,7 @@ class TripSiteWishRow extends ConsumerWidget {
     super.key,
     required this.wish,
     required this.status,
-    required this.onPlanDive,
+    this.onPlanDive,
     required this.onOpenDive,
     required this.onOpenSite,
     this.onCheckedChanged,
@@ -32,7 +32,10 @@ class TripSiteWishRow extends ConsumerWidget {
 
   final TripSiteWish wish;
   final TripSiteWishStatus status;
-  final ValueChanged<DiveSite> onPlanDive;
+
+  /// Null hides Plan dive: a trip not dated yet holds no dives, planned
+  /// ones included (issue #5287).
+  final ValueChanged<DiveSite>? onPlanDive;
   final ValueChanged<Dive> onOpenDive;
   final VoidCallback onOpenSite;
   final ValueChanged<bool>? onCheckedChanged;
@@ -146,21 +149,23 @@ class TripSiteWishRow extends ConsumerWidget {
               key: Key('trip-site-wish-menu-${wish.id}'),
               tooltip: l10n.trips_siteWishes_menuTooltip,
               onSelected: (action) => switch (action) {
-                _WishAction.planDive => site == null ? null : onPlanDive(site),
+                _WishAction.planDive =>
+                  site == null ? null : onPlanDive?.call(site),
                 _WishAction.openDive => dive == null ? null : onOpenDive(dive),
                 _WishAction.openSite => onOpenSite(),
                 _WishAction.remove => onRemove?.call(),
               },
               itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: _WishAction.planDive,
-                  enabled: site != null,
-                  child: ListTile(
-                    leading: const Icon(Icons.event_available_outlined),
-                    title: Text(l10n.trips_siteWishes_planDive),
-                    contentPadding: EdgeInsets.zero,
+                if (onPlanDive != null)
+                  PopupMenuItem(
+                    value: _WishAction.planDive,
+                    enabled: site != null,
+                    child: ListTile(
+                      leading: const Icon(Icons.event_available_outlined),
+                      title: Text(l10n.trips_siteWishes_planDive),
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
-                ),
                 if (dive != null)
                   PopupMenuItem(
                     value: _WishAction.openDive,

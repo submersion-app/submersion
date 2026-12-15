@@ -2460,6 +2460,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud ist nicht verfügbar. Bitte melde dich in den Geräteeinstellungen bei iCloud an.';
 
@@ -6979,9 +6983,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Tauchgang erfassen';
 
   @override
-  String get dashboard_quickActions_planDive => 'Tauchgang planen';
-
-  @override
   String get dashboard_recentDives_empty => 'Noch keine Tauchgänge erfasst';
 
   @override
@@ -8197,6 +8198,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Strömungsstärke';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Kälteschutz';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Tauchcomputer';
 
   @override
@@ -8635,6 +8639,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benutzte Ausrüstung, für Tauchgangsanzahl und Wartungshistorie. Eine hier aufgeführte Flasche liefert keine Gasdaten; sie gehört zusätzlich unter Flaschen.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Was du getragen hast. Für einen Anzug, der nicht in deiner Ausrüstung ist, etwa einen Leihanzug; Anzugstatistiken nutzen zuerst einen Anzug aus deiner Ausrüstung.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Festgelegt durch $suit in der Ausrüstung dieses Tauchgangs.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fehler beim Laden der Tauchgangsarten: $error';
   }
@@ -8745,6 +8758,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'Strömungsstärke';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'Kälteschutz';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'Tauchgangstypen';
 
   @override
@@ -8789,6 +8805,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'Genau';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale-Skala (von der Reise)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale-Skala (von $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale-Skala';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'Wassertemp.';
@@ -9866,7 +9897,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchgang manuell erfassen';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Tauchgang planen';
+  String get diveLog_listPage_bottomSheet_planDive => 'Vorab erfassen';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13831,6 +13862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'Die Bearbeitung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'Die ausgewählten Tauchplätze konnten nicht geladen werden.';
 
@@ -15197,6 +15232,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Stark';
+
+  @override
+  String get enum_exposureProtection_none => 'Kein Anzug';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Neoprenanzug';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Halbtrockenanzug';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Trockentauchanzug';
 
   @override
   String get enum_diveMode_ccr => 'Geschlossener Kreislauf Rebreather';
@@ -25835,6 +25885,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Satellitengestützte Wasserbedingungen am Tauchplatz';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Deine anderen Tauchplätze und eingebaute Tauchplätze in der Nähe';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'An diesem Tauchplatz gesichtete Arten';
 
@@ -31692,6 +31746,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Schlägt die Arten in deinen Fotos vor. Läuft auf diesem Gerät. Deine Fotos verlassen es nie.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installiere ffmpeg, um auch die Arten in deinen Videos zu bestimmen.';
 
   @override
   String get settings_speciesId_model => 'Modell';
@@ -37723,7 +37781,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Zeichne an einem Tauchtag einen GPS-Track mit deinem Telefon auf oder importiere GPX-, KML-, CSV- oder FIT-Dateien und Seacraft-ENC-Navigationsprotokolle. GPS-Tracks werden deinen Tauchgängen automatisch zugeordnet; für jeden Unterwasser-Track wählst du den Tauchgang selbst.';
+      'Zeichne an einem Tauchtag einen GPS-Track mit deinem Telefon auf oder importiere GPX-, KML-, CSV- oder FIT-Dateien und Navigationskonsolen-Protokolle. GPS-Tracks werden deinen Tauchgängen automatisch zugeordnet; für jeden Unterwasser-Track wählst du den Tauchgang selbst.';
 
   @override
   String get tracks_empty_clearFilters => 'Filter zurücksetzen';
@@ -37756,6 +37814,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Tauchgänge über Apple HealthKit importieren';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Navigationskonsolen';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Unterwasserrouten von einer Konsole herunterladen';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Unterwasserrouten über Bluetooth herunterladen';
 
   @override
   String get transfer_computers_appleWatchTitle =>
@@ -38243,6 +38315,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Tauchgänge in dieser Reise';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Lege das Datum der Reise fest, um Tauchgänge hinzuzufügen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datum festlegen';
+
+  @override
   String get trips_sitting_notSaved => 'Noch nicht gespeichert';
 
   @override
@@ -38414,6 +38493,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'z.B. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Sichtweitenskala';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Meine Standardskala';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Deine Skalen aus den Einstellungen, je nach Wasserart';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '$count Tauchgang',
+    );
+    return '$band: $from wird zu $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Neu bewerten';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Wie erfasst lassen';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge neu bewertet',
+      one: '$count Tauchgang neu bewertet',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'z.B. Ägypten, Rotes Meer';
 
   @override
@@ -38458,6 +38591,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_edit_returnFlightNotSet => 'Nicht festgelegt';
+
+  @override
+  String get trips_edit_clearDates => 'Datum entfernen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Diese Reise hat Tauchgänge und behält daher ihr Datum. Verschiebe oder entferne zuerst ihre Tauchgänge.';
+
+  @override
+  String get trips_edit_label_dates => 'Datum';
+
+  @override
+  String get trips_edit_datesNotSet => 'Nicht festgelegt';
 
   @override
   String get trips_edit_label_startDate => 'Startdatum';
@@ -38550,6 +38696,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Vergangene Reisen';
+
+  @override
+  String get trips_list_undatedSection => 'Noch ohne Datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Kein Datum festgelegt';
 
   @override
   String get trips_list_sort_title => 'Reisen sortieren';
@@ -38672,7 +38824,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reise auswählen';
 
   @override
-  String get trips_detail_dives_planDive => 'Tauchgang planen';
+  String get trips_detail_dives_planDive => 'Tauchgang vorab erfassen';
 
   @override
   String get trips_picker_section_diveDate => 'Am Datum dieses Tauchgangs';
@@ -39618,6 +39770,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Noch keine Reiseroute. Erstelle eine aus den Reisedaten.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Lege das Datum der Reise fest, um ihre Tage zu planen';
 
   @override
   String get trips_itinerary_fillMissing => 'Fehlende Tage ergänzen';
@@ -41864,6 +42020,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gpsTrack_import_action => 'Track importieren...';
 
   @override
+  String get gpsTrack_import_fromFile => 'Datei importieren...';
+
+  @override
   String get gpsTrack_import_reviewTitle => 'Import prüfen';
 
   @override
@@ -42682,6 +42841,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Niederschlag';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get diveLog_edit_label_humidity => 'Luftfeuchtigkeit';
 
   @override
@@ -42721,6 +42883,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Niederschlag';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Wettererscheinungen';
 
   @override
   String get diveLog_detail_label_humidity => 'Luftfeuchtigkeit';
@@ -42795,6 +42960,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hagel';
+
+  @override
+  String get enum_weatherCondition_fog => 'Nebel';
+
+  @override
+  String get enum_weatherCondition_haze => 'Dunst';
+
+  @override
+  String get enum_weatherCondition_storm => 'Sturm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Gewitter';
 
   @override
   String get columnConfig_title => 'Tauchdetails-Listenfelder';
@@ -43542,6 +43719,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Resynchronisierung fehlgeschlagen: Die Originaldatei enthält diesen Tauchgang mehrfach, und bei diesem Tauchgang ist nicht gespeichert, aus welcher Kopie er stammt';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Resynchronisierung fehlgeschlagen: Der Tauchgang wurde geändert, während die Originaldatei gelesen wurde, daher wurde nichts geschrieben. Versuche es gleich noch einmal';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -46175,6 +46356,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'halbtrocken';
+
+  @override
+  String get insights_suitType_none => 'Kein Anzug';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'Anzugdicke (mm)';
@@ -49545,6 +49729,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_diveField_precipitation => 'Niederschlag';
 
   @override
+  String get enum_diveField_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get enum_diveField_humidity => 'Luftfeuchtigkeit';
 
   @override
@@ -49732,6 +49919,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Nieders.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Erscheinungen';
 
   @override
   String get enum_diveField_humidity_short => 'Luftf.';
@@ -50002,6 +50192,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Scrubber-Min';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Kälteschutz';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Anzug';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Wetter';
@@ -56554,6 +56750,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Tauchgang-Entwurf bei $siteName';
   }
@@ -59915,6 +60121,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species vorgeschlagene Arten',
+      one: '1 vorgeschlagene Art',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60082,6 +60305,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'Ja zu allen Tauchgängen';
+
+  @override
+  String get speciesReview_noToAll => 'Nein zu allen';
+
+  @override
+  String get speciesReview_noToAllDives => 'Nein zu allen Tauchgängen';
 
   @override
   String speciesReview_more(int count) {
@@ -61611,6 +61840,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get insights_conditions_precipitation_subtitle =>
       'Regen, Schnee und anderer Niederschlag bei deinen Tauchgängen';
+
+  @override
+  String get insights_conditions_weatherConditions_title =>
+      'Wettererscheinungen';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Nebel, Dunst und Stürme bei deinen Tauchgängen; ein Tauchgang mit mehreren zählt bei jeder';
 
   @override
   String get insights_conditions_windSpeed_title => 'Windgeschwindigkeit';
@@ -63397,7 +63634,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft-ENC-Protokoll';
+  String get navTrack_review_sourceLabel => 'Navigationskonsolen-Protokoll';
 
   @override
   String get navTrack_review_nameHint => 'Name (optional)';
@@ -63534,7 +63771,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Seacraft-ENC-Navigationsprotokoll erkannt';
+      'Navigationskonsolen-Protokoll erkannt';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63650,11 +63887,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Diese Datei ist kein Seacraft-ENC-Navigationsprotokoll.';
+      'Diese Datei ist kein Navigationskonsolen-Protokoll.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Diese Datei konnte nicht als Seacraft-ENC-Navigationsprotokoll gelesen werden.';
+      'Diese Datei konnte nicht als Navigationskonsolen-Protokoll gelesen werden.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -64149,6 +64386,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Ausstiegsart';
+
+  @override
+  String get query_dives_exposureProtection => 'Kälteschutz';
+
+  @override
+  String get query_dives_weatherConditions => 'Wettererscheinungen';
 
   @override
   String get query_dives_favorite => 'Favorit';
@@ -65061,6 +65304,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach manuellem Anlegen eines Tauchplatzes';
 
   @override
+  String get rules_trigger_afterEditDive =>
+      'Nach dem Bearbeiten eines Tauchgangs';
+
+  @override
+  String get rules_trigger_afterEditSite =>
+      'Nach dem Bearbeiten eines Tauchplatzes';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Nur wenn du sie ausführst';
 
   @override
@@ -65258,6 +65509,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rules_field_precipitation => 'Niederschlag';
 
   @override
+  String get rules_field_weatherConditions => 'Wettererscheinungen';
+
+  @override
   String get rules_field_humidity => 'Luftfeuchtigkeit';
 
   @override
@@ -65350,6 +65604,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'Du kannst eine Regel jederzeit selbst ausführen, auf der Regelseite oder für ausgewählte Einträge.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt. Füge eine Bedingung hinzu, damit sie nach Bearbeitungen läuft.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bei einer Bearbeitung läuft eine Regel nur, wenn das Speichern ihre Bedingung erfüllt oder ein geplanter Tauchgang erfasst wird. Füge eine Bedingung hinzu, damit sie nach anderen Bearbeitungen läuft.';
 
   @override
   String get rules_edit_if => 'Wenn';
@@ -65627,6 +65889,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Manuell angelegt';
 
   @override
+  String get rules_history_triggerEdited => 'Manuell bearbeitet';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Manuell auf alles angewendet';
 
   @override
@@ -65725,6 +65990,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regeln haben diese Tauchplätze geändert: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regeln haben diese Tauchgänge geändert: $rules';
   }
 
   @override
@@ -67684,6 +67954,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Ausrüstungsfotos entfernt';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Sichtweite auf der Skala der Reise neu bewertet';
+
+  @override
   String get changeLog_label_updatePlannedDives =>
       'Geplante Tauchgänge aktualisiert';
 
@@ -69525,7 +69799,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Wie die Flaschen je Tauchgang konfiguriert waren, gezählt nach den geloggten Flaschenrollen.';
+      'Wie die Flaschen je Tauchgang konfiguriert waren. Jede Zeile wird nach den geloggten Flaschenrollen gezählt, nur zählt die Zeile Rebreather auch Tauchgänge mit einem Rebreather als Tauchmodus, und die Zeile Mehrere Gase zählt die geatmeten Gemische.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Zählt Tauchgänge, die eine Flasche mit der Rolle Deko dabeihatten, ob sie geatmet wurde oder nicht.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt, ihr Druck sinkt oder sie einem heruntergeladenen Tauchgang von Hand hinzugefügt wurde (außer es ist eine Pony- oder Bailout-Flasche, oder Anfangs- und Enddruck sind gleich), und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70453,7 +70735,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Letzte Tauchgänge';
 
   @override
-  String get dashboard_panel_colSite => 'Platz';
+  String get dashboard_panel_colDive => 'Tauchgang';
 
   @override
   String get dashboard_panel_colDate => 'Datum';
@@ -71191,7 +71473,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
+      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Erfasse an jedem vorab einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -71232,7 +71514,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Optionen für den Platz';
 
   @override
-  String get trips_siteWishes_planDive => 'Hier einen Tauchgang planen';
+  String get trips_siteWishes_planDive => 'Hier einen Tauchgang vorab erfassen';
 
   @override
   String get trips_siteWishes_openDive => 'Tauchgang öffnen';
@@ -71442,6 +71724,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '$amount pro Tauchgang';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'ab $amount pro Tauchgang';
   }
 
   @override
@@ -72092,4 +72379,177 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Originaldateien exportieren';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Von einer Navigationskonsole herunterladen';
+
+  @override
+  String get seacraftEnc_download_title => 'Von Seacraft ENC herunterladen';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth ist aus. Schalte es ein, um die Konsole zu erreichen.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion darf Bluetooth nicht verwenden. Erlaube es in den Systemeinstellungen.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth ist auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Erneut versuchen';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Schalte die Konsole ein und schließe die Seacraft-App: Solange sie verbunden ist, wird die Konsole nicht gefunden.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Suche nach Konsolen...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Die Suche nach Konsolen ist fehlgeschlagen. Prüfe, ob Bluetooth eingeschaltet ist, und suche dann erneut.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Verbinde mit $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'Die Konsole konnte nicht gelesen werden. Prüfe, ob sie eingeschaltet und in der Nähe ist, und suche erneut.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Erneut suchen';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'Die Verbindung zur Konsole ist abgebrochen.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'Auf der Konsole sind keine Routen.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, etwa $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'mit GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly =>
+      'Nur GPS-Positionen, keine Aufzeichnung';
+
+  @override
+  String get seacraftEnc_download_imported => 'Bereits importiert';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Routen herunterladen',
+      one: '$count Route herunterladen',
+      zero: 'Herunterladen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Wartet';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Prüfen';
+
+  @override
+  String get seacraftEnc_download_saved => 'Gespeichert';
+
+  @override
+  String get seacraftEnc_download_failed => 'Fehlgeschlagen';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Download verlassen?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Routen, die noch laden oder nicht gespeichert sind, gehen verloren. Du kannst sie später erneut herunterladen.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Verlassen';
+
+  @override
+  String get seacraftEnc_download_stay => 'Bleiben';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Konsole wechseln?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Routen, die du von $console heruntergeladen und noch nicht geprüft hast, werden verworfen. Die Routen bleiben auf dieser Konsole.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Wechseln';
+
+  @override
+  String get seacraftEnc_download_stop => 'Anhalten';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Alle auswählen';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Keine auswählen';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Daten beschädigt. Erneut versuchen.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'Die Konsole antwortet nicht mehr.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'Die Verbindung ist abgebrochen.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Aufgezeichnet $date';
+  }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Beinahe-Unfälle';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Beinahe-Unfälle des Tauchgangs nach Kategorie und Schweregrad';
+
+  @override
+  String get diveIncidents_empty =>
+      'Mit diesem Tauchgang ist kein Beinahe-Unfall verknüpft.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Was beigetragen hat';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Was beim nächsten Mal hilft';
 }

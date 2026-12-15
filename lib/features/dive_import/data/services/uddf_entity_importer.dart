@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -15,12 +16,14 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/domain/services/sighting_time_bound.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
+import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
 import 'package:submersion/features/dive_import/data/services/additional_computer_writer.dart';
 import 'package:submersion/features/dive_import/data/services/currency_restorer.dart';
 import 'package:submersion/features/dive_import/data/services/import_map_readers.dart';
@@ -30,6 +33,7 @@ import 'package:submersion/features/dive_import/data/services/import_weight_mapp
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/imported_gas_switches.dart';
+import 'package:submersion/features/dive_import/data/services/restored_removed_cylinders.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_import/domain/import_source_file.dart';
@@ -104,6 +108,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_cancellat
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/imported_dive_trip.dart';
@@ -484,6 +489,19 @@ class UddfEntityImporter {
     }
     return null;
   }
+
+  /// The weather conditions a source gave (issue #5578): a set already
+  /// parsed, a list of names, or the column's own JSON. Anything else, and
+  /// unknown names, are none.
+  static Set<WeatherCondition> _weatherConditions(Object? value) =>
+      switch (value) {
+        final Set<WeatherCondition> set => set,
+        final String stored => decodeWeatherConditions(stored),
+        final Iterable<Object?> names => parseWeatherConditionNames(
+          names.whereType<String>(),
+        ),
+        _ => const {},
+      };
 
   /// [value] trimmed, or null when it is not a string or is blank.
   static String? _nonBlankString(Object? value) {
@@ -1071,12 +1089,23 @@ class UddfEntityImporter {
       final newId = _uuid.v4();
 
       final tripTypeStr = tripData['tripType'] as String?;
+      // A trip exported with no dates stays undated (issue #5287), as does
+      // one marked so that carries only one date: never half a pair. Any
+      // other trip without them is dated on the import day, as before.
+      final (start, end) = switch ((
+        tripData['startDate'] as DateTime?,
+        tripData['endDate'] as DateTime?,
+      )) {
+        (final s?, final e?) => (s, e),
+        _ when tripData[tripDatesNotSetKey] == true => (null, null),
+        (final s, final e) => (s ?? now, e ?? now),
+      };
       final trip = Trip(
         id: newId,
         diverId: diverId,
         name: name,
-        startDate: tripData['startDate'] as DateTime? ?? now,
-        endDate: tripData['endDate'] as DateTime? ?? now,
+        startDate: start,
+        endDate: end,
         location: tripData['location'] as String?,
         resortName: tripData['resortName'] as String?,
         liveaboardName: tripData['liveaboardName'] as String?,
@@ -1084,6 +1113,12 @@ class UddfEntityImporter {
             ? TripType.fromName(tripTypeStr)
             : TripType.shore,
         notes: tripData['notes'] as String? ?? '',
+        visibilityScalePreset: tripVisibilityPresetFrom(
+          tripData['visibilityScale'] as String?,
+        ),
+        visibilityExcellentM: tripData['visibilityExcellentM'] as double?,
+        visibilityGoodM: tripData['visibilityGoodM'] as double?,
+        visibilityModerateM: tripData['visibilityModerateM'] as double?,
         createdAt: now,
         updatedAt: now,
       );
@@ -3165,7 +3200,9 @@ class UddfEntityImporter {
       final bottomTimeSeed = statedBottomTime(diveData);
       final parsedEntryTime = diveData['entryTime'] as DateTime?;
       final entryTime = parsedEntryTime ?? dateTime;
-      final exitTime = runtime != null ? dateTime.add(runtime) : null;
+      // The runtime runs from the entry, which a filled dive's backup holds
+      // apart from its planned start (issue #5702).
+      final exitTime = runtime != null ? entryTime.add(runtime) : null;
       // Parser-emitted profile events; persisted as ProfileEvents after the
       // dive row is created. SSRF and DL7 fill `events`, the UDDF path fills
       // `profileEvents` (the app's own <profileevents> extension), the same
@@ -3318,11 +3355,16 @@ class UddfEntityImporter {
         waterType: importedWaterType == linkedSite?.waterType
             ? null
             : importedWaterType,
+        exposureProtection: _parseEnum(
+          diveData['exposureProtection'],
+          ExposureProtection.values,
+        ),
         altitude: importedAltitude == linkedSite?.altitude
             ? null
             : importedAltitude,
-        // Weather as the source recorded it. weatherSource stays null, as
-        // for weather typed in by hand: it marks an Open-Meteo fetch.
+        // Weather as the source recorded it. weatherSource marks an
+        // Open-Meteo fetch, so it stays null unless the file says so, as
+        // Submersion's own UDDF does with the code and fetch time (#5680).
         windSpeed: asDoubleOrNull(diveData['windSpeed']),
         windDirection: _parseEnum(
           diveData['windDirection'],
@@ -3333,8 +3375,21 @@ class UddfEntityImporter {
           diveData['precipitation'],
           Precipitation.values,
         ),
+        weatherConditions: _weatherConditions(diveData['weatherConditions']),
         humidity: asDoubleOrNull(diveData['humidity']),
         weatherDescription: _nonBlankString(diveData['weatherDescription']),
+        weatherCode: switch (diveData['weatherCode']) {
+          final int code => code,
+          _ => null,
+        },
+        weatherSource: _parseEnum(
+          diveData['weatherSource'],
+          WeatherSource.values,
+        ),
+        weatherFetchedAt: switch (diveData['weatherFetchedAt']) {
+          final DateTime at => at,
+          _ => null,
+        },
         customFields: _customFields(diveData['customFields']),
         // Entry/exit GPS, so file-imported dives become eligible for the
         // existing site matcher.
@@ -3529,35 +3584,6 @@ class UddfEntityImporter {
         );
       }
 
-      // Persist profile events emitted by the parser, converted by the same
-      // mapper the resync writer uses; the types it does not know are skipped
-      // with a log line.
-      if (eventMaps != null && eventMaps.isNotEmpty) {
-        final events = profileEventsFromParsed(
-          diveId: diveId,
-          eventMaps: [
-            for (final map in eventMaps)
-              {...map, 'id': ?freshEventIds[map['id']]},
-          ],
-          now: now,
-          onSkipped: _log.warning,
-        );
-        // A failure here must not leave the dive half imported: the events
-        // are a detail of it, not the dive.
-        try {
-          if (events.isNotEmpty) {
-            await repos.diveRepository.insertProfileEvents(events);
-          }
-        } catch (e, stackTrace) {
-          _log.error(
-            'Failed to import the profile events of dive $diveId; the dive '
-            'itself is kept',
-            error: e,
-            stackTrace: stackTrace,
-          );
-        }
-      }
-
       // Link buddies to dive
       final linkedIds = await _linkBuddiesToDive(
         diveData,
@@ -3604,6 +3630,7 @@ class UddfEntityImporter {
           ? SourceDiver.unqualifyForFile(diverKey, sourceFileId)
           : diverKey;
 
+      var sourceIdByOrdinal = const <int, String>{};
       var computerIdByOrdinal = const <int, String?>{};
       if (sourceEntries.isEmpty) {
         final dataSourceId = _uuid.v4();
@@ -3647,8 +3674,9 @@ class UddfEntityImporter {
         );
         // The dive's cylinders are the file's, every one just written, so
         // a resync adds one a parser fix finds (issue #5520). A restore of
-        // a backup's sources (below) is left unaccounted: the dive may have
-        // had cylinders removed before the record existed.
+        // a backup's sources (below) is left unaccounted unless the backup
+        // carries the dive's record: the dive may have had cylinders removed
+        // before the record existed.
         await repos.diveRepository.recordCylindersAccounted(
           diveId,
           dataSourceId,
@@ -3697,7 +3725,7 @@ class UddfEntityImporter {
         // it, and the computer of the one its computer recorded; a series
         // that named neither keeps neither. The companions are built in
         // entry order, so entry i is restored as row i.
-        final sourceIdByOrdinal = <int, String>{
+        sourceIdByOrdinal = {
           for (var i = 0; i < sourceEntries.length; i++)
             if (sourceEntries[i]['ordinal'] case final int ordinal)
               ordinal: restored[i].id.value,
@@ -3718,18 +3746,34 @@ class UddfEntityImporter {
               ),
           ]);
         }
-        // Each depth series under its source, as the tank series above.
+        // Each depth series under its source, as the tank series above. A
+        // diver's edit stays an edit, so a re-parse keeps it rather than
+        // replacing it as the computer's recording; a file that marks none
+        // restores as it always has.
         if (perSourceProfiles.isNotEmpty) {
           try {
-            await repos.diveRepository.restoreSourceProfiles(diveId, [
-              for (final s in perSourceProfiles)
-                (
-                  sourceId: sourceIdByOrdinal[s.sourceOrdinal],
-                  computerId: computerIdByOrdinal[s.computerOrdinal],
-                  isPrimary: s.isPrimary,
-                  samples: s.samples,
-                ),
-            ]);
+            if (perSourceProfiles.any((s) => s.isEdit != null)) {
+              await repos.diveRepository.restoreProfileSeries(diveId, [
+                for (final s in perSourceProfiles)
+                  (
+                    sourceId: sourceIdByOrdinal[s.sourceOrdinal],
+                    computerId: computerIdByOrdinal[s.computerOrdinal],
+                    isPrimary: s.isPrimary,
+                    isEdit: s.isEdit,
+                    samples: s.samples,
+                  ),
+              ]);
+            } else {
+              await repos.diveRepository.restoreSourceProfiles(diveId, [
+                for (final s in perSourceProfiles)
+                  (
+                    sourceId: sourceIdByOrdinal[s.sourceOrdinal],
+                    computerId: computerIdByOrdinal[s.computerOrdinal],
+                    isPrimary: s.isPrimary,
+                    samples: s.samples,
+                  ),
+              ]);
+            }
           } catch (e, stackTrace) {
             _log.error(
               'Failed to restore the source profiles of dive $diveId; '
@@ -3778,6 +3822,56 @@ class UddfEntityImporter {
         await repos.diveRepository.insertGasSwitches(switches);
       }
 
+      // The cylinders the diver removed (issue #5520), under the restored
+      // sources and computers, so a re-parse leaves them removed rather
+      // than pairing one onto a cylinder the diver added at its order.
+      final removedCylinders = restoredRemovedCylinders(
+        diveData['removedCylinders'],
+        sourceIdByOrdinal: sourceIdByOrdinal,
+        computerIdByOrdinal: computerIdByOrdinal,
+      );
+      if (removedCylinders != null) {
+        await writeRestoredRemovedCylinders(
+          diveId,
+          removedCylinders,
+          now: now.millisecondsSinceEpoch,
+        );
+      }
+
+      // Persist profile events emitted by the parser, converted by the same
+      // mapper the resync writer uses; the types it does not know are skipped
+      // with a log line. After the source rows, as the switches above: an
+      // event names its computer by the ordinal of a <source>.
+      if (eventMaps != null && eventMaps.isNotEmpty) {
+        final events = profileEventsFromParsed(
+          diveId: diveId,
+          eventMaps: [
+            for (final map in eventMaps)
+              {
+                ...map,
+                'id': ?freshEventIds[map['id']],
+                'computerId': ?computerIdByOrdinal[map['computerOrdinal']],
+              },
+          ],
+          now: now,
+          onSkipped: _log.warning,
+        );
+        // A failure here must not leave the dive half imported: the events
+        // are a detail of it, not the dive.
+        try {
+          if (events.isNotEmpty) {
+            await repos.diveRepository.insertProfileEvents(events);
+          }
+        } catch (e, stackTrace) {
+          _log.error(
+            'Failed to import the profile events of dive $diveId; the dive '
+            'itself is kept',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+
       // Every further computer the dive was worn with (issue #2672). After
       // the primary source, never before: that row adopts the dive's
       // unattributed samples only while it is the dive's sole source.
@@ -3819,6 +3913,10 @@ class UddfEntityImporter {
     // arrives configured, filling what the file left empty (issue #4388),
     // as a download's does.
     await settleTransmittersForDives(importedDiveIds);
+
+    // A backup taken after a fill can hold a filled dive's planned start
+    // (issue #5702); its sources are back by now.
+    await repairImportedDiveStarts(importedDiveIds);
 
     return _DiveImportResult(
       count,
@@ -3970,6 +4068,9 @@ class UddfEntityImporter {
           // (issue #4347): every cylinder at 0 left their order arbitrary.
           order: t['order'] as int? ?? index,
           transmitterSerial: t['transmitterSerial'] as String?,
+          // Which of its computer's cylinders this is, as the backup wrote
+          // it; the computer itself is restored with the source rows.
+          sourceTankIndex: t['sourceTankIndex'] as int?,
           // How long the source log says the tank was breathed (MacDive,
           // issue #1496).
           usageDuration: t['usageDuration'] as Duration?,

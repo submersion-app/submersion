@@ -758,8 +758,9 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
               ListViewMode.compact => CompactDiveCenterListTile(
                 center: center,
                 diveCount: diveCount,
-                singleDivePrice: singleDivePriceLabel(
-                  ref.watch(singleDivePricesProvider).value?[center.id],
+                priceLabel: centerListPriceLabel(
+                  context.l10n,
+                  ref.watch(centerListPricesProvider).value?[center.id],
                   ref.watch(defaultCurrencyProvider),
                 ),
                 isSelected: isSelected,

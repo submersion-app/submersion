@@ -1063,7 +1063,11 @@ final tripServiceAlertsProvider = FutureProvider.family<List<DueClock>, String>(
       for (final item in packed)
         for (final s in statuses[item.id] ?? const <ServiceClockStatus>[])
           if (s.severity == ServiceClockSeverity.overdue ||
-              (s.dueDate != null && s.dueDate!.isBefore(trip.endDate)))
+              // Due before the trip ends; only overdue gear for a trip with
+              // no dates (issue #5287).
+              (s.dueDate != null &&
+                  trip.endDate != null &&
+                  s.dueDate!.isBefore(trip.endDate!)))
             (item: item, status: s),
     ];
     alerts.sort((a, b) {

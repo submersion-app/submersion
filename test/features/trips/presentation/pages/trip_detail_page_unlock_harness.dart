@@ -255,6 +255,18 @@ class FakeTripDives implements TripRepository {
   /// The trips stored, by id, for what reads one.
   final byId = <String, Trip>{};
 
+  /// Every diver's dives on the trip, for a read with no diver scope.
+  List<String> allDiveIds = const [];
+
+  @override
+  Future<List<String>> getDiveIdsForTrip(
+    String tripId, {
+    String? diverId,
+  }) async {
+    if (diverId != null) throw StateError('read scoped to $diverId');
+    return allDiveIds;
+  }
+
   @override
   Future<Trip?> getTripById(String id) async => byId[id];
 
@@ -341,7 +353,7 @@ class FakeTripChecklistItems implements TripChecklistRepository {
   final List<String> writes;
 
   /// The trip start each Save as template was given.
-  final templateStarts = <DateTime>[];
+  final templateStarts = <DateTime?>[];
 
   @override
   Future<List<TripChecklistItem>> getAllItemsForTrip(
@@ -387,7 +399,7 @@ class FakeTripChecklistItems implements TripChecklistRepository {
   @override
   Future<ChecklistTemplate> saveAsTemplate({
     required String checklistId,
-    required DateTime tripStartDate,
+    required DateTime? tripStartDate,
     required String name,
     String? diverId,
     ChecklistRows? rows,
@@ -570,7 +582,7 @@ final _storedProvider = StateProvider<Trip?>((ref) => redSea);
 
 /// Pumps the trip page, at phone width, or as the list's pane when [embedded].
 /// [vessel], [days] and [dives] stand in for what the page reads besides
-/// the trip.
+/// the trip; [otherDiversDiveIds] are the trip's dives no active diver sees.
 Future<TripPageHarness> pumpTripPage(
   WidgetTester tester, {
   Brightness brightness = Brightness.light,
@@ -585,6 +597,7 @@ Future<TripPageHarness> pumpTripPage(
   LiveaboardDetails? vessel,
   List<ItineraryDay> days = const [],
   List<Dive> dives = const [],
+  List<String> otherDiversDiveIds = const [],
   List<Object> extraOverrides = const [],
   Widget Function(Widget page)? wrap,
   FakeItemShares? shares,
@@ -601,7 +614,8 @@ Future<TripPageHarness> pumpTripPage(
   final itemShares = shares ?? FakeItemShares();
   final vessels = FakeVessels(vessel);
   final itinerary = FakeItineraryDays(days);
-  final tripDives = FakeTripDives(candidates);
+  final tripDives = FakeTripDives(candidates)
+    ..allDiveIds = [for (final d in dives) d.id, ...otherDiversDiveIds];
   final shown = trip ?? redSea;
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;

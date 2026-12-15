@@ -171,11 +171,13 @@ void main() {
       expect(ids.add(id), isTrue, reason: 'duplicate id $id');
       expect(site['name'], isNotEmpty, reason: id);
       expect(sources.containsKey(site['source']), isTrue, reason: id);
-      // Gathered by research (curated and researched sites) or read from
-      // a register: the app marks the first "Not verified".
+      // Gathered by research (curated and researched sites, or a position
+      // read off a counting page's map) or read from a register: the app
+      // marks the first "Not verified".
       expect(
         site['trust'],
-        const {'curated', 'research'}.contains(site['source'])
+        const {'curated', 'research'}.contains(site['source']) ||
+                site['position_from'] == 'map'
             ? 'researched'
             : 'verified',
         reason: id,
@@ -301,6 +303,34 @@ void main() {
       if (region == null) continue;
       expect(region, matches(latin), reason: site['id'] as String);
     }
+  });
+
+  test('no region carries a name Natural Earth gets wrong in English', () {
+    // Natural Earth's English names for these units, which the catalogue
+    // replaces (issue #5158): Pyrénées-Atlantiques, San Andrés and
+    // Providencia, Plzeň and Bocas del Toro.
+    const misnamed = {
+      'Pyrenees-Atlantics',
+      'Archipelago of Saint Andréws',
+      'Plzeň-',
+      'comarca Ngäbe-Buglé',
+    };
+    final found = [
+      for (final site in sites)
+        if (misnamed.contains(site['region']))
+          '${site['id']}: ${site['region']}',
+    ];
+    expect(found, isEmpty);
+    final regions = {for (final site in sites) site['region']};
+    expect(
+      regions,
+      containsAll(const [
+        'Pyrénées-Atlantiques',
+        'San Andrés and Providencia',
+        'Plzeň',
+        'Bocas del Toro',
+      ]),
+    );
   });
 
   test('the file is one record to a line', () {

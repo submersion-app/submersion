@@ -111,6 +111,7 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/link_session_picker.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/settings/presentation/providers/csv_unit_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/export_providers.dart';
@@ -133,6 +134,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/private_capture_boundary.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:uuid/uuid.dart';
 
@@ -598,7 +600,9 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
         layout.pagePadding,
         layout.pagePadding,
       ),
-      child: RepaintBoundary(
+      // Near-miss reports never leave the device, so they stand aside while
+      // the page is captured as an image.
+      child: PrivateCaptureBoundary(
         key: _pageExportKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

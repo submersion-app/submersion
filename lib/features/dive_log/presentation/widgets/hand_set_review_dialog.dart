@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -241,7 +242,7 @@ String cylinderHandSetValueText(
   final extra = precise ? extraDecimals : 0;
   final text = switch ((field, value)) {
     (CylinderHandSetField.gasMix, (final double o2, final double he)) =>
-      _mixText(o2, he, precise ? extra : null),
+      _mixText(l10n, o2, he, precise ? extra : null),
     (
       CylinderHandSetField.startPressure || CylinderHandSetField.endPressure,
       final double bar,
@@ -374,6 +375,7 @@ String handSetValueText(
     ) =>
       '$gf%',
     (HandSetField.diluent, (final double o2, final double he)) => _mixText(
+      l10n,
       o2,
       he,
       precise ? extraDecimals : null,
@@ -387,8 +389,8 @@ String handSetValueText(
 /// A mix by its name, "EAN32", and with [decimals] its percentages too,
 /// "EAN32 (32.1/0.0)" in the diver's locale: two mixes a name rounds alike
 /// must read apart.
-String _mixText(double o2, double he, int? decimals) {
-  final name = GasMix(o2: o2, he: he).name;
+String _mixText(AppLocalizations l10n, double o2, double he, int? decimals) {
+  final name = GasMix(o2: o2, he: he).localizedName(l10n);
   return decimals == null
       ? name
       : '$name (${formatFixedForDisplay(o2, decimals)}/'

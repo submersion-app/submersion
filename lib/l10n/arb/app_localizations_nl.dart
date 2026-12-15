@@ -2452,6 +2452,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get diveLog_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get settings_cloudSync_error_icloudSignedOut =>
       'iCloud is niet beschikbaar. Log in bij iCloud in de instellingen van je apparaat.';
 
@@ -6942,9 +6946,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_quickActions_logDive => 'Duik loggen';
 
   @override
-  String get dashboard_quickActions_planDive => 'Duik plannen';
-
-  @override
   String get dashboard_recentDives_empty => 'Nog geen duiken gelogd';
 
   @override
@@ -8150,6 +8151,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Stromingssterkte';
 
   @override
+  String get diveLog_detail_label_exposureProtection =>
+      'Thermische bescherming';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Duikcomputer';
 
   @override
@@ -8592,6 +8597,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrusting die je gebruikte, voor het aantal duiken en de onderhoudsgeschiedenis. Een fles die hier staat levert geen gasgegevens; voeg hem ook toe onder Flessen.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Wat je droeg. Voor een pak dat niet in je uitrusting staat, zoals een huurpak; pakstatistieken gebruiken eerst een pak uit je uitrusting.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Bepaald door $suit in de uitrusting van deze duik.';
+  }
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fout bij laden van duiktypes: $error';
   }
@@ -8701,6 +8715,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_label_currentStrength => 'Stromingssterkte';
 
   @override
+  String get diveLog_edit_label_exposureProtection => 'Thermische bescherming';
+
+  @override
   String get diveLog_edit_label_diveTypes => 'Duiktypes';
 
   @override
@@ -8746,6 +8763,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'Exact';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale-schaal (van de reis)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale-schaal (van $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale-schaal';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'Watertemp.';
@@ -9819,7 +9851,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Duik handmatig loggen';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Duik plannen';
+  String get diveLog_listPage_bottomSheet_planDive => 'Vooraf loggen';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -13756,6 +13788,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
+  String get diveSites_bulkEdit_undoFailed =>
+      'De bewerking kon niet ongedaan worden gemaakt.';
+
+  @override
   String get diveSites_bulkEdit_loadFailed =>
       'De geselecteerde stekken konden niet worden geladen.';
 
@@ -15111,6 +15147,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Sterk';
+
+  @override
+  String get enum_exposureProtection_none => 'Geen';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Wetsuit';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-droogpak';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Droogpak';
 
   @override
   String get enum_diveMode_ccr => 'Gesloten Circuit Rebreather';
@@ -25717,6 +25768,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Satellietwateromstandigheden bij de duikstek';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Je andere duikstekken en ingebouwde duikstekken in de buurt';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Soorten gezien bij deze duikstek';
 
@@ -31565,6 +31620,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_speciesId_introPhotos =>
       'Stelt de soorten in je foto\'s voor. Draait op dit apparaat. Je foto\'s verlaten het nooit.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Installeer ffmpeg om ook de soorten in je video\'s te herkennen.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -37564,7 +37623,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en Seacraft ENC-navigatielogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
+      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en navigatieconsolelogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
 
   @override
   String get tracks_empty_clearFilters => 'Filters wissen';
@@ -37597,6 +37656,20 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Duiken importeren via Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Navigatieconsoles';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Onderwaterroutes downloaden van een console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Onderwaterroutes downloaden via Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle =>
@@ -38081,6 +38154,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_detail_dives_empty => 'Nog geen duiken in deze reis';
 
   @override
+  String get trips_detail_dives_undated =>
+      'Stel de datums van de reis in om duiken toe te voegen';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Datums instellen';
+
+  @override
   String get trips_sitting_notSaved => 'Nog niet opgeslagen';
 
   @override
@@ -38252,6 +38332,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_edit_hint_liveaboardName => 'bijv. MY Blue Force One';
 
   @override
+  String get trips_edit_label_visibilityScale => 'Zichtschaal';
+
+  @override
+  String get trips_visibilityScale_useDefault =>
+      'Mijn standaardschaal gebruiken';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Je schalen uit Instellingen, per watertype';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$band: $from wordt $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Opnieuw beoordelen';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Laten zoals gelogd';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken opnieuw beoordeeld',
+      one: '$count duik opnieuw beoordeeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_edit_hint_location => 'bijv. Egypte, Rode Zee';
 
   @override
@@ -38296,6 +38431,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_edit_returnFlightNotSet => 'Niet ingesteld';
+
+  @override
+  String get trips_edit_clearDates => 'Datums wissen';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'Deze reis heeft duiken en houdt dus zijn datums. Verplaats of verwijder eerst de duiken.';
+
+  @override
+  String get trips_edit_label_dates => 'Datums';
+
+  @override
+  String get trips_edit_datesNotSet => 'Niet ingesteld';
 
   @override
   String get trips_edit_label_startDate => 'Startdatum';
@@ -38385,6 +38533,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Afgelopen reizen';
+
+  @override
+  String get trips_list_undatedSection => 'Nog zonder datum';
+
+  @override
+  String get trips_list_datesNotSet => 'Geen datums ingesteld';
 
   @override
   String get trips_list_sort_title => 'Reizen sorteren';
@@ -38507,7 +38661,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reis selecteren';
 
   @override
-  String get trips_detail_dives_planDive => 'Duik plannen';
+  String get trips_detail_dives_planDive => 'Duik vooraf loggen';
 
   @override
   String get trips_picker_section_diveDate => 'Op de datum van deze duik';
@@ -39446,6 +39600,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get trips_itinerary_empty =>
       'Nog geen reisschema. Maak er een van de reisdata.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Stel de datums van de reis in om de dagen te plannen';
 
   @override
   String get trips_itinerary_fillMissing => 'Ontbrekende dagen aanvullen';
@@ -41675,6 +41833,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get gpsTrack_import_action => 'Track importeren...';
 
   @override
+  String get gpsTrack_import_fromFile => 'Bestand importeren...';
+
+  @override
   String get gpsTrack_import_reviewTitle => 'Import controleren';
 
   @override
@@ -42490,6 +42651,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_label_precipitation => 'Neerslag';
 
   @override
+  String get diveLog_edit_label_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get diveLog_edit_label_humidity => 'Luchtvochtigheid';
 
   @override
@@ -42529,6 +42693,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_precipitation => 'Neerslag';
+
+  @override
+  String get diveLog_detail_label_weatherConditions => 'Weersomstandigheden';
 
   @override
   String get diveLog_detail_label_humidity => 'Luchtvochtigheid';
@@ -42601,6 +42768,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hagel';
+
+  @override
+  String get enum_weatherCondition_fog => 'Mist';
+
+  @override
+  String get enum_weatherCondition_haze => 'Nevel';
+
+  @override
+  String get enum_weatherCondition_storm => 'Storm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Onweer';
 
   @override
   String get columnConfig_title => 'Duikdetails lijstvelden';
@@ -43349,6 +43528,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousCopy =>
       'Kan niet opnieuw synchroniseren: het originele bestand bevat deze duik meer dan eens, en bij deze duik is niet vastgelegd van welke kopie hij afkomstig is';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Kan niet opnieuw synchroniseren: de duik is gewijzigd terwijl het originele bestand werd gelezen, dus er is niets geschreven. Probeer het zo opnieuw';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -45975,6 +46158,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'semi-droog';
+
+  @override
+  String get insights_suitType_none => 'Geen pak';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'Pakdikte (mm)';
@@ -49329,6 +49515,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveField_precipitation => 'Neerslag';
 
   @override
+  String get enum_diveField_weatherConditions => 'Weersomstandigheden';
+
+  @override
   String get enum_diveField_humidity => 'Luchtvochtigheid';
 
   @override
@@ -49516,6 +49705,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Neersl.';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Omstandigh.';
 
   @override
   String get enum_diveField_humidity_short => 'Vocht';
@@ -49785,6 +49977,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_diveField_scrubberDuration_short => 'Scrubberminuten';
+
+  @override
+  String get enum_diveField_exposureProtection => 'Thermische bescherming';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Pak';
 
   @override
   String get enum_diveField_weatherDescription_short => 'Weer';
@@ -56324,6 +56522,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Conceptduik bij $siteName';
   }
@@ -59685,6 +59893,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species voorgestelde soorten',
+      one: '1 voorgestelde soort',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives duiken',
+      one: '1 duik',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59852,6 +60077,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'Ja voor alle duiken';
+
+  @override
+  String get speciesReview_noToAll => 'Nee voor alle';
+
+  @override
+  String get speciesReview_noToAllDives => 'Nee voor alle duiken';
 
   @override
   String speciesReview_more(int count) {
@@ -61372,6 +61603,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get insights_conditions_precipitation_subtitle =>
       'Regen, sneeuw en andere neerslag tijdens je duiken';
+
+  @override
+  String get insights_conditions_weatherConditions_title =>
+      'Weersomstandigheden';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Mist, nevel en storm tijdens je duiken; een duik met meerdere telt bij elk';
 
   @override
   String get insights_conditions_windSpeed_title => 'Windsnelheid';
@@ -63139,7 +63378,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC-log';
+  String get navTrack_review_sourceLabel => 'Navigatieconsolelog';
 
   @override
   String get navTrack_review_nameHint => 'Naam (optioneel)';
@@ -63275,7 +63514,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze track heeft geen bruikbaar onderwaterlandschap.';
 
   @override
-  String get navTrack_handoff_recognized => 'Seacraft ENC-navigatielog herkend';
+  String get navTrack_handoff_recognized => 'Navigatieconsolelog herkend';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63392,11 +63631,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Dit bestand is geen Seacraft ENC-navigatielog.';
+      'Dit bestand is geen navigatieconsolelog.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Dit bestand kon niet worden gelezen als Seacraft ENC-navigatielog.';
+      'Dit bestand kon niet worden gelezen als navigatieconsolelog.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -63890,6 +64129,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Uitstapmethode';
+
+  @override
+  String get query_dives_exposureProtection => 'Thermische bescherming';
+
+  @override
+  String get query_dives_weatherConditions => 'Weersomstandigheden';
 
   @override
   String get query_dives_favorite => 'Favoriet';
@@ -64801,6 +65046,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Na het handmatig aanmaken van een duikstek';
 
   @override
+  String get rules_trigger_afterEditDive => 'Na het bewerken van een duik';
+
+  @override
+  String get rules_trigger_afterEditSite => 'Na het bewerken van een duikstek';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Alleen als je hem uitvoert';
 
   @override
@@ -64999,6 +65250,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_field_precipitation => 'neerslag';
 
   @override
+  String get rules_field_weatherConditions => 'weersomstandigheden';
+
+  @override
   String get rules_field_humidity => 'luchtvochtigheid';
 
   @override
@@ -65091,6 +65345,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get rules_edit_runNote =>
       'Je kunt een regel altijd zelf uitvoeren, via de pagina Regels of op geselecteerde items.';
+
+  @override
+  String get rules_edit_afterEditNoCondition =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt. Voeg een voorwaarde toe om hem na bewerkingen te laten draaien.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'Bij een bewerking draait een regel alleen als het opslaan de voorwaarde waar maakt, of als een geplande duik wordt gelogd. Voeg een voorwaarde toe om hem na andere bewerkingen te laten draaien.';
 
   @override
   String get rules_edit_if => 'Als';
@@ -65367,6 +65629,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Handmatig aangemaakt';
 
   @override
+  String get rules_history_triggerEdited => 'Handmatig bewerkt';
+
+  @override
   String get rules_history_triggerOnDemandAll =>
       'Handmatig uitgevoerd op alles';
 
@@ -65466,6 +65731,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Regels hebben deze duikstekken gewijzigd: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Regels hebben deze duiken gewijzigd: $rules';
   }
 
   @override
@@ -67418,6 +67688,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsfoto\'s verwijderd';
 
   @override
+  String get changeLog_label_visibilityReRate =>
+      'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
   String get changeLog_label_updatePlannedDives => 'Geplande duiken bijgewerkt';
 
   @override
@@ -69250,7 +69524,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_summary =>
-      'Hoe de flessen per duik waren opgesteld, geteld uit de gelogde flesrollen.';
+      'Hoe de flessen per duik waren opgesteld. Elke rij wordt geteld uit de gelogde flesrollen, behalve dat de rij Rebreather ook duiken telt met een rebreather als duikmodus en de rij Meerdere gassen de ingeademde mengsels telt.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Telt duiken die een fles met de rol Deco meenamen, of die nu is ingeademd of niet.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -70177,7 +70459,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_recentDives => 'Recente duiken';
 
   @override
-  String get dashboard_panel_colSite => 'Plek';
+  String get dashboard_panel_colDive => 'Duik';
 
   @override
   String get dashboard_panel_colDate => 'Datum';
@@ -70913,7 +71195,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_siteWishes_empty =>
-      'Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.';
+      'Voeg de stekken toe die je op deze reis hoopt te duiken. Log bij elk vooraf een duik; hij wordt afgevinkt zodra je er een duik logt.';
 
   @override
   String get trips_siteWishes_errorLoading =>
@@ -70954,7 +71236,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_siteWishes_menuTooltip => 'Opties voor de stek';
 
   @override
-  String get trips_siteWishes_planDive => 'Hier een duik plannen';
+  String get trips_siteWishes_planDive => 'Hier een duik vooraf loggen';
 
   @override
   String get trips_siteWishes_openDive => 'Duik openen';
@@ -71164,6 +71446,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveCenters_prices_perDive(String amount) {
     return '$amount per duik';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'vanaf $amount per duik';
   }
 
   @override
@@ -71811,4 +72098,176 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Originele bestanden exporteren';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Downloaden van een navigatieconsole';
+
+  @override
+  String get seacraftEnc_download_title => 'Downloaden van Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth staat uit. Zet het aan om de console te bereiken.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion mag Bluetooth niet gebruiken. Sta het toe in de systeeminstellingen.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Zet de console aan en sluit de Seacraft-app: zolang die verbonden is, wordt de console niet gevonden.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Zoeken naar consoles...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Zoeken naar consoles is mislukt. Controleer of Bluetooth aan staat en zoek opnieuw.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Verbinden met $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'De console kon niet worden gelezen. Controleer of hij aan staat en dichtbij is, en zoek opnieuw.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Opnieuw zoeken';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'De verbinding met de console is verbroken.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'Er staan geen routes op de console.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, ongeveer $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'met GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'Alleen GPS-posities, geen opname';
+
+  @override
+  String get seacraftEnc_download_imported => 'Al geïmporteerd';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routes downloaden',
+      one: '$count route downloaden',
+      zero: 'Downloaden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Wacht';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Controleren';
+
+  @override
+  String get seacraftEnc_download_saved => 'Opgeslagen';
+
+  @override
+  String get seacraftEnc_download_failed => 'Mislukt';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Download verlaten?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Routes die nog downloaden of niet zijn opgeslagen gaan verloren. Je kunt ze later opnieuw downloaden.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Verlaten';
+
+  @override
+  String get seacraftEnc_download_stay => 'Blijven';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Van console wisselen?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Routes die je van $console hebt gedownload en nog niet hebt bekeken, vervallen. Ze staan nog op die console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Wisselen';
+
+  @override
+  String get seacraftEnc_download_stop => 'Stoppen';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Alles selecteren';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Niets selecteren';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Beschadigde gegevens. Probeer het opnieuw.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'De console reageert niet meer.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'De verbinding is verbroken.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Opgenomen op $date';
+  }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Bijna-ongevallen';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Bijna-ongevallen van de duik, per categorie en ernst';
+
+  @override
+  String get diveIncidents_empty =>
+      'Geen bijna-ongevallen gekoppeld aan deze duik.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'Wat bijdroeg';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'Wat de volgende keer helpt';
 }

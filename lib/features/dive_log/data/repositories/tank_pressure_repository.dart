@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
     show TankPressureSample;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -182,8 +183,9 @@ class TankPressureRepository {
         List<({int timestamp, double pressure})> samples,
       })
     >
-    series,
-  ) async {
+    series, {
+    bool touchDive = true,
+  }) async {
     if (series.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     // One transaction for the whole pressure set. Each insertSeries commits
@@ -211,15 +213,9 @@ class TankPressureRepository {
           now: now,
         );
       }
-      // Only mark parent dive as pending - child data syncs with it
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(updatedAt: Value(now)),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'dives',
-        recordId: diveId,
-        localUpdatedAt: now,
-      );
+      // Each series marks itself pending above; the dive is stamped too
+      // unless the caller stamps it only for a value it changed.
+      if (touchDive) await _touchDive(diveId, now);
     });
     SyncEventBus.notifyLocalChange();
   }
@@ -260,6 +256,11 @@ class TankPressureRepository {
   /// (#276: the cascade makes a wrong delete unrecoverable), so the pressure
   /// series recorded against that tank has to be kept with it. The dive-wide
   /// [replaceTankPressures] deletes it and tombstones it to every peer.
+  ///
+  /// [touchDive] off leaves the dive row unstamped: the series sync as rows
+  /// of their own, and a writer that stamps the dive only when it changed a
+  /// value on it (a resync, #5529) must not have a fresh clock beat another
+  /// device's newer edit of the dive.
   Future<void> replaceTankSeriesForTanks(
     String diveId,
     List<
@@ -270,15 +271,16 @@ class TankPressureRepository {
         List<({int timestamp, double pressure})> samples,
       })
     >
-    series,
-  ) async {
+    series, {
+    bool touchDive = true,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       for (final tankId in {for (final s in series) s.tankId}) {
         await _tankSeries.deleteForTank(diveId, tankId);
       }
-      await insertTankSeries(diveId, series);
-      await _touchDive(diveId, now);
+      await insertTankSeries(diveId, series, touchDive: touchDive);
+      if (touchDive) await _touchDive(diveId, now);
     });
     SyncEventBus.notifyLocalChange();
   }
@@ -325,7 +327,9 @@ class TankPressureRepository {
   /// [includePressures] false leaves the start and end pressures with their
   /// rows: an editing sitting writes those with the cylinders it already
   /// swapped them on, and exchanges only what the cylinder write leaves
-  /// alone (issue #4527).
+  /// alone (issue #4527). When the pressures move, their hand-set marks move
+  /// with them, so a pressure the diver set stays theirs on its new row and
+  /// the computer's reading left behind is not kept (issue #5057).
   Future<void> exchangeTankSources({
     required String diveId,
     required String tankIdA,
@@ -369,6 +373,9 @@ class TankPressureRepository {
         endPressure: includePressures
             ? Value(b.endPressure)
             : const Value.absent(),
+        handSetFields: includePressures
+            ? Value(exchangedPressureMarks(a, b))
+            : const Value.absent(),
       ),
     );
     await (_db.update(
@@ -383,6 +390,9 @@ class TankPressureRepository {
             : const Value.absent(),
         endPressure: includePressures
             ? Value(a.endPressure)
+            : const Value.absent(),
+        handSetFields: includePressures
+            ? Value(exchangedPressureMarks(b, a))
             : const Value.absent(),
       ),
     );

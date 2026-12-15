@@ -10,6 +10,7 @@ import 'package:submersion/features/universal_import/data/models/picked_import_f
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/parse_progress.dart';
 import 'package:submersion/features/universal_import/presentation/widgets/source_confirmation_step.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Shows [FileTriageStep] for multi-file batches and the classic
@@ -170,7 +171,7 @@ class _FileTriageTile extends StatelessWidget {
         Icons.block,
         file.detection.format.isHandoff
             ? l10n.universalImport_triage_excludedHandoff(
-                file.detection.format.displayName,
+                _formatName(file.detection.format, l10n),
               )
             : l10n.universalImport_triage_excludedCsv,
       ),
@@ -189,7 +190,16 @@ class _FileTriageTile extends StatelessWidget {
             : theme.colorScheme.primary,
       ),
       title: Text(file.name, overflow: TextOverflow.ellipsis),
-      subtitle: Text(statusLabel ?? file.detection.format.displayName),
+      subtitle: Text(statusLabel ?? _formatName(file.detection.format, l10n)),
     );
   }
 }
+
+/// [format]'s name in the diver's language. The other formats are named
+/// after a product or an app, which stay as they are; a navigation console
+/// log names a kind of device, so it is translated.
+String _formatName(ImportFormat format, AppLocalizations l10n) =>
+    switch (format) {
+      ImportFormat.navTrack => l10n.navTrack_review_sourceLabel,
+      _ => format.displayName,
+    };
