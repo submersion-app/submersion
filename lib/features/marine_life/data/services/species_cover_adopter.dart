@@ -134,7 +134,6 @@ class SpeciesCoverAdopter {
       throw StateError(result.failures.values.first);
     }
     if (result.imported.isNotEmpty) return result.imported.single.id;
-    if (result.linked.isNotEmpty) return result.linked.single;
     // Skipped as a picture already kept with no place, under the asset id
     // of the device that kept it (#885): the row this device knows it by.
     if (asset.filePath == null || asset.filePath!.isEmpty) {

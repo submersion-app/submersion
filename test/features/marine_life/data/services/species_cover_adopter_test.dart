@@ -51,6 +51,13 @@ class _FailingLookups extends MediaRepository {
       Future.error(StateError('lookup failed'));
 }
 
+/// A media repository that cannot write a new row.
+class _FailingCreate extends MediaRepository {
+  @override
+  Future<MediaItem> createMedia(MediaItem item) =>
+      Future.error(StateError('disk full'));
+}
+
 /// Picking a picture from outside the app to stand for a species (issue
 /// #5771).
 void main() {
@@ -200,6 +207,25 @@ void main() {
     expect(id, existing.id);
     expect(await mediaCount(), before);
     expect(enqueued, [existing.id]);
+  });
+
+  test('an import that fails is reported and the cover kept', () async {
+    final prior = await media.createMedia(
+      row(platformAssetId: 'old2', retain: true),
+    );
+    await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: prior.id);
+    adopter = build(mediaRepository: _FailingCreate());
+
+    await expectLater(
+      adopter.adopt(
+        diverId: 'd1',
+        speciesId: 's1',
+        asset: galleryAsset('stock-3'),
+      ),
+      throwsStateError,
+    );
+    expect((await covers.coversFor('d1'))['s1']!.mediaId, prior.id);
+    expect(enqueued, isEmpty);
   });
 
   test('a picture another device kept with no place is reused', () async {
