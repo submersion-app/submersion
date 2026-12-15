@@ -20758,6 +20758,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Als Titelbild verwenden';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Titelbild ändern';
+
+  @override
+  String get marineLife_coverSheet_title => 'Titelbild wählen';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'Aus deinen Fotos oder Dateien';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Die App wählen lassen';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Titelbild entfernen';
 
   @override

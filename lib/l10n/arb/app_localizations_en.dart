@@ -20484,6 +20484,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Use as cover';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Change cover';
+
+  @override
+  String get marineLife_coverSheet_title => 'Choose a cover';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'From your photos or files';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Let the app choose';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Remove cover';
 
   @override

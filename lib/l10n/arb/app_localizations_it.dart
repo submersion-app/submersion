@@ -20794,6 +20794,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Usa come copertina';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Cambia copertina';
+
+  @override
+  String get marineLife_coverSheet_title => 'Scegli una copertina';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'Dalle tue foto o dai tuoi file';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Lascia scegliere all\'app';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Rimuovi copertina';
 
   @override

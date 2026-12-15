@@ -1,0 +1,164 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_crop_strip.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_strip_tiles.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// What the diver chose in the cover sheet (issue #5771).
+sealed class SpeciesCoverChoice extends Equatable {
+  const SpeciesCoverChoice();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// One of the species' own tiles: a crop when [identificationId] is set,
+/// else the whole photo.
+class CoverFromTile extends SpeciesCoverChoice {
+  const CoverFromTile({required this.mediaId, this.identificationId});
+
+  final String mediaId;
+  final String? identificationId;
+
+  @override
+  List<Object?> get props => [mediaId, identificationId];
+}
+
+/// A picture from the photo library or a file.
+class CoverFromOutside extends SpeciesCoverChoice {
+  const CoverFromOutside();
+}
+
+/// No chosen cover: the app's own pick stands for the species.
+class CoverAutomatic extends SpeciesCoverChoice {
+  const CoverAutomatic();
+}
+
+/// Opens the sheet that swaps a species' cover: its [entries] (the strip's
+/// tiles, the cover first), a picture from outside, and the app's own pick
+/// when [hasCover]. Null when dismissed.
+Future<SpeciesCoverChoice?> showSpeciesCoverSheet(
+  BuildContext context, {
+  required List<SpeciesStripEntry> entries,
+  required bool hasCover,
+}) => showModalBottomSheet<SpeciesCoverChoice>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (context) =>
+      _SpeciesCoverSheet(entries: entries, hasCover: hasCover),
+);
+
+class _SpeciesCoverSheet extends StatelessWidget {
+  const _SpeciesCoverSheet({required this.entries, required this.hasCover});
+
+  final List<SpeciesStripEntry> entries;
+  final bool hasCover;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    void choose(SpeciesCoverChoice choice) => Navigator.of(context).pop(choice);
+    return ConstrainedBox(
+      // At most most of the screen, so the page above still shows and the
+      // actions below the tiles are always in reach.
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s12,
+            ),
+            child: Text(
+              l10n.marineLife_coverSheet_title,
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          if (entries.isNotEmpty)
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+                child: Wrap(
+                  spacing: Spacing.s6,
+                  runSpacing: Spacing.s6,
+                  children: [
+                    for (final entry in entries)
+                      _tile(
+                        context,
+                        entry,
+                        () => choose(
+                          CoverFromTile(
+                            mediaId: entry.mediaId,
+                            identificationId: entry.crop?.identificationId,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: Spacing.s8),
+          ListTile(
+            key: const ValueKey('species_cover_sheet_outside'),
+            leading: const Icon(Icons.add_photo_alternate_outlined),
+            title: Text(l10n.marineLife_coverSheet_fromOutside),
+            onTap: () => choose(const CoverFromOutside()),
+          ),
+          if (hasCover)
+            ListTile(
+              key: const ValueKey('species_cover_sheet_automatic'),
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(l10n.marineLife_coverSheet_automatic),
+              onTap: () => choose(const CoverAutomatic()),
+            ),
+          const SizedBox(height: Spacing.s8),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(
+    BuildContext context,
+    SpeciesStripEntry entry,
+    VoidCallback onTap,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: entry.isCover,
+      label: context.l10n.marineLife_speciesDetail_useAsCover,
+      child: InkWell(
+        key: ValueKey('species_cover_sheet_tile_${entry.key}'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.r8),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.r8),
+            border: entry.isCover
+                ? Border.all(color: scheme.primary, width: 3)
+                : null,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.r8),
+            child: SizedBox.square(
+              dimension: kSpeciesStripTile,
+              child: SpeciesStripThumb(entry: entry),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

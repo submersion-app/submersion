@@ -21132,6 +21132,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'استخدام كغلاف';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'تغيير الغلاف';
+
+  @override
+  String get marineLife_coverSheet_title => 'اختيار غلاف';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'من صورك أو ملفاتك';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'دع التطبيق يختار';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'إزالة الغلاف';
 
   @override

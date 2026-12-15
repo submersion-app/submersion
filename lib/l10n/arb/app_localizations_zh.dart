@@ -19748,6 +19748,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => '设为封面';
 
   @override
+  String get marineLife_speciesDetail_changeCover => '更换封面';
+
+  @override
+  String get marineLife_coverSheet_title => '选择封面';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => '从你的照片或文件中选择';
+
+  @override
+  String get marineLife_coverSheet_automatic => '由应用选择';
+
+  @override
   String get marineLife_speciesDetail_removeCover => '移除封面';
 
   @override
