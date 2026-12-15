@@ -128,7 +128,9 @@ class _ImmichScanSettingsState extends ConsumerState<ImmichScanSettings> {
         subtitle: Text(
           shown.isEmpty
               ? l10n.settings_immich_partners_noneInTimeline
-              : l10n.settings_immich_partners_subtitle(shown.join(', ')),
+              : l10n.settings_immich_partners_subtitle(
+                  shown.join(l10n.settings_immich_partners_listSeparator),
+                ),
         ),
         value: snapshot.data ?? true,
         onChanged: (value) async {

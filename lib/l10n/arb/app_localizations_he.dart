@@ -71103,6 +71103,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'הצג שותף בציר הזמן שלך ב-Immich כדי לכלול את התמונות שלו';
 

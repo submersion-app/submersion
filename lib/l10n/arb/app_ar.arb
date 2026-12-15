@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "فشل آخر بحث تلقائي",
   "settings_immich_partners_title": "تضمين صور الشركاء",
   "settings_immich_partners_subtitle": "من {names}",
+  "settings_immich_partners_listSeparator": "، ",
   "settings_immich_partners_noneInTimeline": "اعرض شريكًا في الخط الزمني لديك في Immich لتضمين صوره",
   "navTrack_detail_menuExportOriginalFiles": "تصدير الملفات الأصلية",
   "tracks_import_fromNavConsole": "تنزيل من وحدة تحكم ملاحية",

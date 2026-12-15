@@ -64,7 +64,9 @@ Future<void> runImmichScan(
     if (context.mounted) {
       await offerSiteReviewAfterImport(context, ref, dives.map((d) => d.id));
     }
-  } on Exception catch (e) {
+  } on Object catch (e) {
+    // An Error too: worded like any failure, not thrown on past the scan
+    // with its running notice left up.
     _replaceSnackBar(messenger, _scanErrorText(l10n, e));
   }
 }
@@ -114,8 +116,8 @@ Future<void> runImmichScanForDivesInSitting<T>(
         ?held.preview.remoteAssetId,
   };
   final rows = <PreparedMedia>[];
-  // One account that fails loses only its own photos.
-  Exception? failure;
+  // One account that fails, with an Error too, loses only its own photos.
+  Object? failure;
   for (final (:account, :state) in scans) {
     try {
       // The dives together, so a photo goes to the dive it was taken on.
@@ -128,7 +130,7 @@ Future<void> runImmichScanForDivesInSitting<T>(
         final assetId = row.item.remoteAssetId;
         if (assetId == null || assetIds.add(assetId)) rows.add(row);
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
       failure ??= e;
     }
   }

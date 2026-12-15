@@ -197,7 +197,7 @@ void main() {
           cancel: ColorEncodeCancel(),
         ),
         encoder: _FakeEncoder([]),
-        connectorVideo: (_) async => File(downloaded),
+        connectorVideo: (_, {cancelled}) async => File(downloaded),
       );
       final ready = result as ShareReady;
       expect(ready.files.single.path, downloaded);
@@ -219,7 +219,7 @@ void main() {
           cancel: ColorEncodeCancel(),
         ),
         encoder: encoder,
-        connectorVideo: (_) async => File(downloaded),
+        connectorVideo: (_, {cancelled}) async => File(downloaded),
       );
       final ready = result as ShareReady;
       expect(encoder.calls.single.source, downloaded);
@@ -244,7 +244,7 @@ void main() {
           cancel: ColorEncodeCancel(),
         ),
         encoder: _FakeEncoder([_Outcome.ok]),
-        connectorVideo: (_) async => downloaded,
+        connectorVideo: (_, {cancelled}) async => downloaded,
       );
       final ready = result as ShareReady;
       expect(ready.files.single.name, 'iv.mp4');
@@ -268,7 +268,7 @@ void main() {
           cancel: ColorEncodeCancel(),
         ),
         encoder: _FakeEncoder([_Outcome.fail]),
-        connectorVideo: (_) async => downloaded,
+        connectorVideo: (_, {cancelled}) async => downloaded,
       );
       final ready = result as ShareReady;
       expect(ready.failedVideos.single.id, 'iv');
@@ -296,10 +296,64 @@ void main() {
           );
         },
         encoder: _FakeEncoder([_Outcome.waitForCancel]),
-        connectorVideo: (_) async => downloaded,
+        connectorVideo: (_, {cancelled}) async => downloaded,
       );
       expect(result, isA<ShareCancelled>());
       expect(await exists(tester, downloaded.path), isFalse);
+    });
+
+    // A long clip's original takes minutes to arrive: Cancel stops the
+    // download itself and the share goes no further.
+    testWidgets('a share cancelled during its download stops it and goes no '
+        'further', (tester) async {
+      final encoder = _FakeEncoder([_Outcome.waitForCancel]);
+      Future<void>? stoppedBy;
+      final result = await withRef(
+        tester,
+        (ref) {
+          final cancel = ColorEncodeCancel();
+          return prepareShareFiles(
+            ref,
+            [immichVideo(adjustment: _warm)],
+            // Reported as the video's turn begins, before its download.
+            onProgress: (_) => cancel.cancel(),
+            cancel: cancel,
+          );
+        },
+        encoder: encoder,
+        connectorVideo: (_, {cancelled}) async {
+          stoppedBy = cancelled;
+          // A download that never ends on its own.
+          if (cancelled == null) return download();
+          await cancelled;
+          return null;
+        },
+      );
+      expect(result, isA<ShareCancelled>());
+      expect(stoppedBy, isNotNull);
+      expect(encoder.calls, isEmpty);
+    });
+
+    // Not had at all (offline, no key here): no correction failed, and no
+    // original could go out in its place, so the diver is not offered one.
+    testWidgets('with a correction, that cannot be fetched is not offered as '
+        'a failed correction', (tester) async {
+      final encoder = _FakeEncoder([]);
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(adjustment: _warm), _item('p1', type: MediaType.photo)],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: encoder,
+        connectorVideo: (_, {cancelled}) async => null,
+      );
+      final ready = result as ShareReady;
+      expect(ready.failedVideos, isEmpty);
+      expect(ready.files.map((f) => f.name), ['p1.jpg']);
+      expect(encoder.calls, isEmpty);
     });
 
     testWidgets('that cannot be fetched shares nothing in its place', (
@@ -314,7 +368,7 @@ void main() {
           cancel: ColorEncodeCancel(),
         ),
         encoder: _FakeEncoder([]),
-        connectorVideo: (_) async => null,
+        connectorVideo: (_, {cancelled}) async => null,
       );
       final ready = result as ShareReady;
       expect(ready.files.map((f) => f.name), ['p1.jpg']);

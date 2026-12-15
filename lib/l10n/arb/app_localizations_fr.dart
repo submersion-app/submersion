@@ -72730,6 +72730,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'Affichez un partenaire dans votre chronologie Immich pour inclure ses photos';
 

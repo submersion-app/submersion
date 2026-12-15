@@ -287,6 +287,19 @@ void main() {
       expect(find.text('The last scan failed'), findsOneWidget);
     });
 
+    // An Error, not an Exception: worded like any failure, never thrown on
+    // past the scan with its running notice left up.
+    testWidgets('words an Error as a failed scan', (tester) async {
+      final service = await pump(tester);
+      service.throwOnScan = StateError('an odd answer');
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The last scan failed'), findsOneWidget);
+      expect(find.text('Scanning Immich...'), findsNothing);
+    });
+
     // The scan outlives the page that started it: its snackbars must not
     // touch the page's messenger once that is gone.
     for (final failing in [false, true]) {
@@ -418,6 +431,34 @@ void main() {
         'im2',
       ]);
       expect(find.text('The server answered with error 502'), findsOneWidget);
+    });
+
+    testWidgets("an Error in one account keeps the others' photos", (
+      tester,
+    ) async {
+      final session = openSitting();
+      final service = await pump(
+        tester,
+        sitting: session,
+        accounts: [_account('acc-1'), _account('acc-2')],
+        signedIn: {'acc-1', 'acc-2'},
+      );
+      service
+        ..throwFor = {'acc-1': StateError('an odd answer')}
+        ..found = {
+          'acc-2': [
+            (item: _found('m2', 'im2', account: 'acc-2'), enrichment: null),
+          ],
+        };
+
+      await tester.tap(find.text('scan'));
+      await tester.pumpAndSettle();
+
+      expect(service.prepared.map((p) => p.account), ['acc-1', 'acc-2']);
+      expect(sittingMedia(session).added.map((a) => a.preview.remoteAssetId), [
+        'im2',
+      ]);
+      expect(find.text('The last scan failed'), findsOneWidget);
     });
 
     testWidgets('reads only the albums chosen for the account', (tester) async {

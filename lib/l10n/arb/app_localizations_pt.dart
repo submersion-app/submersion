@@ -72562,6 +72562,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'Mostre um parceiro na sua linha do tempo do Immich para incluir as fotos dele';
 

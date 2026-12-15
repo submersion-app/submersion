@@ -73,26 +73,17 @@ void main() {
     );
   });
 
-  test('two shares of one video at once each get the whole file', () async {
+  /// The share provider over an Immich server whose every original is
+  /// [send]'s answer, and the temporary folder it downloads into.
+  Future<({ConnectorVideoShare share, Directory temp})> shareFrom(
+    Future<http.StreamedResponse> Function() send,
+  ) async {
     final temp = await Directory.systemTemp.createTemp('connector_share_');
     addTearDown(() => deleteTempDir(temp));
     useFakePathProvider(_TempPathProvider(temp.path));
-    // Both downloads are under way before either receives a byte.
-    var started = 0;
-    final both = Completer<void>();
     final adapter = ImmichAccountAdapter(
       credentials: AccountCredentialsStore(storage: InMemoryKeychain()),
-      httpClient: MockClient.streaming((request, _) async {
-        if (++started == 2) both.complete();
-        await both.future;
-        return http.StreamedResponse(
-          Stream.fromIterable([
-            [1, 2, 3],
-            [4, 5, 6],
-          ]),
-          200,
-        );
-      }),
+      httpClient: MockClient.streaming((request, _) => send()),
     );
     await adapter.saveApiKey('immich1', 'test-key');
     final account = ConnectedAccount(
@@ -110,7 +101,24 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    final share = container.read(connectorVideoShareProvider);
+    return (share: container.read(connectorVideoShareProvider), temp: temp);
+  }
+
+  test('two shares of one video at once each get the whole file', () async {
+    // Both downloads are under way before either receives a byte.
+    var started = 0;
+    final both = Completer<void>();
+    final (:share, temp: _) = await shareFrom(() async {
+      if (++started == 2) both.complete();
+      await both.future;
+      return http.StreamedResponse(
+        Stream.fromIterable([
+          [1, 2, 3],
+          [4, 5, 6],
+        ]),
+        200,
+      );
+    });
     final item = _video('VID_1.mp4');
 
     final files = await Future.wait([share(item), share(item)]);
@@ -118,6 +126,29 @@ void main() {
     for (final file in files) {
       expect(await file!.readAsBytes(), [1, 2, 3, 4, 5, 6]);
     }
+  });
+
+  // A long clip's original takes minutes: the diver's Cancel stops it.
+  test('a download the diver stops answers null and leaves no file', () async {
+    final body = StreamController<List<int>>();
+    addTearDown(body.close);
+    final answered = Completer<void>();
+    final (:share, :temp) = await shareFrom(() async {
+      answered.complete();
+      return http.StreamedResponse(body.stream, 200);
+    });
+    final stop = Completer<void>();
+    body.add([1, 2, 3]);
+
+    final download = share(_video('VID_1.mp4'), cancelled: stop.future);
+    await answered.future;
+    stop.complete();
+
+    expect(await download, isNull);
+    final left = Directory(
+      p.join(temp.path, 'share', 'm1'),
+    ).listSync(recursive: true).whereType<File>();
+    expect(left, isEmpty);
   });
 
   // Where a rename cannot replace a file (Windows, a target another share

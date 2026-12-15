@@ -475,6 +475,22 @@ void main() {
     expect(parseImmichDuration(null), isNull);
   });
 
+  // An odd answer reads as no duration: rounding NaN or infinity throws an
+  // Error, which a scan's handlers would not catch.
+  test('parseImmichDuration reads no duration from non-finite or negative '
+      'parts', () {
+    for (final raw in [
+      '0:00:NaN',
+      '0:00:Infinity',
+      '0:00:-Infinity',
+      '-1:00:00',
+      '0:-5:00',
+      '0:00:-3.5',
+    ]) {
+      expect(parseImmichDuration(raw), isNull, reason: raw);
+    }
+  });
+
   test('normalizeImmichBaseUrl', () {
     expect(
       normalizeImmichBaseUrl(' https://photos.example.com/api/ '),

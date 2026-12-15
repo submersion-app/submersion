@@ -145,12 +145,16 @@ final pendingSuggestionsForDiveProvider =
     });
 
 /// Remote asset ids already linked to some record, by any connector: a
-/// suggestion for one of them is stale.
-final connectorLinkedAssetIdsProvider = FutureProvider<Set<String>>((ref) {
-  final repository = ref.watch(mediaRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchMediaChanges());
-  return repository.getConnectorRemoteAssetIds();
-});
+/// suggestion for one of them is stale. Gone once nothing watches it (only
+/// an unlocked dive's suggestions row does): kept, it would read every
+/// linked asset again at each media change anywhere in the app.
+final connectorLinkedAssetIdsProvider = FutureProvider.autoDispose<Set<String>>(
+  (ref) {
+    final repository = ref.watch(mediaRepositoryProvider);
+    ref.invalidateSelfWhen(repository.watchMediaChanges());
+    return repository.getConnectorRemoteAssetIds();
+  },
+);
 
 /// Fire-and-forget startup poll. Runs at most once per 6 hours per
 /// device, only when an account exists and auto-poll is enabled. Errors

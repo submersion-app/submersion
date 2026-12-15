@@ -81,9 +81,11 @@ final class ShareInterrupted extends SharePreparation {
 ///
 /// A video whose correction cannot be applied (no encoder, no file, an
 /// encoder failure) is listed in [ShareReady.failedVideos] and the rest
-/// carry on. [cancel] stops it ([ShareCancelled]); a failure or a stop the
-/// diver did not ask for during an encode in which the app went into the
-/// background (the [backgroundEntries] count moved) is [ShareInterrupted].
+/// carry on; a photo service video that cannot be downloaded is left out.
+/// [cancel] stops it ([ShareCancelled]), a download under way included; a
+/// failure or a stop the diver did not ask for during an encode in which
+/// the app went into the background (the [backgroundEntries] count moved)
+/// is [ShareInterrupted].
 Future<SharePreparation> prepareShareFiles(
   WidgetRef ref,
   List<MediaItem> items, {
@@ -142,10 +144,20 @@ Future<SharePreparation> _prepare(
     // the copies when the share goes no further (cancelled, interrupted,
     // or the original declined after a failed correction), and at once
     // when its corrected copy is made, which is what goes out instead.
+    // Cancel stops it: a long clip's original takes minutes to arrive.
     final download = isConnectorVideo(item)
-        ? await ref.read(connectorVideoShareProvider)(item)
+        ? await ref.read(connectorVideoShareProvider)(
+            item,
+            cancelled: cancel.whenCancelled,
+          )
         : null;
     if (download != null) written.add(download);
+    if (cancel.isCancelled) return abandon(const ShareCancelled());
+    // Not had at all (offline, no key here, a key without
+    // `asset.download`): no correction failed, and no original could go
+    // out in its place, so it is not offered as one. The share goes on
+    // without it.
+    if (isConnectorVideo(item) && download == null) continue;
     final path = isConnectorVideo(item)
         ? download?.path
         : await _filePathFor(ref, item);

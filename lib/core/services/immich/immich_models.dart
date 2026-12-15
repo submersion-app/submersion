@@ -161,7 +161,9 @@ class ImmichAsset {
 }
 
 /// Parses Immich's "h:mm:ss.ffffff" duration. Null for zero, which Immich
-/// reports for photos, and for anything unreadable.
+/// reports for photos, and for anything unreadable: a negative part, or
+/// seconds that are not a finite number (`double.tryParse` reads "NaN" and
+/// "Infinity", and rounding either throws an Error).
 Duration? parseImmichDuration(Object? raw) {
   if (raw is! String) return null;
   final parts = raw.split(':');
@@ -170,6 +172,9 @@ Duration? parseImmichDuration(Object? raw) {
   final minutes = int.tryParse(parts[1]);
   final seconds = double.tryParse(parts[2]);
   if (hours == null || minutes == null || seconds == null) return null;
+  if (hours < 0 || minutes < 0 || !seconds.isFinite || seconds < 0) {
+    return null;
+  }
   final duration = Duration(
     hours: hours,
     minutes: minutes,

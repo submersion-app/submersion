@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "L'ultima ricerca automatica non è riuscita",
   "settings_immich_partners_title": "Includi le foto dei partner",
   "settings_immich_partners_subtitle": "Da {names}",
+  "settings_immich_partners_listSeparator": ", ",
   "settings_immich_partners_noneInTimeline": "Mostra un partner nella tua cronologia di Immich per includere le sue foto",
   "navTrack_detail_menuExportOriginalFiles": "Esporta i file originali",
   "tracks_import_fromNavConsole": "Scarica da una console di navigazione",

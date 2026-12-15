@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -26,12 +27,15 @@ bool isConnectorVideo(MediaItem item) =>
 String connectorVideoShareName(MediaItem item) =>
     p.join('original', item.shareFilename);
 
-/// Fetches the file a shared connector video goes out as.
-typedef ConnectorVideoShare = Future<File?> Function(MediaItem item);
+/// Fetches the file a shared connector video goes out as. Once [cancelled]
+/// completes, a download under way stops and the answer is null.
+typedef ConnectorVideoShare =
+    Future<File?> Function(MediaItem item, {Future<void>? cancelled});
 
 /// An Immich video's original, downloaded into the item's share folder;
-/// null for any other item, without the account's key on this device, or
-/// when the download fails. A Lightroom video has no original to fetch.
+/// null for any other item, without the account's key on this device, when
+/// the download fails, or when the diver stops it (a long clip's original
+/// takes minutes). A Lightroom video has no original to fetch.
 ///
 /// The download streams to a `.part` file of its own, renamed when
 /// complete, so a file already in the share folder is whole and is used
@@ -39,10 +43,47 @@ typedef ConnectorVideoShare = Future<File?> Function(MediaItem item);
 /// correction).
 final connectorVideoShareProvider = Provider<ConnectorVideoShare>(
   (ref) =>
-      (item) => _downloadImmichVideo(ref, item),
+      (item, {cancelled}) =>
+          _downloadImmichVideo(ref, item, cancelled: cancelled),
 );
 
-Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
+/// Ends a download the diver stopped.
+class _DownloadStopped implements Exception {
+  const _DownloadStopped();
+}
+
+/// [bytes] until [cancelled] completes, when the answer stops being read
+/// and the stream ends with [_DownloadStopped].
+Stream<List<int>> _untilCancelled(
+  Stream<List<int>> bytes,
+  Future<void> cancelled,
+) {
+  StreamSubscription<List<int>>? source;
+  late final StreamController<List<int>> out;
+  out = StreamController<List<int>>(
+    onListen: () {
+      source = bytes.listen(out.add, onError: out.addError, onDone: out.close);
+      unawaited(
+        cancelled.then((_) {
+          if (out.isClosed) return;
+          unawaited(source?.cancel());
+          out.addError(const _DownloadStopped());
+          unawaited(out.close());
+        }),
+      );
+    },
+    onPause: () => source?.pause(),
+    onResume: () => source?.resume(),
+    onCancel: () => source?.cancel(),
+  );
+  return out.stream;
+}
+
+Future<File?> _downloadImmichVideo(
+  Ref ref,
+  MediaItem item, {
+  Future<void>? cancelled,
+}) async {
   final assetId = item.remoteAssetId;
   if (!isConnectorVideo(item) || assetId == null) return null;
   final account = immichAccountOf(
@@ -70,17 +111,23 @@ Future<File?> _downloadImmichVideo(Ref ref, MediaItem item) async {
   try {
     final sink = part.openWrite();
     try {
-      await sink.addStream(await client.originalStream(assetId));
+      final bytes = await client.originalStream(assetId);
+      await sink.addStream(
+        cancelled == null ? bytes : _untilCancelled(bytes, cancelled),
+      );
     } finally {
       await sink.close();
     }
     return await settleShareDownload(part, target);
   } on Object catch (e, stackTrace) {
-    _log.warning(
-      'Downloading an Immich video to share failed',
-      error: e,
-      stackTrace: stackTrace,
-    );
+    // A stop the diver asked for is no failure.
+    if (e is! _DownloadStopped) {
+      _log.warning(
+        'Downloading an Immich video to share failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
     try {
       if (await part.exists()) await part.delete();
     } on FileSystemException {

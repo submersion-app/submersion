@@ -72148,6 +72148,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek';
 

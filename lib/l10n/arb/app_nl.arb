@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "De laatste automatische zoekactie is mislukt",
   "settings_immich_partners_title": "Foto's van partners meenemen",
   "settings_immich_partners_subtitle": "Van {names}",
+  "settings_immich_partners_listSeparator": ", ",
   "settings_immich_partners_noneInTimeline": "Toon een partner in je Immich-tijdlijn om diens foto's mee te nemen",
   "navTrack_detail_menuExportOriginalFiles": "Originele bestanden exporteren",
   "tracks_import_fromNavConsole": "Downloaden van een navigatieconsole",

@@ -73764,6 +73764,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => '، ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'اعرض شريكًا في الخط الزمني لديك في Immich لتضمين صوره';
 

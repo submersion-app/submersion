@@ -126,6 +126,7 @@ void main() {
     bool mediaAttach = true,
     Widget? home,
     FeatureHealth? mediaHealth,
+    Locale locale = const Locale('en'),
   }) async {
     final client = MockClient((request) {
       requests.add(request);
@@ -157,7 +158,7 @@ void main() {
         ],
         child: MaterialApp.router(
           // Pinned: the assertions match English strings.
-          locale: const Locale('en'),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
@@ -690,6 +691,26 @@ void main() {
           ).includePartners(),
         );
         expect(include, isFalse);
+      });
+
+      // Each language lists names its own way: Japanese with an ideographic
+      // comma, not a Latin one.
+      testWidgets('lists the partners with the language\'s own separator', (
+        tester,
+      ) async {
+        await seedAccount(tester);
+        await pumpPage(
+          tester,
+          locale: const Locale('ja'),
+          respond: withPartners([
+            {'id': 'p1', 'name': 'Ana', 'inTimeline': true},
+            {'id': 'p2', 'name': 'Ben', 'inTimeline': true},
+          ]),
+        );
+        await settle(tester);
+
+        expect(find.textContaining('Ana\u3001Ben'), findsOneWidget);
+        expect(find.textContaining('Ana, Ben'), findsNothing);
       });
 
       testWidgets('says how to include partners hidden from the timeline', (

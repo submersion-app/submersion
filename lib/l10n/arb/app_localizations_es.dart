@@ -72631,6 +72631,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'Muestra a un compañero en tu cronología de Immich para incluir sus fotos';
 

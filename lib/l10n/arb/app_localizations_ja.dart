@@ -69581,6 +69581,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => '、';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください';
 

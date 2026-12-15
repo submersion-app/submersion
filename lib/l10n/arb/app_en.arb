@@ -41830,6 +41830,8 @@
   "@settings_immich_partners_title": {"description": "Switch on the Immich settings page: whether scans include photos from partners who share their whole Immich library with the diver"},
   "settings_immich_partners_subtitle": "From {names}",
   "@settings_immich_partners_subtitle": {"description": "Subtitle of the partners switch naming the partners whose photos are included, as a comma-separated list", "placeholders": {"names": {"type": "String", "example": "Ana, Ben"}}},
+  "settings_immich_partners_listSeparator": ", ",
+  "@settings_immich_partners_listSeparator": {"description": "Separator between the partner names listed in the partners switch subtitle: a comma and a space in English, the language's own list separator elsewhere"},
   "settings_immich_partners_noneInTimeline": "Show a partner in your Immich timeline to include their photos",
   "@settings_immich_partners_noneInTimeline": {"description": "Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos"},
   "media_immich_openInImmich": "Open in Immich",

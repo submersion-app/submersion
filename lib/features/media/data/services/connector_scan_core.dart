@@ -59,6 +59,72 @@ typedef ConnectorDivePlacement = ({
 /// A capture-time query span.
 typedef ConnectorScanSpan = ({DateTime start, DateTime end});
 
+/// A dive's match window, and where its dive stood in the list given.
+typedef _DiveWindow = ({
+  int index,
+  DateTime start,
+  DateTime end,
+  DiveBounds bounds,
+});
+
+/// Dive bounds indexed by the start of each one's match window (entry -
+/// preBuffer to exit + postBuffer), so an asset is matched against the few
+/// dives whose window can hold it. Matched against every dive, a scan of a
+/// whole logbook tests each asset against thousands of dives on the UI
+/// isolate, and freezes it.
+class _DivesNear {
+  _DivesNear(List<DiveBounds> bounds)
+    : _byStart = [
+        for (var i = 0; i < bounds.length; i++)
+          (
+            index: i,
+            start: bounds[i].entryTime.subtract(DivePhotoMatcher.preBuffer),
+            end: bounds[i].exitTime.add(DivePhotoMatcher.postBuffer),
+            bounds: bounds[i],
+          ),
+      ]..sort((a, b) => a.start.compareTo(b.start)) {
+    for (final window in _byStart) {
+      final length = window.end.difference(window.start);
+      if (length > _longest) _longest = length;
+    }
+  }
+
+  final List<_DiveWindow> _byStart;
+
+  /// The longest window: one holding a time starts no earlier than this
+  /// before it.
+  Duration _longest = Duration.zero;
+
+  /// The dives whose window holds [t] (both ends in, as the matcher's), in
+  /// the order they were given, so the matcher breaks ties as it would
+  /// over every dive.
+  List<DiveBounds> around(DateTime t) {
+    final from = t.subtract(_longest);
+    // The first window starting no earlier than [from].
+    var low = 0;
+    var high = _byStart.length;
+    while (low < high) {
+      final middle = (low + high) >> 1;
+      if (_byStart[middle].start.isBefore(from)) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    final holding = <_DiveWindow>[];
+    for (var i = low; i < _byStart.length; i++) {
+      final window = _byStart[i];
+      // Sorted by start: none after this one starts by [t].
+      if (window.start.isAfter(t)) break;
+      if (!window.end.isBefore(t)) holding.add(window);
+    }
+    if (holding.length > 1) {
+      holding.sort((a, b) => a.index.compareTo(b.index));
+    }
+    return [for (final window in holding) window.bounds];
+  }
+}
+
 /// The source-independent half of a connector scan: dive windows,
 /// matching, dedup, and the rows and suggestions a match becomes.
 ///
@@ -158,6 +224,7 @@ class ConnectorScanCore {
     final suggested = skipSuggested
         ? await _mediaRepository.getPendingSuggestionRemoteAssetIds()
         : const <String>{};
+    final near = _DivesNear(bounds);
     final seenThisScan = <String>{};
     final matched = <(ConnectorAsset, TimestampMatch)>[];
     for (final asset in assets) {
@@ -174,7 +241,7 @@ class ConnectorScanCore {
       }
       matched.add((
         asset,
-        _matcher.matchTimestamp(takenAt: takenAt, dives: bounds),
+        _matcher.matchTimestamp(takenAt: takenAt, dives: near.around(takenAt)),
       ));
     }
     return matched;

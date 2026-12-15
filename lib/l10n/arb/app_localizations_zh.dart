@@ -68033,6 +68033,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => '、';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       '在 Immich 时间线中显示某位伙伴，即可包含其照片';
 

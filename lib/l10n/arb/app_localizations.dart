@@ -112769,6 +112769,12 @@ abstract class AppLocalizations {
   /// **'From {names}'**
   String settings_immich_partners_subtitle(String names);
 
+  /// Separator between the partner names listed in the partners switch subtitle: a comma and a space in English, the language's own list separator elsewhere
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get settings_immich_partners_listSeparator;
+
   /// Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos
   ///
   /// In en, this message translates to:

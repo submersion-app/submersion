@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "上次自动检查失败",
   "settings_immich_partners_title": "包含伙伴的照片",
   "settings_immich_partners_subtitle": "来自 {names}",
+  "settings_immich_partners_listSeparator": "、",
   "settings_immich_partners_noneInTimeline": "在 Immich 时间线中显示某位伙伴，即可包含其照片",
   "navTrack_detail_menuExportOriginalFiles": "导出原始文件",
   "tracks_import_fromNavConsole": "从导航控制台下载",

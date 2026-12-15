@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "החיפוש האוטומטי האחרון נכשל",
   "settings_immich_partners_title": "לכלול תמונות של שותפים",
   "settings_immich_partners_subtitle": "מאת {names}",
+  "settings_immich_partners_listSeparator": ", ",
   "settings_immich_partners_noneInTimeline": "הצג שותף בציר הזמן שלך ב-Immich כדי לכלול את התמונות שלו",
   "navTrack_detail_menuExportOriginalFiles": "ייצוא הקבצים המקוריים",
   "tracks_import_fromNavConsole": "הורדה מקונסולת ניווט",

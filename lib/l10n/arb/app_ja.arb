@@ -20841,6 +20841,7 @@
   "settings_immich_autoPoll_failed": "前回の自動確認に失敗しました",
   "settings_immich_partners_title": "パートナーの写真を含める",
   "settings_immich_partners_subtitle": "{names} から",
+  "settings_immich_partners_listSeparator": "、",
   "settings_immich_partners_noneInTimeline": "パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください",
   "navTrack_detail_menuExportOriginalFiles": "元のファイルをエクスポート",
   "tracks_import_fromNavConsole": "ナビゲーションコンソールからダウンロード",

@@ -20967,6 +20967,7 @@
   "settings_immich_autoPoll_failed": "Die letzte automatische Suche ist fehlgeschlagen",
   "settings_immich_partners_title": "Fotos von Partnern einbeziehen",
   "settings_immich_partners_subtitle": "Von {names}",
+  "settings_immich_partners_listSeparator": ", ",
   "settings_immich_partners_noneInTimeline": "Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen",
   "navTrack_detail_menuExportOriginalFiles": "Originaldateien exportieren",
   "tracks_import_fromNavConsole": "Von einer Navigationskonsole herunterladen",

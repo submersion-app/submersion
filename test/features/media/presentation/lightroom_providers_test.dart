@@ -167,4 +167,18 @@ void main() {
     expect(lightroomWebUrlOf(lightroom, row('gone-immich')), isNull);
     expect(lightroomWebUrlOf(null, row('lr')), isNull);
   });
+
+  // Only an unlocked dive's suggestions row reads it: kept after, it would
+  // read every linked asset again at each media change anywhere.
+  test('the linked asset ids go once nothing watches them', () async {
+    final watching = container.listen(
+      connectorLinkedAssetIdsProvider,
+      (_, _) {},
+    );
+    await container.read(connectorLinkedAssetIdsProvider.future);
+    watching.close();
+    await container.pump();
+
+    expect(container.exists(connectorLinkedAssetIdsProvider), isFalse);
+  });
 }

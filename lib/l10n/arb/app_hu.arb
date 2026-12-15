@@ -20842,6 +20842,7 @@
   "settings_immich_autoPoll_failed": "Az utolsó automatikus keresés sikertelen volt",
   "settings_immich_partners_title": "Partnerek fotóinak bevonása",
   "settings_immich_partners_subtitle": "Tőlük: {names}",
+  "settings_immich_partners_listSeparator": ", ",
   "settings_immich_partners_noneInTimeline": "Jeleníts meg egy partnert az Immich idővonaladon, hogy a fotói bekerüljenek",
   "navTrack_detail_menuExportOriginalFiles": "Eredeti fájlok exportálása",
   "tracks_import_fromNavConsole": "Letöltés navigációs konzolról",

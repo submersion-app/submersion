@@ -72163,6 +72163,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
   String get settings_immich_partners_noneInTimeline =>
       'Toon een partner in je Immich-tijdlijn om diens foto\'s mee te nemen';
 
