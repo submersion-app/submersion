@@ -1,3 +1,5 @@
+import 'package:uuid/uuid.dart';
+
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -167,24 +169,38 @@ Future<Map<String, String>> segmentIdRenames(
   return renames;
 }
 
+/// Namespace for the ids a stored exit kept as the diver's own takes.
+///
+/// Frozen: every device must derive the same id for the same stored row, or
+/// two devices that load and save the plan write the exit twice and sync
+/// keeps both.
+const String kKeptOverheadSegmentNamespace =
+    'c3fa1594-0769-4a8a-bb98-e629a6910ac9';
+
 /// [plan] as stored, its overhead settings read whole or not ([whole]). A
 /// stored plan whose settings this build cannot read whole, as a newer build
 /// or a damaged sync can leave, cannot rebuild the exit it stores: those
-/// segments become the diver's own, under ids from [newId], and the settings
-/// are dropped, as switching them on would add a second exit (issue #5534).
-/// Rebuilt from settings read in part, or none, the next save would drop or
-/// change the way out.
+/// segments become the diver's own, under ids derived from their stored
+/// ones, and the settings are dropped, as switching them on would add a
+/// second exit (issue #5534). Rebuilt from settings read in part, or none,
+/// the next save would drop or change the way out.
 domain.DivePlan withStoredOverheadCacheKept(
   domain.DivePlan plan, {
   required bool whole,
-  required String Function() newId,
 }) {
   if (whole || !plan.segments.any(isOverheadGeneratedSegment)) return plan;
   return plan.copyWith(
     clearOverhead: true,
     segments: [
       for (final s in plan.segments)
-        isOverheadGeneratedSegment(s) ? s.copyWith(id: newId()) : s,
+        isOverheadGeneratedSegment(s)
+            ? s.copyWith(
+                id: const Uuid().v5(
+                  kKeptOverheadSegmentNamespace,
+                  'submersion:kept-overhead-segment:${s.id}',
+                ),
+              )
+            : s,
     ],
   );
 }

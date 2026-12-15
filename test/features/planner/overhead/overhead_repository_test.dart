@@ -99,6 +99,11 @@ void main() {
       'with an unreadable passage current',
       '{"enabled":true,"entrance":{"current":"5"}}',
     ),
+    (
+      'with a marker that has no id',
+      '{"enabled":true,"markers":[{"after":"a-main","kind":"junction",'
+          '"label":"T1"}]}',
+    ),
   ]) {
     test('stored settings $name keep the stored exit', () async {
       final saved = _cavePlan('a');
@@ -124,6 +129,19 @@ void main() {
       );
     });
   }
+
+  test('a kept exit has the same ids on every load', () async {
+    // Two devices that load and save it must write the same rows, or sync
+    // keeps both and the plan swims its exit twice.
+    await plans.savePlan(_cavePlan('a'));
+    await db.customStatement(
+      'UPDATE dive_plans SET overhead_json = NULL WHERE id = ?',
+      ['a'],
+    );
+    final first = (await plans.getPlan('a'))!;
+    final second = (await plans.getPlan('a'))!;
+    expect(second.segments.map((s) => s.id), first.segments.map((s) => s.id));
+  });
 
   test('stored settings read whole keep the exit generated', () async {
     await plans.savePlan(_cavePlan('a'));

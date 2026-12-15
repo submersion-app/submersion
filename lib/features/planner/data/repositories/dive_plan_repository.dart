@@ -1133,7 +1133,6 @@ class DivePlanRepository {
         gearProvenance: gearProvenance,
       ),
       whole: storedOverheadIsWhole(row.overheadJson),
-      newId: _uuid.v4,
     );
   }
 

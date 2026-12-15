@@ -434,9 +434,14 @@ class PlanOverhead extends Equatable {
 /// skips what it cannot read; a plan that also stores the exit generated
 /// from these settings keeps that exit rather than trust a route read in
 /// part.
+///
+/// A plan file's markers get fresh ids on import, so [idsStored] false
+/// accepts a marker without one; a stored marker keeps its own and must
+/// carry it.
 bool overheadMapIsWhole(
   Object? raw, {
   required bool Function(Object? after) placed,
+  bool idsStored = false,
 }) {
   if (raw is! Map || raw['enabled'] is! bool) return false;
   final pace = raw['pace'];
@@ -452,7 +457,11 @@ bool overheadMapIsWhole(
         entry is Map &&
         placed(entry['after']) &&
         _passageIsWhole(entry['next']) &&
-        RouteMarker.tryFromJson({...entry, 'id': 'check', 'after': 'check'}) !=
+        RouteMarker.tryFromJson({
+              ...entry,
+              if (!idsStored) 'id': 'check',
+              'after': 'check',
+            }) !=
             null,
   );
 }
@@ -475,6 +484,7 @@ bool storedOverheadIsWhole(String? json) {
     return overheadMapIsWhole(
       jsonDecode(json),
       placed: (after) => after is String && after.isNotEmpty,
+      idsStored: true,
     );
   } on FormatException {
     return false;
