@@ -24,6 +24,8 @@ void main() {
     final choices = <SpeciesCoverChoice?>[];
     await pumpPictures(
       tester,
+      // The assertions read English text.
+      locale: const Locale('en'),
       Scaffold(
         body: Builder(
           builder: (context) => TextButton(

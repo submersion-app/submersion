@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
@@ -69,6 +71,7 @@ void main() {
     tagging: tagging,
     covers: covers,
     enqueueUpload: enqueued.add,
+    deviceId: SyncRepository().getDeviceId,
   );
 
   setUp(() async {
@@ -196,6 +199,10 @@ void main() {
     final existing = await media.createMedia(
       row(platformAssetId: 'iphone-1', retain: true),
     );
+    // Kept on the iPhone, so the iPhone is its origin.
+    await (db.update(db.media)..where((t) => t.id.equals(existing.id))).write(
+      const MediaCompanion(originDeviceId: Value('iphone')),
+    );
     final before = await mediaCount();
 
     final id = await adopter.adopt(
@@ -241,6 +248,58 @@ void main() {
       throwsStateError,
     );
     expect((await covers.coversFor('d1'))['s1']!.mediaId, prior.id);
+    // The new picture is kept but never queued: it is not a cover.
+    expect(enqueued, isEmpty);
+  });
+
+  group('useTile', () {
+    test('a kept photo chosen from the strip is queued', () async {
+      final kept = await media.createMedia(
+        row(platformAssetId: 'k1', retain: true),
+      );
+
+      await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
+
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, kept.id);
+      expect(enqueued, [kept.id]);
+    });
+
+    test(
+      'a crop keeps its identification and a dive photo is not queued',
+      () async {
+        await insertTestDive(
+          id: 'dive1',
+          at: DateTime(2020, 5, 1),
+          diverId: 'd1',
+        );
+        final onDive = await media.createMedia(
+          row(platformAssetId: 'd1p', diveId: 'dive1'),
+        );
+
+        await adopter.useTile(
+          diverId: 'd1',
+          speciesId: 's1',
+          mediaId: onDive.id,
+          identificationId: 'i9',
+        );
+
+        expect((await covers.coversFor('d1'))['s1']!.identificationId, 'i9');
+        expect(enqueued, isEmpty);
+      },
+    );
+
+    test("another device's kept photo is not queued here", () async {
+      final theirs = await media.createMedia(
+        row(platformAssetId: 'k2', retain: true),
+      );
+      await (db.update(db.media)..where((t) => t.id.equals(theirs.id))).write(
+        const MediaCompanion(originDeviceId: Value('other-device')),
+      );
+
+      await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: theirs.id);
+
+      expect(enqueued, isEmpty);
+    });
   });
 
   group('findUnplacedMatch', () {

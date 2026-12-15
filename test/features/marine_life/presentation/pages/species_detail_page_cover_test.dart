@@ -40,6 +40,15 @@ class _Covers extends SpeciesCoverRepository {
 /// Records the pictures it was asked to adopt.
 class _Adopter implements SpeciesCoverAdopter {
   final adopted = <String>[];
+  final tiles = <Object>[];
+
+  @override
+  Future<void> useTile({
+    required String diverId,
+    required String speciesId,
+    required String mediaId,
+    String? identificationId,
+  }) async => tiles.add((diverId, speciesId, mediaId, identificationId));
 
   @override
   Future<String> adopt({
@@ -119,7 +128,8 @@ void main() {
       tester,
       find.byKey(const ValueKey('species_cover_sheet_tile_good')),
     );
-    expect(covers.calls, [('set', 'd1', 'manta', 'good', null)]);
+    expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
+    expect(covers.calls, isEmpty);
   });
 
   testWidgets('Let the app choose clears the cover', (tester) async {

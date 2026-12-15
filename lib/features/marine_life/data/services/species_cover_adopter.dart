@@ -24,13 +24,15 @@ class SpeciesCoverAdopter {
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
+    required Future<String> Function() deviceId,
   }) : _imports = imports,
        _media = media,
        _matcher = matcher,
        _linked = linkedGalleryAssets,
        _tagging = tagging,
        _covers = covers,
-       _enqueueUpload = enqueueUpload;
+       _enqueueUpload = enqueueUpload,
+       _deviceId = deviceId;
 
   final MediaImportService _imports;
   final MediaRepository _media;
@@ -42,6 +44,7 @@ class SpeciesCoverAdopter {
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
+  final Future<String> Function() _deviceId;
   final _log = LoggerService.forClass(SpeciesCoverAdopter);
 
   /// Makes [asset] the cover of [speciesId] for [diverId] and returns its
@@ -74,9 +77,7 @@ class SpeciesCoverAdopter {
         speciesId: speciesId,
         mediaId: mediaId,
       );
-      // A new row was queued by the import, and a row on the diver's
-      // records was eligible already; only a kept row is newly eligible.
-      if (kept != null) _enqueueUpload(mediaId);
+      await _queueIfNewlyEligible(mediaId);
       return mediaId;
     } catch (e, stackTrace) {
       _log.error(
@@ -88,8 +89,44 @@ class SpeciesCoverAdopter {
     }
   }
 
+  /// Makes one of the species' own pictures the cover (a crop when
+  /// [identificationId] is set), and queues it for upload when that makes
+  /// it newly eligible: a photo kept with no place (issue #5771).
+  Future<void> useTile({
+    required String diverId,
+    required String speciesId,
+    required String mediaId,
+    String? identificationId,
+  }) async {
+    await _covers.setCover(
+      diverId: diverId,
+      speciesId: speciesId,
+      mediaId: mediaId,
+      identificationId: identificationId,
+    );
+    await _queueIfNewlyEligible(mediaId);
+  }
+
+  /// Queues [mediaId] when being a cover is what makes it uploadable: on no
+  /// record of the logbook, not copied yet, and made on this device. A row
+  /// on a dive or site was eligible already; another device's row is that
+  /// device's to upload, as `MediaRepository` decides for backfill.
+  Future<void> _queueIfNewlyEligible(String mediaId) async {
+    final item = await _media.getMediaById(mediaId);
+    if (item == null || item.owners.isNotEmpty) return;
+    if (item.remoteUploadedAt != null) return;
+    final origin = item.originDeviceId;
+    if (origin != null && origin != await _deviceId()) return;
+    _enqueueUpload(mediaId);
+  }
+
   Future<String> _importKept(AssetInfo asset) async {
-    final result = await _imports.importPhotosUnplaced(selectedAssets: [asset]);
+    // Queued only once it is the cover: until then it is not uploadable,
+    // and a failed tag or cover write must upload nothing.
+    final result = await _imports.importPhotosUnplaced(
+      selectedAssets: [asset],
+      queueUploads: false,
+    );
     if (result.failures.isNotEmpty) {
       throw StateError(result.failures.values.first);
     }
@@ -97,7 +134,6 @@ class SpeciesCoverAdopter {
     if (result.linked.isNotEmpty) return result.linked.single;
     // Skipped as a picture already kept with no place, under the asset id
     // of the device that kept it (#885): the row this device knows it by.
-    // That device holds the file and uploads it, so nothing is queued here.
     if (asset.filePath == null || asset.filePath!.isEmpty) {
       for (final row in await _media.getGalleryLinksUnplaced()) {
         if ((await _linked.idsOnThisDevice([row])).contains(asset.id)) {

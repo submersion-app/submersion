@@ -236,12 +236,14 @@ mixin _SpeciesDetailPageLayout
       case CoverFromTile(:final mediaId, :final identificationId):
         await saveWithFeedback(
           context,
-          () => covers.setCover(
-            diverId: diverId,
-            speciesId: speciesId,
-            mediaId: mediaId,
-            identificationId: identificationId,
-          ),
+          () => ref
+              .read(speciesCoverAdopterProvider)
+              .useTile(
+                diverId: diverId,
+                speciesId: speciesId,
+                mediaId: mediaId,
+                identificationId: identificationId,
+              ),
         );
       case CoverAutomatic():
         await saveWithFeedback(
@@ -307,12 +309,15 @@ mixin _SpeciesDetailPageLayout
         if (diverId == null) return;
         saveWithFeedback(
           context,
-          () => covers.setCover(
-            diverId: diverId,
-            speciesId: speciesId,
-            mediaId: mediaId,
-            identificationId: identificationId,
-          ),
+          // As the sheet's tiles: a photo kept with no place is queued.
+          () => ref
+              .read(speciesCoverAdopterProvider)
+              .useTile(
+                diverId: diverId,
+                speciesId: speciesId,
+                mediaId: mediaId,
+                identificationId: identificationId,
+              ),
         );
       },
       onClearCover: () {
