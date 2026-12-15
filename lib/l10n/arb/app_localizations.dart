@@ -93828,6 +93828,12 @@ abstract class AppLocalizations {
   /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
   String speciesReview_taggedInDives(int species, int dives);
 
+  /// No description provided for @speciesReview_suggestedInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String speciesReview_suggestedInDives(int species, int dives);
+
   /// No description provided for @speciesReview_onPhotos.
   ///
   /// In en, this message translates to:
@@ -94018,6 +94024,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes to all dives'**
   String get speciesReview_yesToAllDives;
+
+  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all'**
+  String get speciesReview_noToAll;
+
+  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all dives'**
+  String get speciesReview_noToAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
