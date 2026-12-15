@@ -174,6 +174,59 @@ void main() {
     expect(tester.widget<TextButton>(noToAll).onPressed, isNotNull);
   });
 
+  testWidgets('on the whole log, a dive\'s Yes to all answers that dive\'s '
+      'suggestions only', (tester) async {
+    saver = _Saver();
+    ReviewRow rowIn(String diveId, String key, String mediaId) => ReviewRow(
+      key: key,
+      candidate: suggestion.top.candidate,
+      items: [
+        ReviewItem(
+          media: testMediaItem(id: mediaId, diveId: diveId),
+          suggestion: suggestion,
+          score: 0.71,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      await mediaTestApp(
+        overrides: [
+          speciesReviewProvider(const LogReviewScope()).overrideWith(
+            (ref) async => [
+              ReviewGroup(
+                kind: ReviewGroupKind.dive,
+                diveId: 'd1',
+                diveNumber: 1,
+                tagged: const [],
+                suggested: [rowIn('d1', 'g:1', 'b')],
+              ),
+              ReviewGroup(
+                kind: ReviewGroupKind.dive,
+                diveId: 'd2',
+                diveNumber: 2,
+                tagged: const [],
+                suggested: [rowIn('d2', 'g:2', 'c')],
+              ),
+            ],
+          ),
+          speciesReviewSaverProvider.overrideWithValue(saver),
+          recordedNearbyListProvider.overrideWith((ref, request) async => null),
+        ],
+        home: const SpeciesReviewPage(scope: LogReviewScope()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(yesToAll);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final edits = saver.saved.single;
+    expect(edits.decisionFor('g:1', 'b'), ReviewDecision.add);
+    expect(edits.decisionFor('g:2', 'c'), isNull);
+  });
+
   group('at any width', () {
     Future<void> at(WidgetTester tester, double width, Locale locale) async {
       tester.view.devicePixelRatio = 1.0;
