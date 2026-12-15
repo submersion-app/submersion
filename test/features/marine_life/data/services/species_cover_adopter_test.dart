@@ -1,0 +1,218 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/enrichment_service.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
+import 'package:submersion/features/media/data/services/media_import_service.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+
+import '../../../../helpers/test_database.dart';
+import '../../../media/data/repositories/species_photo_fixtures.dart';
+
+/// Tags as the real service does, or fails when asked to.
+class _Tagging extends SpeciesTaggingService {
+  _Tagging()
+    : super(
+        tags: MediaSpeciesRepository(),
+        media: MediaRepository(),
+        species: SpeciesRepository(),
+      );
+
+  bool fail = false;
+
+  @override
+  Future<MediaSpeciesTag> tagPhoto({
+    required String mediaId,
+    required String speciesId,
+  }) {
+    if (fail) throw StateError('tagging failed');
+    return super.tagPhoto(mediaId: mediaId, speciesId: speciesId);
+  }
+}
+
+/// Picking a picture from outside the app to stand for a species (issue
+/// #5771).
+void main() {
+  late AppDatabase db;
+  late MediaRepository media;
+  late SpeciesCoverRepository covers;
+  late _Tagging tagging;
+  late List<String> enqueued;
+  late SpeciesCoverAdopter adopter;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    media = MediaRepository();
+    covers = SpeciesCoverRepository();
+    tagging = _Tagging();
+    enqueued = [];
+    await insertTestDiver('d1');
+    await insertTestSpecies(id: 's1', name: 'Manta');
+    adopter = SpeciesCoverAdopter(
+      imports: MediaImportService(
+        mediaRepository: media,
+        enrichmentService: const EnrichmentService(),
+        onMediaCreated: enqueued.add,
+        linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
+      ),
+      media: media,
+      matcher: ExistingMediaMatcher(db),
+      tagging: tagging,
+      covers: covers,
+      enqueueUpload: enqueued.add,
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  AssetInfo galleryAsset(String id) => AssetInfo(
+    id: id,
+    type: AssetType.image,
+    createDateTime: DateTime(2020, 5, 1),
+    width: 4000,
+    height: 3000,
+    filename: '$id.jpg',
+  );
+
+  AssetInfo fileAsset(String path) => AssetInfo(
+    id: 'desktop-key',
+    type: AssetType.image,
+    createDateTime: DateTime(2020, 5, 1),
+    width: 4000,
+    height: 3000,
+    filename: 'manta.jpg',
+    filePath: path,
+  );
+
+  MediaItem row({
+    String? platformAssetId,
+    String? localPath,
+    String? diveId,
+    bool retain = false,
+  }) => MediaItem(
+    id: '',
+    mediaType: MediaType.photo,
+    sourceType: localPath != null
+        ? MediaSourceType.localFile
+        : MediaSourceType.platformGallery,
+    platformAssetId: platformAssetId,
+    localPath: localPath,
+    diveId: diveId,
+    retainInLibrary: retain,
+    takenAt: DateTime(2020, 5, 1),
+    createdAt: DateTime(2020, 5, 1),
+    updatedAt: DateTime(2020, 5, 1),
+  );
+
+  Future<int> mediaCount() async => (await db.select(db.media).get()).length;
+
+  test(
+    'a new picture is kept with no place, tagged and made the cover',
+    () async {
+      final id = await adopter.adopt(
+        diverId: 'd1',
+        speciesId: 's1',
+        asset: galleryAsset('stock-1'),
+      );
+
+      final saved = await media.getMediaById(id);
+      expect(saved!.retainInLibrary, isTrue);
+      expect(saved.platformAssetId, 'stock-1');
+      expect(await MediaSpeciesRepository().findTag(id, 's1'), isNotNull);
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, id);
+      expect(enqueued, [id]);
+    },
+  );
+
+  test("a picture already on the diver's dive is reused", () async {
+    await insertTestDive(id: 'dive1', at: DateTime(2020, 5, 1), diverId: 'd1');
+    final existing = await media.createMedia(
+      row(platformAssetId: 'reef-1', diveId: 'dive1'),
+    );
+    final before = await mediaCount();
+
+    final id = await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: galleryAsset('reef-1'),
+    );
+
+    expect(id, existing.id);
+    expect(await mediaCount(), before);
+    expect((await covers.coversFor('d1'))['s1']!.mediaId, existing.id);
+    expect(enqueued, [existing.id]);
+  });
+
+  test('a picture already kept with no place is reused', () async {
+    final existing = await media.createMedia(
+      row(localPath: '/pictures/manta.jpg', retain: true),
+    );
+    final before = await mediaCount();
+
+    final id = await adopter.adopt(
+      diverId: 'd1',
+      speciesId: 's1',
+      asset: fileAsset('/pictures/manta.jpg'),
+    );
+
+    expect(id, existing.id);
+    expect(await mediaCount(), before);
+    expect(enqueued, [existing.id]);
+  });
+
+  test('when tagging fails the cover is unchanged', () async {
+    final prior = await media.createMedia(
+      row(platformAssetId: 'old', retain: true),
+    );
+    await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: prior.id);
+    tagging.fail = true;
+
+    await expectLater(
+      adopter.adopt(
+        diverId: 'd1',
+        speciesId: 's1',
+        asset: galleryAsset('stock-2'),
+      ),
+      throwsStateError,
+    );
+    expect((await covers.coversFor('d1'))['s1']!.mediaId, prior.id);
+  });
+
+  group('findUnplacedMatch', () {
+    test('ignores a row with an owner', () async {
+      await insertTestDive(
+        id: 'dive1',
+        at: DateTime(2020, 5, 1),
+        diverId: 'd1',
+      );
+      await media.createMedia(row(platformAssetId: 'a1', diveId: 'dive1'));
+
+      expect(await media.findUnplacedMatch(platformAssetId: 'a1'), isNull);
+    });
+
+    test('returns null with no identity', () async {
+      await media.createMedia(row(platformAssetId: 'a2', retain: true));
+
+      expect(await media.findUnplacedMatch(platformAssetId: ' '), isNull);
+      expect(await media.findUnplacedMatch(), isNull);
+    });
+
+    test('finds a kept row by either identity', () async {
+      final byAsset = await media.createMedia(
+        row(platformAssetId: 'a3', retain: true),
+      );
+      final byPath = await media.createMedia(
+        row(localPath: '/p/x.jpg', retain: true),
+      );
+
+      expect(await media.findUnplacedMatch(platformAssetId: 'a3'), byAsset.id);
+      expect(await media.findUnplacedMatch(localPath: '/p/x.jpg'), byPath.id);
+    });
+  });
+}

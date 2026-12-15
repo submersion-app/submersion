@@ -1957,6 +1957,33 @@ class MediaRepository {
     }
   }
 
+  /// The oldest live row kept with no place (`retain_in_library`, no owner)
+  /// that is the same picture as [platformAssetId] or [localPath], or null
+  /// (issue #5771). With neither identity there is nothing to match.
+  Future<String?> findUnplacedMatch({
+    String? platformAssetId,
+    String? localPath,
+  }) async {
+    final identities = <(String, String)>[
+      if (platformAssetId?.trim() case final v? when v.isNotEmpty)
+        ('platform_asset_id', v),
+      if (localPath?.trim() case final v? when v.isNotEmpty) ('local_path', v),
+    ];
+    if (identities.isEmpty) return null;
+    final same = identities.map((i) => '${i.$1} = ?').join(' OR ');
+    final row = await _db
+        .customSelect(
+          'SELECT id FROM media '
+          'WHERE ($same) '
+          'AND retain_in_library = 1 '
+          'AND NOT ${MediaOwnerLinkRepository.hasAnyOwnerSql()} '
+          'ORDER BY created_at, id LIMIT 1',
+          variables: [for (final i in identities) Variable.withString(i.$2)],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('id');
+  }
+
   /// Get GPS coordinates from media attached to a dive.
   ///
   /// Returns a list of (latitude, longitude, takenAt) tuples from photos
