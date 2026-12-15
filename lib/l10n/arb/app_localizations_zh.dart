@@ -45757,6 +45757,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value（主要，同一时段）';
+  }
+
+  @override
   String dataQuality_msg_sourceValueNamed(String value, String source) {
     return '$value（$source）';
   }

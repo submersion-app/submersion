@@ -49374,6 +49374,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (أساسي، المقطع نفسه)';
+  }
+
+  @override
   String dataQuality_msg_sourceValueNamed(String value, String source) {
     return '$value ($source)';
   }

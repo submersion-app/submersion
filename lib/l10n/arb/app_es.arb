@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "Las fuentes no coinciden en la duración de la inmersión: {primary} frente a {source}",
   "dataQuality_msg_sourceTemp": "Las fuentes no coinciden en la temperatura del agua: {primary} frente a {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (principal)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (principal, mismo tramo)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "Desplazar la hora {offset}",
   "dataQuality_repairLabel_shiftImport": "Desplazar todas las inmersiones de esta importación",

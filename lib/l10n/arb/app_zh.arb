@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "各来源对潜水时长存在分歧：{primary} 对 {source}",
   "dataQuality_msg_sourceTemp": "各来源对水温存在分歧：{primary} 对 {source}",
   "dataQuality_msg_sourceValuePrimary": "{value}（主要）",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value}（主要，同一时段）",
   "dataQuality_msg_sourceValueNamed": "{value}（{source}）",
   "dataQuality_repairLabel_shiftTime": "将时间平移 {offset}",
   "dataQuality_repairLabel_shiftImport": "平移此次导入的所有潜水",

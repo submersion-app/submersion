@@ -48684,6 +48684,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (principal, mismo tramo)';
+  }
+
+  @override
   String dataQuality_msg_sourceValueNamed(String value, String source) {
     return '$value ($source)';
   }

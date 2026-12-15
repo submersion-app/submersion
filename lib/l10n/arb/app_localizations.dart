@@ -75668,6 +75668,12 @@ abstract class AppLocalizations {
   /// **'{value} (primary)'**
   String dataQuality_msg_sourceValuePrimary(String value);
 
+  /// The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary, same stretch)'**
+  String dataQuality_msg_sourceValuePrimaryWindow(String value);
+
   /// A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.
   ///
   /// In en, this message translates to:

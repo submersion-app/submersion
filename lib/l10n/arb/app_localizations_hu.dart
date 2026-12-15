@@ -48371,6 +48371,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (elsődleges, ugyanazon a szakaszon)';
+  }
+
+  @override
   String dataQuality_msg_sourceValueNamed(String value, String source) {
     return '$value ($source)';
   }

@@ -45,20 +45,22 @@ class SourceConflictDetector extends QualityDetector {
       final recorded =
           s.sourceFormat == 'dive_computer' ||
           (ctx.sourceSamples[s.id]?.isNotEmpty ?? false);
-      final window = recorded ? _windowWithin(primary, s) : null;
+      final window = recorded
+          ? _windowWithin(primary, s, placed: ctx.sourceSamples[s.id])
+          : null;
       // The samples are the primary series'. A reference that is only the
       // longest source may run on another clock, so its depth within the
       // window is unknown and the depth goes unjudged; its maximum would
-      // report every shallow part of a long session.
+      // report every shallow part of a long session. So does a window the
+      // primary's trace holds no sample of (a logbook primary without a
+      // profile): its whole-dive maximum says nothing about that stretch.
       final double? pd;
       if (window == null) {
         pd = primary.maxDepth;
       } else if (!primary.isPrimary) {
         pd = null;
       } else {
-        pd =
-            _maxDepthBetween(ctx.primarySamples, window.from, window.to) ??
-            primary.maxDepth;
+        pd = _maxDepthBetween(ctx.primarySamples, window.from, window.to);
       }
       final sd = s.maxDepth;
       if (pd != null && sd != null && pd > 0) {
@@ -77,6 +79,10 @@ class SourceConflictDetector extends QualityDetector {
               severity: QualitySeverity.warning,
               params: {
                 'sourceId': s.id,
+                if (!primary.isPrimary) 'referenceIsPrimary': false,
+                // Within the source's window, the primary's depth is its
+                // deepest over that stretch, not the dive's maximum.
+                if (window != null) 'primaryWindowed': true,
                 'primaryMaxDepth': pd,
                 'sourceMaxDepth': sd,
                 'depthRatio': ratio,
@@ -105,6 +111,7 @@ class SourceConflictDetector extends QualityDetector {
             severity: QualitySeverity.info,
             params: {
               'sourceId': s.id,
+              if (!primary.isPrimary) 'referenceIsPrimary': false,
               'primarySeconds': pdur,
               'sourceSeconds': sdur,
             },
@@ -123,7 +130,12 @@ class SourceConflictDetector extends QualityDetector {
             discriminator: 'temp:${s.id}',
             computerId: s.computerId,
             severity: QualitySeverity.info,
-            params: {'sourceId': s.id, 'primaryTempC': pt, 'sourceTempC': st},
+            params: {
+              'sourceId': s.id,
+              if (!primary.isPrimary) 'referenceIsPrimary': false,
+              'primaryTempC': pt,
+              'sourceTempC': st,
+            },
           ),
         );
       }
@@ -156,26 +168,37 @@ class SourceConflictDetector extends QualityDetector {
   /// [primary]'s own (with [QualityThresholds.sourceWindowSlackSeconds] of
   /// slack either side) and is shorter by more than the duration tolerance;
   /// null when either has no known times or [s] is not partial.
+  ///
+  /// [placed] is [s]'s own trace where the dive places it on the primary's
+  /// timeline. A consolidation corrects a computer's wrong clock there, so a
+  /// trace that spans time is the window; the entry times, which keep the
+  /// clock's error, are read only without one.
   static ({int from, int to})? _windowWithin(
     DiveDataSource primary,
-    DiveDataSource s,
-  ) {
-    final pEntry = primary.entryTime;
-    final sEntry = s.entryTime;
+    DiveDataSource s, {
+    List<QualitySample>? placed,
+  }) {
     final pLength = _lengthOf(primary);
-    final sLength = _lengthOf(s);
-    if (pEntry == null ||
-        sEntry == null ||
-        pLength == null ||
-        sLength == null ||
-        pLength <= 0) {
-      return null;
+    if (pLength == null || pLength <= 0) return null;
+    final int from;
+    final int sLength;
+    if (placed != null &&
+        placed.length >= 2 &&
+        placed.last.t > placed.first.t) {
+      from = placed.first.t;
+      sLength = placed.last.t - placed.first.t;
+    } else {
+      final pEntry = primary.entryTime;
+      final sEntry = s.entryTime;
+      final length = _lengthOf(s);
+      if (pEntry == null || sEntry == null || length == null) return null;
+      from = sEntry.difference(pEntry).inSeconds;
+      sLength = length;
     }
     if (pLength - sLength <=
         pLength * QualityThresholds.sourceDurationDiffFraction) {
       return null;
     }
-    final from = sEntry.difference(pEntry).inSeconds;
     final to = from + sLength;
     const slack = QualityThresholds.sourceWindowSlackSeconds;
     if (from < -slack || to > pLength + slack) return null;

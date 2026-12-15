@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "تختلف المصادر حول مدة الغوصة: {primary} مقابل {source}",
   "dataQuality_msg_sourceTemp": "تختلف المصادر حول درجة حرارة الماء: {primary} مقابل {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (أساسي)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (أساسي، المقطع نفسه)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "إزاحة الوقت بمقدار {offset}",
   "dataQuality_repairLabel_shiftImport": "إزاحة كل الغوصات من هذا الاستيراد",

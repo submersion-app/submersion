@@ -386,6 +386,19 @@ void main() {
     expect(found.single.serialToCarry, isNull);
   });
 
+  // A Shearwater file keeps its serial as hex text; the download's row
+  // holds the uppercase hex the computer shows.
+  test(
+    'a carried Shearwater serial takes the form a download stores',
+    () async {
+      await insertSource('dl', isPrimary: true, raw: true);
+      await insertProfile('dl');
+      await insertSource('file', serial: 'a1b2c3d4');
+      final found = await preview([await seedFinding('file')]);
+      expect(found.single.serialToCarry, 'A1B2C3D4');
+    },
+  );
+
   test('only open source conflict findings are candidates', () {
     QualityFinding f(String detector, QualityStatus status) => QualityFinding(
       id: '$detector-$status',

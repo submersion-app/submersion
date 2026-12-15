@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "Les sources divergent sur la durée de la plongée : {primary} contre {source}",
   "dataQuality_msg_sourceTemp": "Les sources divergent sur la température de l'eau : {primary} contre {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (principale)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (principale, même portion)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "Décaler l'heure de {offset}",
   "dataQuality_repairLabel_shiftImport": "Décaler toutes les plongées de cet import",

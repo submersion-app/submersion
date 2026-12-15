@@ -14628,6 +14628,7 @@
   "dataQuality_msg_sourceDuration": "ソース間でダイブ時間が一致しません：{primary}と{source}",
   "dataQuality_msg_sourceTemp": "ソース間で水温が一致しません：{primary}と{source}",
   "dataQuality_msg_sourceValuePrimary": "{value}（プライマリ）",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value}（プライマリ、同じ区間）",
   "dataQuality_msg_sourceValueNamed": "{value}（{source}）",
   "dataQuality_repairLabel_shiftTime": "時刻を{offset}ずらす",
   "dataQuality_repairLabel_shiftImport": "このインポートのダイブをすべてずらす",

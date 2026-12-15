@@ -259,9 +259,18 @@ QualityFindingMessage buildFindingMessage(
     case 'source_conflict':
       // With the source's name known, each value says whose it is, so the
       // diver can tell the plausible side at a glance (issue #4574).
-      String primary(String value) => sourceName == null
-          ? value
-          : l10n.dataQuality_msg_sourceValuePrimary(value);
+      // A reference that is only the longest source (no source is marked
+      // primary) is not called primary. A depth read within a partial
+      // recording's window is the primary's over that stretch only.
+      String primary(String value) {
+        if (sourceName == null || p['referenceIsPrimary'] == false) {
+          return value;
+        }
+        return p['primaryWindowed'] == true
+            ? l10n.dataQuality_msg_sourceValuePrimaryWindow(value)
+            : l10n.dataQuality_msg_sourceValuePrimary(value);
+      }
+
       String other(String value) => sourceName == null
           ? value
           : l10n.dataQuality_msg_sourceValueNamed(value, sourceName);

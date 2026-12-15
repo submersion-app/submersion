@@ -48553,6 +48553,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (primär, gleicher Abschnitt)';
+  }
+
+  @override
   String dataQuality_msg_sourceValueNamed(String value, String source) {
     return '$value ($source)';
   }

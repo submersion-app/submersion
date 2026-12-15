@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "A források nem egyeznek a merülés időtartamában: {primary} vs. {source}",
   "dataQuality_msg_sourceTemp": "A források nem egyeznek a vízhőmérsékletben: {primary} vs. {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (elsődleges)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (elsődleges, ugyanazon a szakaszon)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "Idő eltolása ennyivel: {offset}",
   "dataQuality_repairLabel_shiftImport": "Az import összes merülésének eltolása",

@@ -31,9 +31,11 @@ source count and serials compared before and after.
 rule the dive's own timeline uses, instead of the first cylinder by order.
 Rejected: a new heuristic of their own, which would disagree with the timeline.
 
-**Copied series.** Two near-identical series on cylinders of different gases
-(beyond half a percentage point) with no shared transmitter are a copied
-series, not a duplicate cylinder. The repair removes the copy from the cylinder
+**Copied series.** Two near-identical series on one computer's cylinders of
+different gases (beyond half a percentage point) with no shared transmitter
+are a copied series, not a duplicate cylinder. Tanks of two computers stay a
+duplicate cylinder whatever their gases: two computers paired to one
+transmitter each log the cylinder on the gas they were set to. The repair removes the copy from the cylinder
 it does not belong to, chosen by which cylinder's recorded start and end
 pressures lie closer to the series, compared on the endpoints both record.
 When neither is closer by 10 bar, both removals are offered. Removing the

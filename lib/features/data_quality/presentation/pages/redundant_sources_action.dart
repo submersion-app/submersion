@@ -47,6 +47,25 @@ Future<void> runRemoveRedundantSources(
   WidgetRef ref, {
   required List<QualityFinding> shown,
 }) async {
+  // The preview reads every candidate dive before anything is shown, so a
+  // second tap meanwhile would start a second run over the same sources.
+  if (_redundantSourcesRunning) return;
+  _redundantSourcesRunning = true;
+  try {
+    await _runRemoveRedundantSources(context, ref, shown: shown);
+  } finally {
+    _redundantSourcesRunning = false;
+  }
+}
+
+/// Whether a cleanup run is between its tap and its result.
+var _redundantSourcesRunning = false;
+
+Future<void> _runRemoveRedundantSources(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<QualityFinding> shown,
+}) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final container = ProviderScope.containerOf(context, listen: false);

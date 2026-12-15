@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "המקורות חלוקים לגבי משך הצלילה: {primary} מול {source}",
   "dataQuality_msg_sourceTemp": "המקורות חלוקים לגבי טמפרטורת המים: {primary} מול {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (ראשי)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (ראשי, אותו קטע)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "הסטת הזמן ב-{offset}",
   "dataQuality_repairLabel_shiftImport": "הסטת כל הצלילות מייבוא זה",

@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'package:submersion/features/data_quality/domain/detectors/missing_gas_switches.dart';
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
@@ -69,14 +71,16 @@ class MissingGasSwitchDetector extends QualityDetector {
     ];
     // A restart after a pause hides the cylinder breathed in between, whose
     // gas is unknown, so it is never one gas.
+    // Judged on the spread of all the mixes, so the verdict does not hang
+    // on which cylinder comes first: 31.6% and 32.4% are two gases however
+    // they are listed, as the tank assignment check reads them.
+    double spread(Iterable<double> values) =>
+        values.isEmpty ? 0 : values.max - values.min;
     final oneGas =
         missed.deep.isEmpty &&
         missed.unplaced == null &&
-        mixes.every(
-          (m) =>
-              (m.o2 - mixes.first.o2).abs() <= 0.5 &&
-              (m.he - mixes.first.he).abs() <= 0.5,
-        );
+        spread(mixes.map((m) => m.o2)) <= 0.5 &&
+        spread(mixes.map((m) => m.he)) <= 0.5;
     return [
       make(
         ctx,

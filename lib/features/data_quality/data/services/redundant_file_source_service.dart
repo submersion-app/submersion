@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/computer_serial_identity.dart';
+import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -197,7 +198,39 @@ class RedundantFileSourceService {
   }
 }
 
-/// The rows of one dive the redundancy rules read.
+/// The columns of one data source the redundancy rules read: never its raw
+/// download, only whether it has one.
+class _SourceRow {
+  const _SourceRow({
+    required this.id,
+    required this.diveId,
+    required this.isPrimary,
+    required this.hasRawData,
+    required this.computerId,
+    required this.computerModel,
+    required this.computerSerial,
+    required this.sourceFormat,
+    required this.sourceFileName,
+    required this.sourceFileFormat,
+    required this.importedFileId,
+  });
+
+  final String id;
+  final String diveId;
+  final bool isPrimary;
+  final bool hasRawData;
+  final String? computerId;
+  final String? computerModel;
+  final String? computerSerial;
+  final String? sourceFormat;
+  final String? sourceFileName;
+  final String? sourceFileFormat;
+  final String? importedFileId;
+}
+
+/// The rows of one dive the redundancy rules read. Only ids and owners are
+/// selected: the sample and raw-data blobs of a candidate dive are never
+/// loaded, in the preview or inside each removal's transaction.
 class _DiveRows {
   _DiveRows({
     required this.sources,
@@ -208,7 +241,7 @@ class _DiveRows {
     required this.switchComputerIds,
   });
 
-  final List<DiveDataSourcesData> sources;
+  final List<_SourceRow> sources;
   final Set<String?> profileSourceIds;
   final Set<String?> tankSourceIds;
   final Set<String?> pressureSourceIds;
@@ -216,51 +249,96 @@ class _DiveRows {
   final Set<String?> switchComputerIds;
 
   static Future<_DiveRows> load(AppDatabase db, String diveId) async {
-    final sources = await (db.select(
-      db.diveDataSources,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    final profiles = await (db.select(
-      db.diveProfileSeries,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    final tanks = await (db.select(
-      db.diveTanks,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    final pressures = await (db.select(
-      db.tankPressureSeries,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    final events = await (db.select(
-      db.diveProfileEvents,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    final switches = await (db.select(
-      db.gasSwitches,
-    )..where((t) => t.diveId.equals(diveId))).get();
+    final ds = db.diveDataSources;
+    final hasRaw = ds.rawData.isNotNull();
+    final sourceRows =
+        await (db.selectOnly(ds)
+              ..addColumns([
+                ds.id,
+                ds.diveId,
+                ds.isPrimary,
+                hasRaw,
+                ds.computerId,
+                ds.computerModel,
+                ds.computerSerial,
+                ds.sourceFormat,
+                ds.sourceFileName,
+                ds.sourceFileFormat,
+                ds.importedFileId,
+              ])
+              ..where(ds.diveId.equals(diveId)))
+            .get();
+    Future<Set<String?>> column<T extends Table>(
+      TableInfo<T, dynamic> table,
+      GeneratedColumn<String> owner,
+      GeneratedColumn<String> dive,
+    ) async => {
+      for (final row
+          in await (db.selectOnly(table)
+                ..addColumns([owner])
+                ..where(dive.equals(diveId)))
+              .get())
+        row.read(owner),
+    };
+    final profiles = db.diveProfileSeries;
+    final tanks = db.diveTanks;
+    final pressures = db.tankPressureSeries;
+    final events = db.diveProfileEvents;
+    final switches = db.gasSwitches;
     return _DiveRows(
-      sources: sources,
-      profileSourceIds: {for (final r in profiles) r.sourceId},
-      tankSourceIds: {for (final r in tanks) r.sourceId},
-      pressureSourceIds: {for (final r in pressures) r.sourceId},
-      eventComputerIds: {for (final r in events) r.computerId},
-      switchComputerIds: {for (final r in switches) r.computerId},
+      sources: [
+        for (final r in sourceRows)
+          _SourceRow(
+            id: r.read(ds.id)!,
+            diveId: r.read(ds.diveId)!,
+            isPrimary: r.read(ds.isPrimary) ?? false,
+            hasRawData: r.read(hasRaw) ?? false,
+            computerId: r.read(ds.computerId),
+            computerModel: r.read(ds.computerModel),
+            computerSerial: r.read(ds.computerSerial),
+            sourceFormat: r.read(ds.sourceFormat),
+            sourceFileName: r.read(ds.sourceFileName),
+            sourceFileFormat: r.read(ds.sourceFileFormat),
+            importedFileId: r.read(ds.importedFileId),
+          ),
+      ],
+      profileSourceIds: await column(
+        profiles,
+        profiles.sourceId,
+        profiles.diveId,
+      ),
+      tankSourceIds: await column(tanks, tanks.sourceId, tanks.diveId),
+      pressureSourceIds: await column(
+        pressures,
+        pressures.sourceId,
+        pressures.diveId,
+      ),
+      eventComputerIds: await column(events, events.computerId, events.diveId),
+      switchComputerIds: await column(
+        switches,
+        switches.computerId,
+        switches.diveId,
+      ),
     );
   }
 
-  static String _model(String? model) =>
-      (model ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-
-  /// Whether [a] and [b] name one model: alike, or one adds a vendor to the
-  /// other, as a download's "Shearwater Perdix 2" or "Heinrichs Weikamp
-  /// OSTC 3" beside a file's "Perdix 2" or "OSTC 3". The bare name must hold
-  /// a letter, so a lone "2" matches nothing.
-  static bool _sameModel(String a, String b) {
-    if (a == b) return true;
-    final (bare, full) = a.length < b.length ? (a, b) : (b, a);
-    return RegExp('[a-z]').hasMatch(bare) && full.endsWith(' $bare');
+  /// Whether [a] and [b] name one model, by the shared rule
+  /// ([sameComputerModel]: alike, or one adds a vendor, as a download's
+  /// "Shearwater Perdix 2" or "Heinrichs Weikamp OSTC 3" beside a file's
+  /// "Perdix 2" or "OSTC 3"). The shorter name must also hold a letter, so a
+  /// lone "2" matches nothing.
+  static bool _sameModel(String? a, String? b) {
+    if (!sameComputerModel(a, b)) return false;
+    final left = normalizeComputerIdentityPart(a);
+    final right = normalizeComputerIdentityPart(b);
+    final bare = left.length < right.length ? left : right;
+    return RegExp('[a-z]').hasMatch(bare);
   }
 
   /// Whether [s] came from an imported logbook file: a manual entry, a
   /// HealthKit sample set or a download restored from a backup without its
   /// raw data is not one.
-  static bool _fromFile(DiveDataSourcesData s) {
+  static bool _fromFile(_SourceRow s) {
     if (s.sourceFormat == 'dive_computer') return false;
     if (s.importedFileId != null || !_blank(s.sourceFileName)) return true;
     final format = s.sourceFileFormat;
@@ -269,16 +347,26 @@ class _DiveRows {
 
   static bool _blank(String? s) => s == null || s.trim().isEmpty;
 
+  /// A file's [serial] in the form a download of [model] stores it, for the
+  /// download's row: a Shearwater's as the uppercase hex the computer shows
+  /// ([canonicalDownloadedSerial]). A file keeps a Shearwater serial as hex
+  /// text, so eight hex characters are uppercased and never read as the
+  /// decimal a download reports; any other serial is kept as written.
+  static String? _asDownloadSerial(String? serial, String? model) {
+    if (serial == null) return null;
+    if (isShearwaterFamily(model: model) &&
+        RegExp(r'^[0-9a-fA-F]{8}$').hasMatch(serial)) {
+      return serial.toUpperCase();
+    }
+    return serial;
+  }
+
   RedundantFileSource? redundant(String sourceId, List<String> findingIds) {
     final file = sources.where((s) => s.id == sourceId).firstOrNull;
-    if (file == null ||
-        file.isPrimary ||
-        file.rawData != null ||
-        !_fromFile(file)) {
+    if (file == null || file.isPrimary || file.hasRawData || !_fromFile(file)) {
       return null;
     }
-    final model = _model(file.computerModel);
-    if (model.isEmpty) return null;
+    if (normalizeComputerIdentityPart(file.computerModel).isEmpty) return null;
     if (profileSourceIds.contains(file.id) ||
         tankSourceIds.contains(file.id) ||
         pressureSourceIds.contains(file.id)) {
@@ -291,7 +379,7 @@ class _DiveRows {
         ? null
         : file.computerSerial!.trim();
     // A Shearwater's serial is hex in a file and decimal in a download.
-    bool sameSerial(DiveDataSourcesData s) => computerSerialsMatch(
+    bool sameSerial(_SourceRow s) => computerSerialsMatch(
       serial,
       s.computerSerial,
       shearwater: shearwaterPair(
@@ -303,12 +391,12 @@ class _DiveRows {
         .where(
           (s) =>
               s.id != file.id &&
-              s.rawData != null &&
-              _sameModel(_model(s.computerModel), model) &&
+              s.hasRawData &&
+              _sameModel(s.computerModel, file.computerModel) &&
               profileSourceIds.contains(s.id),
         )
         .toList();
-    final DiveDataSourcesData? kept;
+    final _SourceRow? kept;
     if (serial == null) {
       kept = downloads.firstOrNull;
     } else if (downloads.firstWhereOrNull(sameSerial) case final own?) {
@@ -334,7 +422,9 @@ class _DiveRows {
       sourceId: file.id,
       keptSourceId: kept.id,
       findingIds: findingIds,
-      serialToCarry: _blank(kept.computerSerial) ? serial : null,
+      serialToCarry: _blank(kept.computerSerial)
+          ? _asDownloadSerial(serial, kept.computerModel)
+          : null,
     );
   }
 }

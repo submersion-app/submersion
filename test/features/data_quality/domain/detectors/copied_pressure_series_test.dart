@@ -1,0 +1,185 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    as domain;
+import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+
+import '../../helpers/quality_test_helpers.dart';
+
+domain.DiveTank tank({
+  String id = 't1',
+  double o2 = 21.0,
+  int order = 0,
+  TankRole role = TankRole.backGas,
+}) => domain.DiveTank(
+  id: id,
+  volume: 12,
+  gasMix: domain.GasMix(o2: o2),
+  order: order,
+  role: role,
+);
+
+GasSwitch sw({required String id, required int t, required String tankId}) =>
+    GasSwitch(
+      id: id,
+      diveId: 'd1',
+      timestamp: t,
+      tankId: tankId,
+      createdAt: DateTime.utc(2026, 7, 1),
+    );
+
+/// Issues #5607 and #5608: the tank assignment check's start gas and its
+/// copied series.
+void main() {
+  const det = TankAssignmentDetector();
+
+  test('v5 retires the findings of the old start gas and twin rule', () {
+    expect(det.version, 5);
+  });
+
+  // Issue #5608: an older import attached one transmitter's series to the
+  // diluent and the oxygen cylinder of a CCR dive. Both cylinders are real,
+  // so the finding names a copied series, not a duplicate cylinder.
+  group('copied series across different gases', () {
+    final series = [
+      for (var t = 0; t <= 1200; t += 10)
+        QualityPressureSample(t: t, bar: 200 - t * 0.03),
+    ];
+    final shifted = [
+      for (final s in series) QualityPressureSample(t: s.t + 20, bar: s.bar),
+    ];
+    domain.DiveTank loopTank(
+      String id,
+      double o2,
+      TankRole role, {
+      double? start,
+      double? end,
+    }) => domain.DiveTank(
+      id: id,
+      gasMix: domain.GasMix(o2: o2),
+      role: role,
+      startPressure: start,
+      endPressure: end,
+    );
+
+    test('is reported as copied, with the gases of both cylinders', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            loopTank('dil', 21, TankRole.diluent),
+            loopTank('oxy', 100, TankRole.oxygenSupply),
+          ],
+        ),
+        pressures: {'dil': series, 'oxy': shifted},
+      );
+      final f = det.detect(ctx).single;
+      expect(f.params['copiedSeries'], isTrue);
+      expect(f.params['o2PercentA'], 21.0);
+      expect(f.params['o2PercentB'], 100.0);
+      expect(f.params.containsKey('keepTankId'), isFalse);
+    });
+
+    test('names the cylinder whose record matches the series', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            loopTank('dil', 21, TankRole.diluent, start: 190, end: 150),
+            loopTank('oxy', 100, TankRole.oxygenSupply, start: 200, end: 164),
+          ],
+        ),
+        pressures: {'dil': series, 'oxy': shifted},
+      );
+      expect(det.detect(ctx).single.params['keepTankId'], 'oxy');
+    });
+
+    test('a cylinder recording fewer values does not look closer for '
+        'it', () {
+      // The series runs 200 to 164. The diluent records only a start of
+      // 200; the oxygen records 206 and 170. Compared on the start alone,
+      // they are 6 bar apart: no owner is named.
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            loopTank('dil', 21, TankRole.diluent, start: 200),
+            loopTank('oxy', 100, TankRole.oxygenSupply, start: 206, end: 170),
+          ],
+        ),
+        pressures: {'dil': series, 'oxy': shifted},
+      );
+      expect(det.detect(ctx).single.params.containsKey('keepTankId'), isFalse);
+    });
+
+    test('cylinders on the same gas stay a duplicate cylinder', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'a'),
+            tank(id: 'b', order: 1),
+          ],
+        ),
+        pressures: {'a': series, 'b': series},
+      );
+      expect(
+        det.detect(ctx).single.params.containsKey('copiedSeries'),
+        isFalse,
+      );
+    });
+  });
+
+  test('the idle check starts on the back gas, not the first by order', () {
+    // Issue #5607: the deco bottle sorts first, the twinset is breathed
+    // from the start and switched off at 1200 s. Its drop before the
+    // switch is consumption, not a drop while idle.
+    final tanks = [
+      tank(id: 'deco', o2: 50, role: TankRole.deco),
+      tank(id: 'twin', order: 1, role: TankRole.twinSet),
+    ];
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: tanks),
+      pressures: {
+        'twin': [
+          const QualityPressureSample(t: 0, bar: 200),
+          const QualityPressureSample(t: 600, bar: 160),
+          const QualityPressureSample(t: 1200, bar: 120),
+          const QualityPressureSample(t: 2400, bar: 120),
+        ],
+      },
+      gasSwitches: [sw(id: 'gs1', t: 1200, tankId: 'deco')],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  // Two computers paired to one transmitter each log the cylinder on the gas
+  // they were set to: a backup left on air beside a nitrox primary is still
+  // one cylinder listed twice, so the duplicate-cylinder repair stays.
+  test('twin tanks of two computers on different gases stay a duplicate '
+      'cylinder', () {
+    final series = [
+      for (var t = 0; t <= 1200; t += 10)
+        QualityPressureSample(t: t, bar: 200 - t * 0.03),
+    ];
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          const domain.DiveTank(
+            id: 'perdix',
+            gasMix: domain.GasMix(o2: 32),
+            computerId: 'pc-perdix',
+          ),
+          const domain.DiveTank(
+            id: 'teric',
+            gasMix: domain.GasMix(o2: 21),
+            order: 1,
+            computerId: 'pc-teric',
+          ),
+        ],
+      ),
+      pressures: {'perdix': series, 'teric': series},
+    );
+    final f = det.detect(ctx).single;
+    expect(f.params.containsKey('copiedSeries'), isFalse);
+    expect(f.params.containsKey('keepTankId'), isFalse);
+  });
+}

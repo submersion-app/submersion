@@ -20,7 +20,8 @@ class TankAssignmentDetector extends QualityDetector {
   String get id => 'tank_assignment';
   // v4: an Avelo Hydrotank's purge is no drop on an inactive tank (#4657).
   // v5: the idle check starts on the back gas by role (#5607), and a curve
-  // shared by cylinders on different gases is a copied series (#5608).
+  // shared by one computer's cylinders on different gases is a copied
+  // series (#5608).
   @override
   int get version => 5;
   @override
@@ -64,8 +65,14 @@ class TankAssignmentDetector extends QualityDetector {
         // and end match the series is the one it belongs to.
         final tankA = tanksById[tankIds[i]]!;
         final tankB = tanksById[tankIds[j]]!;
+        // Two computers paired to one transmitter each log the cylinder on
+        // the gas they were set to, and a backup is often left on another
+        // mix: tanks of different computers are one cylinder listed twice
+        // whatever their gases, so only one computer's tanks can hold a copy.
         final copiedSeries =
-            !sameTransmitter && _differentGas(tankA.gasMix, tankB.gasMix);
+            !sameTransmitter &&
+            tankA.computerId == tankB.computerId &&
+            _differentGas(tankA.gasMix, tankB.gasMix);
         final keepTankId = copiedSeries
             ? _ownerByRecord(
                 tankA,

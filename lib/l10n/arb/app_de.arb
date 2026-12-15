@@ -14441,6 +14441,7 @@
   "dataQuality_msg_sourceDuration": "Quellen widersprechen sich bei der Tauchzeit: {primary} vs. {source}",
   "dataQuality_msg_sourceTemp": "Quellen widersprechen sich bei der Wassertemperatur: {primary} vs. {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (primär)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (primär, gleicher Abschnitt)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "Zeit um {offset} verschieben",
   "dataQuality_repairLabel_shiftImport": "Alle Tauchgänge aus diesem Import verschieben",

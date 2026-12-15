@@ -14264,6 +14264,7 @@
   "dataQuality_msg_sourceDuration": "As fontes divergem sobre a duração do mergulho: {primary} vs. {source}",
   "dataQuality_msg_sourceTemp": "As fontes divergem sobre a temperatura da água: {primary} vs. {source}",
   "dataQuality_msg_sourceValuePrimary": "{value} (principal)",
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (principal, mesmo trecho)",
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "dataQuality_repairLabel_shiftTime": "Deslocar a hora em {offset}",
   "dataQuality_repairLabel_shiftImport": "Deslocar todos os mergulhos desta importação",

@@ -29963,6 +29963,15 @@
       }
     }
   },
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (primary, same stretch)",
+  "@dataQuality_msg_sourceValuePrimaryWindow": {
+    "description": "The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_msg_sourceValueNamed": "{value} ({source})",
   "@dataQuality_msg_sourceValueNamed": {
     "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
