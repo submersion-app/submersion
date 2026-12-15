@@ -58909,6 +58909,23 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species מינים מוצעים',
+      one: 'מין מוצע אחד',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '־$dives צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0 ב$_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59075,6 +59092,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get speciesReview_noToAll => 'לא לכולם';
+
+  @override
+  String get speciesReview_noToAllDives => 'לא לכל הצלילות';
 
   @override
   String speciesReview_more(int count) {

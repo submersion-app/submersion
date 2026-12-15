@@ -142,7 +142,8 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             : ListView(
                 padding: const EdgeInsets.only(bottom: Spacing.s24),
                 children: [
-                  ?_confirmEveryDive(context, groups),
+                  ?_acrossDives(context, groups, tagged: true),
+                  ?_acrossDives(context, groups, tagged: false),
                   for (final group in groups) ..._group(context, group),
                 ],
               ),
@@ -232,45 +233,59 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     _edits.value = edits;
   }
 
-  /// One Yes to all over every dive, on top, where the app tagged species
-  /// in more than one dive. Each dive keeps its own in its section.
-  Widget? _confirmEveryDive(BuildContext context, List<ReviewGroup> groups) {
-    final withTags = [
+  /// One answer over every dive, on top, where the app tagged ([tagged])
+  /// or suggests species in more than one dive: Yes to all for its tags,
+  /// Yes or No to all for its suggestions (issue #5762). Each dive keeps
+  /// its own in its sections.
+  Widget? _acrossDives(
+    BuildContext context,
+    List<ReviewGroup> groups, {
+    required bool tagged,
+  }) {
+    List<ReviewRow> rowsOf(ReviewGroup group) =>
+        tagged ? group.tagged : group.suggested;
+    final dives = [
       for (final group in groups)
-        if (group.tagged.isNotEmpty) group,
+        if (rowsOf(group).isNotEmpty) group,
     ];
-    if (withTags.length < 2) return null;
-    final rows = [for (final group in withTags) ...group.tagged];
+    if (dives.length < 2) return null;
+    final rows = [for (final group in dives) ...rowsOf(group)];
+    final settled = rows.every(_edits.value.isRowSettled);
+    // A species on several dives is one species: a row's key names its
+    // species the same way in every group.
+    final species = {for (final row in rows) row.key}.length;
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Spacing.s16,
-        Spacing.s12,
-        Spacing.s8,
-        0,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              // A species tagged on several dives is one species: a row's
-              // key names its species the same way in every group.
-              l10n.speciesReview_taggedInDives(
-                {for (final row in rows) row.key}.length,
-                withTags.length,
+    TextButton answer(String key, String label, {required bool keep}) =>
+        TextButton(
+          key: ValueKey(key),
+          onPressed: settled ? null : () => _decide(rows, keep: keep),
+          child: Text(label),
+        );
+    return SpeciesReviewSectionHeading(
+      summary: true,
+      title: tagged
+          ? l10n.speciesReview_taggedInDives(species, dives.length)
+          : l10n.speciesReview_suggestedInDives(species, dives.length),
+      actions: tagged
+          ? [
+              answer(
+                'species_review_confirm_all_dives',
+                l10n.speciesReview_yesToAllDives,
+                keep: true,
               ),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-          TextButton(
-            key: const ValueKey('species_review_confirm_all_dives'),
-            onPressed: rows.every(_edits.value.isRowSettled)
-                ? null
-                : () => _decide(rows, keep: true),
-            child: Text(l10n.speciesReview_yesToAllDives),
-          ),
-        ],
-      ),
+            ]
+          : [
+              answer(
+                'species_review_add_all_dives',
+                l10n.speciesReview_yesToAllDives,
+                keep: true,
+              ),
+              answer(
+                'species_review_dismiss_all_dives',
+                l10n.speciesReview_noToAllDives,
+                keep: false,
+              ),
+            ],
     );
   }
 

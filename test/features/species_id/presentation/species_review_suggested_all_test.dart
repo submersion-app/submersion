@@ -100,6 +100,53 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  ReviewRow rowIn(String diveId, String key, String mediaId) => ReviewRow(
+    key: key,
+    candidate: suggestion.top.candidate,
+    items: [
+      ReviewItem(
+        media: testMediaItem(id: mediaId, diveId: diveId),
+        suggestion: suggestion,
+        score: 0.71,
+      ),
+    ],
+  );
+
+  ReviewGroup diveOf(
+    String diveId,
+    int number, {
+    List<ReviewRow> tagged = const [],
+    List<ReviewRow> suggested = const [],
+  }) => ReviewGroup(
+    kind: ReviewGroupKind.dive,
+    diveId: diveId,
+    diveNumber: number,
+    tagged: tagged,
+    suggested: suggested,
+  );
+
+  Future<void> pumpLog(
+    WidgetTester tester,
+    List<ReviewGroup> groups, {
+    Locale locale = const Locale('en'),
+  }) async {
+    saver = _Saver();
+    await tester.pumpWidget(
+      await mediaTestApp(
+        locale: locale,
+        overrides: [
+          speciesReviewProvider(
+            const LogReviewScope(),
+          ).overrideWith((ref) async => groups),
+          speciesReviewSaverProvider.overrideWithValue(saver),
+          recordedNearbyListProvider.overrideWith((ref, request) async => null),
+        ],
+        home: const SpeciesReviewPage(scope: LogReviewScope()),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   final heading = find.byKey(
     const ValueKey('species_review_suggested_heading_d1'),
   );
@@ -176,46 +223,10 @@ void main() {
 
   testWidgets('on the whole log, a dive\'s Yes to all answers that dive\'s '
       'suggestions only', (tester) async {
-    saver = _Saver();
-    ReviewRow rowIn(String diveId, String key, String mediaId) => ReviewRow(
-      key: key,
-      candidate: suggestion.top.candidate,
-      items: [
-        ReviewItem(
-          media: testMediaItem(id: mediaId, diveId: diveId),
-          suggestion: suggestion,
-          score: 0.71,
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      await mediaTestApp(
-        overrides: [
-          speciesReviewProvider(const LogReviewScope()).overrideWith(
-            (ref) async => [
-              ReviewGroup(
-                kind: ReviewGroupKind.dive,
-                diveId: 'd1',
-                diveNumber: 1,
-                tagged: const [],
-                suggested: [rowIn('d1', 'g:1', 'b')],
-              ),
-              ReviewGroup(
-                kind: ReviewGroupKind.dive,
-                diveId: 'd2',
-                diveNumber: 2,
-                tagged: const [],
-                suggested: [rowIn('d2', 'g:2', 'c')],
-              ),
-            ],
-          ),
-          speciesReviewSaverProvider.overrideWithValue(saver),
-          recordedNearbyListProvider.overrideWith((ref, request) async => null),
-        ],
-        home: const SpeciesReviewPage(scope: LogReviewScope()),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpLog(tester, [
+      diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+      diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
+    ]);
 
     await tester.tap(yesToAll);
     await tester.pumpAndSettle();
@@ -225,6 +236,144 @@ void main() {
     final edits = saver.saved.single;
     expect(edits.decisionFor('g:1', 'b'), ReviewDecision.add);
     expect(edits.decisionFor('g:2', 'c'), isNull);
+  });
+
+  group('over several dives, one answer on top for every suggestion', () {
+    final addAllDives = find.byKey(
+      const ValueKey('species_review_add_all_dives'),
+    );
+    final dismissAllDives = find.byKey(
+      const ValueKey('species_review_dismiss_all_dives'),
+    );
+    final twoDives = [
+      diveOf('d1', 1, tagged: [tagRow], suggested: [rowIn('d1', 'g:1', 'b')]),
+      diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
+    ];
+
+    testWidgets('it says how many species in how many dives', (tester) async {
+      await pumpLog(tester, twoDives);
+
+      expect(find.text('2 suggested species in 2 dives'), findsOneWidget);
+      expect(find.text('Yes to all dives'), findsOneWidget);
+      expect(find.text('No to all dives'), findsOneWidget);
+    });
+
+    testWidgets('a species suggested on several dives counts once', (
+      tester,
+    ) async {
+      await pumpLog(tester, [
+        diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+        diveOf('d2', 2, suggested: [rowIn('d2', 'g:1', 'c')]),
+      ]);
+
+      expect(find.text('1 suggested species in 2 dives'), findsOneWidget);
+    });
+
+    testWidgets('Yes to all dives adds every dive\'s suggestions and leaves '
+        'the app\'s tags unanswered', (tester) async {
+      await pumpLog(tester, twoDives);
+
+      await tester.tap(addAllDives);
+      await tester.pumpAndSettle();
+      expect(saver.saved, isEmpty);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('g:1', 'b'), ReviewDecision.add);
+      expect(edits.decisionFor('g:2', 'c'), ReviewDecision.add);
+      expect(edits.decisionFor('s:sp1', 'a'), isNull);
+    });
+
+    testWidgets('No to all dives dismisses the rest, keeps an earlier '
+        'answer, and then has nothing left to do', (tester) async {
+      await pumpLog(tester, twoDives);
+
+      await tester.tap(find.byKey(const ValueKey('species_review_keep_g:1')));
+      await tester.pumpAndSettle();
+      await tester.tap(dismissAllDives);
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<TextButton>(addAllDives).onPressed, isNull);
+      expect(tester.widget<TextButton>(dismissAllDives).onPressed, isNull);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('g:1', 'b'), ReviewDecision.add);
+      expect(edits.decisionFor('g:2', 'c'), ReviewDecision.dismiss);
+    });
+
+    testWidgets('it sits on top, after the tags\' Yes to all dives', (
+      tester,
+    ) async {
+      await pumpLog(tester, [
+        diveOf('d1', 1, tagged: [tagRow], suggested: [rowIn('d1', 'g:1', 'b')]),
+        diveOf(
+          'd2',
+          2,
+          tagged: [
+            ReviewRow(
+              key: 's:sp2',
+              species: const Species(
+                id: 'sp2',
+                commonName: 'Fish sp2',
+                category: SpeciesCategory.fish,
+              ),
+              items: [
+                ReviewItem(
+                  media: testMediaItem(id: 'e', diveId: 'd2'),
+                  tag: MediaSpeciesTag(
+                    id: 't-e',
+                    mediaId: 'e',
+                    speciesId: 'sp2',
+                    createdAt: DateTime.utc(2026),
+                    unconfirmed: true,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          suggested: [rowIn('d2', 'g:2', 'c')],
+        ),
+      ]);
+
+      final tagsOnTop = find.byKey(
+        const ValueKey('species_review_confirm_all_dives'),
+      );
+      expect(
+        tester.getTopLeft(addAllDives).dy,
+        greaterThan(tester.getTopLeft(tagsOnTop).dy),
+      );
+      expect(
+        tester.getTopLeft(addAllDives).dy,
+        lessThan(tester.getTopLeft(find.textContaining('Dive 1')).dy),
+      );
+    });
+
+    testWidgets('nothing on top when only one dive has suggestions', (
+      tester,
+    ) async {
+      await pumpLog(tester, [
+        diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+        diveOf('d2', 2, tagged: [tagRow]),
+      ]);
+
+      expect(addAllDives, findsNothing);
+      expect(dismissAllDives, findsNothing);
+    });
+
+    testWidgets('on a phone, in a longer language, nothing overflows', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(320, 900);
+      addTearDown(tester.view.reset);
+      await pumpLog(tester, twoDives, locale: const Locale('de'));
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getBottomRight(addAllDives).dx, lessThanOrEqualTo(320));
+      expect(tester.getBottomRight(dismissAllDives).dx, lessThanOrEqualTo(320));
+    });
   });
 
   testWidgets('each section title is a heading to a screen reader', (
