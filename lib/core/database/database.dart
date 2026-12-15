@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 445;
+  static const int currentSchemaVersion = 446;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2120,6 +2120,12 @@ class AppDatabase extends _$AppDatabase {
     // (issue #5754), each published as an edit. Data only; the floor does
     // not move. Numbered 445: open work (#5737, #5738) claims 444.
     445,
+    // v446: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Renumbered from 444, which main passed while
+    // this was open: a database at 445 would never run a rung below it.
+    // Numbered 446: main holds 445 (#5754).
+    446,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

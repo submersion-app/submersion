@@ -745,5 +745,13 @@ extension RungsFromV340 on AppDatabase {
     // #5738) claims 444.
     if (from < 445) await _repairRtfNotes();
     if (from < 445) await reportProgress();
+
+    // v446 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 444, which main passed while this was open: a database at 445 never
+    // runs a rung below it. Numbered 446: main holds 445 (#5754).
+    if (from < 446) await _assertPlanOverheadColumn();
+    if (from < 446) await reportProgress();
   }
 }

@@ -82,9 +82,7 @@ class AccountDeduplicator {
 
   Future<void> _run() async {
     final all = await _accounts.getAll();
-    final candidates = all
-        .where((a) => a.kind != AccountKind.adobeLightroom)
-        .toList();
+    final candidates = all.where((a) => !a.kind.isMediaConnector).toList();
     if (candidates.isEmpty) return;
 
     // Anchors first, so references are repointed before anything is deleted.
@@ -119,7 +117,7 @@ class AccountDeduplicator {
     final id = await _syncRepository.getSyncAccountId();
     if (id == null) return null;
     final row = await _accounts.getById(id);
-    if (row == null || row.kind == AccountKind.adobeLightroom) return null;
+    if (row == null || row.kind.isMediaConnector) return null;
     // A deterministic row is canonical for its own config: the legacy blob
     // may name another row (a switch cut short before the account was
     // persisted), and adopting onto that would overwrite a live row.
@@ -145,7 +143,7 @@ class AccountDeduplicator {
     final id = _prefs.getString(_mediaAccountIdKey);
     if (id == null) return null;
     final row = await _accounts.getById(id);
-    if (row == null || row.kind == AccountKind.adobeLightroom) return null;
+    if (row == null || row.kind.isMediaConnector) return null;
     if (isDeterministicAccountId(row.id)) return row.id;
 
     final canonical = await _canonicalIdFor(row, _mediaS3);

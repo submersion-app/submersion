@@ -1283,6 +1283,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'プロファイルのメモ';
 
   @override
+  String get settings_conflict_field_overheadJson => '閉鎖環境の計画';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';
 
   @override
@@ -30771,6 +30774,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich サーバー$nameがこのデバイスの API キーを受け付けなくなりました';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Immich サーバー$nameの写真を確認できませんでした';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -39933,6 +39946,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get divePlanner_maxDuration_limitBailoutReserve => 'ベイルアウトリザーブ';
+
+  @override
+  String get divePlanner_maxDuration_limitWorstCase => '最悪の場合';
 
   @override
   String divePlanner_maxDuration_notes(String notes) {
@@ -57591,6 +57607,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return '動画をダウンロード中（$percent）';
+  }
+
+  @override
+  String get media_labels_downloadFailed => '解析のために動画をダウンロードできませんでした';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -65321,6 +65345,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_galleryBackfill => '写真をクラウドのコピーにリンク';
 
   @override
+  String get changeLog_label_connectorPoll => 'Immich から新しい写真をリンクしました';
+
+  @override
   String get changeLog_label_mediaCleanup => '未使用のファイルを整理';
 
   @override
@@ -65942,7 +65969,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_cover_chooserTitle => 'カバー写真を選択してください';
 
   @override
-  String get media_cover_chooserEmpty => '写真を追加するとカバー写真を選べます';
+  String get media_cover_chooserEmpty => '写真や動画を追加するとカバー写真を選べます';
 
   @override
   String get media_cover_semanticLabel => 'カバー写真';
@@ -69523,6 +69550,590 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'チームのターンルールに従い、オープンサーキットでのケーブ／オーバーヘッドダイブを計画します。その根拠となるすべての数値と式を表示します。';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'ターンルール、ストレス係数、問題対処時間は、プランのコンティンジェンシーとガス設定から取得されます。チームにバディを追加してください。区間の間にジャンクションを付けると、側方通路やループを計画できます。方位や流れがわかっている通路には、それを追加してください。';
+
+  @override
+  String get plannerOverhead_enable => 'オーバーヘッドダイブとして計画';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'オーバーヘッド計画は、DPVミッションのないオープンサーキット用です';
+
+  @override
+  String get plannerOverhead_section_title => 'オーバーヘッド';
+
+  @override
+  String get plannerOverhead_team_title => 'チーム';
+
+  @override
+  String get plannerOverhead_team_you => '自分';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · バックガス $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder、開始 $start、リザーブ $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'ダイバーを追加';
+
+  @override
+  String get plannerOverhead_team_remove => 'ダイバーを削除';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'ダイバー $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'バディなし：ソロダイブとして計画されています。';
+
+  @override
+  String get plannerOverhead_buddy_title => 'ダイバー';
+
+  @override
+  String get plannerOverhead_buddy_name => '名前';
+
+  @override
+  String get plannerOverhead_buddy_sac => '作業時RMV';
+
+  @override
+  String get plannerOverhead_buddy_start => '開始圧力';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'バックガス';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'ダブルタンクとサイドマウント：両方のタンクの合計を入力してください。';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'リザーブ';
+
+  @override
+  String get plannerOverhead_entrance => '入口からの通路';
+
+  @override
+  String get plannerOverhead_heading => 'コンパス方位';
+
+  @override
+  String get plannerOverhead_current => '流れ';
+
+  @override
+  String get plannerOverhead_currentOut => '外向きに流れる';
+
+  @override
+  String get plannerOverhead_currentIn => '内向きに流れる';
+
+  @override
+  String get plannerOverhead_pace => 'チームのペース';
+
+  @override
+  String get plannerOverhead_paceHelp => '最も遅いダイバーの泳速です。通路に流れがある場合のみ使用します。';
+
+  @override
+  String get plannerOverhead_marker_add => 'ジャンクションまたはターンを追加';
+
+  @override
+  String get plannerOverhead_marker_title => 'ルートマーカー';
+
+  @override
+  String get plannerOverhead_marker_junction => 'ジャンクション';
+
+  @override
+  String get plannerOverhead_marker_turnBack => '戻る先';
+
+  @override
+  String get plannerOverhead_marker_label => 'ジャンクション名';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      '新しい名前は新しいジャンクションを示します。すでに使われている名前は、別の通路からそのジャンクションに戻ったことを意味します。';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'プランナーは、そのジャンクション以降の通路を同じ経路で泳いで戻ります。';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'このマーカーの後の通路';
+
+  @override
+  String get plannerOverhead_marker_delete => 'マーカーを削除';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return '$labelで';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return '$labelへ戻る';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => '曲がり角';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'ここで通路が分岐なしに向きを変えます。下の方位と流れはここから適用されます。';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return '曲がり角・コンパス方位 $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'このジャンクションはこの地点より前に到達しないため、マーカーは無視されます';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return '$labelへ戻るマーカーがあります';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のマーカーが$labelへ戻ります。このジャンクションがないとそこへの経路がなくなり、無視されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'それらも削除';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => '残す';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'チームは$minutes分でターンします';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'ターンルールに未到達：チームは往路の終わり、$minutes分でターンします';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule => 'ターンルール未設定：チェックは往路の終わりまで行います';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return '流れに合わせて調整：往路には使用可能ガスの$fraction';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      '最悪の場合：リザーブを上回るガス／ストレス下で自分とパートナーを脱出させるのに必要なガス。';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      '最悪の場合：リザーブを上回るガス／ストレス下で自分が脱出するのに必要なガス。';
+
+  @override
+  String get plannerOverhead_result_assumptions => '前提と式';
+
+  @override
+  String get plannerOverhead_result_noGas => 'バックガスのタンクにサイズと開始圧力を設定してください';
+
+  @override
+  String get plannerOverhead_col_diver => 'ダイバー';
+
+  @override
+  String get plannerOverhead_col_start => '開始';
+
+  @override
+  String get plannerOverhead_col_turn => 'ターン';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'ターン時';
+
+  @override
+  String get plannerOverhead_col_worstCase => '最悪の場合';
+
+  @override
+  String get plannerOverhead_status_ok => '充足';
+
+  @override
+  String get plannerOverhead_status_short => '不足';
+
+  @override
+  String get plannerOverhead_sheet_inputs => '入力';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'ターンルール：使用可能ガスの$fractionを往路に使用 (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule => 'ターンルール：なし。ルールによるターン圧力はありません';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return '流れ：復路は流れがない場合の$factor倍の時間がかかる (k) ため、往路は$fractionになります (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'ストレス係数：$factor（ストレス時RMV／作業時RMV、プランのガス設定より）';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return '問題対処時間：各地点の水深で$minutes分';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return '下限：リザーブ、$pressure。最低ガスなし：オーバーヘッドでは直接浮上できません。';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'チームのペース：$speed';
+  }
+
+  @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return '流れ：復路は流れがない場合の$factor倍の時間がかかります (k)。1以下のため、往路は$fractionのままです (f\' = f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      '流れ：ある通路の流れがチームのペース以上の速さのため、復路の時間を計算できず、kは算出されません';
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage：$direction、$speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return '通路$number（$fromから$to）';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => '脇道の終点';
+
+  @override
+  String get plannerOverhead_node_wayInEnd => '往路の終点';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage、出口ルート';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'チームは$passageで引き返します';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      '模式図です。ある通路の方位と長さが接続先の分岐点に届かないため、合うように曲げて描画しています。';
+
+  @override
+  String get plannerOverhead_sheet_divers => 'ダイバー';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name：開始 $start、下限 $floor、使用可能 U $usable、分担 A $share、ストレス時RMV $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => '式';
+
+  @override
+  String get plannerOverhead_sheet_f1 => '使用可能ガス：U = V × (P 開始 − P 下限)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => '往路の分担：A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 => 'ルールによるターン圧力：P 開始 − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 => '最初に自分の分担を使い切ったダイバーが、チームをターンさせます。';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      '最悪の場合、ターンまでのすべての地点で：下限を上回るガス ≥ ドナーと最も必要としているパートナーの脱出ガス（RMV × ストレス係数）＋問題対処時間。';
+
+  @override
+  String get plannerOverhead_sheet_f6 => '脱出：このダイブで潜った通路を通る、時間が最短の経路。';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      '流れ c とペース v の場合：距離 = 往路の時間 × (v − c)、復路の時間 = 距離 / (v + c)。';
+
+  @override
+  String get plannerOverhead_sheet_limits => '制限';
+
+  @override
+  String get plannerOverhead_sheet_l1 => '理想気体：リットル = 容量 × bar。';
+
+  @override
+  String get plannerOverhead_sheet_l2 => 'ステージ、ライン、ライトは考慮しません。';
+
+  @override
+  String get plannerOverhead_sheet_l3 => '往路と同じペースで共有します。ストレス係数が遅い泳ぎを補います。';
+
+  @override
+  String get plannerOverhead_sheet_l4 => '脱出後の浮上と減圧は他のプランと同様に計算され、ルールには含まれません。';
+
+  @override
+  String get plannerOverhead_sheet_l5 => 'プランナーはルールを推奨せず、プランを何も変更しません。';
+
+  @override
+  String get plannerOverhead_sketch_title => 'ルート図';
+
+  @override
+  String get plannerOverhead_sketch_entrance => '入口';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => '往路';
+
+  @override
+  String get plannerOverhead_sketch_exit => '出口';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'ターン';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      '模式図です。すべての通路に方位を追加すると、縮尺どおりに描画されます。';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      '×印はターン地点です。チームが引き返す地点で、遅くともターンルールで全員が脱出できるだけのガスが残る地点です。';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'このプランはターン地点を越えています。ターンルールでは、チームは×印で引き返す必要があります。';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'ルール $rule、ストレス係数 $stress、問題対処 $minutes分、理想気体';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'なし';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      '表示された入力から計算しています。ダイブの前にすべての数値を確認してください。プランナーはアドバイスをしません。';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return '$minute分での最悪の場合：リザーブを上回るのは$have、ストレス下での脱出に必要なのは$need';
+  }
+
+  @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return '$minute分での最悪の場合（ドナー：$donor、相手：$receiver）：リザーブを上回るのは$have、ストレス下での脱出に必要なのは$need';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'プランはターン地点を超えています（$turn分のうち$wayIn）';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      '流れがチームのペースと同じかそれ以上の速さです：チームは進めません';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return '最悪の場合、$needが必要な浮上に対してバックガスは$leftしか残りません';
+  }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle => 'Immich サーバーの写真と動画をダイビングにリンクします';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion は、ダイビング中に撮影された Immich サーバー上の写真と動画をリンクします。サーバーアドレスは他のデバイスと同期されます。API キーはこのデバイスにのみ保存されます。';
+
+  @override
+  String get settings_immich_serverUrl => 'サーバーアドレス';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'https:// または http:// で始まるアドレスを入力してください';
+
+  @override
+  String get settings_immich_apiKey => 'API キー';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Immich の「アカウント設定 > API キー」で、次の権限を持つキーを作成してください: asset.read, asset.view, asset.download, album.read, user.read, partner.read。';
+
+  @override
+  String get settings_immich_httpWarning => 'https を使わないと、API キーは暗号化されずに送信されます';
+
+  @override
+  String get settings_immich_save => 'テストして保存';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return '$name として Immich に接続しました';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return '$nameでサインイン中';
+  }
+
+  @override
+  String get settings_immich_error_unreachable => 'サーバーに接続できません';
+
+  @override
+  String get settings_immich_error_keyRejected => 'サーバーが API キーを受け付けませんでした';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'この Immich のバージョンは Submersion には古すぎます';
+
+  @override
+  String get settings_immich_error_badAnswer => 'このアドレスは Immich サーバーとして応答しません';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'サーバーがエラー $code を返しました';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      '選択したアルバムをどれも読み込めませんでした。「スキャンするアルバム」で確認してください。';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'すべてのダイブをスキャン';
+
+  @override
+  String get settings_immich_scan_running => 'Immichをスキャンしています…';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return 'リンク$attached件、候補$suggested件、リンク済み$skipped件';
+  }
+
+  @override
+  String get settings_immich_scan_failed => '前回のスキャンに失敗しました';
+
+  @override
+  String get media_immich_scanTooltip => 'Immichから写真をスキャン';
+
+  @override
+  String get media_scanMenu_tooltip => '写真を探す';
+
+  @override
+  String get media_immich_suggestions_title => 'Immich からの候補';
+
+  @override
+  String get settings_immich_albums_title => 'スキャンするアルバム';
+
+  @override
+  String get settings_immich_albums_all => 'タイムラインと共有アルバムすべて';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のアルバム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none => 'この Immich アカウントにはアルバムがありません。';
+
+  @override
+  String get settings_immich_autoPoll_title => '新しい写真を自動で確認';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'アプリの起動時に、過去 90 日間のダイブで撮影された写真をリンクします';
+
+  @override
+  String get settings_immich_autoPoll_failed => '前回の自動確認に失敗しました';
+
+  @override
+  String get settings_immich_partners_title => 'パートナーの写真を含める';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return '$names から';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => '、';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'パートナーの写真を含めるには、Immich のタイムラインにそのパートナーを表示してください';
+
+  @override
+  String get media_immich_openInImmich => 'Immichで開く';
 
   @override
   String get navTrack_detail_menuExportOriginalFiles => '元のファイルをエクスポート';

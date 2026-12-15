@@ -1332,6 +1332,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Notas del perfil';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Plan de entorno cerrado';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluyente también bailout';
 
@@ -32200,6 +32203,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'El servidor Immich $name ya no acepta la clave API de este dispositivo';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'No se pudieron comprobar las fotos del servidor Immich $name';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -41796,6 +41809,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get divePlanner_maxDuration_limitBailoutReserve =>
       'reserva de bailout';
+
+  @override
+  String get divePlanner_maxDuration_limitWorstCase => 'peor caso';
 
   @override
   String divePlanner_maxDuration_notes(String notes) {
@@ -60143,6 +60159,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Descargando el vídeo, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'No se pudo descargar el vídeo para analizarlo';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -68189,6 +68214,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fotos enlazadas con copias en la nube';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Fotos nuevas vinculadas desde Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Archivos sin usar eliminados';
 
   @override
@@ -68830,7 +68859,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Añade fotos para elegir una foto de portada';
+      'Añade fotos o vídeos para elegir una foto de portada';
 
   @override
   String get media_cover_semanticLabel => 'Foto de portada';
@@ -72566,6 +72595,618 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Planifica una inmersión en cueva o en entorno cerrado con circuito abierto y la regla de retorno del equipo. Se muestran todos los números y fórmulas en que se basa.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'La regla de retorno, el factor de estrés y el tiempo de resolución del problema vienen de las contingencias y los ajustes de gas del plan. Añade a tus compañeros en Equipo. Marca cruces entre los tramos para planificar galerías laterales y bucles. Añade un rumbo o una corriente a una galería donde los conozcas.';
+
+  @override
+  String get plannerOverhead_enable =>
+      'Planificar como inmersión en entorno cerrado';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'La planificación en entorno cerrado es para circuito abierto sin misión con DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'Entorno cerrado';
+
+  @override
+  String get plannerOverhead_team_title => 'Equipo';
+
+  @override
+  String get plannerOverhead_team_you => 'Tú';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · gas principal $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder desde $start, reserva $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Añadir buceador';
+
+  @override
+  String get plannerOverhead_team_remove => 'Quitar buceador';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Buceador $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Sin compañeros: se planifica como inmersión en solitario.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Buceador';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Nombre';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV en trabajo';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Presión inicial';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Gas principal';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Doble botella y sidemount: introduce el total de ambas botellas.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserva';
+
+  @override
+  String get plannerOverhead_entrance => 'Galería desde la entrada';
+
+  @override
+  String get plannerOverhead_heading => 'Rumbo de brújula';
+
+  @override
+  String get plannerOverhead_current => 'Corriente';
+
+  @override
+  String get plannerOverhead_currentOut => 'Sale';
+
+  @override
+  String get plannerOverhead_currentIn => 'Entra';
+
+  @override
+  String get plannerOverhead_pace => 'Ritmo del equipo';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'La velocidad de nado del buceador más lento. Solo se usa donde una galería tiene corriente.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Añadir cruce o retorno';
+
+  @override
+  String get plannerOverhead_marker_title => 'Marcador de ruta';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Cruce';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Volver a';
+
+  @override
+  String get plannerOverhead_marker_label => 'Nombre del cruce';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Un nombre nuevo marca un cruce nuevo. Un nombre ya usado significa que vuelves a ese cruce por otra galería.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'El planificador recorre en sentido inverso, por el mismo camino, las galerías desde ese cruce.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage =>
+      'Galería después de este marcador';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Quitar marcador';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'En $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Volver a $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Giro';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'La galería cambia de dirección aquí, sin bifurcación. El rumbo y la corriente de abajo se aplican desde aquí.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Giro, rumbo de brújula $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Este cruce no se alcanza antes de este punto, así que el marcador se ignora';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Hay marcadores que vuelven a $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count marcadores vuelven a $label. Sin este cruce no encuentran el camino y se ignoran.',
+      one:
+          'Un marcador vuelve a $label. Sin este cruce no encuentra el camino y se ignora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Quitarlos también';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Conservarlos';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'El equipo da la vuelta a los $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Regla de retorno no alcanzada: el equipo da la vuelta al final de la ida, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Sin regla de retorno: la comprobación llega hasta el final de la ida';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Ajustado por corriente: $fraction del gas utilizable para la ida';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Peor caso: gas por encima de la reserva / gas necesario para sacar a uno mismo y a un compañero bajo estrés.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Peor caso: gas por encima de la reserva / gas necesario para salir uno mismo bajo estrés.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Supuestos y fórmulas';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Indica el tamaño y la presión inicial de una botella de gas principal';
+
+  @override
+  String get plannerOverhead_col_diver => 'Buceador';
+
+  @override
+  String get plannerOverhead_col_start => 'Inicio';
+
+  @override
+  String get plannerOverhead_col_turn => 'Retorno';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'En el retorno';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Peor caso';
+
+  @override
+  String get plannerOverhead_status_ok => 'Cubierto';
+
+  @override
+  String get plannerOverhead_status_short => 'Escaso';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Entradas';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Regla de retorno: $fraction del gas utilizable para la ida (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Regla de retorno: ninguna, por lo que no hay presión de retorno por regla';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Corriente: la salida tarda $factor veces más que sin ella (k), así que la ida recibe $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Factor de estrés: $factor (RMV bajo estrés / RMV en trabajo, de los ajustes de gas del plan)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Tiempo de resolución del problema: $minutes min a la profundidad de cada punto';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Suelo: la reserva, $pressure. Sin gas mínimo: en entorno cerrado no hay ascenso directo.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Ritmo del equipo: $speed';
+  }
+
+  @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Corriente: la salida tarda $factor veces lo que tardaría sin ella (k). Con 1 o menos, la ida mantiene $fraction (f\' = f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Corriente: la corriente de una galería es tan rápida como el ritmo del equipo o más, así que la salida no se puede calcular y k no se obtiene';
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Galería $number, de $from a $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Fin de la galería lateral';
+
+  @override
+  String get plannerOverhead_node_wayInEnd => 'Fin de la ida';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, parte de la salida';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'El equipo da la vuelta en $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Esquemático. El rumbo y la longitud de una galería no llegan al cruce al que lleva, así que se dibuja doblada para encajar.';
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Buceadores';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: inicio $start, suelo $floor, utilizable U $usable, parte A $share, RMV bajo estrés $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Fórmulas';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Gas utilizable: U = V × (P inicio − P suelo)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Parte para la ida: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Presión de retorno por regla: P inicio − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'El primer buceador que consume su parte hace dar la vuelta al equipo.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Peor caso, en cada punto hasta el retorno: gas por encima del suelo ≥ gas de salida del donante y del compañero más necesitado, con RMV × factor de estrés, más el tiempo de resolución del problema.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Salida: el camino más corto en tiempo por galerías recorridas en esta inmersión.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Con corriente c y ritmo v: distancia = tiempo de ida × (v − c), tiempo de salida = distancia / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Límites';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Gas ideal: litros = volumen × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Sin botellas de etapa, líneas ni luces.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Reparto al mismo ritmo que la ida; el factor de estrés cubre el nado más lento.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'El ascenso y la descompresión tras la salida se calculan como en cualquier plan y no forman parte de la regla.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'El planificador no recomienda ninguna regla y no cambia nada del plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Esquema de la ruta';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Entrada';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Ida';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Salida';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Retorno';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Esquemático. Añade un rumbo a cada galería para dibujarla a escala.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'La cruz marca el retorno: donde el equipo da la vuelta, como muy tarde donde la regla de retorno deja el gas justo para que todos salgan.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Este plan continúa más allá del retorno. Según la regla de retorno, el equipo debe dar la vuelta en la cruz.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Regla $rule, factor de estrés $stress, resolución del problema $minutes min, gas ideal';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'ninguna';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Calculado a partir de las entradas mostradas. Comprueba cada número antes de la inmersión; el planificador no da consejos.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Peor caso en el minuto $minute: $have por encima de la reserva, $need necesarios para la salida bajo estrés';
+  }
+
+  @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Peor caso en el minuto $minute, donante $donor, compañero $receiver: $have por encima de la reserva, $need necesarios para la salida bajo estrés';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'El plan pasa del punto de retorno ($wayIn de $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Una corriente es tan rápida como el ritmo del equipo o más: el equipo no puede avanzar';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'El peor caso deja $left de gas principal para un ascenso que necesita $need';
+  }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Vincula fotos y vídeos de tu servidor Immich a las inmersiones';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion vincula las fotos y vídeos de tu servidor Immich tomados durante tus inmersiones. La dirección del servidor se sincroniza con tus otros dispositivos. La clave API se queda en este dispositivo.';
+
+  @override
+  String get settings_immich_serverUrl => 'Dirección del servidor';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Introduce una dirección que empiece por https:// o http://';
+
+  @override
+  String get settings_immich_apiKey => 'Clave API';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Crea una clave en Immich en Ajustes de la cuenta > Claves API con estos permisos: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Sin https, la clave API viaja sin cifrar';
+
+  @override
+  String get settings_immich_save => 'Probar y guardar';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Conectado a Immich como $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Sesión iniciada como $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'No se pudo conectar con el servidor';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'El servidor no aceptó la clave API';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Esta versión de Immich es demasiado antigua para Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'La dirección no responde como un servidor Immich';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'El servidor respondió con el error $code';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'No se ha podido leer ninguno de los álbumes elegidos. Revísalos en «Álbumes que se buscan».';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Escanear todas las inmersiones';
+
+  @override
+  String get settings_immich_scan_running => 'Escaneando Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached vinculadas, $suggested sugeridas, $skipped ya vinculadas';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'El último escaneo falló';
+
+  @override
+  String get media_immich_scanTooltip => 'Buscar fotos en Immich';
+
+  @override
+  String get media_scanMenu_tooltip => 'Buscar fotos';
+
+  @override
+  String get media_immich_suggestions_title => 'Sugeridas desde Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Álbumes que se buscan';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Tu cronología y todos los álbumes compartidos';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count álbumes',
+      one: '$count álbum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Esta cuenta de Immich no tiene álbumes.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Buscar fotos nuevas automáticamente';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Al abrir la app, vincula fotos tomadas en inmersiones de los últimos 90 días';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'La última búsqueda automática falló';
+
+  @override
+  String get settings_immich_partners_title => 'Incluir fotos de compañeros';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'De $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Muestra a un compañero en tu cronología de Immich para incluir sus fotos';
+
+  @override
+  String get media_immich_openInImmich => 'Abrir en Immich';
 
   @override
   String get navTrack_detail_menuExportOriginalFiles =>

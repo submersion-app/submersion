@@ -102,6 +102,17 @@ void main() {
       },
     );
 
+    // The app's own folder, never the system's shared temporary one, which
+    // a hardened macOS build is denied (issue #509) and other Linux users
+    // share.
+    test(
+      'videos downloaded for a scan sit with the regenerable caches',
+      () async {
+        expect((await phone()).scanVideos.path, inCache(['scan_videos']));
+        expect((await desktop()).scanVideos.path, inSupport(['scan_videos']));
+      },
+    );
+
     test('kept copies live in support on desktop too', () async {
       expect((await desktop()).mediaKept.path, inSupport(['media_kept']));
     });

@@ -75,6 +75,10 @@ class _Result extends ConsumerWidget {
     final muted = small?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final tanks = ref.watch(divePlanNotifierProvider.select((s) => s.tanks));
     String limitText(SegmentGasBreach breach) {
+      // The team's worst case is no cylinder's.
+      if (breach.limit == SegmentGasLimit.overheadWorstCase) {
+        return gasLimitName(l10n, breach.limit);
+      }
       final tank = tanks.where((t) => t.id == breach.tankId).firstOrNull;
       final cylinder = tank == null
           ? '--'
@@ -167,6 +171,8 @@ String gasLimitName(AppLocalizations l10n, SegmentGasLimit limit) =>
     switch (limit) {
       SegmentGasLimit.gasOut => l10n.divePlanner_maxDuration_limitGasOut,
       SegmentGasLimit.minGas => l10n.divePlanner_maxDuration_limitMinGas,
+      SegmentGasLimit.overheadWorstCase =>
+        l10n.divePlanner_maxDuration_limitWorstCase,
       SegmentGasLimit.turnPressure => l10n.divePlanner_maxDuration_limitTurn,
       SegmentGasLimit.reserve => l10n.divePlanner_maxDuration_limitReserve,
       SegmentGasLimit.bailoutReserve =>

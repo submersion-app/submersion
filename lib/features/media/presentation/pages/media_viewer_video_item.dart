@@ -380,7 +380,7 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
     }
 
     if (_error != null) {
-      return Center(
+      final message = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -392,6 +392,17 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             ),
           ],
         ),
+      );
+      // A connector video that did not stream still shows its poster.
+      if (widget.item.sourceType != MediaSourceType.serviceConnector) {
+        return message;
+      }
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          MediaItemView(item: widget.item, fit: BoxFit.contain),
+          message,
+        ],
       );
     }
 
