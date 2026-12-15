@@ -20344,6 +20344,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'הגדרה כתמונת שער';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'החלפת תמונת השער';
+
+  @override
+  String get marineLife_coverSheet_title => 'בחירת תמונת שער';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'מהתמונות או מהקבצים שלך';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'לתת לאפליקציה לבחור';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'יש לבחור תמונה: סרטון לא יכול להיות תמונת שער';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'תמונה $index מתוך $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'הסרת תמונת שער';
 
   @override

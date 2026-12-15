@@ -12628,6 +12628,22 @@
   "marineLife_speciesDetail_byMonth": "Dives by month",
   "marineLife_speciesDetail_timelineTitle": "Timeline",
   "marineLife_speciesDetail_useAsCover": "Use as cover",
+  "marineLife_speciesDetail_changeCover": "Change cover",
+  "marineLife_coverSheet_title": "Choose a cover",
+  "marineLife_coverSheet_fromOutside": "From your photos or files",
+  "marineLife_coverSheet_automatic": "Let the app choose",
+  "marineLife_coverSheet_videoNotCover": "Pick a photo: a video can't be a cover",
+  "marineLife_coverSheet_tileLabel": "Picture {index} of {count}",
+  "@marineLife_coverSheet_tileLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "marineLife_speciesDetail_removeCover": "Remove cover",
   "marineLife_speciesDetail_cover": "Cover",
   "marineLife_speciesDetail_findPhotos": "Find photos",

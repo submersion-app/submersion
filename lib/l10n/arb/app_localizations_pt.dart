@@ -20791,6 +20791,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Usar como capa';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Alterar capa';
+
+  @override
+  String get marineLife_coverSheet_title => 'Escolha uma capa';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'Das suas fotos ou arquivos';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Deixar o app escolher';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Escolha uma foto: um vídeo não pode ser a capa';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Imagem $index de $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Remover capa';
 
   @override

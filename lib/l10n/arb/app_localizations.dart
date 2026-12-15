@@ -32762,6 +32762,42 @@ abstract class AppLocalizations {
   /// **'Use as cover'**
   String get marineLife_speciesDetail_useAsCover;
 
+  /// No description provided for @marineLife_speciesDetail_changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get marineLife_speciesDetail_changeCover;
+
+  /// No description provided for @marineLife_coverSheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover'**
+  String get marineLife_coverSheet_title;
+
+  /// No description provided for @marineLife_coverSheet_fromOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'From your photos or files'**
+  String get marineLife_coverSheet_fromOutside;
+
+  /// No description provided for @marineLife_coverSheet_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the app choose'**
+  String get marineLife_coverSheet_automatic;
+
+  /// No description provided for @marineLife_coverSheet_videoNotCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo: a video can\'t be a cover'**
+  String get marineLife_coverSheet_videoNotCover;
+
+  /// No description provided for @marineLife_coverSheet_tileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {index} of {count}'**
+  String marineLife_coverSheet_tileLabel(int index, int count);
+
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
   /// In en, this message translates to:

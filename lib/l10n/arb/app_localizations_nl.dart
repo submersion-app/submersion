@@ -20667,6 +20667,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Als omslag gebruiken';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Omslag wijzigen';
+
+  @override
+  String get marineLife_coverSheet_title => 'Kies een omslag';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'Uit je foto\'s of bestanden';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Laat de app kiezen';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Kies een foto: een video kan geen omslag zijn';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Afbeelding $index van $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Omslag verwijderen';
 
   @override

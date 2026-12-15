@@ -20024,6 +20024,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => '表紙に使う';
 
   @override
+  String get marineLife_speciesDetail_changeCover => '表紙を変更';
+
+  @override
+  String get marineLife_coverSheet_title => '表紙を選ぶ';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => '写真またはファイルから';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'アプリに任せる';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover => '写真を選んでください。動画は表紙にできません';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count 枚中 $index 枚目';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => '表紙を外す';
 
   @override

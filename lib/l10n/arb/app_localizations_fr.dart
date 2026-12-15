@@ -20831,6 +20831,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Utiliser comme couverture';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Changer la couverture';
+
+  @override
+  String get marineLife_coverSheet_title => 'Choisir une couverture';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'Depuis vos photos ou fichiers';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Laisser l\'app choisir';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Choisissez une photo : une vidéo ne peut pas servir de couverture';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Image $index sur $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Retirer la couverture';
 
   @override

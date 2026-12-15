@@ -20720,6 +20720,28 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesDetail_useAsCover => 'Beállítás borítóként';
 
   @override
+  String get marineLife_speciesDetail_changeCover => 'Borító módosítása';
+
+  @override
+  String get marineLife_coverSheet_title => 'Borító kiválasztása';
+
+  @override
+  String get marineLife_coverSheet_fromOutside =>
+      'A fotóidból vagy fájljaidból';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Az alkalmazás válasszon';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Válassz fotót: videó nem lehet borító';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count kép közül a(z) $index.';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Borító eltávolítása';
 
   @override
