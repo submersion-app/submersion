@@ -168,6 +168,20 @@ mixin _SpeciesDetailPageLayout
                       )
                     : null,
               ),
+              if (!isCreating && ref.watch(currentDiverIdProvider) != null)
+                PositionedDirectional(
+                  top: Spacing.s8,
+                  start: Spacing.s8,
+                  child: ActionChip(
+                    key: const ValueKey('species_change_cover'),
+                    avatar: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n.marineLife_speciesDetail_changeCover),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surface.withValues(alpha: 0.8),
+                    onPressed: _changeCover,
+                  ),
+                ),
               PositionedDirectional(
                 top: 8,
                 end: 8,
@@ -188,6 +202,66 @@ mixin _SpeciesDetailPageLayout
         ),
       ),
     );
+  }
+
+  /// Swaps the cover (issue #5771): one of the species' own tiles, a
+  /// picture from the photo library or a file, or back to the app's pick.
+  /// Saves at once, as the strip's menu does, locked page or not.
+  Future<void> _changeCover() async {
+    final diverId = ref.read(currentDiverIdProvider);
+    if (diverId == null) return;
+    final crops = ref.read(speciesCropsProvider(speciesId)).value ?? const [];
+    final media =
+        ref.read(mediaForSpeciesProvider(speciesId)).value ??
+        const <MediaItem>[];
+    final cropped = {for (final c in crops) c.mediaId};
+    final cover = ref.read(speciesCoversProvider).value?[speciesId];
+    final choice = await showSpeciesCoverSheet(
+      context,
+      entries: speciesStripEntries(
+        crops: crops,
+        uncropped: [
+          for (final m in media)
+            if (!cropped.contains(m.id)) m,
+        ],
+        coverMediaId: cover?.mediaId,
+        coverIdentificationId: cover?.identificationId,
+      ),
+      hasCover: cover != null,
+    );
+    if (choice == null || !mounted) return;
+    final covers = ref.read(speciesCoverRepositoryProvider);
+    switch (choice) {
+      case CoverFromTile(:final mediaId, :final identificationId):
+        await saveWithFeedback(
+          context,
+          () => covers.setCover(
+            diverId: diverId,
+            speciesId: speciesId,
+            mediaId: mediaId,
+            identificationId: identificationId,
+          ),
+        );
+      case CoverAutomatic():
+        await saveWithFeedback(
+          context,
+          () => covers.clearCover(diverId: diverId, speciesId: speciesId),
+        );
+      case CoverFromOutside():
+        final adopter = ref.read(speciesCoverAdopterProvider);
+        final picks = await ref.read(speciesCoverPickerProvider)(context);
+        // The picker takes several; the first photo is the cover.
+        final asset = picks?.where((a) => !a.isVideo).firstOrNull;
+        if (asset == null || !mounted) return;
+        await saveWithFeedback(
+          context,
+          () => adopter.adopt(
+            diverId: diverId,
+            speciesId: speciesId,
+            asset: asset,
+          ),
+        );
+    }
   }
 
   /// Unlocks the page if it is locked, then opens the tag picker on the

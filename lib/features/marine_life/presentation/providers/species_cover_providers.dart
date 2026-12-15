@@ -1,8 +1,13 @@
+import 'package:flutter/widgets.dart';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/presentation/pages/media_import_view.dart';
+import 'package:submersion/features/media/presentation/pages/photo_picker_launch.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
@@ -18,4 +23,26 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
     covers: ref.watch(speciesCoverRepositoryProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
   ),
+);
+
+/// Picks the pictures a cover may come from: the photo library over all of
+/// it (not a dive's window), or files on desktop. Null when cancelled.
+typedef SpeciesCoverPicker =
+    Future<List<AssetInfo>?> Function(BuildContext context);
+
+/// The [SpeciesCoverPicker] the species page uses; a seam for tests.
+final speciesCoverPickerProvider = Provider<SpeciesCoverPicker>(
+  // coverage:ignore-start
+  // The photo picker drives photo_manager and the OS file dialog.
+  (ref) =>
+      (context) => showPhotoPicker(
+        context: context,
+        diveStartTime: MediaImportView.libraryWindowStart,
+        diveEndTime: DateTime.now().add(const Duration(days: 1)),
+        buffer: Duration.zero,
+        // Only the Gallery's choice comes back; Files and URL write rows of
+        // their own.
+        galleryOnly: true,
+      ),
+  // coverage:ignore-end
 );

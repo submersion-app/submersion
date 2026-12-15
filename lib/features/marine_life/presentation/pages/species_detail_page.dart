@@ -48,7 +48,10 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_cover_sheet.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_strip_tiles.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_crop_strip.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_depth_season_section.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_facts_row.dart';
