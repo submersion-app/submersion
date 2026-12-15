@@ -42,7 +42,7 @@ void main() {
 
   test('a signed-out connector resolution claims no source', () async {
     final resolver = ConnectorMediaResolver(
-      hasLightroomAccount: false,
+      lightroomAccountId: null,
       apiClient: () async => null,
       catalogId: () async => null,
       cache: () async => null,
@@ -64,7 +64,7 @@ void main() {
     // apiClient stays null on purpose: a cache MISS would fall through to
     // signInRequired, so a FileData here can only mean the cache served it.
     final resolver = ConnectorMediaResolver(
-      hasLightroomAccount: true,
+      lightroomAccountId: 'acct1',
       apiClient: () async => null,
       catalogId: () async => null,
       cache: () async => cache,
@@ -84,7 +84,7 @@ void main() {
     await cache.put(hash, MediaCacheKind.thumb, staging, extension: 'jpg');
 
     final resolver = ConnectorMediaResolver(
-      hasLightroomAccount: true,
+      lightroomAccountId: 'acct1',
       apiClient: () async => null,
       catalogId: () async => null,
       cache: () async => cache,

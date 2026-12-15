@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -43,6 +46,7 @@ void main() {
     double? progress,
     bool warm = true,
     Locale locale = const Locale('en'),
+    double? downloading,
   }) async {
     final shown = item ?? testMediaItem(id: 'm1');
     final overrides = await getBaseOverrides();
@@ -68,6 +72,9 @@ void main() {
           mediaIdentificationProgressProvider(
             shown.id,
           ).overrideWith((ref) => Stream.value(progress)),
+          scanVideoDownloadProgressProvider(
+            shown.id,
+          ).overrideWith((ref) => Stream.value(downloading)),
         ],
         child: ValueListenableBuilder<bool>(
           valueListenable: toolbarUp,
@@ -84,7 +91,8 @@ void main() {
                     }
                     ref
                       ..watch(mediaIdentificationBusyProvider(shown.id))
-                      ..watch(mediaIdentificationProgressProvider(shown.id));
+                      ..watch(mediaIdentificationProgressProvider(shown.id))
+                      ..watch(scanVideoDownloadProgressProvider(shown.id));
                     return Center(
                       child: Builder(
                         builder: (anchor) => TextButton(
@@ -201,6 +209,24 @@ void main() {
     );
   });
 
+  testWidgets('while an Immich video downloads for its scan the status '
+      'says how far the download has got', (tester) async {
+    await open(
+      tester,
+      item: testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
+        sourceType: MediaSourceType.serviceConnector,
+        connectorAccountId: 'im1',
+        remoteAssetId: 'asset1',
+      ),
+      state: MediaAnalysisState.notAnalysed,
+      busy: true,
+      progress: 0,
+      downloading: 0.3,
+    );
+    expect(find.text('Downloading the video, 30%'), findsOneWidget);
+    expect(find.textContaining('Analysing'), findsNothing);
+  });
+
   testWidgets('part analysed, the status says so with what was found '
       '(issue #4958)', (tester) async {
     await open(tester, state: MediaAnalysisState.partial, found: 3);
@@ -301,6 +327,7 @@ void main() {
       double? progress,
       LabelMode mode = LabelMode.names,
       MediaAnalysisState state = MediaAnalysisState.analysed,
+      List<Object> extra = const [],
     }) async {
       final overrides = await getBaseOverrides();
       ({
@@ -328,6 +355,7 @@ void main() {
             mediaIdentificationProgressProvider(
               item.id,
             ).overrideWith((ref) => Stream.value(progress)),
+            ...extra,
           ],
           child: Consumer(
             builder: (context, ref, _) {
@@ -356,6 +384,83 @@ void main() {
         (await action(tester, item)).offered;
 
     final video = testMediaItem(id: 'v1', mediaType: MediaType.video);
+
+    group('a video on a photo service', () {
+      final immichVideo = video.copyWith(
+        sourceType: MediaSourceType.serviceConnector,
+        connectorAccountId: 'im1',
+        remoteAssetId: 'asset1',
+      );
+
+      testWidgets('an Immich video signed in here is offered: the scan '
+          'downloads it', (tester) async {
+        final labels = await action(
+          tester,
+          immichVideo,
+          extra: [
+            immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+          ],
+        );
+        expect(labels.offered, isTrue);
+      });
+
+      testWidgets('downloading for its scan, its ring fills with the '
+          'download before the scan', (tester) async {
+        final labels = await action(
+          tester,
+          immichVideo,
+          busy: true,
+          progress: 0,
+          extra: [
+            immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+            scanVideoDownloadProgressProvider(
+              immichVideo.id,
+            ).overrideWith((ref) => Stream.value(0.3)),
+          ],
+        );
+        expect(labels.ring?.value, 0.3);
+      });
+
+      testWidgets('an Immich video without its key here is not', (
+        tester,
+      ) async {
+        final labels = await action(
+          tester,
+          immichVideo,
+          extra: [immichSignedInIdsProvider.overrideWith((ref) async => {})],
+        );
+        expect(labels.offered, isFalse);
+      });
+
+      testWidgets('nor in a browser, which keeps no file to scan', (
+        tester,
+      ) async {
+        final labels = await action(
+          tester,
+          immichVideo,
+          extra: [
+            immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+          ],
+        );
+        expect(labels.offered, isFalse);
+      });
+
+      testWidgets('a Lightroom video is only its poster, never scanned', (
+        tester,
+      ) async {
+        final labels = await action(
+          tester,
+          immichVideo.copyWith(connectorAccountId: 'lr1'),
+          extra: [
+            immichSignedInIdsProvider.overrideWith((ref) async => {'im1'}),
+          ],
+        );
+        expect(labels.offered, isFalse);
+      });
+    });
 
     testWidgets('draws no ring on an item not being analysed', (tester) async {
       expect((await action(tester, video)).ring, isNull);

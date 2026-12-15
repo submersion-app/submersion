@@ -36,7 +36,7 @@ String? backupCopyPlaceText(
     AccountKind.git => inFolder(''),
     AccountKind.googledrive => l10n.settings_backups_copyHiddenGoogleDrive,
     AccountKind.icloud => l10n.settings_backups_copyHiddenICloud,
-    AccountKind.adobeLightroom => null,
+    AccountKind.adobeLightroom || AccountKind.immich => null,
   };
 }
 

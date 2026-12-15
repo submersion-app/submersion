@@ -32119,6 +32119,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Der Immich-Server $name akzeptiert den API-Schlüssel dieses Geräts nicht mehr';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Der Immich-Server $name konnte nicht auf Fotos geprüft werden';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59876,6 +59886,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Video wird geladen, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'Das Video konnte nicht zum Analysieren geladen werden';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -67923,6 +67942,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fotos mit Cloud-Kopien verknüpft';
 
   @override
+  String get changeLog_label_connectorPoll => 'Neue Fotos aus Immich verknüpft';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Unbenutzte Dateien bereinigt';
 
   @override
@@ -72303,6 +72325,156 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Fotos und Videos von deinem Immich-Server mit Tauchgängen verknüpfen';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion verknüpft die Fotos und Videos auf deinem Immich-Server, die während deiner Tauchgänge entstanden sind. Die Serveradresse wird mit deinen anderen Geräten synchronisiert. Der API-Schlüssel bleibt auf diesem Gerät.';
+
+  @override
+  String get settings_immich_serverUrl => 'Serveradresse';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Gib eine Adresse ein, die mit https:// oder http:// beginnt';
+
+  @override
+  String get settings_immich_apiKey => 'API-Schlüssel';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Erstelle in Immich unter Kontoeinstellungen > API-Schlüssel einen Schlüssel mit diesen Berechtigungen: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Ohne https wird der API-Schlüssel unverschlüsselt übertragen';
+
+  @override
+  String get settings_immich_save => 'Testen und speichern';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Mit Immich verbunden als $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Angemeldet als $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'Der Server ist nicht erreichbar';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'Der Server hat den API-Schlüssel nicht akzeptiert';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Diese Immich-Version ist zu alt für Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'Die Adresse antwortet nicht wie ein Immich-Server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'Der Server hat mit Fehler $code geantwortet';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'Keines der gewählten Alben konnte gelesen werden. Prüfe sie unter „Zu durchsuchende Alben“.';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Alle Tauchgänge durchsuchen';
+
+  @override
+  String get settings_immich_scan_running => 'Immich wird durchsucht...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached verknüpft, $suggested vorgeschlagen, $skipped bereits verknüpft';
+  }
+
+  @override
+  String get settings_immich_scan_failed =>
+      'Die letzte Suche ist fehlgeschlagen';
+
+  @override
+  String get media_immich_scanTooltip => 'Immich nach Fotos durchsuchen';
+
+  @override
+  String get media_scanMenu_tooltip => 'Nach Fotos suchen';
+
+  @override
+  String get media_immich_suggestions_title => 'Vorgeschlagen aus Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Zu durchsuchende Alben';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Deine Zeitleiste und alle geteilten Alben';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Alben',
+      one: '$count Album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Dieses Immich-Konto hat keine Alben.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Automatisch nach neuen Fotos suchen';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Verknüpft beim Start der App Fotos von Tauchgängen der letzten 90 Tage';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'Die letzte automatische Suche ist fehlgeschlagen';
+
+  @override
+  String get settings_immich_partners_title => 'Fotos von Partnern einbeziehen';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Von $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Zeige einen Partner in deiner Immich-Zeitleiste, um seine Fotos einzubeziehen';
+
+  @override
+  String get media_immich_openInImmich => 'In Immich öffnen';
 
   @override
   String get navTrack_detail_menuExportOriginalFiles =>

@@ -53,9 +53,14 @@ class StreamCandidate {
     required this.tier,
     required this.open,
     required this.close,
+    this.headers = const {},
   });
 
   final ServedTier tier;
+
+  /// Sent with every request the player makes: an API key, for a source
+  /// that wants one on the stream itself.
+  final Map<String, String> headers;
 
   /// An address for the player each call: a new presigned URL, a
   /// temporary link (reused only on the first call; a later call is a

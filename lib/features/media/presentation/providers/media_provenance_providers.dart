@@ -4,6 +4,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 // importing both would be redundant.
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/data/services/media_item_verifier.dart';
+import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -76,6 +77,7 @@ final mediaProvenanceProvider = Provider.family<MediaProvenance, MediaItem>((
     storeAttached: attached,
     queue: queue,
     storeId: storeId,
+    lightroomAccountIds: {?ref.watch(lightroomAccountProvider).value?.id},
   );
 }, isAutoDispose: true);
 
