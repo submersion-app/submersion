@@ -37,9 +37,10 @@ Future<domain.ConnectedAccount?> showImmichSignInPage(
 
 /// The name a new Immich account is listed under: its user and server, as
 /// WebDAV names its accounts, since two users on one server are two
-/// accounts. The server alone when the user has no name or email.
+/// accounts. The server alone when the user has no name or email. The port
+/// is kept: two servers on one host are two accounts.
 String immichAccountLabel(String serverUrl, ImmichUser user) {
-  final host = Uri.parse(serverUrl).host;
+  final host = Uri.parse(serverUrl).authority;
   final name = user.displayName.trim();
   return name.isEmpty ? host : '$name @ $host';
 }

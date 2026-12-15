@@ -541,6 +541,20 @@ void main() {
     expect(immichAccountLabel(_server, nobody), 'immich.example.test');
   });
 
+  // Two servers on one host (a home lab's own and a test instance) must
+  // not read as one account.
+  test('an account on a server with its own port is named with it', () {
+    const ada = ImmichUser(id: 'u1', name: 'Ada', email: '');
+    expect(
+      immichAccountLabel('http://192.168.1.5:2283', ada),
+      'Ada @ 192.168.1.5:2283',
+    );
+    expect(
+      immichAccountLabel('https://immich.example.test', ada),
+      'Ada @ immich.example.test',
+    );
+  });
+
   group('signed in', () {
     testWidgets('opened for one account, shows that one, not the newest', (
       tester,

@@ -58,8 +58,9 @@ final class ShareReady extends SharePreparation {
   final List<XFile> files;
   final List<MediaItem> failedVideos;
 
-  /// The corrected copies written, and the photo service originals still
-  /// downloaded for them, to delete if the share is abandoned.
+  /// The corrected copies written, and the photo service originals
+  /// downloaded and not replaced by one, to delete if the share is
+  /// abandoned.
   final List<File> correctedCopies;
 }
 
@@ -131,7 +132,15 @@ Future<SharePreparation> _prepare(
   for (final item in items) {
     if (cancel.isCancelled) return abandon(const ShareCancelled());
     if (!videoMayNeedCorrection(ref, item)) {
-      final original = await _originalFile(ref, item);
+      // A photo service's video downloads here too: Cancel stops it, and
+      // the download goes with the copies if the share goes no further.
+      final original = await _originalFile(
+        ref,
+        item,
+        cancelled: cancel.whenCancelled,
+        downloads: written,
+      );
+      if (cancel.isCancelled) return abandon(const ShareCancelled());
       if (original != null) files.add(original);
       continue;
     }
@@ -254,12 +263,30 @@ Future<void> deleteShareCopies(List<File> copies) async {
   }
 }
 
-Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
+/// Whether a share of [items] shows the progress dialog, with its Cancel:
+/// for a video that may be re-encoded, and for a photo service's video,
+/// whose original downloads first and can take minutes.
+bool shareShowsVideoProgress(WidgetRef ref, List<MediaItem> items) => items.any(
+  (item) => isConnectorVideo(item) || videoMayNeedCorrection(ref, item),
+);
+
+/// The share file for [item] as it is. A photo service's video downloads
+/// first: [cancelled] stops that, and the download is added to [downloads].
+Future<XFile?> _originalFile(
+  WidgetRef ref,
+  MediaItem item, {
+  Future<void>? cancelled,
+  List<File>? downloads,
+}) async {
   // The stored bytes of a photo service's video are its poster frame, which
   // would go out under the video's name: share the video, or nothing.
   if (isConnectorVideo(item)) {
-    final file = await ref.read(connectorVideoShareProvider)(item);
+    final file = await ref.read(connectorVideoShareProvider)(
+      item,
+      cancelled: cancelled,
+    );
     if (file == null) return null;
+    downloads?.add(file);
     return XFile(
       file.path,
       name: item.shareFilename,

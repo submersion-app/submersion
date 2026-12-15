@@ -334,6 +334,79 @@ void main() {
       expect(encoder.calls, isEmpty);
     });
 
+    // Shared with a corrected video, the progress dialog and its Cancel
+    // show while this one downloads too.
+    testWidgets('with no correction, a share cancelled during its download '
+        'stops it and goes no further', (tester) async {
+      final encoder = _FakeEncoder([_Outcome.ok]);
+      final cancel = ColorEncodeCancel();
+      Future<void>? stoppedBy;
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [immichVideo(), _item('v1', adjustment: _warm)],
+          onProgress: (_) {},
+          cancel: cancel,
+        ),
+        encoder: encoder,
+        connectorVideo: (_, {cancelled}) async {
+          stoppedBy = cancelled;
+          cancel.cancel();
+          if (cancelled == null) return download();
+          await cancelled;
+          return null;
+        },
+      );
+      expect(result, isA<ShareCancelled>());
+      expect(stoppedBy, isNotNull);
+      expect(encoder.calls, isEmpty);
+    });
+
+    testWidgets('with no correction, its download goes with the copies when '
+        'the share is cancelled after it', (tester) async {
+      final downloaded = download();
+      final result = await withRef(
+        tester,
+        (ref) {
+          final cancel = ColorEncodeCancel();
+          return prepareShareFiles(
+            ref,
+            [immichVideo(), _item('v1', adjustment: _warm)],
+            onProgress: (p) {
+              if (p.fraction != null) cancel.cancel();
+            },
+            cancel: cancel,
+          );
+        },
+        encoder: _FakeEncoder([_Outcome.waitForCancel]),
+        connectorVideo: (_, {cancelled}) async => downloaded,
+      );
+      expect(result, isA<ShareCancelled>());
+      expect(await exists(tester, downloaded.path), isFalse);
+    });
+
+    testWidgets('a share with one shows the progress dialog, which can be '
+        'cancelled', (tester) async {
+      final shows = await withRef(
+        tester,
+        (ref) async => (
+          plain: shareShowsVideoProgress(ref, [
+            _item('p1', type: MediaType.photo),
+            _item('v1'),
+          ]),
+          withImmich: shareShowsVideoProgress(ref, [
+            _item('p1', type: MediaType.photo),
+            immichVideo(),
+          ]),
+          corrected: shareShowsVideoProgress(ref, [
+            _item('v1', adjustment: _warm),
+          ]),
+        ),
+      );
+      expect(shows, (plain: false, withImmich: true, corrected: true));
+    });
+
     // Not had at all (offline, no key here): no correction failed, and no
     // original could go out in its place, so the diver is not offered one.
     testWidgets('with a correction, that cannot be fetched is not offered as '
