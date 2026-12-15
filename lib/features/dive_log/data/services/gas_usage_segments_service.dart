@@ -14,6 +14,10 @@ class GasUsageSegment {
   final int startSeconds;
   final int endSeconds;
   final GasMix gasMix;
+
+  /// The gas's English [GasMix.name], a stable identifier. Screens name the
+  /// gas with `gasMix.localizedName(l10n)` instead, so air reads in the app
+  /// language (issue #5744).
   final String label;
   final String? tankName;
 

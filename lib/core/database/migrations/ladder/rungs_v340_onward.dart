@@ -734,11 +734,32 @@ extension RungsFromV340 on AppDatabase {
     if (from < 443) await repairDiveStartTimes(this);
     if (from < 443) await reportProgress();
 
-    // v444 (issue #5734): certifications.credential_card_numbers, the card
+    // v445 (issue #5754): notes a Diving Log import stored as the comment's
+    // RTF source become its plain text (a dive's notes, a site's
+    // description, and buddy, trip, equipment and dive centre notes). Each
+    // is an edit the next sync publishes (its hlc cleared for
+    // backfillMissingHlc), because a device below v445 can still import
+    // RTF, so no device rewrites what it receives. The columns join
+    // changeLogRewrittenColumns with changeLogValuesRewrittenBefore. Data
+    // only, so the floor does not move. Numbered 445: open work (#5737,
+    // #5738) claims 444.
+    if (from < 445) await _repairRtfNotes();
+    if (from < 445) await reportProgress();
+
+    // v446 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 444, which main passed while this was open: a database at 445 never
+    // runs a rung below it. Numbered 446: main holds 445 (#5754).
+    if (from < 446) await _assertPlanOverheadColumn();
+    if (from < 446) await reportProgress();
+
+    // v447 (issue #5734): certifications.credential_card_numbers, the card
     // numbers of a card's extra credentials keyed by agency id. A nullable
     // column, no backfill; re-asserted in beforeOpen. An older peer omits
     // it and the apply keeps the local value, so the floor does not move.
-    if (from < 444) await _assertCertificationCredentialCardNumbersColumn();
-    if (from < 444) await reportProgress();
+    // Renumbered from 444, which main passed while this was open.
+    if (from < 447) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 447) await reportProgress();
   }
 }

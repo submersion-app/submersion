@@ -83,14 +83,12 @@ Future<void> runLightroomScanForDivesInSitting<T>(
     SnackBar(content: Text(l10n.settings_lightroom_scan_running)),
   );
   try {
-    final rows = [
-      for (final dive in dives)
-        ...(await service.prepareForDive(
-          account: account,
-          dive: dive,
-          state: state,
-        )).rows,
-    ];
+    // The dives together, so a photo goes to the dive it was taken on.
+    final rows = (await service.prepareForDives(
+      account: account,
+      dives: dives,
+      state: state,
+    )).rows;
     await state.setLastError(null);
     if (rows.isEmpty) {
       _replaceSnackBar(messenger, l10n.media_diveScan_noPhotosFound);

@@ -90,9 +90,15 @@ void main() {
     testWidgets('uses the shared card margin', (tester) async {
       await pump(tester);
 
-      final card = tester.widget<Card>(find.byType(Card));
+      // The shared frame (EntityListItem) sets the margin around the card.
+      final frame = tester.widget<Container>(
+        find
+            .ancestor(of: find.byType(Card), matching: find.byType(Container))
+            .first,
+      );
+      expect(tester.widget<Card>(find.byType(Card)).margin, EdgeInsets.zero);
       expect(
-        card.margin,
+        frame.margin,
         const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       );
     });

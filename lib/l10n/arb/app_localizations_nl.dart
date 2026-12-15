@@ -1329,6 +1329,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profielnotities';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Overheadplan';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluent ook bailout';
 
@@ -32013,6 +32016,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich-server $name accepteert de API-sleutel van dit apparaat niet meer';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Foto\'s op Immich-server $name konden niet worden gecontroleerd';
+  }
+
+  @override
   String dataHealth_facts_dives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -37645,7 +37658,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en Seacraft ENC-navigatielogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
+      'Neem tijdens een duikdag een GPS-track op met je telefoon, of importeer GPX-, KML-, CSV- of FIT-bestanden en navigatieconsolelogs. GPS-tracks worden automatisch aan je duiken gekoppeld; voor elke onderwatertrack kies je zelf de duik.';
 
   @override
   String get tracks_empty_clearFilters => 'Filters wissen';
@@ -37678,6 +37691,20 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Duiken importeren via Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Navigatieconsoles';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Onderwaterroutes downloaden van een console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Onderwaterroutes downloaden via Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle =>
@@ -41509,6 +41536,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_maxDuration_limitBailoutReserve => 'bailoutreserve';
 
   @override
+  String get divePlanner_maxDuration_limitWorstCase => 'worstcasescenario';
+
+  @override
   String divePlanner_maxDuration_notes(String notes) {
     return 'Bij deze duur: $notes';
   }
@@ -41839,6 +41869,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Track importeren...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Bestand importeren...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Import controleren';
@@ -59652,6 +59685,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Video downloaden, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'De video kon niet worden gedownload om te analyseren';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59811,6 +59853,23 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$species gelabelde soorten',
       one: '1 gelabelde soort',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives duiken',
+      one: '1 duik',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species voorgestelde soorten',
+      one: '1 voorgestelde soort',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
@@ -59989,6 +60048,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'Ja voor alle duiken';
+
+  @override
+  String get speciesReview_noToAll => 'Nee voor alle';
+
+  @override
+  String get speciesReview_noToAllDives => 'Nee voor alle duiken';
 
   @override
   String speciesReview_more(int count) {
@@ -63284,7 +63349,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC-log';
+  String get navTrack_review_sourceLabel => 'Navigatieconsolelog';
 
   @override
   String get navTrack_review_nameHint => 'Naam (optioneel)';
@@ -63420,7 +63485,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze track heeft geen bruikbaar onderwaterlandschap.';
 
   @override
-  String get navTrack_handoff_recognized => 'Seacraft ENC-navigatielog herkend';
+  String get navTrack_handoff_recognized => 'Navigatieconsolelog herkend';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63537,11 +63602,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Dit bestand is geen Seacraft ENC-navigatielog.';
+      'Dit bestand is geen navigatieconsolelog.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Dit bestand kon niet worden gelezen als Seacraft ENC-navigatielog.';
+      'Dit bestand kon niet worden gelezen als navigatieconsolelog.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -64056,6 +64121,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_dives_gas => 'Gasmix';
+
+  @override
+  String get query_dives_timeOfDay => 'Tijdstip';
 
   @override
   String get query_dives_tankConfig => 'Flesconfiguratie';
@@ -67638,6 +67706,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Foto\'s gekoppeld aan cloudkopieën';
 
   @override
+  String get changeLog_label_connectorPoll =>
+      'Nieuwe foto\'s gekoppeld uit Immich';
+
+  @override
   String get changeLog_label_mediaCleanup => 'Ongebruikte bestanden opgeruimd';
 
   @override
@@ -68275,7 +68347,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Voeg foto\'s toe om een omslagfoto te kiezen';
+      'Voeg foto\'s of video\'s toe om een omslagfoto te kiezen';
 
   @override
   String get media_cover_semanticLabel => 'Omslagfoto';
@@ -69438,7 +69510,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt of zijn druk daalt, en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+      'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -72004,6 +72076,769 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Plant een grot- of overheadduik met open circuit volgens de keerregel van het team. Elk getal en elke formule erachter wordt getoond.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'De keerregel, de stressfactor en de tijd voor probleemoplossing komen uit de noodplannen en gasinstellingen van het plan. Voeg je buddies toe onder Team. Markeer splitsingen tussen de segmenten om zijgangen en lussen te plannen. Voeg een koers of een stroming toe aan een gang waar je die kent.';
+
+  @override
+  String get plannerOverhead_enable => 'Plannen als overheadduik';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'Overheadplanning is voor open circuit zonder DPV-missie';
+
+  @override
+  String get plannerOverhead_section_title => 'Overhead';
+
+  @override
+  String get plannerOverhead_team_title => 'Team';
+
+  @override
+  String get plannerOverhead_team_you => 'Jij';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · hoofdgas $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder vanaf $start, reserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Duiker toevoegen';
+
+  @override
+  String get plannerOverhead_team_remove => 'Duiker verwijderen';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Duiker $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'Geen buddies: gepland als soloduik.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Duiker';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Naam';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV bij inspanning';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Startdruk';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Hoofdgas';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Dubbelset en sidemount: voer het totaal van beide flessen in.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Gang vanaf de ingang';
+
+  @override
+  String get plannerOverhead_heading => 'Kompaskoers';
+
+  @override
+  String get plannerOverhead_current => 'Stroming';
+
+  @override
+  String get plannerOverhead_currentOut => 'Stroomt naar buiten';
+
+  @override
+  String get plannerOverhead_currentIn => 'Stroomt naar binnen';
+
+  @override
+  String get plannerOverhead_pace => 'Teamtempo';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'De zwemsnelheid van de langzaamste duiker. Alleen gebruikt waar een gang stroming heeft.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Splitsing of keerpunt toevoegen';
+
+  @override
+  String get plannerOverhead_marker_title => 'Routemarkering';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Splitsing';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Terug naar';
+
+  @override
+  String get plannerOverhead_marker_label => 'Naam van de splitsing';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Een nieuwe naam markeert een nieuwe splitsing. Een al gebruikte naam betekent dat je via een andere gang terug bent bij die splitsing.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'De planner zwemt de gangen sinds die splitsing langs dezelfde weg terug.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Gang na deze markering';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Markering verwijderen';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'Bij $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Terug naar $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Bocht';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'De gang verandert hier van richting, zonder splitsing. Koers en stroming hieronder gelden vanaf hier.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Bocht, kompaskoers $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markeringen leiden terug naar $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count markeringen leiden terug naar $label. Zonder deze splitsing vinden ze geen weg meer en worden ze genegeerd.',
+      one:
+          'Eén markering leidt terug naar $label. Zonder deze splitsing vindt ze geen weg meer en wordt ze genegeerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Ook verwijderen';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Behouden';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'Het team keert om na $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Keerregel niet bereikt: het team keert om aan het einde van de heenweg, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Geen keerregel ingesteld: de controle loopt tot het einde van de heenweg';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Aangepast voor stroming: $fraction van het bruikbare gas voor de heenweg';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf en een partner onder stress naar buiten te brengen.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf onder stress naar buiten te brengen.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Aannames en formules';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Geef een hoofdgasfles een inhoud en een startdruk';
+
+  @override
+  String get plannerOverhead_col_diver => 'Duiker';
+
+  @override
+  String get plannerOverhead_col_start => 'Start';
+
+  @override
+  String get plannerOverhead_col_turn => 'Keer';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Bij keer';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Worstcasescenario';
+
+  @override
+  String get plannerOverhead_status_ok => 'Gedekt';
+
+  @override
+  String get plannerOverhead_status_short => 'Te krap';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Invoer';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Keerregel: $fraction van het bruikbare gas voor de heenweg (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Keerregel: geen, dus geen keerdruk volgens de regel';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Stroming: de uitgang duurt $factor keer zo lang als zonder (k), dus de heenweg krijgt $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Stressfactor: $factor (RMV onder stress / RMV bij inspanning, uit de gasinstellingen van het plan)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Tijd voor probleemoplossing: $minutes min op de diepte van elk punt';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Ondergrens: de reserve, $pressure. Geen minimumgas: bij overhead is er geen directe opstijging.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Teamtempo: $speed';
+  }
+
+  @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Stroming: de uitgang duurt $factor keer zo lang als zonder (k). Bij 1 of minder houdt de heenweg $fraction (f\' = f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Stroming: de stroming in een gang is even snel als het teamtempo of sneller, dus de uitgang is niet te berekenen en k wordt niet bepaald';
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Gang $number, $from naar $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'Einde van de zijgang';
+
+  @override
+  String get plannerOverhead_node_wayInEnd => 'Einde van de heenweg';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, deel van de uitgang';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'Het team keert om in $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schematisch. Koers en lengte van een gang komen niet uit bij de splitsing waar hij heen leidt, dus is hij passend gebogen.';
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Duikers';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: start $start, ondergrens $floor, bruikbaar U $usable, aandeel A $share, RMV onder stress $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formules';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Bruikbaar gas: U = V × (P start − P ondergrens)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Aandeel voor de heenweg: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Keerdruk volgens de regel: P start − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'De eerste duiker die zijn aandeel opgebruikt, laat het team omkeren.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Worstcasescenario, op elk punt tot het keerpunt: gas boven de ondergrens ≥ uitgangsgas voor de donor en de behoeftigste partner, bij RMV × stressfactor, plus de tijd voor probleemoplossing.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Uitgang: de qua tijd kortste weg door gangen die tijdens deze duik worden bedoken.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Met stroming c en tempo v: afstand = tijd naar binnen × (v − c), tijd naar buiten = afstand / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Grenzen';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Ideaal gas: liters = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 => 'Geen stagefles, lijnen of lampen.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Delen in hetzelfde tempo als de heenweg; de stressfactor dekt langzamer zwemmen.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'Opstijging en deco na de uitgang worden berekend als bij elk plan en horen niet bij de regel.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'De planner beveelt geen regel aan en verandert niets aan het plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Routeschets';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Ingang';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Heenweg';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Uitgang';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Keer';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schematisch. Geef elke gang een koers om hem op schaal te tekenen.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'Het kruis markeert het keerpunt: waar het team omkeert, uiterlijk waar de keerregel net genoeg gas overlaat om iedereen eruit te krijgen.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Dit plan gaat voorbij het keerpunt. Volgens de keerregel moet het team bij het kruis omkeren.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Regel $rule, stressfactor $stress, probleemoplossing $minutes min, ideaal gas';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'geen';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Berekend uit de getoonde invoer. Controleer elk getal vóór de duik; de planner geeft geen advies.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Worstcasescenario op minuut $minute: $have boven de reserve, $need nodig voor de uitweg onder stress';
+  }
+
+  @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Worstcasescenario op minuut $minute, donor $donor, partner $receiver: $have boven de reserve, $need nodig voor de uitweg onder stress';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'Het plan gaat voorbij het keerpunt ($wayIn van $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Een stroming is even snel als het teamtempo of sneller: het team kan niet vooruit komen';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'Het worstcasescenario laat $left hoofdgas over voor een opstijging die $need nodig heeft';
+  }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Koppel foto\'s en video\'s van je Immich-server aan duiken';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion koppelt de foto\'s en video\'s op je Immich-server die tijdens je duiken zijn gemaakt. Het serveradres wordt gesynchroniseerd met je andere apparaten. De API-sleutel blijft op dit apparaat.';
+
+  @override
+  String get settings_immich_serverUrl => 'Serveradres';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Voer een adres in dat begint met https:// of http://';
+
+  @override
+  String get settings_immich_apiKey => 'API-sleutel';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Maak in Immich een sleutel aan onder Accountinstellingen > API-sleutels met deze rechten: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Zonder https gaat de API-sleutel onversleuteld over het netwerk';
+
+  @override
+  String get settings_immich_save => 'Testen en opslaan';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Verbonden met Immich als $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Aangemeld als $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'De server is niet bereikbaar';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'De server heeft de API-sleutel niet geaccepteerd';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'Deze Immich-versie is te oud voor Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'Het adres antwoordt niet als een Immich-server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'De server antwoordde met fout $code';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'Geen van de gekozen albums kon worden gelezen. Controleer ze onder \"Te doorzoeken albums\".';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Alle duiken scannen';
+
+  @override
+  String get settings_immich_scan_running => 'Immich wordt gescand...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached gekoppeld, $suggested voorgesteld, $skipped al gekoppeld';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'De laatste scan is mislukt';
+
+  @override
+  String get media_immich_scanTooltip => 'Immich doorzoeken naar foto\'s';
+
+  @override
+  String get media_scanMenu_tooltip => 'Foto\'s zoeken';
+
+  @override
+  String get media_immich_suggestions_title => 'Voorgesteld uit Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Te doorzoeken albums';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Je tijdlijn en alle gedeelde albums';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'Dit Immich-account heeft geen albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Automatisch naar nieuwe foto\'s zoeken';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'Koppelt bij het starten van de app foto\'s van duiken uit de afgelopen 90 dagen';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'De laatste automatische zoekactie is mislukt';
+
+  @override
+  String get settings_immich_partners_title => 'Foto\'s van partners meenemen';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'Van $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Toon een partner in je Immich-tijdlijn om diens foto\'s mee te nemen';
+
+  @override
+  String get media_immich_openInImmich => 'Openen in Immich';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Originele bestanden exporteren';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Downloaden van een navigatieconsole';
+
+  @override
+  String get seacraftEnc_download_title => 'Downloaden van Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth staat uit. Zet het aan om de console te bereiken.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion mag Bluetooth niet gebruiken. Sta het toe in de systeeminstellingen.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Zet de console aan en sluit de Seacraft-app: zolang die verbonden is, wordt de console niet gevonden.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Zoeken naar consoles...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Zoeken naar consoles is mislukt. Controleer of Bluetooth aan staat en zoek opnieuw.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Verbinden met $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'De console kon niet worden gelezen. Controleer of hij aan staat en dichtbij is, en zoek opnieuw.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Opnieuw zoeken';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'De verbinding met de console is verbroken.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'Er staan geen routes op de console.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, ongeveer $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'met GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'Alleen GPS-posities, geen opname';
+
+  @override
+  String get seacraftEnc_download_imported => 'Al geïmporteerd';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routes downloaden',
+      one: '$count route downloaden',
+      zero: 'Downloaden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Wacht';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Controleren';
+
+  @override
+  String get seacraftEnc_download_saved => 'Opgeslagen';
+
+  @override
+  String get seacraftEnc_download_failed => 'Mislukt';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Download verlaten?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Routes die nog downloaden of niet zijn opgeslagen gaan verloren. Je kunt ze later opnieuw downloaden.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Verlaten';
+
+  @override
+  String get seacraftEnc_download_stay => 'Blijven';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Van console wisselen?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Routes die je van $console hebt gedownload en nog niet hebt bekeken, vervallen. Ze staan nog op die console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Wisselen';
+
+  @override
+  String get seacraftEnc_download_stop => 'Stoppen';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Alles selecteren';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Niets selecteren';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'Beschadigde gegevens. Probeer het opnieuw.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'De console reageert niet meer.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'De verbinding is verbroken.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Opgenomen op $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => 'Bijna-ongevallen';

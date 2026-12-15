@@ -9,6 +9,9 @@ import 'package:submersion/features/agent_access/data/writes/object_list_codec.d
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show isOverheadGeneratedSegment;
 
 /// What a dive plan is made of, as an agent writes it: shared by the
 /// `dive_plans` write family, which saves a plan, and `compute_plan`, which
@@ -186,8 +189,27 @@ const _uuid = Uuid();
 
 /// [plan] with [values], parsed by the fields above, written over it. Tanks
 /// keep the ids of the stored tanks at the same places, and segments those
-/// of the segments; new ones take ids from [newId].
+/// of the segments; new ones take ids from [newId]. An overhead plan's
+/// generated segments are left out of that and regenerated after the write,
+/// so a written segment never takes a generated id (issue #5534).
 DivePlan applyPlanValues(
+  DivePlan stored,
+  Map<String, Object?> values, {
+  String Function()? newId,
+}) {
+  if (!stored.segments.any(isOverheadGeneratedSegment)) {
+    return withOverheadSegments(_applyPlanValues(stored, values, newId: newId));
+  }
+  return withOverheadSegments(
+    _applyPlanValues(
+      stored.copyWith(segments: withoutOverheadSegments(stored.segments)),
+      values,
+      newId: newId,
+    ),
+  );
+}
+
+DivePlan _applyPlanValues(
   DivePlan plan,
   Map<String, Object?> values, {
   String Function()? newId,

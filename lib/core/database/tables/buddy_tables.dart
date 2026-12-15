@@ -139,7 +139,7 @@ class Certifications extends Table {
   /// this holds the rest. Null / "[]" means a single-agency card.
   TextColumn get additionalCredentials => text().nullable()();
 
-  /// v444: the card numbers of the extra credentials in
+  /// v447: the card numbers of the extra credentials in
   /// [additionalCredentials], as a JSON object keyed by agency id, like
   /// `{"cmas":"GER/F00-123456"}` (issue #5734). The primary credential's
   /// number stays in [cardNumber]. Free text, no format check. A separate

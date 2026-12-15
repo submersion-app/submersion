@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
+import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
@@ -87,6 +88,28 @@ void main() {
     expect(subs[0].read(), const CardPhoto(mediaId: 'm1', focusBoxes: []));
     expect(subs[1].read()?.mediaId, 'm2');
     expect(subs[2].read(), isNull);
+  });
+
+  // A cover the card could not draw (a video with no poster frame here, a
+  // missing file) leaves the card to its other photos, map or colour, as
+  // a failed dive photo does (issue #5767).
+  test('a cover that failed to draw is dropped from its card', () async {
+    final sub = container.listen(
+      coverCardPhotoProvider((owner: CoverOwner.dive, ownerId: 'd1')),
+      (_, _) {},
+    );
+    await container.read(coverPhotosByOwnerProvider(CoverOwner.dive).future);
+    expect(sub.read()?.mediaId, 'm1');
+
+    container.read(failedCardPhotosProvider.notifier).markFailed('m1');
+
+    expect(sub.read(), isNull);
+    expect(
+      container
+          .read(coverCardPhotoProvider((owner: CoverOwner.dive, ownerId: 'd2')))
+          ?.mediaId,
+      'm2',
+    );
   });
 
   test('coverCardPhotoProvider is null for an owner with no cover', () async {

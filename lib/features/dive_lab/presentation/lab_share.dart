@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:file_picker/file_picker.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -98,7 +99,7 @@ LabSlateScenario labSlateScenario(
   required ScenarioOutcome outcome,
   Uint8List? chartPng,
 }) {
-  String tankName(String id) => labTankName(inputs.tanks, id);
+  String tankName(String id) => labTankName(l10n, inputs.tanks, id);
   final planOutcome = outcome.planOutcome;
   return LabSlateScenario(
     diveTitle: labDiveTitle(l10n, units, inputs.dive),
@@ -153,7 +154,10 @@ LabSlateScenario labSlateScenario(
                       stop.arrivalRuntimeSeconds +
                       stop.durationSeconds,
                 ),
-                GasMix(o2: stop.gasFO2 * 100, he: stop.gasFHe * 100).name,
+                GasMix(
+                  o2: stop.gasFO2 * 100,
+                  he: stop.gasFHe * 100,
+                ).localizedName(l10n),
               ],
           ],
     issues: [

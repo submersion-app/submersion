@@ -4,6 +4,7 @@ import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_mix_pill.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 const _mixes = {
   'Air': GasMix(),
@@ -15,6 +16,8 @@ const _mixes = {
 Future<void> _pump(WidgetTester tester, GasMix mix, Brightness b) {
   return tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(brightness: b),
       home: Scaffold(
         body: Center(child: GasMixPill(gasMix: mix)),

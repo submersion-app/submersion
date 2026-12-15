@@ -1,6 +1,6 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart' as lat_lng_tz;
 import 'package:timezone/timezone.dart' as tz;
 

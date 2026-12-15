@@ -60,6 +60,12 @@ class TripPhotosTab extends ConsumerWidget {
             onLightroomScanPressed: dated
                 ? () => run(scanLightroomForTripInSitting)
                 : null,
+            // None where media is read-only (a browser), as on the dive card,
+            // or for a trip not dated yet.
+            onImmichScanPressed:
+                dated && ref.watch(deviceCapabilitiesProvider).mediaAttach
+                ? () => run(scanImmichForTripInSitting)
+                : null,
             // The gallery follows the trip's lock: handed the sitting while
             // the page is unlocked, it scans into it; locked, it scans not.
             onOpenGallery: (context) => pushRecordSatellite<Trip, void>(

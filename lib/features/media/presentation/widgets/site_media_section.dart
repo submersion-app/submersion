@@ -382,7 +382,7 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
                       label: context.l10n.media_siteAttachment_setCategory,
                       onInvoke: () => _setCategoryForSelected(context),
                     ),
-                  // The checked photo as the site's cover (issue #2023).
+                  // The checked photo or video as the site's cover (issue #2023).
                   ?coverSelectionAction(
                     context,
                     editing: _readOnly ? null : widget.editing,

@@ -36,15 +36,15 @@ extension BuddyMigrations on AppDatabase {
     }
   }
 
-  /// v444: certifications.credential_card_numbers (issue #5734), a JSON
+  /// v447: certifications.credential_card_numbers (issue #5734), a JSON
   /// object of extra credential card numbers keyed by agency id. Nullable,
   /// no backfill. A no-op when the table does not exist yet, so it is safe
-  /// from both the v444 rung and the beforeOpen backstop.
+  /// from both the v447 rung and the beforeOpen backstop.
   Future<void> _assertCertificationCredentialCardNumbersColumn() =>
       _addColumnIfMissing('certifications', 'credential_card_numbers', 'TEXT');
 
   /// The beforeOpen backstop for both certification credential columns:
-  /// v199 additional_credentials and v444 credential_card_numbers.
+  /// v199 additional_credentials and v447 credential_card_numbers.
   Future<void> _assertCertificationCredentialColumns() async {
     await _assertCertificationCredentialsColumn();
     await _assertCertificationCredentialCardNumbersColumn();
