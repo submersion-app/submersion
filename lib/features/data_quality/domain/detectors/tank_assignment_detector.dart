@@ -77,13 +77,17 @@ class TankAssignmentDetector extends QualityDetector {
           roleFromNameA: tankA.roleSource == TankRoleSource.transmitterName,
           roleFromNameB: tankB.roleSource == TankRoleSource.transmitterName,
         );
+        final seriesA = ctx.pressuresByTankId[tankIds[i]] ?? const [];
+        final seriesB = ctx.pressuresByTankId[tankIds[j]] ?? const [];
         final keepTankId = copiedSeries
-            ? _ownerByRecord(
-                tankA,
-                tankB,
-                ctx.pressuresByTankId[tankIds[i]] ?? const [],
-              )
+            ? _ownerByRecord(tankA, tankB, seriesA)
             : null;
+        // The repair deletes a cylinder's series only where it repeats the
+        // other's over nearly all of it ([isCopyOf]): a short shared stretch
+        // followed by readings of its own is not one, so its removal is not
+        // offered, and no button does nothing.
+        final removableA = copiedSeries && isCopyOf(seriesA, seriesB);
+        final removableB = copiedSeries && isCopyOf(seriesB, seriesA);
 
         out.add(
           make(
@@ -103,6 +107,8 @@ class TankAssignmentDetector extends QualityDetector {
                 'hePercentB': tankB.gasMix.he,
                 'roleA': tankA.role.name,
                 'roleB': tankB.role.name,
+                'removableA': removableA,
+                'removableB': removableB,
               },
               'keepTankId': ?keepTankId,
             },

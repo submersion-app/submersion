@@ -410,5 +410,39 @@ void main() {
       expect(f.params['sourceSeconds'], 1200);
       expect(f.params['referenceIsPrimary'], isFalse);
     });
+
+    // A record with neither a duration nor times still has the samples its
+    // computer logged: a 26 s trace is a fragment, not a conflict.
+    test('a source known only by its own trace is a fragment when short', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          timed(
+            id: 'p',
+            primary: true,
+            startOffset: 0,
+            duration: 3000,
+            maxDepth: 34,
+            waterTemp: 7,
+          ),
+          DiveDataSource(
+            id: 's',
+            diveId: 'd1',
+            isPrimary: false,
+            maxDepth: 1.8,
+            waterTemp: 14,
+            importedAt: entry,
+            createdAt: entry,
+          ),
+        ],
+        sourceSamples: {
+          's': const [
+            QualitySample(t: 600, depth: 1),
+            QualitySample(t: 626, depth: 1.8),
+          ],
+        },
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
   });
 }

@@ -448,9 +448,26 @@ class _DiveRows {
               profileSourceIds.contains(s.id),
         )
         .toList();
+    // Without a serial to choose by, the downloads must all name one unit:
+    // two of the model with different serials, or with none to compare,
+    // may be two computers, and the file could repeat either one.
+    final oneUnit =
+        downloads.length == 1 ||
+        (downloads.isNotEmpty &&
+            downloads.every((s) => !_blank(s.computerSerial)) &&
+            downloads.every(
+              (s) => computerSerialsMatch(
+                downloads.first.computerSerial,
+                s.computerSerial,
+                shearwater: shearwaterPair(
+                  modelA: downloads.first.computerModel,
+                  modelB: s.computerModel,
+                ),
+              ),
+            ));
     final _SourceRow? kept;
     if (serial == null) {
-      kept = downloads.firstOrNull;
+      kept = oneUnit ? downloads.first : null;
     } else if (downloads.firstWhereOrNull(sameSerial) case final own?) {
       kept = own;
     } else if (downloads.any((s) => !_blank(s.computerSerial))) {
@@ -459,7 +476,9 @@ class _DiveRows {
       // serial cannot be carried to it and the file stays.
       kept = null;
     } else {
-      kept = downloads.firstOrNull;
+      // Only downloads without a serial: the file's serial goes to one,
+      // so there must be just the one.
+      kept = downloads.length == 1 ? downloads.first : null;
     }
     if (kept == null) return null;
     final computerId = file.computerId;

@@ -269,4 +269,55 @@ void main() {
       isFalse,
     );
   });
+
+  // A short shared stretch followed by readings of the cylinder's own is
+  // not a copy the repair would delete, so its removal is not offered.
+  test('only a cylinder whose whole series repeats the other is offered', () {
+    final shared = [
+      for (var t = 0; t <= 200; t += 10)
+        QualityPressureSample(t: t, bar: 200 - t * 0.03),
+    ];
+    final ownTail = [
+      for (var t = 210; t <= 1200; t += 10)
+        QualityPressureSample(t: t, bar: 150 - t * 0.01),
+    ];
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'a'),
+          tank(id: 'b', o2: 50, order: 1, role: TankRole.deco),
+        ],
+      ),
+      pressures: {
+        'a': [...shared, ...ownTail],
+        'b': shared,
+      },
+    );
+    final f = det.detect(ctx).single;
+    expect(f.params['copiedSeries'], isTrue);
+    expect(f.params['removableA'], isFalse);
+    expect(f.params['removableB'], isTrue);
+
+    final actions = repairOptionsFor(
+      QualityFinding(
+        id: 'f1',
+        diveId: 'd1',
+        detectorId: 'tank_assignment',
+        detectorVersion: 5,
+        category: QualityCategory.tank,
+        severity: QualitySeverity.warning,
+        status: QualityStatus.open,
+        params: f.params,
+        createdAt: DateTime.utc(2026, 7, 1),
+        updatedAt: DateTime.utc(2026, 7, 1),
+      ),
+    );
+    expect(
+      [
+        for (final r in actions.whereType<RemoveCopiedPressureSeriesRepair>())
+          r.tankId,
+      ],
+      ['b'],
+    );
+  });
 }

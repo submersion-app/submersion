@@ -24,12 +24,16 @@ class SourceConflictDetector extends QualityDetector {
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
+    // A source's own trace tells its length when its record does not.
+    final traces = ctx.sourceSamples;
     final sources = _withoutCopies(
-      ctx.sources.where((s) => !_isFragment(s)).toList(),
+      ctx.sources.where((s) => !_isFragment(s, traces)).toList(),
+      traces,
     );
     if (sources.length < 2) return const [];
     final primary =
-        sources.firstWhereOrNull((s) => s.isPrimary) ?? _longest(sources);
+        sources.firstWhereOrNull((s) => s.isPrimary) ??
+        _longest(sources, traces);
     final out = <QualityFinding>[];
 
     for (final s in sources) {
@@ -145,23 +149,37 @@ class SourceConflictDetector extends QualityDetector {
 
   /// A recording of known length shorter than a minute, such as a computer
   /// logging a surface dip before the real descent. Its length is its
-  /// duration, else the span from entry to exit (#5610). A recording of
-  /// unknown length is still compared.
-  static bool _isFragment(DiveDataSource s) {
-    final d = _lengthOf(s);
+  /// duration, else the span from entry to exit, else the span of its own
+  /// trace in [traces] (#5610). A recording of unknown length is still
+  /// compared.
+  static bool _isFragment(
+    DiveDataSource s,
+    Map<String, List<QualitySample>> traces,
+  ) {
+    final d = _lengthOf(s, traces);
     return d != null && d < QualityThresholds.sourceFragmentMaxSeconds;
   }
 
-  /// [s]'s length in seconds: its duration, else entry to exit.
-  static int? _lengthOf(DiveDataSource s) {
+  /// [s]'s length in seconds: its duration, else entry to exit, else the
+  /// span of its own trace in [traces] (a recording whose record keeps no
+  /// times still has the samples it logged).
+  static int? _lengthOf(
+    DiveDataSource s, [
+    Map<String, List<QualitySample>> traces = const {},
+  ]) {
     final d = s.duration;
     if (d != null) return d;
     final entry = s.entryTime;
     final exit = s.exitTime;
-    if (entry == null || exit == null) return null;
-    final span = exit.difference(entry).inSeconds;
-    // An exit before the entry is a clock or time zone mix-up, not a length.
-    return span < 0 ? null : span;
+    if (entry != null && exit != null) {
+      final span = exit.difference(entry).inSeconds;
+      // An exit before the entry is a clock or time zone mix-up, not a
+      // length.
+      if (span >= 0) return span;
+    }
+    final trace = traces[s.id];
+    if (trace == null || trace.length < 2) return null;
+    return trace.last.t - trace.first.t;
   }
 
   /// [s]'s window as seconds from [primary]'s entry, when it lies inside
@@ -224,7 +242,10 @@ class SourceConflictDetector extends QualityDetector {
   /// same entry, length and depth imported more than once (a logbook and two
   /// downloads under different model names) is one recording (#5610). The
   /// primary, when it is among a group, is the one kept.
-  static List<DiveDataSource> _withoutCopies(List<DiveDataSource> sources) {
+  static List<DiveDataSource> _withoutCopies(
+    List<DiveDataSource> sources,
+    Map<String, List<QualitySample>> traces,
+  ) {
     final keptByKey = <(int, int, int), List<DiveDataSource>>{};
     final ordered = [
       ...sources.where((s) => s.isPrimary),
@@ -233,7 +254,7 @@ class SourceConflictDetector extends QualityDetector {
     final kept = <DiveDataSource>[];
     for (final s in ordered) {
       final entry = s.entryTime;
-      final length = _lengthOf(s);
+      final length = _lengthOf(s, traces);
       final depth = s.maxDepth;
       // Only a recording known by entry, length and depth can be told to
       // be a copy.
@@ -264,9 +285,14 @@ class SourceConflictDetector extends QualityDetector {
 
   /// With no source marked primary, the longest recording is the reference,
   /// and the deeper one when two are equally long.
-  static DiveDataSource _longest(List<DiveDataSource> sources) {
+  static DiveDataSource _longest(
+    List<DiveDataSource> sources,
+    Map<String, List<QualitySample>> traces,
+  ) {
     return sources.reduce((best, s) {
-      final byLength = (_lengthOf(s) ?? 0).compareTo(_lengthOf(best) ?? 0);
+      final byLength = (_lengthOf(s, traces) ?? 0).compareTo(
+        _lengthOf(best, traces) ?? 0,
+      );
       if (byLength != 0) return byLength > 0 ? s : best;
       return (s.maxDepth ?? 0) > (best.maxDepth ?? 0) ? s : best;
     });

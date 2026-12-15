@@ -459,6 +459,27 @@ void main() {
     ]);
   });
 
+  // Without a serial on the file, nothing says which unit it repeats when
+  // the dive holds downloads of two of the model.
+  test('a file source without a serial stays beside two units of the '
+      'model', () async {
+    await insertSource('dl-a', isPrimary: true, raw: true, serial: '11111111');
+    await insertProfile('dl-a');
+    await insertSource('dl-b', raw: true, serial: '22222222', createdDay: 2);
+    await insertProfile('dl-b');
+    await insertSource('file', createdDay: 3);
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
+  test('a file serial goes to no download when two lack one', () async {
+    await insertSource('dl-a', isPrimary: true, raw: true);
+    await insertProfile('dl-a');
+    await insertSource('dl-b', raw: true, createdDay: 2);
+    await insertProfile('dl-b');
+    await insertSource('file', serial: '33333333', createdDay: 3);
+    expect(await preview([await seedFinding('file')]), isEmpty);
+  });
+
   test('only open source conflict findings are candidates', () {
     QualityFinding f(String detector, QualityStatus status) => QualityFinding(
       id: '$detector-$status',

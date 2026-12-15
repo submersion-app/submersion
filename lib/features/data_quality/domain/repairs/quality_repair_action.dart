@@ -630,9 +630,11 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
           role: sameGas ? p['role$s'] as String? : null,
         );
         final keep = p['keepTankId'] as String?;
+        // Only a cylinder whose series the repair would find a copy of is
+        // offered; a finding stored without the flags offers both.
         return [
-          if (keep != b) removeFrom(b, 'B', a),
-          if (keep != a) removeFrom(a, 'A', b),
+          if (keep != b && p['removableB'] != false) removeFrom(b, 'B', a),
+          if (keep != a && p['removableA'] != false) removeFrom(a, 'A', b),
           GoToDiveRepair(diveId),
         ];
       }
