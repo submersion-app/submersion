@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
@@ -262,5 +263,57 @@ void main() {
       expect(find.byType(RequirementMenuButton), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
+  });
+
+  testWidgets('tapping a linked dive navigates to the dive detail screen', (
+    tester,
+  ) async {
+    final progress = progressWith(linkedDives: [oldDive]);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: SingleChildScrollView(
+              child: RequirementTile(
+                progress: progress,
+                suggestions: const [],
+                actions: _RecordingActions(),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/dives/:diveId',
+          name: 'diveDetail',
+          builder: (context, state) => Scaffold(
+            body: Text('Dive detail ${state.pathParameters['diveId']}'),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Expand the tile
+    await tester.tap(find.text(name));
+    await tester.pumpAndSettle();
+
+    // Tap the linked dive. The label comes from _diveLabel.
+    // oldDive: diveNumber 7, siteName Blue Hole, date 2009-06-03.
+    // label: "#7 · Jun 3, 2009 · Blue Hole" (assuming US locale default in testApp)
+    // Wait, let's check _diveLabel implementation in requirement_tile.dart.
+    // It uses units.formatMonthDayWithYear(dive.dateTime).
+    await tester.tap(find.textContaining('#7'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dive detail old'), findsOneWidget);
   });
 }

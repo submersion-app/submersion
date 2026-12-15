@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/utils/log_failure.dart';
@@ -212,6 +213,10 @@ class _DiveRequirementTile extends ConsumerWidget {
             dense: true,
             leading: const Icon(Icons.link, size: 18),
             title: Text(_diveLabel(dive, units)),
+            onTap: () => context.pushNamed(
+              'diveDetail',
+              pathParameters: {'diveId': dive.diveId},
+            ),
             trailing: actions == null
                 ? null
                 : IconButton(
