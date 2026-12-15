@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
@@ -69,6 +70,7 @@ void main() {
     SpeciesCover? cover,
     SpeciesPicture picture = const NoPicture(),
     List<AssetInfo>? picks,
+    DeviceCapabilities? capabilities,
   }) async {
     covers = _Covers();
     adopter = _Adopter();
@@ -82,6 +84,8 @@ void main() {
         speciesCoversProvider.overrideWith((ref) async => {'manta': ?cover}),
         speciesPicturesProvider.overrideWith((ref) async => {'manta': picture}),
         speciesCropsProvider('manta').overrideWith((ref) async => const []),
+        if (capabilities != null)
+          deviceCapabilitiesProvider.overrideWithValue(capabilities),
       ],
     );
     await ProviderScope.containerOf(
@@ -170,6 +174,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose a cover'), findsNothing);
     expect(covers.calls, isEmpty);
+  });
+
+  testWidgets('in a browser the sheet offers no outside pick', (tester) async {
+    // A browser links no new media (issue #4121).
+    await pump(tester, capabilities: DeviceCapabilities.web);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('species_cover_sheet_outside')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('no chip on a new species', (tester) async {

@@ -41,6 +41,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 

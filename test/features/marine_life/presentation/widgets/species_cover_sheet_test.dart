@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester, {
     List<SpeciesStripEntry>? entries,
     bool hasCover = true,
+    bool canAddFromOutside = true,
     Size size = const Size(430, 932),
   }) async {
     tester.view.physicalSize = size;
@@ -33,6 +34,7 @@ void main() {
                     entries ??
                     speciesStripEntries(crops: [crop], uncropped: [photo]),
                 hasCover: hasCover,
+                canAddFromOutside: canAddFromOutside,
               ),
             ),
             child: const Text('open'),
@@ -87,6 +89,21 @@ void main() {
     expect(
       find.byKey(const ValueKey('species_cover_sheet_automatic')),
       findsNothing,
+    );
+  });
+
+  testWidgets('a device that links no media offers no outside pick', (
+    tester,
+  ) async {
+    await pump(tester, canAddFromOutside: false);
+    expect(
+      find.byKey(const ValueKey('species_cover_sheet_outside')),
+      findsNothing,
+    );
+    expect(tile('p2'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('species_cover_sheet_automatic')),
+      findsOneWidget,
     );
   });
 

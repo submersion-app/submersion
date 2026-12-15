@@ -37,26 +37,36 @@ class CoverAutomatic extends SpeciesCoverChoice {
 }
 
 /// Opens the sheet that swaps a species' cover: its [entries] (the strip's
-/// tiles, the cover first), a picture from outside, and the app's own pick
-/// when [hasCover]. Null when dismissed.
+/// tiles, the cover first), a picture from outside when
+/// [canAddFromOutside] (a browser links no new media, issue #4121), and the
+/// app's own pick when [hasCover]. Null when dismissed.
 Future<SpeciesCoverChoice?> showSpeciesCoverSheet(
   BuildContext context, {
   required List<SpeciesStripEntry> entries,
   required bool hasCover,
+  required bool canAddFromOutside,
 }) => showModalBottomSheet<SpeciesCoverChoice>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
-  builder: (context) =>
-      _SpeciesCoverSheet(entries: entries, hasCover: hasCover),
+  builder: (context) => _SpeciesCoverSheet(
+    entries: entries,
+    hasCover: hasCover,
+    canAddFromOutside: canAddFromOutside,
+  ),
 );
 
 class _SpeciesCoverSheet extends StatelessWidget {
-  const _SpeciesCoverSheet({required this.entries, required this.hasCover});
+  const _SpeciesCoverSheet({
+    required this.entries,
+    required this.hasCover,
+    required this.canAddFromOutside,
+  });
 
   final List<SpeciesStripEntry> entries;
   final bool hasCover;
+  final bool canAddFromOutside;
 
   @override
   Widget build(BuildContext context) {
@@ -109,12 +119,13 @@ class _SpeciesCoverSheet extends StatelessWidget {
               ),
             ),
           const SizedBox(height: Spacing.s8),
-          ListTile(
-            key: const ValueKey('species_cover_sheet_outside'),
-            leading: const Icon(Icons.add_photo_alternate_outlined),
-            title: Text(l10n.marineLife_coverSheet_fromOutside),
-            onTap: () => choose(const CoverFromOutside()),
-          ),
+          if (canAddFromOutside)
+            ListTile(
+              key: const ValueKey('species_cover_sheet_outside'),
+              leading: const Icon(Icons.add_photo_alternate_outlined),
+              title: Text(l10n.marineLife_coverSheet_fromOutside),
+              onTap: () => choose(const CoverFromOutside()),
+            ),
           if (hasCover)
             ListTile(
               key: const ValueKey('species_cover_sheet_automatic'),

@@ -228,6 +228,7 @@ mixin _SpeciesDetailPageLayout
         coverIdentificationId: cover?.identificationId,
       ),
       hasCover: cover != null,
+      canAddFromOutside: ref.read(deviceCapabilitiesProvider).mediaAttach,
     );
     if (choice == null || !mounted) return;
     final covers = ref.read(speciesCoverRepositoryProvider);
