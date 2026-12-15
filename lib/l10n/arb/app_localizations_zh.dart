@@ -19763,6 +19763,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_coverSheet_videoNotCover => '请选择照片：视频不能作为封面';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '第 $index 张，共 $count 张';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => '移除封面';
 
   @override

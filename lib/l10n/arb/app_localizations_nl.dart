@@ -20680,6 +20680,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies een foto: een video kan geen omslag zijn';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Afbeelding $index van $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Omslag verwijderen';
 
   @override

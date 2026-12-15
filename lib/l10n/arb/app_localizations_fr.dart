@@ -20845,6 +20845,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez une photo : une vidéo ne peut pas servir de couverture';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Image $index sur $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Retirer la couverture';
 
   @override

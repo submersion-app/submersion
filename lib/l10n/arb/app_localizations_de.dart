@@ -20775,6 +20775,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle ein Foto: Ein Video kann kein Titelbild sein';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Bild $index von $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Titelbild entfernen';
 
   @override

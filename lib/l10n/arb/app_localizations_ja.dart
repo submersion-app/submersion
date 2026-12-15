@@ -20036,6 +20036,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_coverSheet_videoNotCover => '写真を選んでください。動画は表紙にできません';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count 枚中 $index 枚目';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => '表紙を外す';
 
   @override

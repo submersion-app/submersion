@@ -20803,6 +20803,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha uma foto: um vídeo não pode ser a capa';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Imagem $index de $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Remover capa';
 
   @override

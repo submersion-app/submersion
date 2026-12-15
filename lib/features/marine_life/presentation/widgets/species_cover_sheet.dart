@@ -103,10 +103,12 @@ class _SpeciesCoverSheet extends StatelessWidget {
                   spacing: Spacing.s6,
                   runSpacing: Spacing.s6,
                   children: [
-                    for (final entry in entries)
+                    for (final (index, entry) in entries.indexed)
                       _tile(
                         context,
                         entry,
+                        index + 1,
+                        entries.length,
                         () => choose(
                           CoverFromTile(
                             mediaId: entry.mediaId,
@@ -142,16 +144,20 @@ class _SpeciesCoverSheet extends StatelessWidget {
   Widget _tile(
     BuildContext context,
     SpeciesStripEntry entry,
+    int position,
+    int count,
     VoidCallback onTap,
   ) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Semantics(
       button: true,
       selected: entry.isCover,
-      // The cover says what it is; the rest say what a tap does.
-      label: entry.isCover
-          ? context.l10n.marineLife_speciesDetail_cover
-          : context.l10n.marineLife_speciesDetail_useAsCover,
+      // Which picture it is, so a screen reader can tell them apart; the
+      // cover says so, the rest say what a tap does.
+      label: l10n.marineLife_coverSheet_tileLabel(position, count),
+      value: entry.isCover ? l10n.marineLife_speciesDetail_cover : null,
+      hint: entry.isCover ? null : l10n.marineLife_speciesDetail_useAsCover,
       child: InkWell(
         key: ValueKey('species_cover_sheet_tile_${entry.key}'),
         onTap: onTap,

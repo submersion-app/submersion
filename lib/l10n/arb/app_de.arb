@@ -6346,6 +6346,7 @@
   "marineLife_coverSheet_fromOutside": "Aus deinen Fotos oder Dateien",
   "marineLife_coverSheet_automatic": "Die App wählen lassen",
   "marineLife_coverSheet_videoNotCover": "Wähle ein Foto: Ein Video kann kein Titelbild sein",
+  "marineLife_coverSheet_tileLabel": "Bild {index} von {count}",
   "marineLife_speciesDetail_removeCover": "Titelbild entfernen",
   "marineLife_speciesDetail_cover": "Titelbild",
   "marineLife_speciesDetail_findPhotos": "Fotos suchen",

@@ -6003,6 +6003,7 @@
   "marineLife_coverSheet_fromOutside": "写真またはファイルから",
   "marineLife_coverSheet_automatic": "アプリに任せる",
   "marineLife_coverSheet_videoNotCover": "写真を選んでください。動画は表紙にできません",
+  "marineLife_coverSheet_tileLabel": "{count} 枚中 {index} 枚目",
   "marineLife_speciesDetail_removeCover": "表紙を外す",
   "marineLife_speciesDetail_cover": "表紙",
   "marineLife_speciesDetail_findPhotos": "写真を探す",

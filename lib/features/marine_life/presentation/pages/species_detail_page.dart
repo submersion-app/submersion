@@ -46,6 +46,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';

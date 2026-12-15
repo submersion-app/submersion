@@ -32786,6 +32786,12 @@ abstract class AppLocalizations {
   /// **'Pick a photo: a video can\'t be a cover'**
   String get marineLife_coverSheet_videoNotCover;
 
+  /// No description provided for @marineLife_coverSheet_tileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {index} of {count}'**
+  String marineLife_coverSheet_tileLabel(int index, int count);
+
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
   /// In en, this message translates to:

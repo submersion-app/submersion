@@ -20795,6 +20795,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige una foto: un vídeo no puede ser la portada';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Imagen $index de $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Quitar portada';
 
   @override

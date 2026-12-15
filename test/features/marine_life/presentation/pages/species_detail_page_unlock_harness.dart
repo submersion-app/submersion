@@ -181,6 +181,7 @@ Future<SpeciesPageHarness> pumpSpeciesPage(
   Size size = const Size(600, 1200),
   double? paneWidth,
   List<MediaItem> speciesMedia = const [],
+  Future<List<MediaItem>>? speciesMediaLater,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -206,9 +207,9 @@ Future<SpeciesPageHarness> pumpSpeciesPage(
         speciesSightingsProvider(
           species.id,
         ).overrideWith((ref) async => const []),
-        mediaForSpeciesProvider(
-          species.id,
-        ).overrideWith((ref) async => speciesMedia),
+        mediaForSpeciesProvider(species.id).overrideWith(
+          (ref) => speciesMediaLater ?? Future.value(speciesMedia),
+        ),
         mediaEntriesForSpeciesProvider(
           species.id,
         ).overrideWith((ref) async => []),

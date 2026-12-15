@@ -20734,6 +20734,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válassz fotót: videó nem lehet borító';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return '$count kép közül a(z) $index.';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Borító eltávolítása';
 
   @override

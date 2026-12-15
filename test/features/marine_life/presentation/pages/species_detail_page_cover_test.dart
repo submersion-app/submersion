@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -12,6 +14,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_c
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
 import '../widgets/species_picture_test_support.dart';
@@ -84,6 +87,7 @@ void main() {
     DeviceCapabilities? capabilities,
     Size size = const Size(600, 1200),
     Locale locale = const Locale('en'),
+    Future<List<MediaItem>>? mediaLater,
   }) async {
     covers = _Covers();
     adopter = _Adopter();
@@ -92,6 +96,7 @@ void main() {
       size: size,
       locale: locale,
       speciesMedia: [testPhoto('dark'), testPhoto('good')],
+      speciesMediaLater: mediaLater,
       extra: [
         speciesCoverRepositoryProvider.overrideWithValue(covers),
         speciesCoverAdopterProvider.overrideWithValue(adopter),
@@ -126,6 +131,19 @@ void main() {
     await tester.tap(chip);
     await tester.pumpAndSettle();
     expect(find.text('Choose a cover'), findsOneWidget);
+  });
+
+  testWidgets('the sheet waits for pictures still loading', (tester) async {
+    final media = Completer<List<MediaItem>>();
+    await pump(tester, mediaLater: media.future);
+    await tester.tap(chip);
+    await tester.pump();
+    media.complete([testPhoto('good')]);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('species_cover_sheet_tile_good')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('choosing a tile sets the cover', (tester) async {

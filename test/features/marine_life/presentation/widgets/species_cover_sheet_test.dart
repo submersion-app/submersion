@@ -91,10 +91,15 @@ void main() {
         coverMediaId: 'p2',
       ),
     );
+    // Each tile says which picture it is, so they can be told apart; the
+    // cover says so, the rest say what a tap does.
     final cover = tester.getSemantics(tile('p2'));
-    expect(cover.label, isNot(contains('Use as cover')));
-    expect(cover.label, contains('Cover'));
-    expect(tester.getSemantics(tile('p3')).label, contains('Use as cover'));
+    final other = tester.getSemantics(tile('p3'));
+    expect(cover.label, contains('Picture 1 of 2'));
+    expect(cover.value, 'Cover');
+    expect(cover.hint, isNot(contains('Use as cover')));
+    expect(other.label, contains('Picture 2 of 2'));
+    expect(other.hint, 'Use as cover');
   });
 
   testWidgets('no cover: no Let the app choose', (tester) async {

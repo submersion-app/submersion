@@ -20500,6 +20500,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a photo: a video can\'t be a cover';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Picture $index of $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Remove cover';
 
   @override

@@ -220,12 +220,30 @@ mixin _SpeciesDetailPageLayout
   Future<void> _changeCover() async {
     final diverId = ref.read(currentDiverIdProvider);
     if (diverId == null) return;
-    final crops = ref.read(speciesCropsProvider(speciesId)).value ?? const [];
-    final media =
-        ref.read(mediaForSpeciesProvider(speciesId)).value ??
-        const <MediaItem>[];
+    // Waited for, so a tap before the strip has loaded still offers every
+    // picture; a read that fails offers none of its own rather than none.
+    Future<T> loaded<T>(Future<T> read, T empty) async {
+      try {
+        return await read;
+      } catch (_) {
+        return empty;
+      }
+    }
+
+    final crops = await loaded(
+      ref.read(speciesCropsProvider(speciesId).future),
+      const <SpeciesCrop>[],
+    );
+    final media = await loaded(
+      ref.read(mediaForSpeciesProvider(speciesId).future),
+      const <MediaItem>[],
+    );
+    final cover = (await loaded(
+      ref.read(speciesCoversProvider.future),
+      const <String, SpeciesCover>{},
+    ))[speciesId];
+    if (!mounted) return;
     final cropped = {for (final c in crops) c.mediaId};
-    final cover = ref.read(speciesCoversProvider).value?[speciesId];
     final choice = await showSpeciesCoverSheet(
       context,
       entries: speciesStripEntries(

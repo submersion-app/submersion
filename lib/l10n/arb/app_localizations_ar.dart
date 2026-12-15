@@ -21148,6 +21148,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر صورة: لا يمكن أن يكون الفيديو غلافًا';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'الصورة $index من $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'إزالة الغلاف';
 
   @override

@@ -6195,6 +6195,7 @@
   "marineLife_coverSheet_fromOutside": "De tus fotos o archivos",
   "marineLife_coverSheet_automatic": "Que elija la app",
   "marineLife_coverSheet_videoNotCover": "Elige una foto: un vídeo no puede ser la portada",
+  "marineLife_coverSheet_tileLabel": "Imagen {index} de {count}",
   "marineLife_speciesDetail_removeCover": "Quitar portada",
   "marineLife_speciesDetail_cover": "Portada",
   "marineLife_speciesDetail_findPhotos": "Buscar fotos",

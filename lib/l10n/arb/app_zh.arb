@@ -6339,6 +6339,7 @@
   "marineLife_coverSheet_fromOutside": "从你的照片或文件中选择",
   "marineLife_coverSheet_automatic": "由应用选择",
   "marineLife_coverSheet_videoNotCover": "请选择照片：视频不能作为封面",
+  "marineLife_coverSheet_tileLabel": "第 {index} 张，共 {count} 张",
   "marineLife_speciesDetail_removeCover": "移除封面",
   "marineLife_speciesDetail_cover": "封面",
   "marineLife_speciesDetail_findPhotos": "查找照片",

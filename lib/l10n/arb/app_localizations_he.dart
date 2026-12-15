@@ -20357,6 +20357,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'יש לבחור תמונה: סרטון לא יכול להיות תמונת שער';
 
   @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'תמונה $index מתוך $count';
+  }
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'הסרת תמונת שער';
 
   @override
