@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_chooser_sheet.dart';
@@ -15,6 +16,7 @@ void main() {
 
   Future<void> pumpBand(
     WidgetTester tester, {
+    MediaItem? item,
     String? title = 'Salt Pier',
     VoidCallback? onTap,
     List<Widget> actions = const [],
@@ -29,7 +31,7 @@ void main() {
           body: Column(
             children: [
               CoverBand(
-                item: photo,
+                item: item ?? photo,
                 title: title,
                 onTap: onTap,
                 actions: actions,
@@ -47,6 +49,27 @@ void main() {
     expect(find.byType(MediaItemView), findsOneWidget);
     expect(find.text('Salt Pier'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Cover photo')), findsWidgets);
+  });
+
+  // A video resolves to its raw file unless a thumbnail is asked for, and
+  // the raw file draws only the video placeholder (issue #5767): the band
+  // must ask for the poster frame. A photo keeps its sharper original.
+  testWidgets('a video band draws the poster frame, a photo the original', (
+    tester,
+  ) async {
+    await pumpBand(tester);
+    expect(
+      tester.widget<MediaItemView>(find.byType(MediaItemView)).thumbnail,
+      isFalse,
+    );
+    await pumpBand(
+      tester,
+      item: testMediaItem(id: 'v1', mediaType: MediaType.video),
+    );
+    expect(
+      tester.widget<MediaItemView>(find.byType(MediaItemView)).thumbnail,
+      isTrue,
+    );
   });
 
   testWidgets('a long title stays on one line at 320 px', (tester) async {
@@ -108,6 +131,7 @@ void main() {
     Future<String?> open(
       WidgetTester tester,
       List<String> ids, {
+      Set<String> videos = const {},
       Future<void> Function()? then,
       bool fails = false,
     }) async {
@@ -120,7 +144,15 @@ void main() {
               ownerId: 's1',
             )).overrideWith((ref) async {
               if (fails) throw StateError('database is locked');
-              return [for (final id in ids) testMediaItem(id: id)];
+              return [
+                for (final id in ids)
+                  testMediaItem(
+                    id: id,
+                    mediaType: videos.contains(id)
+                        ? MediaType.video
+                        : MediaType.photo,
+                  ),
+              ];
             }),
           ],
           home: Scaffold(
@@ -150,6 +182,29 @@ void main() {
         'm2',
       ], then: () => tester.tap(find.byKey(const ValueKey('cover-choice-m2'))));
       expect(picked, 'm2');
+    });
+
+    // Videos can be covers (issue #5767).
+    testWidgets('picking a video returns its id', (tester) async {
+      final picked = await open(
+        tester,
+        ['m1', 'v1'],
+        videos: {'v1'},
+        then: () => tester.tap(find.byKey(const ValueKey('cover-choice-v1'))),
+      );
+      expect(picked, 'v1');
+    });
+
+    // The badge tells a video's poster frame from a photo, as the media
+    // grid does.
+    testWidgets('only video choices show the video badge', (tester) async {
+      await open(tester, ['m1', 'v1'], videos: {'v1'});
+      Finder badgeIn(String id) => find.descendant(
+        of: find.byKey(ValueKey('cover-choice-$id')),
+        matching: find.byIcon(Icons.videocam),
+      );
+      expect(badgeIn('v1'), findsOneWidget);
+      expect(badgeIn('m1'), findsNothing);
     });
 
     testWidgets('no photos shows the empty state', (tester) async {

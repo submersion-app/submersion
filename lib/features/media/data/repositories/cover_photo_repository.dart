@@ -26,8 +26,9 @@ import 'package:submersion/features/trips/data/side_trip_sql.dart';
 /// - a trip: a photo on the trip itself, or a photo of one of its dives,
 ///   counting its valid side trips as the trip pages do (issue #3658).
 ///
-/// Only photos qualify, never a video or a document. A cover that no longer
-/// passes (its row gone, its dive moved to another site or trip) reads as
+/// Photos and videos qualify (a video stands for the record through its
+/// poster frame: most dive media is video, issue #5767), never a document
+/// or a signature. A cover that no longer passes (its row gone, its dive moved to another site or trip) reads as
 /// no cover; nothing is written on read, so it comes back if the dive does.
 ///
 /// A reader that names a viewer (a profile) also gets only what the site
@@ -45,6 +46,15 @@ class CoverPhotoRepository {
 
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
+  /// A photo or a video, as SQL over the media row `m`: everything but a
+  /// document or a signature. Named by what it leaves out, so a photo stored
+  /// under a legacy file_type spelling, which [parseMediaType] reads as a
+  /// photo, still qualifies. The spellings are constants, inlined as
+  /// literals because the rule's parameters are numbered.
+  static final _browsable =
+      'm.file_type NOT IN '
+      "(${kNonBrowsableFileTypes.map((type) => "'$type'").join(', ')})";
+
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or
   /// a column of the owner row. The trip rule names it more than once.
@@ -55,7 +65,7 @@ class CoverPhotoRepository {
         ? ''
         : ' AND ${VisibilityFilter.tripMediaVisibleSql('m', viewer)}';
     final ownDives = viewer == null ? '' : ' AND d.diver_id = $viewer';
-    return "m.file_type = 'photo' AND ${switch (owner) {
+    return "$_browsable AND ${switch (owner) {
       // Every diver's dives at a site, as Site Details shows them.
       // Through the owner links (issue #5272).
       CoverOwner.site => '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
@@ -90,8 +100,8 @@ class CoverPhotoRepository {
       )
       .debounce(MediaRepository.changeTickDebounce);
 
-  /// The photo [mediaId] when it may stand for [ownerId], else null (also
-  /// for a null id). With [viewerId], as that profile sees it.
+  /// The photo or video [mediaId] when it may stand for [ownerId], else
+  /// null (also for a null id). With [viewerId], as that profile sees it.
   Future<MediaItem?> coverFor(
     CoverOwner owner,
     String ownerId,
@@ -118,7 +128,7 @@ class CoverPhotoRepository {
     return row == null ? null : mediaItemFromRow(row);
   }
 
-  /// Every photo that may stand for [ownerId], newest first. With
+  /// Every photo and video that may stand for [ownerId], newest first. With
   /// [viewerId], only those that profile sees.
   Future<List<MediaItem>> candidates(
     CoverOwner owner,

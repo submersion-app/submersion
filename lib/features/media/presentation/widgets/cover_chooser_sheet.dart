@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/foreground_on.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
@@ -10,8 +11,14 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The widest a chooser tile grows before another column is added.
 const double _tileExtent = 120;
 
-/// Picks the photo to stand for a site, a dive or a trip (issue #2023) from
-/// the photos that may, returning its id, or null when dismissed.
+/// The video badge's scrim, as the picker's video badge draws it.
+const double _badgeAlpha = 0.54;
+
+/// The camera mark's size on the video badge.
+const double _badgeIconSize = 16;
+
+/// Picks the photo or video to stand for a site, a dive or a trip (issue
+/// #2023) from those that may, returning its id, or null when dismissed.
 Future<String?> showCoverChooserSheet(
   BuildContext context, {
   required CoverOwner owner,
@@ -26,8 +33,8 @@ Future<String?> showCoverChooserSheet(
       CoverChooserSheet(owner: owner, ownerId: ownerId, currentId: currentId),
 );
 
-/// The photos that may stand for a record, newest first, as a grid; the
-/// current cover is framed.
+/// The photos and videos that may stand for a record, newest first, as a
+/// grid; the current cover is framed, and a video carries a badge.
 class CoverChooserSheet extends ConsumerWidget {
   const CoverChooserSheet({
     super.key,
@@ -108,13 +115,19 @@ class CoverChooserSheet extends ConsumerWidget {
                                         )
                                       : null,
                                 ),
-                                child: MediaItemView(
-                                  item: item,
-                                  thumbnail: true,
-                                  targetSize: const Size(
-                                    _tileExtent,
-                                    _tileExtent,
-                                  ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    MediaItemView(
+                                      item: item,
+                                      thumbnail: true,
+                                      targetSize: const Size(
+                                        _tileExtent,
+                                        _tileExtent,
+                                      ),
+                                    ),
+                                    if (item.isVideo) const _VideoBadge(),
+                                  ],
                                 ),
                               ),
                             );
@@ -124,6 +137,35 @@ class CoverChooserSheet extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The camera mark on a video's tile, as the media grid draws it, so its
+/// poster frame is not taken for a photo (issue #5767).
+class _VideoBadge extends StatelessWidget {
+  const _VideoBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    // The badge sits on the picture, whatever its colours, so it takes the
+    // scrim in every theme rather than a surface role.
+    final scrim = Theme.of(context).colorScheme.scrim;
+    return PositionedDirectional(
+      top: Spacing.s4,
+      end: Spacing.s4,
+      child: Container(
+        padding: const EdgeInsets.all(Spacing.s4),
+        decoration: BoxDecoration(
+          color: scrim.withValues(alpha: _badgeAlpha),
+          borderRadius: BorderRadius.circular(Radii.r4),
+        ),
+        child: Icon(
+          Icons.videocam,
+          size: _badgeIconSize,
+          color: blackOrWhiteOn(scrim),
         ),
       ),
     );
