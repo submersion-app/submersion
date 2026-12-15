@@ -37877,7 +37877,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Registra una traccia GPS con il telefono durante una giornata di immersioni, oppure importa file GPX, KML, CSV o FIT e registri di navigazione Seacraft ENC. Le tracce GPS vengono associate automaticamente alle tue immersioni; per ogni traccia subacquea scegli tu l\'immersione.';
+      'Registra una traccia GPS con il telefono durante una giornata di immersioni, oppure importa file GPX, KML, CSV o FIT e registri delle console di navigazione. Le tracce GPS vengono associate automaticamente alle tue immersioni; per ogni traccia subacquea scegli tu l\'immersione.';
 
   @override
   String get tracks_empty_clearFilters => 'Cancella filtri';
@@ -37911,6 +37911,20 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Importa immersioni tramite Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Console di navigazione';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Scarica i percorsi subacquei da una console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Scarica i percorsi subacquei via Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle => 'Importa da Apple Watch';
@@ -42101,6 +42115,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Importa traccia...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Importa file...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Verifica importazione';
@@ -63681,7 +63698,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Registro Seacraft ENC';
+  String get navTrack_review_sourceLabel =>
+      'Registro della console di navigazione';
 
   @override
   String get navTrack_review_nameHint => 'Nome (opzionale)';
@@ -63820,7 +63838,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'Registro di navigazione Seacraft ENC riconosciuto';
+      'Registro della console di navigazione riconosciuto';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -63938,11 +63956,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'Questo file non è un registro di navigazione Seacraft ENC.';
+      'Questo file non è un registro della console di navigazione.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'Impossibile leggere questo file come registro di navigazione Seacraft ENC.';
+      'Impossibile leggere questo file come registro della console di navigazione.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -69862,7 +69880,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'Conta le immersioni in cui sono state respirate due miscele diverse in circuito aperto. Una bombola conta come respirata se l\'immersione inizia con essa, se un cambio gas la indica o se la sua pressione scende, e in un\'immersione senza profilo, cambio gas o calo di pressione contano tutte le bombole.';
+      'Conta le immersioni in cui sono state respirate due miscele diverse in circuito aperto. Una bombola conta come respirata se l\'immersione inizia con essa, se un cambio gas la indica, se la sua pressione scende o se è stata aggiunta a mano a un\'immersione scaricata (salvo che sia un pony o un bailout, o che la pressione iniziale e finale coincidano), e in un\'immersione senza profilo, cambio gas o calo di pressione contano tutte le bombole.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -72435,6 +72453,161 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un\'immersione e usa Applica configurazione.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles =>
+      'Esporta i file originali';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Scarica da una console di navigazione';
+
+  @override
+  String get seacraftEnc_download_title => 'Scarica da Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Il Bluetooth è spento. Accendilo per raggiungere la console.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion non può usare il Bluetooth. Consentilo nelle impostazioni di sistema.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Il Bluetooth non è disponibile su questo dispositivo.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Riprova';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Accendi la console e chiudi l’app Seacraft: finché è connessa, la console non viene trovata.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Ricerca delle console...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Ricerca delle console non riuscita. Verifica che il Bluetooth sia attivo, poi cerca di nuovo.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Connessione a $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'Impossibile leggere la console. Controlla che sia accesa e vicina, poi cerca di nuovo.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Cerca di nuovo';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'La connessione alla console si è interrotta.';
+
+  @override
+  String get seacraftEnc_download_noRoutes =>
+      'La console non contiene percorsi.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Percorso $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, circa $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'con GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly =>
+      'Solo posizioni GPS, nessuna registrazione';
+
+  @override
+  String get seacraftEnc_download_imported => 'Già importato';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Scarica $count percorsi',
+      one: 'Scarica $count percorso',
+      zero: 'Scarica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'In attesa';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Rivedi';
+
+  @override
+  String get seacraftEnc_download_saved => 'Salvato';
+
+  @override
+  String get seacraftEnc_download_failed => 'Non riuscito';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Uscire dal download?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'I percorsi ancora in download o non salvati andranno persi. Potrai scaricarli di nuovo più tardi.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Esci';
+
+  @override
+  String get seacraftEnc_download_stay => 'Resta';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Cambiare console?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'I percorsi scaricati da $console e non ancora rivisti verranno scartati. Restano su quella console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Cambia';
+
+  @override
+  String get seacraftEnc_download_stop => 'Interrompi';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Seleziona tutto';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Deseleziona tutto';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => 'Dati danneggiati. Riprova.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'La console ha smesso di rispondere.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'La connessione si è interrotta.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Registrato il $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => 'Quasi incidenti';

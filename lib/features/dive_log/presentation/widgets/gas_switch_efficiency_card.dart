@@ -115,7 +115,7 @@ class _WindowRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                gasSwitchGasLabel(window.fO2, window.fHe),
+                gasSwitchGasLabel(l10n, window.fO2, window.fHe),
                 style: textTheme.bodyMedium,
               ),
               Text(detail, style: textTheme.bodySmall),

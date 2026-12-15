@@ -38348,7 +38348,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'سجّل مسار GPS على هاتفك خلال يوم الغطس، أو استورد ملفات GPX أو KML أو CSV أو FIT وسجلات الملاحة من Seacraft ENC. تتم مطابقة مسارات GPS مع غطساتك تلقائيًا، وتختار أنت الغطسة لكل مسار تحت الماء.';
+      'سجّل مسار GPS على هاتفك خلال يوم الغطس، أو استورد ملفات GPX أو KML أو CSV أو FIT وسجلات وحدات التحكم الملاحية. تتم مطابقة مسارات GPS مع غطساتك تلقائيًا، وتختار أنت الغطسة لكل مسار تحت الماء.';
 
   @override
   String get tracks_empty_clearFilters => 'مسح عوامل التصفية';
@@ -38381,6 +38381,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'استيراد الغطسات عبر Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'وحدات التحكم الملاحية';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'تنزيل المسارات تحت الماء من وحدة تحكم';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'تنزيل المسارات تحت الماء عبر البلوتوث';
 
   @override
   String get transfer_computers_appleWatchTitle => 'الاستيراد من Apple Watch';
@@ -42726,6 +42740,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'استيراد مسار...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'استيراد ملف...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'مراجعة الاستيراد';
@@ -64665,7 +64682,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'سجل Seacraft ENC';
+  String get navTrack_review_sourceLabel => 'سجل وحدة التحكم الملاحية';
 
   @override
   String get navTrack_review_nameHint => 'الاسم (اختياري)';
@@ -64811,7 +64828,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navTrack_handoff_recognized =>
-      'تم التعرف على سجل ملاحة Seacraft ENC';
+      'تم التعرف على سجل وحدة التحكم الملاحية';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -64935,11 +64952,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'هذا الملف ليس سجل ملاحة Seacraft ENC.';
+      'هذا الملف ليس سجل وحدة تحكم ملاحية.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'تعذرت قراءة هذا الملف كسجل ملاحة Seacraft ENC.';
+      'تعذرت قراءة هذا الملف كسجل وحدة تحكم ملاحية.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -70984,7 +71001,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_tankConfig_multiGasBody =>
-      'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
+      'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها أو تُضاف يدويًا إلى غوصة منزّلة (ما لم تكن أسطوانة احتياطية أو غاز طوارئ، أو يتساوَ ضغطها في البداية والنهاية)، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -73614,6 +73631,159 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => 'تصدير الملفات الأصلية';
+
+  @override
+  String get tracks_import_fromNavConsole => 'تنزيل من وحدة تحكم ملاحية';
+
+  @override
+  String get seacraftEnc_download_title => 'تنزيل من Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'البلوتوث متوقف. شغّله للوصول إلى وحدة التحكم.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'لا يُسمح لـ Submersion باستخدام البلوتوث. اسمح بذلك في إعدادات النظام.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'البلوتوث غير متاح على هذا الجهاز.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'إعادة المحاولة';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'شغّل وحدة التحكم وأغلق تطبيق Seacraft: لا يمكن العثور على وحدة التحكم ما دام التطبيق متصلاً.';
+
+  @override
+  String get seacraftEnc_download_searching => 'جارٍ البحث عن وحدات التحكم...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'تعذر البحث عن وحدات التحكم. تحقق من تشغيل البلوتوث، ثم ابحث مرة أخرى.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'جارٍ الاتصال بـ $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'تعذّرت قراءة وحدة التحكم. تأكد من أنها قيد التشغيل وقريبة، ثم ابحث مجدداً.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'البحث مجدداً';
+
+  @override
+  String get seacraftEnc_download_disconnected => 'انقطع الاتصال بوحدة التحكم.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'لا توجد مسارات على وحدة التحكم.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'المسار $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size، حوالي $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'مع GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'مواقع GPS فقط، بلا تسجيل';
+
+  @override
+  String get seacraftEnc_download_imported => 'مستورد مسبقاً';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنزيل $count مسار',
+      many: 'تنزيل $count مسارًا',
+      few: 'تنزيل $count مسارات',
+      two: 'تنزيل مسارين',
+      one: 'تنزيل مسار واحد',
+      zero: 'تنزيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'في الانتظار';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'مراجعة';
+
+  @override
+  String get seacraftEnc_download_saved => 'محفوظ';
+
+  @override
+  String get seacraftEnc_download_failed => 'فشل';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'مغادرة التنزيل؟';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'ستُفقد المسارات التي ما زالت قيد التنزيل أو غير المحفوظة. يمكنك تنزيلها مجدداً لاحقاً.';
+
+  @override
+  String get seacraftEnc_download_leave => 'مغادرة';
+
+  @override
+  String get seacraftEnc_download_stay => 'البقاء';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'تبديل وحدة التحكم؟';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'سيتم تجاهل المسارات التي نزّلتها من $console ولم تراجعها بعد. لا تزال موجودة على وحدة التحكم تلك.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'تبديل';
+
+  @override
+  String get seacraftEnc_download_stop => 'إيقاف';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'تحديد الكل';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'إلغاء تحديد الكل';
+
+  @override
+  String get seacraftEnc_download_failedDamaged =>
+      'البيانات تالفة. حاول مرة أخرى.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'توقفت وحدة التحكم عن الاستجابة.';
+
+  @override
+  String get seacraftEnc_download_failedConnection => 'انقطع الاتصال.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'سُجّل $date';
+  }
 
   @override
   String get diveDetailSection_incidents_name => 'الحوادث الوشيكة';

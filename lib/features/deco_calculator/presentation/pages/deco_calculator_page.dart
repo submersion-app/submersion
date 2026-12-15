@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/info/deco_calculator_info.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -168,7 +169,7 @@ class DecoCalculatorPage extends ConsumerWidget {
             displayDepth.toStringAsFixed(0),
             units.depthSymbol,
             time.toString(),
-            gasMix.name,
+            gasMix.localizedName(context.l10n),
           ),
         ),
         duration: const Duration(seconds: 2),

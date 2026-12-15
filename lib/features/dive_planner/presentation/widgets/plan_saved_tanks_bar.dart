@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
@@ -148,8 +149,8 @@ class PlanSavedTanksBar extends ConsumerWidget {
                           PopupMenuItem<DiveTank>(
                             value: tank,
                             child: Text(
-                              '${tank.name ?? tank.gasMix.name} · '
-                              '${tank.gasMix.name} · '
+                              '${tank.name ?? tank.gasMix.localizedName(l10n)} · '
+                              '${tank.gasMix.localizedName(l10n)} · '
                               '${units.formatTankVolume(tank.volume, tank.workingPressure)}',
                             ),
                           ),
@@ -205,13 +206,18 @@ class PlanSavedTanksBar extends ConsumerWidget {
     DiveTank tank,
   ) async {
     final l10n = context.l10n;
+    final gasName = tank.gasMix.localizedName(l10n);
     final name = await showPlanNameDialog(
       context,
-      initialName: tank.name ?? tank.gasMix.name,
+      initialName: tank.name ?? gasName,
       title: l10n.divePlanner_savedTanks_saveTitle,
       fieldLabel: l10n.divePlanner_savedTanks_nameField,
     );
     if (name == null || !context.mounted) return;
+    // An unnamed tank kept under the gas it was offered as stays unnamed, so
+    // the saved cylinder names its gas in the app language rather than
+    // keeping today's word for it (issue #5744).
+    final savedName = tank.name == null && name.trim() == gasName ? null : name;
 
     try {
       final repository = ref.read(cylinderConfigRepositoryProvider);
@@ -234,7 +240,9 @@ class PlanSavedTanksBar extends ConsumerWidget {
         divePlanFromState(ref.read(divePlanNotifierProvider)),
       );
       final captured = const TankConfigCapture().fromTanks(
-        tanks: [tank.copyWith(name: name, role: roles[tank.id] ?? tank.role)],
+        tanks: [
+          tank.copyWith(name: savedName, role: roles[tank.id] ?? tank.role),
+        ],
         configId: configId,
         // The repository mints ids for empty ones.
         newId: (_) => '',
@@ -312,8 +320,11 @@ class _SavedTankChip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(item.label ?? gas.name),
-            Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
+            Text(item.label ?? gas.localizedName(context.l10n)),
+            Text(
+              '${gas.localizedName(context.l10n)} • $size',
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
       ),

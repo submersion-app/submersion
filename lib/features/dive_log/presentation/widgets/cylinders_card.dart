@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -579,7 +580,9 @@ class CylindersCard extends ConsumerWidget {
           ),
       ],
       gasMix: tank.gasMix,
-      gasLabel: l10n.diveLog_cylinders_gasSemantics(tank.gasMix.name),
+      gasLabel: l10n.diveLog_cylinders_gasSemantics(
+        tank.gasMix.localizedName(l10n),
+      ),
       details: [
         DotJoinedWrap(
           children: [
