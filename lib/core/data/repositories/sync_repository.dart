@@ -892,6 +892,24 @@ class SyncRepository {
     return SyncClock.instance.current?.nodeId;
   }
 
+  /// Backfill filters keeping only the rows of one entity type that this
+  /// device has marked pending in sync_records (v445, issue #5754).
+  static const _pendingDives =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'dives' AND sync_status = 'pending')";
+  static const _pendingDiveSites =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveSites' AND sync_status = 'pending')";
+  static const _pendingBuddies =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'buddies' AND sync_status = 'pending')";
+  static const _pendingTrips =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'trips' AND sync_status = 'pending')";
+  static const _pendingDiveCenters =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveCenters' AND sync_status = 'pending')";
+
   /// Tables that can still hold rows written while their entity type did not
   /// stamp an HLC.
   ///
@@ -934,36 +952,40 @@ class SyncRepository {
     // v445 clears the stamp of each note it rewrites from a Diving Log
     // comment's RTF source to its plain text (issue #5754), so the next sync
     // publishes the rewrite. Equipment, the sixth table, is listed above.
+    // These tables also hold rows with no stamp since before the HLC
+    // rollout, which the merge orders by updated_at: stamping one would make
+    // it a fresh local edit that beats a peer's newer one. So only a row the
+    // rung marked pending is stamped here.
     (
       entityType: 'dives',
       table: 'dives',
       timestamp: 'updated_at',
-      filter: null,
+      filter: _pendingDives,
     ),
     (
       entityType: 'diveSites',
       table: 'dive_sites',
       timestamp: 'updated_at',
       // A library site is the library's to publish, not this diver's.
-      filter: 'shared_library_id IS NULL',
+      filter: 'shared_library_id IS NULL AND $_pendingDiveSites',
     ),
     (
       entityType: 'buddies',
       table: 'buddies',
       timestamp: 'updated_at',
-      filter: null,
+      filter: _pendingBuddies,
     ),
     (
       entityType: 'trips',
       table: 'trips',
       timestamp: 'updated_at',
-      filter: null,
+      filter: _pendingTrips,
     ),
     (
       entityType: 'diveCenters',
       table: 'dive_centers',
       timestamp: 'updated_at',
-      filter: null,
+      filter: _pendingDiveCenters,
     ),
     (
       entityType: 'transmitters',

@@ -57689,6 +57689,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String speciesReview_suggestedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives件のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species種の候補',
+    );
+    return '$_temp0で$_temp1';
+  }
+
+  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -57852,6 +57867,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+
+  @override
+  String get speciesReview_noToAll => 'すべていいえ';
+
+  @override
+  String get speciesReview_noToAllDives => 'すべてのダイブでいいえ';
 
   @override
   String speciesReview_more(int count) {

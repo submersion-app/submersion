@@ -7,9 +7,10 @@
    on GAS1 came in with eight cylinders.
 
    The eight records in REPORTER_GAS_LIST are copied byte for byte from the
-   reporter's dive 18 (Handset, firmware 2.36.12, log version 1.03), whose
-   CSV export reads GAS1 28/0 enabled and GAS2 to GAS5 disabled. Only the
-   flag at offset 5 tells GAS1 from the others; DIL1 carries it too.
+   reporter's dive 18 (Handset, firmware 2.36.12, binary log version 1.13,
+   CSV format 1.03), whose CSV export reads GAS1 28/0 enabled and GAS2 to
+   GAS5 disabled. Only the flag at offset 5 tells GAS1 from the others;
+   DIL1 carries it too.
 
    This test pins:
    - an OC dive keeps only the enabled GAS slots (no diluent);
@@ -20,7 +21,16 @@
      failing the whole dive with "Invalid gas mix id";
    - a list with no slot turned on (a firmware that leaves offset 5 at 0)
      lists every slot, as before, rather than none; so does an OC list
-     whose only slot turned on is a diluent.
+     whose only slot turned on is a diluent, a slot written twice is listed
+     once, and a transmitter ahead of the first depth record already finds
+     the full list, including a slot written after that transmitter, and
+     so does a transmitter ahead of every gas config record, whose tank
+     gets the gas of the slot it named, even a slot that is off, and so
+     does one inside the list that names a slot not written yet;
+   - a gas from an ID_GAS_SWITCH record does not stop the fallback;
+   - a gas switch after the fallback still switches;
+   - a slot first seen after the first depth record, never kept aside, is
+     listed without a gas switch, as before.
 
    The rest of the log is built here: a header record (sample interval at
    offset 10, dive mode at offset 13), the gas list, then depth records.
@@ -31,12 +41,14 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 #include "libdc_wrapper.h"
 
 #define ID_HEADER 0x01
 #define ID_DEPTH 0x03
+#define ID_GAS_SWITCH 0x02
 #define ID_GAS_TRANSMITTER 0x06
 #define ID_GAS_CONFIG 0x11
 #define HEADER_SIZE 64
@@ -236,6 +248,181 @@ static void test_oc_list_with_only_a_diluent_on_lists_every_slot(void) {
     printf("  PASS: OC list with only a diluent on lists every slot\n");
 }
 
+static void test_repeated_off_slot_is_listed_once(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 0, 0x1c, 0, 0); /* the same slot again */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a repeated off slot is listed once\n");
+}
+
+static void test_transmitter_before_depth_finds_the_fallback_list(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_transmitter(&log, 1);
+    put_depth(&log, 2000);
+    put_depth(&log, 1900);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(dive.samples[0].gasmix == 1);
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a transmitter before depth finds the fallback list\n");
+}
+
+static void test_slot_after_the_fallback_is_listed(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_transmitter(&log, 0);     /* closes the list: every slot */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0, still before depth */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a slot after the fallback is listed\n");
+}
+
+static void test_transmitter_before_any_slot_still_falls_back(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_transmitter(&log, 0);     /* ahead of every gas config record */
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 0); /* the slot the transmitter named */
+    release(&dive);
+    printf("  PASS: a transmitter before any slot still falls back\n");
+}
+
+static void test_early_transmitter_on_an_off_slot_brings_it_in(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_transmitter(&log, 1);     /* ahead of every gas config record */
+    put_gas(&log, 0, 0x1c, 0, 1); /* GAS1 28/0 on  */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0 off */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 1);
+    release(&dive);
+    printf("  PASS: an early transmitter on an off slot brings it in\n");
+}
+
+static void test_transmitter_inside_the_list_waits_for_its_slot(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 1); /* GAS1 28/0 on  */
+    put_transmitter(&log, 1);     /* names GAS2 before its record */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0 off */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 1);
+    assert(dive.tanks[0].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a transmitter inside the list waits for its slot\n");
+}
+
+static void test_gas_switch_record_does_not_stop_the_fallback(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    const unsigned char gas_switch[] = {ID_GAS_SWITCH, 4, 0x15, 0x00}; /* 21/0 */
+    put(&log, gas_switch, sizeof(gas_switch));
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 3);
+    assert(near(dive.gasmixes[0].oxygen, 0.21));
+    assert(near(dive.gasmixes[1].oxygen, 0.28));
+    assert(near(dive.gasmixes[2].oxygen, 0.50));
+    release(&dive);
+    printf("  PASS: a gas switch record does not stop the fallback\n");
+}
+
+static void test_switch_after_the_fallback_switches(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 0); /* GAS1 28/0, flag 0 */
+    put_gas(&log, 1, 0x32, 0, 0); /* GAS2 50/0, flag 0 */
+    put_depth(&log, 2000);
+    put_gas(&log, 0, 0x1c, 0, 1); /* start on GAS1 */
+    put_depth(&log, 600);
+    put_gas(&log, 1, 0x32, 0, 1); /* switch to GAS2 */
+    put_depth(&log, 590);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(dive.sample_count == 3);
+    assert(dive.samples[0].gasmix == 0); /* the start switch */
+    assert(dive.samples[2].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a switch after the fallback switches\n");
+}
+
+static void test_slot_first_seen_after_depth_lists_without_a_switch(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_depth(&log, 500);
+    put_gas(&log, 0, 0x1c, 0, 1); /* GAS1 28/0 on, after the first depth */
+    put_gas(&log, 1, 0x32, 0, 1); /* GAS2 50/0 on */
+    put_depth(&log, 600);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(dive.sample_count == 2);
+    assert(dive.samples[0].gasmix == UINT32_MAX);
+    assert(dive.samples[1].gasmix == UINT32_MAX);
+    release(&dive);
+    printf("  PASS: a slot first seen after depth lists without a switch\n");
+}
+
 int main(void) {
     printf("test_halcyon_symbios_gas_config\n");
     test_oc_dive_keeps_only_the_enabled_gas();
@@ -244,5 +431,14 @@ int main(void) {
     test_transmitter_on_a_disabled_gas_brings_it_in();
     test_no_slot_turned_on_lists_every_slot();
     test_oc_list_with_only_a_diluent_on_lists_every_slot();
+    test_repeated_off_slot_is_listed_once();
+    test_transmitter_before_depth_finds_the_fallback_list();
+    test_slot_after_the_fallback_is_listed();
+    test_transmitter_before_any_slot_still_falls_back();
+    test_early_transmitter_on_an_off_slot_brings_it_in();
+    test_transmitter_inside_the_list_waits_for_its_slot();
+    test_gas_switch_record_does_not_stop_the_fallback();
+    test_switch_after_the_fallback_switches();
+    test_slot_first_seen_after_depth_lists_without_a_switch();
     return 0;
 }
