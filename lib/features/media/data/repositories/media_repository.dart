@@ -2344,12 +2344,18 @@ class MediaRepository {
   /// #5771). A cover may be kept with no place, and is still uploaded so it
   /// reaches the diver's other devices; a cleared cover names no media.
   ///
+  /// A live cover only, as the gallery shows one: the photo still carries
+  /// the species' tag. A cover whose tag was removed stands for nothing and
+  /// is not uploaded.
+  ///
   /// Not correlated: species_covers has no index on media_id, and SQLite
   /// builds this set once rather than scanning the covers per media row.
   static Expression<bool> isSpeciesCover($MediaTable m) =>
       CustomExpression<bool>(
-        '"${m.aliasedName}".id IN (SELECT media_id FROM species_covers '
-        'WHERE media_id IS NOT NULL)',
+        '"${m.aliasedName}".id IN (SELECT sc.media_id FROM species_covers sc '
+        'JOIN media_species ms ON ms.media_id = sc.media_id '
+        'AND ms.species_id = sc.species_id '
+        'WHERE sc.media_id IS NOT NULL)',
       );
 
   /// Splits the media of dying owners of [kind] (orphan-prevention spec
@@ -3336,18 +3342,24 @@ class MediaRepository {
     return rows.map((r) => r.read(id)!).toList();
   }
 
-  /// Whether [mediaId] is one a backfill would upload now: eligible and not
-  /// copied yet, by the same rule as [getBackfillCandidateIds] (issue
+  /// Whether [mediaId] is one a backfill would upload now: eligible, in
+  /// reach and not copied to [storeId] yet, by the same rule and with the
+  /// same [storeId] and [takesOver] as [getBackfillCandidateIds] (issue
   /// #5771). For a caller that just made a row eligible and queues it
   /// itself rather than waiting for the next backfill.
-  Future<bool> isUploadCandidate(String mediaId) async {
+  Future<bool> isUploadCandidate(
+    String mediaId, {
+    String? storeId,
+    bool takesOver = true,
+  }) async {
     final id = _db.media.id;
     final query = _db.selectOnly(_db.media)
       ..addColumns([id])
       ..where(
         _db.media.id.equals(mediaId) &
             _uploadEligible(await _syncRepository.getDeviceId()) &
-            _uploadDone(null).not(),
+            _inReach(storeId, takesOver: takesOver) &
+            _uploadDone(storeId).not(),
       );
     return (await query.getSingleOrNull()) != null;
   }

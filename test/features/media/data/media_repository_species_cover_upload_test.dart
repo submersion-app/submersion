@@ -44,11 +44,27 @@ void main() {
     ),
   );
 
+  /// Makes [photo] the cover of s1 the way the app does: tagged with the
+  /// species, then chosen.
+  Future<void> coverOf(MediaItem photo) async {
+    await MediaSpeciesRepository().addTag(mediaId: photo.id, speciesId: 's1');
+    await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: photo.id);
+  }
+
+  /// Marks [photo] as copied into [store].
+  Future<void> copiedTo(MediaItem photo, String store) =>
+      (db.update(db.media)..where((t) => t.id.equals(photo.id))).write(
+        MediaCompanion(
+          remoteUploadedAt: const Value(1),
+          remoteStoreId: Value(store),
+        ),
+      );
+
   test(
     'an unplaced photo that is a species cover is a backfill candidate',
     () async {
       final photo = await unplaced('cover.jpg');
-      await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: photo.id);
+      await coverOf(photo);
 
       expect(await repo.getBackfillCandidateIds(), contains(photo.id));
       expect((await repo.countUploadProgress()).total, 1);
@@ -68,7 +84,7 @@ void main() {
 
   test('a cleared cover makes nothing eligible', () async {
     final photo = await unplaced('was-cover.jpg');
-    await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: photo.id);
+    await coverOf(photo);
     await covers.clearCover(diverId: 'd1', speciesId: 's1');
 
     expect(await repo.getBackfillCandidateIds(), isEmpty);
@@ -77,7 +93,7 @@ void main() {
   test('a kept video that is a species cover is not a candidate', () async {
     // Only photos: a cover never uploads a whole video.
     final clip = await unplaced('clip.mp4', type: MediaType.video);
-    await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: clip.id);
+    await coverOf(clip);
 
     expect(await repo.getBackfillCandidateIds(), isNot(contains(clip.id)));
   });
@@ -85,14 +101,14 @@ void main() {
   group('isUploadCandidate', () {
     test('a kept photo that is a cover, not yet copied', () async {
       final photo = await unplaced('cover.jpg');
-      await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: photo.id);
+      await coverOf(photo);
 
       expect(await repo.isUploadCandidate(photo.id), isTrue);
     });
 
     test('not once copied as a compressed rendition', () async {
       final photo = await unplaced('small.jpg');
-      await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: photo.id);
+      await coverOf(photo);
       await (db.update(db.media)..where((t) => t.id.equals(photo.id))).write(
         const MediaCompanion(remoteCompressedUploadedAt: Value(1)),
       );
@@ -105,13 +121,66 @@ void main() {
         'web.jpg',
         source: MediaSourceType.networkUrl,
       );
-      await covers.setCover(diverId: 'd1', speciesId: 's1', mediaId: link.id);
+      await coverOf(link);
 
       expect(await repo.isUploadCandidate(link.id), isFalse);
     });
 
     test('not a row that does not exist', () async {
       expect(await repo.isUploadCandidate('missing'), isFalse);
+    });
+  });
+
+  test('a cover whose photo lost its species tag is not a candidate', () async {
+    // The gallery shows no cover for it any more; nor is it uploaded.
+    final photo = await unplaced('untagged.jpg');
+    await coverOf(photo);
+    await MediaSpeciesRepository().removeTag(
+      mediaId: photo.id,
+      speciesId: 's1',
+    );
+
+    expect(await repo.getBackfillCandidateIds(), isNot(contains(photo.id)));
+    expect(await repo.isUploadCandidate(photo.id), isFalse);
+  });
+
+  group('isUploadCandidate in a store', () {
+    test('copied to another store is a candidate for this one', () async {
+      final photo = await unplaced('moved.jpg');
+      await coverOf(photo);
+      await copiedTo(photo, 'store-a');
+
+      expect(
+        await repo.isUploadCandidate(photo.id, storeId: 'store-b'),
+        isTrue,
+      );
+      expect(await repo.isUploadCandidate(photo.id), isFalse);
+    });
+
+    test('not when this device does not take over other stores', () async {
+      final photo = await unplaced('theirs.jpg');
+      await coverOf(photo);
+      await copiedTo(photo, 'store-a');
+
+      expect(
+        await repo.isUploadCandidate(
+          photo.id,
+          storeId: 'store-b',
+          takesOver: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('copied in this store is not a candidate', () async {
+      final photo = await unplaced('here.jpg');
+      await coverOf(photo);
+      await copiedTo(photo, 'store-b');
+
+      expect(
+        await repo.isUploadCandidate(photo.id, storeId: 'store-b'),
+        isFalse,
+      );
     });
   });
 }

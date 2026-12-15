@@ -47,8 +47,11 @@ class _FailingLookups extends MediaRepository {
       Future.error(StateError('lookup failed'));
 
   @override
-  Future<bool> isUploadCandidate(String mediaId) =>
-      Future.error(StateError('lookup failed'));
+  Future<bool> isUploadCandidate(
+    String mediaId, {
+    String? storeId,
+    bool takesOver = true,
+  }) => Future.error(StateError('lookup failed'));
 }
 
 /// A media repository that cannot write a new row.
@@ -72,6 +75,7 @@ void main() {
   SpeciesCoverAdopter build({
     LinkedGalleryAssets linked = const LinkedGalleryAssets(),
     MediaRepository? mediaRepository,
+    String? storeId,
   }) => SpeciesCoverAdopter(
     imports: MediaImportService(
       mediaRepository: mediaRepository ?? media,
@@ -89,6 +93,7 @@ void main() {
     tagging: tagging,
     covers: covers,
     enqueueUpload: enqueued.add,
+    storeScope: () async => (storeId: storeId, takesOver: true),
   );
 
   setUp(() async {
@@ -302,6 +307,8 @@ void main() {
       final kept = await media.createMedia(
         row(platformAssetId: 'k1', retain: true),
       );
+      // The strip lists the species' tagged photos.
+      await MediaSpeciesRepository().addTag(mediaId: kept.id, speciesId: 's1');
 
       await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
 
@@ -345,6 +352,30 @@ void main() {
         await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
 
         expect(enqueued, isEmpty);
+      },
+    );
+
+    test(
+      'a kept photo copied to another store is queued for this one',
+      () async {
+        adopter = build(storeId: 'store-b');
+        final kept = await media.createMedia(
+          row(platformAssetId: 'k5', retain: true),
+        );
+        await (db.update(db.media)..where((t) => t.id.equals(kept.id))).write(
+          const MediaCompanion(
+            remoteUploadedAt: Value(1),
+            remoteStoreId: Value('store-a'),
+          ),
+        );
+        await MediaSpeciesRepository().addTag(
+          mediaId: kept.id,
+          speciesId: 's1',
+        );
+
+        await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
+
+        expect(enqueued, [kept.id]);
       },
     );
 

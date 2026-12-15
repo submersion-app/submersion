@@ -1,14 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../media/data/repositories/species_photo_fixtures.dart';
+
+/// A device attached to no media store.
+class _NoStore extends MediaStoreAttachState {
+  @override
+  Future<String?> attachedStoreId() async => null;
+}
 
 /// The adopter as the app builds it (issue #5771): wired to the logbook's
 /// own repositories and the media store's upload queue.
@@ -28,6 +36,7 @@ void main() {
         linkedGalleryAssetsProvider.overrideWithValue(
           const LinkedGalleryAssets(),
         ),
+        mediaStoreAttachStateProvider.overrideWithValue(_NoStore()),
       ],
     );
     addTearDown(container.dispose);

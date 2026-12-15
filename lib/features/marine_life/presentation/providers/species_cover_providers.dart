@@ -12,7 +12,9 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Makes a picture from outside the app a species' cover (issue #5771).
 final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
@@ -25,6 +27,15 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
     tagging: ref.watch(speciesTaggingServiceProvider),
     covers: ref.watch(speciesCoverRepositoryProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
+    // The backfill's own reading of the store (MediaBackfillService).
+    storeScope: () async {
+      final storeId = await ref
+          .read(mediaStoreAttachStateProvider)
+          .attachedStoreId();
+      final announced =
+          (await ref.read(mediaStoresRepositoryProvider).getActive())?.id;
+      return (storeId: storeId, takesOver: takesOverStores(storeId, announced));
+    },
   ),
 );
 

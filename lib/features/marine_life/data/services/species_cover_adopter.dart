@@ -24,13 +24,15 @@ class SpeciesCoverAdopter {
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
+    required Future<({String? storeId, bool takesOver})> Function() storeScope,
   }) : _imports = imports,
        _media = media,
        _matcher = matcher,
        _linked = linkedGalleryAssets,
        _tagging = tagging,
        _covers = covers,
-       _enqueueUpload = enqueueUpload;
+       _enqueueUpload = enqueueUpload,
+       _storeScope = storeScope;
 
   final MediaImportService _imports;
   final MediaRepository _media;
@@ -42,6 +44,10 @@ class SpeciesCoverAdopter {
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
+
+  /// The store this device uploads to and whether it takes over rows
+  /// copied to another, as the backfill reads them.
+  final Future<({String? storeId, bool takesOver})> Function() _storeScope;
   final _log = LoggerService.forClass(SpeciesCoverAdopter);
 
   /// Makes [asset] the cover of [speciesId] for [diverId] and returns its
@@ -113,7 +119,13 @@ class SpeciesCoverAdopter {
   /// only leaves the upload to the next backfill.
   Future<void> _queueIfNewlyEligible(String mediaId) async {
     try {
-      if (await _media.isUploadCandidate(mediaId)) _enqueueUpload(mediaId);
+      final scope = await _storeScope();
+      final candidate = await _media.isUploadCandidate(
+        mediaId,
+        storeId: scope.storeId,
+        takesOver: scope.takesOver,
+      );
+      if (candidate) _enqueueUpload(mediaId);
     } catch (e, stackTrace) {
       _log.warning(
         'Could not check whether cover $mediaId needs uploading',
