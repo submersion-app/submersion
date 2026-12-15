@@ -1122,6 +1122,28 @@ class DivePlanRepository {
     List<String> equipmentIds = const [],
     List<GearProvenance> gearProvenance = const [],
   }) {
+    // The stored exit stays when the settings cannot rebuild it (issue
+    // #5534).
+    return withStoredOverheadCacheKept(
+      _mapPlanRow(
+        row,
+        tankRows,
+        segmentRows,
+        equipmentIds: equipmentIds,
+        gearProvenance: gearProvenance,
+      ),
+      whole: storedOverheadIsWhole(row.overheadJson),
+      newId: _uuid.v4,
+    );
+  }
+
+  domain.DivePlan _mapPlanRow(
+    db.DivePlan row,
+    List<db.DivePlanTank> tankRows,
+    List<db.DivePlanSegment> segmentRows, {
+    required List<String> equipmentIds,
+    required List<GearProvenance> gearProvenance,
+  }) {
     return domain.DivePlan(
       id: row.id,
       name: row.name,

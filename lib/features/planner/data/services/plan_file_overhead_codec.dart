@@ -52,38 +52,10 @@ PlanOverhead? overheadFromFileMap(
 }
 
 /// Whether this build reads all of the `overhead` block [raw] that shapes
-/// the route: its switch, the team pace, every passage current, and every
-/// marker, each placed among the [ownSegmentCount] segments. Pace and
-/// current set how long the exit takes. [overheadFromFileMap] skips what it
-/// cannot read; a file that also carries the exit it generated keeps that
-/// exit rather than trust a route read in part.
-bool overheadFileMapIsWhole(Object? raw, int ownSegmentCount) {
-  if (raw is! Map || raw['enabled'] is! bool) return false;
-  final pace = raw['pace'];
-  if (pace != null && !(pace is num && pace.isFinite && pace > 0)) {
-    return false;
-  }
-  if (!_passageIsWhole(raw['entrance'])) return false;
-  final markers = raw['markers'];
-  if (markers == null) return true;
-  if (markers is! List) return false;
-  return markers.every(
-    (entry) =>
-        entry is Map &&
-        entry['after'] is int &&
-        (entry['after'] as int) >= 0 &&
-        (entry['after'] as int) < ownSegmentCount &&
-        _passageIsWhole(entry['next']) &&
-        RouteMarker.tryFromJson({...entry, 'id': 'check', 'after': 'check'}) !=
-            null,
-  );
-}
-
-/// Whether a passage's settings are absent or carry a current this build
-/// reads; the heading only draws the sketch.
-bool _passageIsWhole(Object? raw) {
-  if (raw == null) return true;
-  if (raw is! Map) return false;
-  final current = raw['current'];
-  return current == null || (current is num && current.isFinite);
-}
+/// the route, each marker placed among the [ownSegmentCount] segments (see
+/// [overheadMapIsWhole]).
+bool overheadFileMapIsWhole(Object? raw, int ownSegmentCount) =>
+    overheadMapIsWhole(
+      raw,
+      placed: (after) => after is int && after >= 0 && after < ownSegmentCount,
+    );

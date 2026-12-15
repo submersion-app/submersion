@@ -166,3 +166,25 @@ Future<Map<String, String>> segmentIdRenames(
   }
   return renames;
 }
+
+/// [plan] as stored, its overhead settings read whole or not ([whole]). A
+/// stored plan whose settings this build cannot read whole, as a newer build
+/// or a damaged sync can leave, cannot rebuild the exit it stores: those
+/// segments become the diver's own, under ids from [newId], and the settings
+/// are dropped, as switching them on would add a second exit (issue #5534).
+/// Rebuilt from settings read in part, or none, the next save would drop or
+/// change the way out.
+domain.DivePlan withStoredOverheadCacheKept(
+  domain.DivePlan plan, {
+  required bool whole,
+  required String Function() newId,
+}) {
+  if (whole || !plan.segments.any(isOverheadGeneratedSegment)) return plan;
+  return plan.copyWith(
+    clearOverhead: true,
+    segments: [
+      for (final s in plan.segments)
+        isOverheadGeneratedSegment(s) ? s.copyWith(id: newId()) : s,
+    ],
+  );
+}

@@ -81,6 +81,57 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
+  // A row whose settings this build cannot read whole, as a newer build or
+  // a damaged sync can leave, keeps the exit it stores as the diver's own
+  // segments: rebuilt from settings read in part, or none, the next save
+  // would drop or change it.
+  for (final (name, json) in <(String, String?)>[
+    ('missing', null),
+    ('not JSON', 'junk'),
+    ('with an unreadable switch', '{"enabled":"yes"}'),
+    ('with an unreadable pace', '{"enabled":true,"pace":"fast"}'),
+    (
+      'with a marker it cannot read',
+      '{"enabled":true,"markers":[{"id":"m1","after":"a-main","kind":"x",'
+          '"label":"T1"}]}',
+    ),
+    (
+      'with an unreadable passage current',
+      '{"enabled":true,"entrance":{"current":"5"}}',
+    ),
+  ]) {
+    test('stored settings $name keep the stored exit', () async {
+      final saved = _cavePlan('a');
+      await plans.savePlan(saved);
+      await db.customStatement(
+        'UPDATE dive_plans SET overhead_json = ? WHERE id = ?',
+        [json, 'a'],
+      );
+
+      final loaded = (await plans.getPlan('a'))!;
+      expect(loaded.overhead, isNull);
+      expect(loaded.segments.any(isOverheadGeneratedSegment), isFalse);
+      expect(
+        loaded.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+        saved.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+      );
+      // Saved again, the dive is unchanged.
+      await plans.savePlan(loaded);
+      final again = (await plans.getPlan('a'))!;
+      expect(
+        again.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+        saved.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+      );
+    });
+  }
+
+  test('stored settings read whole keep the exit generated', () async {
+    await plans.savePlan(_cavePlan('a'));
+    final loaded = (await plans.getPlan('a'))!;
+    expect(loaded.overhead, isNotNull);
+    expect(loaded.segments.any(isOverheadGeneratedSegment), isTrue);
+  });
+
   test('two overhead plans keep their generated segments apart', () async {
     await plans.savePlan(_cavePlan('a'));
     await plans.savePlan(_cavePlan('b'));

@@ -427,6 +427,60 @@ class PlanOverhead extends Equatable {
   ];
 }
 
+/// Whether this build reads all of [raw], an overhead settings map, that
+/// shapes the route (issue #5534): its switch, the team pace, every passage
+/// current, and every marker, each where [placed] finds its `after`. Pace
+/// and current set how long the exit takes. [PlanOverhead.tryFromJson]
+/// skips what it cannot read; a plan that also stores the exit generated
+/// from these settings keeps that exit rather than trust a route read in
+/// part.
+bool overheadMapIsWhole(
+  Object? raw, {
+  required bool Function(Object? after) placed,
+}) {
+  if (raw is! Map || raw['enabled'] is! bool) return false;
+  final pace = raw['pace'];
+  if (pace != null && !(pace is num && pace.isFinite && pace > 0)) {
+    return false;
+  }
+  if (!_passageIsWhole(raw['entrance'])) return false;
+  final markers = raw['markers'];
+  if (markers == null) return true;
+  if (markers is! List) return false;
+  return markers.every(
+    (entry) =>
+        entry is Map &&
+        placed(entry['after']) &&
+        _passageIsWhole(entry['next']) &&
+        RouteMarker.tryFromJson({...entry, 'id': 'check', 'after': 'check'}) !=
+            null,
+  );
+}
+
+/// Whether a passage's settings are absent or carry a current this build
+/// reads; the heading only draws the sketch.
+bool _passageIsWhole(Object? raw) {
+  if (raw == null) return true;
+  if (raw is! Map) return false;
+  final current = raw['current'];
+  return current == null || (current is num && current.isFinite);
+}
+
+/// Whether [json], a `dive_plans.overhead_json` value, reads whole (see
+/// [overheadMapIsWhole]). A marker after a segment the plan no longer has
+/// still reads: the route ignores it, as it does in the editor.
+bool storedOverheadIsWhole(String? json) {
+  if (json == null || json.isEmpty) return false;
+  try {
+    return overheadMapIsWhole(
+      jsonDecode(json),
+      placed: (after) => after is String && after.isNotEmpty,
+    );
+  } on FormatException {
+    return false;
+  }
+}
+
 /// The `dive_plans.overhead_json` value for [overhead]: null when there is
 /// none.
 String? encodePlanOverhead(PlanOverhead? overhead) =>
