@@ -12,6 +12,8 @@ import 'package:submersion/features/planner/data/services/plan_engine_settings.d
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart'
+    show overheadApplies;
 import 'package:submersion/features/planner/domain/services/plan_series_calculator.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
@@ -151,6 +153,11 @@ class PlanRecall {
             'plan_id': plans[i].id,
             'name': recalled.dives[i].name ?? plans[i].name,
             ...planLogFields(plans[i], logged),
+            // resolved_inputs carry no overhead (cave) settings, which
+            // compute_plan does not take (issue #5534): computed again as
+            // dives, an overhead plan ascends directly instead of flying
+            // its way out, so only a recall computes it.
+            'replays_as_dives': !overheadApplies(plans[i]),
             ...planResultDocument(
               result,
               plan: plans[i],

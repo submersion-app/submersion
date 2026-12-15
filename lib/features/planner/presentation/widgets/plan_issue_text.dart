@@ -28,8 +28,15 @@ String planIssueMessage(
   BuildContext context,
   PlanIssue issue,
   UnitFormatter units,
+) => planIssueText(context.l10n, issue, units);
+
+/// [planIssueMessage] in [l10n], for text built away from a widget, such as
+/// the slate PDF (issue #5534).
+String planIssueText(
+  AppLocalizations l10n,
+  PlanIssue issue,
+  UnitFormatter units,
 ) {
-  final l10n = context.l10n;
   switch (issue.type) {
     case PlanIssueType.ppO2High:
       return l10n.divePlanner_warning_ppO2High(
@@ -166,6 +173,40 @@ String planIssueMessage(
     case PlanIssueType.ceilingViolated:
       return l10n.plannerCanvas_issue_ceilingViolated(
         units.formatDepth(issue.value ?? 0, decimals: 1),
+      );
+    case PlanIssueType.overheadShortfall:
+      final have = units.formatVolume(issue.value ?? 0);
+      final need = units.formatVolume(issue.threshold ?? 0);
+      final minute = ((issue.atRuntime ?? 0) / 60).floor().toString();
+      // On a team, the pair that falls short (issue #5534).
+      if (issue.people case [final donor, final receiver]) {
+        // Named as the result card names the team: "You", a buddy's name,
+        // or "Diver n" for a buddy without one.
+        String named(PlanIssuePerson person) => person.isPlanDiver
+            ? l10n.plannerOverhead_team_you
+            : person.name.isEmpty
+            ? l10n.plannerOverhead_team_defaultName(person.number)
+            : person.name;
+        return l10n.plannerOverhead_issue_shortfallPair(
+          have,
+          need,
+          minute,
+          named(donor),
+          named(receiver),
+        );
+      }
+      return l10n.plannerOverhead_issue_shortfall(have, need, minute);
+    case PlanIssueType.overheadPastTurn:
+      return l10n.plannerOverhead_issue_pastTurn(
+        (issue.threshold ?? 0).floor().toString(),
+        (issue.value ?? 0).ceil().toString(),
+      );
+    case PlanIssueType.overheadBlockedByCurrent:
+      return l10n.plannerOverhead_issue_blocked;
+    case PlanIssueType.overheadAscentNotCovered:
+      return l10n.plannerOverhead_issue_ascent(
+        units.formatVolume(issue.value ?? 0),
+        units.formatVolume(issue.threshold ?? 0),
       );
   }
 }

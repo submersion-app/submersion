@@ -17,7 +17,11 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show isOverheadGeneratedSegment, overheadSegmentIdPrefix;
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -373,14 +377,37 @@ class DivePlanRepository {
                     .get())
               r.id,
           };
-    if (takenTanks.isEmpty && takenSegments.isEmpty) return plan;
+    // Generated segments named for another plan: this plan's cache (issue
+    // #5534).
+    final foreign = foreignOverheadSegmentIds(plan);
+    if (takenTanks.isEmpty && takenSegments.isEmpty && foreign.isEmpty) {
+      return plan;
+    }
 
     _log.warning(
       'Plan ${plan.id} reuses ${takenTanks.length} tank and '
-      '${takenSegments.length} segment ids another plan holds; '
+      '${takenSegments.length} segment ids another plan holds, and carries '
+      '${foreign.length} generated segments named for another plan; '
       'saving them under new ids',
     );
     final tankIdMap = {for (final id in takenTanks) id: _uuid.v4()};
+    // A generated segment stays generated, renamed under this plan's id
+    // (issue #5534).
+    final segmentIdMap = await segmentIdRenames(
+      plan,
+      taken: takenSegments,
+      foreign: foreign,
+      newId: _uuid.v4,
+      heldElsewhere: (ids) async => {
+        for (final r in await (_db.select(
+          _db.divePlanSegments,
+        )..where((t) => t.id.isIn(ids) & t.planId.isNotValue(plan.id))).get())
+          r.id,
+      },
+    );
+    // An overhead marker names the segment it follows: it moves with it
+    // (issue #5534).
+    final overhead = plan.overhead;
     return plan.copyWith(
       tanks: [
         for (final t in plan.tanks)
@@ -388,11 +415,16 @@ class DivePlanRepository {
       ],
       segments: [
         for (final s in plan.segments)
-          s.copyWith(
-            id: takenSegments.contains(s.id) ? _uuid.v4() : null,
-            tankId: tankIdMap[s.tankId],
-          ),
+          s.copyWith(id: segmentIdMap[s.id], tankId: tankIdMap[s.tankId]),
       ],
+      overhead: overhead == null || segmentIdMap.isEmpty
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
+              ],
+            ),
     );
   }
 
@@ -831,17 +863,36 @@ class DivePlanRepository {
     final newTanks = source.tanks
         .map((t) => t.copyWith(id: tankIdMap[t.id]))
         .toList();
-    final newSegments = source.segments
-        .map(
-          (s) => s.copyWith(
-            id: _uuid.v4(),
+    final copyId = _uuid.v4();
+    final segmentIdMap = {
+      for (final s in source.segments)
+        if (!isOverheadGeneratedSegment(s)) s.id: _uuid.v4(),
+    };
+    // An overhead plan's generated segments are a cache stored at the rates
+    // the source's diver flies. They come along under the copy's id, which
+    // keeps them generated: a plain new id would make them the diver's own,
+    // and regenerating them here would use the planner's default rates
+    // (issue #5534).
+    final generatedHead = '$overheadSegmentIdPrefix${source.id}-';
+    final newSegments = [
+      for (final s in source.segments)
+        if (!isOverheadGeneratedSegment(s))
+          s.copyWith(
+            id: segmentIdMap[s.id],
+            tankId: tankIdMap[s.tankId] ?? s.tankId,
+          )
+        else if (s.id.startsWith(generatedHead))
+          s.copyWith(
+            id:
+                '$overheadSegmentIdPrefix$copyId-'
+                '${s.id.substring(generatedHead.length)}',
             tankId: tankIdMap[s.tankId] ?? s.tankId,
           ),
-        )
-        .toList();
+    ];
+    final overhead = source.overhead;
 
-    final copy = source.copyWith(
-      id: _uuid.v4(),
+    final carried = source.copyWith(
+      id: copyId,
       name: '${source.name} (copy)',
       diverId: diverId,
       createdAt: now,
@@ -851,8 +902,22 @@ class DivePlanRepository {
       mission: source.mission == null
           ? null
           : _missions.remint(source.mission!, _uuid.v4),
+      overhead: overhead?.copyWith(
+        markers: [
+          for (final m in overhead.markers)
+            if (segmentIdMap.containsKey(m.afterSegmentId))
+              m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
+        ],
+      ),
       clearLinkedDiveId: true,
     );
+    // A source stored without the cache its overhead needs, or with one it
+    // no longer does, gets the right one.
+    final copy =
+        overheadApplies(carried) ==
+            carried.segments.any(isOverheadGeneratedSegment)
+        ? carried
+        : withOverheadSegments(carried);
     final sourceRow = await (_db.select(
       _db.divePlans,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -940,6 +1005,7 @@ class DivePlanRepository {
             : null,
       ),
       annotationsJson: Value(encodePlanAnnotations(plan.annotations)),
+      overheadJson: Value(encodePlanOverhead(plan.overhead)),
       sacFactor: Value(plan.sacFactor),
       problemSolvingMinutes: Value(plan.problemSolvingMinutes),
       ppO2Bottom: Value(plan.ppO2Bottom),
@@ -1056,6 +1122,27 @@ class DivePlanRepository {
     List<String> equipmentIds = const [],
     List<GearProvenance> gearProvenance = const [],
   }) {
+    // The stored exit stays when the settings cannot rebuild it (issue
+    // #5534).
+    return withStoredOverheadCacheKept(
+      _mapPlanRow(
+        row,
+        tankRows,
+        segmentRows,
+        equipmentIds: equipmentIds,
+        gearProvenance: gearProvenance,
+      ),
+      whole: storedOverheadIsWhole(row.overheadJson),
+    );
+  }
+
+  domain.DivePlan _mapPlanRow(
+    db.DivePlan row,
+    List<db.DivePlanTank> tankRows,
+    List<db.DivePlanSegment> segmentRows, {
+    required List<String> equipmentIds,
+    required List<GearProvenance> gearProvenance,
+  }) {
     return domain.DivePlan(
       id: row.id,
       name: row.name,
@@ -1142,6 +1229,8 @@ class DivePlanRepository {
           : const {},
       // Tolerant: a synced row may come from a newer build (issue #3533).
       annotations: decodePlanAnnotations(row.annotationsJson),
+      // Tolerant for the same reason (issue #5534).
+      overhead: decodePlanOverhead(row.overheadJson),
       tanks: tankRows
           .map(
             (t) => DiveTank(

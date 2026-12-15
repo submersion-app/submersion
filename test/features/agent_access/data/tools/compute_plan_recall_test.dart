@@ -11,6 +11,7 @@ import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -302,6 +303,34 @@ void main() {
         'dives': [divesOf(recalled).single['resolved_inputs']],
       });
       expect(scheduleOf(again), scheduleOf(recalled));
+      expect(divesOf(recalled).single['replays_as_dives'], isTrue);
+    });
+
+    test('an overhead plan says its resolved_inputs do not replay it, '
+        'since they carry no overhead settings (#5534)', () async {
+      final before = await compute({
+        'dives': [deep],
+      });
+      final result = await h.run([
+        createOp('dive_plans', {
+          'name': 'Cave',
+          ...divesOf(before).single['resolved_inputs']! as Map<String, Object?>,
+        }),
+      ]);
+      final id = result.created.single.id;
+      final repository = DivePlanRepository();
+      final stored = (await repository.getPlan(id))!;
+      await repository.savePlan(
+        stored.copyWith(overhead: const PlanOverhead()),
+      );
+
+      final recalled = await compute({'plan_id': id});
+      expect(divesOf(recalled).single['replays_as_dives'], isFalse);
+      final again = await compute({
+        'dives': [divesOf(recalled).single['resolved_inputs']],
+      });
+      // The replay ascends directly; the recall flies the way back out.
+      expect(scheduleOf(again), isNot(scheduleOf(recalled)));
     });
   });
 
