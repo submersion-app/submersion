@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-09T06:13:15Z",
+  "generatedAt": "2026-12-13T23:50:13Z",
   "records": [
     {
       "id": "aeris-500-ai",
@@ -22196,6 +22196,37 @@
       ]
     },
     {
+      "id": "de-profundis-aluminium-backplate-3-mm",
+      "manufacturer": "De Profundis",
+      "model": "Aluminium Backplate 3 mm",
+      "aliases": [
+        "Aluminium Backplate 3 mm 450 g"
+      ],
+      "equipmentType": "backplate",
+      "attributes": {
+        "plate_material": "aluminum",
+        "dry_weight_kg": 0.45
+      },
+      "links": {
+        "product": "https://deprofundis.es/en/backplates/540-2372-backplate-aluminio-3mm-450gr.html"
+      },
+      "sources": [
+        {
+          "url": "https://deprofundis.es/en/backplates/540-2372-backplate-aluminio-3mm-450gr.html",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.plate_material",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "deep-six-excursion",
       "manufacturer": "Deep Six",
       "model": "Excursion",
@@ -31235,6 +31266,65 @@
             "model",
             "equipmentType",
             "attributes.lens_config",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollis-neotek-4-3",
+      "manufacturer": "Hollis",
+      "model": "Neotek 4/3",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "4/3",
+        "suit_style": "semi_dry"
+      },
+      "links": {
+        "product": "https://www.hollis.com/product/neotek-4-3/"
+      },
+      "sources": [
+        {
+          "url": "https://www.hollis.com/product/neotek-4-3/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollis-neotek-8-7-6-v2-semi-dry",
+      "manufacturer": "Hollis",
+      "model": "Neotek 8/7/6 V2 Semi-Dry",
+      "aliases": [
+        "Neotek V2"
+      ],
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "8/7/6",
+        "suit_style": "semi_dry"
+      },
+      "links": {
+        "product": "https://www.hollis.com/product/neotek-semi-drysuit-2/"
+      },
+      "sources": [
+        {
+          "url": "https://www.hollis.com/product/neotek-semi-drysuit-2/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
             "links.product"
           ]
         }
@@ -42825,6 +42915,119 @@
             "model",
             "equipmentType",
             "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-dive-1200-s-f",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Dive 1200 S/F",
+      "aliases": [
+        "Sola Dive 1200"
+      ],
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "adjustable",
+        "burn_time_h": 1.1667,
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20220817021942/https://lightandmotion.com/collections/dive-lights/products/sola-dive-1200-s-f",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-dive-1200-spot",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Dive 1200 Spot",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 1200,
+        "burn_time_h": 1.0,
+        "dry_weight_kg": 0.265
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20150223084939/http://www.lightandmotion.com/choose-your-light/sola/sola-dive-1200-spot",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-photo-1200",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Photo 1200",
+      "equipmentType": "videoLight",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "flood",
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20231004102123/https://lightandmotion.com/collections/all-underwater-lights/products/sola-photo-1200",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-video-1200",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Video 1200",
+      "equipmentType": "videoLight",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "adjustable",
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20140412060106/http://www.lightandmotion.com/choose-your-light/sola-imaging/sola-video-1200",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.dry_weight_kg"
           ]
         }
       ]

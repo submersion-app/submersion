@@ -13,6 +13,8 @@ import 'package:submersion/features/planner/data/repositories/dive_plan_reposito
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart'
+    show planForStorage;
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_series_calculator.dart'
     show SeriesDiveResult;
@@ -380,11 +382,12 @@ class DivePlanWrites extends WritableEntry {
         values.keys.any((k) => k != 'linked_dive_id' && k != _plannedField);
     var saved = plan;
     if (changesPlan) {
-      final outcome = PlanEngine(
-        config: await _planned.configFor(ownerId),
-      ).compute(next);
+      final config = await _planned.configFor(ownerId);
+      final outcome = PlanEngine(config: config).compute(next);
+      // An overhead plan's generated segments at the owner's rates, as the
+      // planner's own save stores them (issue #5534).
       saved = await _r.divePlans.savePlan(
-        next,
+        planForStorage(next, config),
         summary: PlanSummaryData.fromOutcome(outcome),
       );
     }

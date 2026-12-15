@@ -34,9 +34,13 @@ class _ScriptedRemote extends MediaStoreResolver {
     required bool thumbnail,
   }) async {
     calls++;
+    lastThumbnail = thumbnail;
     if (throwWith != null) throw throwWith!;
     return answer;
   }
+
+  /// The tier the last [tryResolveRemote] asked for.
+  bool? lastThumbnail;
 
   MediaSourceData? probeAnswer;
   Object? probeThrowWith;
@@ -51,6 +55,12 @@ class _ScriptedRemote extends MediaStoreResolver {
     if (probeThrowWith != null) throw probeThrowWith!;
     return probeAnswer;
   }
+}
+
+/// The native resolver registered for connector rows.
+class _ConnectorNative extends FakeLocalFileResolver {
+  @override
+  MediaSourceType get sourceType => MediaSourceType.serviceConnector;
 }
 
 MediaItem _item({
@@ -130,6 +140,66 @@ void main() {
         remoteCompressedUploadedAt: DateTime(2026),
       );
       expect(storeConfirmed(item, thumbnail: false), isTrue);
+    });
+  });
+
+  group('thumb-only rows', () {
+    MediaItem connectorRow({DateTime? remoteUploadedAt}) => MediaItem(
+      id: 'c1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: 'immich1',
+      remoteAssetId: 'asset1',
+      takenAt: DateTime(2026, 7, 1),
+      createdAt: DateTime(2026, 7, 1),
+      updatedAt: DateTime(2026, 7, 1),
+      contentHash: 'abc',
+      remoteThumbUploadedAt: DateTime(2026),
+      remoteUploadedAt: remoteUploadedAt,
+    );
+
+    test('a full-size request asks the store for the thumbnail', () {
+      expect(storeAsksThumbnail(connectorRow(), thumbnail: false), isTrue);
+      // A row with its original stored reads the original.
+      expect(
+        storeAsksThumbnail(
+          connectorRow(remoteUploadedAt: DateTime(2026)),
+          thumbnail: false,
+        ),
+        isFalse,
+      );
+      // Not for other sources: a thumb there is only the first upload.
+      expect(
+        storeAsksThumbnail(
+          _item(contentHash: 'abc', remoteThumbUploadedAt: DateTime(2026)),
+          thumbnail: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('offline, a full-size request falls back to the stored '
+        'thumbnail', () async {
+      final connector = _ConnectorNative()
+        ..data = const UnavailableData(kind: UnavailableKind.signInRequired);
+      final tiles = MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.serviceConnector: connector,
+        }),
+        remote: () async => remote,
+      );
+      remote.answer = BytesData(bytes: Uint8List.fromList([7]));
+
+      final r = await tiles.resolve(
+        connectorRow(),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect(r.data, isA<BytesData>());
+      expect(remote.lastThumbnail, isTrue);
+      expect(r.storeFallbackUsed, isTrue);
+      expect(r.nativeFailure, UnavailableKind.signInRequired);
     });
   });
 

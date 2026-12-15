@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
@@ -440,7 +441,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     required AppLocalizations l10n,
   }) {
     final descriptors = <String>[
-      tank.gasMix.name,
+      tank.gasMix.localizedName(l10n),
       if (tank.volume != null)
         units.formatTankVolume(tank.volume, tank.workingPressure),
       if (tank.material != null) tank.material!.localizedName(l10n),

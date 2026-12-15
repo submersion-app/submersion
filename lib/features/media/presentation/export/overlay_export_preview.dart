@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart' show Radii;
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
@@ -192,7 +193,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
         child: Image.memory(frame, fit: BoxFit.cover, gaplessPlayback: true),
       );
     }
-    final resolved = ref.watch(resolvedFullResolutionProvider(widget.item));
+    final resolved = ref.watch(exportPreviewBytesProvider(widget.item));
     final bytes = resolved.value?.bytes;
     if (bytes == null) return const SizedBox.expand();
     if (!identical(bytes, _photoBytes)) {

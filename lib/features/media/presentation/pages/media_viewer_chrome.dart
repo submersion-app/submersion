@@ -3,6 +3,14 @@ part of 'media_viewer_page.dart';
 /// The viewer's top bar, and the ways it leaves or steps through the
 /// photo's lock (issue #4527).
 extension _ViewerChrome on _MediaViewerPageState {
+  /// Opens [url] outside the app; null, no action, without one. The URL is
+  /// read here, in build, and not again by the tap.
+  VoidCallback? _openExternally(String? url) => url == null
+      ? null
+      : () => unawaited(
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        );
+
   /// Whether [item] has no stored row, or its read has not answered yet.
   bool _rowless(MediaItem item) =>
       noStoredRow(ref.watch(mediaByIdProvider(item.id)));
@@ -20,7 +28,13 @@ extension _ViewerChrome on _MediaViewerPageState {
     required GeoPoint? location,
   }) {
     // Read in the viewer's build, as everything but the labels action is.
-    final reuploadable = mediaReuploadAvailable(ref) && !_rowless(currentItem);
+    final reuploadable =
+        mediaReuploadAvailable(
+          ref,
+          item: currentItem,
+          lightroomAccountIds: {?ref.watch(lightroomAccountProvider).value?.id},
+        ) &&
+        !_rowless(currentItem);
     // A file not kept (issue #5122) has nothing of the logbook's to edit,
     // move, upload or write to: only its species.
     final scratch = widget.scratch != null;
@@ -138,14 +152,12 @@ extension _ViewerChrome on _MediaViewerPageState {
           onTogglePerdix: () => ref
               .read(settingsProvider.notifier)
               .setPerdixOverlayEnabled(!perdixEnabled),
-          onOpenInLightroom: scratch || _lightroomWebUrl(currentItem) == null
+          onOpenInLightroom: scratch
               ? null
-              : () => unawaited(
-                  launchUrl(
-                    Uri.parse(_lightroomWebUrl(currentItem)!),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
+              : _openExternally(_lightroomWebUrl(currentItem)),
+          onOpenInImmich: scratch
+              ? null
+              : _openExternally(_immichWebUrl(currentItem)),
           onMarineLifeLabels: labels.onPressed,
           marineLifeLabelsOn: labels.on,
           marineLifeRing: labels.ring,

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';
 
@@ -17,7 +18,11 @@ void main() {
     String? presetName,
     double? start,
     double? end,
+    String? computerId,
+    int? sourceTankIndex,
   }) => DiveTank(
+    // Tank order follows creation, as a dive lists its rows.
+    order: nextId,
     id: 't${nextId++}',
     role: role,
     gasMix: GasMix(o2: o2, he: he),
@@ -26,6 +31,8 @@ void main() {
     presetName: presetName,
     startPressure: start,
     endPressure: end,
+    computerId: computerId,
+    sourceTankIndex: sourceTankIndex,
   );
 
   TankConfigurationResult classify(
@@ -177,6 +184,102 @@ void main() {
       final r = classify([
         tank(TankRole.backGas),
         tank(TankRole.backGas, o2: 32),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('an untouched air and EAN32 the computer recorded is not '
+        'multi-gas', () {
+      final r = classify([
+        tank(TankRole.backGas, computerId: 'perdix', start: 200, end: 90),
+        tank(TankRole.backGas, o2: 32, computerId: 'perdix'),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    // Issue #5730: the computer recorded the back gas, and the diver added
+    // the stage by hand with no pressures. Nothing recorded its use, but a
+    // cylinder the diver logged was carried to be breathed.
+    test('a stage added by hand to a downloaded dive is multi-gas', () {
+      final r = classify([
+        tank(
+          TankRole.backGas,
+          o2: 25,
+          computerId: 'perdix',
+          start: 223,
+          end: 86,
+        ),
+        tank(TankRole.stage, o2: 46),
+      ]);
+      expect(r.extras, contains(TankConfigurationExtra.multiGas));
+    });
+
+    test('a cylinder added by hand beside one with only a source index '
+        'is multi-gas', () {
+      final r = classify([
+        tank(TankRole.backGas, sourceTankIndex: 0, start: 200, end: 90),
+        tank(TankRole.stage, o2: 50, start: 200),
+      ]);
+      expect(r.extras, contains(TankConfigurationExtra.multiGas));
+    });
+
+    test('a hand-added cylinder whose pressure did not change is not '
+        'multi-gas', () {
+      final r = classify([
+        tank(TankRole.backGas, computerId: 'perdix', start: 200, end: 90),
+        tank(TankRole.stage, o2: 50, start: 200, end: 200),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('a hand-added cylinder on the back gas mix is not multi-gas', () {
+      final r = classify([
+        tank(TankRole.backGas, computerId: 'perdix', start: 200, end: 90),
+        tank(TankRole.stage),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('a pony added by hand to a downloaded dive is not multi-gas', () {
+      final r = classify([
+        tank(
+          TankRole.backGas,
+          o2: 32,
+          computerId: 'perdix',
+          start: 200,
+          end: 90,
+        ),
+        tank(TankRole.pony),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('bailouts added by hand to a downloaded ccr dive are not '
+        'multi-gas', () {
+      final r = classify([
+        tank(TankRole.diluent, computerId: 'ccr', start: 200, end: 150),
+        tank(TankRole.oxygenSupply, o2: 100, computerId: 'ccr'),
+        tank(TankRole.bailout, o2: 21, he: 35),
+        tank(TankRole.bailout, o2: 50),
+      ], mode: DiveMode.ccr);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('a computer row a series exchange left without an index is not '
+        'added by hand', () {
+      final r = classify([
+        tank(TankRole.backGas, sourceTankIndex: 0, start: 200, end: 90),
+        tank(TankRole.deco, o2: 50, sourceTankIndex: kNoSourceTankIndex),
+      ]);
+      expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+    });
+
+    test('an unstamped row listed before the stamped ones is a legacy '
+        'computer row, not one added by hand', () {
+      final r = classify([
+        tank(TankRole.backGas, start: 200, end: 90),
+        tank(TankRole.deco, o2: 50),
+        tank(TankRole.stage, sourceTankIndex: 2),
       ]);
       expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
     });

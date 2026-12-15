@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/database/database.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/media/data/repositories/media_awaiting_owner.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
@@ -646,22 +648,40 @@ class MediaRepository {
   Future<List<String>> deleteMultipleMedia(
     List<String> ids, {
     bool Function(MediaData row, MediaOwners owners)? keepIf,
+  }) => _deleteMultipleMedia(ids, keepIf: keepIf);
+
+  /// [deleteMultipleMedia] that spares every id [spared] returns, read
+  /// inside the same transaction: for a rule that needs its own queries,
+  /// such as the orphan sweep's [getSweepableOrphanIds].
+  Future<List<String>> deleteMultipleMediaSparing(
+    List<String> ids, {
+    required Future<Set<String>> Function() spared,
+  }) => _deleteMultipleMedia(ids, spared: spared);
+
+  Future<List<String>> _deleteMultipleMedia(
+    List<String> ids, {
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
+    Future<Set<String>> Function()? spared,
   }) async {
     if (ids.isEmpty) return const [];
     try {
       _log.info('Deleting ${ids.length} media items');
       final deleted = await _db.transaction(() async {
         var targets = ids;
-        if (keepIf != null) {
+        if (keepIf != null || spared != null) {
+          final spare = await spared?.call() ?? const <String>{};
           targets = [];
           for (final chunk in seriesIdChunks(ids)) {
             final owners = await _owners.ownersOfMany(chunk);
             for (final row in await (_db.select(
               _db.media,
             )..where((t) => t.id.isIn(chunk))).get()) {
-              if (!keepIf(row, owners[row.id] ?? MediaOwners.none)) {
-                targets.add(row.id);
+              if (spare.contains(row.id)) continue;
+              if (keepIf?.call(row, owners[row.id] ?? MediaOwners.none) ??
+                  false) {
+                continue;
               }
+              targets.add(row.id);
             }
           }
           if (targets.isEmpty) return const <String>[];
@@ -681,8 +701,10 @@ class MediaRepository {
         }
         return targets;
       });
-      SyncEventBus.notifyLocalChange();
-      _log.info('Deleted ${ids.length} media items');
+      // What the transaction removed: a row [keepIf] or [spared] kept
+      // changed nothing.
+      if (deleted.isNotEmpty) SyncEventBus.notifyLocalChange();
+      _log.info('Deleted ${deleted.length} media items');
       return deleted;
     } catch (e, stackTrace) {
       _log.error(
@@ -3058,8 +3080,9 @@ class MediaRepository {
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
   /// row with no dive and no site has no business in the library, unless
   /// the diver kept it there with no place (`retain_in_library`, issue
-  /// #5122). The age guard only exists so an insert racing this query is
-  /// never caught mid-flight.
+  /// #5122), or a sync is still to bring the owner an older peer named for
+  /// it ([mediaAwaitingOwner], issue #5719). The age guard only exists so
+  /// an insert racing this query is never caught mid-flight.
   Future<List<String>> getSweepableOrphanIds({
     required DateTime olderThan,
   }) async {
@@ -3074,7 +3097,12 @@ class MediaRepository {
             ),
       );
     final rows = await query.get();
-    return rows.map((r) => r.read(id)!).toList();
+    if (rows.isEmpty) return const [];
+    final awaiting = await mediaAwaitingOwner(_db);
+    return [
+      for (final r in rows)
+        if (!awaiting.contains(r.read(id)!)) r.read(id)!,
+    ];
   }
 
   /// Every row with a content hash, grouped by hash, with the facts that
@@ -3338,21 +3366,33 @@ class MediaRepository {
   /// video branch a local video could never be uploaded after the fact and
   /// would show a permanent not-backed-up badge.
   ///
-  /// Connector videos are thumb-only (no original in the store by design),
-  /// so the thumb stamp completes them. They never get remoteUploadedAt:
-  /// judging them by it would re-enqueue them on every backfill forever.
+  /// Connector videos and connector rows of any non-Lightroom account
+  /// (Immich, even a removed one) are thumb-only, so the thumb stamp
+  /// completes them. They never get remoteUploadedAt: judging them by it
+  /// would re-enqueue them on every backfill. SQL twin of isThumbOnlyMedia.
   ///
   /// With [storeId], only stamps made in that store, or naming no store,
   /// count: the same view as stampsInStore.
   Expression<bool> _uploadDone(String? storeId) {
+    final m = _db.media;
+    final accounts = _db.connectedAccounts;
+    final lightroomAccounts = _db.selectOnly(accounts)
+      ..addColumns([accounts.id])
+      ..where(accounts.kind.equals(AccountKind.adobeLightroom.name));
+    // isNotNull first: NOT IN on a NULL id is NULL, not false, and a NULL
+    // here would drop legacy rows (no account id) from both branches below.
+    final thumbOnly =
+        m.sourceType.equals('serviceConnector') &
+        (m.fileType.equals('video') |
+            (m.connectorAccountId.isNotNull() &
+                m.connectorAccountId.isNotInQuery(lightroomAccounts)));
     final stamped =
-        ((_db.media.fileType.equals('photo') |
-                _db.media.sourceType.isIn(['platformGallery', 'localFile'])) &
-            (_db.media.remoteUploadedAt.isNotNull() |
-                _db.media.remoteCompressedUploadedAt.isNotNull())) |
-        (_db.media.fileType.equals('video') &
-            _db.media.sourceType.equals('serviceConnector') &
-            _db.media.remoteThumbUploadedAt.isNotNull());
+        (thumbOnly.not() &
+            (m.fileType.equals('photo') |
+                m.sourceType.isIn(['platformGallery', 'localFile'])) &
+            (m.remoteUploadedAt.isNotNull() |
+                m.remoteCompressedUploadedAt.isNotNull())) |
+        (thumbOnly & m.remoteThumbUploadedAt.isNotNull());
     if (storeId == null) return stamped;
     return stamped &
         (_db.media.remoteStoreId.isNull() |

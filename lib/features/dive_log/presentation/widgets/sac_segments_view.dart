@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_deviation_scale.dart';
@@ -368,7 +369,14 @@ class _SacSegmentsViewState extends State<SacSegmentsView> {
   String _gasLabel(SacSegmentGroup group) {
     final tankId = group.segments.first.tankId;
     final title = tankId == null ? null : widget.cylinderTitle?.call(tankId);
-    return title ?? group.label;
+    if (title != null) return title;
+    // An unnamed cylinder the dive cannot name reads as its gas, in the app
+    // language (issue #5744).
+    final first = group.segments.first;
+    if (first.phase == null && first.tankName == null) {
+      if (first.gasMix case final mix?) return mix.localizedName(context.l10n);
+    }
+    return group.label;
   }
 
   /// The share bar and the phase and gas table, or null with neither.

@@ -21,16 +21,19 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_series
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_waypoint_actions.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_provider.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_chart_hover_bands.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_issue_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_worst_case_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_issue_marker_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_worst_case_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_returns_in_profile.dart';
 
 /// The Precision Instrument plan chart: three painter layers split by repaint
 /// frequency (backdrop / series / overlay), a scrub readout, waypoint handles,
@@ -228,8 +231,12 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
     final selectedId = ref.watch(selectedSegmentIdProvider);
     final plan = ref.watch(divePlanNotifierProvider);
     // No vertices on a mission profile, or a locked plan (issue #3565): no
-    // handles, no drag, no gas menu.
-    final vertices = plan.mission == null && !ref.watch(planLockedProvider)
+    // handles, no drag, no gas menu. Nor on an overhead plan whose profile
+    // holds the planner's returns between its segments (issue #5534).
+    final vertices =
+        plan.mission == null &&
+            !plan.overheadReturnsInProfile &&
+            !ref.watch(planLockedProvider)
         ? planVertices(plan.segments)
         : const <PlanVertex>[];
 
@@ -671,6 +678,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,
                               textDirection: direction,
+                              l10n: context.l10n,
                             ),
                           ),
                         ),
@@ -680,8 +688,20 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                       child: Consumer(
                         builder: (context, ref, _) {
                           final scrubTime = ref.watch(scrubTimeProvider);
+                          // The stretches another view points at (#5540)
+                          // or a finger pinned.
+                          final hoverRanges = planShadedRange(
+                            ranges: ref.watch(planHoverRangeProvider),
+                            scrub: scrubTime,
+                            pinned: ref.watch(planPinnedRangeProvider),
+                          );
                           return Stack(
                             children: [
+                              ...planChartHoverBands(
+                                geometry: geometry,
+                                ranges: hoverRanges,
+                                fill: planHoverFill(Theme.of(context)),
+                              ),
                               // Under the handles sharing its point, and the
                               // warnings, whose card covers it.
                               if (placedWorstCase != null)

@@ -2601,6 +2601,7 @@ void main() {
       '/settings/import-options',
       '/settings/data-tools',
       '/settings/agent-access',
+      '/settings/immich',
       '/settings/setup',
       '/settings/setup?step=sync',
       '/settings/setup?again=true',

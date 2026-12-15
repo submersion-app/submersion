@@ -268,6 +268,10 @@ void holdSittingMedia<T>(
     ..remember(_cardKey, cardId);
 }
 
+/// The card [holdSittingMedia] named, or null before it ran.
+String? sittingMediaCardId<T>(EditSession<T> session) =>
+    session.isDisposed ? null : session.recall<String>(_cardKey);
+
 SittingMedia sittingMedia<T>(EditSession<T> session) =>
     (session.isDisposed ? null : session.recall<SittingMedia>(_noteKey)) ??
     const SittingMedia();

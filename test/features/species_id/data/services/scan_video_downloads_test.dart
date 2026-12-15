@@ -1,0 +1,335 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
+
+/// A video kept on a server (an Immich one) is scanned from a file here,
+/// downloaded once for the whole scan, which reads it chunk by chunk.
+void main() {
+  late Directory root;
+  late ScanVideoDownloads downloads;
+  final opened = <String>[];
+
+  Future<ScanVideoSource> Function() server(
+    String key,
+    List<int> bytes, {
+    bool sized = true,
+    String? type,
+  }) => () async {
+    opened.add(key);
+    return (
+      bytes: Stream.fromIterable([bytes.sublist(0, 2), bytes.sublist(2)]),
+      length: sized ? bytes.length : null,
+      type: type,
+    );
+  };
+
+  setUp(() async {
+    opened.clear();
+    root = await Directory.systemTemp.createTemp('scan_video_downloads_');
+    downloads = ScanVideoDownloads(
+      root: () async => p.join(root.path, 'videos'),
+    );
+  });
+
+  tearDown(() async {
+    await downloads.dispose();
+    if (await root.exists()) await root.delete(recursive: true);
+  });
+
+  test('every chunk of one scan reads the one download', () async {
+    final reader = downloads.readerFor('a1', server('a1', [1, 2, 3, 4]));
+
+    final first = await reader((path) => File(path).readAsBytes());
+    final second = await reader((path) => File(path).readAsBytes());
+
+    expect(first, [1, 2, 3, 4]);
+    expect(second, [1, 2, 3, 4]);
+    expect(opened, ['a1']);
+  });
+
+  test('chunks asking at once share the download under way', () async {
+    final reader = downloads.readerFor('a1', server('a1', [1, 2, 3, 4]));
+
+    final both = await Future.wait([
+      reader((path) async => File(path).lengthSync()),
+      reader((path) async => File(path).lengthSync()),
+    ]);
+
+    expect(both, [4, 4]);
+    expect(opened, ['a1']);
+  });
+
+  test('two videos are kept, so a scan put back for another resumes on '
+      'its file; a third evicts the oldest', () async {
+    final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+    final aPath = await a((path) async => path);
+    final b = downloads.readerFor('b2', server('b2', [7, 8, 9]));
+    final bPath = await b((path) async => path);
+
+    // A resumes after B: its file is still here, fetched once.
+    expect(await a((path) => File(path).readAsBytes()), [1, 2, 3]);
+    expect(opened, ['a1', 'b2']);
+
+    final c = downloads.readerFor('c3', server('c3', [4, 5, 6]));
+    await c((path) async => path);
+
+    // A was read after B, so B is the oldest and goes.
+    expect(File(aPath!).existsSync(), isTrue);
+    expect(File(bPath!).existsSync(), isFalse);
+    expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(2));
+  });
+
+  test(
+    'a download that fails removes no video kept for another scan',
+    () async {
+      final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+      final aPath = await a((path) async => path);
+      final b = downloads.readerFor(
+        'b2',
+        () async => throw const HttpException('down'),
+      );
+
+      expect(await b((path) async => path), isNull);
+      expect(File(aPath!).existsSync(), isTrue);
+    },
+  );
+
+  test('downloads of two videos at once both stay accounted for', () async {
+    final a = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+    final b = downloads.readerFor('b2', server('b2', [7, 8, 9]));
+    final c = downloads.readerFor('c3', server('c3', [4, 5, 6]));
+
+    await Future.wait([a((path) async => path), b((path) async => path)]);
+    await c((path) async => path);
+
+    // The two kept, never a third left behind untracked.
+    expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(2));
+  });
+
+  test('a video left by an earlier run (the app was killed) is cleared '
+      'before the first download', () async {
+    final stale = File(p.join(root.path, 'videos', 'old.mp4'))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([9, 9, 9]);
+    final reader = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+
+    await reader((path) async => path);
+
+    expect(stale.existsSync(), isFalse);
+    expect(Directory(p.join(root.path, 'videos')).listSync(), hasLength(1));
+  });
+
+  test('without a type from the server, the file keeps the extension it '
+      'was named with', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      server('a1', [1, 2, 3]),
+      extension: '.mov',
+    );
+
+    expect(await reader((path) async => p.extension(path)), '.mov');
+  });
+
+  test('the file is named for what the server sent: an MKV original '
+      'served as Immich\'s MP4 copy is an .mp4', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      server('a1', [1, 2, 3], type: 'video/mp4; charset=binary'),
+      extension: '.mkv',
+    );
+
+    expect(await reader((path) async => p.extension(path)), '.mp4');
+  });
+
+  test('a type it does not know leaves the named extension', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      server('a1', [1, 2, 3], type: 'application/octet-stream'),
+      extension: '.mov',
+    );
+
+    expect(await reader((path) async => p.extension(path)), '.mov');
+  });
+
+  test('a download that fails reads as no file, leaves nothing behind, '
+      'and the next read tries again', () async {
+    var fail = true;
+    final reader = downloads.readerFor('a1', () async {
+      opened.add('a1');
+      if (fail) {
+        return (
+          bytes: _then(
+            Stream<List<int>>.value([1, 2]),
+            Stream.error(const SocketException('gone')),
+          ),
+          length: 3,
+          type: null,
+        );
+      }
+      return (bytes: Stream<List<int>>.value([1, 2, 3]), length: 3, type: null);
+    });
+
+    expect(await reader((path) async => path), isNull);
+    expect(Directory(p.join(root.path, 'videos')).listSync(), isEmpty);
+    expect(downloads.progressOf('a1'), isNull);
+    expect(downloads.failedLast('a1'), isTrue);
+
+    fail = false;
+    expect(await reader((path) => File(path).readAsBytes()), [1, 2, 3]);
+    expect(opened, ['a1', 'a1']);
+    expect(downloads.failedLast('a1'), isFalse);
+  });
+
+  test('a server that refuses reads as no file', () async {
+    final reader = downloads.readerFor(
+      'a1',
+      () async => throw const HttpException('401'),
+    );
+
+    expect(await reader((path) async => path), isNull);
+  });
+
+  group('progress', () {
+    test('rises with the bytes as they arrive, and clears once the file '
+        'is here', () async {
+      final body = StreamController<List<int>>();
+      final reader = downloads.readerFor(
+        'a1',
+        () async => (bytes: body.stream, length: 200, type: null),
+      );
+      final seen = <double?>[];
+      final watching = downloads.changes.listen(
+        (_) => seen.add(downloads.progressOf('a1')),
+      );
+      addTearDown(watching.cancel);
+
+      final read = reader((path) async => path);
+      await pumpEventQueue();
+      expect(downloads.progressOf('a1'), 0);
+      body.add(List.filled(50, 1));
+      await pumpEventQueue();
+      expect(downloads.progressOf('a1'), 0.25);
+      body.add(List.filled(150, 1));
+      await body.close();
+      await read;
+
+      expect(downloads.progressOf('a1'), isNull);
+      expect(seen, containsAllInOrder([0.0, 0.25, 1.0, null]));
+    });
+
+    test(
+      'says nothing without a length: there is no fraction to give',
+      () async {
+        final reader = downloads.readerFor(
+          'a1',
+          server('a1', [1, 2, 3, 4], sized: false),
+        );
+        final seen = <double?>[];
+        final watching = downloads.changes.listen(
+          (_) => seen.add(downloads.progressOf('a1')),
+        );
+        addTearDown(watching.cancel);
+
+        await reader((path) async => path);
+
+        expect(seen.whereType<double>(), isEmpty);
+      },
+    );
+
+    test('tells of each whole percent once, not of every piece', () async {
+      final reader = downloads.readerFor(
+        'a1',
+        () async => (
+          bytes: Stream.fromIterable(List.generate(1000, (_) => [1])),
+          length: 1000,
+          type: null,
+        ),
+      );
+      var told = 0;
+      final watching = downloads.changes.listen((_) => told++);
+      addTearDown(watching.cancel);
+
+      await reader((path) async => path);
+      await pumpEventQueue();
+
+      // 0% to 100%, and the end.
+      expect(told, lessThanOrEqualTo(102));
+    });
+  });
+
+  group('the folder, found by the app', () {
+    test('is looked up once, at the first download', () async {
+      var lookups = 0;
+      final found = ScanVideoDownloads(
+        root: () async {
+          lookups++;
+          return p.join(root.path, 'found');
+        },
+      );
+      addTearDown(found.dispose);
+      expect(lookups, 0);
+
+      await found.readerFor('a1', server('a1', [1, 2]))((path) async => path);
+      await found.readerFor('b2', server('b2', [3, 4]))((path) async => path);
+
+      expect(lookups, 1);
+      expect(Directory(p.join(root.path, 'found')).listSync(), hasLength(2));
+    });
+
+    test(
+      'that cannot be found fails that read, and a later one finds it',
+      () async {
+        var fail = true;
+        final found = ScanVideoDownloads(
+          root: () async {
+            if (fail) throw StateError('no cache directory yet');
+            return p.join(root.path, 'found');
+          },
+        );
+        addTearDown(found.dispose);
+        final reader = found.readerFor('a1', server('a1', [1, 2, 3]));
+
+        expect(await reader((path) async => path), isNull);
+        expect(found.failedLast('a1'), isTrue);
+
+        fail = false;
+        expect(await reader((path) => File(path).readAsBytes()), [1, 2, 3]);
+        expect(found.failedLast('a1'), isFalse);
+      },
+    );
+
+    test('never looked up, nothing is removed at dispose', () async {
+      var lookups = 0;
+      final found = ScanVideoDownloads(
+        root: () async {
+          lookups++;
+          return p.join(root.path, 'found');
+        },
+      );
+
+      await found.dispose();
+
+      expect(lookups, 0);
+    });
+  });
+
+  test('dispose removes what was downloaded', () async {
+    final reader = downloads.readerFor('a1', server('a1', [1, 2, 3]));
+    await reader((path) async => path);
+
+    await downloads.dispose();
+
+    expect(Directory(p.join(root.path, 'videos')).existsSync(), isFalse);
+  });
+}
+
+Stream<List<int>> _then(
+  Stream<List<int>> first,
+  Stream<List<int>> next,
+) async* {
+  yield* first;
+  yield* next;
+}

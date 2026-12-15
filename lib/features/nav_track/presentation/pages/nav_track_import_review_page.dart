@@ -11,11 +11,11 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
-import 'package:submersion/features/nav_track/domain/dive_route_link_draft.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track_point.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_corrector.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_segmenter.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_parse_error_text.dart';
+import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_navigation.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_dive_choice_sheet.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_duplicate_choice_picker.dart';
@@ -24,67 +24,7 @@ import 'package:submersion/features/nav_track/presentation/widgets/nav_track_equ
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Pushes the route review page for [bytes] freshly picked/dropped as
-/// [fileName] and returns once the diver leaves it (whether or not they
-/// saved). The entry points that recognise a Seacraft ENC file (the
-/// universal import wizard's hand-off card, the GPS logger's "Import track"
-/// and the routes area's own import button) call this, and the Dive Edit
-/// page's route sheet calls [navigateToNavTrackReviewForResult]. None of
-/// them builds the page itself, so a route path or a button label never
-/// needs to be duplicated.
-///
-/// [preview] is passed by a caller that already parsed the file itself to
-/// report a failed parse in place (the routes area and the Dive Edit route
-/// sheet); see [NavTrackImportReviewPage.preview].
-Future<void> navigateToNavTrackReview(
-  BuildContext context,
-  Uint8List bytes, {
-  required String fileName,
-  NavTrackImportPreview? preview,
-}) {
-  return Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (_) => NavTrackImportReviewPage(
-        bytes: bytes,
-        fileName: fileName,
-        preview: preview,
-      ),
-    ),
-  );
-}
-
-/// What the review page pops with in return mode: the route to link, and
-/// for a stored route the diver chose to update from this file, the update
-/// itself (issue #4231). That update is not written yet: the caller stages
-/// it until its own Save, so a cancelled edit leaves the stored route as it
-/// was. A new route comes back with no update, already stored unlinked.
-typedef NavTrackImportResult = ({
-  String routeId,
-  StagedRouteFileUpdate? update,
-});
-
-/// Opens the review page in return mode, for a caller that links the route
-/// itself later (the Dive Edit page's route sheet, which stages links until
-/// the dive is saved). The page hides its dive picker, saves the route
-/// unlinked, and pops with the result instead of opening the route. Null
-/// when the diver leaves without saving.
-Future<NavTrackImportResult?> navigateToNavTrackReviewForResult(
-  BuildContext context,
-  Uint8List bytes, {
-  required String fileName,
-  NavTrackImportPreview? preview,
-}) {
-  return Navigator.of(context).push<NavTrackImportResult>(
-    MaterialPageRoute(
-      builder: (_) => NavTrackImportReviewPage(
-        bytes: bytes,
-        fileName: fileName,
-        preview: preview,
-        returnResult: true,
-      ),
-    ),
-  );
-}
+export 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_navigation.dart';
 
 /// Reviews a parsed Seacraft ENC route before it is written: the link
 /// proposal, the dive site, warnings, and the save action (spec
@@ -103,6 +43,7 @@ class NavTrackImportReviewPage extends ConsumerStatefulWidget {
     required this.fileName,
     this.preview,
     this.returnResult = false,
+    this.closeOnSave = false,
   });
 
   final Uint8List bytes;
@@ -117,6 +58,10 @@ class NavTrackImportReviewPage extends ConsumerStatefulWidget {
   /// the route is saved unlinked, and the page pops with a
   /// [NavTrackImportResult] instead of opening the route.
   final bool returnResult;
+
+  /// Close mode (see [navigateToNavTrackReviewAndClose]): after saving, the
+  /// page confirms and pops with true instead of opening the route.
+  final bool closeOnSave;
 
   @override
   ConsumerState<NavTrackImportReviewPage> createState() =>
@@ -303,7 +248,12 @@ class _NavTrackImportReviewPageState
     if (widget.returnResult) {
       Navigator.of(context).pop<NavTrackImportResult>((
         routeId: routeId,
-        update: (points: preview.parsed.points, sourceFile: widget.bytes),
+        update: (
+          points: preview.parsed.points,
+          sourceFile: preview.sourceFile,
+          anchor: preview.parsed.anchor,
+          sourceMetadata: preview.parsed.sourceMetadata,
+        ),
       ));
       return;
     }
@@ -317,7 +267,7 @@ class _NavTrackImportReviewPageState
           .updateFromFile(
             routeId: routeId,
             parsed: preview.parsed,
-            sourceFile: widget.bytes,
+            sourceFile: preview.sourceFile,
           );
       // Deleted since the review opened (here or by a sync): nothing was
       // written, so say so rather than open a track that is gone. The diver
@@ -340,6 +290,9 @@ class _NavTrackImportReviewPageState
       return;
     }
     if (!mounted) return;
+    if (widget.closeOnSave) {
+      return _close(l10n.navTrack_review_trackUpdatedConfirmation);
+    }
     _leaveFor(routeId, l10n.navTrack_review_trackUpdatedConfirmation);
   }
 
@@ -366,7 +319,7 @@ class _NavTrackImportReviewPageState
             name: name.isEmpty ? null : name,
             deviceName: _equipmentName,
             equipmentId: _equipmentId,
-            sourceFile: widget.bytes,
+            sourceFile: preview.sourceFile,
           );
     } on NavTrackParseException catch (e) {
       if (!mounted) return;
@@ -392,7 +345,18 @@ class _NavTrackImportReviewPageState
     }
     // Outside the try: the route is written by now, so nothing below may be
     // reported as a failed save (and invite a second, duplicate one).
+    if (widget.closeOnSave) {
+      return _close(l10n.navTrack_review_trackSavedConfirmation);
+    }
     _leaveFor(id, l10n.navTrack_review_trackSavedConfirmation);
+  }
+
+  /// Confirms with [message] and closes the page, reporting a save.
+  void _close(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    Navigator.of(context).pop<bool>(true);
   }
 
   /// Leaves the review for the route [id], confirming with [message].

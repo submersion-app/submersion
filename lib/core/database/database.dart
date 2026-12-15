@@ -370,7 +370,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 444;
+  static const int currentSchemaVersion = 448;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -597,12 +597,13 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// Raised 411 -> 433 by owner links (#5272): from v433 a photo, video or
   /// document names its owners in media_owner_links and
-  /// document_owner_links, and its old single owner columns are always
-  /// null. A reader below 433 would see every such item as having no owner,
-  /// and its orphan sweep would delete them a day later and sync the
-  /// deletions back. Peers below 433 are held until they update. Their own
-  /// payloads still arrive here: the old columns keep their JSON keys, and
-  /// a trigger turns what they write into links (assertLegacyOwnerTriggers).
+  /// document_owner_links, and its old single owner columns are null (but
+  /// for an owner a sync has not brought yet, #5719). A reader below 433
+  /// would see every such item as having no owner, and its orphan sweep
+  /// would delete them a day later and sync the deletions back. Peers below
+  /// 433 are held until they update. Their own payloads still arrive here:
+  /// the old columns keep their JSON keys, and a trigger turns what they
+  /// write into links (assertLegacyOwnerTriggers).
   ///
   /// Raised 433 -> 442 by trips without dates (#5287): from v442 a trip may
   /// have no start or end date. A reader below 442 holds both columns as
@@ -2115,11 +2116,21 @@ class AppDatabase extends _$AppDatabase {
     // device, so the floor does not move. Numbered 443: main holds 442
     // (#5677).
     443,
-    // v444: more_agencies_refresher loses 'vdst', which has its own
+    // v445: notes a Diving Log import stored as RTF become plain text
+    // (issue #5754), each published as an edit. Data only; the floor does
+    // not move. Numbered 445: open work (#5737, #5738) claims 444.
+    445,
+    // v446: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Renumbered from 444, which main passed while
+    // this was open: a database at 445 would never run a rung below it.
+    // Numbered 446: main holds 445 (#5754).
+    446,
+    // v448: more_agencies_refresher loses 'vdst', which has its own
     // vdst_refresher now (issue #5735). A built-in rule's scope, rewritten
-    // alike by every device, so the floor does not move. Numbered 444: main
-    // holds 443 (#5702).
-    444,
+    // alike by every device, so the floor does not move. Numbered 448:
+    // main holds 446 and #5737 claims 447.
+    448,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
