@@ -42,6 +42,8 @@ import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.
     show kDefaultBatteryReserveFraction, kDefaultWalkSpeedMps;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/flown_segment_ends.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart'
+    show planDefaultCylinderLiters;
 import 'package:submersion/features/planner/domain/services/overhead/overhead_exit_times.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
@@ -1791,7 +1793,7 @@ class PlanEngine {
     if (start == null || fill == null) return null;
     if (used > fill) return -_pressureHolding(tank, used - fill)!;
     return pressureAfterConsuming(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       startPressureBar: start,
       litersConsumed: used,
       o2Percent: tank.gasMix.o2,
@@ -1805,7 +1807,7 @@ class PlanEngine {
   double? _pressureHolding(DiveTank tank, double liters) {
     if (liters <= 0) return null;
     return pressureHoldingVolume(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       litersRequired: liters,
       o2Percent: tank.gasMix.o2,
       hePercent: tank.gasMix.he,
@@ -2204,7 +2206,7 @@ class PlanEngine {
     if (tank.startPressure == null) {
       return (bar: null, ascentBar: null, gap: PlanGasLimitGap.noStartPressure);
     }
-    final volume = tank.volume ?? 11.0;
+    final volume = tank.volume ?? planDefaultCylinderLiters;
     if (volume <= 0) {
       return (bar: null, ascentBar: null, gap: PlanGasLimitGap.noVolume);
     }
@@ -2824,7 +2826,7 @@ class PlanEngine {
     final tank = plan.tanks.where((t) => t.id == usage.tankId).firstOrNull;
     if (total == null || tank == null || draws == null) return null;
     final left = gasVolume(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       pressureBar: pressureBar,
       o2Percent: tank.gasMix.o2,
       hePercent: tank.gasMix.he,

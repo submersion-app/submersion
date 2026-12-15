@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
@@ -43,7 +45,9 @@ List<int> flownExitEnds({
         (segment.targetDepth - target.depth).abs() < 1e-6) {
       at = flownEnd;
     } else {
-      at = _arrival(schedule, after: segmentsEnd, depth: target.depth) ?? last;
+      at =
+          scheduleArrival(schedule, after: segmentsEnd, depth: target.depth) ??
+          last;
     }
     last = math.max(at, last);
     result.add(last);
@@ -52,9 +56,10 @@ List<int> flownExitEnds({
 }
 
 /// When [schedule] first reaches [depth] or shallower after [after]
-/// seconds: on arrival at a stop, or partway up a travel line. Never
-/// before [after].
-int? _arrival(
+/// seconds: on arrival at a stop, partway up a travel line, or partway up
+/// the travel a line folds in. Never before [after].
+@visibleForTesting
+int? scheduleArrival(
   List<PlanScheduleRow> schedule, {
   required int after,
   required double depth,
@@ -66,6 +71,23 @@ int? _arrival(
       continue;
     }
     if (row.depthMeters <= depth + 1e-6) {
+      // The travel folded into the line comes before it, deepest first.
+      final folded = row.foldedTravel;
+      if (folded.isNotEmpty) {
+        var t =
+            row.startRuntimeSeconds -
+            folded.fold<int>(0, (sum, stretch) => sum + stretch.seconds);
+        for (final stretch in folded) {
+          final from = stretch.fromDepthMeters;
+          final to = stretch.toDepthMeters;
+          if (from <= depth + 1e-6) return math.max(t, after);
+          if (to <= depth + 1e-6) {
+            final share = (from - depth) / (from - to);
+            return math.max(t + (stretch.seconds * share).round(), after);
+          }
+          t += stretch.seconds;
+        }
+      }
       final start = math.max(row.runtimeSeconds - row.durationSeconds, after);
       final from = previousDepth ?? row.depthMeters;
       if (row.kind == PlanScheduleRowKind.stop || from <= depth) return start;

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
+import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_editor_rows.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -63,5 +65,44 @@ void main() {
 
     expect(find.byKey(const Key('overheadToggle')), findsNothing);
     expect(find.byKey(const Key('overheadSection')), findsOneWidget);
+  });
+
+  testWidgets('a plan with a mission and overhead both on can turn the '
+      'mission off', (tester) async {
+    // A file can carry both: the mission wins, and the phone must offer its
+    // switch, as the editor pane does, or nothing on the tab takes input.
+    final container = await _open(tester, locked: false);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    expect(find.byType(MissionToggleRow), findsNothing);
+    notifier.setOverheadEnabled(true);
+    notifier.enableMission(
+      MissionEdits.starter(
+        legId: 'leg',
+        memberId: 'member',
+        memberName: 'Diver 1',
+        sacBottom: 15,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MissionToggleRow), findsOneWidget);
+    expect(find.byKey(const Key('overheadSection')), findsNothing);
+  });
+
+  testWidgets('a locked plan with both offers no switch', (tester) async {
+    final container = await _open(tester, locked: true);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.setOverheadEnabled(true);
+    notifier.enableMission(
+      MissionEdits.starter(
+        legId: 'leg',
+        memberId: 'member',
+        memberName: 'Diver 1',
+        sacBottom: 15,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MissionToggleRow), findsNothing);
   });
 }

@@ -213,6 +213,31 @@ void main() {
     expect(me.cylinders.keys, ['left', 'right']);
   });
 
+  test('a back-gas cylinder with no size counts at the engine default', () {
+    // The engine breathes an unsized cylinder as 11 L: the team check must
+    // check the same gas, not leave the diver out.
+    final plan = _plan(const []).copyWith(
+      tanks: const [
+        DiveTank(
+          id: 'back',
+          startPressure: 200,
+          gasMix: _air,
+          role: TankRole.backGas,
+        ),
+      ],
+    );
+    final me = OverheadCalculator.activeDiver(
+      plan: plan,
+      name: 'Me',
+      reserveBar: 50,
+      sacLitersPerMinute: 15,
+      stressFactor: 1,
+    );
+    expect(me, isNotNull);
+    expect(me!.volumeLiters, planDefaultCylinderLiters);
+    expect(me.startLiters, planDefaultCylinderLiters * 200);
+  });
+
   test('the rule fractions', () {
     expect(
       OverheadCalculator.ruleFraction(domain.TurnPressureRule.thirds, null),

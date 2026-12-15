@@ -212,6 +212,11 @@ class OverheadOutcome extends Equatable {
   ];
 }
 
+/// The size, litres, the plan engine breathes a cylinder with no size
+/// set as. The team check uses it too, so it checks the gas the engine
+/// charges.
+const double planDefaultCylinderLiters = 11.0;
+
 /// The team turn pressure and worst-case check of an overhead plan
 /// (issue #5534). Ideal gas throughout: litres = volume x bar.
 class OverheadCalculator {
@@ -235,8 +240,10 @@ class OverheadCalculator {
 
   /// The active diver from the plan: its back-gas cylinders summed, the
   /// plan's working RMV [sacLitersPerMinute] (resolved against the diver's
-  /// settings), and the plan reserve on each cylinder. Null when no
-  /// back-gas cylinder has a volume and a start pressure.
+  /// settings), and the plan reserve on each cylinder. A cylinder with no
+  /// size counts at [planDefaultCylinderLiters], as the engine breathes it.
+  /// Null when no back-gas cylinder has a start pressure and a size above
+  /// zero.
   static OverheadDiver? activeDiver({
     required domain.DivePlan plan,
     required String name,
@@ -247,9 +254,9 @@ class OverheadCalculator {
     final cylinders = <String, ({double volume, double start})>{};
     for (final DiveTank tank in plan.tanks) {
       if (!backmountRoles.contains(tank.role)) continue;
-      final volume = tank.volume;
+      final volume = tank.volume ?? planDefaultCylinderLiters;
       final start = tank.startPressure;
-      if (volume == null || volume <= 0 || start == null || start <= 0) {
+      if (volume <= 0 || start == null || start <= 0) {
         continue;
       }
       cylinders[tank.id] = (volume: volume, start: start);
