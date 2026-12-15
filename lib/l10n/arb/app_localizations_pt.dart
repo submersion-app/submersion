@@ -48814,6 +48814,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dois cilindros apresentam uma série de pressão quase idêntica';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Uma série de pressão está copiada em dois cilindros com gases diferentes';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Uma série de pressão está copiada em dois cilindros com funções diferentes';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'As fontes divergem sobre a profundidade máxima: $primary vs. $source';
   }
@@ -48830,6 +48838,21 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'As fontes divergem sobre a temperatura da água: $primary vs. $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (principal)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (principal, mesmo trecho)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -49047,6 +49070,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mover a série para outro cilindro';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Remover a cópia do cilindro de $gas';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49158,6 +49186,43 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Remover fontes de arquivo redundantes';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover $count fontes de arquivo redundantes?',
+      one: 'Remover $count fonte de arquivo redundante?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Cada uma apenas repete uma gravação descarregada do mesmo computador no mesmo mergulho e não tem perfil, cilindro nem eventos próprios. Um número de série que só ela conhece passa para a fonte descarregada. Desfazer restaura tudo.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Remover';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Nenhuma fonte de arquivo aqui pode ser removida com segurança';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fontes de arquivo removidas',
+      one: '$count fonte de arquivo removida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Dispensar tudo o que aparece ($count)';
   }
@@ -49207,6 +49272,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Tornar principal';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'O tempo de mergulho passa a ser $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'A profundidade máxima passa a ser $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'A temperatura da água passa a ser $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Comparar perfis';

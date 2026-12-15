@@ -48747,6 +48747,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zwei Flaschen weisen eine nahezu identische Druckreihe auf';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'Eine Druckreihe ist auf zwei Flaschen mit unterschiedlichem Gas kopiert';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Eine Druckreihe ist auf zwei Flaschen mit unterschiedlicher Rolle kopiert';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Quellen widersprechen sich bei der maximalen Tiefe: $primary vs. $source';
   }
@@ -48763,6 +48771,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Quellen widersprechen sich bei der Wassertemperatur: $primary vs. $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (primär)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (primär, gleicher Abschnitt)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -48979,6 +49002,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Reihe einer anderen Flasche zuordnen';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Kopie von der $gas-Flasche entfernen';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49091,6 +49119,43 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Überflüssige Dateiquellen entfernen';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count überflüssige Dateiquellen entfernen?',
+      one: '1 überflüssige Dateiquelle entfernen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Jede wiederholt nur eine heruntergeladene Aufzeichnung desselben Computers beim selben Tauchgang und besitzt weder eigenes Profil noch Flaschen oder Ereignisse. Eine Seriennummer, die nur sie kennt, geht auf die heruntergeladene Quelle über. Rückgängig stellt alles wieder her.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Entfernen';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'Keine dieser Dateiquellen lässt sich gefahrlos entfernen';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateiquellen entfernt',
+      one: '1 Dateiquelle entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Alle angezeigten ausblenden ($count)';
   }
@@ -49140,6 +49205,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Als primär festlegen';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'Die Tauchzeit wird $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'Die maximale Tiefe wird $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'Die Wassertemperatur wird $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Profile vergleichen';

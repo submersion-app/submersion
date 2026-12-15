@@ -49571,6 +49571,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحمل أسطوانتان سلسلة ضغط شبه متطابقة';
 
   @override
+  String get dataQuality_msg_copiedSeries =>
+      'سلسلة ضغط واحدة منسوخة على أسطوانتين بغازين مختلفين';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'سلسلة ضغط واحدة منسوخة على أسطوانتين بدورين مختلفين';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'تختلف المصادر حول العمق الأقصى: $primary مقابل $source';
   }
@@ -49587,6 +49595,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'تختلف المصادر حول درجة حرارة الماء: $primary مقابل $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (أساسي)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (أساسي، المقطع نفسه)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -49821,6 +49844,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'نقل السلسلة إلى أسطوانة أخرى';
 
   @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'إزالة النسخة من أسطوانة $gas';
+  }
+
+  @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -49946,6 +49974,51 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'إزالة مصادر الملفات الزائدة';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إزالة $count مصدر ملف زائد؟',
+      many: 'إزالة $count مصدر ملف زائد؟',
+      few: 'إزالة $count مصادر ملفات زائدة؟',
+      two: 'إزالة مصدري ملف زائدين؟',
+      one: 'إزالة مصدر ملف زائد واحد؟',
+      zero: 'إزالة $count مصدر ملف زائد؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'كل مصدر منها يكرر فقط تسجيلاً منزّلاً من الحاسوب نفسه في الغطسة نفسها ولا يملك ملفاً تعريفياً أو أسطوانة أو أحداثاً خاصة به. ينتقل الرقم التسلسلي الذي لا يعرفه سواه إلى المصدر المنزّل. التراجع يعيد كل شيء.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'إزالة';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'لا يوجد هنا مصدر ملف يمكن إزالته بأمان';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إزالة $count مصدر ملف',
+      many: 'تمت إزالة $count مصدر ملف',
+      few: 'تمت إزالة $count مصادر ملفات',
+      two: 'تمت إزالة مصدري ملف',
+      one: 'تمت إزالة مصدر ملف واحد',
+      zero: 'تمت إزالة $count مصدر ملف',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'تجاهل كل المعروض ($count)';
   }
@@ -50003,6 +50076,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'جعله أساسيًا';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'يصبح زمن الغطسة $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'يصبح أقصى عمق $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'تصبح حرارة الماء $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'مقارنة المخططات';

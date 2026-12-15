@@ -19,12 +19,14 @@ domain.DiveTank tank({
   int order = 0,
   double? volume = 12,
   String? transmitterSerial,
+  TankRole role = TankRole.backGas,
 }) => domain.DiveTank(
   id: id,
   volume: volume,
   gasMix: domain.GasMix(o2: o2, he: he),
   order: order,
   transmitterSerial: transmitterSerial,
+  role: role,
 );
 
 GasSwitch sw({
@@ -70,7 +72,7 @@ void main() {
       );
       expect(det.detect(ctx), isEmpty);
       // v5 is the bump that retires the findings such a mix produced.
-      expect(det.version, 5);
+      expect(det.version, greaterThanOrEqualTo(5));
     });
 
     test('a fine back gas is still judged beside an impossible stage', () {
@@ -138,6 +140,51 @@ void main() {
         samples: flatProfile(depth: 35),
       );
       expect(det.detect(ctx), hasLength(1));
+    });
+
+    // Issue #5607: the starting gas is the back gas by role, not whichever
+    // cylinder sorts first. A deco bottle listed first (or tied on order)
+    // must not put the whole bottom on EAN50.
+    test('a deco cylinder sorted first is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, order: 1, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a deco cylinder tied on order is not the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'ean50', o2: 50, role: TankRole.deco),
+            tank(id: 'o2', o2: 100, role: TankRole.deco),
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+          ],
+        ),
+        samples: flatProfile(depth: 38),
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a switch at the first sample still sets the starting gas', () {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            tank(id: 'twin', o2: 21, role: TankRole.twinSet),
+            tank(id: 'ean50', o2: 50, order: 1, role: TankRole.deco),
+          ],
+        ),
+        samples: flatProfile(depth: 35),
+        gasSwitches: [sw(id: 's0', t: 0, tankId: 'ean50')],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['o2Percent'], 50.0);
     });
 
     test('air at 30 m is clean (ppO2 0.84)', () {
