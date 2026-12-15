@@ -339,6 +339,8 @@ class PlanOverhead extends Equatable {
     final afterIndex = afterSegmentOrder == null
         ? index
         : indexOf(afterSegmentOrder);
+    // The route reads the markers after one segment in list order, so a
+    // junction listed before its return on the same segment leads to it.
     bool reaches(
       List<RouteMarker> all,
       RouteMarker back,
@@ -346,12 +348,16 @@ class PlanOverhead extends Equatable {
     ) {
       final at = index[back.afterSegmentId];
       if (at == null) return false;
-      return all.any(
-        (m) =>
-            m.kind == RouteMarkerKind.junction &&
-            m.label == back.label &&
-            (index[m.afterSegmentId] ?? at) < at,
-      );
+      final backPosition = all.indexOf(back);
+      return all.indexed.any((entry) {
+        final (position, m) = entry;
+        if (m.kind != RouteMarkerKind.junction || m.label != back.label) {
+          return false;
+        }
+        final segment = index[m.afterSegmentId];
+        if (segment == null) return false;
+        return segment < at || (segment == at && position < backPosition);
+      });
     }
 
     return [

@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
@@ -34,6 +35,9 @@ class PlanSlateOverheadLabels {
   final String Function(String fraction) adjusted;
   final String disclaimer;
 
+  /// An overhead warning, worded as the editor's warnings list words it.
+  final String Function(PlanIssue issue, UnitFormatter units) warning;
+
   const PlanSlateOverheadLabels({
     required this.team,
     required this.diver,
@@ -53,6 +57,7 @@ class PlanSlateOverheadLabels {
     required this.turnNoRule,
     required this.adjusted,
     required this.disclaimer,
+    required this.warning,
   });
 }
 
@@ -128,13 +133,35 @@ String planSlateOverheadAssumptions(
   outcome.problemSolvingMinutes.round().toString(),
 );
 
-/// The overhead section of the slate: turn time, team table, route sketch,
-/// assumptions and the disclaimer.
+/// The issues the team check raises, as the editor shows them.
+const _overheadIssueTypes = {
+  PlanIssueType.overheadShortfall,
+  PlanIssueType.overheadPastTurn,
+  PlanIssueType.overheadBlockedByCurrent,
+  PlanIssueType.overheadAscentNotCovered,
+};
+
+/// The slate's overhead warnings among [issues], in their order: the team
+/// table alone can read as covered while the way in runs past the turn or
+/// the ascent is short.
+List<String> planSlateOverheadWarnings(
+  List<PlanIssue> issues,
+  UnitFormatter units,
+  PlanSlateOverheadLabels labels,
+) => [
+  for (final issue in issues)
+    if (_overheadIssueTypes.contains(issue.type)) labels.warning(issue, units),
+];
+
+/// The overhead section of the slate: turn time, the overhead warnings
+/// among [issues], team table, route sketch, assumptions and the
+/// disclaimer.
 List<pw.Widget> planSlateOverheadSection(
   OverheadOutcome outcome,
   UnitFormatter units,
-  PlanSlateOverheadLabels labels,
-) {
+  PlanSlateOverheadLabels labels, {
+  List<PlanIssue> issues = const [],
+}) {
   pw.Widget cell(String text, {bool header = false}) => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
     child: pw.Text(
@@ -155,6 +182,15 @@ List<pw.Widget> planSlateOverheadSection(
       planSlateOverheadTurnLine(outcome, labels),
       style: const pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
     ),
+    for (final warning in planSlateOverheadWarnings(issues, units, labels))
+      pw.Text(
+        warning,
+        style: const pw.TextStyle(
+          fontSize: 10,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.red900,
+        ),
+      ),
     pw.SizedBox(height: 3),
     pw.Table(
       border: pw.TableBorder.all(width: 0.4),

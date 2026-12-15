@@ -424,16 +424,19 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   final imported = _importedPlan(plan, timestamp, breathing.tanks, own);
   // The returns and the exit of an overhead plan are generated again here,
   // as every save does, so the stored plan carries the whole dive (issue
-  // #5534). A file with no overhead block this build can read cannot
+  // #5534). A file with no overhead block this build can read whole cannot
   // rebuild them, so the ones it carries stay, as the diver's own segments,
-  // rather than leaving the plan without its way out. A block it reads but
-  // that does not apply (switched off, a rebreather, a mission) drops them,
-  // as the planner does: kept, switching overhead on would add a second
-  // exit after them.
-  if (generatedIds.isNotEmpty && imported.overhead == null) {
+  // rather than leaving the plan without its way out or swimming a route
+  // read in part; the block is dropped with them, as switching it on would
+  // add a second exit. A block it reads whole but that does not apply
+  // (switched off, a rebreather, a mission) drops them, as the planner does.
+  if (generatedIds.isNotEmpty &&
+      (imported.overhead == null ||
+          !overheadFileMapIsWhole(plan['overhead'], own.length))) {
     final all = [...breathing.segments]
       ..sort((a, b) => a.order.compareTo(b.order));
     return imported.copyWith(
+      clearOverhead: true,
       segments: [for (final (i, s) in all.indexed) s.copyWith(order: i)],
     );
   }

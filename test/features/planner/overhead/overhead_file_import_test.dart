@@ -81,6 +81,23 @@ void main() {
   for (final (name, edit) in <(String, void Function(Map<String, dynamic>))>[
     ('missing', (p) => p.remove('overhead')),
     ('unreadable', (p) => p['overhead'] = 'junk'),
+    // Read in part, the block would rebuild a different route, or none.
+    (
+      'whose switch is unreadable',
+      (p) => (p['overhead'] as Map)['enabled'] = 'yes',
+    ),
+    (
+      'with a marker it cannot place',
+      (p) => ((p['overhead'] as Map)['markers'] as List).first['after'] = 99,
+    ),
+    (
+      'with a marker it cannot read',
+      (p) => ((p['overhead'] as Map)['markers'] as List).first['kind'] = 'x',
+    ),
+    (
+      'whose markers are not a list',
+      (p) => (p['overhead'] as Map)['markers'] = 'junk',
+    ),
   ]) {
     test('an overhead block $name keeps the exit the file carries', () {
       final imported = subplanFromJson(_fileWith(edit));
@@ -92,6 +109,8 @@ void main() {
       // Kept as the diver's own: a load or save never strips them.
       expect(imported.segments.any(isOverheadGeneratedSegment), isFalse);
       expect(withOverheadSegments(imported).segments, imported.segments);
+      // Its settings are not trusted either: no second exit is added.
+      expect(imported.overhead, isNull);
     });
   }
 

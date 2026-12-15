@@ -105,6 +105,39 @@ void main() {
       );
     });
 
+    test('a junction just before its return on the same segment counts: '
+        'the route reads one segment\'s markers in list order', () {
+      const sameSegment = PlanOverhead(
+        markers: [
+          RouteMarker(
+            id: 'j',
+            afterSegmentId: 's2',
+            kind: RouteMarkerKind.junction,
+            label: 'T1',
+          ),
+          RouteMarker(
+            id: 'back',
+            afterSegmentId: 's2',
+            kind: RouteMarkerKind.turnBack,
+            label: 'T1',
+          ),
+        ],
+      );
+      final after = [
+        for (final m in sameSegment.markers)
+          if (m.id != 'j') m,
+      ];
+      expect(
+        sameSegment.markersCutOff(after, segmentOrder: order).map((m) => m.id),
+        ['back'],
+      );
+      // Listed after its return, the junction never led to it.
+      final reversed = PlanOverhead(
+        markers: sameSegment.markers.reversed.toList(),
+      );
+      expect(reversed.markersCutOff(after, segmentOrder: order), isEmpty);
+    });
+
     test('a renamed junction strands none: its returns follow it', () {
       final edited = overhead.withMarkerEdited(
         overhead.markers.first.copyWith(label: 'A'),

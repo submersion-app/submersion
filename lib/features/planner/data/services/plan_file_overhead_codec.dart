@@ -50,3 +50,24 @@ PlanOverhead? overheadFromFileMap(
     ],
   });
 }
+
+/// Whether this build reads all of the `overhead` block [raw] that shapes
+/// the route: its switch and every marker, each placed among the
+/// [ownSegmentCount] segments. [overheadFromFileMap] skips what it cannot
+/// read; a file that also carries the exit it generated keeps that exit
+/// rather than trust a route read in part.
+bool overheadFileMapIsWhole(Object? raw, int ownSegmentCount) {
+  if (raw is! Map || raw['enabled'] is! bool) return false;
+  final markers = raw['markers'];
+  if (markers == null) return true;
+  if (markers is! List) return false;
+  return markers.every(
+    (entry) =>
+        entry is Map &&
+        entry['after'] is int &&
+        (entry['after'] as int) >= 0 &&
+        (entry['after'] as int) < ownSegmentCount &&
+        RouteMarker.tryFromJson({...entry, 'id': 'check', 'after': 'check'}) !=
+            null,
+  );
+}

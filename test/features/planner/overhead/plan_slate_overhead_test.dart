@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/data/services/plan_slate_overhead.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
@@ -38,6 +39,7 @@ final _labels = PlanSlateOverheadLabels(
   turnNoRule: 'No turn rule',
   adjusted: (fraction) => 'adjusted $fraction',
   disclaimer: 'Plan, not a guarantee.',
+  warning: (issue, units) => 'warn ${issue.type.name}',
 );
 
 PlanSegment _seg(String id, int seconds, int order) => PlanSegment(
@@ -189,10 +191,46 @@ void main() {
     );
   });
 
+  test('the overhead warnings print, so the slate never reads all clear '
+      'when the editor warns', () {
+    const issues = [
+      PlanIssue(
+        type: PlanIssueType.ppO2High,
+        severity: PlanIssueSeverity.warning,
+        message: 'not an overhead one',
+      ),
+      PlanIssue(
+        type: PlanIssueType.overheadPastTurn,
+        severity: PlanIssueSeverity.critical,
+        message: 'past the turn',
+      ),
+      PlanIssue(
+        type: PlanIssueType.overheadAscentNotCovered,
+        severity: PlanIssueSeverity.warning,
+        message: 'ascent',
+      ),
+    ];
+    expect(planSlateOverheadWarnings(issues, _units, _labels), [
+      'warn overheadPastTurn',
+      'warn overheadAscentNotCovered',
+    ]);
+  });
+
   test('the section prints on a page, sketch included', () async {
     final outcome = _outcome();
     expect(outcome.currentFactor, greaterThan(1));
-    final section = planSlateOverheadSection(outcome, _units, _labels);
+    final section = planSlateOverheadSection(
+      outcome,
+      _units,
+      _labels,
+      issues: const [
+        PlanIssue(
+          type: PlanIssueType.overheadPastTurn,
+          severity: PlanIssueSeverity.critical,
+          message: 'past the turn',
+        ),
+      ],
+    );
     expect(section, isNotEmpty);
     final doc = pw.Document()..addPage(pw.MultiPage(build: (_) => section));
     final bytes = await doc.save();

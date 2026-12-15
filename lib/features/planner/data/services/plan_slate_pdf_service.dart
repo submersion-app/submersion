@@ -250,7 +250,12 @@ class PlanSlatePdfService {
             if (labels.overhead case final overheadLabels?) ...[
               pw.SizedBox(height: 10),
               _sectionTitle(overheadLabels.team),
-              ...planSlateOverheadSection(overhead, units, overheadLabels),
+              ...planSlateOverheadSection(
+                overhead,
+                units,
+                overheadLabels,
+                issues: outcome.issues,
+              ),
             ],
           if (bailout != null) ...[
             pw.SizedBox(height: 10),

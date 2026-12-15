@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -101,6 +102,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     turnNoRule: l10n.plannerOverhead_result_noRule,
     adjusted: l10n.plannerOverhead_result_adjusted,
     disclaimer: l10n.plannerOverhead_slate_disclaimer,
+    warning: (issue, units) => planIssueText(l10n, issue, units),
   ),
 );
 

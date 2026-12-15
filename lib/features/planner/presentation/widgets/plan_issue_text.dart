@@ -28,8 +28,15 @@ String planIssueMessage(
   BuildContext context,
   PlanIssue issue,
   UnitFormatter units,
+) => planIssueText(context.l10n, issue, units);
+
+/// [planIssueMessage] in [l10n], for text built away from a widget, such as
+/// the slate PDF (issue #5534).
+String planIssueText(
+  AppLocalizations l10n,
+  PlanIssue issue,
+  UnitFormatter units,
 ) {
-  final l10n = context.l10n;
   switch (issue.type) {
     case PlanIssueType.ppO2High:
       return l10n.divePlanner_warning_ppO2High(
