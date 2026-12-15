@@ -175,7 +175,14 @@ Future<SharePreparation> _prepare(
       failed.add(item);
       continue;
     }
-    final timeline = await videoShareTimelineFor(ref, item, path: path);
+    // The viewer streams a photo service's video, so it has no frames to
+    // correct by and uses the poster's colour: the copy is corrected as the
+    // diver saw it, though it is encoded from the download.
+    final timeline = await videoShareTimelineFor(
+      ref,
+      item,
+      path: isConnectorVideo(item) ? null : path,
+    );
     if (timeline == null) {
       final original = await _originalFile(ref, item);
       if (original != null) files.add(original);

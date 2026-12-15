@@ -108,6 +108,7 @@ void main() {
     ConnectorVideoShare? connectorVideo,
     Uint8List? connectorOriginal,
     Uint8List? connectorRendition,
+    List<String?>? trackPaths,
   }) async {
     late WidgetRef widgetRef;
     ResolvedAssetResult resolved(Uint8List bytes) =>
@@ -125,6 +126,18 @@ void main() {
             ),
           if (connectorVideo != null)
             connectorVideoShareProvider.overrideWithValue(connectorVideo),
+          // The files a colour track was asked to be built from; none is.
+          if (trackPaths != null) ...[
+            videoColorTrackProvider.overrideWith((ref, key) async {
+              trackPaths.add(key.path);
+              return null;
+            }),
+            resolvedThumbnailProvider.overrideWith(
+              (ref, item) async => const ResolvedAssetResult(
+                status: ResolutionStatus.unavailable,
+              ),
+            ),
+          ],
           diverAutoColorCorrectionProvider.overrideWithValue(false),
           colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder),
           resolvedFilePathProvider.overrideWith((ref, item) async {
@@ -405,6 +418,44 @@ void main() {
         ),
       );
       expect(shows, (plain: false, withImmich: true, corrected: true));
+    });
+
+    // The viewer streams it, so it has no frames to correct by and uses the
+    // poster's colour: the shared copy is corrected the same way, though it
+    // is encoded from the download.
+    testWidgets('with the automatic fix, is corrected as the viewer draws it, '
+        'not by the download\'s frames', (tester) async {
+      final downloaded = p.join(temp.path, 'iv.mov');
+      final encoder = _FakeEncoder([_Outcome.ok]);
+      final trackPaths = <String?>[];
+      final auto =
+          immichVideo(
+            adjustment: const ColorAdjustment(autoOverride: true),
+          ).copyWith(
+            enrichment: MediaEnrichment(
+              id: 'e1',
+              mediaId: 'iv',
+              diveId: 'd1',
+              depthMeters: 12,
+              matchConfidence: MatchConfidence.exact,
+              createdAt: DateTime.utc(2026),
+            ),
+          );
+      final result = await withRef(
+        tester,
+        (ref) => prepareShareFiles(
+          ref,
+          [auto],
+          onProgress: (_) {},
+          cancel: ColorEncodeCancel(),
+        ),
+        encoder: encoder,
+        connectorVideo: (_, {cancelled}) async => File(downloaded),
+        trackPaths: trackPaths,
+      );
+      expect(result, isA<ShareReady>());
+      // Asked, with no file, as the viewer asks.
+      expect(trackPaths, [null]);
     });
 
     // Not had at all (offline, no key here): no correction failed, and no
