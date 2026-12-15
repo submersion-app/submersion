@@ -72,9 +72,10 @@ does that) titled "Choose a cover":
 - A wrapping grid of the strip's tiles, in the strip's order, with the
   current cover marked. Tapping one sets it as the cover (crop or whole
   photo, exactly as the strip menu does) and closes the sheet.
-- "From your photos or files": opens the photo picker with the Gallery and
-  Files tabs over the whole library (not a dive's time window). Single
-  choice. The pick is linked as unplaced, tagged with the species and set as
+- "From your photos or files": opens the photo picker's Gallery over the
+  whole library (not a dive's time window), as the species page's Add
+  photos does; on Windows and Linux the Gallery is a file dialog. The
+  picker is multi-select; the first photo picked becomes the cover. The pick is linked as unplaced, tagged with the species and set as
   the cover. A picture already in Submersion (same gallery asset or file
   path) reuses its existing row instead of making a duplicate: it is tagged
   if not tagged yet and set as the cover.
@@ -101,9 +102,10 @@ not.
 - A cover whose photo later disappears already falls back to the automatic
   pick (the cover query joins the media and its tag).
 
-## Left to the builder
+## Built
 
-- Exact widget split and file placement, following ui-conventions.md.
-- Whether the Files tab's own row writing can be pointed at an unplaced
-  target, or the sheet uses the Gallery result plus a file pick of its own.
-- l10n keys for the new strings, in every arb.
+- The chip sits at the hero's top-start corner, opposite the edit pencil:
+  the names already fill the bottom-start corner.
+- The Gallery-only picker was chosen over the Files tab: the Files tab
+  writes rows itself against an owner, and a phone's Gallery pick links the
+  library asset rather than a temporary copy.
