@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -56,7 +57,52 @@ Archive listZipMembers(InputStream input, {String? password}) {
 /// sits right before the end record. Where it finds a record, it is the one
 /// `ZipDirectory` finds. Throws [FormatException] where those records point
 /// outside [zip].
-int? zipCentralDirectorySize(Uint8List zip) {
+int? zipCentralDirectorySize(Uint8List zip) => _centralDirectory(zip)?.size;
+
+/// The bytes of local-header names and extra fields that [listZipMembers]
+/// reads from [zip]: one local header per central directory entry, each
+/// holding a name and an extra field of up to 64 KiB. Many entries can name
+/// one local header, so this is not bounded by the directory's own size,
+/// and a caller checks it beside [zipCentralDirectorySize] (issue #5759).
+///
+/// Walks the directory as `ZipDirectory.read` does and stops once the sum
+/// passes [stopAbove]. Throws [FormatException] for bytes with no end
+/// record, an entry whose local header lies outside [zip], or an entry
+/// whose local header offset is in a ZIP64 extra field (0xFFFFFFFF), which
+/// no archive under 4 GiB needs.
+int zipLocalHeaderBytes(Uint8List zip, {required int stopAbove}) {
+  final directory = _centralDirectory(zip);
+  if (directory == null) throw const FormatException('no ZIP end record');
+  final data = ByteData.sublistView(zip);
+  int u16(int at) => data.getUint16(at, Endian.little);
+  int u32(int at) => data.getUint32(at, Endian.little);
+
+  final end = min(directory.offset + directory.size, zip.length);
+  var at = directory.offset;
+  var total = 0;
+  while (at + 46 <= end && u32(at) == 0x02014b50) {
+    final localOffset = u32(at + 42);
+    if (localOffset == 0xFFFFFFFF) {
+      throw const FormatException('ZIP64 member offsets are not read');
+    }
+    if (localOffset + 30 > zip.length) {
+      throw const FormatException('ZIP local header out of range');
+    }
+    // ZipFile.read stops at a header without the local signature, having
+    // read no name.
+    if (u32(localOffset) == 0x04034b50) {
+      total += u16(localOffset + 26) + u16(localOffset + 28);
+      if (total > stopAbove) return total;
+    }
+    at += 46 + u16(at + 28) + u16(at + 30) + u16(at + 32);
+  }
+  return total;
+}
+
+/// The central directory's size and offset as `ZipDirectory.read` takes
+/// them: from the end record, or the ZIP64 record a locator right before it
+/// names. Null when there is no end record within reach.
+({int size, int offset})? _centralDirectory(Uint8List zip) {
   final data = ByteData.sublistView(zip);
   int u32(int at) {
     if (at < 0 || at + 4 > zip.length) {
@@ -73,12 +119,16 @@ int? zipCentralDirectorySize(Uint8List zip) {
   final eocd = _findEndRecord(zip);
   if (eocd < 0) return null;
   var size = u32(eocd + 12);
+  var offset = u32(eocd + 16);
   final locator = eocd - 20;
   if (locator >= 0 && u32(locator) == 0x07064b50) {
     final record = u64(locator + 8);
-    if (u32(record) == 0x06064b50) size = u64(record + 40);
+    if (u32(record) == 0x06064b50) {
+      size = u64(record + 40);
+      offset = u64(record + 48);
+    }
   }
-  return size;
+  return (size: size, offset: offset);
 }
 
 /// What [zipCentralDirectorySize] reads a 64-bit field past 32 bits as.

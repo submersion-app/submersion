@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/utils/zip_listing.dart';
 import 'package:submersion/core/utils/zip_member_inflate.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 
@@ -29,7 +30,9 @@ class DemoPackageExtractor {
     final Archive archive;
     try {
       // The download was already checked against the manifest's SHA-256.
-      archive = ZipDecoder().decodeBytes(await zip.readAsBytes());
+      // Listed, not decoded: nothing is inflated before the caps below
+      // (issue #5755).
+      archive = listZipMembers(InputMemoryStream(await zip.readAsBytes()));
     } catch (e) {
       throw FormatException('Sample logbook is not a valid zip: $e');
     }

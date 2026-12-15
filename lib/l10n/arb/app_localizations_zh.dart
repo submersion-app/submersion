@@ -25456,6 +25456,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_backups_importRefused => '该文件不是此资料库的备份。';
 
   @override
+  String get sharedLibrary_backups_tooLarge => '该备份过大，无法打开，或无法读取其大小。';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge => '此资料库过大，无法备份。';
+
+  @override
   String get sharedLibrary_backups_ownersOnly => '只有所有者可以管理备份。';
 
   @override

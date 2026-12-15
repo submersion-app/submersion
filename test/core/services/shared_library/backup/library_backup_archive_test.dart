@@ -240,13 +240,16 @@ void main() {
     expect((await LibraryBackupArchive.read(zip)).files, hasLength(4));
   });
 
-  test('a central directory past its cap is refused before listing', () async {
+  test('a listing past its cap is refused before listing', () async {
     final zip = await LibraryBackupArchive.build(
       files: files,
       header: header(),
       key: key,
     );
-    final size = zipCentralDirectorySize(zip)!;
+    // The directory plus each local-header name the listing reads.
+    final size =
+        zipCentralDirectorySize(zip)! +
+        zipLocalHeaderBytes(zip, stopAbove: 1 << 30);
     expect(size, greaterThan(0));
 
     await expectLater(
@@ -307,7 +310,7 @@ void main() {
           key: key,
           maxBytes: 65536,
         ),
-        refused('tooLarge'),
+        throwsA(isA<LibraryTooLargeToBackUpError>()),
       );
     });
 
@@ -319,7 +322,7 @@ void main() {
           key: key,
           maxHeaderBytes: 16,
         ),
-        refused('tooLarge'),
+        throwsA(isA<LibraryTooLargeToBackUpError>()),
       );
     });
 
@@ -331,8 +334,33 @@ void main() {
           key: key,
           maxDirectoryBytes: 64,
         ),
-        refused('tooLarge'),
+        throwsA(isA<LibraryTooLargeToBackUpError>()),
       );
     });
+  });
+
+  test('local-header names count toward the listing cap', () async {
+    // Listing reads each entry's local-header name as well as the
+    // directory, so a cap that holds the directory alone can still refuse.
+    final zip = await LibraryBackupArchive.build(
+      files: files,
+      header: header(),
+      key: key,
+    );
+    final local = await LibraryBackupArchive.build(
+      files: {'sites/site-${'x' * 4000}.json': b('{}')},
+      header: header(),
+      key: key,
+    );
+    expect(zipLocalHeaderBytes(local, stopAbove: 1 << 30), greaterThan(4000));
+
+    await expectLater(
+      LibraryBackupArchive.read(
+        local,
+        maxDirectoryBytes: zipCentralDirectorySize(local)! + 4000,
+      ),
+      refused('tooLarge'),
+    );
+    expect((await LibraryBackupArchive.read(zip)).files, hasLength(4));
   });
 }

@@ -26874,6 +26874,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esse ficheiro não é uma cópia desta biblioteca.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Essa cópia é demasiado grande para abrir, ou não foi possível ler o seu tamanho.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Esta biblioteca é demasiado grande para fazer uma cópia.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Só os proprietários gerem as cópias.';
 

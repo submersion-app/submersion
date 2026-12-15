@@ -7286,6 +7286,8 @@
   "sharedLibrary_backups_oldKey": "Questo backup è stato sigillato con una passphrase precedente. Inserisci quella passphrase o il codice di recupero di allora.",
   "sharedLibrary_backups_empty": "Ancora nessun backup. I dispositivi dei proprietari ne creano uno ogni giorno, ed Esegui backup ora ne crea uno subito.",
   "sharedLibrary_backups_importRefused": "Questo file non è un backup di questa libreria.",
+  "sharedLibrary_backups_tooLarge": "Questo backup è troppo grande per essere aperto, oppure non è stato possibile leggerne la dimensione.",
+  "sharedLibrary_backups_libraryTooLarge": "Questa libreria è troppo grande per un backup.",
   "sharedLibrary_backups_ownersOnly": "Solo i proprietari gestiscono i backup.",
   "sharedLibrary_backups_done": "Backup creato",
   "sharedLibrary_library_myKey": "La tua chiave {fingerprint}",

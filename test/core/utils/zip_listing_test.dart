@@ -226,4 +226,83 @@ void main() {
       expect(zipCentralDirectorySize(near), archiveReads(near));
     });
   });
+
+  group('zipLocalHeaderBytes', () {
+    /// A one-member ZIP whose single central entry is repeated [copies]
+    /// times, every copy naming the same local header.
+    Uint8List sharedHeaders(String name, int copies) {
+      final one = _zip({
+        name: [1, 2, 3],
+      });
+      final data = ByteData.sublistView(one);
+      final eocd = one.length - 22;
+      final cdSize = data.getUint32(eocd + 12, Endian.little);
+      final cdOffset = data.getUint32(eocd + 16, Endian.little);
+      final entry = one.sublist(cdOffset, cdOffset + cdSize);
+      final end = Uint8List.fromList(one.sublist(eocd));
+      ByteData.sublistView(end)
+        ..setUint16(8, copies, Endian.little)
+        ..setUint16(10, copies, Endian.little)
+        ..setUint32(12, cdSize * copies, Endian.little);
+      return Uint8List.fromList([
+        ...one.sublist(0, cdOffset),
+        for (var i = 0; i < copies; i++) ...entry,
+        ...end,
+      ]);
+    }
+
+    test('an honest ZIP reads each local name once', () {
+      final zip = _zip({
+        'a.txt': [1],
+        'bb.txt': [2],
+      });
+      expect(zipLocalHeaderBytes(zip, stopAbove: 1 << 20), 5 + 6);
+    });
+
+    test('entries sharing one local header count its name each time', () {
+      final name = 'n' * 1000;
+      final zip = sharedHeaders(name, 50);
+
+      // What ZipDirectory reads: one local header per central entry.
+      final listed = ZipDirectory()..read(InputMemoryStream(zip));
+      expect(listed.fileHeaders, hasLength(50));
+      expect(zipLocalHeaderBytes(zip, stopAbove: 1 << 20), 50 * 1000);
+      // The walk stops once past the cap.
+      expect(zipLocalHeaderBytes(zip, stopAbove: 2500), 3000);
+    });
+
+    test('a ZIP64 local offset or one outside the file throws', () {
+      final zip = _zip({
+        'a.txt': [1],
+      });
+      final data = ByteData.sublistView(zip);
+      final cdOffset = data.getUint32(zip.length - 22 + 16, Endian.little);
+
+      final zip64 = Uint8List.fromList(zip);
+      ByteData.sublistView(
+        zip64,
+      ).setUint32(cdOffset + 42, 0xFFFFFFFF, Endian.little);
+      expect(
+        () => zipLocalHeaderBytes(zip64, stopAbove: 1 << 20),
+        throwsFormatException,
+      );
+
+      final outside = Uint8List.fromList(zip);
+      ByteData.sublistView(
+        outside,
+      ).setUint32(cdOffset + 42, zip.length, Endian.little);
+      expect(
+        () => zipLocalHeaderBytes(outside, stopAbove: 1 << 20),
+        throwsFormatException,
+      );
+
+      expect(
+        () => zipLocalHeaderBytes(
+          Uint8List.fromList('not a zip'.codeUnits),
+          stopAbove: 1 << 20,
+        ),
+        throwsFormatException,
+      );
+    });
+  });
 }

@@ -7572,6 +7572,8 @@
   "sharedLibrary_backups_oldKey": "הגיבוי הזה נחתם במשפט סיסמה קודם. הזינו את משפט הסיסמה ההוא או את קוד השחזור מאותה עת.",
   "sharedLibrary_backups_empty": "אין עדיין גיבויים. מכשירי הבעלים יוצרים גיבוי בכל יום, ו״גיבוי עכשיו״ יוצר אחד מיד.",
   "sharedLibrary_backups_importRefused": "הקובץ הזה אינו גיבוי של הספרייה הזו.",
+  "sharedLibrary_backups_tooLarge": "הגיבוי הזה גדול מכדי לפתוח אותו, או שלא ניתן היה לקרוא את גודלו.",
+  "sharedLibrary_backups_libraryTooLarge": "הספרייה הזו גדולה מכדי לגבות אותה.",
   "sharedLibrary_backups_ownersOnly": "רק בעלים מנהלים גיבויים.",
   "sharedLibrary_backups_done": "הגיבוי נוצר",
   "sharedLibrary_library_myKey": "המפתח שלכם {fingerprint}",

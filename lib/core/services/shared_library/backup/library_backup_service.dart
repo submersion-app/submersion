@@ -32,17 +32,23 @@ class LibraryBackupService {
     required Future<String> Function() backupsDirectory,
     String appVersion = 'unknown',
     DateTime Function()? now,
+    int maxBackupBytes = LibraryBackupArchive.maxBytes,
   }) : _store = store,
        _memberships = memberships,
        _backupsDirectory = backupsDirectory,
        _appVersion = appVersion,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _maxBackupBytes = maxBackupBytes;
 
   final SharedLibraryStore _store;
   final SharedLibraryMembershipService _memberships;
   final Future<String> Function() _backupsDirectory;
   final String _appVersion;
   final DateTime Function() _now;
+
+  /// The most a backup's files may expand to: the archive's cap, which only
+  /// a test lowers.
+  final int _maxBackupBytes;
   final _log = LoggerService.forClass(
     LibraryBackupService,
     category: LogCategory.backup,
@@ -140,6 +146,7 @@ class LibraryBackupService {
       files: files,
       header: header,
       key: key,
+      maxBytes: _maxBackupBytes,
     );
     final name = _fileName(library, at, header.backupId);
     final local = p.join(await _dirOf(libraryId), name);
@@ -247,7 +254,15 @@ class LibraryBackupService {
       );
       return false;
     }
-    await backUpHeld(libraryId: libraryId, diverId: diverId, automatic: true);
+    try {
+      await backUpHeld(libraryId: libraryId, diverId: diverId, automatic: true);
+    } on LibraryTooLargeToBackUpError {
+      // Counted as this interval's attempt: the library will not shrink by
+      // the next sync, and each try downloads all of it first.
+      await _store.setLibraryStatus(libraryId, lastAutoBackupAt: now);
+      _log.warning('Library $libraryId is too large to back up');
+      return false;
+    }
     await _store.setLibraryStatus(libraryId, lastAutoBackupAt: now);
     await _prune(libraryId, diverId);
     return true;

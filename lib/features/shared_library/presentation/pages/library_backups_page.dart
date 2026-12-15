@@ -154,11 +154,14 @@ class _LibraryBackupsPageState extends ConsumerState<LibraryBackupsPage> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            e is BackupRefusedError
-                ? l10n.sharedLibrary_backups_importRefused
-                : libraryErrorText(l10n, e),
-          ),
+          content: Text(switch (e) {
+            LibraryTooLargeToBackUpError() =>
+              l10n.sharedLibrary_backups_libraryTooLarge,
+            BackupRefusedError(reason: 'tooLarge') =>
+              l10n.sharedLibrary_backups_tooLarge,
+            BackupRefusedError() => l10n.sharedLibrary_backups_importRefused,
+            _ => libraryErrorText(l10n, e),
+          }),
         ),
       );
     } finally {

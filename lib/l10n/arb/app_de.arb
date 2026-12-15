@@ -7724,6 +7724,8 @@
   "sharedLibrary_backups_oldKey": "Dieses Backup wurde mit einer früheren Passphrase versiegelt. Gib diese Passphrase oder den damaligen Wiederherstellungscode ein.",
   "sharedLibrary_backups_empty": "Noch keine Backups. Die Geräte der Eigentümer legen täglich eines an, und „Jetzt sichern“ legt sofort eines an.",
   "sharedLibrary_backups_importRefused": "Diese Datei ist kein Backup dieser Bibliothek.",
+  "sharedLibrary_backups_tooLarge": "Dieses Backup ist zu groß zum Öffnen, oder seine Größe ließ sich nicht lesen.",
+  "sharedLibrary_backups_libraryTooLarge": "Diese Bibliothek ist zu groß für ein Backup.",
   "sharedLibrary_backups_ownersOnly": "Nur Eigentümer verwalten Backups.",
   "sharedLibrary_backups_done": "Backup angelegt",
   "sharedLibrary_library_myKey": "Dein Schlüssel {fingerprint}",

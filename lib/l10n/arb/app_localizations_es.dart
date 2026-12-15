@@ -26878,6 +26878,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese archivo no es una copia de esta biblioteca.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Esa copia es demasiado grande para abrirla, o no se pudo leer su tamaño.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Esta biblioteca es demasiado grande para hacer una copia.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Solo los propietarios gestionan las copias.';
 

@@ -42065,6 +42065,18 @@ abstract class AppLocalizations {
   /// **'That file is not a backup of this library.'**
   String get sharedLibrary_backups_importRefused;
 
+  /// No description provided for @sharedLibrary_backups_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is too large to open, or its size could not be read.'**
+  String get sharedLibrary_backups_tooLarge;
+
+  /// No description provided for @sharedLibrary_backups_libraryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is too large to back up.'**
+  String get sharedLibrary_backups_libraryTooLarge;
+
   /// No description provided for @sharedLibrary_backups_ownersOnly.
   ///
   /// In en, this message translates to:

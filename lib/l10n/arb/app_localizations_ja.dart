@@ -25836,6 +25836,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このファイルはこのライブラリのバックアップではありません。';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'このバックアップは大きすぎて開けないか、サイズを読み取れませんでした。';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'このライブラリは大きすぎてバックアップできません。';
+
+  @override
   String get sharedLibrary_backups_ownersOnly => 'バックアップを管理できるのはオーナーのみです。';
 
   @override

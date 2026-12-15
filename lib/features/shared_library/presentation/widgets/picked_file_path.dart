@@ -8,7 +8,8 @@ import 'package:path/path.dart' as p;
 /// URI from Android's picker or some iOS providers). The copy is removed
 /// afterwards.
 ///
-/// The copy streams to disk, so a large pick is never held in memory. With
+/// The copy streams to disk, so it adds no whole-file buffer of its own
+/// (bytes a picker already delivered are held before this runs). With
 /// [maxBytes], a copy that would pass it stops there and throws what
 /// [tooLarge] returns, before [use] runs (issue #5759).
 Future<T> withLocalPath<T>(

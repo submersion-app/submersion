@@ -24,6 +24,16 @@ class BackupRefusedError implements Exception {
   String toString() => 'BackupRefusedError($reason)';
 }
 
+/// A library too large to back up: its backup would pass the caps
+/// [LibraryBackupArchive.read] applies, so no device could restore it
+/// (issue #5759). Nothing is saved or uploaded.
+class LibraryTooLargeToBackUpError implements Exception {
+  const LibraryTooLargeToBackUpError();
+
+  @override
+  String toString() => 'LibraryTooLargeToBackUpError';
+}
+
 /// `backup.json`: what a library backup holds and who made it (issue
 /// #2567), signed by its creator over a hash of every file.
 class LibraryBackupHeader {
@@ -147,10 +157,21 @@ abstract final class LibraryBackupArchive {
   /// The most `backup.json` may expand to: a header and a note.
   static const maxHeaderBytes = 1024 * 1024;
 
-  /// The largest central directory a backup may have: listing costs
-  /// several objects per entry, so this bounds that cost. About 200,000
+  /// The most listing a backup may read: its central directory plus every
+  /// local-header name and extra field the listing reads, since listing
+  /// costs several objects per entry and a name per entry. About 200,000
   /// files fit, an entry naming a site or member taking some 150 bytes.
   static const maxDirectoryBytes = 32 * 1024 * 1024;
+
+  /// What listing [zip] reads ([maxDirectoryBytes]), or null when it has no
+  /// end record. Stops counting once past [cap]. Throws [FormatException]
+  /// for end records or entries that point outside [zip].
+  static int? _listingBytes(Uint8List zip, int cap) {
+    final directory = zipCentralDirectorySize(zip);
+    if (directory == null) return null;
+    if (directory > cap) return directory;
+    return directory + zipLocalHeaderBytes(zip, stopAbove: cap - directory);
+  }
 
   /// Whether [sizes], each as an archive declares it, fit in [cap] in all.
   /// Each is checked against what the cap has left, so sizes near the top
@@ -206,7 +227,7 @@ abstract final class LibraryBackupArchive {
     return sha256.convert(out.takeBytes()).toString();
   }
 
-  /// A signed backup of [files]. Throws [BackupRefusedError] (`tooLarge`)
+  /// A signed backup of [files]. Throws [LibraryTooLargeToBackUpError]
   /// rather than make one [read] would refuse under the same caps, so a
   /// library too large to restore is never saved or uploaded as a backup.
   static Future<Uint8List> build({
@@ -217,6 +238,11 @@ abstract final class LibraryBackupArchive {
     int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
     int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
   }) async {
+    // The files alone, before hashing them: the header is checked once
+    // signed, below.
+    if (!fitsCap([for (final bytes in files.values) bytes.length], maxBytes)) {
+      throw const LibraryTooLargeToBackUpError();
+    }
     final hashed = header.copyWith(contentSha256: contentHash(files));
     final signed = hashed.copyWith(
       signature: await LibrarySigner.sign(
@@ -230,7 +256,7 @@ abstract final class LibraryBackupArchive {
           for (final bytes in files.values) bytes.length,
           headerBytes.length,
         ], maxBytes)) {
-      throw const BackupRefusedError('tooLarge');
+      throw const LibraryTooLargeToBackUpError();
     }
     final archive = Archive();
     for (final e in files.entries) {
@@ -238,15 +264,15 @@ abstract final class LibraryBackupArchive {
     }
     archive.addFile(ArchiveFile.bytes(headerFile, headerBytes));
     final zip = ZipEncoder().encodeBytes(archive);
-    if (zipCentralDirectorySize(zip)! > maxDirectoryBytes) {
-      throw const BackupRefusedError('tooLarge');
+    if (_listingBytes(zip, maxDirectoryBytes)! > maxDirectoryBytes) {
+      throw const LibraryTooLargeToBackUpError();
     }
     return zip;
   }
 
   /// The checked contents of [zip]; throws [BackupRefusedError].
   ///
-  /// Nothing is listed until the central directory fits [maxDirectoryBytes],
+  /// Nothing is listed until what listing reads fits [maxDirectoryBytes],
   /// and nothing inflated until the sizes the archive declares fit
   /// [maxBytes] in all and [maxHeaderBytes] for the header. Each member then
   /// inflates no further than what those caps have left, so a member that
@@ -257,15 +283,15 @@ abstract final class LibraryBackupArchive {
     int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
     int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
   }) async {
-    final int? directoryBytes;
+    final int? listingBytes;
     try {
-      directoryBytes = zipCentralDirectorySize(zip);
+      listingBytes = _listingBytes(zip, maxDirectoryBytes);
     } on FormatException {
       throw const BackupRefusedError('notABackup');
     }
     // No end record: not a ZIP, refused without listing it.
-    if (directoryBytes == null) throw const BackupRefusedError('notABackup');
-    if (directoryBytes > maxDirectoryBytes) {
+    if (listingBytes == null) throw const BackupRefusedError('notABackup');
+    if (listingBytes > maxDirectoryBytes) {
       throw const BackupRefusedError('tooLarge');
     }
     final Archive archive;

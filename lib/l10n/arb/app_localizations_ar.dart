@@ -27360,6 +27360,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الملف ليس نسخة احتياطية من هذه المكتبة.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'هذه النسخة الاحتياطية أكبر من أن تُفتح، أو تعذّرت قراءة حجمها.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'هذه المكتبة أكبر من أن يُنشأ لها نسخة احتياطية.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'يدير المالكون وحدهم النسخ الاحتياطية.';
 

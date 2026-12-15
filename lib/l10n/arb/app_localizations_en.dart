@@ -26493,6 +26493,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'That file is not a backup of this library.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'That backup is too large to open, or its size could not be read.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'This library is too large to back up.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly => 'Only owners manage backups.';
 
   @override

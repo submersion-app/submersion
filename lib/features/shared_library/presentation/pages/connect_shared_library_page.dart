@@ -473,9 +473,13 @@ class _ConnectSharedLibraryPageState
       }
       if (!mounted) return;
       await _opened(restored.library);
-    } on BackupRefusedError {
+    } on BackupRefusedError catch (e) {
       if (mounted) {
-        setState(() => _error = l10n.sharedLibrary_restoreInto_refused);
+        setState(
+          () => _error = e.reason == 'tooLarge'
+              ? l10n.sharedLibrary_backups_tooLarge
+              : l10n.sharedLibrary_restoreInto_refused,
+        );
       }
     } catch (e) {
       if (mounted) setState(() => _error = libraryErrorText(l10n, e));
