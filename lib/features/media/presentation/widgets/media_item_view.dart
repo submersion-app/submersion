@@ -507,6 +507,14 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     );
   }
 
+  /// The movie placeholder for a video with no poster frame here, reported
+  /// to [MediaItemView.onImageFailed] as no image, so a caller waiting on
+  /// one (a card behind a video cover, issue #5767) falls back.
+  Widget _videoPlaceholderReportingFailure() {
+    _reportFailed(widget.item.id);
+    return const _VideoThumbnailPlaceholder();
+  }
+
   /// Draws [file], and notes that it did so the next mount of this item can
   /// find the decoded image without waiting on resolution.
   Widget _fileImage(MediaTileImageMemo memo, File file, int cacheWidth) {
@@ -648,7 +656,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         }
         final resolution = snapshot.data!;
         if (resolution.videoPosterMissing) {
-          return const _VideoThumbnailPlaceholder();
+          return _videoPlaceholderReportingFailure();
         }
         final data = resolution.data;
         // A document resolves to raw document bytes (PDF, docx, ...), which
@@ -668,7 +676,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // tell the two apart. (Connector video posters arrive as BytesData
           // JPEGs below and render normally.)
           FileData(isPoster: false) when widget.item.isVideo =>
-            const _VideoThumbnailPlaceholder(),
+            _videoPlaceholderReportingFailure(),
           FileData(file: final f) => _fileImage(memo, f, cacheWidth),
           NetworkData(url: final u, headers: final h) => CachedNetworkImage(
             imageUrl: u.toString(),

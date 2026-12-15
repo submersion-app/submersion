@@ -19773,7 +19773,7 @@
   "media_cover_remove": "Borítófotó eltávolítása",
   "media_cover_useAsCover": "Használat borítófotóként",
   "media_cover_chooserTitle": "Válassz borítófotót",
-  "media_cover_chooserEmpty": "Adj hozzá fotókat a borítófotó kiválasztásához",
+  "media_cover_chooserEmpty": "Adj hozzá fotókat vagy videókat a borítófotó kiválasztásához",
   "media_cover_semanticLabel": "Borítófotó",
   "equipment_photos_remove": "Eltávolítás",
   "equipment_photos_removeConfirmTitle": "Eltávolítja a kijelölt {count, plural, =1{{count} fotót} other{{count} fotót}}?",

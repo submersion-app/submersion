@@ -69860,7 +69860,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cover_chooserTitle => 'اختر صورة غلاف';
 
   @override
-  String get media_cover_chooserEmpty => 'أضف صورًا لاختيار صورة غلاف';
+  String get media_cover_chooserEmpty =>
+      'أضف صورًا أو مقاطع فيديو لاختيار صورة غلاف';
 
   @override
   String get media_cover_semanticLabel => 'صورة الغلاف';

@@ -19898,7 +19898,7 @@
   "media_cover_remove": "Titelfoto entfernen",
   "media_cover_useAsCover": "Als Titelfoto verwenden",
   "media_cover_chooserTitle": "Ein Titelfoto wählen",
-  "media_cover_chooserEmpty": "Füge Fotos hinzu, um ein Titelfoto zu wählen",
+  "media_cover_chooserEmpty": "Füge Fotos oder Videos hinzu, um ein Titelfoto zu wählen",
   "media_cover_semanticLabel": "Titelfoto",
   "equipment_photos_remove": "Entfernen",
   "equipment_photos_removeConfirmTitle": "{count, plural, =1{{count} Foto} other{{count} Fotos}} entfernen?",

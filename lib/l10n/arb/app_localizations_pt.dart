@@ -68701,7 +68701,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Adicione fotos para escolher uma foto de capa';
+      'Adicione fotos ou vídeos para escolher uma foto de capa';
 
   @override
   String get media_cover_semanticLabel => 'Foto de capa';

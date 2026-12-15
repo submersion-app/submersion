@@ -68734,7 +68734,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Aggiungi foto per scegliere una foto di copertina';
+      'Aggiungi foto o video per scegliere una foto di copertina';
 
   @override
   String get media_cover_semanticLabel => 'Foto di copertina';

@@ -19773,7 +19773,7 @@
   "media_cover_remove": "Retirer la photo de couverture",
   "media_cover_useAsCover": "Utiliser comme photo de couverture",
   "media_cover_chooserTitle": "Choisir une photo de couverture",
-  "media_cover_chooserEmpty": "Ajoutez des photos pour choisir une photo de couverture",
+  "media_cover_chooserEmpty": "Ajoutez des photos ou des vidéos pour choisir une photo de couverture",
   "media_cover_semanticLabel": "Photo de couverture",
   "equipment_photos_remove": "Retirer",
   "equipment_photos_removeConfirmTitle": "Retirer {count, plural, =1{{count} photo} other{{count} photos}} ?",

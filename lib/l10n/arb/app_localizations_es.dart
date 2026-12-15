@@ -68777,7 +68777,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Añade fotos para elegir una foto de portada';
+      'Añade fotos o vídeos para elegir una foto de portada';
 
   @override
   String get media_cover_semanticLabel => 'Foto de portada';
