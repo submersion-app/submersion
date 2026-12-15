@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/l10n_test_helpers.dart';
 
 const _figure = Key('figure');
 const _detail = Key('detail');
@@ -15,10 +16,10 @@ Future<void> _pump(
   double textScale = 1,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      // The gas pill names air in the app language (#5764).
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    // The gas pill names air in the app's language (#5764), so the block
+    // needs the app's localizations.
+    localizedMaterialApp(
+      locale: const Locale('en'),
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(

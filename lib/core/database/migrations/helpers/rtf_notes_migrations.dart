@@ -16,6 +16,10 @@ extension RtfNotesMigrations on AppDatabase {
         present.add(target);
       }
     }
-    await repairRtfNotes(this, columns: present);
+    await repairRtfNotes(
+      this,
+      columns: present,
+      markPending: await _tableExists('sync_records'),
+    );
   }
 }

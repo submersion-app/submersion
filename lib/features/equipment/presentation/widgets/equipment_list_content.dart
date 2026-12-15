@@ -1308,7 +1308,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final parts = nest
         ? EquipmentPartTree.build(
             components:
-                ref.watch(equipmentComponentsIndexProvider).value ??
+                ref.watch(equipmentInServiceComponentsIndexProvider).value ??
                 ComponentsIndex.empty,
             items: [for (final group in groups) ...group.items],
           )
@@ -1353,7 +1353,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final typeAxis = (
       _typeAxisOf(arrangement, Localizations.localeOf(context)),
       locationSections != null,
-      nest && ref.watch(equipmentComponentsIndexProvider).hasValue,
+      nest && ref.watch(equipmentInServiceComponentsIndexProvider).hasValue,
     );
     _currentTypeAxis = typeAxis;
     if (selectedId != null &&
