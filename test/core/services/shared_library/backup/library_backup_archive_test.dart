@@ -246,7 +246,7 @@ void main() {
       header: header(),
       key: key,
     );
-    final size = zipCentralDirectorySize(zip);
+    final size = zipCentralDirectorySize(zip)!;
     expect(size, greaterThan(0));
 
     await expectLater(
@@ -296,5 +296,43 @@ void main() {
     final broken = Uint8List.fromList(zip)..[at] = 0xFF;
 
     await expectLater(LibraryBackupArchive.read(broken), refused('notABackup'));
+  });
+
+  group('build refuses a backup read would refuse', () {
+    test('past the total cap', () async {
+      await expectLater(
+        LibraryBackupArchive.build(
+          files: big,
+          header: header(),
+          key: key,
+          maxBytes: 65536,
+        ),
+        refused('tooLarge'),
+      );
+    });
+
+    test('past the header cap', () async {
+      await expectLater(
+        LibraryBackupArchive.build(
+          files: files,
+          header: header(),
+          key: key,
+          maxHeaderBytes: 16,
+        ),
+        refused('tooLarge'),
+      );
+    });
+
+    test('past the central directory cap', () async {
+      await expectLater(
+        LibraryBackupArchive.build(
+          files: files,
+          header: header(),
+          key: key,
+          maxDirectoryBytes: 64,
+        ),
+        refused('tooLarge'),
+      );
+    });
   });
 }

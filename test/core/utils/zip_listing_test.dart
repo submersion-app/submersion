@@ -192,10 +192,10 @@ void main() {
       expect(zipCentralDirectorySize(zip), greaterThan(1 << 40));
     });
 
-    test('no end record reads as 0; one pointing outside throws', () {
+    test('no end record reads as null; one pointing outside throws', () {
       expect(
         zipCentralDirectorySize(Uint8List.fromList('not a zip'.codeUnits)),
-        0,
+        isNull,
       );
       final plain = _zip({
         'a.txt': [1],
@@ -210,6 +210,20 @@ void main() {
         ...plain.sublist(eocd),
       ]);
       expect(() => zipCentralDirectorySize(zip), throwsFormatException);
+    });
+
+    test('an end record past the reach of its comment is not looked for', () {
+      final plain = _zip({
+        'a.txt': [1],
+      });
+      // 70,000 bytes after the end record: further than any comment can
+      // run, so the search stops short of it instead of scanning it all.
+      final trailing = Uint8List.fromList([...plain, ...Uint8List(70000)]);
+      expect(zipCentralDirectorySize(trailing), isNull);
+
+      // Within reach, it is still the record ZipDirectory finds.
+      final near = Uint8List.fromList([...plain, ...Uint8List(60000)]);
+      expect(zipCentralDirectorySize(near), archiveReads(near));
     });
   });
 }

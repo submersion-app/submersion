@@ -206,10 +206,16 @@ abstract final class LibraryBackupArchive {
     return sha256.convert(out.takeBytes()).toString();
   }
 
+  /// A signed backup of [files]. Throws [BackupRefusedError] (`tooLarge`)
+  /// rather than make one [read] would refuse under the same caps, so a
+  /// library too large to restore is never saved or uploaded as a backup.
   static Future<Uint8List> build({
     required Map<String, Uint8List> files,
     required LibraryBackupHeader header,
     required LibrarySigningKey key,
+    int maxBytes = LibraryBackupArchive.maxBytes,
+    int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
+    int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
   }) async {
     final hashed = header.copyWith(contentSha256: contentHash(files));
     final signed = hashed.copyWith(
@@ -218,14 +224,24 @@ abstract final class LibraryBackupArchive {
         utf8.encode(canonicalJson(hashed.unsignedJson())),
       ),
     );
+    final headerBytes = utf8.encode(jsonEncode(signed.toJson()));
+    if (headerBytes.length > maxHeaderBytes ||
+        !fitsCap([
+          for (final bytes in files.values) bytes.length,
+          headerBytes.length,
+        ], maxBytes)) {
+      throw const BackupRefusedError('tooLarge');
+    }
     final archive = Archive();
     for (final e in files.entries) {
       archive.addFile(ArchiveFile.bytes(e.key, e.value));
     }
-    archive.addFile(
-      ArchiveFile.bytes(headerFile, utf8.encode(jsonEncode(signed.toJson()))),
-    );
-    return ZipEncoder().encodeBytes(archive);
+    archive.addFile(ArchiveFile.bytes(headerFile, headerBytes));
+    final zip = ZipEncoder().encodeBytes(archive);
+    if (zipCentralDirectorySize(zip)! > maxDirectoryBytes) {
+      throw const BackupRefusedError('tooLarge');
+    }
+    return zip;
   }
 
   /// The checked contents of [zip]; throws [BackupRefusedError].
@@ -241,12 +257,14 @@ abstract final class LibraryBackupArchive {
     int maxHeaderBytes = LibraryBackupArchive.maxHeaderBytes,
     int maxDirectoryBytes = LibraryBackupArchive.maxDirectoryBytes,
   }) async {
-    final int directoryBytes;
+    final int? directoryBytes;
     try {
       directoryBytes = zipCentralDirectorySize(zip);
     } on FormatException {
       throw const BackupRefusedError('notABackup');
     }
+    // No end record: not a ZIP, refused without listing it.
+    if (directoryBytes == null) throw const BackupRefusedError('notABackup');
     if (directoryBytes > maxDirectoryBytes) {
       throw const BackupRefusedError('tooLarge');
     }

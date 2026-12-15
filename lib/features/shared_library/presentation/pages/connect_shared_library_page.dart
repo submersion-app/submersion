@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_file.dart';
 import 'package:submersion/core/services/shared_library/backup/library_restore_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_membership_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
@@ -439,6 +440,8 @@ class _ConnectSharedLibraryPageState
               path: path,
               secret: secret,
             ),
+            maxBytes: maxLibraryBackupFileBytes,
+            tooLarge: () => const BackupRefusedError('tooLarge'),
           );
         } on BackupNeedsOldKeyError {
           if (!mounted) return;

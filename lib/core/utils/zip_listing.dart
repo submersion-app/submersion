@@ -41,8 +41,11 @@ Archive listZipMembers(InputStream input, {String? password}) {
 }
 
 /// The size in bytes of the central directory [listZipMembers] would walk
-/// in [zip], read from the end records alone; 0 when there is no
-/// end-of-central-directory record, as for bytes with no ZIP structure.
+/// in [zip], read from the end records alone; null when there is no
+/// end-of-central-directory record within the last 64 KiB and 22 bytes
+/// (the record and the longest comment it can carry), as for bytes with no
+/// ZIP structure. The search stops there rather than scanning the whole
+/// input, so a caller refuses such bytes without listing them.
 ///
 /// `ZipDirectory.read` builds several objects for every entry, a 46-byte
 /// minimum each, and walks the whole region the end record names, not the
@@ -50,9 +53,10 @@ Archive listZipMembers(InputStream input, {String? password}) {
 /// checking this first (issue #5759). Mirrors that read step for step: the
 /// same backward search for the end record, in 1024-byte chunks, and the
 /// ZIP64 record's size in place of the 32-bit one wherever a ZIP64 locator
-/// sits right before the end record. Throws [FormatException] where those
-/// records point outside [zip].
-int zipCentralDirectorySize(Uint8List zip) {
+/// sits right before the end record. Where it finds a record, it is the one
+/// `ZipDirectory` finds. Throws [FormatException] where those records point
+/// outside [zip].
+int? zipCentralDirectorySize(Uint8List zip) {
   final data = ByteData.sublistView(zip);
   int u32(int at) {
     if (at < 0 || at + 4 > zip.length) {
@@ -67,7 +71,7 @@ int zipCentralDirectorySize(Uint8List zip) {
   int u64(int at) => u32(at + 4) == 0 ? u32(at) : _past32Bits;
 
   final eocd = _findEndRecord(zip);
-  if (eocd < 0) return 0;
+  if (eocd < 0) return null;
   var size = u32(eocd + 12);
   final locator = eocd - 20;
   if (locator >= 0 && u32(locator) == 0x07064b50) {
@@ -80,10 +84,17 @@ int zipCentralDirectorySize(Uint8List zip) {
 /// What [zipCentralDirectorySize] reads a 64-bit field past 32 bits as.
 const _past32Bits = 0x1FFFFFFFFFFFFF;
 
+/// The farthest from the end an end-of-central-directory record can start:
+/// its 22 fixed bytes plus a comment of at most 0xFFFF bytes.
+const _endRecordReach = 22 + 0xFFFF;
+
 /// Where `ZipDirectory` finds the end-of-central-directory record: the
-/// last signature its chunked backward search reaches, or -1.
+/// last signature its chunked backward search reaches, or -1 when none
+/// starts within [_endRecordReach] of the end. Its search visits positions
+/// in the same order, so a record it finds here is the one it finds.
 int _findEndRecord(Uint8List zip) {
   if (zip.length <= 4) return -1;
+  final nearest = zip.length - _endRecordReach;
   final data = ByteData.sublistView(zip);
   final length = zip.length - 4;
   const bufferSize = 1024;
@@ -91,6 +102,7 @@ int _findEndRecord(Uint8List zip) {
   var start = length - chunkSize;
   while (start >= 0) {
     for (var at = chunkSize - 4; at >= 0; --at) {
+      if (start + at < nearest) return -1;
       if (data.getUint32(start + at, Endian.little) == 0x06054b50) {
         return start + at;
       }
