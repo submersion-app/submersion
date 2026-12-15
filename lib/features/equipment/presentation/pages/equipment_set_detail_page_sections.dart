@@ -48,8 +48,12 @@ mixin _EquipmentSetDetailPageSections
     // rows' assembly chips load anyway). Until it loads, every part would
     // count as an item of its own and be numbered, then vanish and renumber
     // the rest, so the figure waits for it; if it fails to load, the figure
-    // still shows, treating nothing as a part.
-    final componentsAsync = ref.watch(equipmentComponentsIndexProvider);
+    // still shows, treating nothing as a part. It is the in-service index
+    // the chips read, so a part taken from a retired assembly is numbered
+    // as an item of its own here too (issue #5745).
+    final componentsAsync = ref.watch(
+      equipmentInServiceComponentsIndexProvider,
+    );
     final components = componentsAsync.hasError
         ? ComponentsIndex.empty
         : componentsAsync.value;
