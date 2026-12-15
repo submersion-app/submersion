@@ -23,8 +23,8 @@ const double _scrimReach = 0.6;
 const double _scrimAlpha = 0.6;
 
 /// The photo or video a diver chose to stand for a site, a dive or a trip
-/// (issue #2023), drawn as a strip across the top of the record's header card with
-/// the record's [title] over it.
+/// (issue #2023), drawn as a strip across the top of the record's header
+/// card with the record's [title] over it.
 ///
 /// Fixed height for a width, whatever the photo's shape: the photo is
 /// cropped to cover it. A photo that cannot be drawn shows the placeholder

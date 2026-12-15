@@ -14,22 +14,23 @@ import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
-/// The photo a diver chose to stand for a site, a dive or a trip (issue
-/// #2023), kept in the record's own `cover_media_id` column.
+/// The photo or video a diver chose to stand for a site, a dive or a trip
+/// (issue #2023), kept in the record's own `cover_media_id` column.
 ///
 /// The column is a soft reference with no foreign key. One rule per owner
-/// says which photos may stand for it, and both the writer and every reader
-/// apply it, so what is saved is what is shown:
+/// says which photos and videos may stand for it, and both the writer and
+/// every reader apply it, so what is saved is what is shown:
 ///
-/// - a site: a photo attached to the site, or a photo of a dive at it;
-/// - a dive: one of its own photos;
-/// - a trip: a photo on the trip itself, or a photo of one of its dives,
-///   counting its valid side trips as the trip pages do (issue #3658).
+/// - a site: one attached to the site, or one of a dive at it;
+/// - a dive: one of its own;
+/// - a trip: one on the trip itself, or one of its dives, counting its
+///   valid side trips as the trip pages do (issue #3658).
 ///
 /// Photos and videos qualify (a video stands for the record through its
 /// poster frame: most dive media is video, issue #5767), never a document
-/// or a signature. A cover that no longer passes (its row gone, its dive moved to another site or trip) reads as
-/// no cover; nothing is written on read, so it comes back if the dive does.
+/// or a signature. A cover that no longer passes (its row gone, its dive
+/// moved to another site or trip) reads as no cover; nothing is written on
+/// read, so it comes back if the dive does.
 ///
 /// A reader that names a viewer (a profile) also gets only what the site
 /// and trip pages show that profile: on a trip, its own dives' photos, and
