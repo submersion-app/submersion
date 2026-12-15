@@ -2292,6 +2292,15 @@ class MediaRepository {
         'WHERE ol.media_id = "${m.aliasedName}".id)',
       );
 
+  /// Whether the row is the cover a diver chose for a species (issue
+  /// #5771). A cover may be kept with no place, and is still uploaded so it
+  /// reaches the diver's other devices; a cleared cover names no media.
+  static Expression<bool> isSpeciesCover($MediaTable m) =>
+      CustomExpression<bool>(
+        'EXISTS (SELECT 1 FROM species_covers sc '
+        'WHERE sc.media_id = "${m.aliasedName}".id)',
+      );
+
   /// Splits the media of dying owners of [kind] (orphan-prevention spec
   /// 4.2, issue #5272): `doomed` rows belong to nothing else and die with
   /// them (full items because the blob-delete intent needs
@@ -3246,8 +3255,9 @@ class MediaRepository {
 
   /// Backfill candidates (design spec section 9): device-resident photos
   /// not yet confirmed in the media store, newest first so recent dives
-  /// gain protection soonest. Scoped to rows linked to a dive or site so
-  /// orphaned rows are never uploaded (orphan-prevention spec section 4.1).
+  /// gain protection soonest. Scoped to rows linked to a dive or site, or
+  /// chosen as a species cover, so orphaned rows are never uploaded
+  /// (orphan-prevention spec section 4.1).
   ///
   /// With [storeId], stamps made in another store do not count as copied.
   /// Unless [takesOver] (this device's store is the one the library
@@ -3306,14 +3316,16 @@ class MediaRepository {
   }
 
   /// Rows the media store holds a copy of once uploaded: linked to the
-  /// logbook, and this device's own (or from before origin tracking).
+  /// logbook or the cover of a species (the one row kept with no place that
+  /// is uploaded, issue #5771), and this device's own (or from before
+  /// origin tracking).
   ///
   /// A row another device imported is that device's to upload: this one
   /// cannot read its path, so enqueueing it only manufactures a "source
   /// unavailable" failure. Rows from before origin tracking carry no id and
   /// keep today's verdict.
   Expression<bool> _uploadEligible(String thisDevice) =>
-      isLinkedToLogbook(_db.media) &
+      (isLinkedToLogbook(_db.media) | isSpeciesCover(_db.media)) &
       (_db.media.originDeviceId.isNull() |
           _db.media.originDeviceId.equals(thisDevice)) &
       // Photos from any uploadable source.
