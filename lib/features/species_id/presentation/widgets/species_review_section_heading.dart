@@ -28,7 +28,12 @@ class SpeciesReviewSectionHeading extends StatelessWidget {
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleSmall),
+        // A heading to move by, so a screen reader knows which section the
+        // same-named buttons that follow answer.
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+        ),
         Wrap(children: actions),
       ],
     ),

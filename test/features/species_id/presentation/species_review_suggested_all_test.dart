@@ -227,6 +227,24 @@ void main() {
     expect(edits.decisionFor('g:2', 'c'), isNull);
   });
 
+  testWidgets('each section title is a heading to a screen reader', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, taggedRows: [tagRow], suggested: suggestedRows);
+
+    for (final title in [
+      'The app tagged these',
+      'The app thinks these might be',
+    ]) {
+      expect(
+        tester.getSemantics(find.text(title)),
+        matchesSemantics(label: title, isHeader: true),
+      );
+    }
+    handle.dispose();
+  });
+
   group('at any width', () {
     Future<void> at(WidgetTester tester, double width, Locale locale) async {
       tester.view.devicePixelRatio = 1.0;
