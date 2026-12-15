@@ -434,7 +434,10 @@ void main() {
     );
     await insertDive('dive-2');
     await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
     await insertSource('copy');
+    // A manual entry is no file source, so the search leaves it out.
+    await insertSource('manual', fileFormat: null, createdDay: 2);
     // A dive with only file sources has no download to keep.
     await insertSource('lone-a', diveId: 'dive-2', isPrimary: true);
     await insertSource('lone-b', diveId: 'dive-2');
@@ -446,6 +449,14 @@ void main() {
       await service.fileSourcesBesideDownloads(diverId: 'diver-b'),
       isEmpty,
     );
+    // An inbox opened from other dives cleans up only those.
+    expect(
+      await service.fileSourcesBesideDownloads(diveIds: {'dive-2'}),
+      isEmpty,
+    );
+    expect(await service.fileSourcesBesideDownloads(diveIds: {'dive-1'}), [
+      ('dive-1', 'copy'),
+    ]);
   });
 
   test('only open source conflict findings are candidates', () {

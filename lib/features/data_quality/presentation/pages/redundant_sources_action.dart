@@ -28,33 +28,49 @@ RedundantFileSourceService redundantFileSourceServiceFor(WidgetRef ref) =>
 /// Conflicting sources finding: a file source that is an identical copy of
 /// a download raises none (the detector reports one recording once), and
 /// the run looks through the diver's whole library for such sources.
+///
+/// [scopeDiveIds] is the inbox's dive filter: a page opened from one dive,
+/// or from an import, cleans up only those dives. Null cleans the library.
 Widget removeRedundantSourcesButton(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
+  Set<String>? scopeDiveIds,
 }) {
   return IconButton(
     key: removeRedundantSourcesKey,
     icon: const Icon(Icons.layers_clear_outlined),
     tooltip: context.l10n.dataQuality_redundantSources_button,
-    onPressed: () => runRemoveRedundantSources(context, ref, shown: shown),
+    onPressed: () => runRemoveRedundantSources(
+      context,
+      ref,
+      shown: shown,
+      scopeDiveIds: scopeDiveIds,
+    ),
   );
 }
 
 /// Finds the file sources among [shown], and the rest of the diver's
-/// library, that only repeat a downloaded recording, confirms their count, removes them in one change log
-/// operation and offers one Undo for the whole batch.
+/// library within [scopeDiveIds], that only repeat a downloaded recording,
+/// confirms their count, removes them in one change log operation and
+/// offers one Undo for the whole batch.
 Future<void> runRemoveRedundantSources(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
+  Set<String>? scopeDiveIds,
 }) async {
   // The preview reads every candidate dive before anything is shown, so a
   // second tap meanwhile would start a second run over the same sources.
   if (_redundantSourcesRunning) return;
   _redundantSourcesRunning = true;
   try {
-    await _runRemoveRedundantSources(context, ref, shown: shown);
+    await _runRemoveRedundantSources(
+      context,
+      ref,
+      shown: shown,
+      scopeDiveIds: scopeDiveIds,
+    );
   } finally {
     _redundantSourcesRunning = false;
   }
@@ -67,23 +83,40 @@ Future<void> _runRemoveRedundantSources(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
+  Set<String>? scopeDiveIds,
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final findings = ref.read(qualityFindingsRepositoryProvider);
   final service = redundantFileSourceServiceFor(ref);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final diverIdFuture = ref.read(validatedCurrentDiverIdProvider.future);
+  // The preview reads every dive that could qualify, which on a large
+  // library takes a while: the same progress dialog as the removal shows
+  // it is working.
+  final previewProgress = _showProgress(context);
   final List<RedundantFileSource> preview;
   try {
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     preview = await service.previewAll(
-      RedundantFileSourceService.candidatesIn(shown),
-      others: await service.fileSourcesBesideDownloads(diverId: diverId),
+      RedundantFileSourceService.candidatesIn(
+        shown,
+      ).where((f) => scopeDiveIds == null || scopeDiveIds.contains(f.diveId)),
+      others: await service.fileSourcesBesideDownloads(
+        diverId: await diverIdFuture,
+        diveIds: scopeDiveIds,
+      ),
+      onProgress: (done, total) =>
+          previewProgress.value = total == 0 ? null : done / total,
     );
   } catch (e) {
+    navigator.pop();
+    previewProgress.dispose();
     _failed(messenger, l10n, e);
     return;
   }
+  navigator.pop();
+  previewProgress.dispose();
   if (preview.isEmpty) {
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.dataQuality_redundantSources_none)),
@@ -93,24 +126,7 @@ Future<void> _runRemoveRedundantSources(
   if (!context.mounted) return;
   final confirmed = await _confirm(context, preview.length);
   if (confirmed != true || !context.mounted) return;
-  final progress = ValueNotifier<double?>(null);
-  final navigator = Navigator.of(context, rootNavigator: true);
-  unawaited(
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: ValueListenableBuilder<double?>(
-            valueListenable: progress,
-            builder: (_, value, _) => LinearProgressIndicator(value: value),
-          ),
-        ),
-      ),
-    ),
-  );
+  final progress = _showProgress(context);
   final RedundantFileSourceResult result;
   try {
     result = await service.removeAll(
@@ -159,6 +175,30 @@ Future<void> _runRemoveRedundantSources(
       }
     },
   );
+}
+
+/// Opens a progress dialog on the root navigator that nothing but the run
+/// closes, and returns its value: a share done, or null while unknown. The
+/// caller pops the dialog and disposes the value.
+ValueNotifier<double?> _showProgress(BuildContext context) {
+  final progress = ValueNotifier<double?>(null);
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      useRootNavigator: true,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: ValueListenableBuilder<double?>(
+            valueListenable: progress,
+            builder: (_, value, _) => LinearProgressIndicator(value: value),
+          ),
+        ),
+      ),
+    ),
+  );
+  return progress;
 }
 
 Future<bool?> _confirm(BuildContext context, int count) {

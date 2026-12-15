@@ -595,6 +595,12 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
     }
   }
 
+  /// The dives the page is scoped to, or null for the whole library.
+  Set<String>? get _filterIds =>
+      (widget.filterDiveId == null || widget.filterDiveId!.isEmpty)
+      ? null
+      : widget.filterDiveId!.split(',').toSet();
+
   /// What the page can show: open findings within the dive filter (scoped),
   /// and of those the ones the selected chip shows (open).
   ({List<QualityFinding> scoped, List<QualityFinding> open}) _visible(
@@ -603,10 +609,7 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
     // `filterDiveId` is a comma-separated set of dive ids (a single id
     // from dive-detail, the whole imported set from the import summary),
     // so the review deep-link never hides other flagged dives in scope.
-    final filterIds =
-        (widget.filterDiveId == null || widget.filterDiveId!.isEmpty)
-        ? null
-        : widget.filterDiveId!.split(',').toSet();
+    final filterIds = _filterIds;
     // Everything this page could ever show: open, and within the dive
     // filter. The chip is applied separately below, deliberately -- it
     // changes as the diver taps, while the dive filter is fixed for the
@@ -649,7 +652,12 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
               identityOf: (id) => _identityOf?.call(id),
             ),
           if (_chip == QualityChip.sources)
-            removeRedundantSourcesButton(context, ref, shown: shown),
+            removeRedundantSourcesButton(
+              context,
+              ref,
+              shown: shown,
+              scopeDiveIds: _filterIds,
+            ),
           if (_scanProgress == null)
             IconButton(
               icon: const Icon(Icons.radar),

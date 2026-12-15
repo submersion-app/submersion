@@ -230,4 +230,43 @@ void main() {
       {'backGas', 'deco'},
     );
   });
+
+  // Back gas and twin set describe one back-mounted cylinder, and a role
+  // read off a transmitter's name is a guess: neither tells two cylinders
+  // apart, so one cylinder listed twice keeps its duplicate repair.
+  test('a back gas and twin set pair, or a name-read role, stays a '
+      'duplicate cylinder', () {
+    final series = [
+      for (var t = 0; t <= 1200; t += 10)
+        QualityPressureSample(t: t, bar: 200 - t * 0.03),
+    ];
+    Map<String, Object?> paramsFor(List<domain.DiveTank> tanks) => det
+        .detect(
+          makeContext(
+            dive: makeTestDive(tanks: tanks),
+            pressures: {tanks[0].id: series, tanks[1].id: series},
+          ),
+        )
+        .single
+        .params;
+
+    expect(
+      paramsFor([
+        tank(id: 'a'),
+        tank(id: 'b', order: 1, role: TankRole.twinSet),
+      ]).containsKey('copiedSeries'),
+      isFalse,
+    );
+    expect(
+      paramsFor([
+        tank(id: 'a'),
+        tank(
+          id: 'b',
+          order: 1,
+          role: TankRole.deco,
+        ).copyWith(roleSource: TankRoleSource.transmitterName),
+      ]).containsKey('copiedSeries'),
+      isFalse,
+    );
+  });
 }

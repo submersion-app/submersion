@@ -72,8 +72,10 @@ class TankAssignmentDetector extends QualityDetector {
           serialB: tankB.transmitterSerial,
           mixA: tankA.gasMix,
           mixB: tankB.gasMix,
-          roleA: tankA.role.name,
-          roleB: tankB.role.name,
+          roleA: tankA.role,
+          roleB: tankB.role,
+          roleFromNameA: tankA.roleSource == TankRoleSource.transmitterName,
+          roleFromNameB: tankB.roleSource == TankRoleSource.transmitterName,
         );
         final keepTankId = copiedSeries
             ? _ownerByRecord(
@@ -283,6 +285,11 @@ class TankAssignmentDetector extends QualityDetector {
   /// one computer's two tanks that differ in gas or role are two cylinders.
   /// The detector raises the finding by it and the repair checks it again
   /// before it deletes, so a tank edited since the scan is left alone.
+  ///
+  /// A role tells cylinders apart only when a person or the registry set
+  /// it: one read off a transmitter's name ([roleFromNameA], [roleFromNameB])
+  /// is the guess the transmitter role check corrects. Back gas and twin
+  /// set describe one back-mounted cylinder, so they are one role here.
   static bool holdsCopiedSeries({
     required String? computerIdA,
     required String? computerIdB,
@@ -290,15 +297,21 @@ class TankAssignmentDetector extends QualityDetector {
     required String? serialB,
     required GasMix mixA,
     required GasMix mixB,
-    required String roleA,
-    required String roleB,
+    required TankRole roleA,
+    required TankRole roleB,
+    bool roleFromNameA = false,
+    bool roleFromNameB = false,
   }) {
     final a = normalizeTransmitterSerial(serialA);
     final sameTransmitter =
         a != null && a == normalizeTransmitterSerial(serialB);
+    TankRole family(TankRole role) =>
+        role == TankRole.twinSet ? TankRole.backGas : role;
+    final differentRole =
+        !roleFromNameA && !roleFromNameB && family(roleA) != family(roleB);
     return !sameTransmitter &&
         computerIdA == computerIdB &&
-        (_differentGas(mixA, mixB) || roleA != roleB);
+        (_differentGas(mixA, mixB) || differentRole);
   }
 
   /// Mixes more than half a percentage point apart in oxygen or helium: two

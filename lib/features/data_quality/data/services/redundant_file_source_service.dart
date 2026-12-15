@@ -103,14 +103,19 @@ class RedundantFileSourceService {
         f,
   ];
 
-  /// Every non-primary source without raw data, as (dive, source), on a
-  /// dive of [diverId] (every dive when null) that also holds a source with
-  /// raw data: the sources the cleanup could find redundant, whether or not
-  /// a finding names them. An identical copy of a download raises no
-  /// Conflicting sources finding (the detector reports one recording once),
-  /// so the findings alone would leave it behind. Only ids are read.
+  /// Every file source the cleanup could find redundant, as (dive, source),
+  /// on a dive of [diverId] (every dive when null), and of [diveIds] when
+  /// given: not primary, without raw data or a profile of its own, from a
+  /// file by the rule [_DiveRows] applies, on a dive that also holds a
+  /// source with raw data and a profile. It finds them whether or not a
+  /// finding names them: an identical copy of a download raises no
+  /// Conflicting sources finding (the detector reports one recording once).
+  /// The query narrows by those columns, so a large library hands the
+  /// per-dive checks only the few dives that could qualify. Only ids are
+  /// read.
   Future<List<(String, String)>> fileSourcesBesideDownloads({
     String? diverId,
+    Set<String>? diveIds,
   }) async {
     final rows = await _db
         .customSelect(
@@ -118,45 +123,59 @@ class RedundantFileSourceService {
           'FROM dive_data_sources s JOIN dives d ON d.id = s.dive_id '
           'WHERE s.is_primary = 0 AND s.raw_data IS NULL '
           '${diverId == null ? '' : 'AND d.diver_id = ?1 '}'
+          "AND (s.source_format IS NULL OR s.source_format <> 'dive_computer') "
+          'AND (s.imported_file_id IS NOT NULL '
+          "OR TRIM(COALESCE(s.source_file_name, '')) <> '' "
+          'OR (s.source_file_format IS NOT NULL '
+          "AND s.source_file_format <> 'healthkit')) "
+          'AND NOT EXISTS (SELECT 1 FROM dive_profile_series p '
+          'WHERE p.source_id = s.id) '
           'AND EXISTS (SELECT 1 FROM dive_data_sources o '
           'WHERE o.dive_id = s.dive_id AND o.id <> s.id '
-          'AND o.raw_data IS NOT NULL)',
+          'AND o.raw_data IS NOT NULL '
+          'AND EXISTS (SELECT 1 FROM dive_profile_series q '
+          'WHERE q.source_id = o.id))',
           variables: [if (diverId != null) Variable.withString(diverId)],
-          readsFrom: {_db.diveDataSources, _db.dives},
+          readsFrom: {_db.diveDataSources, _db.dives, _db.diveProfileSeries},
         )
         .get();
     return [
       for (final r in rows)
-        (r.read<String>('dive_id'), r.read<String>('source_id')),
+        if (diveIds == null || diveIds.contains(r.read<String>('dive_id')))
+          (r.read<String>('dive_id'), r.read<String>('source_id')),
     ];
   }
 
   /// The sources among [candidates], and among [others] (dive, source) pairs
-  /// no finding names, that the cleanup may remove.
+  /// no finding names, that the cleanup may remove. [onProgress] counts the
+  /// dives read so far.
   Future<List<RedundantFileSource>> previewAll(
     Iterable<QualityFinding> candidates, {
     Iterable<(String, String)> others = const [],
+    void Function(int done, int total)? onProgress,
   }) async {
-    final bySource = <(String, String), List<String>>{};
+    // Dive -> source -> the findings that name it.
+    final byDive = <String, Map<String, List<String>>>{};
     for (final f in candidates) {
       final sourceId = f.params['sourceId'];
       if (sourceId is! String) continue;
-      (bySource[(f.diveId, sourceId)] ??= []).add(f.id);
+      ((byDive[f.diveId] ??= {})[sourceId] ??= []).add(f.id);
     }
-    for (final key in others) {
-      bySource[key] ??= [];
+    for (final (diveId, sourceId) in others) {
+      (byDive[diveId] ??= {})[sourceId] ??= [];
     }
     final out = <RedundantFileSource>[];
-    final diveIds = {for (final key in bySource.keys) key.$1};
-    for (final diveId in diveIds) {
+    var done = 0;
+    for (final MapEntry(key: diveId, value: sources) in byDive.entries) {
+      onProgress?.call(done++, byDive.length);
       final dive = await _DiveRows.load(_db, diveId);
-      for (final MapEntry(key: (d, sourceId), value: findingIds)
-          in bySource.entries) {
-        if (d != diveId) continue;
+      for (final MapEntry(key: sourceId, value: findingIds)
+          in sources.entries) {
         final found = dive.redundant(sourceId, findingIds);
         if (found != null && !await _takesRows(found)) out.add(found);
       }
     }
+    onProgress?.call(byDive.length, byDive.length);
     return out;
   }
 
