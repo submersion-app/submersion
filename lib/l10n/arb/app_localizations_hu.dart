@@ -48547,6 +48547,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Egy nyomássorozat két, eltérő gázú palackra van másolva';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Egy nyomássor két különböző szerepű palackra van másolva';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'A források nem egyeznek a maximális mélységben: $primary vs. $source';
   }

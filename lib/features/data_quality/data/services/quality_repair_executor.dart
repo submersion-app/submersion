@@ -748,6 +748,35 @@ class QualityRepairExecutor {
           QualityPressureSample(t: p.timestamp, bar: p.pressure),
     ];
     final removed = await _db.transaction(() async {
+      // The finding was written for two cylinders the copy rule told apart;
+      // a tank edited or removed since the scan may no longer be one, and
+      // a near-identical series on it may then be its own.
+      final tanks = {
+        for (final t
+            in await (_db.select(_db.diveTanks)..where(
+                  (t) =>
+                      t.diveId.equals(diveId) &
+                      t.id.isIn([tankId, copyOfTankId]),
+                ))
+                .get())
+          t.id: t,
+      };
+      final target = tanks[tankId];
+      final source = tanks[copyOfTankId];
+      if (target == null ||
+          source == null ||
+          !TankAssignmentDetector.holdsCopiedSeries(
+            computerIdA: target.computerId,
+            computerIdB: source.computerId,
+            serialA: target.transmitterSerial,
+            serialB: source.transmitterSerial,
+            mixA: domain.GasMix(o2: target.o2Percent, he: target.hePercent),
+            mixB: domain.GasMix(o2: source.o2Percent, he: source.hePercent),
+            roleA: target.tankRole,
+            roleB: source.tankRole,
+          )) {
+        return const <TankPressureSeriesRow>[];
+      }
       // The source cylinder as the scan merged it, and each of its series
       // on its own: the copy may repeat a source the merge passed over.
       final merged = readings([

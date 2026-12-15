@@ -14674,6 +14674,7 @@
   "dataQuality_msg_transmitterRoleBailout": "タンク{tankNumber}はトランスミッター名から{role}とされていますが、オープンサーキットへの切り替え後に{ocDrop}減少し、ループ中はほとんど減っていないため、ベイルアウトと思われます。使われなかったベイルアウトや、コンピューターでガススイッチせずに使ったベイルアウトは、この方法では検出できません。",
   "dataQuality_msg_twinTanks": "2本のタンクの圧力系列がほぼ同じです",
   "dataQuality_msg_copiedSeries": "1つの圧力系列が、ガスの異なる2本のタンクにコピーされています",
+  "dataQuality_msg_copiedSeriesRoles": "1つの圧力系列が、役割の異なる2本のタンクにコピーされています",
   "dataQuality_msg_sourceDepth": "ソース間で最大水深が一致しません：{primary}と{source}",
   "dataQuality_msg_salinityHint": "比率が一定しているため、海水／淡水の設定の違いが考えられます",
   "dataQuality_msg_sourceDuration": "ソース間でダイブ時間が一致しません：{primary}と{source}",

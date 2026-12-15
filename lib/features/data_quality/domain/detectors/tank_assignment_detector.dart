@@ -20,8 +20,8 @@ class TankAssignmentDetector extends QualityDetector {
   String get id => 'tank_assignment';
   // v4: an Avelo Hydrotank's purge is no drop on an inactive tank (#4657).
   // v5: the idle check starts on the back gas by role (#5607), and a curve
-  // shared by one computer's cylinders on different gases is a copied
-  // series (#5608).
+  // shared by one computer's cylinders of different gases or roles is a
+  // copied series (#5608).
   @override
   int get version => 5;
   @override
@@ -65,14 +65,16 @@ class TankAssignmentDetector extends QualityDetector {
         // and end match the series is the one it belongs to.
         final tankA = tanksById[tankIds[i]]!;
         final tankB = tanksById[tankIds[j]]!;
-        // Two computers paired to one transmitter each log the cylinder on
-        // the gas they were set to, and a backup is often left on another
-        // mix: tanks of different computers are one cylinder listed twice
-        // whatever their gases, so only one computer's tanks can hold a copy.
-        final copiedSeries =
-            !sameTransmitter &&
-            tankA.computerId == tankB.computerId &&
-            _differentGas(tankA.gasMix, tankB.gasMix);
+        final copiedSeries = holdsCopiedSeries(
+          computerIdA: tankA.computerId,
+          computerIdB: tankB.computerId,
+          serialA: tankA.transmitterSerial,
+          serialB: tankB.transmitterSerial,
+          mixA: tankA.gasMix,
+          mixB: tankB.gasMix,
+          roleA: tankA.role.name,
+          roleB: tankB.role.name,
+        );
         final keepTankId = copiedSeries
             ? _ownerByRecord(
                 tankA,
@@ -97,6 +99,8 @@ class TankAssignmentDetector extends QualityDetector {
                 'hePercentA': tankA.gasMix.he,
                 'o2PercentB': tankB.gasMix.o2,
                 'hePercentB': tankB.gasMix.he,
+                'roleA': tankA.role.name,
+                'roleB': tankB.role.name,
               },
               'keepTankId': ?keepTankId,
             },
@@ -269,6 +273,33 @@ class TankAssignmentDetector extends QualityDetector {
 
   static String? _serial(DiveTank tank) =>
       normalizeTransmitterSerial(tank.transmitterSerial);
+
+  /// Whether a near-identical series on two tanks of one dive is a series
+  /// copied onto a second cylinder, not one cylinder listed twice (issue
+  /// #5608): the tanks share no transmitter, belong to one computer, and
+  /// differ in gas or in role. Two computers paired to one transmitter each
+  /// log the cylinder on the gas and role they were set to, so tanks of
+  /// different computers stay one cylinder listed twice whatever they say;
+  /// one computer's two tanks that differ in gas or role are two cylinders.
+  /// The detector raises the finding by it and the repair checks it again
+  /// before it deletes, so a tank edited since the scan is left alone.
+  static bool holdsCopiedSeries({
+    required String? computerIdA,
+    required String? computerIdB,
+    required String? serialA,
+    required String? serialB,
+    required GasMix mixA,
+    required GasMix mixB,
+    required String roleA,
+    required String roleB,
+  }) {
+    final a = normalizeTransmitterSerial(serialA);
+    final sameTransmitter =
+        a != null && a == normalizeTransmitterSerial(serialB);
+    return !sameTransmitter &&
+        computerIdA == computerIdB &&
+        (_differentGas(mixA, mixB) || roleA != roleB);
+  }
 
   /// Mixes more than half a percentage point apart in oxygen or helium: two
   /// fills, so two cylinders.

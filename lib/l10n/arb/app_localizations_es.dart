@@ -48863,6 +48863,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una serie de presión está copiada en dos botellas con gases distintos';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Una serie de presión está copiada en dos botellas con funciones distintas';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Las fuentes no coinciden en la profundidad máxima: $primary frente a $source';
   }

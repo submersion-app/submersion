@@ -48729,6 +48729,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Druckreihe ist auf zwei Flaschen mit unterschiedlichem Gas kopiert';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Eine Druckreihe ist auf zwei Flaschen mit unterschiedlicher Rolle kopiert';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Quellen widersprechen sich bei der maximalen Tiefe: $primary vs. $source';
   }

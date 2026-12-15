@@ -75949,6 +75949,12 @@ abstract class AppLocalizations {
   /// **'One pressure series is copied onto two cylinders with different gases'**
   String get dataQuality_msg_copiedSeries;
 
+  /// Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders of different roles'**
+  String get dataQuality_msg_copiedSeriesRoles;
+
   /// No description provided for @dataQuality_msg_sourceDepth.
   ///
   /// In en, this message translates to:
@@ -76246,7 +76252,7 @@ abstract class AppLocalizations {
   /// **'Move series to another cylinder'**
   String get dataQuality_repairLabel_reassignSeries;
 
-  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2.
+  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.
   ///
   /// In en, this message translates to:
   /// **'Remove the copy from the {gas} cylinder'**

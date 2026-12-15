@@ -14309,6 +14309,7 @@
   "dataQuality_msg_transmitterRoleBailout": "A(z) {tankNumber}. palack a jeladó neve alapján {role} szerepű, de a nyitott körre váltás után {ocDrop} nyomást veszített, a hurkon szinte semmit, így valószínűleg ez a bailout. A soha be nem lélegzett, vagy a komputeren gázváltás nélkül használt bailout így nem ismerhető fel.",
   "dataQuality_msg_twinTanks": "Két palack majdnem azonos nyomássorozatot mutat",
   "dataQuality_msg_copiedSeries": "Egy nyomássorozat két, eltérő gázú palackra van másolva",
+  "dataQuality_msg_copiedSeriesRoles": "Egy nyomássor két különböző szerepű palackra van másolva",
   "dataQuality_msg_sourceDepth": "A források nem egyeznek a maximális mélységben: {primary} vs. {source}",
   "dataQuality_msg_salinityHint": "Az állandó arány a sós/édesvíz beállítás eltérésére utal",
   "dataQuality_msg_sourceDuration": "A források nem egyeznek a merülés időtartamában: {primary} vs. {source}",

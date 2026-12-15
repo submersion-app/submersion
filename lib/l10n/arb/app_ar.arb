@@ -14309,6 +14309,7 @@
   "dataQuality_msg_transmitterRoleBailout": "الأسطوانة {tankNumber} معلَّمة على أنها {role} بناءً على اسم جهاز الإرسال، لكنها فقدت {ocDrop} بعد التحويل إلى الدائرة المفتوحة ولم تفقد شيئًا تقريبًا على الدائرة المغلقة، لذا يبدو أنها أسطوانة غاز الطوارئ. لا يمكن بهذه الطريقة اكتشاف غاز طوارئ لم يُتنفَّس منه، أو استُخدم دون تبديل الغاز على الكمبيوتر.",
   "dataQuality_msg_twinTanks": "تحمل أسطوانتان سلسلة ضغط شبه متطابقة",
   "dataQuality_msg_copiedSeries": "سلسلة ضغط واحدة منسوخة على أسطوانتين بغازين مختلفين",
+  "dataQuality_msg_copiedSeriesRoles": "سلسلة ضغط واحدة منسوخة على أسطوانتين بدورين مختلفين",
   "dataQuality_msg_sourceDepth": "تختلف المصادر حول العمق الأقصى: {primary} مقابل {source}",
   "dataQuality_msg_salinityHint": "تشير النسبة الثابتة إلى اختلاف في إعداد الماء المالح/العذب",
   "dataQuality_msg_sourceDuration": "تختلف المصادر حول مدة الغوصة: {primary} مقابل {source}",

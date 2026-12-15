@@ -47667,6 +47667,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'סדרת לחץ אחת הועתקה לשני בלונים עם גזים שונים';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'סדרת לחץ אחת הועתקה לשני מכלים בתפקידים שונים';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'המקורות חלוקים לגבי העומק המרבי: $primary מול $source';
   }

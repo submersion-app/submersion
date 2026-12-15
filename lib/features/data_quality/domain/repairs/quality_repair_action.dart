@@ -265,7 +265,8 @@ class ReassignPressureSeriesRepair extends QualityRepairAction {
 
 /// Delete the pressure series of [tankId] that copy [copyOfTankId]'s
 /// (issue #5608); a series of its own on [tankId] stays. [o2Percent] and
-/// [hePercent] name the cylinder by its gas.
+/// [hePercent] name the cylinder by its gas, or [role] (a `TankRole` name)
+/// names it when both cylinders hold one gas and only their roles differ.
 class RemoveCopiedPressureSeriesRepair extends QualityRepairAction {
   const RemoveCopiedPressureSeriesRepair({
     required this.diveId,
@@ -273,12 +274,14 @@ class RemoveCopiedPressureSeriesRepair extends QualityRepairAction {
     required this.copyOfTankId,
     required this.o2Percent,
     required this.hePercent,
+    this.role,
   });
   final String diveId;
   final String tankId;
   final String copyOfTankId;
   final double o2Percent;
   final double hePercent;
+  final String? role;
 }
 
 class CompareSourcesRepair extends QualityRepairAction {
@@ -608,6 +611,12 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
         // are real, so neither is removed and exchanging identical series
         // changes nothing. The copy comes off the cylinder it does not
         // belong to; when the records do not say which, the diver picks.
+        double mix(String key) => (p[key] as num?)?.toDouble() ?? 0;
+        // One gas on both: the gas cannot tell the two buttons apart, so
+        // each names its cylinder by role.
+        final sameGas =
+            (mix('o2PercentA') - mix('o2PercentB')).abs() <= 0.5 &&
+            (mix('hePercentA') - mix('hePercentB')).abs() <= 0.5;
         RemoveCopiedPressureSeriesRepair removeFrom(
           String tankId,
           String s,
@@ -616,8 +625,9 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
           diveId: diveId,
           tankId: tankId,
           copyOfTankId: other,
-          o2Percent: (p['o2Percent$s'] as num?)?.toDouble() ?? 0,
-          hePercent: (p['hePercent$s'] as num?)?.toDouble() ?? 0,
+          o2Percent: mix('o2Percent$s'),
+          hePercent: mix('hePercent$s'),
+          role: sameGas ? p['role$s'] as String? : null,
         );
         final keep = p['keepTankId'] as String?;
         return [

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
+import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
+import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -181,5 +183,51 @@ void main() {
     final f = det.detect(ctx).single;
     expect(f.params.containsKey('copiedSeries'), isFalse);
     expect(f.params.containsKey('keepTankId'), isFalse);
+  });
+
+  // One computer's back gas and deco cylinder both on EAN50 are two
+  // cylinders: the role tells them apart where the gas cannot, so a shared
+  // curve is a copy and neither cylinder is offered for removal.
+  test('one computer\'s cylinders of one gas but different roles hold a '
+      'copy', () {
+    final series = [
+      for (var t = 0; t <= 1200; t += 10)
+        QualityPressureSample(t: t, bar: 200 - t * 0.03),
+    ];
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          tank(id: 'back', o2: 50),
+          tank(id: 'deco', o2: 50, order: 1, role: TankRole.deco),
+        ],
+      ),
+      pressures: {'back': series, 'deco': series},
+    );
+    final f = det.detect(ctx).single;
+    expect(f.params['copiedSeries'], isTrue);
+    expect(f.params['roleB'], 'deco');
+
+    final finding = QualityFinding(
+      id: 'f1',
+      diveId: 'd1',
+      detectorId: 'tank_assignment',
+      detectorVersion: 5,
+      category: QualityCategory.tank,
+      severity: QualitySeverity.warning,
+      status: QualityStatus.open,
+      params: f.params,
+      createdAt: DateTime.utc(2026, 7, 1),
+      updatedAt: DateTime.utc(2026, 7, 1),
+    );
+    final actions = repairOptionsFor(finding);
+    expect(actions.whereType<RemoveDuplicateCylinderRepair>(), isEmpty);
+    // Both on EAN50, so each removal names its cylinder by role.
+    expect(
+      {
+        for (final r in actions.whereType<RemoveCopiedPressureSeriesRepair>())
+          r.role,
+      },
+      {'backGas', 'deco'},
+    );
   });
 }

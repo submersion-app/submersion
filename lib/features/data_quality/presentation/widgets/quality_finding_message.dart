@@ -247,7 +247,9 @@ QualityFindingMessage buildFindingMessage(
               fmt.pressure(d('inactiveDropBar')),
             )
           : p['copiedSeries'] == true
-          ? l10n.dataQuality_msg_copiedSeries
+          ? (_copiedOntoOneGas(p)
+                ? l10n.dataQuality_msg_copiedSeriesRoles
+                : l10n.dataQuality_msg_copiedSeries)
           : l10n.dataQuality_msg_twinTanks;
     case 'transmitter_role':
       final role = TankRole.values.asNameMap()[p['role']];
@@ -299,6 +301,14 @@ QualityFindingMessage buildFindingMessage(
       detail = '';
   }
   return QualityFindingMessage(title: title, detail: detail);
+}
+
+/// Whether a copied-series finding's two cylinders hold one gas, so only
+/// their roles told them apart (issue #5608).
+bool _copiedOntoOneGas(Map<String, Object?> p) {
+  double mix(String key) => (p[key] as num?)?.toDouble() ?? 0;
+  return (mix('o2PercentA') - mix('o2PercentB')).abs() <= 0.5 &&
+      (mix('hePercentA') - mix('hePercentB')).abs() <= 0.5;
 }
 
 /// What making a Conflicting sources finding's source primary changes: the

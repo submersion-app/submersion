@@ -14309,6 +14309,7 @@
   "dataQuality_msg_transmitterRoleBailout": "La botella {tankNumber} figura como {role} según el nombre de su transmisor, pero perdió {ocDrop} tras el cambio a circuito abierto y casi nada en el circuito cerrado, así que parece ser el bailout. Un bailout que no se respiró, o que se respiró sin cambio de gas en el ordenador, no se puede detectar así.",
   "dataQuality_msg_twinTanks": "Dos botellas tienen una serie de presión casi idéntica",
   "dataQuality_msg_copiedSeries": "Una serie de presión está copiada en dos botellas con gases distintos",
+  "dataQuality_msg_copiedSeriesRoles": "Una serie de presión está copiada en dos botellas con funciones distintas",
   "dataQuality_msg_sourceDepth": "Las fuentes no coinciden en la profundidad máxima: {primary} frente a {source}",
   "dataQuality_msg_salinityHint": "La proporción constante sugiere una diferencia en el ajuste de agua salada/dulce",
   "dataQuality_msg_sourceDuration": "Las fuentes no coinciden en la duración de la inmersión: {primary} frente a {source}",

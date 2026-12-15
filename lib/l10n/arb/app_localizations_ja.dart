@@ -46729,6 +46729,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_copiedSeries => '1つの圧力系列が、ガスの異なる2本のタンクにコピーされています';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      '1つの圧力系列が、役割の異なる2本のタンクにコピーされています';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'ソース間で最大水深が一致しません：$primaryと$source';
   }

@@ -45922,6 +45922,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_copiedSeries => '同一条压力序列被复制到两个气体不同的气瓶上';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles => '同一条压力序列被复制到两个用途不同的气瓶上';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return '各来源对最大深度存在分歧：$primary 对 $source';
   }

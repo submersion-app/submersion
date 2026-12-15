@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Uint8List, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/data_quality/data/repositories/quality_findings_repository.dart';
@@ -713,8 +714,12 @@ void main() {
         id: 'd1',
         dateTime: DateTime.utc(2026, 7, 1),
         tanks: const [
-          domain.DiveTank(id: 'dil'),
-          domain.DiveTank(id: 'oxy'),
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
         ],
       ),
     );
@@ -748,8 +753,12 @@ void main() {
         id: 'd1',
         dateTime: DateTime.utc(2026, 7, 1),
         tanks: const [
-          domain.DiveTank(id: 'dil'),
-          domain.DiveTank(id: 'oxy'),
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
         ],
       ),
     );
@@ -793,8 +802,12 @@ void main() {
         id: 'd1',
         dateTime: DateTime.utc(2026, 7, 1),
         tanks: const [
-          domain.DiveTank(id: 'dil'),
-          domain.DiveTank(id: 'oxy'),
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
         ],
       ),
     );
@@ -831,8 +844,12 @@ void main() {
         id: 'd1',
         dateTime: DateTime.utc(2026, 7, 1),
         tanks: const [
-          domain.DiveTank(id: 'dil'),
-          domain.DiveTank(id: 'oxy'),
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(
+            id: 'oxy',
+            gasMix: domain.GasMix(o2: 100),
+            role: TankRole.oxygenSupply,
+          ),
         ],
       ),
     );
@@ -871,6 +888,40 @@ void main() {
 
     expect(result.changed, isTrue);
     expect(await tankRepo.getPressuresForTank('d1', 'oxy'), isEmpty);
+  });
+
+  // A tank edited since the scan (here the oxygen cylinder re-entered as a
+  // second diluent) is no longer told apart from the other, so its series
+  // may be its own and stays.
+  test('removeCopiedPressureSeries leaves a pair the copy rule no longer '
+      'tells apart', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 'dil', role: TankRole.diluent),
+          domain.DiveTank(id: 'oxy', role: TankRole.diluent),
+        ],
+      ),
+    );
+    final curve = [
+      for (var i = 0; i < 12; i++) (timestamp: i * 10, pressure: 200.0 - i),
+    ];
+    await tankRepo.insertTankPressures('d1', {'dil': curve, 'oxy': curve});
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.removeCopiedPressureSeries(
+      diveId: 'd1',
+      tankId: 'oxy',
+      copyOfTankId: 'dil',
+      findingId: finding.id,
+    );
+
+    expect(result.changed, isFalse);
+    expect(await tankRepo.getPressuresForTank('d1', 'oxy'), hasLength(12));
+    expect(await statusOf('d1'), QualityStatus.open);
   });
 
   test('removeCopiedPressureSeries changes nothing on a cylinder without a '

@@ -14309,6 +14309,7 @@
   "dataQuality_msg_transmitterRoleBailout": "La bombola {tankNumber} è indicata come {role} in base al nome del trasmettitore, ma ha perso {ocDrop} dopo il passaggio al circuito aperto e quasi nulla nel loop, quindi sembra essere il bailout. Un bailout mai respirato, o respirato senza un cambio gas sul computer, non può essere rilevato in questo modo.",
   "dataQuality_msg_twinTanks": "Due bombole presentano una serie di pressione quasi identica",
   "dataQuality_msg_copiedSeries": "Una serie di pressione è copiata su due bombole con gas diversi",
+  "dataQuality_msg_copiedSeriesRoles": "Una serie di pressione è copiata su due bombole con ruoli diversi",
   "dataQuality_msg_sourceDepth": "Le fonti non concordano sulla profondità massima: {primary} contro {source}",
   "dataQuality_msg_salinityHint": "Il rapporto costante suggerisce una differenza nell'impostazione acqua salata/dolce",
   "dataQuality_msg_sourceDuration": "Le fonti non concordano sulla durata dell'immersione: {primary} contro {source}",

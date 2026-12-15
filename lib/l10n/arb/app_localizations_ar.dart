@@ -49554,6 +49554,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'سلسلة ضغط واحدة منسوخة على أسطوانتين بغازين مختلفين';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'سلسلة ضغط واحدة منسوخة على أسطوانتين بدورين مختلفين';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'تختلف المصادر حول العمق الأقصى: $primary مقابل $source';
   }

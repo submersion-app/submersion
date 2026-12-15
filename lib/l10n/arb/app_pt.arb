@@ -14309,6 +14309,7 @@
   "dataQuality_msg_transmitterRoleBailout": "O cilindro {tankNumber} está marcado como {role} pelo nome do transmissor, mas perdeu {ocDrop} após a troca para circuito aberto e quase nada no circuito fechado, por isso parece ser o bailout. Um bailout que nunca foi respirado, ou respirado sem troca de gás no computador, não pode ser detectado assim.",
   "dataQuality_msg_twinTanks": "Dois cilindros apresentam uma série de pressão quase idêntica",
   "dataQuality_msg_copiedSeries": "Uma série de pressão está copiada em dois cilindros com gases diferentes",
+  "dataQuality_msg_copiedSeriesRoles": "Uma série de pressão está copiada em dois cilindros com funções diferentes",
   "dataQuality_msg_sourceDepth": "As fontes divergem sobre a profundidade máxima: {primary} vs. {source}",
   "dataQuality_msg_salinityHint": "A proporção constante sugere uma diferença na definição de água salgada/doce",
   "dataQuality_msg_sourceDuration": "As fontes divergem sobre a duração do mergulho: {primary} vs. {source}",

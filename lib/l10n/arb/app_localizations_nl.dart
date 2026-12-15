@@ -48517,6 +48517,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Eén drukreeks is gekopieerd naar twee flessen met verschillend gas';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'Eén drukreeks is gekopieerd naar twee flessen met verschillende rollen';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Bronnen zijn het oneens over de maximale diepte: $primary versus $source';
   }

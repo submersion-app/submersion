@@ -14487,6 +14487,7 @@
   "dataQuality_msg_transmitterRoleBailout": "Flasche {tankNumber} ist nach dem Sendernamen als {role} markiert, verlor aber {ocDrop} nach dem Wechsel auf offenen Kreislauf und im Kreislauf fast nichts. Sie ist also wohl das Bailout. Ein nie geatmetes Bailout oder eines ohne Gaswechsel am Computer lässt sich so nicht erkennen.",
   "dataQuality_msg_twinTanks": "Zwei Flaschen weisen eine nahezu identische Druckreihe auf",
   "dataQuality_msg_copiedSeries": "Eine Druckreihe ist auf zwei Flaschen mit unterschiedlichem Gas kopiert",
+  "dataQuality_msg_copiedSeriesRoles": "Eine Druckreihe ist auf zwei Flaschen mit unterschiedlicher Rolle kopiert",
   "dataQuality_msg_sourceDepth": "Quellen widersprechen sich bei der maximalen Tiefe: {primary} vs. {source}",
   "dataQuality_msg_salinityHint": "Das konstante Verhältnis deutet auf eine unterschiedliche Salz-/Süßwasser-Einstellung hin",
   "dataQuality_msg_sourceDuration": "Quellen widersprechen sich bei der Tauchzeit: {primary} vs. {source}",

@@ -48042,6 +48042,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'One pressure series is copied onto two cylinders with different gases';
 
   @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'One pressure series is copied onto two cylinders of different roles';
+
+  @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
     return 'Sources disagree on max depth: $primary vs $source';
   }
