@@ -31,7 +31,9 @@ void unlinkMediaClearingCover<T>(
 /// record's held cover ([field]), or stops being it (issue #2023); held
 /// until Save. Null outside a sitting ([editing] null) or for anything but
 /// one photo or video checked, the items CoverPhotoRepository lets stand for
-/// a record (a video through its poster frame, issue #5767).
+/// a record (a video through its poster frame, issue #5767). Never a
+/// signature: a buddy signature parses as a photo and only
+/// [MediaItem.isSignature] tells it apart.
 BulkAction? coverSelectionAction<T>(
   BuildContext context, {
   required EditSession<T>? editing,
@@ -42,7 +44,10 @@ BulkAction? coverSelectionAction<T>(
   if (editing == null || checkedIds.length != 1) return null;
   final id = checkedIds.single;
   final qualifies = media.any(
-    (m) => m.id == id && (m.mediaType == MediaType.photo || m.isVideo),
+    (m) =>
+        m.id == id &&
+        !m.isSignature &&
+        (m.mediaType == MediaType.photo || m.isVideo),
   );
   if (!qualifies) return null;
   final isCover = editing.valueOf(field) == id;

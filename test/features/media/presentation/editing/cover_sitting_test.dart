@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -43,7 +44,11 @@ void main() {
   // A video may be a cover (issue #5767), so checking one in an open media
   // card offers it as the cover, as the chooser does; a document never.
   group('Use as cover photo', () {
-    Future<BulkAction?> actionFor(WidgetTester tester, MediaType type) async {
+    Future<BulkAction?> actionFor(
+      WidgetTester tester,
+      MediaType type, {
+      MediaSourceType sourceType = MediaSourceType.localFile,
+    }) async {
       final s = session();
       addTearDown(s.dispose);
       BulkAction? action;
@@ -56,7 +61,13 @@ void main() {
                 editing: s,
                 field: diveCoverField,
                 checkedIds: const {'m2'},
-                media: [testMediaItem(id: 'm2', mediaType: type)],
+                media: [
+                  testMediaItem(
+                    id: 'm2',
+                    mediaType: type,
+                    sourceType: sourceType,
+                  ),
+                ],
               );
               return const SizedBox.shrink();
             },
@@ -73,6 +84,20 @@ void main() {
 
     testWidgets('is not offered for a checked document', (tester) async {
       expect(await actionFor(tester, MediaType.document), isNull);
+    });
+
+    // A buddy signature parses as a photo and only its source type marks
+    // it; the cover rule rejects it, so Save would drop the choice.
+    testWidgets('is not offered for a checked signature', (tester) async {
+      expect(await actionFor(tester, MediaType.instructorSignature), isNull);
+      expect(
+        await actionFor(
+          tester,
+          MediaType.photo,
+          sourceType: MediaSourceType.signature,
+        ),
+        isNull,
+      );
     });
   });
 }
