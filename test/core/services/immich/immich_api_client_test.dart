@@ -491,6 +491,22 @@ void main() {
     }
   });
 
+  // One server typed with and without its default port is one account.
+  test('normalizeImmichBaseUrl drops a default port', () {
+    expect(
+      normalizeImmichBaseUrl('https://photos.example.com:443'),
+      'https://photos.example.com',
+    );
+    expect(
+      normalizeImmichBaseUrl('http://photos.example.com:80/immich'),
+      'http://photos.example.com/immich',
+    );
+    expect(
+      normalizeImmichBaseUrl('https://photos.example.com:8443'),
+      'https://photos.example.com:8443',
+    );
+  });
+
   test('normalizeImmichBaseUrl', () {
     expect(
       normalizeImmichBaseUrl(' https://photos.example.com/api/ '),

@@ -122,17 +122,23 @@ class ImmichApiClient {
   /// before], whoever added them. Albums no longer list their assets
   /// themselves, so this asks the search, bounded like
   /// [searchByTakenRange] so a large album is not read whole.
+  /// [onTruncated] is called when the read stopped at the page limit with
+  /// more to come, so the caller can read the range again in parts.
   Future<List<ImmichAsset>> albumAssets(
     String id, {
     required DateTime after,
     required DateTime before,
+    void Function()? onTruncated,
   }) => _search({
     'albumIds': [id],
     'takenAfter': after.toUtc().toIso8601String(),
     'takenBefore': before.toUtc().toIso8601String(),
-  });
+  }, onTruncated: onTruncated);
 
-  Future<List<ImmichAsset>> _search(Map<String, Object?> filter) async {
+  Future<List<ImmichAsset>> _search(
+    Map<String, Object?> filter, {
+    void Function()? onTruncated,
+  }) async {
     final assets = <ImmichAsset>[];
     int? page = 1;
     for (var i = 0; i < _maxPages && page != null; i++) {
@@ -159,6 +165,7 @@ class ImmichApiClient {
       _log.warning(
         'Immich search stopped after $_maxPages pages of $_pageSize assets',
       );
+      onTruncated?.call();
     }
     return assets;
   }

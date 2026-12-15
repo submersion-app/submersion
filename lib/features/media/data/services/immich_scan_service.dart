@@ -253,7 +253,8 @@ class ImmichScanService {
     final ownerId = readTimeline && !includePartners
         ? (await api.me()).id
         : null;
-    for (final span in readTimeline ? widenedSearchSpans(spans) : const []) {
+    final searches = widenedSearchSpans(spans);
+    for (final span in readTimeline ? searches : const []) {
       final found = await api.searchByTakenRange(span.start, span.end);
       addAll([
         for (final asset in found)
@@ -261,7 +262,8 @@ class ImmichScanService {
       ]);
     }
     // One read per album over the whole scanned range: tight for one dive,
-    // and no more than the album itself for a scan of every dive.
+    // and no more than the album itself for a scan of every dive, unless
+    // that is more than the page limit lets one read take.
     final after = spans.first.start.subtract(utcOffsetMargin);
     final before = spans.last.end.add(utcOffsetMargin);
     final albums = albumIds.isEmpty
@@ -272,7 +274,29 @@ class ImmichScanService {
     for (final albumId in albums) {
       // An album deleted or unshared meanwhile skips only that album.
       try {
-        addAll(await api.albumAssets(albumId, after: after, before: before));
+        var truncated = false;
+        final found = await api.albumAssets(
+          albumId,
+          after: after,
+          before: before,
+          onTruncated: () => truncated = true,
+        );
+        if (!truncated) {
+          addAll(found);
+        } else {
+          // Too busy to read whole over the range within the page limit:
+          // read again over the timeline's own bounded searches, which
+          // lose nothing past the limit.
+          for (final span in searches) {
+            addAll(
+              await api.albumAssets(
+                albumId,
+                after: span.start,
+                before: span.end,
+              ),
+            );
+          }
+        }
         albumsRead++;
       } on ImmichApiException catch (e) {
         albumFailure ??= e;
@@ -337,10 +361,24 @@ class ImmichScanService {
   /// consecutive days overlap once widened, and one search reads them all
   /// instead of each reading its neighbour's hours again. A span that would
   /// pass [maxSearchSpan] starts a new one where the last ended, so no hour
-  /// is read twice.
+  /// is read twice; one longer than that on its own (dives back to back for
+  /// weeks, merged into one window) is read in parts of at most that.
   static List<ConnectorScanSpan> widenedSearchSpans(
     List<ConnectorScanSpan> spans,
-  ) {
+  ) => [for (final span in _widened(spans)) ..._inParts(span)];
+
+  /// [span] cut into consecutive parts of at most [maxSearchSpan].
+  static Iterable<ConnectorScanSpan> _inParts(ConnectorScanSpan span) sync* {
+    var start = span.start;
+    while (span.end.difference(start) > maxSearchSpan) {
+      final end = start.add(maxSearchSpan);
+      yield (start: start, end: end);
+      start = end;
+    }
+    yield (start: start, end: span.end);
+  }
+
+  static List<ConnectorScanSpan> _widened(List<ConnectorScanSpan> spans) {
     final merged = <ConnectorScanSpan>[];
     for (final span in spans) {
       final start = span.start.subtract(utcOffsetMargin);

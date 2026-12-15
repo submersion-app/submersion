@@ -32,6 +32,27 @@ void main() {
       expect(searches.last.end, DateTime.utc(2026, 3, 2, 2));
     });
 
+    // Dives back to back for weeks (a liveaboard, a long cave push logged
+    // as one) merge into one long window: no search may pass the limit.
+    test('one span longer than the limit is searched in parts', () {
+      final searches = ImmichScanService.widenedSearchSpans([
+        (start: DateTime.utc(2026, 1, 1), end: DateTime.utc(2026, 1, 30)),
+      ]);
+
+      expect(searches.length, greaterThan(1));
+      for (final search in searches) {
+        expect(
+          search.end.difference(search.start),
+          lessThanOrEqualTo(ImmichScanService.maxSearchSpan),
+        );
+      }
+      for (var i = 1; i < searches.length; i++) {
+        expect(searches[i].start, searches[i - 1].end);
+      }
+      expect(searches.first.start, DateTime.utc(2025, 12, 31, 10));
+      expect(searches.last.end, DateTime.utc(2026, 1, 30, 14));
+    });
+
     test('a span inside the last one adds no search', () {
       final searches = ImmichScanService.widenedSearchSpans([
         (start: DateTime.utc(2026, 1, 1, 9), end: DateTime.utc(2026, 1, 2)),
