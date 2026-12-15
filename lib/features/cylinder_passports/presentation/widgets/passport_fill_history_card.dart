@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -206,12 +207,14 @@ class PassportFillHistoryCard extends ConsumerWidget {
                 title: session != null && isHeldFill(session, fill)
                     ? Row(
                         children: [
-                          Flexible(child: Text(fill.gasMix.name)),
+                          Flexible(
+                            child: Text(fill.gasMix.localizedName(l10n)),
+                          ),
                           const SizedBox(width: 6),
                           const RecordChangedDot(),
                         ],
                       )
-                    : Text(fill.gasMix.name),
+                    : Text(fill.gasMix.localizedName(l10n)),
                 subtitle: Text(
                   [
                     units.formatDate(fill.filledAt),

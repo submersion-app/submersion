@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -31,7 +33,7 @@ class GasMixPill extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
         child: Text(
-          gasMix.name,
+          gasMix.localizedName(context.l10n),
           maxLines: 1,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w600,

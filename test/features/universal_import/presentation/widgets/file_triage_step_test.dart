@@ -130,8 +130,49 @@ void main() {
     );
 
     expect(find.text('Import individually (Suunto JSON)'), findsOneWidget);
-    expect(find.text('Import individually (Seacraft ENC log)'), findsOneWidget);
+    expect(
+      find.text('Import individually (Navigation console log)'),
+      findsOneWidget,
+    );
     expect(find.text('Import individually (CSV)'), findsNothing);
+  });
+
+  // "Navigation console log" describes a kind of device rather than naming a
+  // product, so unlike the other format names it is translated.
+  testWidgets('names a navigation console log in the diver\'s language', (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container
+        .read(universalImportNotifierProvider.notifier)
+        .debugSetFilesForTest([
+          file('013.DAT', ImportFormat.navTrack, ImportFileStatus.pending),
+          file(
+            '005.DAT.csv',
+            ImportFormat.navTrack,
+            ImportFileStatus.excludedCsv,
+          ),
+        ]);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: FileTriageStep()),
+        ),
+      ),
+    );
+
+    expect(find.text('Navigationskonsolen-Protokoll'), findsOneWidget);
+    expect(
+      find.text('Einzeln importieren (Navigationskonsolen-Protokoll)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Navigation console log'), findsNothing);
   });
 
   testWidgets('lists files with format names and greys excluded ones', (

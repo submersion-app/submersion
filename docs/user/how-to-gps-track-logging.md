@@ -72,7 +72,7 @@ Open the track from **Tracks** to see the whole day: the route on a map, a pin f
 
 ## Other ways to get a track
 
-Recorded the day with another app or a handheld GPS? In **Tracks**, use **Import track...** to bring in a GPX, KML, CSV or FIT file, then tap **Match dives to GPS logs** to position your dives from it.
+Recorded the day with another app or a handheld GPS? In **Tracks**, use **Import track...** (on a device with Bluetooth, then **Import a file...**) to bring in a GPX, KML, CSV or FIT file, then tap **Match dives to GPS logs** to position your dives from it.
 
 ## Next steps
 

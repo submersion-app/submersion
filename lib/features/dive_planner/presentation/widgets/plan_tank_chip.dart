@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -59,7 +60,9 @@ class PlanTankChip extends StatelessWidget {
     // The avatar shows the role, not the gas initial it used to, so a named
     // cylinder carries its gas on the second line; an unnamed one is already
     // titled by its gas.
-    final gas = tank.name == null ? null : tank.gasMix.name;
+    final gas = tank.name == null
+        ? null
+        : tank.gasMix.localizedName(context.l10n);
     final details = [
       ?gas,
       pressureLabel ?? units.formatPressure(tank.startPressure),
@@ -69,7 +72,7 @@ class PlanTankChip extends StatelessWidget {
     // The screen-reader label already names the role, so the loop-slot badge
     // is added to the visible line only.
     final tankLabel = [
-      tank.name ?? tank.gasMix.name,
+      tank.name ?? tank.gasMix.localizedName(context.l10n),
       roleName,
       ...details,
     ].join(', ');
@@ -88,7 +91,7 @@ class PlanTankChip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(tank.name ?? tank.gasMix.name),
+        Text(tank.name ?? tank.gasMix.localizedName(context.l10n)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -244,7 +245,7 @@ class PlanTankList extends ConsumerWidget {
               tooltip: context.l10n.plannerSeries_fill(
                 (tank.name?.isNotEmpty ?? false)
                     ? tank.name!
-                    : tank.gasMix.name,
+                    : tank.gasMix.localizedName(context.l10n),
               ),
               onPressed: () => ref
                   .read(planSeriesNotifierProvider.notifier)
