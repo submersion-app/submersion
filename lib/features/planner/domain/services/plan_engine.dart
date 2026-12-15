@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
@@ -811,36 +810,6 @@ class PlanEngine {
     double depth, {
     PlanSegment? segment,
   }) => breathingFor(plan, gas, depth, config: config, segment: segment);
-
-  /// The deepest stop [outcome] makes after [plan]'s segments end, metres;
-  /// null when its ascent holds no stop. The segments end as the engine
-  /// flies them, at [descentRate] and [ascentRate] with diluent switch
-  /// stops of [gasSwitchStopSeconds]: a stop the segments themselves hold
-  /// is no ascent stop.
-  @visibleForTesting
-  static double? firstAscentStopMeters(
-    PlanOutcome outcome,
-    domain.DivePlan plan, {
-    required double descentRate,
-    required double ascentRate,
-    required int gasSwitchStopSeconds,
-  }) {
-    final segmentsEnd = flownSegmentEnds(
-      plan,
-      descentRate: descentRate,
-      ascentRate: ascentRate,
-      gasSwitchStopSeconds: gasSwitchStopSeconds,
-    ).values.fold(0, math.max);
-    double? deepest;
-    for (final row in outcome.schedule) {
-      if (row.kind != PlanScheduleRowKind.stop) continue;
-      if (row.runtimeSeconds <= segmentsEnd) continue;
-      if (deepest == null || row.depthMeters > deepest) {
-        deepest = row.depthMeters;
-      }
-    }
-    return deepest;
-  }
 
   /// Computes the schedule for [inputPlan], first resolving this engine's
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,

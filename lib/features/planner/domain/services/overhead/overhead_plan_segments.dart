@@ -100,3 +100,69 @@ String? overheadSegmentIdFor(String id, String planId) {
   final at = starts.reduce((a, b) => a < b ? a : b);
   return '$overheadSegmentIdPrefix$planId${rest.substring(at)}';
 }
+
+/// The generated segments of [plan] named for another plan, as a copy made
+/// outside duplicating carries them, whether or not that plan still holds
+/// their ids: they are [plan]'s cache.
+Set<String> foreignOverheadSegmentIds(domain.DivePlan plan) {
+  final own = '$overheadSegmentIdPrefix${plan.id}-';
+  return {
+    for (final s in plan.segments)
+      if (isOverheadGeneratedSegment(s) && !s.id.startsWith(own)) s.id,
+  };
+}
+
+/// New ids for the segments of [plan] whose id another plan holds
+/// ([taken]) or that are named for another plan ([foreign]), by old id.
+///
+/// A generated segment is never given a plain new id, which would make it
+/// the diver's own: it is renamed under [plan]'s id, as built, at the rates
+/// its caller resolved, a return keeping its marker. Its own id when
+/// another plan holds that, or one naming no piece of the route, gives way
+/// to a fresh generated id, still kept as built: rebuilding the cache would
+/// use the planner's default rates. A renamed id that [heldElsewhere]
+/// reports another plan holds, or that [plan] already carries, gets a fresh
+/// one too.
+Future<Map<String, String>> segmentIdRenames(
+  domain.DivePlan plan, {
+  required Set<String> taken,
+  required Set<String> foreign,
+  required String Function() newId,
+  required Future<Set<String>> Function(List<String> ids) heldElsewhere,
+}) async {
+  final ownGenerated = '$overheadSegmentIdPrefix${plan.id}-';
+  String freshGenerated() => '$ownGenerated${newId()}';
+  final renames = <String, String>{};
+  for (final s in plan.segments) {
+    if (!taken.contains(s.id) && !foreign.contains(s.id)) continue;
+    if (!isOverheadGeneratedSegment(s)) {
+      renames[s.id] = newId();
+      continue;
+    }
+    final renamed = overheadSegmentIdFor(s.id, plan.id);
+    renames[s.id] = renamed == null || renamed == s.id
+        ? freshGenerated()
+        : renamed;
+  }
+  final renamedIds = [
+    for (final MapEntry(:key, :value) in renames.entries)
+      if (value.startsWith(ownGenerated) && value != key) value,
+  ];
+  final held = renamedIds.isEmpty
+      ? const <String>{}
+      : await heldElsewhere(renamedIds);
+  final used = {
+    for (final s in plan.segments)
+      if (!renames.containsKey(s.id)) s.id,
+  };
+  for (final s in plan.segments) {
+    final id = renames[s.id];
+    if (id == null) continue;
+    if (held.contains(id) || !used.add(id)) {
+      final fresh = freshGenerated();
+      renames[s.id] = fresh;
+      used.add(fresh);
+    }
+  }
+  return renames;
+}

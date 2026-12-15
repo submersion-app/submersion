@@ -452,7 +452,7 @@ void main() {
         plan,
         climbFloorMeters: double.infinity,
       );
-      final stop = PlanEngine.firstAscentStopMeters(
+      final stop = firstAscentStopMeters(
         _compute(probePlan),
         probePlan,
         descentRate: 18,
@@ -468,7 +468,7 @@ void main() {
       ]);
       // The engine still flies the stops from there.
       expect(
-        PlanEngine.firstAscentStopMeters(
+        firstAscentStopMeters(
           outcome,
           climbed,
           descentRate: 18,
@@ -532,7 +532,7 @@ void main() {
       ).values.reduce((a, b) => a > b ? a : b);
       expect(flownEnd, greaterThanOrEqualTo(sumOfDurations));
       expect(
-        PlanEngine.firstAscentStopMeters(
+        firstAscentStopMeters(
           outcome,
           probePlan,
           descentRate: 18,

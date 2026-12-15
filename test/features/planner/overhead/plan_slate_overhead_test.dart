@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
@@ -14,6 +15,8 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ca
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/fake_hosts.dart';
 
 /// The slate's overhead section (issue #5534): the team table, the names,
 /// the assumptions line, and the page with its route sketch.
@@ -51,7 +54,7 @@ PlanSegment _seg(String id, int seconds, int order) => PlanSegment(
   order: order,
 );
 
-OverheadOutcome _outcome({
+domain.DivePlan _cavePlan({
   domain.TurnPressureRule rule = domain.TurnPressureRule.thirds,
   bool solo = false,
 }) {
@@ -120,13 +123,17 @@ OverheadOutcome _outcome({
       updatedAt: DateTime.utc(2026, 12, 8),
     ),
   );
-  final plan = solo
+  return solo
       ? withTeam.copyWith(overhead: withTeam.overhead!.copyWith(team: const []))
       : withTeam;
-  return const PlanEngine(
-    config: PlanEngineConfig(gasModel: GasModel.ideal),
-  ).compute(plan).overhead!;
 }
+
+const _engine = PlanEngine(config: PlanEngineConfig(gasModel: GasModel.ideal));
+
+OverheadOutcome _outcome({
+  domain.TurnPressureRule rule = domain.TurnPressureRule.thirds,
+  bool solo = false,
+}) => _engine.compute(_cavePlan(rule: rule, solo: solo)).overhead!;
 
 void main() {
   test('the team is named as the slate prints it', () {
@@ -210,9 +217,10 @@ void main() {
         message: 'ascent',
       ),
     ];
+    // Only a critical one prints as critical.
     expect(planSlateOverheadWarnings(issues, _units, _labels), [
-      'warn overheadPastTurn',
-      'warn overheadAscentNotCovered',
+      (text: 'warn overheadPastTurn', critical: true),
+      (text: 'warn overheadAscentNotCovered', critical: false),
     ]);
   });
 
@@ -236,4 +244,85 @@ void main() {
     final bytes = await doc.save();
     expect(bytes, isNotEmpty);
   });
+
+  test(
+    'the slate hands the plan\'s overhead warnings to the section',
+    () async {
+      // PdfFonts asks the font host first; offline, it falls back.
+      serveFakeHost('fonts.gstatic.com');
+      final plan = _cavePlan();
+      final outcome = _engine.compute(plan);
+      final overheadIssues = [
+        for (final issue in outcome.issues)
+          if (issue.type.name.startsWith('overhead')) issue,
+      ];
+      // Thirds no longer cover a partner here: the team check warns.
+      expect(overheadIssues, isNotEmpty);
+      final worded = <PlanIssue>[];
+      final labels = PlanSlateLabels(
+        runtimeTable: '',
+        gasPlan: '',
+        contingencies: '',
+        lostGasLabel: (gas) => gas,
+        rangeTable: '',
+        bailout: '',
+        duration: '',
+        depth: '',
+        runtime: '',
+        gas: '',
+        turnAt: '',
+        minGas: '',
+        problemSolving: '',
+        noTurnRule: '',
+        noStartPressure: '',
+        noVolume: '',
+        base: '',
+        notes: '',
+        note: '',
+        minutes: (value) => value,
+        maxPrefix: '',
+        noEligibleBailoutGas: (depth, mod) => '',
+        overhead: PlanSlateOverheadLabels(
+          team: _labels.team,
+          diver: _labels.diver,
+          start: _labels.start,
+          turn: _labels.turn,
+          atTurn: _labels.atTurn,
+          worstCase: _labels.worstCase,
+          you: _labels.you,
+          defaultName: _labels.defaultName,
+          sketch: _labels.sketch,
+          entrance: _labels.entrance,
+          turnMark: _labels.turnMark,
+          assumptions: _labels.assumptions,
+          noRule: _labels.noRule,
+          turnAt: _labels.turnAt,
+          turnEnd: _labels.turnEnd,
+          turnNoRule: _labels.turnNoRule,
+          adjusted: _labels.adjusted,
+          disclaimer: _labels.disclaimer,
+          warning: (issue, units) {
+            worded.add(issue);
+            return issue.message;
+          },
+        ),
+      );
+      final bytes = await const PlanSlatePdfService().buildSlate(
+        plan: plan,
+        outcome: outcome,
+        deviations: const [],
+        lostGas: const [],
+        rangeTable: null,
+        bailout: null,
+        units: _units,
+        labels: labels,
+        deviationDepthDelta: 5,
+        deviationTimeMinutes: 5,
+        gfLow: 50,
+        gfHigh: 85,
+      );
+      expect(bytes, isNotEmpty);
+      expect(worded, overheadIssues);
+    },
+  );
 }

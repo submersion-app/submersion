@@ -24,8 +24,9 @@ bool overheadEditing(DivePlanState state) =>
     state.mode == PlanMode.oc;
 
 /// The junction names used up to and including [segmentId], in order, for
-/// "back to" and for joining a junction already passed. [except] leaves out
-/// the marker being edited.
+/// "back to" and for joining a junction already passed. [except] is the
+/// marker being edited: on its segment, only the junctions listed before it
+/// count.
 List<String> knownJunctionLabels(
   DivePlanState state,
   String segmentId, {
@@ -36,7 +37,14 @@ List<String> knownJunctionLabels(
   final labels = <String>[];
   for (final segment in state.segments) {
     for (final m in overhead.markers) {
-      if (m.afterSegmentId != segment.id || m.id == except) continue;
+      if (m.afterSegmentId != segment.id) continue;
+      // The route reads one segment's markers in list order: on the
+      // marker's own segment, a junction listed after it is not reached
+      // yet. A new marker goes last, so it reaches them all.
+      if (m.id == except) {
+        if (segment.id == segmentId) break;
+        continue;
+      }
       if (m.kind == RouteMarkerKind.junction && !labels.contains(m.label)) {
         labels.add(m.label);
       }

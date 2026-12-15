@@ -98,6 +98,22 @@ void main() {
       'whose markers are not a list',
       (p) => (p['overhead'] as Map)['markers'] = 'junk',
     ),
+    // Pace and current set how long the exit takes.
+    ('whose pace is unreadable', (p) => (p['overhead'] as Map)['pace'] = 'x'),
+    (
+      'whose entrance current is unreadable',
+      (p) => (p['overhead'] as Map)['entrance'] = {'current': '5'},
+    ),
+    (
+      'whose entrance is not a map',
+      (p) => (p['overhead'] as Map)['entrance'] = 'junk',
+    ),
+    (
+      'with a marker whose passage current is unreadable',
+      (p) => ((p['overhead'] as Map)['markers'] as List).first['next'] = {
+        'current': 'fast',
+      },
+    ),
   ]) {
     test('an overhead block $name keeps the exit the file carries', () {
       final imported = subplanFromJson(_fileWith(edit));

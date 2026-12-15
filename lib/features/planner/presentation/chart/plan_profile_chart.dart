@@ -33,6 +33,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_results_
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_worst_case_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_returns_in_profile.dart';
 
 /// The Precision Instrument plan chart: three painter layers split by repaint
 /// frequency (backdrop / series / overlay), a scrub readout, waypoint handles,

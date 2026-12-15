@@ -8,6 +8,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_geomet
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_waypoint_menu.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_returns_in_profile.dart';
 
 /// The plan chart's edits to its waypoints that do not follow the pointer:
 /// a double-tap adds one, and the waypoint menu removes one or switches gas

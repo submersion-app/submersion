@@ -141,16 +141,20 @@ const _overheadIssueTypes = {
   PlanIssueType.overheadAscentNotCovered,
 };
 
-/// The slate's overhead warnings among [issues], in their order: the team
-/// table alone can read as covered while the way in runs past the turn or
-/// the ascent is short.
-List<String> planSlateOverheadWarnings(
+/// The slate's overhead warnings among [issues], in their order, each with
+/// whether it is critical: the team table alone can read as covered while
+/// the way in runs past the turn or the ascent is short.
+List<({String text, bool critical})> planSlateOverheadWarnings(
   List<PlanIssue> issues,
   UnitFormatter units,
   PlanSlateOverheadLabels labels,
 ) => [
   for (final issue in issues)
-    if (_overheadIssueTypes.contains(issue.type)) labels.warning(issue, units),
+    if (_overheadIssueTypes.contains(issue.type))
+      (
+        text: labels.warning(issue, units),
+        critical: issue.severity == PlanIssueSeverity.critical,
+      ),
 ];
 
 /// The overhead section of the slate: turn time, the overhead warnings
@@ -182,13 +186,14 @@ List<pw.Widget> planSlateOverheadSection(
       planSlateOverheadTurnLine(outcome, labels),
       style: const pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
     ),
+    // Red only for a critical warning, as the bailout gap prints.
     for (final warning in planSlateOverheadWarnings(issues, units, labels))
       pw.Text(
-        warning,
-        style: const pw.TextStyle(
+        warning.text,
+        style: pw.TextStyle(
           fontSize: 10,
           fontWeight: pw.FontWeight.bold,
-          color: PdfColors.red900,
+          color: warning.critical ? PdfColors.red900 : null,
         ),
       ),
     pw.SizedBox(height: 3),

@@ -377,15 +377,9 @@ class DivePlanRepository {
                     .get())
               r.id,
           };
-    // Generated segments named for another plan, as a copy made outside
-    // [duplicatePlan] carries them, whether or not that plan still holds
-    // their ids: they are this plan's cache (issue #5534).
-    final ownGenerated = '$overheadSegmentIdPrefix${plan.id}-';
-    final foreign = {
-      for (final s in plan.segments)
-        if (isOverheadGeneratedSegment(s) && !s.id.startsWith(ownGenerated))
-          s.id,
-    };
+    // Generated segments named for another plan: this plan's cache (issue
+    // #5534).
+    final foreign = foreignOverheadSegmentIds(plan);
     if (takenTanks.isEmpty && takenSegments.isEmpty && foreign.isEmpty) {
       return plan;
     }
@@ -397,56 +391,20 @@ class DivePlanRepository {
       'saving them under new ids',
     );
     final tankIdMap = {for (final id in takenTanks) id: _uuid.v4()};
-    // A generated segment is never given a plain new id, which would make
-    // it the diver's own: it is renamed under this plan's id, as built, at
-    // the rates its caller resolved, a return keeping its marker (issue
-    // #5534). Its own id when another plan holds that, or one naming no
-    // piece of the route, gives way to a fresh generated id, still kept as
-    // built: rebuilding the cache here would use the planner's default
-    // rates.
-    String freshGenerated() => '$ownGenerated${_uuid.v4()}';
-    final segmentIdMap = <String, String>{};
-    for (final s in plan.segments) {
-      if (!takenSegments.contains(s.id) && !foreign.contains(s.id)) continue;
-      if (!isOverheadGeneratedSegment(s)) {
-        segmentIdMap[s.id] = _uuid.v4();
-        continue;
-      }
-      final renamed = overheadSegmentIdFor(s.id, plan.id);
-      segmentIdMap[s.id] = renamed == null || renamed == s.id
-          ? freshGenerated()
-          : renamed;
-    }
-    // A renamed id can itself be one another plan holds, or one this plan
-    // already carries: those get fresh ids too.
-    final renamedIds = [
-      for (final MapEntry(:key, :value) in segmentIdMap.entries)
-        if (value.startsWith(ownGenerated) && value != key) value,
-    ];
-    final heldElsewhere = renamedIds.isEmpty
-        ? const <String>{}
-        : {
-            for (final r
-                in await (_db.select(_db.divePlanSegments)..where(
-                      (t) =>
-                          t.id.isIn(renamedIds) & t.planId.isNotValue(plan.id),
-                    ))
-                    .get())
-              r.id,
-          };
-    final used = {
-      for (final s in plan.segments)
-        if (!segmentIdMap.containsKey(s.id)) s.id,
-    };
-    for (final s in plan.segments) {
-      final id = segmentIdMap[s.id];
-      if (id == null) continue;
-      if (heldElsewhere.contains(id) || !used.add(id)) {
-        final fresh = freshGenerated();
-        segmentIdMap[s.id] = fresh;
-        used.add(fresh);
-      }
-    }
+    // A generated segment stays generated, renamed under this plan's id
+    // (issue #5534).
+    final segmentIdMap = await segmentIdRenames(
+      plan,
+      taken: takenSegments,
+      foreign: foreign,
+      newId: _uuid.v4,
+      heldElsewhere: (ids) async => {
+        for (final r in await (_db.select(
+          _db.divePlanSegments,
+        )..where((t) => t.id.isIn(ids) & t.planId.isNotValue(plan.id))).get())
+          r.id,
+      },
+    );
     // An overhead marker names the segment it follows: it moves with it
     // (issue #5534).
     final overhead = plan.overhead;

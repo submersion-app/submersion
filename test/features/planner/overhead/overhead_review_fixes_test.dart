@@ -22,6 +22,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_sk
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_series_edits.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_returns_in_profile.dart';
 
 /// Regressions for the review of PR #5536 (issue #5534).
 const _air = GasMix(o2: 21);
