@@ -62,6 +62,37 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('an ordinary phone keeps the button beside the sites', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester, const []);
+
+    final text = tester.getRect(find.text('Not logged at a mapped site yet.'));
+    final button = tester.getRect(find.text('Open full map'));
+    expect(button.top, lessThan(text.bottom));
+    expect(button.left, greaterThan(text.left));
+  });
+
+  testWidgets('a narrow phone at a large text size: the button goes below', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, const []);
+
+    expect(tester.takeException(), isNull);
+    final text = tester.getRect(find.text('Not logged at a mapped site yet.'));
+    final button = tester.getRect(find.text('Open full map'));
+    expect(button.top, greaterThanOrEqualTo(text.bottom));
+    expect(button.right, lessThanOrEqualTo(320));
+  });
+
   testWidgets('a locked map and the top three sites by count', (tester) async {
     await _pump(tester, _pins);
 

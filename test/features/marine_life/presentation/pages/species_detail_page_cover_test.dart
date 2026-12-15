@@ -238,9 +238,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pump(tester, size: const Size(320, 900), locale: const Locale('fr'));
 
-    // The Where seen section overflows at this size already (its own Row,
-    // outside this change); the chip is judged by where it ends.
-    tester.takeException();
+    expect(tester.takeException(), isNull);
     final chipRect = tester.getRect(chip);
     final pencil = tester.getRect(find.byType(RecordCardPencil).first);
     expect(chipRect.right, lessThanOrEqualTo(pencil.left));

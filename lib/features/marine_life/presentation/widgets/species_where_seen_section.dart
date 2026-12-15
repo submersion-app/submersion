@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
@@ -23,6 +24,12 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
   final String speciesId;
 
   static const double mapHeight = 160;
+
+  /// The row width, at text scale 1, below which the sites and the Open full
+  /// map button no longer share a line: the button's width plus room for a
+  /// few words of site names. Scaled with the text, so a large text size
+  /// stacks them on a phone.
+  static const double _minRowWidth = 260;
 
   const SpeciesWhereSeenSection({super.key, required this.speciesId});
 
@@ -71,24 +78,22 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        // A failed read says so; "not logged" would be a
-                        // claim the page cannot make.
-                        pinsAsync.hasError
-                            ? l10n.speciesMap_error_loading
-                            // Nothing to claim until the read is back.
-                            : !pinsAsync.hasValue
-                            ? ''
-                            : topSites.isEmpty
-                            ? l10n.speciesMap_whereSeen_empty
-                            : topSites,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    TextButton.icon(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final sites = Text(
+                      // A failed read says so; "not logged" would be a
+                      // claim the page cannot make.
+                      pinsAsync.hasError
+                          ? l10n.speciesMap_error_loading
+                          // Nothing to claim until the read is back.
+                          : !pinsAsync.hasValue
+                          ? ''
+                          : topSites.isEmpty
+                          ? l10n.speciesMap_whereSeen_empty
+                          : topSites,
+                      style: theme.textTheme.bodyMedium,
+                    );
+                    final openMap = TextButton.icon(
                       icon: const Icon(Icons.map_outlined),
                       label: Text(l10n.speciesMap_whereSeen_openFullMap),
                       // Encoded, so an id holding '+' or '&' arrives intact.
@@ -98,8 +103,33 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                           queryParameters: {'species': speciesId},
                         ).toString(),
                       ),
-                    ),
-                  ],
+                    );
+                    // A narrow card at a large text size has no room for
+                    // both: the button goes below instead of squeezing the
+                    // sites into a column of word fragments.
+                    final stacked =
+                        constraints.maxWidth <
+                        MediaQuery.textScalerOf(context).scale(_minRowWidth);
+                    return stacked
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Spacing.s8,
+                                ),
+                                child: sites,
+                              ),
+                              openMap,
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(child: sites),
+                              openMap,
+                            ],
+                          );
+                  },
                 ),
               ),
             ],
