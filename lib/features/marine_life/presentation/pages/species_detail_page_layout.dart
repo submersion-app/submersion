@@ -172,14 +172,24 @@ mixin _SpeciesDetailPageLayout
                 PositionedDirectional(
                   top: Spacing.s8,
                   start: Spacing.s8,
-                  child: ActionChip(
-                    key: const ValueKey('species_change_cover'),
-                    avatar: const Icon(Icons.photo_library_outlined),
-                    label: Text(l10n.marineLife_speciesDetail_changeCover),
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.surface.withValues(alpha: 0.8),
-                    onPressed: _changeCover,
+                  // Clear of the pencil's disc at the other corner, so a long
+                  // label or a large text size shortens the chip instead.
+                  end: Spacing.s8 + Spacing.s48,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ActionChip(
+                      key: const ValueKey('species_change_cover'),
+                      avatar: const Icon(Icons.photo_library_outlined),
+                      label: Text(
+                        l10n.marineLife_speciesDetail_changeCover,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.8),
+                      onPressed: _changeCover,
+                    ),
                   ),
                 ),
               PositionedDirectional(

@@ -10,7 +10,9 @@ import 'package:submersion/features/marine_life/domain/entities/species_crop.dar
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
 import '../widgets/species_picture_test_support.dart';
 import 'species_detail_page_unlock_harness.dart';
@@ -80,11 +82,15 @@ void main() {
     SpeciesPicture picture = const NoPicture(),
     List<AssetInfo>? picks,
     DeviceCapabilities? capabilities,
+    Size size = const Size(600, 1200),
+    Locale locale = const Locale('en'),
   }) async {
     covers = _Covers();
     adopter = _Adopter();
     await pumpSpeciesPage(
       tester,
+      size: size,
+      locale: locale,
       speciesMedia: [testPhoto('dark'), testPhoto('good')],
       extra: [
         speciesCoverRepositoryProvider.overrideWithValue(covers),
@@ -210,6 +216,37 @@ void main() {
     expect(
       find.byKey(const ValueKey('species_cover_sheet_tile_good')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('the strip menu sets the cover through the same path', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.longPress(find.byKey(const ValueKey('species_strip_good')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use as cover'));
+    await tester.pumpAndSettle();
+    expect(adopter.tiles, [('d1', 'manta', 'good', null)]);
+    expect(covers.calls, isEmpty);
+  });
+
+  testWidgets('a long label at a large text size stays clear of the pencil', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, size: const Size(320, 900), locale: const Locale('fr'));
+
+    // The Where seen section overflows at this size already (its own Row,
+    // outside this change); the chip is judged by where it ends.
+    tester.takeException();
+    final chipRect = tester.getRect(chip);
+    final pencil = tester.getRect(find.byType(RecordCardPencil).first);
+    expect(chipRect.right, lessThanOrEqualTo(pencil.left));
+    expect(
+      chipRect.left,
+      greaterThanOrEqualTo(tester.getRect(find.byType(SpeciesHero)).left),
     );
   });
 

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
@@ -26,7 +25,6 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
     tagging: ref.watch(speciesTaggingServiceProvider),
     covers: ref.watch(speciesCoverRepositoryProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),
-    deviceId: SyncRepository().getDeviceId,
   ),
 );
 

@@ -3336,6 +3336,22 @@ class MediaRepository {
     return rows.map((r) => r.read(id)!).toList();
   }
 
+  /// Whether [mediaId] is one a backfill would upload now: eligible and not
+  /// copied yet, by the same rule as [getBackfillCandidateIds] (issue
+  /// #5771). For a caller that just made a row eligible and queues it
+  /// itself rather than waiting for the next backfill.
+  Future<bool> isUploadCandidate(String mediaId) async {
+    final id = _db.media.id;
+    final query = _db.selectOnly(_db.media)
+      ..addColumns([id])
+      ..where(
+        _db.media.id.equals(mediaId) &
+            _uploadEligible(await _syncRepository.getDeviceId()) &
+            _uploadDone(null).not(),
+      );
+    return (await query.getSingleOrNull()) != null;
+  }
+
   /// How many of the rows the media store would ever hold are copied there
   /// (issue #3482): the same rule as [getBackfillCandidateIds], so what is
   /// left to copy is exactly what a backfill would upload.
@@ -3373,16 +3389,19 @@ class MediaRepository {
   }
 
   /// Rows the media store holds a copy of once uploaded: linked to the
-  /// logbook or the cover of a species (the one row kept with no place that
-  /// is uploaded, issue #5771), and this device's own (or from before
-  /// origin tracking).
+  /// logbook or a photo that is the cover of a species (the one row kept
+  /// with no place that is uploaded, issue #5771), and this device's own
+  /// (or from before origin tracking).
   ///
   /// A row another device imported is that device's to upload: this one
   /// cannot read its path, so enqueueing it only manufactures a "source
   /// unavailable" failure. Rows from before origin tracking carry no id and
   /// keep today's verdict.
   Expression<bool> _uploadEligible(String thisDevice) =>
-      (isLinkedToLogbook(_db.media) | isSpeciesCover(_db.media)) &
+      (isLinkedToLogbook(_db.media) |
+          // A cover kept with no place is uploaded only as a photo: a
+          // species is never worth a whole video's upload.
+          (isSpeciesCover(_db.media) & _db.media.fileType.equals('photo'))) &
       (_db.media.originDeviceId.isNull() |
           _db.media.originDeviceId.equals(thisDevice)) &
       // Photos from any uploadable source.

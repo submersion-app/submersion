@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
@@ -41,6 +40,17 @@ class _Tagging extends SpeciesTaggingService {
   }
 }
 
+/// A media repository whose upload lookups fail.
+class _FailingLookups extends MediaRepository {
+  @override
+  Future<MediaItem?> getMediaById(String id) =>
+      Future.error(StateError('lookup failed'));
+
+  @override
+  Future<bool> isUploadCandidate(String mediaId) =>
+      Future.error(StateError('lookup failed'));
+}
+
 /// Picking a picture from outside the app to stand for a species (issue
 /// #5771).
 void main() {
@@ -54,15 +64,16 @@ void main() {
 
   SpeciesCoverAdopter build({
     LinkedGalleryAssets linked = const LinkedGalleryAssets(),
+    MediaRepository? mediaRepository,
   }) => SpeciesCoverAdopter(
     imports: MediaImportService(
-      mediaRepository: media,
+      mediaRepository: mediaRepository ?? media,
       enrichmentService: const EnrichmentService(),
       onMediaCreated: enqueued.add,
       linkedGalleryAssets: linked,
       linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
     ),
-    media: media,
+    media: mediaRepository ?? media,
     matcher: () {
       matchersBuilt++;
       return ExistingMediaMatcher(db);
@@ -71,7 +82,6 @@ void main() {
     tagging: tagging,
     covers: covers,
     enqueueUpload: enqueued.add,
-    deviceId: SyncRepository().getDeviceId,
   );
 
   setUp(() async {
@@ -128,6 +138,14 @@ void main() {
 
   Future<int> mediaCount() async => (await db.select(db.media).get()).length;
 
+  /// Marks [id] as already in cloud copies.
+  Future<void> copied(String id, {bool compressed = false}) =>
+      (db.update(db.media)..where((t) => t.id.equals(id))).write(
+        compressed
+            ? const MediaCompanion(remoteCompressedUploadedAt: Value(1))
+            : const MediaCompanion(remoteUploadedAt: Value(1)),
+      );
+
   test(
     'a new picture is kept with no place, tagged and made the cover',
     () async {
@@ -151,6 +169,7 @@ void main() {
     final existing = await media.createMedia(
       row(platformAssetId: 'reef-1', diveId: 'dive1'),
     );
+    await copied(existing.id);
     final before = await mediaCount();
 
     final id = await adopter.adopt(
@@ -162,7 +181,7 @@ void main() {
     expect(id, existing.id);
     expect(await mediaCount(), before);
     expect((await covers.coversFor('d1'))['s1']!.mediaId, existing.id);
-    // Already eligible through its dive: nothing new to upload.
+    // Already in cloud copies through its dive: nothing to upload again.
     expect(enqueued, isEmpty);
   });
 
@@ -275,6 +294,7 @@ void main() {
         final onDive = await media.createMedia(
           row(platformAssetId: 'd1p', diveId: 'dive1'),
         );
+        await copied(onDive.id);
 
         await adopter.useTile(
           diverId: 'd1',
@@ -287,6 +307,32 @@ void main() {
         expect(enqueued, isEmpty);
       },
     );
+
+    test(
+      'a kept photo copied as a compressed rendition is not queued',
+      () async {
+        final kept = await media.createMedia(
+          row(platformAssetId: 'k3', retain: true),
+        );
+        await copied(kept.id, compressed: true);
+
+        await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
+
+        expect(enqueued, isEmpty);
+      },
+    );
+
+    test('a failing upload check still leaves the new cover set', () async {
+      adopter = build(mediaRepository: _FailingLookups());
+      final kept = await media.createMedia(
+        row(platformAssetId: 'k4', retain: true),
+      );
+
+      await adopter.useTile(diverId: 'd1', speciesId: 's1', mediaId: kept.id);
+
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, kept.id);
+      expect(enqueued, isEmpty);
+    });
 
     test("another device's kept photo is not queued here", () async {
       final theirs = await media.createMedia(

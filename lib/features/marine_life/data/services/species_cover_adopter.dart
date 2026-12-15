@@ -24,15 +24,13 @@ class SpeciesCoverAdopter {
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
-    required Future<String> Function() deviceId,
   }) : _imports = imports,
        _media = media,
        _matcher = matcher,
        _linked = linkedGalleryAssets,
        _tagging = tagging,
        _covers = covers,
-       _enqueueUpload = enqueueUpload,
-       _deviceId = deviceId;
+       _enqueueUpload = enqueueUpload;
 
   final MediaImportService _imports;
   final MediaRepository _media;
@@ -44,7 +42,6 @@ class SpeciesCoverAdopter {
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
-  final Future<String> Function() _deviceId;
   final _log = LoggerService.forClass(SpeciesCoverAdopter);
 
   /// Makes [asset] the cover of [speciesId] for [diverId] and returns its
@@ -107,17 +104,23 @@ class SpeciesCoverAdopter {
     await _queueIfNewlyEligible(mediaId);
   }
 
-  /// Queues [mediaId] when being a cover is what makes it uploadable: on no
-  /// record of the logbook, not copied yet, and made on this device. A row
-  /// on a dive or site was eligible already; another device's row is that
-  /// device's to upload, as `MediaRepository` decides for backfill.
+  /// Queues [mediaId] when a backfill would upload it now, by the
+  /// backfill's own rule (`MediaRepository.isUploadCandidate`): a photo kept
+  /// with no place becomes eligible by being a cover, while a row already
+  /// copied, another device's row or a web link is left alone.
+  ///
+  /// Best effort: the cover is already written, and a lookup that fails
+  /// only leaves the upload to the next backfill.
   Future<void> _queueIfNewlyEligible(String mediaId) async {
-    final item = await _media.getMediaById(mediaId);
-    if (item == null || item.owners.isNotEmpty) return;
-    if (item.remoteUploadedAt != null) return;
-    final origin = item.originDeviceId;
-    if (origin != null && origin != await _deviceId()) return;
-    _enqueueUpload(mediaId);
+    try {
+      if (await _media.isUploadCandidate(mediaId)) _enqueueUpload(mediaId);
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not check whether cover $mediaId needs uploading',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   Future<String> _importKept(AssetInfo asset) async {
