@@ -169,7 +169,8 @@ Dives imported from a file and later downloaded from the same computer can
 carry the file import as a second source. Files exported by older versions
 recorded the bottom time as the dive time, so such a source shows up as
 **Conflicting sources**. Under the **Sources** chip, the toolbar button
-**Remove redundant file sources** removes every such source in one go, but only
+**Remove redundant file sources** removes every such source in one go,
+including an exact copy of the download that raises no finding at all, but only
 when the same dive keeps a downloaded recording of the same computer model and
 the file source has no profile, cylinder, pressure series, event or gas switch
 of its own. A serial number only the file source knows moves to the downloaded

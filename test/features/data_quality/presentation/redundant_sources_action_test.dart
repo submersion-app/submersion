@@ -167,9 +167,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the button shows only under Sources with a source conflict', (
-    tester,
-  ) async {
+  testWidgets('the button shows only under Sources', (tester) async {
     await tester.pumpWidget(
       await _page(_FakeFindingsRepository([_conflict('file'), _gap()])),
     );

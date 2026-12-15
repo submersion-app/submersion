@@ -649,7 +649,7 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
               identityOf: (id) => _identityOf?.call(id),
             ),
           if (_chip == QualityChip.sources)
-            ?removeRedundantSourcesButton(context, ref, shown: shown),
+            removeRedundantSourcesButton(context, ref, shown: shown),
           if (_scanProgress == null)
             IconButton(
               icon: const Icon(Icons.radar),

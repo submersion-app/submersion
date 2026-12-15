@@ -103,15 +103,48 @@ class RedundantFileSourceService {
         f,
   ];
 
-  /// The sources among [candidates] the cleanup may remove.
+  /// Every non-primary source without raw data, as (dive, source), on a
+  /// dive of [diverId] (every dive when null) that also holds a source with
+  /// raw data: the sources the cleanup could find redundant, whether or not
+  /// a finding names them. An identical copy of a download raises no
+  /// Conflicting sources finding (the detector reports one recording once),
+  /// so the findings alone would leave it behind. Only ids are read.
+  Future<List<(String, String)>> fileSourcesBesideDownloads({
+    String? diverId,
+  }) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT s.dive_id AS dive_id, s.id AS source_id '
+          'FROM dive_data_sources s JOIN dives d ON d.id = s.dive_id '
+          'WHERE s.is_primary = 0 AND s.raw_data IS NULL '
+          '${diverId == null ? '' : 'AND d.diver_id = ?1 '}'
+          'AND EXISTS (SELECT 1 FROM dive_data_sources o '
+          'WHERE o.dive_id = s.dive_id AND o.id <> s.id '
+          'AND o.raw_data IS NOT NULL)',
+          variables: [if (diverId != null) Variable.withString(diverId)],
+          readsFrom: {_db.diveDataSources, _db.dives},
+        )
+        .get();
+    return [
+      for (final r in rows)
+        (r.read<String>('dive_id'), r.read<String>('source_id')),
+    ];
+  }
+
+  /// The sources among [candidates], and among [others] (dive, source) pairs
+  /// no finding names, that the cleanup may remove.
   Future<List<RedundantFileSource>> previewAll(
-    Iterable<QualityFinding> candidates,
-  ) async {
+    Iterable<QualityFinding> candidates, {
+    Iterable<(String, String)> others = const [],
+  }) async {
     final bySource = <(String, String), List<String>>{};
     for (final f in candidates) {
       final sourceId = f.params['sourceId'];
       if (sourceId is! String) continue;
       (bySource[(f.diveId, sourceId)] ??= []).add(f.id);
+    }
+    for (final key in others) {
+      bySource[key] ??= [];
     }
     final out = <RedundantFileSource>[];
     final diveIds = {for (final key in bySource.keys) key.$1};

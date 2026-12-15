@@ -10,6 +10,7 @@ import 'package:submersion/features/data_quality/domain/entities/quality_finding
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -23,14 +24,15 @@ RedundantFileSourceService redundantFileSourceServiceFor(WidgetRef ref) =>
       findings: ref.read(qualityFindingsRepositoryProvider),
     );
 
-/// The toolbar button, or null when [shown] holds no Conflicting sources
-/// finding that names a non-primary source.
-Widget? removeRedundantSourcesButton(
+/// The toolbar button. It shows on the Sources chip even with no
+/// Conflicting sources finding: a file source that is an identical copy of
+/// a download raises none (the detector reports one recording once), and
+/// the run looks through the diver's whole library for such sources.
+Widget removeRedundantSourcesButton(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
 }) {
-  if (RedundantFileSourceService.candidatesIn(shown).isEmpty) return null;
   return IconButton(
     key: removeRedundantSourcesKey,
     icon: const Icon(Icons.layers_clear_outlined),
@@ -39,8 +41,8 @@ Widget? removeRedundantSourcesButton(
   );
 }
 
-/// Finds the file sources among [shown] that only repeat a downloaded
-/// recording, confirms their count, removes them in one change log
+/// Finds the file sources among [shown], and the rest of the diver's
+/// library, that only repeat a downloaded recording, confirms their count, removes them in one change log
 /// operation and offers one Undo for the whole batch.
 Future<void> runRemoveRedundantSources(
   BuildContext context,
@@ -73,8 +75,10 @@ Future<void> _runRemoveRedundantSources(
   final service = redundantFileSourceServiceFor(ref);
   final List<RedundantFileSource> preview;
   try {
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     preview = await service.previewAll(
       RedundantFileSourceService.candidatesIn(shown),
+      others: await service.fileSourcesBesideDownloads(diverId: diverId),
     );
   } catch (e) {
     _failed(messenger, l10n, e);

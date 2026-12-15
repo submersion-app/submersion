@@ -399,6 +399,55 @@ void main() {
     },
   );
 
+  // The detector reports an identical copy of a recording once, so a file
+  // source that exactly repeats the download raises no finding at all.
+  test('a file source no finding names is found through the library', () async {
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertProfile('dl');
+    await insertSource('copy');
+
+    final others = await service.fileSourcesBesideDownloads();
+    expect(others, [('dive-1', 'copy')]);
+    final found = await service.previewAll(const [], others: others);
+    expect(found.single.sourceId, 'copy');
+    expect(found.single.findingIds, isEmpty);
+
+    final result = await service.removeAll(found);
+    expect(result.removed, 1);
+    expect(await sourceIds(), {'dl'});
+  });
+
+  test('the library search keeps to the diver and to dives with a '
+      'download', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion(
+            id: const Value('diver-a'),
+            name: const Value('A'),
+            createdAt: Value(baseTime),
+            updatedAt: Value(baseTime),
+          ),
+        );
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      const DivesCompanion(diverId: Value('diver-a')),
+    );
+    await insertDive('dive-2');
+    await insertSource('dl', isPrimary: true, raw: true);
+    await insertSource('copy');
+    // A dive with only file sources has no download to keep.
+    await insertSource('lone-a', diveId: 'dive-2', isPrimary: true);
+    await insertSource('lone-b', diveId: 'dive-2');
+
+    expect(await service.fileSourcesBesideDownloads(diverId: 'diver-a'), [
+      ('dive-1', 'copy'),
+    ]);
+    expect(
+      await service.fileSourcesBesideDownloads(diverId: 'diver-b'),
+      isEmpty,
+    );
+  });
+
   test('only open source conflict findings are candidates', () {
     QualityFinding f(String detector, QualityStatus status) => QualityFinding(
       id: '$detector-$status',
