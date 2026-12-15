@@ -147,7 +147,7 @@ mixin _SpeciesDetailPageLayout
         (ref.watch(speciesTagCandidatesProvider(speciesId)).value ?? const [])
             .isNotEmpty;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(Radii.r16),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: _heroMaxHeight),
         child: AspectRatio(
@@ -193,8 +193,8 @@ mixin _SpeciesDetailPageLayout
                   ),
                 ),
               PositionedDirectional(
-                top: 8,
-                end: 8,
+                top: Spacing.s8,
+                end: Spacing.s8,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: Theme.of(

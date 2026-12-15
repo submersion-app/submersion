@@ -85,12 +85,19 @@ does that) titled "Choose a cover":
 
 ### Cloud copies
 
-`MediaRepository._uploadEligible` (and the matching backfill count) accepts a
-photo that is the live cover of a species (a `species_covers` row naming it
-with a non-null media id), in addition to logbook-linked media. The origin
-device rule and the photo or video source rules stay as they are. Only
-photos that are covers become eligible; a merely tagged unplaced photo does
-not.
+`MediaRepository._uploadEligible` (and so the backfill and its progress
+count) accepts a photo that is the live cover of a species, in addition to
+logbook-linked media. Live means as the gallery shows it: a
+`species_covers` row names the photo and the photo still carries that
+species' tag. Videos are never uploaded for being a cover. The origin
+device rule and the source rules stay as they are; a photo merely tagged
+and kept with no place is not uploaded.
+
+When a cover is chosen (from a tile or from outside), the adopter queues the
+photo at once if a backfill would upload it now
+(`MediaRepository.isUploadCandidate`, read against the attached store and
+its takeover rule as `MediaBackfillService` reads them), and only after the
+cover is written; an import made for a cover queues nothing by itself.
 
 ### Edge cases
 

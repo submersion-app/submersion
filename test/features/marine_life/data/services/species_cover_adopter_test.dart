@@ -43,10 +43,6 @@ class _Tagging extends SpeciesTaggingService {
 /// A media repository whose upload lookups fail.
 class _FailingLookups extends MediaRepository {
   @override
-  Future<MediaItem?> getMediaById(String id) =>
-      Future.error(StateError('lookup failed'));
-
-  @override
   Future<bool> isUploadCandidate(
     String mediaId, {
     String? storeId,

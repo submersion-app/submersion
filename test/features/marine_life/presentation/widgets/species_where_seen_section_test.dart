@@ -42,6 +42,7 @@ Future<void> _pump(
   List<SpeciesSitePin> pins, {
   bool publicOn = false,
   bool fail = false,
+  TextScaler? textScaler,
 }) async {
   await tester.pumpWidget(
     await speciesMapHarness(
@@ -51,8 +52,15 @@ Future<void> _pump(
           'manta',
         ).overrideWith((ref) async => fail ? throw StateError('db') : pins),
       ],
-      child: const SingleChildScrollView(
-        child: SpeciesWhereSeenSection(speciesId: 'manta'),
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: textScaler == null
+              ? MediaQuery.of(context)
+              : MediaQuery.of(context).copyWith(textScaler: textScaler),
+          child: const SingleChildScrollView(
+            child: SpeciesWhereSeenSection(speciesId: 'manta'),
+          ),
+        ),
       ),
     ),
   );
@@ -61,7 +69,32 @@ Future<void> _pump(
   await tester.pump(const Duration(seconds: 1));
 }
 
+/// Android 14's nonlinear font scaling at 200%: body text doubles, while
+/// sizes far above any text size are hardly enlarged.
+class _NonLinearDouble extends TextScaler {
+  const _NonLinearDouble();
+
+  @override
+  double scale(double fontSize) => fontSize < 100 ? fontSize * 2 : fontSize;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => 2;
+}
+
 void main() {
+  testWidgets('nonlinear text scaling stacks the button too', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester, const [], textScaler: const _NonLinearDouble());
+
+    expect(tester.takeException(), isNull);
+    final text = tester.getRect(find.text('Not logged at a mapped site yet.'));
+    final button = tester.getRect(find.text('Open full map'));
+    expect(button.top, greaterThanOrEqualTo(text.bottom));
+  });
+
   testWidgets('an ordinary phone keeps the button beside the sites', (
     tester,
   ) async {

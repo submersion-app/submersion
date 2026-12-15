@@ -58,14 +58,14 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
       key: const ValueKey('species_where_seen_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: Spacing.s24),
         Text(
           l10n.speciesMap_whereSeen_title,
           style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -77,7 +77,12 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                   child: _MiniMap(pins: pins),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.s16,
+                  Spacing.s12,
+                  Spacing.s8,
+                  Spacing.s8,
+                ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final sites = Text(
@@ -107,9 +112,14 @@ class SpeciesWhereSeenSection extends ConsumerWidget {
                     // A narrow card at a large text size has no room for
                     // both: the button goes below instead of squeezing the
                     // sites into a column of word fragments.
+                    // By the factor the body text grows: a nonlinear scaler
+                    // (Android 14) barely enlarges a "font size" of 260, so
+                    // scaling the width itself would never stack.
+                    final body = theme.textTheme.bodyMedium?.fontSize ?? 14;
+                    final factor =
+                        MediaQuery.textScalerOf(context).scale(body) / body;
                     final stacked =
-                        constraints.maxWidth <
-                        MediaQuery.textScalerOf(context).scale(_minRowWidth);
+                        constraints.maxWidth < _minRowWidth * factor;
                     return stacked
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
