@@ -67625,7 +67625,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_cover_chooserTitle => 'Choose a cover photo';
 
   @override
-  String get media_cover_chooserEmpty => 'Add photos to choose a cover photo';
+  String get media_cover_chooserEmpty =>
+      'Add photos or videos to choose a cover photo';
 
   @override
   String get media_cover_semanticLabel => 'Cover photo';

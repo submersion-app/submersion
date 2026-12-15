@@ -19766,7 +19766,7 @@
   "media_cover_remove": "Remover foto de capa",
   "media_cover_useAsCover": "Usar como foto de capa",
   "media_cover_chooserTitle": "Escolha uma foto de capa",
-  "media_cover_chooserEmpty": "Adicione fotos para escolher uma foto de capa",
+  "media_cover_chooserEmpty": "Adicione fotos ou vídeos para escolher uma foto de capa",
   "media_cover_semanticLabel": "Foto de capa",
   "equipment_photos_remove": "Remover",
   "equipment_photos_removeConfirmTitle": "Remover {count, plural, =1{{count} foto} other{{count} fotos}}?",

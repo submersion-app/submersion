@@ -210,7 +210,10 @@ void main() {
     testWidgets('no photos shows the empty state', (tester) async {
       await open(tester, const []);
       expect(find.text('Choose a cover photo'), findsOneWidget);
-      expect(find.text('Add photos to choose a cover photo'), findsOneWidget);
+      expect(
+        find.text('Add photos or videos to choose a cover photo'),
+        findsOneWidget,
+      );
     });
 
     // A failed read is not an empty site: telling the diver to add photos
@@ -220,7 +223,10 @@ void main() {
     ) async {
       await open(tester, const [], fails: true);
       expect(find.text('Error loading media'), findsOneWidget);
-      expect(find.text('Add photos to choose a cover photo'), findsNothing);
+      expect(
+        find.text('Add photos or videos to choose a cover photo'),
+        findsNothing,
+      );
     });
   });
 }

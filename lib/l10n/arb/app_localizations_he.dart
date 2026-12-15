@@ -67256,7 +67256,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_cover_chooserTitle => 'בחרו תמונת שער';
 
   @override
-  String get media_cover_chooserEmpty => 'הוסיפו תמונות כדי לבחור תמונת שער';
+  String get media_cover_chooserEmpty =>
+      'הוסיפו תמונות או סרטונים כדי לבחור תמונת שער';
 
   @override
   String get media_cover_semanticLabel => 'תמונת שער';

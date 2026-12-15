@@ -65848,7 +65848,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_cover_chooserTitle => 'カバー写真を選択してください';
 
   @override
-  String get media_cover_chooserEmpty => '写真を追加するとカバー写真を選べます';
+  String get media_cover_chooserEmpty => '写真や動画を追加するとカバー写真を選べます';
 
   @override
   String get media_cover_semanticLabel => 'カバー写真';

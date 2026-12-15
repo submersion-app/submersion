@@ -19766,7 +19766,7 @@
   "media_cover_remove": "Quitar foto de portada",
   "media_cover_useAsCover": "Usar como foto de portada",
   "media_cover_chooserTitle": "Elige una foto de portada",
-  "media_cover_chooserEmpty": "Añade fotos para elegir una foto de portada",
+  "media_cover_chooserEmpty": "Añade fotos o vídeos para elegir una foto de portada",
   "media_cover_semanticLabel": "Foto de portada",
   "equipment_photos_remove": "Quitar",
   "equipment_photos_removeConfirmTitle": "¿Quitar {count, plural, =1{{count} foto} other{{count} fotos}}?",

@@ -68270,7 +68270,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Voeg foto\'s toe om een omslagfoto te kiezen';
+      'Voeg foto\'s of video\'s toe om een omslagfoto te kiezen';
 
   @override
   String get media_cover_semanticLabel => 'Omslagfoto';

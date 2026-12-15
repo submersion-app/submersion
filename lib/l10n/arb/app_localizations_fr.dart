@@ -68820,7 +68820,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Ajoutez des photos pour choisir une photo de couverture';
+      'Ajoutez des photos ou des vidéos pour choisir une photo de couverture';
 
   @override
   String get media_cover_semanticLabel => 'Photo de couverture';

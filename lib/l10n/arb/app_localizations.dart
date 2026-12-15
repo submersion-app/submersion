@@ -106864,7 +106864,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_cover_chooserEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Add photos to choose a cover photo'**
+  /// **'Add photos or videos to choose a cover photo'**
   String get media_cover_chooserEmpty;
 
   /// No description provided for @media_cover_semanticLabel.

@@ -64467,7 +64467,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_cover_chooserTitle => '选择一张封面照片';
 
   @override
-  String get media_cover_chooserEmpty => '添加照片后即可选择封面照片';
+  String get media_cover_chooserEmpty => '添加照片或视频后即可选择封面照片';
 
   @override
   String get media_cover_semanticLabel => '封面照片';

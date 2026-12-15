@@ -68544,7 +68544,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Füge Fotos hinzu, um ein Titelfoto zu wählen';
+      'Füge Fotos oder Videos hinzu, um ein Titelfoto zu wählen';
 
   @override
   String get media_cover_semanticLabel => 'Titelfoto';

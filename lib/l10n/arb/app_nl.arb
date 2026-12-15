@@ -19766,7 +19766,7 @@
   "media_cover_remove": "Omslagfoto verwijderen",
   "media_cover_useAsCover": "Als omslagfoto gebruiken",
   "media_cover_chooserTitle": "Kies een omslagfoto",
-  "media_cover_chooserEmpty": "Voeg foto's toe om een omslagfoto te kiezen",
+  "media_cover_chooserEmpty": "Voeg foto's of video's toe om een omslagfoto te kiezen",
   "media_cover_semanticLabel": "Omslagfoto",
   "equipment_photos_remove": "Verwijderen",
   "equipment_photos_removeConfirmTitle": "{count, plural, =1{{count} foto} other{{count} foto's}} verwijderen?",

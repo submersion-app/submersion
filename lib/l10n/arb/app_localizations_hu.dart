@@ -68276,7 +68276,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_cover_chooserEmpty =>
-      'Adj hozzá fotókat a borítófotó kiválasztásához';
+      'Adj hozzá fotókat vagy videókat a borítófotó kiválasztásához';
 
   @override
   String get media_cover_semanticLabel => 'Borítófotó';
