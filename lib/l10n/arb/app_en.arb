@@ -36032,6 +36032,8 @@
   "@speciesReview_resultSplit": {"description": "A species whose photos got different answers: tagged on some.", "placeholders": {"tagged": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_yesToAll": "Yes to all",
   "speciesReview_yesToAllDives": "Yes to all dives",
+  "speciesReview_noToAll": "No to all",
+  "@speciesReview_noToAll": {"description": "The Suggested section's button that dismisses every suggestion not yet answered, held until Save."},
   "speciesReview_more": "+{count}",
   "@speciesReview_more": {"description": "The tile at the end of a crop strip; its label reads the full count.", "placeholders": {"count": {"type": "int"}}},
   "speciesReview_moreLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",

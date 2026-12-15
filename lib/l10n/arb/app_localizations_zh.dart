@@ -56560,6 +56560,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_yesToAllDives => '所有潜水全部是';
 
   @override
+  String get speciesReview_noToAll => '全部否';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }

@@ -17521,6 +17521,7 @@
   "speciesReview_resultSplit": "מתויג ב-{tagged} מתוך {total}",
   "speciesReview_yesToAll": "כן לכולם",
   "speciesReview_yesToAllDives": "כן לכל הצלילות",
+  "speciesReview_noToAll": "לא לכולם",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{עוד תמונה אחת} other{עוד {count} תמונות}}",
   "speciesReview_photoOf": "{name}, תמונה {index} מתוך {total}",

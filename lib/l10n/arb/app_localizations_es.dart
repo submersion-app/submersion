@@ -60391,6 +60391,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get speciesReview_yesToAllDives => 'Sí en todas las inmersiones';
 
   @override
+  String get speciesReview_noToAll => 'No a todas';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }

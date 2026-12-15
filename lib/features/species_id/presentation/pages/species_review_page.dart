@@ -9,6 +9,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_section_heading.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -152,15 +153,8 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
   List<Widget> _group(BuildContext context, ReviewGroup group) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    Widget section(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s16,
-        Spacing.s16,
-        Spacing.s4,
-      ),
-      child: Text(text, style: theme.textTheme.titleSmall),
-    );
+    final id = reviewGroupId(group);
+    final suggestedSettled = group.suggested.every(_edits.value.isRowSettled);
     return [
       if (widget.scope is LogReviewScope)
         Padding(
@@ -178,35 +172,18 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       if (group.tagged.isNotEmpty) ...[
         // Yes to all belongs to its section, so it sits in the section's
         // heading rather than after a list of any length (issue #5127).
-        Padding(
-          key: ValueKey(
-            'species_review_tagged_heading_${reviewGroupId(group)}',
-          ),
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            Spacing.s16,
-            Spacing.s8,
-            Spacing.s8,
-            0,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.speciesReview_tagged,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              TextButton(
-                key: ValueKey(
-                  'species_review_confirm_all_${reviewGroupId(group)}',
-                ),
-                onPressed: group.tagged.every(_edits.value.isRowSettled)
-                    ? null
-                    : () => _confirm(group.tagged),
-                child: Text(l10n.speciesReview_yesToAll),
-              ),
-            ],
-          ),
+        SpeciesReviewSectionHeading(
+          key: ValueKey('species_review_tagged_heading_$id'),
+          title: l10n.speciesReview_tagged,
+          actions: [
+            TextButton(
+              key: ValueKey('species_review_confirm_all_$id'),
+              onPressed: group.tagged.every(_edits.value.isRowSettled)
+                  ? null
+                  : () => _decide(group.tagged, keep: true),
+              child: Text(l10n.speciesReview_yesToAll),
+            ),
+          ],
         ),
         // The rules order the tags by their stored English names; list them
         // by the names shown (issue #656).
@@ -217,17 +194,40 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           _row(group, row),
       ],
       if (group.suggested.isNotEmpty) ...[
-        section(l10n.speciesReview_suggested),
+        // Once the app's tags are confirmed, the suggestions left keep the
+        // dive on the review list: they are answered at once too (issue
+        // #5762). No only dismisses; a row already answered keeps its answer.
+        SpeciesReviewSectionHeading(
+          key: ValueKey('species_review_suggested_heading_$id'),
+          title: l10n.speciesReview_suggested,
+          actions: [
+            TextButton(
+              key: ValueKey('species_review_add_all_$id'),
+              onPressed: suggestedSettled
+                  ? null
+                  : () => _decide(group.suggested, keep: true),
+              child: Text(l10n.speciesReview_yesToAll),
+            ),
+            TextButton(
+              key: ValueKey('species_review_dismiss_all_$id'),
+              onPressed: suggestedSettled
+                  ? null
+                  : () => _decide(group.suggested, keep: false),
+              child: Text(l10n.speciesReview_noToAll),
+            ),
+          ],
+        ),
         for (final row in group.suggested) _row(group, row),
       ],
     ];
   }
 
-  /// Says Yes to every row in [rows], held until Save like any decision.
-  void _confirm(Iterable<ReviewRow> rows) {
+  /// Says Yes ([keep]) or No to every row in [rows] not yet answered, held
+  /// until Save like any decision.
+  void _decide(Iterable<ReviewRow> rows, {required bool keep}) {
     var edits = _edits.value;
     for (final row in rows) {
-      edits = edits.decideRow(row, keep: true);
+      edits = edits.decideRow(row, keep: keep);
     }
     _edits.value = edits;
   }
@@ -266,7 +266,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             key: const ValueKey('species_review_confirm_all_dives'),
             onPressed: rows.every(_edits.value.isRowSettled)
                 ? null
-                : () => _confirm(rows),
+                : () => _decide(rows, keep: true),
             child: Text(l10n.speciesReview_yesToAllDives),
           ),
         ],

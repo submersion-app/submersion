@@ -17521,6 +17521,7 @@
   "speciesReview_resultSplit": "Getagd op {tagged} van de {total} foto's",
   "speciesReview_yesToAll": "Ja voor alle",
   "speciesReview_yesToAllDives": "Ja voor alle duiken",
+  "speciesReview_noToAll": "Nee voor alle",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{nog 1 foto} other{nog {count} foto's}}",
   "speciesReview_photoOf": "{name}, foto {index} van {total}",

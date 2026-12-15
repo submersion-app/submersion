@@ -60318,6 +60318,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesReview_yesToAllDives => 'Sim em todos os mergulhos';
 
   @override
+  String get speciesReview_noToAll => 'Não para todas';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }

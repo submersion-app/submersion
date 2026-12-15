@@ -17698,6 +17698,7 @@
   "speciesReview_resultSplit": "Auf {tagged} von {total} Fotos markiert",
   "speciesReview_yesToAll": "Ja zu allen",
   "speciesReview_yesToAllDives": "Ja zu allen Tauchgängen",
+  "speciesReview_noToAll": "Nein zu allen",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{1 weiteres Foto} other{{count} weitere Fotos}}",
   "speciesReview_photoOf": "{name}, Foto {index} von {total}",

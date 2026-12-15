@@ -17521,6 +17521,7 @@
   "speciesReview_resultSplit": "موسوم في {tagged} من {total}",
   "speciesReview_yesToAll": "نعم للكل",
   "speciesReview_yesToAllDives": "نعم لكل الغطسات",
+  "speciesReview_noToAll": "لا للكل",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{صورة واحدة أخرى} two{صورتان أخريان} few{{count} صور أخرى} many{{count} صورة أخرى} other{{count} صورة أخرى}}",
   "speciesReview_photoOf": "{name}، الصورة {index} من {total}",

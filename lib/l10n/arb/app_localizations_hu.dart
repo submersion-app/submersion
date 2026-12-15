@@ -59993,6 +59993,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_yesToAllDives => 'Igen minden merülésre';
 
   @override
+  String get speciesReview_noToAll => 'Nem mindre';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }

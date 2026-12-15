@@ -93977,6 +93977,12 @@ abstract class AppLocalizations {
   /// **'Yes to all dives'**
   String get speciesReview_yesToAllDives;
 
+  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all'**
+  String get speciesReview_noToAll;
+
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
   /// In en, this message translates to:

@@ -17521,6 +17521,7 @@
   "speciesReview_resultSplit": "Etiquetada en {tagged} de {total} fotos",
   "speciesReview_yesToAll": "Sí a todas",
   "speciesReview_yesToAllDives": "Sí en todas las inmersiones",
+  "speciesReview_noToAll": "No a todas",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{1 foto más} other{{count} fotos más}}",
   "speciesReview_photoOf": "{name}, foto {index} de {total}",

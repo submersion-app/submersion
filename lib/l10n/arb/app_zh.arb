@@ -17521,6 +17521,7 @@
   "speciesReview_resultSplit": "已在 {total} 张中的 {tagged} 张上标记",
   "speciesReview_yesToAll": "全部是",
   "speciesReview_yesToAllDives": "所有潜水全部是",
+  "speciesReview_noToAll": "全部否",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{还有 1 张照片} other{还有 {count} 张照片}}",
   "speciesReview_photoOf": "{name}，第 {index} 张，共 {total} 张",

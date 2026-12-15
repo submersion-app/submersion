@@ -57831,6 +57831,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_yesToAllDives => 'すべてのダイブではい';
 
   @override
+  String get speciesReview_noToAll => 'すべていいえ';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }

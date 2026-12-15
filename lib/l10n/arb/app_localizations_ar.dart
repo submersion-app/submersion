@@ -61291,6 +61291,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_yesToAllDives => 'نعم لكل الغطسات';
 
   @override
+  String get speciesReview_noToAll => 'لا للكل';
+
+  @override
   String speciesReview_more(int count) {
     return '+$count';
   }
