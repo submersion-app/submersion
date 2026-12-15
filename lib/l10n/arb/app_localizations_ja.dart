@@ -20033,6 +20033,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'アプリに任せる';
 
   @override
+  String get marineLife_coverSheet_videoNotCover => '写真を選んでください。動画は表紙にできません';
+
+  @override
   String get marineLife_speciesDetail_removeCover => '表紙を外す';
 
   @override

@@ -20799,6 +20799,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'Deixar o app escolher';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Escolha uma foto: um vídeo não pode ser a capa';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Remover capa';
 
   @override

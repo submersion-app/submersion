@@ -20771,6 +20771,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'Die App wählen lassen';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Wähle ein Foto: Ein Video kann kein Titelbild sein';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Titelbild entfernen';
 
   @override

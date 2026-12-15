@@ -2322,10 +2322,13 @@ class MediaRepository {
   /// Whether the row is the cover a diver chose for a species (issue
   /// #5771). A cover may be kept with no place, and is still uploaded so it
   /// reaches the diver's other devices; a cleared cover names no media.
+  ///
+  /// Not correlated: species_covers has no index on media_id, and SQLite
+  /// builds this set once rather than scanning the covers per media row.
   static Expression<bool> isSpeciesCover($MediaTable m) =>
       CustomExpression<bool>(
-        'EXISTS (SELECT 1 FROM species_covers sc '
-        'WHERE sc.media_id = "${m.aliasedName}".id)',
+        '"${m.aliasedName}".id IN (SELECT media_id FROM species_covers '
+        'WHERE media_id IS NOT NULL)',
       );
 
   /// Splits the media of dying owners of [kind] (orphan-prevention spec

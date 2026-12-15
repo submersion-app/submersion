@@ -20791,6 +20791,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'Que elija la app';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Elige una foto: un vídeo no puede ser la portada';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Quitar portada';
 
   @override

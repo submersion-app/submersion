@@ -20730,6 +20730,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'Az alkalmazás válasszon';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Válassz fotót: videó nem lehet borító';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Borító eltávolítása';
 
   @override

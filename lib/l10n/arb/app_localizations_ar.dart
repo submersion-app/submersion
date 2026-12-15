@@ -21144,6 +21144,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'دع التطبيق يختار';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'اختر صورة: لا يمكن أن يكون الفيديو غلافًا';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'إزالة الغلاف';
 
   @override

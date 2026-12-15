@@ -19760,6 +19760,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_coverSheet_automatic => '由应用选择';
 
   @override
+  String get marineLife_coverSheet_videoNotCover => '请选择照片：视频不能作为封面';
+
+  @override
   String get marineLife_speciesDetail_removeCover => '移除封面';
 
   @override

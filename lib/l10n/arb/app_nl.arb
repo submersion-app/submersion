@@ -6193,6 +6193,7 @@
   "marineLife_coverSheet_title": "Kies een omslag",
   "marineLife_coverSheet_fromOutside": "Uit je foto's of bestanden",
   "marineLife_coverSheet_automatic": "Laat de app kiezen",
+  "marineLife_coverSheet_videoNotCover": "Kies een foto: een video kan geen omslag zijn",
   "marineLife_speciesDetail_removeCover": "Omslag verwijderen",
   "marineLife_speciesDetail_cover": "Omslag",
   "marineLife_speciesDetail_findPhotos": "Foto's zoeken",

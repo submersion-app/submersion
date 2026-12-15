@@ -32780,6 +32780,12 @@ abstract class AppLocalizations {
   /// **'Let the app choose'**
   String get marineLife_coverSheet_automatic;
 
+  /// No description provided for @marineLife_coverSheet_videoNotCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo: a video can\'t be a cover'**
+  String get marineLife_coverSheet_videoNotCover;
+
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
   /// In en, this message translates to:

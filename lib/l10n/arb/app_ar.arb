@@ -6193,6 +6193,7 @@
   "marineLife_coverSheet_title": "اختيار غلاف",
   "marineLife_coverSheet_fromOutside": "من صورك أو ملفاتك",
   "marineLife_coverSheet_automatic": "دع التطبيق يختار",
+  "marineLife_coverSheet_videoNotCover": "اختر صورة: لا يمكن أن يكون الفيديو غلافًا",
   "marineLife_speciesDetail_removeCover": "إزالة الغلاف",
   "marineLife_speciesDetail_cover": "الغلاف",
   "marineLife_speciesDetail_findPhotos": "البحث عن صور",

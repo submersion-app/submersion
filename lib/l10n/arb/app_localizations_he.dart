@@ -20353,6 +20353,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'לתת לאפליקציה לבחור';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'יש לבחור תמונה: סרטון לא יכול להיות תמונת שער';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'הסרת תמונת שער';
 
   @override

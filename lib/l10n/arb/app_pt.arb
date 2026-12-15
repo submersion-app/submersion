@@ -6193,6 +6193,7 @@
   "marineLife_coverSheet_title": "Escolha uma capa",
   "marineLife_coverSheet_fromOutside": "Das suas fotos ou arquivos",
   "marineLife_coverSheet_automatic": "Deixar o app escolher",
+  "marineLife_coverSheet_videoNotCover": "Escolha uma foto: um vídeo não pode ser a capa",
   "marineLife_speciesDetail_removeCover": "Remover capa",
   "marineLife_speciesDetail_cover": "Capa",
   "marineLife_speciesDetail_findPhotos": "Encontrar fotos",

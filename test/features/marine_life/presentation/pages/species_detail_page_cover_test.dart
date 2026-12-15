@@ -148,6 +148,18 @@ void main() {
     expect(adopter.adopted, ['a1']);
   });
 
+  testWidgets('a pick of only videos says a cover must be a photo', (
+    tester,
+  ) async {
+    await pump(tester, picks: [_asset('clip', video: true)]);
+    await choose(
+      tester,
+      find.byKey(const ValueKey('species_cover_sheet_outside')),
+    );
+    expect(adopter.adopted, isEmpty);
+    expect(find.text("Pick a photo: a video can't be a cover"), findsOneWidget);
+  });
+
   testWidgets('a cancelled pick changes nothing', (tester) async {
     await pump(tester);
     await choose(

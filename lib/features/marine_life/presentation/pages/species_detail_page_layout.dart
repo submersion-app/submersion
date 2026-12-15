@@ -253,7 +253,18 @@ mixin _SpeciesDetailPageLayout
         final picks = await ref.read(speciesCoverPickerProvider)(context);
         // The picker takes several; the first photo is the cover.
         final asset = picks?.where((a) => !a.isVideo).firstOrNull;
-        if (asset == null || !mounted) return;
+        if (!mounted) return;
+        if (asset == null) {
+          // Only videos picked: say why the cover stays as it was.
+          if (picks != null && picks.isNotEmpty) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.marineLife_coverSheet_videoNotCover),
+              ),
+            );
+          }
+          return;
+        }
         await saveWithFeedback(
           context,
           () => adopter.adopt(

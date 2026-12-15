@@ -5911,6 +5911,7 @@
   "marineLife_coverSheet_title": "Scegli una copertina",
   "marineLife_coverSheet_fromOutside": "Dalle tue foto o dai tuoi file",
   "marineLife_coverSheet_automatic": "Lascia scegliere all'app",
+  "marineLife_coverSheet_videoNotCover": "Scegli una foto: un video non può essere la copertina",
   "marineLife_speciesDetail_removeCover": "Rimuovi copertina",
   "marineLife_speciesDetail_cover": "Copertina",
   "marineLife_speciesDetail_findPhotos": "Trova foto",

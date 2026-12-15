@@ -5911,6 +5911,7 @@
   "marineLife_coverSheet_title": "בחירת תמונת שער",
   "marineLife_coverSheet_fromOutside": "מהתמונות או מהקבצים שלך",
   "marineLife_coverSheet_automatic": "לתת לאפליקציה לבחור",
+  "marineLife_coverSheet_videoNotCover": "יש לבחור תמונה: סרטון לא יכול להיות תמונת שער",
   "marineLife_speciesDetail_removeCover": "הסרת תמונת שער",
   "marineLife_speciesDetail_cover": "תמונת שער",
   "marineLife_speciesDetail_findPhotos": "חיפוש תמונות",

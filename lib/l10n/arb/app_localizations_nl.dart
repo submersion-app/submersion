@@ -20676,6 +20676,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_coverSheet_automatic => 'Laat de app kiezen';
 
   @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Kies een foto: een video kan geen omslag zijn';
+
+  @override
   String get marineLife_speciesDetail_removeCover => 'Omslag verwijderen';
 
   @override
