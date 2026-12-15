@@ -258,4 +258,43 @@ void main() {
       hasLength(4),
     );
   });
+
+  test('end records pointing outside the file are refused', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: files,
+      header: header(),
+      key: key,
+    );
+    // A ZIP64 locator before the end record, naming a record far past the
+    // end of the file.
+    final eocd = zip.length - 22;
+    final locator = ByteData(20)
+      ..setUint32(0, 0x07064b50, Endian.little)
+      ..setUint32(8, 0x7FFFFFFF, Endian.little);
+    final broken = Uint8List.fromList([
+      ...zip.sublist(0, eocd),
+      ...locator.buffer.asUint8List(),
+      ...zip.sublist(eocd),
+    ]);
+
+    await expectLater(LibraryBackupArchive.read(broken), refused('notABackup'));
+  });
+
+  test('a member whose deflate data is corrupt is refused', () async {
+    final zip = await LibraryBackupArchive.build(
+      files: big,
+      header: header(),
+      key: key,
+    );
+    final listed = ZipDirectory()..read(InputMemoryStream(zip));
+    final entry = listed.fileHeaders.firstWhere(
+      (h) => h.filename == 'sites/site-big.json',
+    );
+    // The member's data starts after its 30-byte local header and name
+    // (ZipEncoder writes no extra field).
+    final at = entry.localHeaderOffset + 30 + entry.filename.length;
+    final broken = Uint8List.fromList(zip)..[at] = 0xFF;
+
+    await expectLater(LibraryBackupArchive.read(broken), refused('notABackup'));
+  });
 }
