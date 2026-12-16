@@ -1,3 +1,4 @@
+import 'dart:io' show FileSystemException;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -424,5 +425,46 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Adjust Photo'), findsNothing);
+  });
+
+  testWidgets('a picked file that cannot be read says so rather than '
+      'throwing', (tester) async {
+    Object? error;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              try {
+                await pickProfilePhoto(
+                  context: context,
+                  hasPhoto: false,
+                  allowContacts: false,
+                  pickFileOverride: () async =>
+                      throw const FileSystemException('cannot read'),
+                );
+              } catch (e) {
+                error = e;
+              }
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Choose from Files'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(error, isNull);
+    expect(
+      find.text('The photo could not be opened. Try another one.'),
+      findsOneWidget,
+    );
   });
 }

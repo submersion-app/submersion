@@ -144,6 +144,19 @@ void main() {
     expect(result.outcome, ImageEncodeOutcome.tooLarge);
   });
 
+  test('decoded pixels shorter than their dimensions are undecodable, not '
+      'a throw', () {
+    final short = _pixels(10, 10);
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: _heicHead(),
+        spec: ImageEncodeSpec.avatar,
+      ).withDecodedPixels((rgba: short.rgba, width: 20, height: 20)),
+    );
+
+    expect(result.outcome, ImageEncodeOutcome.undecodable);
+  });
+
   test('isIsoMediaImage spots the ftyp box and nothing else', () {
     expect(isIsoMediaImage(_heicHead()), isTrue);
     expect(isIsoMediaImage(_jpeg(4, 4)), isFalse);

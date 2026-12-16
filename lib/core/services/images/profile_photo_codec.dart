@@ -187,13 +187,22 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   final pixels = request.pixels;
   final img.Image? decoded;
   if (pixels != null) {
-    decoded = img.Image.fromBytes(
-      width: pixels.width,
-      height: pixels.height,
-      bytes: pixels.rgba.buffer,
-      bytesOffset: pixels.rgba.offsetInBytes,
-      numChannels: 4,
-    );
+    // A buffer shorter than its dimensions claim throws a RangeError here:
+    // reported like any unreadable source, never thrown out of the isolate.
+    try {
+      decoded = img.Image.fromBytes(
+        width: pixels.width,
+        height: pixels.height,
+        bytes: pixels.rgba.buffer,
+        bytesOffset: pixels.rgba.offsetInBytes,
+        numChannels: 4,
+      );
+    } catch (e) {
+      return ImageEncodeResult(
+        ImageEncodeOutcome.undecodable,
+        error: e.toString(),
+      );
+    }
   } else {
     // Any throw, not just an Exception: package:image's format probes read
     // past the end of a short buffer and throw RangeError, an Error, on

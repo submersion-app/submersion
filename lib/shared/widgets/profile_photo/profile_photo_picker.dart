@@ -112,10 +112,15 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
             ? null
             : (bytes: await file.readAsBytes(), name: file.name);
       }
-    } on PlatformException catch (e, stackTrace) {
+    } catch (e, stackTrace) {
       // A denied camera permission lands here (image_picker's
       // camera_access_denied, on iOS and on Android once the app declares
       // the CAMERA permission), as does a library file that cannot be read.
+      // A file from the browser can also fail to read as a
+      // FileSystemException or a copy-out error, which is reported the same.
+      if (e is! PlatformException && source != ProfilePhotoSource.files) {
+        rethrow;
+      }
       _log.error(
         'Could not pick a profile photo',
         error: e,
