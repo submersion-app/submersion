@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "date": "2026-12-16",
-  "captured_at": "2026-12-16T00:33:34Z",
+  "captured_at": "2026-12-16T15:29:43Z",
   "releases": [
     {
       "tag": "v1.8.8.10056",
@@ -10,7 +10,7 @@
       "assets": [
         {
           "name": "appcast.xml",
-          "downloads": 508
+          "downloads": 569
         },
         {
           "name": "checksums-sha256.txt",
@@ -26,11 +26,11 @@
         },
         {
           "name": "Submersion-v1.8.8.10056-Android.apk",
-          "downloads": 69
+          "downloads": 78
         },
         {
           "name": "Submersion-v1.8.8.10056-iOS.ipa",
-          "downloads": 1
+          "downloads": 2
         },
         {
           "name": "Submersion-v1.8.8.10056-Linux-amd64.deb",
@@ -38,15 +38,15 @@
         },
         {
           "name": "Submersion-v1.8.8.10056-Linux-x86_64.rpm",
-          "downloads": 1
+          "downloads": 3
         },
         {
           "name": "Submersion-v1.8.8.10056-Linux.tar.gz",
-          "downloads": 13
+          "downloads": 14
         },
         {
           "name": "Submersion-v1.8.8.10056-macOS.dmg",
-          "downloads": 97
+          "downloads": 102
         },
         {
           "name": "Submersion-v1.8.8.10056-Web.zip",
@@ -54,7 +54,7 @@
         },
         {
           "name": "Submersion-v1.8.8.10056-Windows-Setup.exe",
-          "downloads": 72
+          "downloads": 77
         }
       ]
     },
@@ -85,7 +85,7 @@
         },
         {
           "name": "Submersion-v1.8.7.9898-iOS.ipa",
-          "downloads": 2
+          "downloads": 3
         },
         {
           "name": "Submersion-v1.8.7.9898-Linux-amd64.deb",
@@ -285,7 +285,7 @@
       "assets": [
         {
           "name": "demo-manifest.json",
-          "downloads": 807
+          "downloads": 887
         },
         {
           "name": "submersion-demo-s318.zip",
@@ -297,11 +297,11 @@
         },
         {
           "name": "submersion-demo-s327.zip",
-          "downloads": 3451
+          "downloads": 3452
         },
         {
           "name": "submersion-demo-s437.zip",
-          "downloads": 367
+          "downloads": 379
         }
       ]
     },
