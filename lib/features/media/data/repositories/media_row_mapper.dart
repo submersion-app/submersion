@@ -29,6 +29,12 @@ String enrichmentJoinSql({String m = 'media', String e = 'e'}) =>
     '$e.dive_id = (${firstDiveLinkSql.replaceAll('__m__', m)}) AND '
     '${_newestOfItsDiveSql(e)}';
 
+/// The Drift condition holding when the joined `media_enrichment` row is
+/// the newest of its photo and dive (see [_newestOfItsDiveSql]), for a read
+/// that joins enrichment on its own dive expression.
+Expression<bool> enrichmentIsNewestOfItsDive() =>
+    CustomExpression<bool>(_newestOfItsDiveSql('media_enrichment'));
+
 /// SQL holding when the enrichment row [e] is the newest of its photo and
 /// dive, the one reads show (issue #5787). media_id is not unique: two
 /// devices that each enrich a synced photo before seeing the other's row
@@ -50,7 +56,7 @@ const firstDiveLinkSql =
 Expression<bool> enrichmentJoinOn(AppDatabase db, {String? diveId}) {
   final byMedia =
       db.mediaEnrichment.mediaId.equalsExp(db.media.id) &
-      CustomExpression<bool>(_newestOfItsDiveSql('media_enrichment'));
+      enrichmentIsNewestOfItsDive();
   if (diveId != null) return byMedia & db.mediaEnrichment.diveId.equals(diveId);
   return byMedia &
       CustomExpression<bool>(

@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/outing_cover_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'species_photo_fixtures.dart';
@@ -16,6 +18,7 @@ import 'species_photo_fixtures.dart';
 void main() {
   late AppDatabase db;
   late MediaRepository media;
+  final links = MediaOwnerLinkRepository();
 
   Future<void> enrichment(
     String id, {
@@ -118,6 +121,39 @@ void main() {
 
       expect((await media.getMediaById('p1'))!.enrichment?.depthMeters, 20);
       expect(await rowsFor('p1'), 2);
+    });
+
+    test('for another dive the photo is on, adds a row and keeps the '
+        'first dive\'s', () async {
+      await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11));
+      await links.link('p1', const MediaOwnerRef(MediaOwnerKind.dive, 'd2'));
+
+      await media.saveEnrichment(value(25).copyWith(diveId: 'd2'));
+
+      final byDive = {
+        for (final r in await (db.select(
+          db.mediaEnrichment,
+        )..where((t) => t.mediaId.equals('p1'))).get())
+          r.diveId,
+      };
+      expect(byDive, {'d1', 'd2'});
+      expect((await media.getMediaById('p1'))!.enrichment?.depthMeters, 14);
+    });
+
+    test('for a dive the photo moved to, re-points the row of the dive it '
+        'left', () async {
+      await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11));
+      await links.link('p1', const MediaOwnerRef(MediaOwnerKind.dive, 'd2'));
+      await links.unlink('p1', const MediaOwnerRef(MediaOwnerKind.dive, 'd1'));
+
+      await media.saveEnrichment(value(25).copyWith(diveId: 'd2'));
+
+      final rows = await (db.select(
+        db.mediaEnrichment,
+      )..where((t) => t.mediaId.equals('p1'))).get();
+      expect(rows.where((r) => r.diveId == 'd2'), hasLength(1));
+      expect(rows, hasLength(2));
+      expect((await media.getMediaById('p1'))!.enrichment?.depthMeters, 25);
     });
 
     test('two at once for a photo with none leave one row', () async {

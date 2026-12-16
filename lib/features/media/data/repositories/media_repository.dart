@@ -1792,19 +1792,26 @@ class MediaRepository {
     final now = DateTime.now();
     final id = enrichment.id.isEmpty ? _uuid.v4() : enrichment.id;
 
-    // The row reads show for this dive, else the photo's newest: media_id
-    // is not unique (issue #5787), so a photo synced from two devices may
-    // have two.
-    final existing =
+    // The row reads show for this dive. Else a row of a dive the photo has
+    // left, re-pointed here; a row of another dive it is still on stays
+    // that dive's (issue #5787). media_id is not unique: a photo synced
+    // from two devices may have two rows for one dive.
+    final rows =
         await (_db.select(_db.mediaEnrichment)
               ..where((t) => t.mediaId.equals(enrichment.mediaId))
               ..orderBy([
-                (t) => OrderingTerm.desc(t.diveId.equals(enrichment.diveId)),
                 (t) => OrderingTerm.desc(t.createdAt),
                 (t) => OrderingTerm.desc(t.id),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
+              ]))
+            .get();
+    final linkedDives = rows.isEmpty
+        ? const <String>{}
+        : (await MediaOwnerLinkRepository().ownersOf(
+            enrichment.mediaId,
+          )).idsOf(MediaOwnerKind.dive).toSet();
+    final existing =
+        rows.where((r) => r.diveId == enrichment.diveId).firstOrNull ??
+        rows.where((r) => !linkedDives.contains(r.diveId)).firstOrNull;
 
     if (existing != null) {
       // Update existing enrichment

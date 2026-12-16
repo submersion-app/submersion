@@ -36,7 +36,10 @@ class DiveMediaBatchRepository {
               innerJoin(l, l.mediaId.equalsExp(db.media.id)),
               leftOuterJoin(
                 e,
-                e.mediaId.equalsExp(db.media.id) & e.diveId.equalsExp(l.diveId),
+                e.mediaId.equalsExp(db.media.id) &
+                    e.diveId.equalsExp(l.diveId) &
+                    // One row per photo and dive (issue #5787).
+                    enrichmentIsNewestOfItsDive(),
               ),
             ])
             // A missing file is not looked at: when the share listed it
