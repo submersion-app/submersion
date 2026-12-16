@@ -40,6 +40,12 @@ AndroidPlatformFile _androidPick(String name, String contentUri) =>
       'safHandle': {'uri': contentUri, 'access': 'readOnly'},
     });
 
+/// Each pick reports a path to its own file, so a test that expects the
+/// picks' own paths still checks the right files were passed through.
+void _expectNames(List<PlatformFile> picks, List<String> names) {
+  expect([for (final pick in picks) p.basename(pick.path!)], names);
+}
+
 /// A pick on a platform whose picker hands back the file itself.
 final _desktopPath = p.join(Directory.systemTemp.path, 'VID_1.mp4');
 
@@ -100,6 +106,10 @@ void main() {
         drive,
       ], link: link);
 
+      _expectNames(
+        [video, image, drive],
+        ['VID_1.mp4', 'IMG_2.jpg', 'clip.mp4'],
+      );
       expect(result.paths, [video.path, image.path, drive.path]);
       expect(result.assetIds, {video.path: '42', image.path: '43'});
       expect(result.alreadyLinked, 0);
@@ -120,6 +130,7 @@ void main() {
         alreadyLinkedIds: () async => {'42'},
       );
 
+      _expectNames([image], ['IMG_2.jpg']);
       expect(result.paths, [image.path]);
       expect(result.assetIds, {image.path: '43'});
       expect(result.alreadyLinked, 1);
