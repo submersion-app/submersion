@@ -119,7 +119,8 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
         );
       }
     }
-    if (path != null) await _process(path);
+    // The page may have closed while the file browser was open.
+    if (path != null && mounted) await _process(path);
   }
 
   Future<void> _process(String photoPath) async {
