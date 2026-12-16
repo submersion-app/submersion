@@ -109,6 +109,34 @@ void main() {
     expect(ops, hasLength(1));
   });
 
+  test('a photo synced with two depth rows is listed once and saves '
+      '(issue #5787)', () async {
+    for (final (id, at) in [('e1', 1000), ('e2', 2000)]) {
+      await db
+          .into(db.mediaEnrichment)
+          .insert(
+            MediaEnrichmentCompanion.insert(
+              id: id,
+              mediaId: 'p2',
+              diveId: 'd1',
+              createdAt: at,
+            ),
+          );
+    }
+    final groups = await load();
+    final row = groups.single.tagged.single;
+    expect(row.items.map((i) => i.media.id), ['p1', 'p2']);
+
+    await saver().save(
+      SpeciesReviewEdits.none.decideRow(row, keep: true),
+      groups,
+    );
+
+    final added = await tags.findTag('p2', 'sp_queen_parrotfish');
+    expect(added, isNotNull);
+    expect(added!.unconfirmed, isFalse);
+  });
+
   test('Remove on the mixed row: the tag removed, the suggestion '
       'dismissed', () async {
     final groups = await load();

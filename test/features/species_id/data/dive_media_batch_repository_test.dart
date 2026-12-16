@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/repositories/dive_media_batch_repository.dart';
@@ -42,6 +44,30 @@ void main() {
       expect(media['d1']!.map((m) => m.id), ['a', 'b']);
       expect(media['d2']!.single.mediaType, MediaType.video);
       expect(media['d3'], isEmpty);
+    });
+
+    test('a photo with two depth rows for its dive is listed once, with '
+        'the newest (issue #5787)', () async {
+      await insertTestMedia(id: 'a', diveId: 'd1');
+      final db = DatabaseService.instance.database;
+      for (final (id, depth, at) in [('e1', 12.0, 1000), ('e2', 14.0, 2000)]) {
+        await db
+            .into(db.mediaEnrichment)
+            .insert(
+              MediaEnrichmentCompanion.insert(
+                id: id,
+                mediaId: 'a',
+                diveId: 'd1',
+                depthMeters: Value(depth),
+                createdAt: at,
+              ),
+            );
+      }
+
+      final media = await repository.mediaForDives(['d1']);
+
+      expect(media['d1']!.map((m) => m.id), ['a']);
+      expect(media['d1']!.single.enrichment?.depthMeters, 14);
     });
 
     test('more dives than one statement takes', () async {
