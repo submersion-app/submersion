@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_results_summary.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -87,7 +88,7 @@ void main() {
     expect(segmentsY, lessThan(setupY));
   });
 
-  testWidgets('results pane shows stat tiles reflecting the outcome', (
+  testWidgets('results pane shows a compact summary reflecting the outcome', (
     tester,
   ) async {
     final controller = ScrollController();
@@ -109,10 +110,10 @@ void main() {
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
-    expect(find.byType(PlanStatTile), findsNWidgets(4));
+    expect(find.byType(PlanResultsSummary), findsOneWidget);
     expect(find.text('RUNTIME'), findsOneWidget);
   });
-  testWidgets('the results tiles carry one info icon', (tester) async {
+  testWidgets('the results summary carries one info icon', (tester) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -132,8 +133,13 @@ void main() {
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
-    expect(find.byType(InfoCorner), findsOneWidget);
-    expect(find.byType(InfoButton), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(PlanResultsSummary),
+        matching: find.byType(InfoButton),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('every info icon on the results opens its sheet', (tester) async {
@@ -154,7 +160,7 @@ void main() {
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
 
-    // The tile grid, the deco schedule and the gas section at least.
+    // The summary, the deco schedule and the gas section at least.
     expect(await openEveryInfoSheet(tester), greaterThanOrEqualTo(3));
   });
 }
