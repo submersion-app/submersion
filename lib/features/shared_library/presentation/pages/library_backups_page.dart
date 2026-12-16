@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_file.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_record.dart';
 import 'package:submersion/core/services/shared_library/backup/library_restore_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
@@ -153,11 +154,14 @@ class _LibraryBackupsPageState extends ConsumerState<LibraryBackupsPage> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            e is BackupRefusedError
-                ? l10n.sharedLibrary_backups_importRefused
-                : libraryErrorText(l10n, e),
-          ),
+          content: Text(switch (e) {
+            LibraryTooLargeToBackUpError() =>
+              l10n.sharedLibrary_backups_libraryTooLarge,
+            BackupRefusedError(reason: 'tooLarge') =>
+              l10n.sharedLibrary_backups_tooLarge,
+            BackupRefusedError() => l10n.sharedLibrary_backups_importRefused,
+            _ => libraryErrorText(l10n, e),
+          }),
         ),
       );
     } finally {
@@ -199,6 +203,8 @@ class _LibraryBackupsPageState extends ConsumerState<LibraryBackupsPage> {
         (path) => ref
             .read(libraryBackupServiceProvider)
             .import(libraryId: _libraryId, path: path),
+        maxBytes: maxLibraryBackupFileBytes,
+        tooLarge: () => const BackupRefusedError('tooLarge'),
       ),
     );
   }

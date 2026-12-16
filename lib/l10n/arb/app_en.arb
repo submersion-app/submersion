@@ -16956,6 +16956,8 @@
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
+  "sharedLibrary_backups_tooLarge": "That backup is too large to open, or its size could not be read.",
+  "sharedLibrary_backups_libraryTooLarge": "This library is too large to back up.",
   "sharedLibrary_backups_ownersOnly": "Only owners manage backups.",
   "sharedLibrary_backups_done": "Backup made",
   "sharedLibrary_library_myKey": "Your key {fingerprint}",

@@ -7575,6 +7575,8 @@
   "sharedLibrary_backups_oldKey": "Deze back-up is verzegeld met een eerdere wachtwoordzin. Voer die wachtwoordzin of de herstelcode van toen in.",
   "sharedLibrary_backups_empty": "Nog geen back-ups. De apparaten van eigenaars maken er elke dag een, en Nu back-up maken maakt er meteen een.",
   "sharedLibrary_backups_importRefused": "Dat bestand is geen back-up van deze bibliotheek.",
+  "sharedLibrary_backups_tooLarge": "Die back-up is te groot om te openen, of de grootte kon niet worden gelezen.",
+  "sharedLibrary_backups_libraryTooLarge": "Deze bibliotheek is te groot voor een back-up.",
   "sharedLibrary_backups_ownersOnly": "Alleen eigenaars beheren back-ups.",
   "sharedLibrary_backups_done": "Back-up gemaakt",
   "sharedLibrary_library_myKey": "Jouw sleutel {fingerprint}",

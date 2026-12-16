@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_cipher.dart';
 import 'package:submersion/core/services/shared_library/member_removal.dart';
 import 'package:submersion/core/services/sync/crypto/crypto_errors.dart';
@@ -666,9 +667,19 @@ class SharedLibraryTransport {
   Future<void> writeBackup(String name, Uint8List zip) async =>
       _provider.uploadFile(zip, name, folderId: await _backupsId());
 
-  Future<Uint8List?> readBackup(String name) async {
+  /// The backup file [name], or null when it is gone. Throws
+  /// [BackupRefusedError] (`tooLarge`) without downloading it when storage
+  /// reports it larger than [maxBytes], or reports no size at all: the
+  /// download is held whole in memory, so an unknown size is never risked
+  /// (issue #5759).
+  Future<Uint8List?> readBackup(String name, {int? maxBytes}) async {
     final f = await _find(await _backupsId(), name);
-    return f == null ? null : _provider.downloadFile(f.id);
+    if (f == null) return null;
+    final size = f.sizeBytes;
+    if (maxBytes != null && (size == null || size > maxBytes)) {
+      throw const BackupRefusedError('tooLarge');
+    }
+    return _provider.downloadFile(f.id);
   }
 
   Future<void> deleteBackup(String name) async {

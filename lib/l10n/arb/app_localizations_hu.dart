@@ -26796,6 +26796,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a fájl nem ennek a könyvtárnak a mentése.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Ez a mentés túl nagy a megnyitáshoz, vagy a mérete nem olvasható.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Ez a könyvtár túl nagy a mentéshez.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Csak a tulajdonosok kezelik a mentéseket.';
 

@@ -7575,6 +7575,8 @@
   "sharedLibrary_backups_oldKey": "Esta cópia foi selada com uma frase-passe anterior. Introduza essa frase-passe ou o código de recuperação dessa altura.",
   "sharedLibrary_backups_empty": "Ainda não há cópias. Os dispositivos dos proprietários fazem uma por dia, e Fazer cópia agora faz uma de imediato.",
   "sharedLibrary_backups_importRefused": "Esse ficheiro não é uma cópia desta biblioteca.",
+  "sharedLibrary_backups_tooLarge": "Essa cópia é demasiado grande para abrir, ou não foi possível ler o seu tamanho.",
+  "sharedLibrary_backups_libraryTooLarge": "Esta biblioteca é demasiado grande para fazer uma cópia.",
   "sharedLibrary_backups_ownersOnly": "Só os proprietários gerem as cópias.",
   "sharedLibrary_backups_done": "Cópia feita",
   "sharedLibrary_library_myKey": "A sua chave {fingerprint}",

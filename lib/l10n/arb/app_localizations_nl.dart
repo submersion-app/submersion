@@ -26749,6 +26749,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dat bestand is geen back-up van deze bibliotheek.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Die back-up is te groot om te openen, of de grootte kon niet worden gelezen.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Deze bibliotheek is te groot voor een back-up.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Alleen eigenaars beheren back-ups.';
 

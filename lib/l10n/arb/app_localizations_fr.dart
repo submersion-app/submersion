@@ -26958,6 +26958,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier n\'est pas une sauvegarde de cette bibliothèque.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'Cette sauvegarde est trop volumineuse pour être ouverte, ou sa taille n\'a pas pu être lue.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'Cette bibliothèque est trop volumineuse pour être sauvegardée.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly =>
       'Seuls les propriétaires gèrent les sauvegardes.';
 

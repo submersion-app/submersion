@@ -7727,6 +7727,8 @@
   "sharedLibrary_backups_oldKey": "此备份使用之前的口令加密。请输入那个口令或当时的恢复码。",
   "sharedLibrary_backups_empty": "尚无备份。所有者的设备每天创建一个，“立即备份”会马上创建一个。",
   "sharedLibrary_backups_importRefused": "该文件不是此资料库的备份。",
+  "sharedLibrary_backups_tooLarge": "该备份过大，无法打开，或无法读取其大小。",
+  "sharedLibrary_backups_libraryTooLarge": "此资料库过大，无法备份。",
   "sharedLibrary_backups_ownersOnly": "只有所有者可以管理备份。",
   "sharedLibrary_backups_done": "备份已创建",
   "sharedLibrary_library_myKey": "你的密钥 {fingerprint}",

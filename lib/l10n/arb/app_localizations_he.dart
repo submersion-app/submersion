@@ -26320,6 +26320,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'הקובץ הזה אינו גיבוי של הספרייה הזו.';
 
   @override
+  String get sharedLibrary_backups_tooLarge =>
+      'הגיבוי הזה גדול מכדי לפתוח אותו, או שלא ניתן היה לקרוא את גודלו.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'הספרייה הזו גדולה מכדי לגבות אותה.';
+
+  @override
   String get sharedLibrary_backups_ownersOnly => 'רק בעלים מנהלים גיבויים.';
 
   @override
