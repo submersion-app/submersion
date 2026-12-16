@@ -71,7 +71,7 @@ Future<void> _pump(
       overrides: [
         highlightedPlanIssuesProvider.overrideWith((ref) => const {}),
         unitFormatterProvider.overrideWithValue(
-          UnitFormatter(const AppSettings()),
+          const UnitFormatter(AppSettings()),
         ),
       ],
       child: MediaQuery(
