@@ -12,6 +12,8 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/ocr_import/domain/services/logbook_parser.dart';
@@ -104,6 +106,8 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
   /// cannot reach a scan saved to Downloads, Drive or the Files app
   /// (issue #5790).
   Future<void> _pickFromFiles() async {
+    // The seal explained, not reported as a picker failure.
+    if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return;
     String? path;
     try {
       path = await pickImageFilePath();
