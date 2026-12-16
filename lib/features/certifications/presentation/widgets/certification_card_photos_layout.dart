@@ -22,9 +22,9 @@ class CertificationCardPhotosLayout extends StatelessWidget {
   /// The back photo with its caption, or null when there is none.
   final Widget? back;
 
-  /// The widest a photo grows: about a card and a half held at arm's length,
-  /// large enough to read the printed details on a card without filling a
-  /// desktop pane.
+  /// The widest a photo grows: large enough to read the printed details on a
+  /// card, and small enough that front and back fit side by side on a
+  /// desktop detail pane instead of each filling it.
   static const double maxPhotoWidth = 360;
 
   /// The narrowest a photo may be when it shares a row with the other one;
