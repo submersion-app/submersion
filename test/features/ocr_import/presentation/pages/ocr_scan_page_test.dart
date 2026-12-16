@@ -314,4 +314,24 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a file browser that fails says so and stays on the page', (
+    tester,
+  ) async {
+    picker.pickFileError = PlatformException(code: 'unknown_path');
+    final harness = await pumpScanPage(
+      tester,
+      engine: FakeEngine(padiTrainingMetric()),
+      mobileLayout: true,
+    );
+
+    await tapAndProcess(tester, 'Choose File');
+
+    expect(harness.pushedExtras, isEmpty);
+    expect(
+      find.text('The photo could not be opened. Try another one.'),
+      findsOneWidget,
+    );
+    expect(find.text('Choose File'), findsOneWidget);
+  });
 }
