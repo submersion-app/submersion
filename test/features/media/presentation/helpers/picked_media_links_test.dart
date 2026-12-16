@@ -22,6 +22,11 @@ class _FakeTitles implements GalleryTitleLookup {
 
 /// A copy in file_picker's Android cache folder. Android paths are POSIX
 /// whatever the host running the test.
+///
+/// A pick does not report this string back unchanged on every host: its
+/// `path` goes through `Uri.file` and `toFilePath`, which follow the host's
+/// rules, so on Windows the separators come back as `\` (#5777). Tests that
+/// check a path is passed through compare against the pick's own `path`.
 String _copy(String name) =>
     p.posix.join('/data/user/0/app.submersion/cache/file_picker', '1733', name);
 
@@ -75,43 +80,48 @@ void main() {
     );
 
     test('maps each library pick to its asset and keeps every path', () async {
+      final video = _androidPick(
+        'VID_1.mp4',
+        'content://media/external/video/media/42',
+      );
+      final image = _androidPick(
+        'IMG_2.jpg',
+        'content://com.android.providers.media.documents/document/image%3A43',
+      );
+      // Not in the library: keeps its file, as before.
+      final drive = _androidPick(
+        'clip.mp4',
+        'content://com.google.android.apps.docs.storage/document/x',
+      );
+
       final result = await linkPicksToGallery([
-        _androidPick('VID_1.mp4', 'content://media/external/video/media/42'),
-        _androidPick(
-          'IMG_2.jpg',
-          'content://com.android.providers.media.documents/document/image%3A43',
-        ),
-        // Not in the library: keeps its file, as before.
-        _androidPick(
-          'clip.mp4',
-          'content://com.google.android.apps.docs.storage/document/x',
-        ),
+        video,
+        image,
+        drive,
       ], link: link);
 
-      expect(result.paths, [
-        _copy('VID_1.mp4'),
-        _copy('IMG_2.jpg'),
-        _copy('clip.mp4'),
-      ]);
-      expect(result.assetIds, {
-        _copy('VID_1.mp4'): '42',
-        _copy('IMG_2.jpg'): '43',
-      });
+      expect(result.paths, [video.path, image.path, drive.path]);
+      expect(result.assetIds, {video.path: '42', image.path: '43'});
       expect(result.alreadyLinked, 0);
     });
 
     test('drops a pick whose asset the dive already links', () async {
+      final image = _androidPick(
+        'IMG_2.jpg',
+        'content://media/external/images/media/43',
+      );
+
       final result = await linkPicksToGallery(
         [
           _androidPick('VID_1.mp4', 'content://media/external/video/media/42'),
-          _androidPick('IMG_2.jpg', 'content://media/external/images/media/43'),
+          image,
         ],
         link: link,
         alreadyLinkedIds: () async => {'42'},
       );
 
-      expect(result.paths, [_copy('IMG_2.jpg')]);
-      expect(result.assetIds, {_copy('IMG_2.jpg'): '43'});
+      expect(result.paths, [image.path]);
+      expect(result.assetIds, {image.path: '43'});
       expect(result.alreadyLinked, 1);
     });
 
