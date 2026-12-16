@@ -26,7 +26,19 @@ String enrichmentSelectColumns(AppDatabase db) => db.mediaEnrichment.$columns
 /// per dive). A read about one dive joins on that dive's id instead.
 String enrichmentJoinSql({String m = 'media', String e = 'e'}) =>
     '$e.media_id = $m.id AND '
-    '$e.dive_id = (${firstDiveLinkSql.replaceAll('__m__', m)})';
+    '$e.dive_id = (${firstDiveLinkSql.replaceAll('__m__', m)}) AND '
+    '${_newestOfItsDiveSql(e)}';
+
+/// SQL holding when the enrichment row [e] is the newest of its photo and
+/// dive, the one reads show (issue #5787). media_id is not unique: two
+/// devices that each enrich a synced photo before seeing the other's row
+/// leave two for the same dive, and both survive sync, which applies by
+/// id. Joined without this, the photo came back once per row, and a read
+/// of one photo threw. The id breaks a tie, so every read picks the same.
+String _newestOfItsDiveSql(String e) =>
+    '$e.id = (SELECT x.id FROM media_enrichment x '
+    'WHERE x.media_id = $e.media_id AND x.dive_id = $e.dive_id '
+    'ORDER BY x.created_at DESC, x.id DESC LIMIT 1)';
 
 /// SQL for the first dive a media row `__m__` links to, or NULL.
 const firstDiveLinkSql =
@@ -36,7 +48,9 @@ const firstDiveLinkSql =
 /// The Drift join condition for `media_enrichment` next to `media`, as
 /// [enrichmentJoinSql]: [diveId]'s row, or the first dive link's.
 Expression<bool> enrichmentJoinOn(AppDatabase db, {String? diveId}) {
-  final byMedia = db.mediaEnrichment.mediaId.equalsExp(db.media.id);
+  final byMedia =
+      db.mediaEnrichment.mediaId.equalsExp(db.media.id) &
+      CustomExpression<bool>(_newestOfItsDiveSql('media_enrichment'));
   if (diveId != null) return byMedia & db.mediaEnrichment.diveId.equals(diveId);
   return byMedia &
       CustomExpression<bool>(

@@ -1711,7 +1711,11 @@ class MediaRepository {
       // then throw for that photo on every read.
       final query = _db.select(_db.mediaEnrichment)
         ..where((t) => t.mediaId.equals(mediaId))
-        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+        ..orderBy([
+          (t) => OrderingTerm.desc(t.createdAt),
+          // A tie goes the way the media reads break it.
+          (t) => OrderingTerm.desc(t.id),
+        ])
         ..limit(1);
 
       final row = await query.getSingleOrNull();
@@ -1730,7 +1734,9 @@ class MediaRepository {
   Future<void> saveEnrichment(domain.MediaEnrichment enrichment) async {
     try {
       _log.info('Saving enrichment for media: ${enrichment.mediaId}');
-      await _writeEnrichmentRow(enrichment);
+      // One transaction, so its look-up and insert cannot interleave with
+      // another save of the same photo, which left two rows (issue #5787).
+      await _db.transaction(() => _writeEnrichmentRow(enrichment));
       SyncEventBus.notifyLocalChange();
       _log.info('Saved enrichment for media: ${enrichment.mediaId}');
     } catch (e, stackTrace) {
@@ -1786,16 +1792,25 @@ class MediaRepository {
     final now = DateTime.now();
     final id = enrichment.id.isEmpty ? _uuid.v4() : enrichment.id;
 
-    // Check if enrichment already exists for this media
-    final existing = await (_db.select(
-      _db.mediaEnrichment,
-    )..where((t) => t.mediaId.equals(enrichment.mediaId))).getSingleOrNull();
+    // The row reads show for this dive, else the photo's newest: media_id
+    // is not unique (issue #5787), so a photo synced from two devices may
+    // have two.
+    final existing =
+        await (_db.select(_db.mediaEnrichment)
+              ..where((t) => t.mediaId.equals(enrichment.mediaId))
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.diveId.equals(enrichment.diveId)),
+                (t) => OrderingTerm.desc(t.createdAt),
+                (t) => OrderingTerm.desc(t.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
 
     if (existing != null) {
       // Update existing enrichment
       await (_db.update(
         _db.mediaEnrichment,
-      )..where((t) => t.mediaId.equals(enrichment.mediaId))).write(
+      )..where((t) => t.id.equals(existing.id))).write(
         MediaEnrichmentCompanion(
           // The dive is part of the value, not just a back-pointer: an
           // enrichment is the join product of this media and ONE dive's
