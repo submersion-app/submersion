@@ -1,5 +1,8 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 
@@ -188,6 +191,33 @@ void main() {
         expect(groups.map((g) => g.diveId).toList(), ['d1']);
       },
     );
+
+    test('a photo with two depth rows for its dive is listed once, with '
+        'the newest (issue #5787)', () async {
+      final db = DatabaseService.instance.database;
+      for (final (id, depth, at) in [('e1', 12.0, 1000), ('e2', 14.0, 2000)]) {
+        await db
+            .into(db.mediaEnrichment)
+            .insert(
+              MediaEnrichmentCompanion.insert(
+                id: id,
+                mediaId: 'p4',
+                diveId: 'd2',
+                depthMeters: Value(depth),
+                createdAt: at,
+              ),
+            );
+      }
+
+      final groups = await repository.getTagCandidatesForSpecies(
+        'sp_whale_shark',
+        diverId: 'diver-a',
+      );
+
+      final d2 = groups.firstWhere((g) => g.diveId == 'd2');
+      expect(d2.items.map((m) => m.id).toList(), ['p4']);
+      expect(d2.items.single.enrichment?.depthMeters, 14.0);
+    });
 
     test('is empty for a species never sighted', () async {
       await insertTestSpecies(id: 'c9', name: 'Nobody');
