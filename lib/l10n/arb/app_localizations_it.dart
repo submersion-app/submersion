@@ -5101,6 +5101,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli dalla galleria';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'Scegli dai file';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return 'Rimuovi foto $label';
   }
@@ -9893,6 +9896,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ocrImport_scanPage_pickPhoto => 'Scegli foto';
+
+  @override
+  String get ocrImport_scanPage_pickFile => 'Scegli file';
 
   @override
   String get ocrImport_scanPage_takePhoto => 'Scatta foto';
@@ -62728,6 +62734,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'Scegli dalla libreria';
+
+  @override
+  String get profilePhoto_source_files => 'Scegli dai file';
 
   @override
   String get profilePhoto_source_file => 'Scegli file';

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 
 import '../../../helpers/test_app.dart';
@@ -337,5 +338,91 @@ void main() {
       findsOneWidget,
     );
     expect(error, isNull);
+  });
+
+  // Issue #5790: a phone's Choose from Files reads the image through the
+  // file browser, never image_picker, and the crop dialog takes it from
+  // there like a library pick.
+  testWidgets('Choose from Files runs the picked file through the crop '
+      'dialog', (tester) async {
+    final source = img.Image(width: 800, height: 600);
+    img.fill(source, color: img.ColorRgb8(30, 140, 90));
+    final bytes = Uint8List.fromList(img.encodePng(source));
+    final imageSources = <ImageSource>[];
+    var filePicks = 0;
+
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => pickProfilePhoto(
+              context: context,
+              hasPhoto: false,
+              allowContacts: false,
+              pickImageOverride: (source) async {
+                imageSources.add(source);
+                return null;
+              },
+              pickFileOverride: () async {
+                filePicks++;
+                return (bytes: bytes, name: 'scan.png');
+              },
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Choose from Files'));
+    for (var i = 0; i < 25; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    expect(filePicks, 1);
+    expect(imageSources, isEmpty);
+    expect(find.text('Adjust Photo'), findsOneWidget);
+  });
+
+  testWidgets('a failing file browser is not reported as a camera problem', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => pickProfilePhoto(
+              context: context,
+              hasPhoto: false,
+              allowContacts: false,
+              pickFileOverride: () async =>
+                  throw PlatformException(code: 'unknown_path'),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Choose from Files'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      find.text('The photo could not be opened. Try another one.'),
+      findsOneWidget,
+    );
+    expect(find.text('Adjust Photo'), findsNothing);
   });
 }

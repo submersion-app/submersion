@@ -84,6 +84,9 @@ class MockFilePickerPlatform extends FilePickerPlatform
   /// The extensions the last `pickFile` call allowed.
   List<String>? lastPickAllowedExtensions;
 
+  /// The file type the last `pickFile` call asked for.
+  FileType? lastPickType;
+
   @override
   Future<Uri?> saveFile({
     required String fileName,
@@ -136,6 +139,7 @@ class MockFilePickerPlatform extends FilePickerPlatform
     WebOptions webOptions = const WebOptions(),
   }) async {
     lastPickAllowedExtensions = allowedExtensions;
+    lastPickType = type;
     return pickFilesResult.isEmpty ? null : pickFilesResult.first;
   }
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
@@ -40,7 +41,8 @@ class ProfilePhotoResult {
 ///
 /// [pickImageOverride] is a test seam replacing the platform image picker,
 /// which has no Dart-side entry point a fake can be injected through. Mirrors
-/// [OcrScanPage.pickImageOverride].
+/// [OcrScanPage.pickImageOverride]. [pickFileOverride] does the same for the
+/// file browser a phone offers as Choose from Files.
 Future<ProfilePhotoResult?> pickProfilePhoto({
   required BuildContext context,
   required bool hasPhoto,
@@ -50,6 +52,8 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
   @visibleForTesting
   Future<({Uint8List bytes, String name})?> Function(ImageSource source)?
   pickImageOverride,
+  @visibleForTesting
+  Future<({Uint8List bytes, String name})?> Function()? pickFileOverride,
 }) async {
   // Offering Contacts without a loader would show a menu item that silently
   // does nothing when tapped, which reads as a broken flow. The two are
@@ -85,7 +89,16 @@ Future<ProfilePhotoResult?> pickProfilePhoto({
         : ImageSource.gallery;
     final ({Uint8List bytes, String name})? picked;
     try {
-      if (pickImageOverride != null) {
+      if (source == ProfilePhotoSource.files) {
+        if (pickFileOverride != null) {
+          picked = await pickFileOverride();
+        } else {
+          if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {
+            return null;
+          }
+          picked = await pickImageFile();
+        }
+      } else if (pickImageOverride != null) {
         picked = await pickImageOverride(imageSource);
       } else {
         if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {

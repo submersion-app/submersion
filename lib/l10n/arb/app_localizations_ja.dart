@@ -4890,6 +4890,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_edit_photo_chooseFromGallery => 'ギャラリーから選択';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'ファイルから選択';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return '$labelの写真を削除';
   }
@@ -9510,6 +9513,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ocrImport_scanPage_pickPhoto => '写真を選択';
+
+  @override
+  String get ocrImport_scanPage_pickFile => 'ファイルを選択';
 
   @override
   String get ocrImport_scanPage_takePhoto => '写真を撮影';
@@ -60096,6 +60102,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'ライブラリから選択';
+
+  @override
+  String get profilePhoto_source_files => 'ファイルから選択';
 
   @override
   String get profilePhoto_source_file => 'ファイルを選択';

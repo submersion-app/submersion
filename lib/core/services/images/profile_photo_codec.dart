@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/services/images/platform_image_decoder.dart';
 import 'package:submersion/core/services/images/transparent_backing.dart';
 
 /// How a stored image blob is bounded.
@@ -66,7 +67,23 @@ class ImageEncodeRequest {
     this.declaredName,
     this.transparentBacking,
     this.maxSourcePixels = defaultMaxSourcePixels,
-  });
+  }) : pixels = null;
+
+  ImageEncodeRequest._decoded(
+    ImageEncodeRequest source,
+    DecodedPixels this.pixels,
+  ) : bytes = Uint8List(0),
+      spec = source.spec,
+      cropRect = source.cropRect,
+      declaredName = source.declaredName,
+      transparentBacking = source.transparentBacking,
+      maxSourcePixels = source.maxSourcePixels;
+
+  /// This request with its source already decoded to [pixels], which the
+  /// encode then uses in place of decoding [bytes]. The encoded bytes are
+  /// dropped, so they do not cross to the isolate a second time.
+  ImageEncodeRequest withDecodedPixels(DecodedPixels pixels) =>
+      ImageEncodeRequest._decoded(this, pixels);
 
   /// 80 megapixels. Decoding is what allocates, and nothing caps a desktop
   /// pick, so a source beyond this is refused rather than risking an isolate
@@ -92,6 +109,11 @@ class ImageEncodeRequest {
   final Color? transparentBacking;
 
   final int maxSourcePixels;
+
+  /// The source, already decoded by the platform codec, for a format
+  /// package:image cannot read (HEIC). Null for a request decoded from
+  /// [bytes].
+  final DecodedPixels? pixels;
 }
 
 /// What [encodeStoredImage] did.
@@ -129,27 +151,63 @@ class ImageEncodeResult {
 }
 
 /// Runs [request] on a background isolate.
-Future<ImageEncodeResult> encodeStoredImage(ImageEncodeRequest request) =>
-    compute(runImageEncodeRequest, request);
+///
+/// An ISO media source (HEIC, HEIF, AVIF) is first decoded here on the root
+/// isolate by [platformDecode], since package:image cannot read it and the
+/// engine's codecs live only on this isolate (issue #5790). Where the
+/// platform has no decoder for it either (HEIC on Windows and Linux) it is
+/// reported undecodable, as before.
+Future<ImageEncodeResult> encodeStoredImage(
+  ImageEncodeRequest request, {
+  @visibleForTesting
+  PlatformImageDecoder platformDecode = decodeWithPlatformCodec,
+}) async {
+  if (request.pixels != null || !isIsoMediaImage(request.bytes)) {
+    return compute(runImageEncodeRequest, request);
+  }
+  final DecodedPixels pixels;
+  try {
+    pixels = await platformDecode(request.bytes, request.maxSourcePixels);
+  } on SourceImageTooLargeException {
+    return const ImageEncodeResult(ImageEncodeOutcome.tooLarge);
+  } on Object catch (e) {
+    return ImageEncodeResult(
+      ImageEncodeOutcome.undecodable,
+      error: e.toString(),
+    );
+  }
+  return compute(runImageEncodeRequest, request.withDecodedPixels(pixels));
+}
 
 /// The isolate body. Top-level and public so a test can exercise the work
 /// itself without paying for an isolate spawn per case.
 @visibleForTesting
 ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   final name = request.declaredName;
+  final pixels = request.pixels;
   final img.Image? decoded;
-  // Any throw, not just an Exception: package:image's format probes read
-  // past the end of a short buffer and throw RangeError, an Error, on bytes
-  // no decoder owns.
-  try {
-    decoded = name != null && name.contains('.')
-        ? img.decodeNamedImage(name, request.bytes)
-        : img.decodeImage(request.bytes);
-  } catch (e) {
-    return ImageEncodeResult(
-      ImageEncodeOutcome.undecodable,
-      error: e.toString(),
+  if (pixels != null) {
+    decoded = img.Image.fromBytes(
+      width: pixels.width,
+      height: pixels.height,
+      bytes: pixels.rgba.buffer,
+      bytesOffset: pixels.rgba.offsetInBytes,
+      numChannels: 4,
     );
+  } else {
+    // Any throw, not just an Exception: package:image's format probes read
+    // past the end of a short buffer and throw RangeError, an Error, on
+    // bytes no decoder owns.
+    try {
+      decoded = name != null && name.contains('.')
+          ? img.decodeNamedImage(name, request.bytes)
+          : img.decodeImage(request.bytes);
+    } catch (e) {
+      return ImageEncodeResult(
+        ImageEncodeOutcome.undecodable,
+        error: e.toString(),
+      );
+    }
   }
   if (decoded == null) {
     return const ImageEncodeResult(ImageEncodeOutcome.undecodable);

@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/files/image_file_picker.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -32,8 +33,8 @@ class OcrScanPage extends ConsumerStatefulWidget {
   /// and returns a file path, or null when the user cancels.
   final Future<String?> Function(ImageSource source)? pickImageOverride;
 
-  /// Test seam: forces the mobile (camera + gallery) or desktop
-  /// (file picker only) layout regardless of the host platform.
+  /// Test seam: forces the mobile (camera, gallery and file browser) or
+  /// desktop (file picker only) layout regardless of the host platform.
   final bool? forceMobileLayout;
 
   @override
@@ -95,6 +96,28 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
 
   Future<void> _pickFromGallery() async {
     final path = await _pickOrExplain(ImageSource.gallery);
+    if (path != null) await _process(path);
+  }
+
+  /// A phone's file browser: its gallery is the system photo picker, which
+  /// cannot reach a scan saved to Downloads, Drive or the Files app
+  /// (issue #5790).
+  Future<void> _pickFromFiles() async {
+    String? path;
+    try {
+      path = await pickImageFilePath();
+    } on Object catch (e, stackTrace) {
+      _log.error(
+        'Could not pick a logbook file',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(context.l10n.common_photo_pickFailed)),
+        );
+      }
+    }
     if (path != null) await _process(path);
   }
 
@@ -192,6 +215,12 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
                   onPressed: _pickFromGallery,
                   icon: const Icon(Icons.photo_library_outlined),
                   label: Text(context.l10n.ocrImport_scanPage_pickPhoto),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _pickFromFiles,
+                  icon: const Icon(Icons.folder_open),
+                  label: Text(context.l10n.ocrImport_scanPage_pickFile),
                 ),
               ] else
                 FilledButton.icon(

@@ -4989,6 +4989,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_edit_photo_chooseFromGallery => 'בחר מהגלריה';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'בחר מהקבצים';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return 'הסר תמונת $label';
   }
@@ -9676,6 +9679,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get ocrImport_scanPage_pickPhoto => 'בחירת תמונה';
+
+  @override
+  String get ocrImport_scanPage_pickFile => 'בחירת קובץ';
 
   @override
   String get ocrImport_scanPage_takePhoto => 'צילום תמונה';
@@ -61401,6 +61407,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get profilePhoto_source_library => 'בחירה מהספרייה';
+
+  @override
+  String get profilePhoto_source_files => 'בחירה מהקבצים';
 
   @override
   String get profilePhoto_source_file => 'בחירת קובץ';
