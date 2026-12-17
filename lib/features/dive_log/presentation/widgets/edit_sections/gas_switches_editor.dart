@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -164,7 +165,7 @@ String gasSwitchTankLabel(
 ) {
   final number = tanks.indexWhere((t) => t.id == tank.id) + 1;
   return '${l10n.diveLog_edit_tankCard_title(number)} · '
-      '${tank.role.localizedName(l10n)} · ${tank.gasMix.name}';
+      '${tank.role.localizedName(l10n)} · ${tank.gasMix.localizedName(l10n)}';
 }
 
 class _GasSwitchRow extends StatefulWidget {

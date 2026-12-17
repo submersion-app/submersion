@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_lab/presentation/lab_format.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -71,7 +72,10 @@ class LabRuntimeTable extends StatelessWidget {
                   ),
                 ),
                 cell(
-                  GasMix(o2: stop.gasFO2 * 100, he: stop.gasFHe * 100).name,
+                  GasMix(
+                    o2: stop.gasFO2 * 100,
+                    he: stop.gasFHe * 100,
+                  ).localizedName(l10n),
                   flex: 2,
                 ),
               ],

@@ -8,6 +8,9 @@ import 'package:submersion/core/services/accounts/account_provider_adapter.dart'
 import 'package:submersion/core/services/accounts/account_usage_service.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_rules.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
@@ -83,7 +86,7 @@ class _Details extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         ListTile(
-          leading: Icon(accountKindIcon(group.kind)),
+          leading: accountKindMark(group.kind),
           title: Text(accountStateText(l10n, group.status)),
           subtitle: group.identifier == null ? null : Text(group.identifier!),
         ),
@@ -95,6 +98,22 @@ class _Details extends ConsumerWidget {
                   : l10n.settings_accounts_usedHere(
                       usages.map((u) => accountUsageName(l10n, u)).join(', '),
                     ),
+            ),
+          ),
+        // This account's scan settings: the Immich page alone shows only
+        // the newest account signed in here, which may be another one.
+        if (group.kind == AccountKind.immich &&
+            group.status == AccountStatus.signedIn)
+          ListTile(
+            leading: const ImmichLogo(),
+            title: Text(l10n.settings_immich_title),
+            subtitle: Text(l10n.settings_immich_subtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ImmichSettingsPage(accountId: group.rows.first.id),
+              ),
             ),
           ),
         ListTile(
@@ -246,8 +265,19 @@ class _Details extends ConsumerWidget {
     }
     await _dropExtraCopies(container);
     await service.remove(group);
+    await _clearConnectorState(container);
     _refreshWith(container);
     navigator.maybePop();
+  }
+
+  /// An Immich account's scan choices (albums, automatic check, partners)
+  /// and this device's poll state go with it, as Lightroom's do when it is
+  /// disconnected: nothing else would ever read or remove them.
+  Future<void> _clearConnectorState(ProviderContainer container) async {
+    if (group.kind != AccountKind.immich) return;
+    for (final row in group.rows) {
+      await container.read(immichConnectorStateProvider(row.id)).clear();
+    }
   }
 
   /// An account backups are also copied to (issue #3782) stops getting

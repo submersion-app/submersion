@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/equipment/domain/entities/set_bundle.dart';
@@ -33,6 +34,9 @@ List<String> setCheckTitles(
         ),
         _ => null,
       },
-      GasMix(o2: cylinder.o2Percent, he: cylinder.hePercent).name,
+      GasMix(
+        o2: cylinder.o2Percent,
+        he: cylinder.hePercent,
+      ).localizedName(l10n),
     ].join(' · '),
 ];

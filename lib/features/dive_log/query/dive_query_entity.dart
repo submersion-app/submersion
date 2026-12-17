@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/query/dive_child_query_entities.dar
 import 'package:submersion/features/dive_log/query/dive_exposure_protection_field.dart';
 import 'package:submersion/features/dive_log/query/dive_weather_conditions_field.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
+import 'package:submersion/features/dive_log/query/dive_time_of_day_field.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_types/query/dive_type_text_search.dart';
@@ -460,6 +461,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
         'sunday': 0,
       },
     ),
+    diveTimeOfDayField(_label('timeOfDay')),
     // Whole minutes, truncated, mirroring Duration.inMinutes in the old
     // apply(); the list path used seconds * 60 and disagreed with the
     // other two by up to 59 seconds.

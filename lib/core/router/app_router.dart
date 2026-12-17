@@ -129,6 +129,7 @@ import 'package:submersion/features/media_store/presentation/pages/offline_copie
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/lightroom_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/fix_dive_times_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
@@ -1962,6 +1963,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 redirect: (context, state) =>
                     lightroomUiEnabled ? null : '/settings/media-sources',
                 builder: (context, state) => const LightroomSettingsPage(),
+              ),
+              GoRoute(
+                path: 'immich',
+                name: 'immich',
+                builder: (context, state) => const ImmichSettingsPage(),
               ),
               GoRoute(
                 path: 'photos-media',

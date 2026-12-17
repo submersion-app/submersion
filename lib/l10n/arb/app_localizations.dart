@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   /// **'Profile notes'**
   String get settings_conflict_field_annotationsJson;
 
+  /// No description provided for @settings_conflict_field_overheadJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead plan'**
+  String get settings_conflict_field_overheadJson;
+
   /// No description provided for @settings_conflict_field_diluentAlsoBailout.
   ///
   /// In en, this message translates to:
@@ -7763,6 +7769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get certifications_edit_photo_chooseFromGallery;
+
+  /// No description provided for @certifications_edit_photo_chooseFromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get certifications_edit_photo_chooseFromFiles;
 
   /// No description provided for @certifications_edit_photo_removeTooltip.
   ///
@@ -15488,6 +15500,12 @@ abstract class AppLocalizations {
   /// **'Choose Photo'**
   String get ocrImport_scanPage_pickPhoto;
 
+  /// No description provided for @ocrImport_scanPage_pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get ocrImport_scanPage_pickFile;
+
   /// No description provided for @ocrImport_scanPage_takePhoto.
   ///
   /// In en, this message translates to:
@@ -17293,6 +17311,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String diveLog_numbering_missingCount(Object count);
+
+  /// No description provided for @diveLog_numbering_missingDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dive #{number}'**
+  String diveLog_numbering_missingDive(Object number);
+
+  /// No description provided for @diveLog_numbering_missingDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing dives #{start}-{end}'**
+  String diveLog_numbering_missingDives(Object start, Object end);
+
+  /// No description provided for @diveLog_numbering_moreGaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more gap} other{{count} more gaps}}'**
+  String diveLog_numbering_moreGaps(int count);
 
   /// No description provided for @diveLog_numbering_renumberAll.
   ///
@@ -32756,6 +32792,42 @@ abstract class AppLocalizations {
   /// **'Use as cover'**
   String get marineLife_speciesDetail_useAsCover;
 
+  /// No description provided for @marineLife_speciesDetail_changeCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get marineLife_speciesDetail_changeCover;
+
+  /// No description provided for @marineLife_coverSheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover'**
+  String get marineLife_coverSheet_title;
+
+  /// No description provided for @marineLife_coverSheet_fromOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'From your photos or files'**
+  String get marineLife_coverSheet_fromOutside;
+
+  /// No description provided for @marineLife_coverSheet_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the app choose'**
+  String get marineLife_coverSheet_automatic;
+
+  /// No description provided for @marineLife_coverSheet_videoNotCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo: a video can\'t be a cover'**
+  String get marineLife_coverSheet_videoNotCover;
+
+  /// No description provided for @marineLife_coverSheet_tileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {index} of {count}'**
+  String marineLife_coverSheet_tileLabel(int index, int count);
+
   /// No description provided for @marineLife_speciesDetail_removeCover.
   ///
   /// In en, this message translates to:
@@ -42101,6 +42173,18 @@ abstract class AppLocalizations {
   /// **'That file is not a backup of this library.'**
   String get sharedLibrary_backups_importRefused;
 
+  /// No description provided for @sharedLibrary_backups_tooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is too large to open, or its size could not be read.'**
+  String get sharedLibrary_backups_tooLarge;
+
+  /// No description provided for @sharedLibrary_backups_libraryTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This library is too large to back up.'**
+  String get sharedLibrary_backups_libraryTooLarge;
+
   /// No description provided for @sharedLibrary_backups_ownersOnly.
   ///
   /// In en, this message translates to:
@@ -50711,6 +50795,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo subscription {name} could not be updated'**
   String dataHealth_media_subscriptionFailing(String name);
+
+  /// Settings > Data health: an Immich server refused this device's API key on its last check (name is the server)
+  ///
+  /// In en, this message translates to:
+  /// **'Immich server {name} no longer accepts this device\'s API key'**
+  String dataHealth_media_immichKeyRejected(String name);
+
+  /// Settings > Data health: the last check of an Immich server on this device failed for a reason other than the key (name is the server)
+  ///
+  /// In en, this message translates to:
+  /// **'Immich server {name} could not be checked for photos'**
+  String dataHealth_media_immichFailing(String name);
 
   /// No description provided for @dataHealth_facts_dives.
   ///
@@ -59394,7 +59490,7 @@ abstract class AppLocalizations {
   /// No description provided for @tracks_empty_body.
   ///
   /// In en, this message translates to:
-  /// **'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and Seacraft ENC navigation logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.'**
+  /// **'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and navigation console logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.'**
   String get tracks_empty_body;
 
   /// No description provided for @tracks_empty_clearFilters.
@@ -59456,6 +59552,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import dives via Apple HealthKit'**
   String get transfer_computers_appleWatchSubtitle;
+
+  /// No description provided for @transfer_section_navConsolesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation consoles'**
+  String get transfer_section_navConsolesTitle;
+
+  /// No description provided for @transfer_section_navConsolesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download underwater routes from a console'**
+  String get transfer_section_navConsolesSubtitle;
+
+  /// No description provided for @transfer_navConsoles_seacraftEncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seacraft ENC'**
+  String get transfer_navConsoles_seacraftEncTitle;
+
+  /// No description provided for @transfer_navConsoles_seacraftEncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download underwater routes over Bluetooth'**
+  String get transfer_navConsoles_seacraftEncSubtitle;
 
   /// No description provided for @transfer_computers_appleWatchTitle.
   ///
@@ -64963,6 +65083,12 @@ abstract class AppLocalizations {
   /// **'bailout reserve'**
   String get divePlanner_maxDuration_limitBailoutReserve;
 
+  /// No description provided for @divePlanner_maxDuration_limitWorstCase.
+  ///
+  /// In en, this message translates to:
+  /// **'worst case'**
+  String get divePlanner_maxDuration_limitWorstCase;
+
   /// No description provided for @divePlanner_maxDuration_notes.
   ///
   /// In en, this message translates to:
@@ -65462,6 +65588,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import track...'**
   String get gpsTrack_import_action;
+
+  /// No description provided for @gpsTrack_import_fromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file...'**
+  String get gpsTrack_import_fromFile;
 
   /// No description provided for @gpsTrack_import_reviewTitle.
   ///
@@ -75925,6 +76057,18 @@ abstract class AppLocalizations {
   /// **'Two cylinders carry a near-identical pressure series'**
   String get dataQuality_msg_twinTanks;
 
+  /// No description provided for @dataQuality_msg_copiedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders with different gases'**
+  String get dataQuality_msg_copiedSeries;
+
+  /// Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco.
+  ///
+  /// In en, this message translates to:
+  /// **'One pressure series is copied onto two cylinders of different roles'**
+  String get dataQuality_msg_copiedSeriesRoles;
+
   /// No description provided for @dataQuality_msg_sourceDepth.
   ///
   /// In en, this message translates to:
@@ -75948,6 +76092,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources disagree on water temperature: {primary} vs. {source}'**
   String dataQuality_msg_sourceTemp(String primary, String source);
+
+  /// A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary)'**
+  String dataQuality_msg_sourceValuePrimary(String value);
+
+  /// The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (primary, same stretch)'**
+  String dataQuality_msg_sourceValuePrimaryWindow(String value);
+
+  /// A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ({source})'**
+  String dataQuality_msg_sourceValueNamed(String value, String source);
 
   /// No description provided for @dataQuality_repairLabel_shiftTime.
   ///
@@ -76204,6 +76366,12 @@ abstract class AppLocalizations {
   /// **'Move series to another cylinder'**
   String get dataQuality_repairLabel_reassignSeries;
 
+  /// Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the copy from the {gas} cylinder'**
+  String dataQuality_repairLabel_removeCopiedSeries(String gas);
+
   /// Repair button that writes the suggested gas switches to the dive.
   ///
   /// In en, this message translates to:
@@ -76324,6 +76492,42 @@ abstract class AppLocalizations {
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
 
+  /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove redundant file sources'**
+  String get dataQuality_redundantSources_button;
+
+  /// Title of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}'**
+  String dataQuality_redundantSources_title(int count);
+
+  /// Body of the dialog confirming the removal of redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.'**
+  String get dataQuality_redundantSources_body;
+
+  /// Confirm button of the dialog that removes redundant file sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get dataQuality_redundantSources_confirm;
+
+  /// Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely.
+  ///
+  /// In en, this message translates to:
+  /// **'No file source here can be removed safely'**
+  String get dataQuality_redundantSources_none;
+
+  /// Snackbar after redundant file sources were removed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}'**
+  String dataQuality_redundantSources_done(int count);
+
   /// Inbox menu item that dismisses every finding the current filter shows.
   ///
   /// In en, this message translates to:
@@ -76377,6 +76581,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get dataQuality_setPrimary_confirm;
+
+  /// Line in the Make primary dialog saying what the dive time becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive time becomes {duration}.'**
+  String dataQuality_setPrimary_effectDuration(String duration);
+
+  /// Line in the Make primary dialog saying what the max depth becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The max depth becomes {depth}.'**
+  String dataQuality_setPrimary_effectDepth(String depth);
+
+  /// Line in the Make primary dialog saying what the water temperature becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The water temperature becomes {temperature}.'**
+  String dataQuality_setPrimary_effectTemp(String temperature);
 
   /// No description provided for @dataQuality_repairLabel_compare.
   ///
@@ -93636,6 +93858,18 @@ abstract class AppLocalizations {
   /// **'Analysing, {percent}'**
   String media_labels_statusAnalysingPercent(String percent);
 
+  /// Labels menu status while a video kept on a photo service (Immich) downloads so it can be scanned for marine life; percent is how far the download has got, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the video, {percent}'**
+  String media_labels_statusDownloadingPercent(String percent);
+
+  /// Notice after Analyse on a video kept on a photo service (Immich) when the video could not be downloaded to scan it for marine life
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be downloaded to analyse it'**
+  String get media_labels_downloadFailed;
+
   /// No description provided for @media_labels_statusFound.
   ///
   /// In en, this message translates to:
@@ -93821,6 +94055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
   String speciesReview_taggedInDives(int species, int dives);
+
+  /// No description provided for @speciesReview_suggestedInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String speciesReview_suggestedInDives(int species, int dives);
 
   /// No description provided for @speciesReview_onPhotos.
   ///
@@ -94012,6 +94252,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes to all dives'**
   String get speciesReview_yesToAllDives;
+
+  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all'**
+  String get speciesReview_noToAll;
+
+  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all dives'**
+  String get speciesReview_noToAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
@@ -97582,6 +97834,12 @@ abstract class AppLocalizations {
   /// **'Choose from Library'**
   String get profilePhoto_source_library;
 
+  /// No description provided for @profilePhoto_source_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get profilePhoto_source_files;
+
   /// No description provided for @profilePhoto_source_file.
   ///
   /// In en, this message translates to:
@@ -99153,7 +99411,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_review_sourceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Seacraft ENC log'**
+  /// **'Navigation console log'**
   String get navTrack_review_sourceLabel;
 
   /// No description provided for @navTrack_review_nameHint.
@@ -99345,7 +99603,7 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_handoff_recognized.
   ///
   /// In en, this message translates to:
-  /// **'Seacraft ENC navigation log recognised'**
+  /// **'Navigation console log recognised'**
   String get navTrack_handoff_recognized;
 
   /// No description provided for @navTrack_handoff_trackDescription.
@@ -99525,13 +99783,13 @@ abstract class AppLocalizations {
   /// No description provided for @navTrack_importError_unsupportedFormat.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a Seacraft ENC navigation log.'**
+  /// **'This file is not a navigation console log.'**
   String get navTrack_importError_unsupportedFormat;
 
   /// No description provided for @navTrack_importError_unreadable.
   ///
   /// In en, this message translates to:
-  /// **'This file could not be read as a Seacraft ENC navigation log.'**
+  /// **'This file could not be read as a navigation console log.'**
   String get navTrack_importError_unreadable;
 
   /// No description provided for @navTrack_importError_trackTooShort.
@@ -100469,6 +100727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gas mix'**
   String get query_dives_gas;
+
+  /// Field label in the query builder: a dive's time of day (Dawn, Morning, Afternoon, Dusk, Night) from sunrise and sunset at its site
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get query_dives_timeOfDay;
 
   /// Field label in the query builder
   ///
@@ -105929,6 +106193,12 @@ abstract class AppLocalizations {
   /// **'Linked photos to cloud copies'**
   String get changeLog_label_galleryBackfill;
 
+  /// No description provided for @changeLog_label_connectorPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked new photos from Immich'**
+  String get changeLog_label_connectorPoll;
+
   /// No description provided for @changeLog_label_mediaCleanup.
   ///
   /// In en, this message translates to:
@@ -106870,7 +107140,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_cover_chooserEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Add photos to choose a cover photo'**
+  /// **'Add photos or videos to choose a cover photo'**
   String get media_cover_chooserEmpty;
 
   /// No description provided for @media_cover_semanticLabel.
@@ -108784,7 +109054,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_tankConfig_multiGasBody.
   ///
   /// In en, this message translates to:
-  /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
+  /// **'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.'**
   String get info_insights_tankConfig_multiGasBody;
 
   /// No description provided for @info_insights_sacRecords_summary.
@@ -112540,6 +112810,1164 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// No description provided for @info_plannerOverhead_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans a cave or overhead dive on open circuit with the team\'s turn rule. Every number and formula behind it is shown.'**
+  String get info_plannerOverhead_summary;
+
+  /// No description provided for @info_plannerOverhead_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  String get info_plannerOverhead_howToUse;
+
+  /// No description provided for @plannerOverhead_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan as overhead dive'**
+  String get plannerOverhead_enable;
+
+  /// No description provided for @plannerOverhead_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead planning is for open circuit without a DPV mission'**
+  String get plannerOverhead_unavailable;
+
+  /// No description provided for @plannerOverhead_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead'**
+  String get plannerOverhead_section_title;
+
+  /// No description provided for @plannerOverhead_team_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get plannerOverhead_team_title;
+
+  /// No description provided for @plannerOverhead_team_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get plannerOverhead_team_you;
+
+  /// No description provided for @plannerOverhead_team_youSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{sac} · back gas {volume}'**
+  String plannerOverhead_team_youSummary(String sac, String volume);
+
+  /// No description provided for @plannerOverhead_team_buddySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{sac} · {cylinder} from {start}, reserve {reserve}'**
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  );
+
+  /// No description provided for @plannerOverhead_team_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add diver'**
+  String get plannerOverhead_team_add;
+
+  /// No description provided for @plannerOverhead_team_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove diver'**
+  String get plannerOverhead_team_remove;
+
+  /// No description provided for @plannerOverhead_team_defaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver {number}'**
+  String plannerOverhead_team_defaultName(int number);
+
+  /// No description provided for @plannerOverhead_team_solo.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies: planned as a solo dive.'**
+  String get plannerOverhead_team_solo;
+
+  /// No description provided for @plannerOverhead_buddy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get plannerOverhead_buddy_title;
+
+  /// No description provided for @plannerOverhead_buddy_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get plannerOverhead_buddy_name;
+
+  /// No description provided for @plannerOverhead_buddy_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV at work'**
+  String get plannerOverhead_buddy_sac;
+
+  /// No description provided for @plannerOverhead_buddy_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start pressure'**
+  String get plannerOverhead_buddy_start;
+
+  /// No description provided for @plannerOverhead_buddy_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Back gas'**
+  String get plannerOverhead_buddy_cylinder;
+
+  /// No description provided for @plannerOverhead_buddy_cylinderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubles and sidemount: enter the total of both cylinders.'**
+  String get plannerOverhead_buddy_cylinderHint;
+
+  /// No description provided for @plannerOverhead_buddy_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve'**
+  String get plannerOverhead_buddy_reserve;
+
+  /// No description provided for @plannerOverhead_entrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage from the entrance'**
+  String get plannerOverhead_entrance;
+
+  /// No description provided for @plannerOverhead_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass heading'**
+  String get plannerOverhead_heading;
+
+  /// No description provided for @plannerOverhead_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get plannerOverhead_current;
+
+  /// No description provided for @plannerOverhead_currentOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Flows out'**
+  String get plannerOverhead_currentOut;
+
+  /// No description provided for @plannerOverhead_currentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flows in'**
+  String get plannerOverhead_currentIn;
+
+  /// No description provided for @plannerOverhead_pace.
+  ///
+  /// In en, this message translates to:
+  /// **'Team pace'**
+  String get plannerOverhead_pace;
+
+  /// No description provided for @plannerOverhead_paceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
+  String get plannerOverhead_paceHelp;
+
+  /// No description provided for @plannerOverhead_marker_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add junction or turn'**
+  String get plannerOverhead_marker_add;
+
+  /// No description provided for @plannerOverhead_marker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Route marker'**
+  String get plannerOverhead_marker_title;
+
+  /// No description provided for @plannerOverhead_marker_junction.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction'**
+  String get plannerOverhead_marker_junction;
+
+  /// No description provided for @plannerOverhead_marker_turnBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to'**
+  String get plannerOverhead_marker_turnBack;
+
+  /// No description provided for @plannerOverhead_marker_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction name'**
+  String get plannerOverhead_marker_label;
+
+  /// No description provided for @plannerOverhead_marker_labelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
+  String get plannerOverhead_marker_labelHelp;
+
+  /// No description provided for @plannerOverhead_marker_turnBackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner swims the passages since that junction back the same way.'**
+  String get plannerOverhead_marker_turnBackHelp;
+
+  /// No description provided for @plannerOverhead_marker_nextPassage.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage after this marker'**
+  String get plannerOverhead_marker_nextPassage;
+
+  /// No description provided for @plannerOverhead_marker_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove marker'**
+  String get plannerOverhead_marker_delete;
+
+  /// No description provided for @plannerOverhead_marker_junctionChip.
+  ///
+  /// In en, this message translates to:
+  /// **'At {label}'**
+  String plannerOverhead_marker_junctionChip(String label);
+
+  /// No description provided for @plannerOverhead_marker_turnBackChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {label}'**
+  String plannerOverhead_marker_turnBackChip(String label);
+
+  /// No description provided for @plannerOverhead_marker_bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend'**
+  String get plannerOverhead_marker_bend;
+
+  /// No description provided for @plannerOverhead_marker_bendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
+  String get plannerOverhead_marker_bendHelp;
+
+  /// No description provided for @plannerOverhead_marker_bendChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend, compass heading {heading}°'**
+  String plannerOverhead_marker_bendChip(String heading);
+
+  /// No description provided for @plannerOverhead_marker_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'This junction is not reached before this point, so the marker is ignored'**
+  String get plannerOverhead_marker_ignored;
+
+  /// No description provided for @plannerOverhead_marker_dependentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers lead back to {label}'**
+  String plannerOverhead_marker_dependentsTitle(String label);
+
+  /// No description provided for @plannerOverhead_marker_dependentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
+  String plannerOverhead_marker_dependentsBody(int count, String label);
+
+  /// No description provided for @plannerOverhead_marker_dependentsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them too'**
+  String get plannerOverhead_marker_dependentsRemove;
+
+  /// No description provided for @plannerOverhead_marker_dependentsKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them'**
+  String get plannerOverhead_marker_dependentsKeep;
+
+  /// No description provided for @plannerOverhead_result_turnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Team turns at {minutes} min'**
+  String plannerOverhead_result_turnAt(String minutes);
+
+  /// No description provided for @plannerOverhead_result_turnEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule not reached: the team turns at the end of the way in, {minutes} min'**
+  String plannerOverhead_result_turnEnd(String minutes);
+
+  /// No description provided for @plannerOverhead_result_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'No turn rule set: the check runs to the end of the way in'**
+  String get plannerOverhead_result_noRule;
+
+  /// No description provided for @plannerOverhead_result_adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted for current: {fraction} of usable gas for the way in'**
+  String plannerOverhead_result_adjusted(String fraction);
+
+  /// No description provided for @plannerOverhead_result_needs.
+  ///
+  /// In en, this message translates to:
+  /// **'{have} / {need}'**
+  String plannerOverhead_result_needs(String have, String need);
+
+  /// No description provided for @plannerOverhead_result_legend.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.'**
+  String get plannerOverhead_result_legend;
+
+  /// No description provided for @plannerOverhead_result_legendSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case: gas above the reserve / gas needed to get yourself out under stress.'**
+  String get plannerOverhead_result_legendSolo;
+
+  /// No description provided for @plannerOverhead_result_assumptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Assumptions & formulas'**
+  String get plannerOverhead_result_assumptions;
+
+  /// No description provided for @plannerOverhead_result_noGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a back-gas cylinder a size and a start pressure'**
+  String get plannerOverhead_result_noGas;
+
+  /// No description provided for @plannerOverhead_col_diver.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get plannerOverhead_col_diver;
+
+  /// No description provided for @plannerOverhead_col_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get plannerOverhead_col_start;
+
+  /// No description provided for @plannerOverhead_col_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get plannerOverhead_col_turn;
+
+  /// No description provided for @plannerOverhead_col_atTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'At turn'**
+  String get plannerOverhead_col_atTurn;
+
+  /// No description provided for @plannerOverhead_col_worstCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case'**
+  String get plannerOverhead_col_worstCase;
+
+  /// No description provided for @plannerOverhead_status_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get plannerOverhead_status_ok;
+
+  /// No description provided for @plannerOverhead_status_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get plannerOverhead_status_short;
+
+  /// No description provided for @plannerOverhead_sheet_inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get plannerOverhead_sheet_inputs;
+
+  /// No description provided for @plannerOverhead_sheet_rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule: {fraction} of usable gas for the way in (f)'**
+  String plannerOverhead_sheet_rule(String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule: none, so no turn pressure by rule'**
+  String get plannerOverhead_sheet_noRule;
+
+  /// No description provided for @plannerOverhead_sheet_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: the exit takes {factor} times as long as without it (k), so the way in gets {fraction} (f\' = f / k)'**
+  String plannerOverhead_sheet_current(String factor, String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_stress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress factor: {factor} (stressed RMV / RMV at work, from the plan\'s gas settings)'**
+  String plannerOverhead_sheet_stress(String factor);
+
+  /// No description provided for @plannerOverhead_sheet_problemSolving.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem-solving time: {minutes} min at the depth of each point'**
+  String plannerOverhead_sheet_problemSolving(String minutes);
+
+  /// No description provided for @plannerOverhead_sheet_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor: the reserve, {pressure}. No minimum gas: an overhead has no direct ascent.'**
+  String plannerOverhead_sheet_reserve(String pressure);
+
+  /// No description provided for @plannerOverhead_sheet_pace.
+  ///
+  /// In en, this message translates to:
+  /// **'Team pace: {speed}'**
+  String plannerOverhead_sheet_pace(String speed);
+
+  /// No description provided for @plannerOverhead_sheet_currentNoEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: the exit takes {factor} times as long as without it (k). At 1 or less the way in keeps {fraction} (f\' = f)'**
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_currentBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: a passage\'s current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed'**
+  String get plannerOverhead_sheet_currentBlocked;
+
+  /// No description provided for @plannerOverhead_sheet_passageCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'{passage}: {direction}, {speed}'**
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  );
+
+  /// No description provided for @plannerOverhead_passageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage {number}, {from} to {to}'**
+  String plannerOverhead_passageName(String number, String from, String to);
+
+  /// No description provided for @plannerOverhead_node_sideEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of side passage'**
+  String get plannerOverhead_node_sideEnd;
+
+  /// No description provided for @plannerOverhead_node_wayInEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the way in'**
+  String get plannerOverhead_node_wayInEnd;
+
+  /// No description provided for @plannerOverhead_sketch_semanticsOnExit.
+  ///
+  /// In en, this message translates to:
+  /// **'{passage}, on the exit'**
+  String plannerOverhead_sketch_semanticsOnExit(String passage);
+
+  /// No description provided for @plannerOverhead_sketch_semanticsTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The team turns in {passage}'**
+  String plannerOverhead_sketch_semanticsTurn(String passage);
+
+  /// No description provided for @plannerOverhead_sketch_schematicBent.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic. A passage\'s heading and length do not meet the junction it leads to, so it is bent to fit.'**
+  String get plannerOverhead_sketch_schematicBent;
+
+  /// No description provided for @plannerOverhead_sheet_divers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get plannerOverhead_sheet_divers;
+
+  /// No description provided for @plannerOverhead_sheet_diver.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: start {start}, floor {floor}, usable U {usable}, share A {share}, stressed RMV {sac}'**
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  );
+
+  /// No description provided for @plannerOverhead_sheet_formulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get plannerOverhead_sheet_formulas;
+
+  /// No description provided for @plannerOverhead_sheet_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable gas: U = V × (P start − P floor)'**
+  String get plannerOverhead_sheet_f1;
+
+  /// No description provided for @plannerOverhead_sheet_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for the way in: A = f\' × U'**
+  String get plannerOverhead_sheet_f2;
+
+  /// No description provided for @plannerOverhead_sheet_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pressure by rule: P start − A / V'**
+  String get plannerOverhead_sheet_f3;
+
+  /// No description provided for @plannerOverhead_sheet_f4.
+  ///
+  /// In en, this message translates to:
+  /// **'The first diver to use their share turns the team.'**
+  String get plannerOverhead_sheet_f4;
+
+  /// No description provided for @plannerOverhead_sheet_f5.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case, at every point up to the turn: gas above the floor ≥ exit gas for the donor and the neediest partner, at RMV × stress factor, plus the problem-solving time.'**
+  String get plannerOverhead_sheet_f5;
+
+  /// No description provided for @plannerOverhead_sheet_f6.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  String get plannerOverhead_sheet_f6;
+
+  /// No description provided for @plannerOverhead_sheet_f7.
+  ///
+  /// In en, this message translates to:
+  /// **'With current c and pace v: distance = time in × (v − c), time out = distance / (v + c).'**
+  String get plannerOverhead_sheet_f7;
+
+  /// No description provided for @plannerOverhead_sheet_limits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get plannerOverhead_sheet_limits;
+
+  /// No description provided for @plannerOverhead_sheet_l1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal gas: litres = volume × bar.'**
+  String get plannerOverhead_sheet_l1;
+
+  /// No description provided for @plannerOverhead_sheet_l2.
+  ///
+  /// In en, this message translates to:
+  /// **'No stage drops, lines or lights.'**
+  String get plannerOverhead_sheet_l2;
+
+  /// No description provided for @plannerOverhead_sheet_l3.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing at the same pace as the way in; the stress factor covers slower swimming.'**
+  String get plannerOverhead_sheet_l3;
+
+  /// No description provided for @plannerOverhead_sheet_l4.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent and deco after the exit are computed as for any plan and are not part of the rule.'**
+  String get plannerOverhead_sheet_l4;
+
+  /// No description provided for @plannerOverhead_sheet_l5.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner recommends no rule and changes nothing in the plan.'**
+  String get plannerOverhead_sheet_l5;
+
+  /// No description provided for @plannerOverhead_sketch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Route sketch'**
+  String get plannerOverhead_sketch_title;
+
+  /// No description provided for @plannerOverhead_sketch_entrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get plannerOverhead_sketch_entrance;
+
+  /// No description provided for @plannerOverhead_sketch_wayIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Way in'**
+  String get plannerOverhead_sketch_wayIn;
+
+  /// No description provided for @plannerOverhead_sketch_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get plannerOverhead_sketch_exit;
+
+  /// No description provided for @plannerOverhead_sketch_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get plannerOverhead_sketch_turn;
+
+  /// No description provided for @plannerOverhead_sketch_schematic.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic. Add a heading to every passage to draw it to scale.'**
+  String get plannerOverhead_sketch_schematic;
+
+  /// No description provided for @plannerOverhead_sketch_turnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.'**
+  String get plannerOverhead_sketch_turnHelp;
+
+  /// No description provided for @plannerOverhead_sketch_pastTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan goes on past the turn. By the turn rule the team must turn back at the cross.'**
+  String get plannerOverhead_sketch_pastTurn;
+
+  /// No description provided for @plannerOverhead_slate_assumptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {rule}, stress factor {stress}, problem-solving {minutes} min, ideal gas'**
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  );
+
+  /// No description provided for @plannerOverhead_slate_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get plannerOverhead_slate_noRule;
+
+  /// No description provided for @plannerOverhead_slate_disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computed from the inputs shown. Check every number before the dive; the planner gives no advice.'**
+  String get plannerOverhead_slate_disclaimer;
+
+  /// No description provided for @plannerOverhead_issue_shortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case at minute {minute}: {have} above the reserve, {need} needed for the exit under stress'**
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  );
+
+  /// No description provided for @plannerOverhead_issue_shortfallPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case at minute {minute}, donor {donor}, partner {receiver}: {have} above the reserve, {need} needed for the exit under stress'**
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  );
+
+  /// No description provided for @plannerOverhead_issue_pastTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan goes past the turn point ({wayIn} of {turn} min)'**
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn);
+
+  /// No description provided for @plannerOverhead_issue_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'A current is as fast as the team pace or faster: the team cannot make way'**
+  String get plannerOverhead_issue_blocked;
+
+  /// No description provided for @plannerOverhead_issue_ascent.
+  ///
+  /// In en, this message translates to:
+  /// **'The worst case leaves {left} back gas for an ascent that needs {need}'**
+  String plannerOverhead_issue_ascent(String left, String need);
+
+  /// Settings page and Media Sources row title for the Immich photo server connection; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_immich_title;
+
+  /// Media Sources row subtitle for the Immich connection
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos and videos from your Immich server to dives'**
+  String get settings_immich_subtitle;
+
+  /// Explanation at the top of the Immich settings page
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.'**
+  String get settings_immich_description;
+
+  /// Immich settings: label of the server URL field
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get settings_immich_serverUrl;
+
+  /// Immich settings: error under the server URL field when it is not an http or https address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with https:// or http://'**
+  String get settings_immich_serverUrlInvalid;
+
+  /// Immich settings: label of the API key field
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settings_immich_apiKey;
+
+  /// Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.'**
+  String get settings_immich_apiKeyHelp;
+
+  /// Warning under the Immich server address when it starts with http://
+  ///
+  /// In en, this message translates to:
+  /// **'Without https, the API key travels unencrypted'**
+  String get settings_immich_httpWarning;
+
+  /// Immich settings: button that tests the connection and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Test and save'**
+  String get settings_immich_save;
+
+  /// Immich settings: snackbar after a successful connection test
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Immich as {name}'**
+  String settings_immich_connectedAs(String name);
+
+  /// Immich settings: subtitle under the server address once connected; name is the Immich user name or email
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String settings_immich_signedInAs(String name);
+
+  /// Immich error: no connection to the server
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached'**
+  String get settings_immich_error_unreachable;
+
+  /// Immich error: the server answered 401 or 403
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept the API key'**
+  String get settings_immich_error_keyRejected;
+
+  /// Immich error: the server does not know an endpoint Submersion uses
+  ///
+  /// In en, this message translates to:
+  /// **'This Immich version is too old for Submersion'**
+  String get settings_immich_error_tooOld;
+
+  /// Immich error: the answer was not the expected JSON, e.g. a login page in front of the server
+  ///
+  /// In en, this message translates to:
+  /// **'The address does not answer like an Immich server'**
+  String get settings_immich_error_badAnswer;
+
+  /// Immich error: any other HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with error {code}'**
+  String settings_immich_error_status(int code);
+
+  /// Immich scan error: every album chosen under Albums to scan failed to read (deleted, no longer shared, or refused), so the scan read nothing
+  ///
+  /// In en, this message translates to:
+  /// **'None of the chosen albums could be read. Check them under Albums to scan.'**
+  String get settings_immich_error_albumsUnreadable;
+
+  /// What an Immich account is used for on the Connected accounts page; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Immich'**
+  String get settings_connectedAccounts_usage_immich;
+
+  /// Immich settings: action that scans the Immich server for photos and videos taken during every dive
+  ///
+  /// In en, this message translates to:
+  /// **'Scan all dives'**
+  String get settings_immich_scanAll;
+
+  /// Snackbar while an Immich scan runs; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Immich...'**
+  String get settings_immich_scan_running;
+
+  /// Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked
+  ///
+  /// In en, this message translates to:
+  /// **'{attached} linked, {suggested} suggested, {skipped} already linked'**
+  String settings_immich_scan_summary(int attached, int suggested, int skipped);
+
+  /// Snackbar after an Immich scan that failed for a reason other than a server error
+  ///
+  /// In en, this message translates to:
+  /// **'The last scan failed'**
+  String get settings_immich_scan_failed;
+
+  /// Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Immich for photos'**
+  String get media_immich_scanTooltip;
+
+  /// Tooltip of a photos card's menu that holds only scans for photos (device gallery, photo services), when nothing can be added by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for photos'**
+  String get media_scanMenu_tooltip;
+
+  /// Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from Immich'**
+  String get media_immich_suggestions_title;
+
+  /// Immich settings row and dialog title: which Immich albums a scan for dive photos reads
+  ///
+  /// In en, this message translates to:
+  /// **'Albums to scan'**
+  String get settings_immich_albums_title;
+
+  /// Subtitle of the albums row when no album is chosen: a scan reads the user's own photos and all shared albums
+  ///
+  /// In en, this message translates to:
+  /// **'Your timeline and every shared album'**
+  String get settings_immich_albums_all;
+
+  /// Subtitle of the albums row: how many albums a scan reads
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} album} other{{count} albums}}'**
+  String settings_immich_albums_count(int count);
+
+  /// Shown in the album chooser when the server lists no albums; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'This Immich account has no albums.'**
+  String get settings_immich_albums_none;
+
+  /// Immich settings switch: scan for new dive photos when the app starts
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new photos automatically'**
+  String get settings_immich_autoPoll_title;
+
+  /// Explains the automatic check: at app start, photos taken during dives of the last 90 days are linked
+  ///
+  /// In en, this message translates to:
+  /// **'When the app starts, links photos taken on dives of the last 90 days'**
+  String get settings_immich_autoPoll_subtitle;
+
+  /// Subtitle of the automatic check switch when its last run failed
+  ///
+  /// In en, this message translates to:
+  /// **'The last automatic check failed'**
+  String get settings_immich_autoPoll_failed;
+
+  /// Switch on the Immich settings page: whether scans include photos from partners who share their whole Immich library with the diver
+  ///
+  /// In en, this message translates to:
+  /// **'Include partners\' photos'**
+  String get settings_immich_partners_title;
+
+  /// Subtitle of the partners switch naming the partners whose photos are included, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'From {names}'**
+  String settings_immich_partners_subtitle(String names);
+
+  /// Separator between the partner names listed in the partners switch subtitle: a comma and a space in English, the language's own list separator elsewhere
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get settings_immich_partners_listSeparator;
+
+  /// Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos
+  ///
+  /// In en, this message translates to:
+  /// **'Show a partner in your Immich timeline to include their photos'**
+  String get settings_immich_partners_noneInTimeline;
+
+  /// Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Immich'**
+  String get media_immich_openInImmich;
+
+  /// Track detail overflow menu item for a route kept as the console files (a ZIP)
+  ///
+  /// In en, this message translates to:
+  /// **'Export original files'**
+  String get navTrack_detail_menuExportOriginalFiles;
+
+  /// Tracks page Import menu item that opens Transfer > Navigation consoles
+  ///
+  /// In en, this message translates to:
+  /// **'Download from a navigation console'**
+  String get tracks_import_fromNavConsole;
+
+  /// Title of the Seacraft ENC download page
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Seacraft ENC'**
+  String get seacraftEnc_download_title;
+
+  /// No description provided for @seacraftEnc_download_bluetoothOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off. Switch it on to reach the console.'**
+  String get seacraftEnc_download_bluetoothOff;
+
+  /// No description provided for @seacraftEnc_download_bluetoothUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion may not use Bluetooth. Allow it in the system settings.'**
+  String get seacraftEnc_download_bluetoothUnauthorized;
+
+  /// No description provided for @seacraftEnc_download_bluetoothUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is not available on this device.'**
+  String get seacraftEnc_download_bluetoothUnsupported;
+
+  /// No description provided for @seacraftEnc_download_tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get seacraftEnc_download_tryAgain;
+
+  /// No description provided for @seacraftEnc_download_scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the console on and close the Seacraft app: while it is connected, the console cannot be found.'**
+  String get seacraftEnc_download_scanHint;
+
+  /// No description provided for @seacraftEnc_download_searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for consoles...'**
+  String get seacraftEnc_download_searching;
+
+  /// No description provided for @seacraftEnc_download_scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for consoles failed. Check that Bluetooth is on, then search again.'**
+  String get seacraftEnc_download_scanFailed;
+
+  /// No description provided for @seacraftEnc_download_connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}...'**
+  String seacraftEnc_download_connecting(String name);
+
+  /// No description provided for @seacraftEnc_download_connectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the console. Check that it is switched on and close by, then search again.'**
+  String get seacraftEnc_download_connectFailed;
+
+  /// No description provided for @seacraftEnc_download_searchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get seacraftEnc_download_searchAgain;
+
+  /// No description provided for @seacraftEnc_download_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the console was lost.'**
+  String get seacraftEnc_download_disconnected;
+
+  /// No description provided for @seacraftEnc_download_noRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'The console holds no routes.'**
+  String get seacraftEnc_download_noRoutes;
+
+  /// A route on the console, by its three-digit number
+  ///
+  /// In en, this message translates to:
+  /// **'Route {number}'**
+  String seacraftEnc_download_routeTitle(String number);
+
+  /// Size of a route and how long its download takes
+  ///
+  /// In en, this message translates to:
+  /// **'{size}, about {duration}'**
+  String seacraftEnc_download_routeDetails(String size, String duration);
+
+  /// No description provided for @seacraftEnc_download_withGps.
+  ///
+  /// In en, this message translates to:
+  /// **'with GPS'**
+  String get seacraftEnc_download_withGps;
+
+  /// No description provided for @seacraftEnc_download_gpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS fixes only, no recording'**
+  String get seacraftEnc_download_gpsOnly;
+
+  /// No description provided for @seacraftEnc_download_imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Already imported'**
+  String get seacraftEnc_download_imported;
+
+  /// No description provided for @seacraftEnc_download_start.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Download} =1{Download {count} route} other{Download {count} routes}}'**
+  String seacraftEnc_download_start(int count);
+
+  /// No description provided for @seacraftEnc_download_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get seacraftEnc_download_waiting;
+
+  /// No description provided for @seacraftEnc_download_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String seacraftEnc_download_progress(int percent);
+
+  /// No description provided for @seacraftEnc_download_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get seacraftEnc_download_review;
+
+  /// No description provided for @seacraftEnc_download_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get seacraftEnc_download_saved;
+
+  /// No description provided for @seacraftEnc_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get seacraftEnc_download_failed;
+
+  /// No description provided for @seacraftEnc_download_leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the download?'**
+  String get seacraftEnc_download_leaveTitle;
+
+  /// No description provided for @seacraftEnc_download_leaveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes still downloading or not yet saved are lost. You can download them again later.'**
+  String get seacraftEnc_download_leaveMessage;
+
+  /// No description provided for @seacraftEnc_download_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get seacraftEnc_download_leave;
+
+  /// No description provided for @seacraftEnc_download_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get seacraftEnc_download_stay;
+
+  /// No description provided for @seacraftEnc_download_switchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch console?'**
+  String get seacraftEnc_download_switchTitle;
+
+  /// Asked before connecting another console while routes downloaded from the first are not yet reviewed
+  ///
+  /// In en, this message translates to:
+  /// **'Routes you downloaded from {console} and have not reviewed yet will be dropped. They are still on that console.'**
+  String seacraftEnc_download_switchMessage(String console);
+
+  /// No description provided for @seacraftEnc_download_switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get seacraftEnc_download_switch;
+
+  /// No description provided for @seacraftEnc_download_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get seacraftEnc_download_stop;
+
+  /// No description provided for @seacraftEnc_download_selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get seacraftEnc_download_selectAll;
+
+  /// No description provided for @seacraftEnc_download_selectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get seacraftEnc_download_selectNone;
+
+  /// No description provided for @seacraftEnc_download_failedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged data. Try again.'**
+  String get seacraftEnc_download_failedDamaged;
+
+  /// No description provided for @seacraftEnc_download_failedNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The console stopped answering.'**
+  String get seacraftEnc_download_failedNoAnswer;
+
+  /// No description provided for @seacraftEnc_download_failedConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost.'**
+  String get seacraftEnc_download_failedConnection;
+
+  /// No description provided for @seacraftEnc_download_recordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {date}'**
+  String seacraftEnc_download_recordedAt(String date);
 
   /// Dive page: title of the optional Near-misses section, which lists the near-miss reports linked to the dive; also its name in the section settings list
   ///

@@ -38,7 +38,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_set_tile.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 import 'package:submersion/features/global_search/presentation/providers/global_search_providers.dart';
@@ -294,7 +294,7 @@ void main() {
     GlobalSearchKind.dives: CompactDiveListTile,
     GlobalSearchKind.sites: CompactSiteListTile,
     GlobalSearchKind.trips: CompactTripListTile,
-    GlobalSearchKind.equipment: EquipmentListTile,
+    GlobalSearchKind.equipment: CompactEquipmentListTile,
     GlobalSearchKind.equipmentSets: EquipmentSetTile,
     GlobalSearchKind.buddies: CompactBuddyListTile,
     GlobalSearchKind.diveCenters: CompactDiveCenterListTile,

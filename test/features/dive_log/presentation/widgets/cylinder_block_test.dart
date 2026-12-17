@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
 
+import '../../../../helpers/l10n_test_helpers.dart';
+
 const _figure = Key('figure');
 const _detail = Key('detail');
 const _trailing = Key('trailing');
@@ -12,9 +14,13 @@ Future<void> _pump(
   WidgetTester tester, {
   required double width,
   double textScale = 1,
+  double? figureWidth,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    // The gas pill names air in the app's language (#5764), so the block
+    // needs the app's localizations.
+    localizedMaterialApp(
+      locale: const Locale('en'),
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
@@ -22,20 +28,21 @@ Future<void> _pump(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: width,
-              child: const CylinderBlock(
+              child: CylinderBlock(
                 key: _block,
-                figure: SizedBox(key: _figure, width: 100, height: 120),
+                figure: const SizedBox(key: _figure, width: 100, height: 120),
+                figureWidth: figureWidth,
                 icon: Icons.circle,
                 title: 'Diluent',
-                subtitle: [Text('Diluent role')],
-                gasMix: GasMix(o2: 21),
+                subtitle: const [Text('Diluent role')],
+                gasMix: const GasMix(o2: 21),
                 gasLabel: 'Gas Air',
                 // Takes all the width it is given, so its rect shows the
                 // room the details get.
-                details: [
+                details: const [
                   SizedBox(key: _detail, width: double.infinity, height: 10),
                 ],
-                trailing: SizedBox(key: _trailing, width: 96, height: 48),
+                trailing: const SizedBox(key: _trailing, width: 96, height: 48),
               ),
             ),
           ),
@@ -127,6 +134,88 @@ void main() {
         tester.getTopLeft(find.byKey(_detail)).dx,
         tester.getTopLeft(find.byKey(_block)).dx,
       );
+    });
+  });
+
+  // Every row of the card takes the widest figure's width, so the details
+  // start at one x on every row (issue #5805).
+  group('with a shared figure width', () {
+    testWidgets('the details start after the shared width', (tester) async {
+      await _pump(tester, width: 700, figureWidth: 150);
+
+      final block = tester.getTopLeft(find.byKey(_block)).dx;
+      expect(tester.getTopLeft(find.byKey(_detail)).dx, block + 150 + 12);
+    });
+
+    testWidgets('a smaller figure keeps its own size', (tester) async {
+      await _pump(tester, width: 700, figureWidth: 150);
+
+      expect(tester.getSize(find.byKey(_figure)).width, 100);
+      expect(
+        tester.getTopLeft(find.byKey(_figure)).dx,
+        tester.getTopLeft(find.byKey(_block)).dx,
+      );
+    });
+
+    testWidgets('the shared width is held to the figure\'s share', (
+      tester,
+    ) async {
+      await _pump(tester, width: 700, figureWidth: 500);
+
+      final block = tester.getTopLeft(find.byKey(_block)).dx;
+      expect(
+        tester.getTopLeft(find.byKey(_detail)).dx,
+        block + 700 * 0.45 + 12,
+      );
+    });
+
+    testWidgets('a narrow card puts the title after the shared width', (
+      tester,
+    ) async {
+      await _pump(tester, width: 320, figureWidth: 130);
+
+      final block = tester.getTopLeft(find.byKey(_block)).dx;
+      expect(tester.getTopLeft(find.byIcon(Icons.circle)).dx, block + 130 + 12);
+    });
+
+    testWidgets('right to left keeps the column at the start', (tester) async {
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          locale: const Locale('en'),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 700,
+                  child: CylinderBlock(
+                    key: _block,
+                    figure: SizedBox(key: _figure, width: 100, height: 120),
+                    figureWidth: 150,
+                    icon: Icons.circle,
+                    title: 'Diluent',
+                    gasMix: GasMix(o2: 21),
+                    gasLabel: 'Gas Air',
+                    details: [
+                      SizedBox(
+                        key: _detail,
+                        width: double.infinity,
+                        height: 10,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final block = tester.getTopRight(find.byKey(_block)).dx;
+      expect(tester.getTopRight(find.byKey(_figure)).dx, block);
+      expect(tester.getTopRight(find.byKey(_detail)).dx, block - 150 - 12);
     });
   });
 }

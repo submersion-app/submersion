@@ -56,7 +56,11 @@ class DepthMixPanel extends ConsumerWidget {
           final brightness = Theme.of(context).brightness;
           return HomeBars(
             [for (final b in bands) b.count.toDouble()],
-            labels: [for (final b in bands) depthBucketLabel(b, units, l10n)],
+            // The edges between the bands rather than each band's range: a
+            // deep log's narrow bars have no room for "100-110m" (issue
+            // #5817).
+            edgeLabels: depthBandEdgeLabels(bands, units),
+            edgeUnit: units.depthSymbol,
             valueLabels: [for (final b in bands) '${b.count}'],
             colors: [
               for (var i = 0; i < bands.length; i++)
@@ -99,4 +103,20 @@ List<DepthRangeStat> trimmedDepthBands(List<DepthRangeStat> bands) {
     last--;
   }
   return bands.sublist(0, last + 1);
+}
+
+/// The depth at each edge of [bands], shallow to deep, in the diver's unit:
+/// one more than there are bands. The far edge of an open-ended band
+/// ("140m+") has no depth and is empty.
+List<String> depthBandEdgeLabels(
+  List<DepthRangeStat> bands,
+  UnitFormatter units,
+) {
+  String depth(int meters) =>
+      '${units.convertDepth(meters.toDouble()).round()}';
+  return [
+    for (final b in bands) depth(b.minDepth),
+    if (bands.isNotEmpty)
+      bands.last.openEnded ? '' : depth(bands.last.maxDepth),
+  ];
 }

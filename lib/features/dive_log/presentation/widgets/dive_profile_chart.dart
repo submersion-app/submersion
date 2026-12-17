@@ -2962,7 +2962,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         rows.addAll([
           TooltipRow(
             label: lateSwitchTooltipLabel(window, l10n),
-            value: lateSwitchTooltipValue(window),
+            value: lateSwitchTooltipValue(window, l10n),
             bulletColor: color,
           ),
           if (delay != null)

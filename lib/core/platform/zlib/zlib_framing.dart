@@ -6,4 +6,8 @@ enum ZlibFraming {
   /// RFC 1952: a ten byte header with optional fields, a CRC-32 and the
   /// original length as the trailer.
   gzip,
+
+  /// RFC 1951: the bare deflate body, no header or trailer, as a ZIP member
+  /// stores it.
+  raw,
 }

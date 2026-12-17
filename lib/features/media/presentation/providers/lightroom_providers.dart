@@ -11,15 +11,14 @@ import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/lightroom/lightroom_redirect_capture.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
-import 'package:submersion/features/media/data/resolvers/connector_media_resolver.dart';
-import 'package:submersion/features/media/data/services/lightroom_connector_state.dart';
+import 'package:submersion/features/media/data/services/connector_scan_state.dart';
 import 'package:submersion/features/media/data/services/lightroom_scan_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
-import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Connect-time IMS auth manager on the legacy single-connection key: the
@@ -34,6 +33,26 @@ final lightroomAuthManagerProvider = Provider<AdobeImsAuthManager>(
 final lightroomRedirectCaptureProvider = Provider<LightroomRedirectCapture>(
   (ref) => const FlutterWebAuthRedirectCapture(),
 );
+
+/// The lightroom.adobe.com page of [item], a connector row of [lightroom]
+/// or of no account (from before accounts), as the resolver reads them: a
+/// row of any other account (an Immich one, a removed one) is never
+/// Lightroom's. Null without the account here, where the catalog id lives.
+String? lightroomWebUrlOf(
+  domain.ConnectedAccount? lightroom,
+  domain.MediaItem item,
+) {
+  final assetId = item.remoteAssetId;
+  final catalogId = lightroom?.accountIdentifier;
+  final accountId = item.connectorAccountId;
+  if (item.sourceType != MediaSourceType.serviceConnector ||
+      assetId == null ||
+      catalogId == null ||
+      (accountId != null && accountId != lightroom?.id)) {
+    return null;
+  }
+  return LightroomApiClient.assetWebUrl(catalogId, assetId);
+}
 
 /// The library's Lightroom account (synced roster row), or null when none
 /// exists. Invalidate after connect/disconnect.
@@ -114,27 +133,6 @@ final lightroomScanServiceProvider = Provider<LightroomScanService>(
   ),
 );
 
-/// The `serviceConnector` slot of the resolver registry.
-///
-/// Watches the account's loaded value on purpose: the registry (and with
-/// it this resolver) rebuilds when the account future resolves, flipping
-/// `hasLightroomAccount` from its initial false. Devices without an
-/// account keep a declining resolver, which routes their display through
-/// the media store fallback and keeps the upload pipeline from
-/// enqueueing work it cannot materialize.
-final connectorMediaResolverProvider = Provider<ConnectorMediaResolver>((ref) {
-  final account = ref.watch(lightroomAccountProvider).value;
-  return ConnectorMediaResolver(
-    hasLightroomAccount: account != null,
-    apiClient: () async =>
-        account == null ? null : ref.read(lightroomApiClientProvider),
-    catalogId: () async => account?.accountIdentifier,
-    cache: () => ref
-        .read(mediaStoreRuntimeProvider.future)
-        .then((runtime) => runtime?.cache),
-  );
-});
-
 /// Live pending suggestions for a dive (gallery and connector alike).
 final pendingSuggestionsForDiveProvider =
     FutureProvider.family<List<domain.PendingPhotoSuggestion>, String>((
@@ -145,6 +143,18 @@ final pendingSuggestionsForDiveProvider =
       ref.invalidateSelfWhen(repository.watchMediaChanges());
       return repository.getPendingSuggestionsForDive(diveId);
     });
+
+/// Remote asset ids already linked to some record, by any connector: a
+/// suggestion for one of them is stale. Gone once nothing watches it (only
+/// an unlocked dive's suggestions row does): kept, it would read every
+/// linked asset again at each media change anywhere in the app.
+final connectorLinkedAssetIdsProvider = FutureProvider.autoDispose<Set<String>>(
+  (ref) {
+    final repository = ref.watch(mediaRepositoryProvider);
+    ref.invalidateSelfWhen(repository.watchMediaChanges());
+    return repository.getConnectorRemoteAssetIds();
+  },
+);
 
 /// Fire-and-forget startup poll. Runs at most once per 6 hours per
 /// device, only when an account exists and auto-poll is enabled. Errors

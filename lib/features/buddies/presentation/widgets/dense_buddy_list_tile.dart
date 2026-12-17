@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/buddies/presentation/buddy_certification_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Single-row flat tile for the buddy list (maximum density).
@@ -42,101 +44,85 @@ class DenseBuddyListTile extends StatelessWidget {
         : null;
     final secondaryTextColor = colorScheme.onSurfaceVariant;
 
-    return Semantics(
-      button: true,
-      label: buddy.name,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: rowColor,
-          border: Border(
-            bottom: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-              width: 0.5,
+    return EntityListItem(
+      layout: EntityListItemLayout.dense,
+      color: rowColor,
+      onTap: onTap,
+      semanticsLabel: buddy.name,
+      selected: isSelected || isHighlighted,
+      child: Row(
+        children: [
+          SelectionCheckboxSlot(
+            isSelectionMode: isSelectionMode,
+            isChecked: isChecked,
+            onChanged: (_) => onTap?.call(),
+            gap: Spacing.s8,
+          ),
+          // Buddy name (expanded)
+          Expanded(
+            child: Text(
+              buddy.name,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: kRecordRowDenseHorizontalPadding,
-              vertical: 10,
-            ),
-            child: Row(
-              children: [
-                SelectionCheckboxSlot(
-                  isSelectionMode: isSelectionMode,
-                  isChecked: isChecked,
-                  onChanged: (_) => onTap?.call(),
-                  gap: 8,
-                ),
-                // Buddy name (expanded)
-                Expanded(
-                  child: Text(
-                    buddy.name,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+          const SizedBox(width: Spacing.s8),
+          // Cert line (~100px) -- issue #1303: the "Name on the card",
+          // plus the agency unless it is "Other" or already in the
+          // name, so the pair alone never just reads "Other".
+          if (buddyCertificationLineL10n(
+                buddy,
+                context.l10n,
+                catalog: context.certificationCatalog,
+              ) !=
+              null)
+            SizedBox(
+              width: 100,
+              child: Text(
+                buddyCertificationLineL10n(
+                  buddy,
+                  context.l10n,
+                  catalog: context.certificationCatalog,
+                )!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: secondaryTextColor),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+              ),
+            )
+          else
+            const SizedBox(width: 100),
+          const SizedBox(width: Spacing.s8),
+          // Dive count (~40px)
+          SizedBox(
+            width: 40,
+            child: diveCount != null
+                ? Text(
+                    '$diveCount',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: secondaryTextColor),
+                    textAlign: TextAlign.right,
                     overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Cert line (~100px) -- issue #1303: the "Name on the card",
-                // plus the agency unless it is "Other" or already in the
-                // name, so the pair alone never just reads "Other".
-                if (buddyCertificationLineL10n(
-                      buddy,
-                      context.l10n,
-                      catalog: context.certificationCatalog,
-                    ) !=
-                    null)
-                  SizedBox(
-                    width: 100,
-                    child: Text(
-                      buddyCertificationLineL10n(
-                        buddy,
-                        context.l10n,
-                        catalog: context.certificationCatalog,
-                      )!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: secondaryTextColor,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                    ),
                   )
-                else
-                  const SizedBox(width: 100),
-                const SizedBox(width: 8),
-                // Dive count (~40px)
-                SizedBox(
-                  width: 40,
-                  child: diveCount != null
-                      ? Text(
-                          '$diveCount',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: secondaryTextColor),
-                          textAlign: TextAlign.right,
-                          overflow: TextOverflow.ellipsis,
-                        )
-                      : null,
-                ),
-                // The favorite (issue #1336), shown and tappable whatever
-                // the bulk selection; it saves at once.
-                BuddyFavoriteButton(
-                  buddyId: buddy.id,
-                  isFavorite: buddy.isFavorite,
-                  iconSize: 16,
-                  unselectedColor: secondaryTextColor,
-                ),
-                RecordListChevron(
-                  size: RecordListChevron.denseSize,
-                  color: secondaryTextColor,
-                ),
-              ],
-            ),
+                : null,
           ),
-        ),
+          // The favorite (issue #1336), shown and tappable whatever
+          // the bulk selection; it saves at once.
+          BuddyFavoriteButton(
+            buddyId: buddy.id,
+            isFavorite: buddy.isFavorite,
+            iconSize: 16,
+            unselectedColor: secondaryTextColor,
+          ),
+          RecordListChevron(
+            size: RecordListChevron.denseSize,
+            color: secondaryTextColor,
+          ),
+        ],
       ),
     );
   }

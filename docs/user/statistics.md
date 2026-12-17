@@ -137,7 +137,7 @@ rolling average and an overall trend line, and let you choose the range shown.
 | **Social** | Solo versus buddy dives, your top buddies, and your top dive centers |
 | **Geographic** | Dives by country, by region and by trip |
 | **Species** | Species spotted, your most common sightings, and the sites with the most variety |
-| **Time Patterns** | Dives by day of week, time of day and month, the calendar days you have dived on, and your surface intervals |
+| **Time Patterns** | Dives by day of week, time of day (by sunrise and sunset at the site) and month, the calendar days you have dived on, and your surface intervals |
 | **Equipment** | Your most used gear, gear exposure, condition findings, reported issues, and your weight trend |
 | **Profile Analysis** | Average ascent and descent rates, time at depth ranges, and how many of your dives needed decompression stops |
 

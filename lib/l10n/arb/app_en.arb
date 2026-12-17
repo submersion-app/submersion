@@ -741,6 +741,7 @@
   },
   "plannerMission_team_title": "DPV team",
   "settings_conflict_field_annotationsJson": "Profile notes",
+  "settings_conflict_field_overheadJson": "Overhead plan",
   "settings_conflict_field_diluentAlsoBailout": "Diluent also bailout",
   "settings_shareAllEquipment_title": "Share all my equipment...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Share your 1 item with the profiles you choose.} other{Share your {count} items with the profiles you choose.}}",
@@ -3061,6 +3062,7 @@
   "certifications_edit_photo_addSemanticLabel": "Add {label} photo. Tap to select",
   "certifications_edit_photo_attachedSemanticLabel": "{label} photo attached. Tap to change",
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
+  "certifications_edit_photo_chooseFromFiles": "Choose from Files",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
@@ -5828,6 +5830,7 @@
   "diveLog_listPage_bottomSheet_scanPaperLog": "Scan Paper Log",
   "ocrImport_scanPage_processing": "Reading page...",
   "ocrImport_scanPage_pickPhoto": "Choose Photo",
+  "ocrImport_scanPage_pickFile": "Choose File",
   "ocrImport_scanPage_takePhoto": "Take Photo",
   "ocrImport_scanPage_nothingRead": "Couldn't read much from this page - fields left blank",
   "ocrImport_scanPage_engineMissing": "Text recognition is not available. Install Tesseract to scan paper logs (for example: sudo apt install tesseract-ocr).",
@@ -6489,6 +6492,9 @@
   "diveLog_numbering_gapsDetected": "Gaps Detected",
   "diveLog_numbering_issuesDetected": "Issues detected",
   "diveLog_numbering_missingCount": "{count} missing",
+  "diveLog_numbering_missingDive": "Missing dive #{number}",
+  "diveLog_numbering_missingDives": "Missing dives #{start}-{end}",
+  "diveLog_numbering_moreGaps": "{count, plural, =1{{count} more gap} other{{count} more gaps}}",
   "diveLog_numbering_renumberAll": "Renumber all dives",
   "diveLog_numbering_renumberAllDesc": "Assign sequential numbers based on dive date/time",
   "diveLog_numbering_renumberDialog_cancel": "Cancel",
@@ -7288,6 +7294,30 @@
     "placeholders": {
       "count": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDive": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_missingDives": {
+    "placeholders": {
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_numbering_moreGaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -12627,6 +12657,22 @@
   "marineLife_speciesDetail_byMonth": "Dives by month",
   "marineLife_speciesDetail_timelineTitle": "Timeline",
   "marineLife_speciesDetail_useAsCover": "Use as cover",
+  "marineLife_speciesDetail_changeCover": "Change cover",
+  "marineLife_coverSheet_title": "Choose a cover",
+  "marineLife_coverSheet_fromOutside": "From your photos or files",
+  "marineLife_coverSheet_automatic": "Let the app choose",
+  "marineLife_coverSheet_videoNotCover": "Pick a photo: a video can't be a cover",
+  "marineLife_coverSheet_tileLabel": "Picture {index} of {count}",
+  "@marineLife_coverSheet_tileLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "marineLife_speciesDetail_removeCover": "Remove cover",
   "marineLife_speciesDetail_cover": "Cover",
   "marineLife_speciesDetail_findPhotos": "Find photos",
@@ -16966,6 +17012,8 @@
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
+  "sharedLibrary_backups_tooLarge": "That backup is too large to open, or its size could not be read.",
+  "sharedLibrary_backups_libraryTooLarge": "This library is too large to back up.",
   "sharedLibrary_backups_ownersOnly": "Only owners manage backups.",
   "sharedLibrary_backups_done": "Backup made",
   "sharedLibrary_library_myKey": "Your key {fingerprint}",
@@ -18801,6 +18849,10 @@
   "@dataHealth_media_subscriptionPassword": {"description": "Settings > Data health: a photo subscription (shared album) cannot be read on this device until its password is entered", "placeholders": {"name": {"type": "String"}}},
   "dataHealth_media_subscriptionFailing": "Photo subscription {name} could not be updated",
   "@dataHealth_media_subscriptionFailing": {"description": "Settings > Data health: the last poll of a photo subscription (shared album, photo feed) failed", "placeholders": {"name": {"type": "String"}}},
+  "dataHealth_media_immichKeyRejected": "Immich server {name} no longer accepts this device's API key",
+  "@dataHealth_media_immichKeyRejected": {"description": "Settings > Data health: an Immich server refused this device's API key on its last check (name is the server)", "placeholders": {"name": {"type": "String"}}},
+  "dataHealth_media_immichFailing": "Immich server {name} could not be checked for photos",
+  "@dataHealth_media_immichFailing": {"description": "Settings > Data health: the last check of an Immich server on this device failed for a reason other than the key (name is the server)", "placeholders": {"name": {"type": "String"}}},
   "dataHealth_facts_dives": "{count, plural, one{{count} dive} other{{count} dives}}",
   "@dataHealth_facts_dives": {"placeholders": {"count": {"type": "int"}}},
   "dataHealth_facts_sites": "{count, plural, one{{count} site} other{{count} sites}}",
@@ -22158,7 +22210,7 @@
   },
   "tides_title": "Tides",
   "tracks_badge_underwater": "Underwater",
-  "tracks_empty_body": "Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and Seacraft ENC navigation logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.",
+  "tracks_empty_body": "Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and navigation console logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.",
   "tracks_empty_clearFilters": "Clear filters",
   "tracks_empty_filtered": "No tracks match these filters",
   "tracks_empty_title": "No tracks yet",
@@ -22169,6 +22221,10 @@
   "transfer_appBar_title": "Transfer",
   "transfer_computers_appleWatchHeader": "Apple Watch",
   "transfer_computers_appleWatchSubtitle": "Import dives via Apple HealthKit",
+  "transfer_section_navConsolesTitle": "Navigation consoles",
+  "transfer_section_navConsolesSubtitle": "Download underwater routes from a console",
+  "transfer_navConsoles_seacraftEncTitle": "Seacraft ENC",
+  "transfer_navConsoles_seacraftEncSubtitle": "Download underwater routes over Bluetooth",
   "transfer_computers_appleWatchTitle": "Import from Apple Watch",
   "transfer_computers_autoConnect_downloadingSnackbar": "Downloading from {name}...",
   "@transfer_computers_autoConnect_downloadingSnackbar": {"placeholders": {"name": {"type": "String"}}},
@@ -25166,6 +25222,7 @@
   "divePlanner_maxDuration_limitTurn": "turn pressure",
   "divePlanner_maxDuration_limitReserve": "reserve",
   "divePlanner_maxDuration_limitBailoutReserve": "bailout reserve",
+  "divePlanner_maxDuration_limitWorstCase": "worst case",
   "divePlanner_maxDuration_notes": "At this duration: {notes}",
   "@divePlanner_maxDuration_notes": {"placeholders": {"notes": {"type": "String"}}},
   "divePlanner_maxDuration_noteCnsCritical": "CNS over 100%",
@@ -25425,6 +25482,7 @@
   "gpsTrack_edit_splitWarning": "Splitting creates two tracks and removes the original. This cannot be undone.",
   "gpsTrack_edit_cancel": "Cancel",
   "gpsTrack_import_action": "Import track...",
+  "gpsTrack_import_fromFile": "Import a file...",
   "gpsTrack_import_reviewTitle": "Review Import",
   "gpsTrack_import_timezone": "Recorded in",
   "gpsTrack_import_timezoneHint": "Times in the file are UTC. Set the zone the track was recorded in so it lines up with your dives.",
@@ -30035,6 +30093,11 @@
     }
   },
   "dataQuality_msg_twinTanks": "Two cylinders carry a near-identical pressure series",
+  "dataQuality_msg_copiedSeries": "One pressure series is copied onto two cylinders with different gases",
+  "dataQuality_msg_copiedSeriesRoles": "One pressure series is copied onto two cylinders of different roles",
+  "@dataQuality_msg_copiedSeriesRoles": {
+    "description": "Wrong cylinder finding: one cylinder's pressure series was copied onto another cylinder of the same gas but a different role, such as back gas and deco."
+  },
   "dataQuality_msg_sourceDepth": "Sources disagree on max depth: {primary} vs {source}",
   "@dataQuality_msg_sourceDepth": {
     "placeholders": {
@@ -30062,6 +30125,36 @@
   "@dataQuality_msg_sourceTemp": {
     "placeholders": {
       "primary": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimary": "{value} (primary)",
+  "@dataQuality_msg_sourceValuePrimary": {
+    "description": "A value in a Conflicting sources finding that comes from the dive's primary source, such as '48 min (primary)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValuePrimaryWindow": "{value} (primary, same stretch)",
+  "@dataQuality_msg_sourceValuePrimaryWindow": {
+    "description": "The primary source's depth in a Conflicting sources finding, read only over the stretch a partial recording covers, such as '10 m (primary, same stretch)'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_msg_sourceValueNamed": "{value} ({source})",
+  "@dataQuality_msg_sourceValueNamed": {
+    "description": "A value in a Conflicting sources finding with the source it comes from, such as '8 min (Perdix)'.",
+    "placeholders": {
+      "value": {
         "type": "String"
       },
       "source": {
@@ -30266,6 +30359,15 @@
   "dataQuality_repairLabel_swapSeries": "Swap cylinder series",
   "dataQuality_repairLabel_uncrossSeries": "Move each series to its cylinder",
   "dataQuality_repairLabel_reassignSeries": "Move series to another cylinder",
+  "dataQuality_repairLabel_removeCopiedSeries": "Remove the copy from the {gas} cylinder",
+  "@dataQuality_repairLabel_removeCopiedSeries": {
+    "description": "Repair button that deletes a pressure series copied onto the wrong cylinder; {gas} names that cylinder by its mix, such as EAN32 or O2, or by its role, such as Deco, when both cylinders hold one gas.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Add gas switch} other{Add {count} gas switches}}",
   "@dataQuality_repairLabel_addGasSwitches": {
     "description": "Repair button that writes the suggested gas switches to the dive.",
@@ -30398,6 +30500,40 @@
       }
     }
   },
+  "dataQuality_redundantSources_button": "Remove redundant file sources",
+  "@dataQuality_redundantSources_button": {
+    "description": "Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording."
+  },
+  "dataQuality_redundantSources_title": "{count, plural, =1{Remove 1 redundant file source?} other{Remove {count} redundant file sources?}}",
+  "@dataQuality_redundantSources_title": {
+    "description": "Title of the dialog confirming the removal of redundant file sources.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQuality_redundantSources_body": "Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.",
+  "@dataQuality_redundantSources_body": {
+    "description": "Body of the dialog confirming the removal of redundant file sources."
+  },
+  "dataQuality_redundantSources_confirm": "Remove",
+  "@dataQuality_redundantSources_confirm": {
+    "description": "Confirm button of the dialog that removes redundant file sources."
+  },
+  "dataQuality_redundantSources_none": "No file source here can be removed safely",
+  "@dataQuality_redundantSources_none": {
+    "description": "Snackbar when none of the shown Conflicting sources findings names a file source that can be removed safely."
+  },
+  "dataQuality_redundantSources_done": "{count, plural, =1{Removed 1 file source} other{Removed {count} file sources}}",
+  "@dataQuality_redundantSources_done": {
+    "description": "Snackbar after redundant file sources were removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_action_dismissAllShown": "Dismiss all shown ({count})",
   "@dataQuality_action_dismissAllShown": {
     "description": "Inbox menu item that dismisses every finding the current filter shows.",
@@ -30451,6 +30587,33 @@
   },
   "dataQuality_setPrimary_bodyUnnamed": "The dive's depth, duration and profile will come from this source. You can change this again under the dive's data sources.",
   "dataQuality_setPrimary_confirm": "Make primary",
+  "dataQuality_setPrimary_effectDuration": "The dive time becomes {duration}.",
+  "@dataQuality_setPrimary_effectDuration": {
+    "description": "Line in the Make primary dialog saying what the dive time becomes.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectDepth": "The max depth becomes {depth}.",
+  "@dataQuality_setPrimary_effectDepth": {
+    "description": "Line in the Make primary dialog saying what the max depth becomes.",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "dataQuality_setPrimary_effectTemp": "The water temperature becomes {temperature}.",
+  "@dataQuality_setPrimary_effectTemp": {
+    "description": "Line in the Make primary dialog saying what the water temperature becomes.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "dataQuality_repairLabel_compare": "Compare profiles",
   "dataQuality_settings_title": "Data quality",
   "dataQuality_settings_subtitle": "Choose which checks run when scanning",
@@ -35961,6 +36124,10 @@
   "media_labels_statusAnalysing": "Analysing...",
   "media_labels_statusAnalysingPercent": "Analysing, {percent}",
   "@media_labels_statusAnalysingPercent": {"placeholders": {"percent": {"type": "String"}}},
+  "media_labels_statusDownloadingPercent": "Downloading the video, {percent}",
+  "@media_labels_statusDownloadingPercent": {"description": "Labels menu status while a video kept on a photo service (Immich) downloads so it can be scanned for marine life; percent is how far the download has got, already formatted", "placeholders": {"percent": {"type": "String"}}},
+  "media_labels_downloadFailed": "The video could not be downloaded to analyse it",
+  "@media_labels_downloadFailed": {"description": "Notice after Analyse on a video kept on a photo service (Immich) when the video could not be downloaded to scan it for marine life"},
   "media_labels_statusFound": "{count, plural, =0{Nothing found} =1{{count} found} other{{count} found}}",
   "@media_labels_statusFound": {"placeholders": {"count": {"type": "int"}}},
   "media_labels_statusPartlyFound": "{count, plural, =0{Partly analysed, nothing found} =1{Partly analysed, {count} found} other{Partly analysed, {count} found}}",
@@ -36016,6 +36183,8 @@
   "speciesReview_suggested": "The app thinks these might be",
   "speciesReview_taggedInDives": "{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}",
   "@speciesReview_taggedInDives": {"placeholders": {"species": {"type": "int"}, "dives": {"type": "int"}}},
+  "speciesReview_suggestedInDives": "{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}",
+  "@speciesReview_suggestedInDives": {"placeholders": {"species": {"type": "int"}, "dives": {"type": "int"}}},
   "speciesReview_onPhotos": "{count, plural, =1{on 1 photo} other{on {count} photos}}",
   "@speciesReview_onPhotos": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_onVideos": "{count, plural, =1{on 1 video} other{on {count} videos}}",
@@ -36059,6 +36228,10 @@
   "@speciesReview_resultSplit": {"description": "A species whose photos got different answers: tagged on some.", "placeholders": {"tagged": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_yesToAll": "Yes to all",
   "speciesReview_yesToAllDives": "Yes to all dives",
+  "speciesReview_noToAll": "No to all",
+  "@speciesReview_noToAll": {"description": "The Suggested section's button that dismisses every suggestion not yet answered, held until Save."},
+  "speciesReview_noToAllDives": "No to all dives",
+  "@speciesReview_noToAllDives": {"description": "The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save."},
   "speciesReview_more": "+{count}",
   "@speciesReview_more": {"description": "The tile at the end of a crop strip; its label reads the full count.", "placeholders": {"count": {"type": "int"}}},
   "speciesReview_moreLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
@@ -37315,6 +37488,7 @@
   "common_camera_unavailable": "The camera could not be opened. Please allow camera access in Settings.",
   "common_photo_pickFailed": "The photo could not be opened. Try another one.",
   "profilePhoto_source_library": "Choose from Library",
+  "profilePhoto_source_files": "Choose from Files",
   "profilePhoto_source_file": "Choose File",
   "profilePhoto_source_contacts": "Choose from Contacts",
   "profilePhoto_action_remove": "Remove Photo",
@@ -38034,7 +38208,7 @@
       }
     }
   },
-  "navTrack_review_sourceLabel": "Seacraft ENC log",
+  "navTrack_review_sourceLabel": "Navigation console log",
   "navTrack_review_nameHint": "Name (optional)",
   "navTrack_review_warningNoMovement": "No movement recorded: distance and speed stay at zero throughout this file.",
   "navTrack_review_trackDuplicateWarning": "This looks like a track already imported from the same file.",
@@ -38136,7 +38310,7 @@
   },
   "navTrack_seascape_trackTitle": "Track seascape",
   "navTrack_seascape_trackNoScene": "This track has no usable seascape.",
-  "navTrack_handoff_recognized": "Seacraft ENC navigation log recognised",
+  "navTrack_handoff_recognized": "Navigation console log recognised",
   "navTrack_handoff_trackDescription": "This is an underwater track, not a dive log. It has its own place in Submersion, separate from your dive import.",
   "navTrack_handoff_reviewTrackButton": "Review underwater track",
   "suuntoJson_handoff_recognized": "Suunto dive export recognised",
@@ -38192,8 +38366,8 @@
   "navTrack_editSheet_removeTrackTooltip": "Remove track",
   "navTrack_editSheet_trackOnAnotherDive": "This track belongs to another dive. Update it from that dive, or import the file as a new track.",
   "@navTrack_editSheet_trackOnAnotherDive": {"description": "Dive Edit route sheet: the stored track a re-imported file would update is linked to another dive"},
-  "navTrack_importError_unsupportedFormat": "This file is not a Seacraft ENC navigation log.",
-  "navTrack_importError_unreadable": "This file could not be read as a Seacraft ENC navigation log.",
+  "navTrack_importError_unsupportedFormat": "This file is not a navigation console log.",
+  "navTrack_importError_unreadable": "This file could not be read as a navigation console log.",
   "navTrack_importError_trackTooShort": "This recording has too few samples to be a usable underwater track.",
   "navTrack_importError_badData": "This file has data Submersion could not make sense of.",
   "navTrack_importError_trackTooLarge": "This recording has more samples than an underwater track can store.",
@@ -38509,6 +38683,8 @@
   "@query_dives_hasProfile": {"description": "Field label in the query builder"},
   "query_dives_gas": "Gas mix",
   "@query_dives_gas": {"description": "Field label in the query builder: a dive's gas class (Air, Nitrox, Trimix) from its bottom gas"},
+  "query_dives_timeOfDay": "Time of day",
+  "@query_dives_timeOfDay": {"description": "Field label in the query builder: a dive's time of day (Dawn, Morning, Afternoon, Dusk, Night) from sunrise and sunset at its site"},
   "query_dives_tankConfig": "Cylinder configuration",
   "@query_dives_tankConfig": {"description": "Field label in the query builder"},
   "query_dives_stages": "Stage(s)",
@@ -40265,6 +40441,7 @@
   "changeLog_label_speciesReview": "Species review",
   "changeLog_label_gearFileConversion": "Moved gear files to Documents",
   "changeLog_label_galleryBackfill": "Linked photos to cloud copies",
+  "changeLog_label_connectorPoll": "Linked new photos from Immich",
   "changeLog_label_mediaCleanup": "Cleaned up unused files",
   "changeLog_label_accountMigration": "Updated account links",
   "changeLog_summaryRecords": "{count, plural, one{{count} record} other{{count} records}}",
@@ -40474,7 +40651,7 @@
   "media_cover_remove": "Remove cover photo",
   "media_cover_useAsCover": "Use as cover photo",
   "media_cover_chooserTitle": "Choose a cover photo",
-  "media_cover_chooserEmpty": "Add photos to choose a cover photo",
+  "media_cover_chooserEmpty": "Add photos or videos to choose a cover photo",
   "media_cover_semanticLabel": "Cover photo",
   "equipment_photos_remove": "Remove",
   "equipment_photos_removeConfirmTitle": "Remove {count, plural, =1{{count} photo} other{{count} photos}}?",
@@ -40815,7 +40992,7 @@
   "info_insights_gasMix_summary": "How many dives used each gas mix as their bottom gas.",
   "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
-  "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it or its pressure drops, and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
+  "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",
@@ -41775,6 +41952,270 @@
   "@universalImport_summary_noticeNoConfigurationFitsTitle": {"description": "Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one"},
   "universalImport_summary_noticeNoConfigurationFitsBody": "Some dives' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive's cylinders and use Apply configuration.",
   "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"},
+  "info_plannerOverhead_summary": "Plans a cave or overhead dive on open circuit with the team's turn rule. Every number and formula behind it is shown.",
+  "info_plannerOverhead_howToUse": "The turn rule, stress factor and problem-solving time come from the plan's Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.",
+  "plannerOverhead_enable": "Plan as overhead dive",
+  "plannerOverhead_unavailable": "Overhead planning is for open circuit without a DPV mission",
+  "plannerOverhead_section_title": "Overhead",
+  "plannerOverhead_team_title": "Team",
+  "plannerOverhead_team_you": "You",
+  "plannerOverhead_team_youSummary": "{sac} · back gas {volume}",
+  "@plannerOverhead_team_youSummary": {"placeholders": {"sac": {"type": "String"}, "volume": {"type": "String"}}},
+  "plannerOverhead_team_buddySummary": "{sac} · {cylinder} from {start}, reserve {reserve}",
+  "@plannerOverhead_team_buddySummary": {"placeholders": {"sac": {"type": "String"}, "cylinder": {"type": "String"}, "start": {"type": "String"}, "reserve": {"type": "String"}}},
+  "plannerOverhead_team_add": "Add diver",
+  "plannerOverhead_team_remove": "Remove diver",
+  "plannerOverhead_team_defaultName": "Diver {number}",
+  "@plannerOverhead_team_defaultName": {"placeholders": {"number": {"type": "int"}}},
+  "plannerOverhead_team_solo": "No buddies: planned as a solo dive.",
+  "plannerOverhead_buddy_title": "Diver",
+  "plannerOverhead_buddy_name": "Name",
+  "plannerOverhead_buddy_sac": "RMV at work",
+  "plannerOverhead_buddy_start": "Start pressure",
+  "plannerOverhead_buddy_cylinder": "Back gas",
+  "plannerOverhead_buddy_cylinderHint": "Doubles and sidemount: enter the total of both cylinders.",
+  "plannerOverhead_buddy_reserve": "Reserve",
+  "plannerOverhead_entrance": "Passage from the entrance",
+  "plannerOverhead_heading": "Compass heading",
+  "plannerOverhead_current": "Current",
+  "plannerOverhead_currentOut": "Flows out",
+  "plannerOverhead_currentIn": "Flows in",
+  "plannerOverhead_pace": "Team pace",
+  "plannerOverhead_paceHelp": "The slowest diver's swim speed. Used only where a passage has a current.",
+  "plannerOverhead_marker_add": "Add junction or turn",
+  "plannerOverhead_marker_title": "Route marker",
+  "plannerOverhead_marker_junction": "Junction",
+  "plannerOverhead_marker_turnBack": "Back to",
+  "plannerOverhead_marker_label": "Junction name",
+  "plannerOverhead_marker_labelHelp": "A new name marks a new junction. A name already used means you are back at that junction by another passage.",
+  "plannerOverhead_marker_turnBackHelp": "The planner swims the passages since that junction back the same way.",
+  "plannerOverhead_marker_nextPassage": "Passage after this marker",
+  "plannerOverhead_marker_delete": "Remove marker",
+  "plannerOverhead_marker_junctionChip": "At {label}",
+  "@plannerOverhead_marker_junctionChip": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_marker_turnBackChip": "Back to {label}",
+  "@plannerOverhead_marker_turnBackChip": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_marker_bend": "Bend",
+  "plannerOverhead_marker_bendHelp": "The passage changes direction here, with no junction. The heading and current below apply from here on.",
+  "plannerOverhead_marker_bendChip": "Bend, compass heading {heading}°",
+  "@plannerOverhead_marker_bendChip": {"placeholders": {"heading": {"type": "String"}}},
+  "plannerOverhead_marker_ignored": "This junction is not reached before this point, so the marker is ignored",
+  "plannerOverhead_marker_dependentsTitle": "Markers lead back to {label}",
+  "@plannerOverhead_marker_dependentsTitle": {"placeholders": {"label": {"type": "String"}}},
+  "plannerOverhead_marker_dependentsBody": "{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}",
+  "@plannerOverhead_marker_dependentsBody": {"placeholders": {"count": {"type": "int"}, "label": {"type": "String"}}},
+  "plannerOverhead_marker_dependentsRemove": "Remove them too",
+  "plannerOverhead_marker_dependentsKeep": "Keep them",
+  "plannerOverhead_result_turnAt": "Team turns at {minutes} min",
+  "@plannerOverhead_result_turnAt": {"placeholders": {"minutes": {"type": "String"}}},
+  "plannerOverhead_result_turnEnd": "Turn rule not reached: the team turns at the end of the way in, {minutes} min",
+  "@plannerOverhead_result_turnEnd": {"placeholders": {"minutes": {"type": "String"}}},
+  "plannerOverhead_result_noRule": "No turn rule set: the check runs to the end of the way in",
+  "plannerOverhead_result_adjusted": "Adjusted for current: {fraction} of usable gas for the way in",
+  "@plannerOverhead_result_adjusted": {"placeholders": {"fraction": {"type": "String"}}},
+  "plannerOverhead_result_needs": "{have} / {need}",
+  "@plannerOverhead_result_needs": {"placeholders": {"have": {"type": "String"}, "need": {"type": "String"}}},
+  "plannerOverhead_result_legend": "Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.",
+  "plannerOverhead_result_legendSolo": "Worst case: gas above the reserve / gas needed to get yourself out under stress.",
+  "plannerOverhead_result_assumptions": "Assumptions & formulas",
+  "plannerOverhead_result_noGas": "Give a back-gas cylinder a size and a start pressure",
+  "plannerOverhead_col_diver": "Diver",
+  "plannerOverhead_col_start": "Start",
+  "plannerOverhead_col_turn": "Turn",
+  "plannerOverhead_col_atTurn": "At turn",
+  "plannerOverhead_col_worstCase": "Worst case",
+  "plannerOverhead_status_ok": "Covered",
+  "plannerOverhead_status_short": "Short",
+  "plannerOverhead_sheet_inputs": "Inputs",
+  "plannerOverhead_sheet_rule": "Turn rule: {fraction} of usable gas for the way in (f)",
+  "@plannerOverhead_sheet_rule": {"placeholders": {"fraction": {"type": "String"}}},
+  "plannerOverhead_sheet_noRule": "Turn rule: none, so no turn pressure by rule",
+  "plannerOverhead_sheet_current": "Current: the exit takes {factor} times as long as without it (k), so the way in gets {fraction} (f' = f / k)",
+  "@plannerOverhead_sheet_current": {"placeholders": {"factor": {"type": "String"}, "fraction": {"type": "String"}}},
+  "plannerOverhead_sheet_stress": "Stress factor: {factor} (stressed RMV / RMV at work, from the plan's gas settings)",
+  "@plannerOverhead_sheet_stress": {"placeholders": {"factor": {"type": "String"}}},
+  "plannerOverhead_sheet_problemSolving": "Problem-solving time: {minutes} min at the depth of each point",
+  "@plannerOverhead_sheet_problemSolving": {"placeholders": {"minutes": {"type": "String"}}},
+  "plannerOverhead_sheet_reserve": "Floor: the reserve, {pressure}. No minimum gas: an overhead has no direct ascent.",
+  "@plannerOverhead_sheet_reserve": {"placeholders": {"pressure": {"type": "String"}}},
+  "plannerOverhead_sheet_pace": "Team pace: {speed}",
+  "@plannerOverhead_sheet_pace": {"placeholders": {"speed": {"type": "String"}}},
+  "plannerOverhead_sheet_currentNoEffect": "Current: the exit takes {factor} times as long as without it (k). At 1 or less the way in keeps {fraction} (f' = f)",
+  "@plannerOverhead_sheet_currentNoEffect": {"placeholders": {"factor": {"type": "String"}, "fraction": {"type": "String"}}},
+  "plannerOverhead_sheet_currentBlocked": "Current: a passage's current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed",
+  "plannerOverhead_sheet_passageCurrent": "{passage}: {direction}, {speed}",
+  "@plannerOverhead_sheet_passageCurrent": {"placeholders": {"passage": {"type": "String"}, "direction": {"type": "String"}, "speed": {"type": "String"}}},
+  "plannerOverhead_passageName": "Passage {number}, {from} to {to}",
+  "@plannerOverhead_passageName": {"placeholders": {"number": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "plannerOverhead_node_sideEnd": "End of side passage",
+  "plannerOverhead_node_wayInEnd": "End of the way in",
+  "plannerOverhead_sketch_semanticsOnExit": "{passage}, on the exit",
+  "@plannerOverhead_sketch_semanticsOnExit": {"placeholders": {"passage": {"type": "String"}}},
+  "plannerOverhead_sketch_semanticsTurn": "The team turns in {passage}",
+  "@plannerOverhead_sketch_semanticsTurn": {"placeholders": {"passage": {"type": "String"}}},
+  "plannerOverhead_sketch_schematicBent": "Schematic. A passage's heading and length do not meet the junction it leads to, so it is bent to fit.",
+  "plannerOverhead_sheet_divers": "Divers",
+  "plannerOverhead_sheet_diver": "{name}: start {start}, floor {floor}, usable U {usable}, share A {share}, stressed RMV {sac}",
+  "@plannerOverhead_sheet_diver": {"placeholders": {"name": {"type": "String"}, "start": {"type": "String"}, "floor": {"type": "String"}, "usable": {"type": "String"}, "share": {"type": "String"}, "sac": {"type": "String"}}},
+  "plannerOverhead_sheet_formulas": "Formulas",
+  "plannerOverhead_sheet_f1": "Usable gas: U = V × (P start − P floor)",
+  "plannerOverhead_sheet_f2": "Share for the way in: A = f' × U",
+  "plannerOverhead_sheet_f3": "Turn pressure by rule: P start − A / V",
+  "plannerOverhead_sheet_f4": "The first diver to use their share turns the team.",
+  "plannerOverhead_sheet_f5": "Worst case, at every point up to the turn: gas above the floor ≥ exit gas for the donor and the neediest partner, at RMV × stress factor, plus the problem-solving time.",
+  "plannerOverhead_sheet_f6": "Exit: the shortest way by time through passages dived on this dive.",
+  "plannerOverhead_sheet_f7": "With current c and pace v: distance = time in × (v − c), time out = distance / (v + c).",
+  "plannerOverhead_sheet_limits": "Limits",
+  "plannerOverhead_sheet_l1": "Ideal gas: litres = volume × bar.",
+  "plannerOverhead_sheet_l2": "No stage drops, lines or lights.",
+  "plannerOverhead_sheet_l3": "Sharing at the same pace as the way in; the stress factor covers slower swimming.",
+  "plannerOverhead_sheet_l4": "Ascent and deco after the exit are computed as for any plan and are not part of the rule.",
+  "plannerOverhead_sheet_l5": "The planner recommends no rule and changes nothing in the plan.",
+  "plannerOverhead_sketch_title": "Route sketch",
+  "plannerOverhead_sketch_entrance": "Entrance",
+  "plannerOverhead_sketch_wayIn": "Way in",
+  "plannerOverhead_sketch_exit": "Exit",
+  "plannerOverhead_sketch_turn": "Turn",
+  "plannerOverhead_sketch_schematic": "Schematic. Add a heading to every passage to draw it to scale.",
+  "plannerOverhead_sketch_turnHelp": "The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.",
+  "plannerOverhead_sketch_pastTurn": "This plan goes on past the turn. By the turn rule the team must turn back at the cross.",
+  "plannerOverhead_slate_assumptions": "Rule {rule}, stress factor {stress}, problem-solving {minutes} min, ideal gas",
+  "@plannerOverhead_slate_assumptions": {"placeholders": {"rule": {"type": "String"}, "stress": {"type": "String"}, "minutes": {"type": "String"}}},
+  "plannerOverhead_slate_noRule": "none",
+  "plannerOverhead_slate_disclaimer": "Computed from the inputs shown. Check every number before the dive; the planner gives no advice.",
+  "plannerOverhead_issue_shortfall": "Worst case at minute {minute}: {have} above the reserve, {need} needed for the exit under stress",
+  "@plannerOverhead_issue_shortfall": {"placeholders": {"have": {"type": "String"}, "need": {"type": "String"}, "minute": {"type": "String"}}},
+  "plannerOverhead_issue_shortfallPair": "Worst case at minute {minute}, donor {donor}, partner {receiver}: {have} above the reserve, {need} needed for the exit under stress",
+  "@plannerOverhead_issue_shortfallPair": {"placeholders": {"have": {"type": "String"}, "need": {"type": "String"}, "minute": {"type": "String"}, "donor": {"type": "String"}, "receiver": {"type": "String"}}},
+  "plannerOverhead_issue_pastTurn": "The plan goes past the turn point ({wayIn} of {turn} min)",
+  "@plannerOverhead_issue_pastTurn": {"placeholders": {"turn": {"type": "String"}, "wayIn": {"type": "String"}}},
+  "plannerOverhead_issue_blocked": "A current is as fast as the team pace or faster: the team cannot make way",
+  "plannerOverhead_issue_ascent": "The worst case leaves {left} back gas for an ascent that needs {need}",
+  "@plannerOverhead_issue_ascent": {"placeholders": {"left": {"type": "String"}, "need": {"type": "String"}}},
+  "settings_immich_title": "Immich",
+  "@settings_immich_title": {"description": "Settings page and Media Sources row title for the Immich photo server connection; Immich is a product name"},
+  "settings_immich_subtitle": "Link photos and videos from your Immich server to dives",
+  "@settings_immich_subtitle": {"description": "Media Sources row subtitle for the Immich connection"},
+  "settings_immich_description": "Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.",
+  "@settings_immich_description": {"description": "Explanation at the top of the Immich settings page"},
+  "settings_immich_serverUrl": "Server address",
+  "@settings_immich_serverUrl": {"description": "Immich settings: label of the server URL field"},
+  "settings_immich_serverUrlInvalid": "Enter an address that starts with https:// or http://",
+  "@settings_immich_serverUrlInvalid": {"description": "Immich settings: error under the server URL field when it is not an http or https address"},
+  "settings_immich_apiKey": "API key",
+  "@settings_immich_apiKey": {"description": "Immich settings: label of the API key field"},
+  "settings_immich_apiKeyHelp": "Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.",
+  "@settings_immich_apiKeyHelp": {"description": "Immich settings: help under the API key field; the path names Immich's own menus and the permission names stay as Immich writes them"},
+  "settings_immich_httpWarning": "Without https, the API key travels unencrypted",
+  "@settings_immich_httpWarning": {"description": "Warning under the Immich server address when it starts with http://"},
+  "settings_immich_save": "Test and save",
+  "@settings_immich_save": {"description": "Immich settings: button that tests the connection and saves it"},
+  "settings_immich_connectedAs": "Connected to Immich as {name}",
+  "@settings_immich_connectedAs": {"description": "Immich settings: snackbar after a successful connection test", "placeholders": {"name": {"type": "String"}}},
+  "settings_immich_signedInAs": "Signed in as {name}",
+  "@settings_immich_signedInAs": {"description": "Immich settings: subtitle under the server address once connected; name is the Immich user name or email", "placeholders": {"name": {"type": "String"}}},
+  "settings_immich_error_unreachable": "The server could not be reached",
+  "@settings_immich_error_unreachable": {"description": "Immich error: no connection to the server"},
+  "settings_immich_error_keyRejected": "The server did not accept the API key",
+  "@settings_immich_error_keyRejected": {"description": "Immich error: the server answered 401 or 403"},
+  "settings_immich_error_tooOld": "This Immich version is too old for Submersion",
+  "@settings_immich_error_tooOld": {"description": "Immich error: the server does not know an endpoint Submersion uses"},
+  "settings_immich_error_badAnswer": "The address does not answer like an Immich server",
+  "@settings_immich_error_badAnswer": {"description": "Immich error: the answer was not the expected JSON, e.g. a login page in front of the server"},
+  "settings_immich_error_status": "The server answered with error {code}",
+  "@settings_immich_error_status": {"description": "Immich error: any other HTTP status", "placeholders": {"code": {"type": "int"}}},
+  "settings_immich_error_albumsUnreadable": "None of the chosen albums could be read. Check them under Albums to scan.",
+  "@settings_immich_error_albumsUnreadable": {"description": "Immich scan error: every album chosen under Albums to scan failed to read (deleted, no longer shared, or refused), so the scan read nothing"},
+  "settings_connectedAccounts_usage_immich": "Immich",
+  "@settings_connectedAccounts_usage_immich": {"description": "What an Immich account is used for on the Connected accounts page; Immich is a product name"},
+  "settings_immich_scanAll": "Scan all dives",
+  "@settings_immich_scanAll": {"description": "Immich settings: action that scans the Immich server for photos and videos taken during every dive"},
+  "settings_immich_scan_running": "Scanning Immich...",
+  "@settings_immich_scan_running": {"description": "Snackbar while an Immich scan runs; Immich is a product name"},
+  "settings_immich_scan_summary": "{attached} linked, {suggested} suggested, {skipped} already linked",
+  "@settings_immich_scan_summary": {"description": "Snackbar after an Immich scan: how many photos were linked, suggested, or skipped because they were already linked", "placeholders": {"attached": {"type": "int"}, "suggested": {"type": "int"}, "skipped": {"type": "int"}}},
+  "settings_immich_scan_failed": "The last scan failed",
+  "@settings_immich_scan_failed": {"description": "Snackbar after an Immich scan that failed for a reason other than a server error"},
+  "media_immich_scanTooltip": "Scan Immich for photos",
+  "@media_immich_scanTooltip": {"description": "Tooltip of the dive Media card button that scans Immich for photos taken during this dive; Immich is a product name"},
+  "media_scanMenu_tooltip": "Scan for photos",
+  "@media_scanMenu_tooltip": {"description": "Tooltip of a photos card's menu that holds only scans for photos (device gallery, photo services), when nothing can be added by hand"},
+  "media_immich_suggestions_title": "Suggested from Immich",
+  "@media_immich_suggestions_title": {"description": "Heading over Immich photos that fit more than one dive, offered for this dive; Immich is a product name"},
+  "settings_immich_albums_title": "Albums to scan",
+  "@settings_immich_albums_title": {"description": "Immich settings row and dialog title: which Immich albums a scan for dive photos reads"},
+  "settings_immich_albums_all": "Your timeline and every shared album",
+  "@settings_immich_albums_all": {"description": "Subtitle of the albums row when no album is chosen: a scan reads the user's own photos and all shared albums"},
+  "settings_immich_albums_count": "{count, plural, =1{{count} album} other{{count} albums}}",
+  "@settings_immich_albums_count": {"description": "Subtitle of the albums row: how many albums a scan reads", "placeholders": {"count": {"type": "int"}}},
+  "settings_immich_albums_none": "This Immich account has no albums.",
+  "@settings_immich_albums_none": {"description": "Shown in the album chooser when the server lists no albums; Immich is a product name"},
+  "settings_immich_autoPoll_title": "Check for new photos automatically",
+  "@settings_immich_autoPoll_title": {"description": "Immich settings switch: scan for new dive photos when the app starts"},
+  "settings_immich_autoPoll_subtitle": "When the app starts, links photos taken on dives of the last 90 days",
+  "@settings_immich_autoPoll_subtitle": {"description": "Explains the automatic check: at app start, photos taken during dives of the last 90 days are linked"},
+  "settings_immich_autoPoll_failed": "The last automatic check failed",
+  "@settings_immich_autoPoll_failed": {"description": "Subtitle of the automatic check switch when its last run failed"},
+  "settings_immich_partners_title": "Include partners' photos",
+  "@settings_immich_partners_title": {"description": "Switch on the Immich settings page: whether scans include photos from partners who share their whole Immich library with the diver"},
+  "settings_immich_partners_subtitle": "From {names}",
+  "@settings_immich_partners_subtitle": {"description": "Subtitle of the partners switch naming the partners whose photos are included, as a comma-separated list", "placeholders": {"names": {"type": "String", "example": "Ana, Ben"}}},
+  "settings_immich_partners_listSeparator": ", ",
+  "@settings_immich_partners_listSeparator": {"description": "Separator between the partner names listed in the partners switch subtitle: a comma and a space in English, the language's own list separator elsewhere"},
+  "settings_immich_partners_noneInTimeline": "Show a partner in your Immich timeline to include their photos",
+  "@settings_immich_partners_noneInTimeline": {"description": "Subtitle of the partners switch when the diver hides every partner from their Immich timeline, which Immich requires for its search to return their photos"},
+  "media_immich_openInImmich": "Open in Immich",
+  "@media_immich_openInImmich": {"description": "Action in the photo viewer that opens this photo or video in the Immich web app; Immich is a product name"},
+  "navTrack_detail_menuExportOriginalFiles": "Export original files",
+  "@navTrack_detail_menuExportOriginalFiles": {"description": "Track detail overflow menu item for a route kept as the console files (a ZIP)"},
+  "tracks_import_fromNavConsole": "Download from a navigation console",
+  "@tracks_import_fromNavConsole": {"description": "Tracks page Import menu item that opens Transfer > Navigation consoles"},
+  "seacraftEnc_download_title": "Download from Seacraft ENC",
+  "@seacraftEnc_download_title": {"description": "Title of the Seacraft ENC download page"},
+  "seacraftEnc_download_bluetoothOff": "Bluetooth is off. Switch it on to reach the console.",
+  "seacraftEnc_download_bluetoothUnauthorized": "Submersion may not use Bluetooth. Allow it in the system settings.",
+  "seacraftEnc_download_bluetoothUnsupported": "Bluetooth is not available on this device.",
+  "seacraftEnc_download_tryAgain": "Try again",
+  "seacraftEnc_download_scanHint": "Switch the console on and close the Seacraft app: while it is connected, the console cannot be found.",
+  "seacraftEnc_download_searching": "Searching for consoles...",
+  "seacraftEnc_download_scanFailed": "Searching for consoles failed. Check that Bluetooth is on, then search again.",
+  "seacraftEnc_download_connecting": "Connecting to {name}...",
+  "@seacraftEnc_download_connecting": {"placeholders": {"name": {"type": "String", "example": "SEACRAFT-12345678"}}},
+  "seacraftEnc_download_connectFailed": "Could not read the console. Check that it is switched on and close by, then search again.",
+  "seacraftEnc_download_searchAgain": "Search again",
+  "seacraftEnc_download_disconnected": "The connection to the console was lost.",
+  "seacraftEnc_download_noRoutes": "The console holds no routes.",
+  "seacraftEnc_download_routeTitle": "Route {number}",
+  "@seacraftEnc_download_routeTitle": {"description": "A route on the console, by its three-digit number", "placeholders": {"number": {"type": "String", "example": "013"}}},
+  "seacraftEnc_download_routeDetails": "{size}, about {duration}",
+  "@seacraftEnc_download_routeDetails": {"description": "Size of a route and how long its download takes", "placeholders": {"size": {"type": "String", "example": "420 KB"}, "duration": {"type": "String", "example": "24min"}}},
+  "seacraftEnc_download_withGps": "with GPS",
+  "seacraftEnc_download_gpsOnly": "GPS fixes only, no recording",
+  "seacraftEnc_download_imported": "Already imported",
+  "seacraftEnc_download_start": "{count, plural, =0{Download} =1{Download {count} route} other{Download {count} routes}}",
+  "@seacraftEnc_download_start": {"placeholders": {"count": {"type": "int"}}},
+  "seacraftEnc_download_waiting": "Waiting",
+  "seacraftEnc_download_progress": "{percent}%",
+  "@seacraftEnc_download_progress": {"placeholders": {"percent": {"type": "int"}}},
+  "seacraftEnc_download_review": "Review",
+  "seacraftEnc_download_saved": "Saved",
+  "seacraftEnc_download_failed": "Failed",
+  "seacraftEnc_download_leaveTitle": "Leave the download?",
+  "seacraftEnc_download_leaveMessage": "Routes still downloading or not yet saved are lost. You can download them again later.",
+  "seacraftEnc_download_leave": "Leave",
+  "seacraftEnc_download_stay": "Stay",
+  "seacraftEnc_download_switchTitle": "Switch console?",
+  "seacraftEnc_download_switchMessage": "Routes you downloaded from {console} and have not reviewed yet will be dropped. They are still on that console.",
+  "@seacraftEnc_download_switchMessage": {"description": "Asked before connecting another console while routes downloaded from the first are not yet reviewed", "placeholders": {"console": {"type": "String", "example": "SEACRAFT-12345678"}}},
+  "seacraftEnc_download_switch": "Switch",
+  "seacraftEnc_download_stop": "Stop",
+  "seacraftEnc_download_selectAll": "Select all",
+  "seacraftEnc_download_selectNone": "Select none",
+  "seacraftEnc_download_failedDamaged": "Damaged data. Try again.",
+  "seacraftEnc_download_failedNoAnswer": "The console stopped answering.",
+  "seacraftEnc_download_failedConnection": "The connection was lost.",
+  "seacraftEnc_download_recordedAt": "Recorded {date}",
+  "@seacraftEnc_download_recordedAt": {"placeholders": {"date": {"type": "String"}}},
   "diveDetailSection_incidents_name": "Near-misses",
   "@diveDetailSection_incidents_name": {"description": "Dive page: title of the optional Near-misses section, which lists the near-miss reports linked to the dive; also its name in the section settings list"},
   "diveDetailSection_incidents_description": "Near-miss reports for the dive, by category and severity",
