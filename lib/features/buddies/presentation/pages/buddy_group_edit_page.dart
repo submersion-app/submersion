@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_picker.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 
 /// Creates a buddy group, or edits the one with [groupId] (issue #5814):
 /// its name, the dive centre that makes it a shop's people, notes, and its
@@ -193,9 +194,9 @@ class _BuddyGroupEditPageState extends ConsumerState<BuddyGroupEditPage> {
               tooltip: l10n.buddies_groups_delete,
               onPressed: _loading ? null : _delete,
             ),
-          TextButton(
+          AppBarTextAction(
+            label: l10n.common_action_save,
             onPressed: _loading ? null : _save,
-            child: Text(l10n.common_action_save),
           ),
         ],
       ),

@@ -72974,9 +72974,9 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count buddies',
+      other: '$count buddy\'s',
       one: '$count buddy',
-      zero: '0 buddies',
+      zero: '0 buddy\'s',
     );
     return '$_temp0';
   }

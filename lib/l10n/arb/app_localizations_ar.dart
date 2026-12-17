@@ -74608,10 +74608,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'هذا الوسم على $count من الرفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      other: 'هذا الوسم على $count رفيق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      many: 'هذا الوسم على $count رفيقًا. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      few: 'هذا الوسم على $count رفاق. إيقاف \"استخدام للرفاق\" يزيله منهم.',
+      two: 'هذا الوسم على رفيقين. إيقاف \"استخدام للرفاق\" يزيله منهما.',
       one:
-          'هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من هذا الرفيق.',
+          'هذا الوسم على رفيق واحد. إيقاف \"استخدام للرفاق\" يزيله من ذلك الرفيق.',
     );
     return '$_temp0';
   }
@@ -74621,10 +74623,13 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count من الرفاق',
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
       one: 'رفيق واحد',
     );
-    return 'ستتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن ذلك.';
+    return 'ستتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن هذا الإجراء.';
   }
 
   @override
@@ -74632,10 +74637,13 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count من الرفاق',
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
       one: 'رفيق واحد',
     );
-    return 'ستتم إزالة هذه الوسوم من $_temp0 إجمالًا. لا يمكن التراجع عن ذلك.';
+    return 'ستتم إزالة هذه الوسوم من $_temp0 إجمالًا. لا يمكن التراجع عن هذا الإجراء.';
   }
 
   @override
@@ -74643,7 +74651,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count من الرفاق',
+      other: '$count رفيق',
+      many: '$count رفيقًا',
+      few: '$count رفاق',
+      two: 'رفيقين',
       one: 'رفيق واحد',
     );
     return 'سيؤثر ذلك على $_temp0 إجمالًا.';
