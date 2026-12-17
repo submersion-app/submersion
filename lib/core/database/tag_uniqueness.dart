@@ -110,6 +110,23 @@ const String kCreateDiveCenterTagsUniqueIndexSql =
     'CREATE UNIQUE INDEX IF NOT EXISTS $kDiveCenterTagsUniqueIndexName '
     'ON dive_center_tags(dive_center_id, tag_id)';
 
+/// Unique index over the `buddy_tags` junction (v447, issue #5814), one row
+/// per (buddy, tag).
+const String kBuddyTagsUniqueIndexName = 'idx_buddy_tags_buddy_tag_unique';
+
+const String kCreateBuddyTagsUniqueIndexSql =
+    'CREATE UNIQUE INDEX IF NOT EXISTS $kBuddyTagsUniqueIndexName '
+    'ON buddy_tags(buddy_id, tag_id)';
+
+/// Unique index over the `buddy_group_members` junction (v447, issue
+/// #5814), one row per (group, buddy).
+const String kBuddyGroupMembersUniqueIndexName =
+    'idx_buddy_group_members_group_buddy_unique';
+
+const String kCreateBuddyGroupMembersUniqueIndexSql =
+    'CREATE UNIQUE INDEX IF NOT EXISTS $kBuddyGroupMembersUniqueIndexName '
+    'ON buddy_group_members(group_id, buddy_id)';
+
 /// Keeps the oldest row of each (parent, tag) pair in [table], `id` breaking
 /// ties, so every device lands on the same survivor.
 String _collapseDuplicatePairsSql(String table, String parentColumn) =>
@@ -387,6 +404,12 @@ Future<void> assertMediaAndDocumentTagUniqueness(
       'dive_center_id',
       kDiveCenterTagsUniqueIndexName,
       kCreateDiveCenterTagsUniqueIndexSql,
+    ),
+    (
+      'buddy_tags',
+      'buddy_id',
+      kBuddyTagsUniqueIndexName,
+      kCreateBuddyTagsUniqueIndexSql,
     ),
   ]) {
     if (!await _tableExists(db, table)) continue;

@@ -753,5 +753,12 @@ extension RungsFromV340 on AppDatabase {
     // runs a rung below it. Numbered 446: main holds 445 (#5754).
     if (from < 446) await _assertPlanOverheadColumn();
     if (from < 446) await reportProgress();
+
+    // v447 (issue #5814): buddy groups, their members, buddy tags,
+    // tags.applies_to_buddies and diver_settings.buddy_list_group_by. New
+    // tables and nullable or defaulted columns, re-asserted in beforeOpen.
+    // The floor does not move.
+    if (from < 447) await _assertBuddyGroupSchema();
+    if (from < 447) await reportProgress();
   }
 }

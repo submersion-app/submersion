@@ -420,6 +420,10 @@ class DiverSettings extends Table {
   TextColumn get siteListGroupBy => text().nullable()();
   TextColumn get certificationListGroupBy => text().nullable()();
 
+  /// v447: the Buddies list's grouping (none, group, tag; issue #5814).
+  /// Null reads as none.
+  TextColumn get buddyListGroupBy => text().nullable()();
+
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
   TextColumn get equipmentArrangement => text().nullable()();

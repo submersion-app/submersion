@@ -220,6 +220,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
 
+    // v447 backstop: buddy groups, their members, buddy tags and the
+    // Buddies list's grouping column (synced, idempotent, issue #5814).
+    await _assertBuddyGroupSchema();
+
     // v442 backstop: nullable trip dates and checklist due offsets (issue
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
