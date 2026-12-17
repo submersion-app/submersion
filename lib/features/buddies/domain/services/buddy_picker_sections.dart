@@ -39,10 +39,11 @@ class PickerAllSection extends PickerSection {
 ///
 /// [ordered] is the picker's list in its displayed order, favourites first.
 /// Each linked group with any of these buddies gets a section, in that
-/// order; then the favourites, then everyone else. Every buddy appears
-/// once: the first group section holding them, else Favourites, else All.
-/// A group section in [foldedGroupIds] still claims its members, so folding
-/// a big shop never repeats its staff below.
+/// order, listing all of them: a buddy in two of the shop's groups shows
+/// under both. Then the favourites, then everyone else, each leaving out
+/// whoever a group section shows. A group section in [foldedGroupIds]
+/// still claims its members, so folding a big shop never repeats its staff
+/// below.
 ///
 /// While [searching], or with no linked group, the shop sections are left
 /// out and the picker is as it was: favourites, then everyone else, the
@@ -59,8 +60,9 @@ List<PickerSection> buildBuddyPickerSections({
     final ids = group.memberIds.toSet();
     final members = [
       for (final e in ordered)
-        if (ids.contains(e.buddy.id) && shown.add(e.buddy.id)) e,
+        if (ids.contains(e.buddy.id)) e,
     ];
+    shown.addAll(members.map((e) => e.buddy.id));
     if (members.isEmpty) continue;
     sections.add(
       PickerGroupSection(

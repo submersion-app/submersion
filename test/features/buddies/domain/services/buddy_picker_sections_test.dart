@@ -5,8 +5,8 @@ import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_coun
 import 'package:submersion/features/buddies/domain/services/buddy_picker_sections.dart';
 
 /// The dive buddy picker leads with the dive centre's people (issue
-/// #5814): their groups' sections, then favourites, then everyone else,
-/// each buddy once.
+/// #5814): their groups' sections, each with all its people, then the
+/// favourites and everyone else not shown in a group.
 void main() {
   final t = DateTime.utc(2026);
 
@@ -95,7 +95,9 @@ void main() {
     );
   });
 
-  test('a buddy in two linked groups shows only in the first', () {
+  // A buddy belongs to as many groups as the diver likes; each of the
+  // shop's groups lists all its people, so a group's count is its size.
+  test('a buddy in two linked groups shows under each', () {
     expect(
       describe(
         build(
@@ -107,9 +109,28 @@ void main() {
       ),
       [
         'Staff: bo,javier',
-        'Tuesday crew: ana',
+        'Tuesday crew: ana,bo',
         'favorites: fav,maria',
         'all: ',
+      ],
+    );
+  });
+
+  test('a group whose people are all in an earlier one still shows', () {
+    expect(
+      describe(
+        build(
+          linked: [
+            group('g1', 'Staff', ['bo', 'javier']),
+            group('g2', 'Instructors', ['javier']),
+          ],
+        ),
+      ),
+      [
+        'Staff: bo,javier',
+        'Instructors: javier',
+        'favorites: fav,maria',
+        'all: ana',
       ],
     );
   });

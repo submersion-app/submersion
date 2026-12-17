@@ -11,7 +11,8 @@ import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_me
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A dive centre's people (issue #5814): the members of the active
-/// profile's buddy groups linked to the centre, each buddy once. With one
+/// profile's buddy groups linked to the centre, a buddy in two of them
+/// under both. With one
 /// linked group the members are listed under the section title; with
 /// several, under each group's name. A group name opens the group; a name
 /// opens the buddy. Nothing, not even its divider, when no group links the
@@ -32,15 +33,12 @@ class DiveCenterPeopleSection extends ConsumerWidget {
       for (final b in ref.watch(allBuddiesProvider).value ?? const <Buddy>[])
         b.id: b,
     };
-    final shown = <String>{};
     final sections = [
       for (final g in groups)
         (
           group: g,
-          members: [
-            for (final id in g.memberIds)
-              if (buddies[id] != null && shown.add(id)) buddies[id]!,
-          ]..sort((a, b) => compareTextForSort(a.name, b.name)),
+          members: [for (final id in g.memberIds) ?buddies[id]]
+            ..sort((a, b) => compareTextForSort(a.name, b.name)),
         ),
     ];
     final several = groups.length > 1;

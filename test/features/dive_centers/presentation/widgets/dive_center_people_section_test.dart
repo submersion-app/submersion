@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Ocean Divers staff'), findsNothing);
   });
 
-  testWidgets('three linked groups each get a subheading, a buddy once', (
+  testWidgets('three linked groups each get a subheading and all members', (
     tester,
   ) async {
     await pump(tester, [
@@ -92,7 +92,8 @@ void main() {
     expect(find.text('Staff'), findsOneWidget);
     expect(find.text('Tuesday crew'), findsOneWidget);
     expect(find.text('Instructors'), findsOneWidget);
-    expect(find.text('Buddy 1'), findsOneWidget);
+    // In two of the shop's groups: listed under both.
+    expect(find.text('Buddy 1'), findsNWidgets(2));
   });
 
   testWidgets("people section ignores another profile's group", (tester) async {
