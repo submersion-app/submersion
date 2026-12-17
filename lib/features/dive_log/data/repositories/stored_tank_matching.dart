@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// Which stored tank row takes each parsed tank index of a computer's
@@ -88,10 +89,6 @@ typedef SharedTankCandidate = ({
   double? endPressure,
 });
 
-/// The same-gas tolerance a combine merges cylinders by
-/// (DiveConsolidationBuilder.gasTolerancePct).
-const double _sharedGasTolerancePct = 0.5;
-
 /// How far apart two reported pressures of one cylinder may be, as the
 /// combine compares them (DiveConsolidationBuilder._pressureToleranceBar).
 const double _sharedPressureToleranceBar = 5.0;
@@ -110,20 +107,23 @@ const double _sharedPressureToleranceBar = 5.0;
 /// list [computerId] is a separate one, as two bailouts of one gas are.
 /// The transmitter decides first, as it did for the combine: a row on the
 /// reading's transmitter pairs whatever mix each computer was set to, and a
-/// row on another transmitter never pairs. Otherwise a row pairs on the
+/// row on another transmitter never pairs. A row on the transmitter of
+/// another cylinder of the reading ([readingSerials] holds every one's) is
+/// that cylinder, so none pairs with it by mix. Otherwise a row pairs on the
 /// same mix where each start and end pressure both sides report agrees, as
 /// the combine required, its own role first, then any role of the same
 /// breathing-gas kind (a diver may have changed the role since). Each row
 /// takes at most one cylinder, and rows in [taken] take none. The pairing
 /// pairs as many cylinders as it can, in [parsed] order where several
-/// pairings do: a row paired by its transmitter stays paired, and a row
-/// paired on its role moves to another cylinder only when that pairs one
-/// more.
+/// pairings do: a cylinder paired by its transmitter keeps its row, and one
+/// paired on its role gives its row up only when nothing else makes room
+/// for one more.
 Map<int, DiveTank> matchSharedTanks(
   List<DiveTank> stored,
   List<SharedTankCandidate> parsed, {
   required String? computerId,
   Set<String> taken = const {},
+  Iterable<String?> readingSerials = const [],
 }) {
   if (computerId == null) return const {};
   final shared = [
@@ -147,9 +147,19 @@ Map<int, DiveTank> matchSharedTanks(
     return a == b;
   }
 
+  // Every transmitter the reading names, [parsed] included.
+  final onReading = {
+    for (final serial in [
+      ...readingSerials,
+      for (final tank in parsed) tank.transmitterSerial,
+    ])
+      ?normalizeTransmitterSerial(serial),
+  };
+
+  const gasTolerance = DiveConsolidationBuilder.gasTolerancePct;
   bool sameMix(DiveTank row, SharedTankCandidate tank) =>
-      (row.o2Percent - tank.o2Percent).abs() <= _sharedGasTolerancePct &&
-      (row.hePercent - tank.hePercent).abs() <= _sharedGasTolerancePct;
+      (row.o2Percent - tank.o2Percent).abs() <= gasTolerance &&
+      (row.hePercent - tank.hePercent).abs() <= gasTolerance;
   TankRole roleOf(SharedTankCandidate tank) => TankRole.fromName(tank.role);
 
   final matched = <int, DiveTank>{};
@@ -159,8 +169,11 @@ Map<int, DiveTank> matchSharedTanks(
   // cylinder that fits a row already given to another takes it when that
   // other can move to a row it also fits, so a cylinder that fits either of
   // two rows never leaves the one that fits only one unpaired. Only rows in
-  // [movable] (this rule's own claims, and those of [alsoMovable]) can move.
-  // Returns the rows this rule claimed.
+  // [movable] (this rule's own claims, and those of [alsoMovable]) can move,
+  // and a cylinder tries a free row first, then one this rule's own pairing
+  // holds, and one an earlier rule's pairing holds last, so a preferred
+  // pairing moves only when nothing else makes room. Returns the rows this
+  // rule claimed.
   Set<String> pass(
     bool Function(DiveTank row, SharedTankCandidate tank) fits, {
     Set<String> alsoMovable = const {},
@@ -168,8 +181,19 @@ Map<int, DiveTank> matchSharedTanks(
     final movable = {...alsoMovable};
     final claimedHere = <String>{};
     bool assign(SharedTankCandidate tank, Set<String> visited) {
-      for (final row in shared) {
-        if (!fits(row, tank) || !visited.add(row.id)) continue;
+      bool free(DiveTank row) => holder[row.id] == null;
+      bool ownRule(DiveTank row) => !free(row) && claimedHere.contains(row.id);
+      final fitting = [
+        for (final row in shared)
+          if (fits(row, tank)) row,
+      ];
+      // Read once: a move that fails changes no holder.
+      for (final row in [
+        ...fitting.where(free),
+        ...fitting.where(ownRule),
+        ...fitting.where((row) => !free(row) && !ownRule(row)),
+      ]) {
+        if (!visited.add(row.id)) continue;
         final current = holder[row.id];
         if (current != null &&
             (!movable.contains(row.id) || !assign(current, visited))) {
@@ -194,10 +218,12 @@ Map<int, DiveTank> matchSharedTanks(
   bool agree(double? a, double? b) =>
       a == null || b == null || (a - b).abs() <= _sharedPressureToleranceBar;
 
-  // By mix, where no transmitter tells the cylinders apart and no pressure
-  // both sides report says they differ.
+  // By mix, where no transmitter tells the cylinders apart, the row is on no
+  // transmitter of another of the reading's cylinders, and no pressure both
+  // sides report says they differ.
   bool byMix(DiveTank row, SharedTankCandidate tank) =>
       sameTransmitter(row, tank) == null &&
+      !onReading.contains(normalizeTransmitterSerial(row.transmitterSerial)) &&
       sameMix(row, tank) &&
       agree(row.startPressure, tank.startPressure) &&
       agree(row.endPressure, tank.endPressure);

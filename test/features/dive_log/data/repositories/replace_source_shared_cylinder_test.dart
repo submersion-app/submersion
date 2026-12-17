@@ -451,6 +451,61 @@ void main() {
     expect(rows.singleWhere((t) => t.computerId == petrel).sourceTankIndex, 1);
   });
 
+  test('a cylinder paired on its role keeps the row when a free one fits '
+      'the cylinder left over', () async {
+    final diveId = await combinedDive(
+      const [
+        TankData(index: 0, o2Percent: 50, role: 'bailout'),
+        TankData(index: 1, o2Percent: 50, role: 'stage'),
+      ],
+      sharedOn: {0, 1},
+    );
+
+    await replacePetrel(
+      diveId,
+      const [
+        TankData(index: 0, o2Percent: 50, role: 'bailout'),
+        TankData(index: 1, o2Percent: 50, role: 'deco'),
+      ],
+      gasSwitches: const [
+        GasSwitchData(timestamp: 0, depth: 0, toTankIndex: 0),
+        GasSwitchData(timestamp: 900, depth: 30, toTankIndex: 1),
+      ],
+    );
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2), reason: 'both pair, none is added');
+    final switches = await (db.select(
+      db.gasSwitches,
+    )..where((t) => t.computerId.equals(petrel))).get();
+    expect(
+      {for (final s in switches) s.timestamp: s.tankId},
+      {
+        0: rows.singleWhere((t) => t.tankRole == 'bailout').id,
+        900: rows.singleWhere((t) => t.tankRole == 'stage').id,
+      },
+    );
+  });
+
+  test('a legacy cylinder paired by its order is not paired again as a '
+      'shared one', () async {
+    final diveId = await combinedDive(const [ean50], sharedOn: {0});
+    await db.customStatement(
+      'UPDATE dive_tanks SET computer_id = NULL, source_tank_index = NULL '
+      'WHERE dive_id = ?',
+      [diveId],
+    );
+
+    await replacePetrel(diveId, const [
+      TankData(index: 0, o2Percent: 50, role: 'bailout'),
+      TankData(index: 1, o2Percent: 50, role: 'bailout'),
+    ]);
+
+    final rows = await tanksOf(diveId);
+    expect(rows, hasLength(2), reason: 'each cylinder has a row of its own');
+    expect(rows.singleWhere((t) => t.computerId == petrel).sourceTankIndex, 1);
+  });
+
   group('a cylinder the diver removed', () {
     Future<void> removePetrelCylinder(String diveId, int index) async {
       await (await RemovedCylinders.read(db, diveId))
@@ -515,6 +570,44 @@ void main() {
         db.gasSwitches,
       )..where((t) => t.computerId.equals(petrel))).get();
       expect(switches.map((s) => s.tankId), [rows.single.id]);
+    });
+
+    test('keeps the shared row on its transmitter from a cylinder still on '
+        'the dive that has none', () async {
+      final diveId = await combinedDive(
+        const [
+          TankData(
+            index: 0,
+            o2Percent: 50,
+            role: 'bailout',
+            transmitterSerial: '111111',
+          ),
+        ],
+        sharedOn: {0},
+      );
+      await removePetrelCylinder(diveId, 0);
+
+      await replacePetrel(diveId, const [
+        TankData(
+          index: 0,
+          o2Percent: 50,
+          role: 'bailout',
+          transmitterSerial: '111111',
+        ),
+        TankData(index: 1, o2Percent: 50, role: 'bailout'),
+      ]);
+
+      final rows = await tanksOf(diveId);
+      expect(rows, hasLength(2));
+      final shared = rows.singleWhere((t) => t.computerId == perdix);
+      final series = await (db.select(
+        db.tankPressureSeries,
+      )..where((t) => t.computerId.equals(petrel))).get();
+      expect(series.map((s) => s.tankId), [shared.id]);
+      expect(
+        rows.singleWhere((t) => t.computerId == petrel).sourceTankIndex,
+        1,
+      );
     });
 
     test('still pairs with the shared row nothing else claims', () async {

@@ -2372,6 +2372,7 @@ class DiveComputerRepository {
             ],
             computerId: computerId,
             taken: {for (final row in taken) row.id},
+            readingSerials: [for (final tank in tanks) tank.transmitterSerial],
           );
           final keptMatches = matchShared(
             unmatched.where((t) => !wasRemoved(t)),
