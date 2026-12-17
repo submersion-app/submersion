@@ -10,6 +10,8 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_card_editors.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -443,6 +445,24 @@ void main() {
 
     expect(session.changedCardIds, {'cardPhotos'});
     expect(session.working.photoFront, [5]);
+  });
+
+  testWidgets('Card photos caps each slot on a wide pane, as the locked view '
+      'does (issue #5791)', (tester) async {
+    final session = EditSession(cert());
+    addTearDown(session.dispose);
+    await pumpEditor(tester, CertificationCardPhotosEditor(session: session));
+    tester.view.physicalSize = const Size(1600, 1200);
+    await tester.pumpAndSettle();
+
+    final slots = find.byType(CertificationPhotoCard);
+    expect(slots, findsNWidgets(2));
+    final front = tester.getRect(slots.at(0));
+    final back = tester.getRect(slots.at(1));
+
+    expect(front.width, CertificationCardPhotosLayout.maxPhotoWidth);
+    expect(back.width, CertificationCardPhotosLayout.maxPhotoWidth);
+    expect(back.top, front.top);
   });
 
   testWidgets('Dates sets the issue date from the picker', (tester) async {
