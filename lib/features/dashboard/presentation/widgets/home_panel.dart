@@ -271,12 +271,15 @@ class _FullHeight extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<_HomePanelRoom>()
         ?.height;
     if (height == null || !height.isFinite) return child;
-    return SizedBox(
-      height: height,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [child],
-      ),
+    // A stack, not a fixed box: content taller than the room (an invitation
+    // with its button at large text) grows past it and the panel clips it,
+    // where a fixed Column would overflow.
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        SizedBox(height: height),
+        child,
+      ],
     );
   }
 }

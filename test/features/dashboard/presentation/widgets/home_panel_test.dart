@@ -8,6 +8,7 @@ import 'package:submersion/features/dashboard/presentation/home_panel_accent.dar
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/keyboard_navigation_contract.dart';
@@ -351,6 +352,37 @@ void main() {
           expect(h, 180, reason: 'the row must not jump as data arrives');
         });
       }
+
+      testWidgets('an empty invitation taller than the panel is clipped', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          HomePanel(
+            icon: Icons.build,
+            accentKey: HomeAccentKeys.equipment,
+            title: 'Gear service',
+            semanticsValue: '',
+            fit: HomePanelFit.clip,
+            child: HomePanelAsync<List<int>>(
+              value: const AsyncData([]),
+              isEmpty: (v) => v.isEmpty,
+              emptyText: 'No gear has a service schedule yet',
+              emptyIcon: Icons.build,
+              emptyAction: HomePanelEmptyAction(
+                label: 'Add gear',
+                onTap: () {},
+              ),
+              builder: (v) => Text('n=${v.length}'),
+            ),
+          ),
+          width: 160,
+          height: 96,
+          textScale: 1.6,
+        );
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(Card)).height, 96);
+      });
 
       testWidgets('the empty invitation still sits at the top', (tester) async {
         await heightUnder180(

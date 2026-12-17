@@ -159,6 +159,10 @@ class RenderHomePanelRow extends RenderBox
           ),
           parentUsesSize: true,
         );
+        assert(
+          child.size.height == height,
+          'a panel came back taller than its row',
+        );
       }
       final parentData = child.parentData! as _PanelRowParentData;
       parentData.offset = Offset(
