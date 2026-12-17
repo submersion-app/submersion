@@ -67,7 +67,8 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
   }
 
   bool _matches(Buddy b) =>
-      _query.isEmpty || foldForSearch(b.name).contains(foldForSearch(_query));
+      _query.isEmpty ||
+      foldForSearch(b.labelWithSuffix).contains(foldForSearch(_query));
 
   Future<void> _createBuddy(String? diverId) async {
     final name = _nameController.text.trim();

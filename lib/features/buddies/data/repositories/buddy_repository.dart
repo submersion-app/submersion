@@ -174,7 +174,7 @@ class BuddyRepository {
     }
   }
 
-  /// Search buddies by name, email, or phone
+  /// Search buddies by name, name suffix, email, phone or country
   Future<List<domain.Buddy>> searchBuddies(
     String query, {
     String? diverId,
@@ -186,12 +186,14 @@ class BuddyRepository {
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
+      Variable.withString(searchTerm),
       if (diverId != null) Variable.withString(diverId),
     ];
 
     final results = await _db.customSelect('''
       SELECT * FROM buddies
       WHERE (search_fold(name) LIKE ?
+         OR search_fold(name_suffix) LIKE ?
          OR search_fold(email) LIKE ?
          OR phone LIKE ?
          OR search_fold(country) LIKE ?)
@@ -1051,7 +1053,8 @@ class BuddyRepository {
         if (diverId != null) 'b.diver_id = ?',
         if (idList != null) 'b.id IN $idList',
         if (query != null && query.isNotEmpty)
-          '(search_fold(b.name) LIKE ? OR search_fold(b.email) LIKE ? '
+          '(search_fold(b.name) LIKE ? OR search_fold(b.name_suffix) LIKE ? '
+              'OR search_fold(b.email) LIKE ? '
               'OR b.phone LIKE ? OR search_fold(b.country) LIKE ?)',
       ];
       final where = conditions.isEmpty
@@ -1067,6 +1070,7 @@ class BuddyRepository {
         if (diverId != null) Variable.withString(diverId),
         ...idVariables,
         if (searchTerm != null) ...[
+          Variable.withString(searchTerm),
           Variable.withString(searchTerm),
           Variable.withString(searchTerm),
           Variable.withString(searchTerm),

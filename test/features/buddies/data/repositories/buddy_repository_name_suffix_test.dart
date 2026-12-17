@@ -71,4 +71,22 @@ void main() {
     expect(await storedSuffix(a.id), 'Egypt');
     expect(await storedSuffix(b.id), 'Mexico');
   });
+
+  test('searchBuddies finds a buddy by its suffix', () async {
+    final eg = await repo.createBuddy(buddy(suffix: 'Egypt'));
+    await repo.createBuddy(buddy(suffix: 'Mexico'));
+
+    final found = await repo.searchBuddies('egypt');
+
+    expect(found.map((b) => b.id), [eg.id]);
+  });
+
+  test('the with-dive-count search finds a buddy by its suffix', () async {
+    final eg = await repo.createBuddy(buddy(suffix: 'Egypt'));
+    await repo.createBuddy(buddy(suffix: 'Mexico'));
+
+    final found = await repo.getAllBuddiesWithDiveCount(query: 'egy');
+
+    expect(found.map((b) => b.buddy.id), [eg.id]);
+  });
 }

@@ -50,7 +50,8 @@ class _BuddyPickState extends ConsumerState<_BuddyPick> {
     final query = foldForSearch(_search.trim());
     final buddies = [
       for (final b in everyone)
-        if (query.isEmpty || foldForSearch(b.name).contains(query)) b,
+        if (query.isEmpty || foldForSearch(b.labelWithSuffix).contains(query))
+          b,
     ];
     return SafeArea(
       child: Column(
