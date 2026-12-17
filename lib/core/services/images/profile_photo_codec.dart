@@ -72,18 +72,33 @@ class ImageEncodeRequest {
   ImageEncodeRequest._decoded(
     ImageEncodeRequest source,
     DecodedPixels this.pixels,
+    double cropScale,
   ) : bytes = Uint8List(0),
       spec = source.spec,
-      cropRect = source.cropRect,
+      cropRect = _scaleRect(source.cropRect, cropScale),
       declaredName = source.declaredName,
       transparentBacking = source.transparentBacking,
       maxSourcePixels = source.maxSourcePixels;
 
   /// This request with its source already decoded to [pixels], which the
-  /// encode then uses in place of decoding [bytes]. The encoded bytes are
-  /// dropped, so they do not cross to the isolate a second time.
-  ImageEncodeRequest withDecodedPixels(DecodedPixels pixels) =>
-      ImageEncodeRequest._decoded(this, pixels);
+  /// encode then uses in place of decoding [bytes]. [cropScale] is the factor
+  /// the decode shrank the source by: [cropRect], in full-size source pixels,
+  /// is scaled by it so it keeps the same region of [pixels]. The encoded
+  /// bytes are dropped, so they do not cross to the isolate a second time.
+  ImageEncodeRequest withDecodedPixels(
+    DecodedPixels pixels, {
+    double cropScale = 1,
+  }) => ImageEncodeRequest._decoded(this, pixels, cropScale);
+
+  static Rect? _scaleRect(Rect? rect, double scale) =>
+      rect == null || scale == 1
+      ? rect
+      : Rect.fromLTRB(
+          rect.left * scale,
+          rect.top * scale,
+          rect.right * scale,
+          rect.bottom * scale,
+        );
 
   /// 80 megapixels. Decoding is what allocates, and nothing caps a desktop
   /// pick, so a source beyond this is refused rather than risking an isolate
@@ -166,12 +181,17 @@ Future<ImageEncodeResult> encodeStoredImage(
   if (request.pixels != null || !isIsoMediaImage(request.bytes)) {
     return compute(runImageEncodeRequest, request);
   }
-  // Uncropped, the stored image never needs more pixels than the spec keeps,
-  // so the codec shrinks the source as it reads it. A crop rect is in
-  // full-size source pixels, so that decode stays full size.
-  final fit = request.cropRect == null
-      ? (edge: request.spec.maxDimension, shortest: request.spec.square)
-      : null;
+  // The stored image never needs more pixels than the spec keeps, so the
+  // codec shrinks the source as it reads it: until the crop's longest side,
+  // or with no crop the source edge the spec measures, is the stored edge.
+  // A crop rect is in full-size source pixels, so it is scaled by the same
+  // factor to keep the region the diver framed.
+  final crop = request.cropRect;
+  final DecodeFit fit = (
+    edge: request.spec.maxDimension,
+    shortest: request.spec.square,
+    crop: crop?.longestSide,
+  );
   final DecodedPixels pixels;
   try {
     pixels = await platformDecode(
@@ -187,7 +207,13 @@ Future<ImageEncodeResult> encodeStoredImage(
       error: e.toString(),
     );
   }
-  return compute(runImageEncodeRequest, request.withDecodedPixels(pixels));
+  return compute(
+    runImageEncodeRequest,
+    request.withDecodedPixels(
+      pixels,
+      cropScale: crop == null ? 1 : decodeFitScale(fit.edge, crop.longestSide),
+    ),
+  );
 }
 
 /// The isolate body. Top-level and public so a test can exercise the work

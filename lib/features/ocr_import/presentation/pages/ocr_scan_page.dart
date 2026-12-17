@@ -94,12 +94,14 @@ class _OcrScanPageState extends ConsumerState<OcrScanPage> {
 
   Future<void> _pickFromCamera() async {
     final path = await _pickOrExplain(ImageSource.camera);
-    if (path != null) await _process(path);
+    // The page may have closed while the picker was open.
+    if (path != null && mounted) await _process(path);
   }
 
   Future<void> _pickFromGallery() async {
     final path = await _pickOrExplain(ImageSource.gallery);
-    if (path != null) await _process(path);
+    // The page may have closed while the picker was open.
+    if (path != null && mounted) await _process(path);
   }
 
   /// A phone's file browser: its gallery is the system photo picker, which
