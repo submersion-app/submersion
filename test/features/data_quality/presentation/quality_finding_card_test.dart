@@ -280,6 +280,31 @@ void main() {
     });
   });
 
+  group('unused default cylinder (#5798)', () {
+    testWidgets('offers to remove the cylinder', (tester) async {
+      final repaired = <QualityRepairAction>[];
+      await pumpCard(
+        tester,
+        finding: _finding(
+          detectorId: 'starter_cylinder',
+          severity: QualitySeverity.warning,
+          params: const {'tankId': 't1', 'tankPosition': 0},
+        ),
+        onRepair: repaired.add,
+      );
+
+      final primary = find.byType(FilledButton);
+      expect(
+        find.descendant(of: primary, matching: find.text('Remove cylinder')),
+        findsOneWidget,
+      );
+      await tester.tap(primary);
+      await tester.pumpAndSettle();
+      final repair = repaired.single as RemoveStarterCylinderRepair;
+      expect(repair.tankId, 't1');
+    });
+  });
+
   group('source placed away from its profile fit (#4296)', () {
     final finding = _finding(
       detectorId: 'clock_offset',

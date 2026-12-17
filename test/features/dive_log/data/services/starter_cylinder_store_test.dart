@@ -161,6 +161,15 @@ void main() {
       expect(await storedGases('hand'), [21]);
     });
 
+    test('removes nothing from a dive that is gone', () async {
+      expect(
+        await removeUnclaimedStarterCylinders('missing', const [
+          GasMix(o2: 50),
+        ]),
+        0,
+      );
+    });
+
     test('keeps a cylinder the diver edited', () async {
       await seedDive(
         'hand',
