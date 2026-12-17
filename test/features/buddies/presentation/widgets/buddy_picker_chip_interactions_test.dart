@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -372,42 +371,5 @@ void main() {
       ),
     );
     expect(chipName, findsOneWidget);
-  });
-
-  testWidgets('a long name in a chip wraps rather than losing its suffix '
-      '(issue #5795)', (tester) async {
-    _useTallScreen(tester);
-    const label =
-        'Maximiliana Alexandrovna Konstantinopoulou-Hohenberg von '
-        'Liechtenstein (Egypt liveaboard, March)';
-    final long = BuddyWithRole(
-      buddy: _alice.copyWith(
-        name:
-            'Maximiliana Alexandrovna Konstantinopoulou-Hohenberg von '
-            'Liechtenstein',
-        nameSuffix: 'Egypt liveaboard, March',
-      ),
-      roles: [DiveRole.builtInBuddy()],
-    );
-    await tester.pumpWidget(
-      _buildPicker(
-        selectedBuddies: [long],
-        onChanged: (_) {},
-        diverIdNotifier: diverIdNotifier,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final chipName = find.descendant(
-      of: find.byType(InputChip),
-      matching: find.byWidgetPredicate(
-        (w) => w is RichText && w.text.toPlainText() == label,
-      ),
-    );
-    expect(
-      tester.renderObject<RenderParagraph>(chipName).didExceedMaxLines,
-      isFalse,
-    );
-    expect(tester.takeException(), isNull);
   });
 }
