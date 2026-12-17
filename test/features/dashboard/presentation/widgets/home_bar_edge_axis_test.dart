@@ -105,6 +105,25 @@ void main() {
         homeBarEdgeLabels(labels: _edges, width: 0, measure: _measure),
         isEmpty,
       );
+      expect(
+        homeBarEdgeLabels(
+          labels: const ['', ''],
+          width: 300,
+          measure: _measure,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a label wider than the axis starts at its left end', () {
+      final placed = homeBarEdgeLabels(
+        labels: const ['100', '110'],
+        width: 10,
+        measure: _measure,
+        unit: 'm',
+      );
+      expect(placed.single.text, '100m');
+      expect(placed.single.left, 0);
     });
   });
 
@@ -190,5 +209,30 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.bySemanticsLabel('0'), findsNothing);
     semantics.dispose();
+  });
+
+  testWidgets('the axis redraws when its edges change and copes with one', (
+    tester,
+  ) async {
+    Widget axis(List<String> labels) => MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 200,
+          child: HomeBarEdgeAxis(
+            labels: labels,
+            unit: 'm',
+            style: const TextStyle(fontSize: 9),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(axis(_edges));
+    await tester.pumpWidget(axis(const ['0', '10', '20']));
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('20m'), findsOneWidget);
+    // A lone edge has no bars between it and another: nothing to draw.
+    await tester.pumpWidget(axis(const ['0']));
+    expect(find.byType(Text), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
