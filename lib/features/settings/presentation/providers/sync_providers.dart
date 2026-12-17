@@ -2151,7 +2151,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// Escape a stuck library replacement whose uploader went offline (issue
   /// #509): rebuild this backend from THIS device's library, then publish it so
   /// peers adopt from us. Un-pauses the awaiting-adoption state.
-  Future<void> rebuildBackendFromThisDevice({
+  ///
+  /// False when it did not run because a sync's flight was running; true once
+  /// it ran, whether it succeeded or failed (a failure leaves
+  /// [SyncStatus.error] with the reason).
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
 
     /// Fires once the clear-out is done and the (much longer) full-library
@@ -2159,20 +2163,41 @@ class SyncNotifier extends StateNotifier<SyncState> {
     /// leave a completed file count on screen for minutes (issue #1032).
     void Function()? onPublishStarted,
   }) async {
-    // Never beside a running sync: the two would overlap on the backend, and
-    // the idle written below would relabel the sync, so Home read "Synced"
-    // over it (issue #5812). The Troubleshoot page disables Rebuild meanwhile,
-    // on this same condition: a refusal it could not see would read as done.
-    if (state.status == SyncStatus.syncing) return;
-    final result = await _syncService.rebuildBackendFromThisDevice(
-      onProgress: onProgress,
-    );
+    // Never beside a sync: the two would overlap on the backend, and the idle
+    // written below would relabel the sync, so Home read "Synced" over it
+    // (issue #5812). The flight, not just the status: it starts before the
+    // status reads syncing and runs on after it settles. The Troubleshoot
+    // page disables Rebuild while syncing and reads the false for the rest.
+    if (_syncInFlight || state.status == SyncStatus.syncing) return false;
+    // Hold the flight for the clear-out, so a sync asked for meanwhile (a
+    // debounced change, a press) queues instead of publishing into a backend
+    // being cleared.
+    _syncInFlight = true;
+    final SyncResult result;
+    try {
+      result = await _syncService.rebuildBackendFromThisDevice(
+        onProgress: onProgress,
+      );
+    } finally {
+      _syncInFlight = false;
+    }
+    final queued = _queuedSyncAuto;
+    _queuedSyncAuto = null;
     if (result.status != SyncResultStatus.success) {
       // Keep the error visible: refreshState (which recomputes status from the
       // repository) must NOT run here, or it would clear the reason.
       state = state.copyWith(status: SyncStatus.error, message: result.message);
       await _recordRefusal(result);
-      return;
+      // A sync asked for during the rebuild is not lost; it runs shortly,
+      // after the caller has read this failure.
+      if (queued != null && mounted) {
+        _autoSyncTimer?.cancel();
+        _autoSyncTimer = Timer(
+          const Duration(seconds: 5),
+          () => performSync(auto: queued),
+        );
+      }
+      return true;
     }
     state = state.copyWith(
       replaceAwaitingAdoption: false,
@@ -2182,8 +2207,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
     );
     await _ref.read(libraryEpochStoreProvider).clearPendingReplace();
     onPublishStarted?.call();
+    // Also the sync any request made during the rebuild asked for.
     await performSync(); // publish our library as the epoch's base
     await refreshState();
+    return true;
   }
 
   @override

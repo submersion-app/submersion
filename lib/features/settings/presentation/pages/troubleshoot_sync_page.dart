@@ -166,7 +166,7 @@ class TroubleshootSyncPage extends ConsumerWidget {
     // A sync that started while the dialog was open: the tile has greyed out
     // behind it, which says why nothing runs.
     if (ref.read(isSyncingProvider)) return;
-    await runWithSyncMaintenanceProgress(
+    final ran = await runWithSyncMaintenanceProgress(
       context: context,
       title: l10n.settings_troubleshootSync_rebuild_progressTitle,
       task: (report) => ref
@@ -187,7 +187,9 @@ class TroubleshootSyncPage extends ConsumerWidget {
             ),
           ),
     );
-    if (!context.mounted) return;
+    // Refused: a sync's flight began before its status read syncing. The
+    // tile greys out as it does; nothing ran, so nothing is claimed.
+    if (!ran || !context.mounted) return;
     // The rebuild can fail (e.g. no epoch marker to rebuild from), in which case
     // the notifier surfaces SyncStatus.error -- reflect that instead of always
     // claiming success.

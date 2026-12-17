@@ -47,6 +47,10 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   /// state in [SyncStatus.error] with this message (mirrors the real notifier).
   String? rebuildFailureMessage;
 
+  /// When set, [rebuildBackendFromThisDevice] refuses, as the real notifier
+  /// does while a sync's flight runs.
+  bool rebuildRefused = false;
+
   /// What the cleanup calls report back. Defaults to a clean no-op; tests that
   /// care about partial failure override it (issue #1032).
   SyncCleanupOutcome cleanupOutcome = const SyncCleanupOutcome();
@@ -77,15 +81,17 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   }
 
   @override
-  Future<void> rebuildBackendFromThisDevice({
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
     void Function()? onPublishStarted,
   }) async {
     rebuildCalls++;
+    if (rebuildRefused) return false;
     final msg = rebuildFailureMessage;
     if (msg != null) {
       state = SyncState(status: SyncStatus.error, message: msg);
     }
+    return true;
   }
 
   @override
@@ -120,6 +126,9 @@ Future<_FakeSyncNotifier> _pump(WidgetTester tester) async {
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const MaterialApp(
+        // The assertions read English strings; a non-English host locale
+        // would otherwise fail them.
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TroubleshootSyncPage(),
@@ -140,6 +149,9 @@ Future<void> _pumpBare(WidgetTester tester) async {
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const MaterialApp(
+        // The assertions read English strings; a non-English host locale
+        // would otherwise fail them.
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TroubleshootSyncPage(),
@@ -422,6 +434,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fake.rebuildCalls, 0);
+    expect(find.text('Rebuilt backend from this device'), findsNothing);
+  });
+
+  testWidgets('a refused Rebuild claims nothing', (tester) async {
+    // A sync's flight can begin before the status reads syncing, so the tile
+    // can be live while the notifier refuses: that must not read as done.
+    final fake = await _pump(tester);
+    fake.rebuildRefused = true;
+
+    await tester.tap(find.text('Rebuild backend from this device'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Rebuild'));
+    await tester.pumpAndSettle();
+
+    expect(fake.rebuildCalls, 1);
     expect(find.text('Rebuilt backend from this device'), findsNothing);
   });
 

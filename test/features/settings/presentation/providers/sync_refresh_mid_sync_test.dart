@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart'
     hide SyncStatus;
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/media/presentation/providers/gallery_origin_backfill_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
@@ -56,6 +58,18 @@ class _HeldSyncService extends Fake implements SyncService {
 
   @override
   Future<SyncResult> adoptReplacedLibrary() => adoptFinish.future;
+
+  /// A backend rebuild, held until [rebuildFinish].
+  final rebuildStarted = Completer<void>();
+  final rebuildFinish = Completer<SyncResult>();
+
+  @override
+  Future<SyncResult> rebuildBackendFromThisDevice({
+    SyncCleanupProgress? onProgress,
+  }) {
+    rebuildStarted.complete();
+    return rebuildFinish.future;
+  }
 }
 
 /// Fails the conflict query once [failing] is set, so a test can make a
@@ -105,6 +119,7 @@ void main() {
   Future<ProviderContainer> makeContainer(
     _HeldSyncService service, {
     SyncRepository? repository,
+    Future<void> Function()? postSyncWork,
   }) async {
     final container = ProviderContainer(
       overrides: [
@@ -116,6 +131,8 @@ void main() {
         syncServiceProvider.overrideWithValue(service),
         if (repository != null)
           syncRepositoryProvider.overrideWithValue(repository),
+        if (postSyncWork != null)
+          galleryOriginBackfillProvider.overrideWithValue(postSyncWork),
       ],
     );
     addTearDown(container.dispose);
@@ -126,6 +143,11 @@ void main() {
       if (!service.finish.isCompleted) {
         service.finish.complete(
           const SyncResult(status: SyncResultStatus.success),
+        );
+      }
+      if (!service.rebuildFinish.isCompleted) {
+        service.rebuildFinish.complete(
+          const SyncResult(status: SyncResultStatus.error),
         );
       }
     });
@@ -307,8 +329,7 @@ void main() {
 
   test('a rebuild asked for during a sync is refused', () async {
     // A rebuild beside a running sync would relabel it idle and run two
-    // cloud operations at once. The held service has no rebuild, so reaching
-    // it would throw.
+    // cloud operations at once.
     final service = _HeldSyncService();
     final container = await makeContainer(service);
     final notifier = container.read(syncStateProvider.notifier);
@@ -316,14 +337,78 @@ void main() {
     final sync = notifier.performSync();
     await service.started.future;
 
-    await notifier.rebuildBackendFromThisDevice();
+    expect(await notifier.rebuildBackendFromThisDevice(), isFalse);
 
+    expect(service.rebuildStarted.isCompleted, isFalse);
     final state = container.read(syncStateProvider);
     expect(state.status, SyncStatus.syncing);
     expect(state.message, 'Importing library');
 
     service.finish.complete(const SyncResult(status: SyncResultStatus.success));
     await sync;
+  });
+
+  test(
+    'a rebuild is refused while the flight runs, not only while syncing',
+    () async {
+      // The flight starts before the status reads syncing, and runs on after
+      // it settles to success (the post-sync work). The status alone misses
+      // both windows.
+      final service = _HeldSyncService();
+      final postSyncStarted = Completer<void>();
+      final postSyncRelease = Completer<void>();
+      final container = await makeContainer(
+        service,
+        postSyncWork: () {
+          if (!postSyncStarted.isCompleted) postSyncStarted.complete();
+          return postSyncRelease.future;
+        },
+      );
+      addTearDown(() {
+        if (!postSyncRelease.isCompleted) postSyncRelease.complete();
+      });
+      final notifier = container.read(syncStateProvider.notifier);
+
+      final sync = notifier.performSync();
+      await service.started.future;
+      service.finish.complete(
+        const SyncResult(status: SyncResultStatus.success),
+      );
+      await postSyncStarted.future;
+      expect(container.read(syncStateProvider).status, SyncStatus.success);
+
+      expect(await notifier.rebuildBackendFromThisDevice(), isFalse);
+      expect(service.rebuildStarted.isCompleted, isFalse);
+
+      postSyncRelease.complete();
+      await sync;
+    },
+  );
+
+  test('a sync asked for during a rebuild waits for it', () async {
+    // The rebuild clears the backend; a sync running into that would publish
+    // into a half-cleared backend.
+    final service = _HeldSyncService();
+    final container = await makeContainer(service);
+    final notifier = container.read(syncStateProvider.notifier);
+
+    final rebuild = notifier.rebuildBackendFromThisDevice();
+    await service.rebuildStarted.future;
+
+    await notifier.performSync();
+    expect(
+      service.started.isCompleted,
+      isFalse,
+      reason: 'no sync runs beside the rebuild',
+    );
+
+    service.rebuildFinish.complete(
+      const SyncResult(status: SyncResultStatus.success),
+    );
+    await service.started.future;
+    service.finish.complete(const SyncResult(status: SyncResultStatus.success));
+    expect(await rebuild, isTrue);
+    expect(container.read(syncStateProvider).status, isNot(SyncStatus.error));
   });
 
   test('a refresh during a sync still updates the counts', () async {
