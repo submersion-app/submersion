@@ -3797,6 +3797,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get buddies_field_nameHint => 'Entrer le nom du binôme';
 
   @override
+  String get buddies_field_nameSuffix => 'Complément';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue les binômes portant le même nom';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Déplacer « $suffix » vers le complément';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Exclure des classements de binômes';
 
@@ -29741,6 +29753,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_socialHandle =>
       'Pseudo sur les réseaux sociaux';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Complément du nom';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>

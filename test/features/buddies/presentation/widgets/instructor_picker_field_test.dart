@@ -94,6 +94,32 @@ void main() {
       expect(aliceCenter, lessThan(bobCenter));
     });
 
+    testWidgets('an option shows the suffix; the pick hands over the buddy '
+        '(issue #5795)', (tester) async {
+      Buddy? picked;
+      final egypt = _makeBuddy(
+        'buddy-9',
+        'Bob Plain',
+      ).copyWith(nameSuffix: 'Egypt');
+      await tester.pumpWidget(
+        testApp(
+          overrides: overridesFor([egypt], {}, []),
+          child: InstructorPickerField(
+            instructorId: null,
+            onSelected: (buddy, _) => picked = buddy,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bob Plain (Egypt)').last);
+      await tester.pumpAndSettle();
+
+      expect(picked!.name, 'Bob Plain');
+    });
+
     testWidgets('Master Instructor qualifies', (tester) async {
       final masterInstructorBuddy = _makeBuddy('buddy-3', 'Carol Master');
       final masterInstructorCert = _makeCertification(

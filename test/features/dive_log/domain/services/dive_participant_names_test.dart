@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
@@ -46,5 +47,50 @@ void main() {
     );
     expect(dive.resolvedDiveMasterNames, 'Ana');
     expect(dive.resolvedBuddyNames, 'Ben');
+  });
+
+  group('name suffixes (issue #5795)', () {
+    final epoch = DateTime(2026);
+    BuddyWithRole person(String name, String? suffix, String roleId) =>
+        BuddyWithRole(
+          buddy: Buddy(
+            id: '$name$suffix',
+            name: name,
+            nameSuffix: suffix,
+            createdAt: epoch,
+            updatedAt: epoch,
+          ),
+          roles: [DiveRole.synthetic(roleId)],
+        );
+    final dive = Dive(
+      id: 'd',
+      dateTime: DateTime(2026),
+      buddies: [
+        person('Test Buddy', 'Egypt', DiveRole.buddyId),
+        person('Ben', null, DiveRole.buddyId),
+        person('Ahmed', 'Dahab guide', DiveRole.diveGuideId),
+      ],
+    );
+
+    test('the labels carry each suffix, for the dive list', () {
+      expect(dive.resolvedBuddyLabels, 'Test Buddy (Egypt), Ben');
+      expect(dive.resolvedDiveMasterLabels, 'Ahmed (Dahab guide)');
+    });
+
+    test('the names stay bare, for the exports', () {
+      expect(dive.resolvedBuddyNames, 'Test Buddy, Ben');
+      expect(dive.resolvedDiveMasterNames, 'Ahmed');
+    });
+
+    test('the dive list Buddy and Dive Master columns show the labels', () {
+      expect(DiveField.buddy.extractFromDive(dive), 'Test Buddy (Egypt), Ben');
+      expect(DiveField.diveMaster.extractFromDive(dive), 'Ahmed (Dahab guide)');
+    });
+
+    test('the labels fall back to the legacy text like the names', () {
+      final old = legacy(buddy: ' Oldbuddy ', diveMaster: ' ');
+      expect(old.resolvedBuddyLabels, 'Oldbuddy');
+      expect(old.resolvedDiveMasterLabels, isNull);
+    });
   });
 }

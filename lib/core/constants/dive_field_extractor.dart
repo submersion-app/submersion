@@ -154,10 +154,11 @@ extension DiveFieldExtractor on DiveField {
         return dive.setpointHigh;
       case DiveField.setpointDeco:
         return dive.setpointDeco;
+      // With name suffixes (issue #5795); the exports read the bare names.
       case DiveField.buddy:
-        return dive.resolvedBuddyNames;
+        return dive.resolvedBuddyLabels;
       case DiveField.diveMaster:
-        return dive.resolvedDiveMasterNames;
+        return dive.resolvedDiveMasterLabels;
       case DiveField.siteLocation:
         return dive.site?.locationString;
       case DiveField.diveCenterName:

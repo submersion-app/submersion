@@ -5813,6 +5813,24 @@ abstract class AppLocalizations {
   /// **'Enter buddy name'**
   String get buddies_field_nameHint;
 
+  /// No description provided for @buddies_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get buddies_field_nameSuffix;
+
+  /// No description provided for @buddies_field_nameSuffix_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells buddies with the same name apart'**
+  String get buddies_field_nameSuffix_hint;
+
+  /// Offer in the buddy editor to move a bracketed hint at the end of the name into the name suffix field.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{suffix}\" to suffix'**
+  String buddies_edit_moveToSuffix(String suffix);
+
   /// No description provided for @buddies_field_excludedFromRankings.
   ///
   /// In en, this message translates to:
@@ -46523,6 +46541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Social handle'**
   String get settings_conflict_field_socialHandle;
+
+  /// No description provided for @settings_conflict_field_nameSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Name suffix'**
+  String get settings_conflict_field_nameSuffix;
 
   /// No description provided for @settings_conflict_field_priorDiveTimeSeconds.
   ///

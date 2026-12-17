@@ -3791,6 +3791,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get buddies_field_nameHint => 'Inserisci nome compagno';
 
   @override
+  String get buddies_field_nameSuffix => 'Suffisso';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Distingue i compagni con lo stesso nome';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Sposta \"$suffix\" nel suffisso';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings =>
       'Escludi dalle classifiche dei compagni';
 
@@ -29686,6 +29698,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Nome utente social';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Suffisso del nome';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>

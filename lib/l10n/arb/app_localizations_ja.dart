@@ -3634,6 +3634,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get buddies_field_nameHint => 'バディの名前を入力';
 
   @override
+  String get buddies_field_nameSuffix => '補足';
+
+  @override
+  String get buddies_field_nameSuffix_hint => '同じ名前のバディを見分けます';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return '「$suffix」を補足に移動';
+  }
+
+  @override
   String get buddies_field_excludedFromRankings => 'バディランキングから除外';
 
   @override
@@ -28404,6 +28415,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'SNSのハンドル';
+
+  @override
+  String get settings_conflict_field_nameSuffix => '名前の補足';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds => 'このログ以前の潜水時間';
