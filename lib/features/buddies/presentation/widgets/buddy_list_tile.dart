@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
@@ -91,9 +92,13 @@ class BuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name slot draws the suffix muted after the name (issue #5795).
+    final showsName = titleField == BuddyField.buddyName;
+    final title = (showsName ? null : slotText(titleField)) ?? buddy.name;
+    final suffixSpan = showsName || title == buddy.name
+        ? buddyNameSuffixSpan(context, buddy.nameSuffix)
+        : null;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
     final subtitle = slotText(subtitleField);
     // The buddy's flag follows the name, as a trip's does, whatever the
@@ -120,8 +125,11 @@ class BuddyListTile extends ConsumerWidget {
         ].contains(BuddyField.country) ||
         config.extraFields.contains(BuddyField.country);
     final label = flagCode != null && !rowShowsCountry
-        ? l10n.buddies_listTile_semanticsWithCountry(buddy.name, country)
-        : buddy.name;
+        ? l10n.buddies_listTile_semanticsWithCountry(
+            buddy.labelWithSuffix,
+            country,
+          )
+        : buddy.labelWithSuffix;
 
     String formatStat(BuddyField field, dynamic value) {
       if (field == BuddyField.diveCount) {
@@ -248,6 +256,7 @@ class BuddyListTile extends ConsumerWidget {
                         TextSpan(
                           text: title,
                           children: [
+                            ?suffixSpan,
                             if (flagCode != null)
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,

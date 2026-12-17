@@ -232,7 +232,7 @@ extension _BuddyDetailMenus on _BuddyDetailContent {
           builder: (context) => AlertDialog(
             title: Text(context.l10n.buddies_dialog_deleteTitle),
             content: Text(
-              context.l10n.buddies_dialog_deleteMessage(buddy.name),
+              context.l10n.buddies_dialog_deleteMessage(buddy.labelWithSuffix),
             ),
             actions: [
               TextButton(

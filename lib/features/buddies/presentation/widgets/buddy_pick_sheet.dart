@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -99,7 +100,7 @@ class _BuddyPickState extends ConsumerState<_BuddyPick> {
                   ListTile(
                     key: ValueKey('buddy_pick_${b.id}'),
                     leading: const Icon(Icons.person_outline),
-                    title: Text(b.name),
+                    title: BuddyName.of(b, maxLines: null),
                     onTap: () => Navigator.of(context).pop(b),
                   ),
               ],

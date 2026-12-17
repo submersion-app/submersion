@@ -202,7 +202,7 @@ class BuddyGearSection extends ConsumerWidget {
           title: Text([for (final item in lend.items) item.name].join(', ')),
           subtitle: Text(switch (lend.pick) {
             PlacePick(:final location) => location.name,
-            BuddyPick(:final buddy) => buddy.name,
+            BuddyPick(:final buddy) => buddy.labelWithSuffix,
             NoLocationPick() => l10n.equipment_location_noLocation,
           }),
           trailing: IconButton(

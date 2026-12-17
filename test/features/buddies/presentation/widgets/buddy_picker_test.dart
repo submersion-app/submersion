@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart'
     show BuddyWithDiveCount;
@@ -558,7 +559,7 @@ void main() {
     /// The buddy names as the sheet actually renders them, top to bottom.
     List<String> renderedNames(WidgetTester tester) => [
       for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-        (tile.title! as Text).data!,
+        (tile.title! as BuddyName).name,
     ];
 
     Future<void> pumpSheet(WidgetTester tester) async {
