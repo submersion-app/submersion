@@ -1,5 +1,4 @@
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/providers/ref_invalidate_on_change.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_group_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
