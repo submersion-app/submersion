@@ -3674,6 +3674,8 @@
   "diveLog_numbering_gapsDetected": "Lacunas Detectadas",
   "diveLog_numbering_issuesDetected": "Problemas detectados",
   "diveLog_numbering_missingCount": "{count} faltando",
+  "diveLog_numbering_missingDive": "Mergulho ausente #{number}",
+  "diveLog_numbering_missingDives": "Mergulhos ausentes #{start}-{end}",
   "diveLog_numbering_renumberAll": "Renumerar todos os mergulhos",
   "diveLog_numbering_renumberAllDesc": "Atribuir números sequenciais com base na data/hora do mergulho",
   "diveLog_numbering_renumberDialog_cancel": "Cancelar",

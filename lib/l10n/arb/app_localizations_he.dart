@@ -10804,6 +10804,16 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'צלילה חסרה #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'צלילות חסרות #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'מספור מחדש של כל הצלילות';
 
   @override

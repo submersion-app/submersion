@@ -183,6 +183,52 @@ void main() {
       expect(find.text('Missing dives #5-7'), findsOneWidget);
     });
 
+    testWidgets('a one-dive gap names the single missing number', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [DiveNumberGap(missingStart: 9, missingEnd: 9)],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+      expect(find.text('Missing dive #9'), findsOneWidget);
+    });
+
+    // #5811: the gap rows were English in every language.
+    testWidgets('gap descriptions follow the app language', (tester) async {
+      await _pumpAndOpen(
+        tester,
+        info: _infoWithGap,
+        locale: const Locale('de'),
+      );
+      expect(find.text('Fehlende Tauchgänge #5-7'), findsOneWidget);
+    });
+
+    // #5811: a gap among five-digit dive numbers must wrap on a phone, not
+    // push its missing count off the card.
+    testWidgets('a gap with large dive numbers fits a phone-width dialog', (
+      tester,
+    ) async {
+      await _pumpAndOpen(
+        tester,
+        size: const Size(360, 800),
+        info: () => DiveNumberingInfo(
+          dives: const [],
+          gaps: [DiveNumberGap(missingStart: 14998, missingEnd: 15003)],
+          hasGaps: true,
+          hasUnnumbered: false,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Missing dives #14998-15003'), findsOneWidget);
+      expect(find.text('6 missing'), findsOneWidget);
+    });
+
     testWidgets('shows unnumbered dives warning', (tester) async {
       await _pumpAndOpen(tester, info: _infoWithUnnumbered);
       expect(find.textContaining('without numbers'), findsOneWidget);

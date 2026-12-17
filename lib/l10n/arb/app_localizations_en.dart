@@ -10875,6 +10875,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Missing dive #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Missing dives #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'Renumber all dives';
 
   @override

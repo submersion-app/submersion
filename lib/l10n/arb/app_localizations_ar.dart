@@ -11226,6 +11226,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'غطسة مفقودة #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'غطسات مفقودة #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'إعادة ترقيم جميع الغوصات';
 
   @override

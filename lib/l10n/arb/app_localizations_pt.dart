@@ -11041,6 +11041,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Mergulho ausente #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Mergulhos ausentes #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'Renumerar todos os mergulhos';
 
   @override

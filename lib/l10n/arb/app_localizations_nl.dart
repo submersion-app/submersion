@@ -10977,6 +10977,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Ontbrekende duik #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Ontbrekende duiken #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'Alle duiken hernummeren';
 
   @override

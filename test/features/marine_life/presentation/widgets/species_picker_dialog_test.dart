@@ -131,6 +131,28 @@ void main() {
       expect(find.text('Sélectionner des espèces'), findsOneWidget);
     });
 
+    // #5811: a title that fits keeps its full size on a wide dialog; only a
+    // title too long for the room beside the close button shrinks.
+    testWidgets('a title that fits is not shrunk on a wide dialog', (
+      tester,
+    ) async {
+      _useLargeScreen(tester);
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('en'),
+          overrides: [
+            allSpeciesProvider.overrideWith((ref) async => _testSpecies),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final title = find.text('Select Species');
+      final box = find.ancestor(of: title, matching: find.byType(FittedBox));
+      expect(tester.getSize(box).width, tester.getSize(title).width);
+    });
+
     testWidgets('shows species list grouped by category', (tester) async {
       _useLargeScreen(tester);
       await tester.pumpWidget(

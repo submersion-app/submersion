@@ -53,7 +53,14 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Exporter en CSV'), findsWidgets);
+    // The export button shares the title's French text; look in the title.
+    expect(
+      find.descendant(
+        of: find.byType(FittedBox),
+        matching: find.text('Exporter en CSV'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('returns the type and the starting unit mode', (tester) async {

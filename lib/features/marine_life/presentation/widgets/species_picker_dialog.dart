@@ -86,18 +86,22 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
                     children: [
                       Icon(MdiIcons.fish, color: colorScheme.primary),
                       const SizedBox(width: 8),
-                      // Shrinks a translation too long for a narrow dialog (#5811).
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+                      // Takes all the room the close button leaves, so it
+                      // shrinks only a translation too long for a narrow
+                      // dialog (#5811). A Flexible beside a Spacer would get
+                      // half that room and shrink titles that fit.
+                      Expanded(
+                        child: Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            context.l10n.marineLife_speciesPicker_title,
-                            style: Theme.of(context).textTheme.titleLarge,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              context.l10n.marineLife_speciesPicker_title,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
                           ),
                         ),
                       ),
-                      const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
                         tooltip:

@@ -10623,6 +10623,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_numbering_missingDive(Object number) {
+    return '欠番のダイブ #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return '欠番のダイブ #$start-$end';
+  }
+
+  @override
   String get diveLog_numbering_renumberAll => 'すべてのダイブを再番号付け';
 
   @override

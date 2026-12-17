@@ -204,9 +204,15 @@ class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: gaps.take(10).map((gap) {
+            final description = gap.missingStart == gap.missingEnd
+                ? context.l10n.diveLog_numbering_missingDive(gap.missingStart)
+                : context.l10n.diveLog_numbering_missingDives(
+                    gap.missingStart,
+                    gap.missingEnd,
+                  );
             return Semantics(
               label:
-                  '${gap.description}, ${context.l10n.diveLog_numbering_missingCount(gap.count)}',
+                  '$description, ${context.l10n.diveLog_numbering_missingCount(gap.count)}',
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -219,8 +225,10 @@ class _DiveNumberingDialogState extends ConsumerState<DiveNumberingDialog> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(gap.description),
-                    const Spacer(),
+                    // Wraps rather than overflowing once dive numbers run
+                    // to five digits on a phone (#5811).
+                    Expanded(child: Text(description)),
+                    const SizedBox(width: 8),
                     Text(
                       context.l10n.diveLog_numbering_missingCount(gap.count),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
