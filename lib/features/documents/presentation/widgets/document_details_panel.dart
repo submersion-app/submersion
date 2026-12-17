@@ -6,7 +6,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/document_expiry.dart';
+import 'package:submersion/features/documents/data/repositories/document_owner_options_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/documents/presentation/providers/document_owner_providers.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_expiry_badge.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -14,6 +16,9 @@ import 'package:submersion/features/tags/presentation/providers/tag_link_provide
 import 'package:submersion/features/tags/presentation/widgets/tag_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 
 /// The details under a document's pages on a narrow screen. Collapsed it
 /// is one line (type, expiry, what it is filed under) so the pages get the
@@ -265,12 +270,15 @@ class DocumentDetailsCard extends ConsumerWidget {
             label: l10n.documents_field_isPrimary,
             value: l10n.documents_field_isPrimary_subtitle,
           ),
-        _DetailRow(
-          icon: Icons.folder_outlined,
-          label: l10n.documents_detail_owner,
-          value: ownerLabel ?? documentOwnerKindLabel(l10n, doc.owner.kind),
-          onTap: ownerRoute == null ? null : () => context.push(ownerRoute),
-        ),
+        if (doc.owners.length > 1)
+          _OwnersRow(owners: doc.owners)
+        else
+          _DetailRow(
+            icon: Icons.folder_outlined,
+            label: l10n.documents_detail_owner,
+            value: ownerLabel ?? documentOwnerKindLabel(l10n, doc.owner.kind),
+            onTap: ownerRoute == null ? null : () => context.push(ownerRoute),
+          ),
         if (tags.isNotEmpty) _TagsRow(tags: tags),
         if (text(doc.notes) case final notes?)
           _DetailRow(
@@ -293,6 +301,85 @@ class DocumentDetailsCard extends ConsumerWidget {
 /// A document's tags as colored chips (issue #1970). Tapping one opens the
 /// documents list filtered to that tag, as a dive's tag chip opens the dive
 /// list.
+/// Filed under, for a document under several records (issue #5272): a
+/// chip for each one the diver can see, opening it. A record of another
+/// diver's stays filed and is not drawn.
+class _OwnersRow extends ConsumerWidget {
+  final List<DocumentOwner> owners;
+
+  const _OwnersRow({required this.owners});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final units = ref.watch(unitFormatterProvider);
+    final catalog = ref.watch(certificationCatalogSyncProvider);
+    final shown = <(DocumentOwner, String)>[];
+    for (final owner in owners) {
+      final options =
+          ref
+              .watch(
+                documentOwnerOptionsAmongProvider((
+                  kind: owner.kind,
+                  ids: owner.id ?? '',
+                )),
+              )
+              .value ??
+          const <DocumentOwnerOption>[];
+      for (final o in options) {
+        if (o.id != owner.id) continue;
+        // A certification goes by its title, derived when it has no
+        // custom one (#3366).
+        final name = switch (o.certification) {
+          final fields? => certificationTitleFieldsL10n(
+            fields,
+            l10n,
+            catalog: catalog,
+          ),
+          null => o.label.trim(),
+        };
+        final text = [
+          if (name.isNotEmpty) name,
+          if (o.subtitle?.trim() case final s? when s.isNotEmpty) s,
+          if (o.date case final d?) units.formatDate(d),
+        ].join(' · ');
+        shown.add((
+          owner,
+          text.isEmpty ? documentOwnerKindLabel(l10n, owner.kind) : text,
+        ));
+      }
+    }
+    return ListTile(
+      leading: const Icon(Icons.folder_outlined),
+      title: Text(
+        l10n.documents_detail_owner,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: Spacing.s4),
+        child: Wrap(
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
+          children: [
+            for (final (owner, text) in shown)
+              ActionChip(
+                avatar: Icon(documentOwnerKindIcon(owner.kind), size: 18),
+                label: Text(text, overflow: TextOverflow.ellipsis),
+                onPressed: switch (documentOwnerRoute(owner)) {
+                  final route? => () => context.push(route),
+                  null => null,
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TagsRow extends StatelessWidget {
   final List<Tag> tags;
 

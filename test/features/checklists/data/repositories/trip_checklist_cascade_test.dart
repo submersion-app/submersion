@@ -68,7 +68,7 @@ void main() {
         id: '',
         tripId: trip.id,
         dayNumber: 1,
-        date: trip.startDate,
+        date: trip.startDate!,
         dayType: DayType.embark,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),

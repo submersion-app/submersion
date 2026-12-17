@@ -14,6 +14,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_display_name.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -645,6 +646,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
+      final connectedAccounts = ref.watch(connectedAccountsRepositoryProvider);
       final pipeline = MediaUploadPipeline(
         mediaRepository: mediaRepository,
         queue: MediaTransferQueueRepository(),
@@ -655,6 +657,10 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         videoTranscoder: PlatformVideoTranscoder(),
         storeId: attachedId,
         takesOver: takesOver,
+        lightroomAccountIds: () async => {
+          for (final account in await connectedAccounts.getAll())
+            if (account.kind == AccountKind.adobeLightroom) account.id,
+        },
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),

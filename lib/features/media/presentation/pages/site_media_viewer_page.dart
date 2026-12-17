@@ -81,6 +81,12 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
       ? ViewerUnlinkScope.site
       : ViewerUnlinkScope.dive;
 
+  /// The site's own media leave this site (issue #5272); a dive photo taken
+  /// here leaves its first dive.
+  @override
+  String? get unlinkOwnerId =>
+      widget.scope == SiteViewerScope.attachments ? widget.siteId : null;
+
   /// Whether this viewer has asked to close, once a saved Unlink left it
   /// nothing to show.
   bool _closing = false;

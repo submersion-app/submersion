@@ -6,6 +6,10 @@ part of 'document_repository.dart';
 mixin _DocumentClearanceQueries {
   AppDatabase get _db;
 
+  /// [docs] with the records each is filed under (issue #5272): a buddy's
+  /// clearance is told from the diver's own by its owner.
+  Future<List<Document>> _withOwners(List<Document> docs);
+
   /// [diverId]'s documents that can remind: an expiry date, not a card,
   /// and not a medical clearance a later one supersedes (#4541). Undated
   /// clearances are read too, since one issued later supersedes by its
@@ -24,7 +28,7 @@ mixin _DocumentClearanceQueries {
             .get();
     return [
       for (final d in withoutSupersededClearances(
-        rows.map(documentFromRow).toList(),
+        await _withOwners(rows.map(documentFromRow).toList()),
       ))
         if (d.remindsOnExpiry) d,
     ];
@@ -38,7 +42,7 @@ mixin _DocumentClearanceQueries {
               (t) => t.diverId.equals(diverId) & t.type.equals(_clearance),
             ))
             .get();
-    return rows.map(documentFromRow).toList();
+    return _withOwners(rows.map(documentFromRow).toList());
   }
 
   /// The medical clearances among [ids], by diver: the divers a delete of
@@ -69,7 +73,19 @@ mixin _DocumentClearanceQueries {
     String? diverId,
   }) async {
     final q = _db.select(_db.documents)
-      ..where((t) => t.type.equals(_clearance) & t.buddyId.isNull());
+      ..where(
+        (t) =>
+            t.type.equals(_clearance) &
+            // Not filed under a buddy (issue #5272).
+            existsQuery(
+              _db.selectOnly(_db.documentOwnerLinks)
+                ..addColumns([_db.documentOwnerLinks.id])
+                ..where(
+                  _db.documentOwnerLinks.documentId.equalsExp(t.id) &
+                      _db.documentOwnerLinks.buddyId.isNotNull(),
+                ),
+            ).not(),
+      );
     if (diverId != null) q.where((t) => t.diverId.equals(diverId));
     final current = currentClearances((await q.get()).map(documentFromRow));
     return {
@@ -98,23 +114,3 @@ String _documentOrder([String prefix = '']) {
     '${prefix}created_at',
   ].join(', ');
 }
-
-/// [_documentOrder] for the typed personal-documents query.
-List<OrderClauseGenerator<$DocumentsTable>> get _documentOrderTerms => [
-  (t) => OrderingTerm(expression: t.type),
-  (t) => _newestClearance(t, coalesce([t.expiryDate, t.issueDate])),
-  (t) => _newestClearance(t, t.issueDate),
-  (t) => _newestClearance(t, t.createdAt),
-  (t) => _newestClearance(t, t.id),
-  (t) => OrderingTerm(expression: t.title),
-  (t) => OrderingTerm(expression: t.createdAt),
-];
-
-OrderingTerm _newestClearance<T extends Object>(
-  $DocumentsTable t,
-  Expression<T> key,
-) => OrderingTerm.desc(
-  CaseWhenExpression<T>(
-    cases: [CaseWhen(t.type.equals(_clearance), then: key)],
-  ),
-);

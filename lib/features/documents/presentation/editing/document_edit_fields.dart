@@ -65,10 +65,14 @@ EditField<DocumentRecord, V> _field<V>(
 
 bool _sameText(String? a, String? b) => _orNone(a) == _orNone(b);
 
-final documentOwnerField = _field<DocumentOwner>(
+/// Every record the document is filed under (issue #5272), in order; none
+/// is Personal. The order is how it was filed, not a choice, so the same
+/// records in another order are no change.
+final documentOwnersField = _field<List<DocumentOwner>>(
   'owner',
-  (d) => d.owner,
-  (d, v) => d.copyWith(owner: v),
+  (d) => d.owners,
+  (d, v) => d.copyWith(owners: v),
+  equals: (a, b) => setEquals(a.toSet(), b.toSet()),
 );
 
 final documentTypeField = _field<DocumentType>(

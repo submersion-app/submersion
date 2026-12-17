@@ -40,6 +40,8 @@ const List<EquipmentType> kHeadToToeTypeOrder = [
   EquipmentType.drysuit,
   // The vest (#3108) is the outermost torso layer when worn as an ice vest.
   EquipmentType.vest,
+  // Shorts (#5548) cover the hips, below the torso layers.
+  EquipmentType.shorts,
   EquipmentType.tank,
   EquipmentType.rebreather,
   EquipmentType.regulator,
@@ -108,6 +110,8 @@ const List<EquipmentType> kDressingTypeOrder = [
   EquipmentType.drysuit,
   // An ice vest (#3108) goes on over the suit, before the boots and hood.
   EquipmentType.vest,
+  // Shorts (#5548) go on with the vest: over a rash guard or a suit.
+  EquipmentType.shorts,
   EquipmentType.boots,
   EquipmentType.hood,
   EquipmentType.weights,
@@ -193,6 +197,7 @@ const List<EquipmentType> kCanonicalTypeOrder = [
   EquipmentType.wetsuit,
   EquipmentType.drysuit,
   EquipmentType.vest,
+  EquipmentType.shorts,
   EquipmentType.hood,
   EquipmentType.gloves,
   EquipmentType.boots,

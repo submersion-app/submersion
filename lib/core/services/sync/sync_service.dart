@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:drift/drift.dart' show TableUpdate, Variable;
 
+import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
+import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
@@ -25,6 +27,7 @@ import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -76,6 +79,7 @@ import 'package:submersion/core/services/shared_library/library_site_notes.dart'
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
+import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
@@ -84,6 +88,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
+import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:uuid/uuid.dart';
 
 part 'sync_service_replace_join.dart';
@@ -1613,6 +1618,14 @@ class SyncService {
               for (final series in remotePayload.data.diveProfileSeries)
                 ?series['diveId'] as String?,
             },
+            // The starting-switch removal also reads the dives whose
+            // switches or cylinders arrived alone (issue #5582).
+            switchDiveIds: {
+              for (final sw in remotePayload.data.gasSwitches)
+                ?sw['diveId'] as String?,
+              for (final tank in remotePayload.data.diveTanks)
+                ?tank['diveId'] as String?,
+            },
             tankNamesBefore: tankNamesBefore,
           );
           return result;
@@ -1695,9 +1708,15 @@ class SyncService {
   /// whose clock names this device or a peer past v430. A base file or an
   /// adopted library passes every named cylinder ([tankNamesCoverAll]), so
   /// a cylinder it added counts as renamed; with neither, the clear sweeps
-  /// every named cylinder.
+  /// every named cylinder. One below v436 imports a file's starting gas as
+  /// a switch at the first sample (issue #5582); that removal reads the
+  /// touched dives and [switchDiveIds], the dives whose switches or
+  /// cylinders the payload carried. One below v443 fills a planned dive or
+  /// a draft without moving its start to the computer's (issue #5702); that
+  /// repair reads the touched dives.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
+    Iterable<String>? switchDiveIds,
     Map<String, String?>? tankNamesBefore,
     bool tankNamesCoverAll = false,
   }) async {
@@ -1705,6 +1724,9 @@ class SyncService {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
       await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
+      if (await repairDiveStartTimesUnlogged(db, diveIds: touchedDiveIds) > 0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
       await moveComputerTissueScalars(db);
       // Raw SQL, which Drift's streams do not see; tell open screens, as the
       // base-file path runs this after its apply has committed.
@@ -1760,6 +1782,26 @@ class SyncService {
               0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       }
+      // A switch or a cylinder can arrive without its dive, so the dives of
+      // [switchDiveIds] are read as well as the touched ones.
+      if (await removeRedundantStartingGasSwitches(
+            db,
+            diveIds: touchedDiveIds == null
+                ? null
+                : {...touchedDiveIds, ...?switchDiveIds},
+          ) >
+          0) {
+        db.notifyUpdates({TableUpdate.onTable(db.gasSwitches)});
+      }
+      // Dives win: a merge that left a trip with no dates holding dives
+      // gives it their days (issue #5287).
+      if ((await repairUndatedTripsWithDives(
+        db,
+        _syncRepository,
+        now: DateTime.now().millisecondsSinceEpoch,
+      )).isNotEmpty) {
+        db.notifyUpdates({TableUpdate.onTable(db.trips)});
+      }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {
         db.notifyUpdates({
           TableUpdate.onTable(db.species),
@@ -1775,6 +1817,11 @@ class SyncService {
         stackTrace: st,
       );
     }
+    // Every diver shares the Near-misses key, so a merge can keep one
+    // device's copy and lose a diver the other named; the diver's own
+    // section list still has the choice. Outside the repairs above, so that
+    // one of them failing does not skip it; logs its own failure.
+    await DiverSettingsRepository().reconcileIncidentsShown();
   }
 
   Future<_MergeResult> _applyRemotePayloadInner(
@@ -2426,6 +2473,13 @@ class SyncService {
             records: data.documentTags,
             hasUpdatedAt: false,
           ),
+          // After documents and every record a document is filed under
+          // (issue #5272).
+          (
+            type: 'documentOwnerLinks',
+            records: data.documentOwnerLinks,
+            hasUpdatedAt: false,
+          ),
           // After both parents (dive centres and tags), issue #5286.
           (
             type: 'diveCenterTags',
@@ -2478,6 +2532,12 @@ class SyncService {
           (
             type: 'mediaEquipment',
             records: data.mediaEquipment,
+            hasUpdatedAt: false,
+          ),
+          // After media and every record a photo belongs to (issue #5272).
+          (
+            type: 'mediaOwnerLinks',
+            records: data.mediaOwnerLinks,
             hasUpdatedAt: false,
           ),
           (
@@ -3294,7 +3354,17 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              final media = await _serializer.fetchRecord('media', mediaId);
+              // What the row is on lives in its links (issue #5272).
+              final row = await _serializer.fetchRecord('media', mediaId);
+              final media = row == null
+                  ? null
+                  : {
+                      ...row,
+                      ...?(await mediaOwnerKeys(
+                        DatabaseService.instance.database,
+                        mediaId: mediaId,
+                      ))[mediaId],
+                    };
               final tripRow = media?['tripId'] != null;
               final centerLinked = media?['diveCenterId'] != null;
               // A build below the trip rung reads a trip photo with a site
@@ -3593,6 +3663,8 @@ class SyncService {
     'mediaTags': false,
     'mediaEquipment': false,
     'documentTags': false,
+    'mediaOwnerLinks': false,
+    'documentOwnerLinks': false,
     'diveCenterTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
@@ -4014,6 +4086,9 @@ class SyncService {
       (field: 'diveId', parent: 'dives', nullable: false),
       (field: 'speciesId', parent: 'species', nullable: false),
     ],
+    // The owner fields are the pre-v433 columns, still sent by peers below
+    // v433; a trigger folds them into media_owner_links as they are written
+    // (#5272).
     'media': [
       (field: 'diveId', parent: 'dives', nullable: true),
       (field: 'siteId', parent: 'diveSites', nullable: true),
@@ -4062,6 +4137,29 @@ class SyncService {
     'documentTags': [
       (field: 'documentId', parent: 'documents', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    // v433: the records a photo, video or document belongs to (issue
+    // #5272). Exactly one owner field is set per row. Not nullable: a link
+    // IS its reference, so one to a record deleted here is dropped, as the
+    // record's cascade drops it, never kept naming nothing.
+    'mediaOwnerLinks': [
+      (field: 'mediaId', parent: 'media', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: false),
+      (field: 'siteId', parent: 'diveSites', nullable: false),
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+    ],
+    'documentOwnerLinks': [
+      (field: 'documentId', parent: 'documents', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: false),
+      (field: 'siteId', parent: 'diveSites', nullable: false),
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
+      (field: 'courseId', parent: 'courses', nullable: false),
+      (field: 'certificationId', parent: 'certifications', nullable: false),
+      (field: 'buddyId', parent: 'buddies', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
     ],
     // v234: equipment sharing (issue #2046). The diver keys are left to
     // repairDanglingForeignKeys like every diverId (see the note above).
@@ -4782,8 +4880,26 @@ class SyncService {
         // remote HLC wins; an exact tie or a local-newer HLC keeps local.
         if (localHlc != null && remoteHlc != null) {
           if (remoteHlc.compareTo(localHlc) > 0) {
-            toUpsert.add(overlayOntoLocal(entityType, recordToApply, local));
+            toUpsert.add(
+              withRemovedCylindersUnion(
+                entityType,
+                overlayOntoLocal(entityType, recordToApply, local),
+                local,
+              ),
+            );
             applied += 1;
+          } else if (local != null) {
+            // The local row stands, but the removals the peer recorded join
+            // it (issue #5520).
+            final kept = withRemovedCylindersUnion(
+              entityType,
+              local,
+              recordToApply,
+            );
+            if (!identical(kept, local)) {
+              toUpsert.add(kept);
+              applied += 1;
+            }
           }
           continue;
         }
@@ -4809,7 +4925,13 @@ class SyncService {
         if (remoteUpdatedAt == null ||
             localUpdatedAt == null ||
             remoteUpdatedAt >= localUpdatedAt) {
-          toUpsert.add(overlayOntoLocal(entityType, recordToApply, local));
+          toUpsert.add(
+            withRemovedCylindersUnion(
+              entityType,
+              overlayOntoLocal(entityType, recordToApply, local),
+              local,
+            ),
+          );
           applied += 1;
         }
       } catch (e, stackTrace) {
@@ -5182,6 +5304,21 @@ class SyncService {
 
     switch (resolution) {
       case ConflictResolution.keepLocal:
+        // The local dive stands, but the cylinder removals the peer recorded
+        // join it, as an ordered merge does (issue #5520).
+        if (!isDeletion) {
+          final local = await _serializer.fetchRecord(entityType, recordId);
+          if (local != null) {
+            final kept = withRemovedCylindersUnion(
+              entityType,
+              local,
+              remoteData,
+            );
+            if (!identical(kept, local)) {
+              await _applyConflictRow(entityType, kept);
+            }
+          }
+        }
         await _syncRepository.clearConflict(
           entityType: entityType,
           recordId: recordId,
@@ -5230,13 +5367,16 @@ class SyncService {
           // `_mergeEntity`): an omitted key keeps its local value, an explicit
           // null still clears. Clockless entities upsert with nullToAbsent, so
           // an omitted key is already preserved -- apply their map directly.
-          final toApply = entityHasUpdatedAt[entityType] == true
-              ? overlayOntoLocal(
-                  entityType,
-                  remoteData,
-                  await _serializer.fetchRecord(entityType, recordId),
-                )
-              : remoteData;
+          // A dive keeps the cylinder removals recorded here as well as the
+          // peer's (issue #5520).
+          final local = await _serializer.fetchRecord(entityType, recordId);
+          final toApply = withRemovedCylindersUnion(
+            entityType,
+            entityHasUpdatedAt[entityType] == true
+                ? overlayOntoLocal(entityType, remoteData, local)
+                : remoteData,
+            local,
+          );
           await _applyConflictRow(entityType, toApply);
         }
         await _syncRepository.clearConflict(
@@ -5256,6 +5396,11 @@ class SyncService {
         );
         await _markPendingForConflict(entityType, recordId);
         break;
+    }
+    // A peer's settings row kept here writes its section list past the
+    // repository, so the Near-misses key follows it as after an apply.
+    if (entityType == 'diverSettings') {
+      await DiverSettingsRepository().reconcileIncidentsShown();
     }
   }
 
@@ -6113,6 +6258,10 @@ class SyncService {
       }
     }
 
+    // This device's tombstones are replaced too, before any row lands, as
+    // the streaming path does (#5727).
+    await _syncRepository.clearAllDeletions();
+
     // Delete local rows the restored library does not contain.
     for (final entry in localSnapshot.data.toJson().entries) {
       final entityType = entry.key;
@@ -6297,6 +6446,13 @@ class SyncService {
     // `tank_pressure_profiles`; an inbound row now stages in a per-connection
     // staging table instead), so the clear loop skips them; the series tables,
     // which [entityHasUpdatedAt] already lists, get no special treatment.
+    //
+    // This device's tombstones go first: the library replaces them along
+    // with the rows. Cleared after the apply, they still blocked whatever
+    // reads them as rows land, such as the v433 owner-column fold, which
+    // then skipped a filing removed here that the library has (#5727).
+    // Inside the caller's transaction, so a failed adopt keeps them.
+    await _syncRepository.clearAllDeletions();
     for (final entity in _baseApplyEntityFlags.keys) {
       if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
       await _serializer.deleteAllRecords(entity);

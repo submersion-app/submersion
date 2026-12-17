@@ -49,20 +49,27 @@ class VisibilityFilter {
   }
 
   /// A row of [media] that sits on a trip itself, with no dive (issue
-  /// #1746), passes only where its trip is visible to [diverId] by the
-  /// [applyToTrips] rule; every other row passes. Every reader that treats
-  /// a row with no dive as the whole library's adds it, so a private or
-  /// hidden trip's photos stay out of another profile's views. True for a
-  /// null [diverId].
+  /// #1746), passes only where one of its trips is visible to [diverId] by
+  /// the [applyToTrips] rule; every other row passes. Every reader that
+  /// treats a row with no dive as the whole library's adds it, so a private
+  /// or hidden trip's photos stay out of another profile's views. The
+  /// owners are `media_owner_links` rows (issue #5272). True for a null
+  /// [diverId].
   static Expression<bool> tripMediaVisibleTo(
     AppDatabase db,
     $MediaTable media,
     String? diverId,
   ) {
     if (diverId == null) return const Constant(true);
-    return media.tripId.isNull() |
-        media.diveId.isNotNull() |
-        visibleTripIds(db, media.tripId, diverId);
+    final l = db.mediaOwnerLinks;
+    Expression<bool> link(Expression<bool> Function() where) => existsQuery(
+      db.selectOnly(l)
+        ..addColumns([l.id])
+        ..where(l.mediaId.equalsExp(media.id) & where()),
+    );
+    return link(() => l.tripId.isNotNull()).not() |
+        link(() => l.diveId.isNotNull()) |
+        link(() => visibleTripIds(db, l.tripId, diverId));
   }
 
   /// [tripMediaVisibleTo] for raw SQL, over the media row [mediaAlias] and
@@ -70,12 +77,17 @@ class VisibilityFilter {
   /// appears once, so a `?` placeholder needs one variable. Parenthesised,
   /// with no conjunction.
   static String tripMediaVisibleSql(String mediaAlias, String viewer) =>
-      '($mediaAlias.trip_id IS NULL OR $mediaAlias.dive_id IS NOT NULL OR '
-      '$mediaAlias.trip_id IN (SELECT vt.id FROM trips vt '
+      '(NOT EXISTS (SELECT 1 FROM media_owner_links vtl '
+      'WHERE vtl.media_id = $mediaAlias.id AND vtl.trip_id IS NOT NULL) '
+      'OR EXISTS (SELECT 1 FROM media_owner_links vdl '
+      'WHERE vdl.media_id = $mediaAlias.id AND vdl.dive_id IS NOT NULL) '
+      'OR EXISTS (SELECT 1 FROM media_owner_links vtl '
+      'WHERE vtl.media_id = $mediaAlias.id AND vtl.trip_id IN '
+      '(SELECT vt.id FROM trips vt '
       'JOIN (SELECT $viewer AS v) vv '
       'WHERE ${ownerOrSharedSql('vt', 'vv.v')} '
       'AND vt.id NOT IN (SELECT trip_id FROM trip_hides '
-      'WHERE diver_id = vv.v)))';
+      'WHERE diver_id = vv.v))))';
 
   /// [column], a trip id on another table, names a trip that exists and
   /// that [diverId] may see by the [applyToTrips] rule; any trip that exists

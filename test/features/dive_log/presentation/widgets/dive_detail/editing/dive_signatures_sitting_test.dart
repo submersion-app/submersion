@@ -144,9 +144,12 @@ void main() {
     final session = await started();
     final stored = diveSignaturesList.current(session)!.single;
     removeSignature(session, stored.id);
-    await db.customStatement("UPDATE media SET dive_id = 'd2' WHERE id = ?", [
-      stored.id,
-    ]);
+    // Moved by sync: its dive link now names d2 (issue #5272).
+    await db.customStatement(
+      "UPDATE media_owner_links SET dive_id = 'd2', id = ? || ':dive:d2' "
+      'WHERE media_id = ? AND dive_id IS NOT NULL',
+      [stored.id, stored.id],
+    );
 
     await session.runHeldWrites();
     expect((await service.getAllSignaturesForDive('d2')).map((s) => s.id), [

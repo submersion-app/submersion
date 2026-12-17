@@ -4,6 +4,13 @@ import 'package:submersion/core/constants/enums.dart';
 
 final RegExp _thicknessPattern = RegExp(r'(\d+(?:\.\d+)?)\s*mm');
 
+/// A name that says a pair of shorts is cloth rather than neoprene (#5548):
+/// board, tech, cargo or swim shorts, in one word or two ("Boardshorts"),
+/// and the German "Badeshorts".
+final RegExp _clothShortsName = RegExp(
+  r'\b(?:board|tech|cargo|swim|bade)[\s-]*shorts\b',
+);
+
 /// Parses explicit suit thickness values in millimeters.
 ///
 /// Accepts a single number with optional `mm` (`5`, `5mm`, `5.5 mm`) or
@@ -84,6 +91,15 @@ class GearFeature extends Equatable {
       prior = userBuoyancy;
       strength = _metadataStrength;
       hasUserSpec = true;
+    } else if (type == EquipmentType.shorts &&
+        traits?.shortsType == null &&
+        _clothShortsName.hasMatch(name.toLowerCase())) {
+      // Shorts (#5548) with no kind stored but named board, tech, cargo or
+      // swim shorts are cloth, so they add no lift; the name is the only
+      // signal, as it is for a thickness. A stored kind wins over it.
+      prior = 0.0;
+      strength = _attributeStrength;
+      hasUserSpec = false;
     } else {
       hasUserSpec = false;
       final attributed = _attributePrior(type, traits);
@@ -92,7 +108,9 @@ class GearFeature extends Equatable {
         strength = _attributeStrength;
       } else {
         final legacyMm =
-            type == EquipmentType.wetsuit || type == EquipmentType.vest
+            type == EquipmentType.wetsuit ||
+                type == EquipmentType.vest ||
+                type == EquipmentType.shorts
             ? _legacyWetsuitThicknessMm(name, size, thickness)
             : null;
         if (legacyMm != null) {
@@ -100,9 +118,13 @@ class GearFeature extends Equatable {
           // it gets the same intermediate trust as attribute-derived priors.
           // A vest (#3108) imported as "7mm ice vest" reads the same way, at
           // its torso-only rate.
-          prior = type == EquipmentType.vest
-              ? _vestPrior(legacyMm, traits?.hooded)
-              : legacyMm.clamp(0.0, 10.0);
+          // Shorts (#5548) named "1.5mm Xspan shorts" read as neoprene, the
+          // only kind sold by the millimetre.
+          prior = switch (type) {
+            EquipmentType.vest => _vestPrior(legacyMm, traits?.hooded),
+            EquipmentType.shorts => _neopreneShortsPrior(legacyMm),
+            _ => legacyMm.clamp(0.0, 10.0),
+          };
           strength = _attributeStrength;
         } else {
           prior = _typeDefault(type);
@@ -149,6 +171,15 @@ class GearFeature extends Equatable {
       case EquipmentType.vest:
         if (mm == null) return null;
         return _vestPrior(mm, t.hooded);
+      // Shorts (#5548) cover the hips and thighs: a few panels of neoprene,
+      // well under half the vest's torso. Tech and board shorts are cloth or
+      // cordura, so they add no lift whatever thickness is recorded; with no
+      // kind stated, a thickness reads as neoprene, the only kind sold by
+      // the millimetre.
+      case EquipmentType.shorts:
+        if (t.shortsType == 'tech' || t.shortsType == 'board') return 0.0;
+        if (mm == null) return null;
+        return _neopreneShortsPrior(mm);
       case EquipmentType.gloves:
         if (mm == null) return null;
         return (0.06 * mm * _gloveTypeFactor(t.gloveType)).clamp(0.0, 2.0);
@@ -244,8 +275,12 @@ class GearFeature extends Equatable {
   // Lift per millimetre of neoprene: a hood's, and a torso-only vest's.
   static const double _hoodKgPerMm = 0.10;
   static const double _vestKgPerMm = 0.35;
+  static const double _shortsKgPerMm = 0.15;
 
   /// A vest's lift for [mm] of neoprene, with the hood's when [hooded].
+  static double _neopreneShortsPrior(double mm) =>
+      (_shortsKgPerMm * mm).clamp(0.0, 1.5);
+
   static double _vestPrior(double mm, bool? hooded) {
     final hood = hooded == true ? _hoodKgPerMm * mm : 0.0;
     return (_vestKgPerMm * mm + hood).clamp(0.0, 5.0);
@@ -289,6 +324,8 @@ class GearFeature extends Equatable {
     EquipmentType.bcd => -0.5,
     EquipmentType.hood => 0.3,
     EquipmentType.vest => 1.0,
+    // Unrated shorts (#5548) are assumed thin neoprene.
+    EquipmentType.shorts => 0.2,
     EquipmentType.gloves => 0.2,
     EquipmentType.boots => 0.4,
     EquipmentType.socks => 0.15,
@@ -305,6 +342,7 @@ class GearFeature extends Equatable {
     EquipmentType.baselayer => 0.4,
     EquipmentType.socks => 0.1,
     EquipmentType.vest => 0.8,
+    EquipmentType.shorts => 0.3,
     EquipmentType.bcd => 3.5,
     // Rig accessories (#1877) weigh a fraction of the 0.5 kg fallthrough, and
     // divers log several. The weight pocket is the empty pouch: the lead

@@ -573,6 +573,20 @@ void main() {
       expect(dive.weatherSource, isNull);
     });
 
+    test('keeps the weather code, source and fetch time a backup carries '
+        '(#5680)', () async {
+      final fetchedAt = DateTime.utc(2026, 3, 1, 12, 30, 5);
+      final dive = await importDive({
+        'weatherCode': 95,
+        'weatherSource': 'openMeteo',
+        'weatherFetchedAt': fetchedAt,
+      });
+
+      expect(dive.weatherCode, 95);
+      expect(dive.weatherSource, WeatherSource.openMeteo);
+      expect(dive.weatherFetchedAt, fetchedAt);
+    });
+
     test('leaves weather empty when the payload has none', () async {
       final dive = await importDive({});
 
@@ -582,6 +596,8 @@ void main() {
       expect(dive.precipitation, isNull);
       expect(dive.humidity, isNull);
       expect(dive.weatherDescription, isNull);
+      expect(dive.weatherCode, isNull);
+      expect(dive.weatherFetchedAt, isNull);
     });
 
     test('maps custom fields in payload order', () async {
@@ -3298,7 +3314,7 @@ void main() {
               {'uddfTankId': '1:AL80', 'name': 'AL80', 'volume': 11.094},
             ],
             'gasSwitches': [
-              {'timestamp': 10, 'tankRef': '0:D80'},
+              {'timestamp': 300, 'tankRef': '0:D80'},
               {'timestamp': 700, 'tankRef': '1:AL80'},
             ],
           },
@@ -3379,7 +3395,7 @@ void main() {
               {'gasMix': const GasMix(o2: 32, he: 0)},
             ],
             'gasSwitches': [
-              {'timestamp': 0, 'tankIndex': 0},
+              {'timestamp': 300, 'tankIndex': 0},
               {'timestamp': 2474, 'tankIndex': 1, 'depth': 21.0},
             ],
           },

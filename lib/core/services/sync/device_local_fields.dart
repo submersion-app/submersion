@@ -40,10 +40,12 @@ const Map<String, Set<String>> deviceLocalSyncColumns = {
 /// `share_new_records_by_default`, `gas_blender_prefs`,
 /// `equipment_arrangement`, `gas_mod_calculator_prefs`,
 /// `media_upload_quality_photo`, `media_upload_quality_video`,
-/// `media_library_view_mode`, `media_library_sort` and
-/// `media_watcher_auto_apply`, plus two keys per connected Lightroom account,
-/// `lightroom_<account>_album_ids` and `lightroom_<account>_auto_poll`
-/// (written by `LightroomConnectorState`). `equipment_arrangement` and
+/// `media_library_view_mode`, `media_library_sort`,
+/// `media_watcher_auto_apply` and `dive_incidents_shown_divers`, plus the
+/// keys of each connected Lightroom or Immich account,
+/// `<connector>_<account>_album_ids`, `<connector>_<account>_auto_poll` and
+/// (Immich only) `<connector>_<account>_include_partners`, written by
+/// `ConnectorScanState`. `equipment_arrangement` and
 /// `equipment_group_by_location` moved into each diver's settings (issue
 /// #3748); this build only reads them, as the fallback for a diver who has
 /// not changed them since, and an older build may still write them.
@@ -62,6 +64,9 @@ const Set<String> deviceLocalSettingsKeys = {
   'nav_always_hide_labels',
   'nav_always_hide_labels_phone',
   'nav_always_hide_labels_desktop',
+  // The pixel size of a thumbnail-size stop depends on the pane it is shown
+  // in, so a phone and a computer each keep their own (issue #5583).
+  'media_library_thumbnail_step',
   // The links and rows a sync apply set aside until their parent arrives
   // (issue #4954): they describe this device's copy of the library.
   heldLinksSettingsKey,

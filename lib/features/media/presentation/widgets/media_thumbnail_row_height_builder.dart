@@ -27,7 +27,11 @@ class MediaThumbnailRowHeightBuilder extends ConsumerWidget {
           // After the frame: a provider cannot be written during build.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
-              ref.read(mediaThumbnailScaleProvider.notifier).hold(rowHeight);
+              // Tied to the step it was measured for: a step chosen or
+              // restored before this runs makes the height stale.
+              ref
+                  .read(mediaThumbnailScaleProvider.notifier)
+                  .hold(rowHeight, step: scale.step);
             }
           });
         }

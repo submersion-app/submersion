@@ -117,14 +117,24 @@ class TankWrites extends WritableEntry {
         }),
       );
 
+  /// The values come from the diver, through the agent they asked, so the
+  /// cylinder values this changes are marked as theirs and a re-parse keeps
+  /// them (issue #5057). The mark is written inside the change set's
+  /// transaction and change log scope, so reverting the change set takes it
+  /// back with the values.
   @override
   Future<void> update(String id, String? ownerId, RecordUpdate update) async {
-    if (!await _rows.updateTank(id, _companion(update.values))) _gone(id);
+    final written = await _rows.updateTank(
+      id,
+      _companion(update.values),
+      byDiver: true,
+    );
+    if (!written) _gone(id);
   }
 
   @override
   Future<void> delete(String id, String? ownerId) async {
-    if (!await _rows.deleteTank(id)) _gone(id);
+    if (!await _rows.deleteTank(id, recordRemoval: true)) _gone(id);
   }
 
   Never _gone(String id) => throw AgentToolException(

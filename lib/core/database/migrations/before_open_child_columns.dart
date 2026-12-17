@@ -58,6 +58,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
 
+    // v440: a trip's own visibility scale (issue #5543). Every trip read
+    // selects the whole row, for the same reason as the tank columns.
+    await _assertTripVisibilityScaleColumns();
+
     // v330: buddies.excluded_from_rankings (issue #3624). Every buddy read
     // selects the whole row, for the same reason as the tank columns.
     await _assertBuddyExcludedFromRankingsColumn();
@@ -80,6 +84,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v428: dive_plans.annotations_json (issue #3533). Every plan read
     // selects the whole row, for the same reason.
     await _assertPlanAnnotationsColumn();
+
+    // v446: dive_plans.overhead_json (issue #5534), for the same reason.
+    await _assertPlanOverheadColumn();
 
     // v338: incidents.observation_id (issue #3062), for the same reason.
     await _assertIncidentObservationColumn();
@@ -106,6 +113,9 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
     await _assertTankHandSetFieldsColumn();
+
+    // v432: dives.removed_cylinders (issue #5520), for the same reason.
+    await _assertDiveRemovedCylindersColumn();
     // v421: media.trip_id (issue #1746). Every media read selects the whole
     // row, for the same reason as the tank columns.
     await _assertMediaTripIdColumn();
@@ -179,5 +189,13 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
+
+    // v437: dives.exposure_protection (issue #5144). Every dive read selects
+    // the whole row.
+    await _assertDiveExposureProtectionColumn();
+
+    // v441: dives.weather_conditions (issue #5578). Every dive read selects
+    // the whole row.
+    await _assertDiveWeatherConditionsColumn();
   }
 }

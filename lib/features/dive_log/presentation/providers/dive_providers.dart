@@ -522,7 +522,7 @@ final diveRecordsProvider = FutureProvider<DiveRecords>((ref) async {
   // Every table the query reads, so a site rename refreshes each record's
   // site name without waiting for a dive write.
   ref.invalidateSelfWhen(
-    repository.watchTables(DiveRepository.statisticsTickTables),
+    repository.watchTables(DiveRepository.recordsTickTables),
   );
   return repository.getRecords(diverId: currentDiverId);
 });
@@ -1458,15 +1458,18 @@ class PaginatedDiveListNotifier
   /// [after] was written by something other than [updateDive]: an editing
   /// sitting writes inside its own transaction and needs the refresh alone.
   /// [before] is the dive as it was, so what it used to belong to (its old
-  /// trip, say) is refreshed too.
+  /// trip, say) is refreshed too. [reloadRows] reads the loaded rows back
+  /// instead of swapping in [after], for a write followed by others that
+  /// [after] does not hold (the after-edit rules', #4411).
   Future<void> refreshAfterWrite({
     required domain.Dive? before,
     required domain.Dive after,
+    bool reloadRows = false,
   }) async {
     // Optimistic: replace the item in the list by ID, unless a filter decides
     // whether the edited dive still belongs in it.
     final current = state.valueOrNull;
-    if (_loadedUnderFilter) {
+    if (_loadedUnderFilter || reloadRows) {
       await _silentReloadLoadedPages();
     } else if (current != null) {
       final summary = DiveSummary.fromDive(after);
@@ -1689,8 +1692,10 @@ final allDivesForTableProvider = Provider<AsyncValue<List<domain.Dive>>>((ref) {
 
 /// Every dive's surface interval for the table (#2984), over the whole log
 /// so a filter never changes the dive a gap is measured from. Reloaded on
-/// writes to `dives` (entry, exit, runtime) and to what a measured runtime
-/// reads, whose span stands in for a missing runtime, and nothing else.
+/// writes to `dives` (entry, exit, runtime, and the owner, since a dive
+/// moved to another diver changes both divers' next intervals) and to what a
+/// measured runtime reads, whose span stands in for a missing runtime, and
+/// nothing else.
 /// Auto-disposed, so nothing re-queries the whole log once the table closes.
 final diveSurfaceIntervalsProvider =
     FutureProvider.autoDispose<Map<String, Duration?>>((ref) async {

@@ -7,6 +7,7 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/data/services/document_edit_save_service.dart';
+import 'package:submersion/features/documents/data/services/existing_document_matcher.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
 import 'package:submersion/features/documents/presentation/editing/document_record.dart';
@@ -474,6 +475,150 @@ void main() {
 
       expect((await stored()).document.title, 'Travel');
       expect(await operations(), isEmpty);
+    });
+  });
+
+  // Issue #5272: a document the diver already has is filed under the new
+  // record, not saved twice.
+  group('a new document identical to one already in the library', () {
+    late DocumentEditSaveService matching;
+    const trip = DocumentOwner(DocumentOwnerKind.trip, 'tr1');
+
+    DocumentPage page(int index, List<int> bytes) => DocumentPage(
+      id: '',
+      documentId: '',
+      pageIndex: index,
+      fileName: 'p$index.jpg',
+      mimeType: 'image/jpeg',
+      sizeBytes: bytes.length,
+      bytes: Uint8List.fromList(bytes),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    DocumentRecord fresh(List<DocumentPage> pages) => DocumentRecord(
+      document: Document(
+        id: 'n1',
+        diverId: 'd1',
+        owner: trip,
+        type: DocumentType.insurance,
+        title: 'Copy',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+      pages: pages,
+      tagIds: const [],
+    );
+
+    setUp(() async {
+      matching = DocumentEditSaveService(
+        documents,
+        tags,
+        existing: ExistingDocumentMatcher(db),
+      );
+      await db.customStatement(
+        'INSERT INTO trips (id, name, start_date, end_date, created_at, '
+        "updated_at, diver_id) VALUES ('tr1', 'Bonaire', 0, 0, 0, 0, 'd1')",
+      );
+    });
+
+    test(
+      'identical pages: the existing one is filed under the new record',
+      () async {
+        final created = await matching.create(
+          record: fresh([_page(0)]),
+          changedCardIds: const ['details'],
+        );
+
+        expect(created.id, 'doc');
+        expect(await documents.getById('n1'), isNull);
+        expect((await documents.getById('doc'))!.owners, [trip]);
+      },
+    );
+
+    test('the same pages in another order are another document', () async {
+      final now = await stored();
+      await documents.save(now.document, [
+        page(0, [1, 2]),
+        page(1, [3]),
+      ], notify: false);
+
+      final created = await matching.create(
+        record: fresh([
+          page(0, [3]),
+          page(1, [1, 2]),
+        ]),
+        changedCardIds: const ['details'],
+      );
+
+      expect(created.id, 'n1');
+    });
+
+    // A restore, a storage move or demo mode swaps the database while the
+    // service lives on.
+    test('the matcher reads the database open at each call', () async {
+      final matcher = ExistingDocumentMatcher();
+      await tearDownTestDatabase();
+      db = await setUpTestDatabase();
+      await db.customStatement(
+        'INSERT INTO divers (id, name, created_at, updated_at) '
+        "VALUES ('d1', 'Ana', 0, 0)",
+      );
+      await documents.save(
+        Document(
+          id: 'fresh',
+          diverId: 'd1',
+          owner: const DocumentOwner.personal(),
+          type: DocumentType.permit,
+          title: 'After the swap',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+        [_page(0)],
+        notify: false,
+      );
+
+      expect(
+        await matcher.matchPages([_page(0).bytes!], diverId: 'd1'),
+        'fresh',
+      );
+    });
+
+    test('a certification card is never filed under another record', () async {
+      await db.customStatement(
+        "UPDATE documents SET type = 'certificationCard' WHERE id = 'doc'",
+      );
+
+      final created = await matching.create(
+        record: fresh([_page(0)]),
+        changedCardIds: const ['details'],
+      );
+
+      expect(created.id, 'n1');
+      expect((await documents.getById('doc'))!.owners, isEmpty);
+    });
+
+    test('the oldest of two identical documents is the one linked', () async {
+      await documents.save(
+        Document(
+          id: 'newer',
+          diverId: 'd1',
+          owner: const DocumentOwner.personal(),
+          type: DocumentType.insurance,
+          title: 'Travel again',
+          createdAt: DateTime(2027),
+          updatedAt: DateTime(2027),
+        ),
+        [_page(0)],
+        notify: false,
+      );
+
+      final created = await matching.create(
+        record: fresh([_page(0)]),
+        changedCardIds: const ['details'],
+      );
+
+      expect(created.id, 'doc');
     });
   });
 }

@@ -2,6 +2,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
+import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// Where an item sits on its dive by its capture time alone, and the shift
 /// its dive applies to every capture time (issue #4539).
@@ -88,6 +90,20 @@ class DiveMediaEnricher {
               elapsedSeconds: manual,
             )
           : _automatic(dive, clock, item);
+
+      // A photo on several dives (issue #5272) is placed only on the one
+      // it was taken on: on the others its capture time falls outside the
+      // profile, and a depth there would be made up.
+      if (manual == null &&
+          item.owners.idsOf(MediaOwnerKind.dive).length > 1 &&
+          !MediaDiveWindow.contains(
+            elapsedSeconds: result.elapsedSeconds,
+            profileLengthSeconds: MediaDiveWindow.profileLengthSeconds(
+              dive.profile,
+            ),
+          )) {
+        continue;
+      }
 
       // Mirror the gallery path: don't persist a row we couldn't actually
       // place (no depth and no usable profile match). An existing row is left

@@ -13,6 +13,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_course_links_schema.dart';
+import 'package:submersion/core/database/legacy_owner_columns.dart';
 import 'package:submersion/core/database/legacy_sample_staging.dart';
 import 'package:submersion/core/database/profile_series_pack.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
@@ -411,6 +412,10 @@ class SyncData {
 
   /// Gear linked to photos and videos (v395, issue #5046).
   final List<Map<String, dynamic>> mediaEquipment;
+
+  /// The records a photo, video or document belongs to (v433, issue #5272).
+  final List<Map<String, dynamic>> mediaOwnerLinks;
+  final List<Map<String, dynamic>> documentOwnerLinks;
   final List<Map<String, dynamic>> documentTags;
   final List<Map<String, dynamic>> equipmentShares;
   final List<Map<String, dynamic>> tripEquipment;
@@ -574,6 +579,8 @@ class SyncData {
     this.equipmentTags = const [],
     this.mediaTags = const [],
     this.mediaEquipment = const [],
+    this.mediaOwnerLinks = const [],
+    this.documentOwnerLinks = const [],
     this.documentTags = const [],
     this.equipmentShares = const [],
     this.tripEquipment = const [],
@@ -725,6 +732,8 @@ class SyncData {
     'equipmentTags': equipmentTags,
     'mediaTags': mediaTags,
     'mediaEquipment': mediaEquipment,
+    'mediaOwnerLinks': mediaOwnerLinks,
+    'documentOwnerLinks': documentOwnerLinks,
     'documentTags': documentTags,
     'equipmentShares': equipmentShares,
     'tripEquipment': tripEquipment,
@@ -895,6 +904,8 @@ class SyncData {
       equipmentTags: _parseList(json['equipmentTags']),
       mediaTags: _parseList(json['mediaTags']),
       mediaEquipment: _parseList(json['mediaEquipment']),
+      mediaOwnerLinks: _parseList(json['mediaOwnerLinks']),
+      documentOwnerLinks: _parseList(json['documentOwnerLinks']),
       documentTags: _parseList(json['documentTags']),
       equipmentShares: _parseList(json['equipmentShares']),
       tripEquipment: _parseList(json['tripEquipment']),
@@ -1647,6 +1658,18 @@ class SyncDataSerializer {
     (key: 'equipmentTags', table: _db.equipmentTags, blob: false, full: null),
     (key: 'mediaTags', table: _db.mediaTags, blob: false, full: null),
     (key: 'mediaEquipment', table: _db.mediaEquipment, blob: false, full: null),
+    (
+      key: 'mediaOwnerLinks',
+      table: _db.mediaOwnerLinks,
+      blob: false,
+      full: null,
+    ),
+    (
+      key: 'documentOwnerLinks',
+      table: _db.documentOwnerLinks,
+      blob: false,
+      full: null,
+    ),
     (key: 'documentTags', table: _db.documentTags, blob: false, full: null),
     (
       key: 'equipmentShares',
@@ -1956,6 +1979,11 @@ class SyncDataSerializer {
       // row's own state as the tables stream.
       final keptSince = <String>{};
       final libraryDocuments = await libraryDocumentIds(_db);
+      // What each media row is on, which its own columns no longer say
+      // (issue #5272), for the held check below.
+      final ownerKeys = holdUnplacedMedia
+          ? await mediaOwnerKeys(_db)
+          : const <String, Map<String, String>>{};
       // A link this device still holds goes out as the value it held (issue
       // #4954), never as the repair's null.
       final heldLinks = await HeldReferenceStore(
@@ -1988,7 +2016,7 @@ class SyncDataSerializer {
           // the children that stream after it.
           if (holdUnplacedMedia &&
               spec.key == 'media' &&
-              isHeldCandidateMediaRow(row)) {
+              isHeldCandidateMediaRow({...row, ...?ownerKeys[row['id']]})) {
             final id = row['id'];
             if (id is String) keptSince.add(id);
             return;
@@ -2215,6 +2243,8 @@ class SyncDataSerializer {
     'equipmentTags',
     'mediaTags',
     'mediaEquipment',
+    'mediaOwnerLinks',
+    'documentOwnerLinks',
     'documentTags',
     'diveCenterTags',
     'equipmentShares',
@@ -2497,6 +2527,8 @@ class SyncDataSerializer {
     'equipmentTags': 'equipment_tags',
     'mediaTags': 'media_tags',
     'mediaEquipment': 'media_equipment',
+    'mediaOwnerLinks': 'media_owner_links',
+    'documentOwnerLinks': 'document_owner_links',
     'documentTags': 'document_tags',
     'diveCenterTags': 'dive_center_tags',
     'equipmentShares': 'equipment_shares',
@@ -2705,7 +2737,10 @@ class SyncDataSerializer {
     // A file kept with no place while the export ran is held as well, and
     // recorded so the release finds it.
     final keptSince = holdUnplacedMedia
-        ? unplacedKeptMediaIn(data).difference(heldMedia)
+        ? unplacedKeptMediaIn(
+            data,
+            ownerKeys: await mediaOwnerKeys(_db),
+          ).difference(heldMedia)
         : const <String>{};
     if (keptSince.isNotEmpty) {
       await HeldMediaStore(database: _db).hold(keptSince, at: DateTime.now());
@@ -3412,6 +3447,22 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      mediaOwnerLinks: await _safeExport(
+        'mediaOwnerLinks',
+        () async => _withPendingChildren(
+          'mediaOwnerLinks',
+          await _exportMediaOwnerLinks(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      documentOwnerLinks: await _safeExport(
+        'documentOwnerLinks',
+        () async => _withPendingChildren(
+          'documentOwnerLinks',
+          await _exportDocumentOwnerLinks(hlcSince),
+          pendingChildren,
+        ),
+      ),
       documentTags: await _safeExport(
         'documentTags',
         () async => _withPendingChildren(
@@ -3680,6 +3731,9 @@ class SyncDataSerializer {
   /// peer's row may not carry: a linked route's owner (see
   /// [alignLinkedRouteOwners]).
   Future<void> repairDanglingForeignKeys() async {
+    // Before the repair, which would hold an old owner column whose owner
+    // this apply wrote after the item (issue #5719).
+    await foldArrivedLegacyOwners(_db);
     await _repairDanglingReferences();
     await _rederivePeerValues();
   }
@@ -3700,6 +3754,10 @@ class SyncDataSerializer {
     if (dangling.isNotEmpty || await _restoreHeldReferences()) {
       await _repairDanglingReferences();
     }
+    // The owner this row may be names an old owner column an earlier apply
+    // kept, which no hold writes back where the column has no foreign key
+    // (issue #5719). Reads only the columns this row's type can settle.
+    await foldArrivedLegacyOwners(_db, writtenEntityType: entityType);
     await _rederivePeerValues(writtenEntityType: entityType);
   }
 
@@ -4392,6 +4450,16 @@ class SyncDataSerializer {
       case 'mediaEquipment':
         final row = await (_db.select(
           _db.mediaEquipment,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'mediaOwnerLinks':
+        final row = await (_db.select(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'documentOwnerLinks':
+        final row = await (_db.select(
+          _db.documentOwnerLinks,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'tripEquipment':
@@ -6298,6 +6366,33 @@ class SyncDataSerializer {
         );
   }
 
+  /// Applies one incoming `media_owner_links` row (v433, issue #5272). The
+  /// id is derived from the (media, owner) pair, so a peer's copy of a pair
+  /// this device holds is the same row and DO NOTHING skips it.
+  Future<void> _applyMediaOwnerLinkRecord(MediaOwnerLink record) async {
+    await _db
+        .into(_db.mediaOwnerLinks)
+        .insert(
+          record,
+          onConflict: DoNothing<$MediaOwnerLinksTable, MediaOwnerLink>(
+            target: const [],
+          ),
+        );
+  }
+
+  /// Applies one incoming `document_owner_links` row (v433, issue #5272),
+  /// as [_applyMediaOwnerLinkRecord] does.
+  Future<void> _applyDocumentOwnerLinkRecord(DocumentOwnerLink record) async {
+    await _db
+        .into(_db.documentOwnerLinks)
+        .insert(
+          record,
+          onConflict: DoNothing<$DocumentOwnerLinksTable, DocumentOwnerLink>(
+            target: const [],
+          ),
+        );
+  }
+
   /// Applies one incoming `equipment_shares` row (v234, issue #2046). The
   /// (item, diver) pair is unique, so a peer's copy of a pair this device
   /// holds under another id is reconciled to the lower id and then skipped
@@ -7085,6 +7180,12 @@ class SyncDataSerializer {
         return;
       case 'mediaEquipment':
         await _applyMediaEquipmentRecord(MediaEquipmentData.fromJson(data));
+        return;
+      case 'mediaOwnerLinks':
+        await _applyMediaOwnerLinkRecord(MediaOwnerLink.fromJson(data));
+        return;
+      case 'documentOwnerLinks':
+        await _applyDocumentOwnerLinkRecord(DocumentOwnerLink.fromJson(data));
         return;
       case 'tripEquipment':
         await _applyTripEquipmentRecords([data]);
@@ -8739,6 +8840,29 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'mediaOwnerLinks':
+        // DoNothing: see [_applyMediaOwnerLinkRecord].
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.mediaOwnerLinks,
+            records.map((r) => MediaOwnerLink.fromJson(r)).toList(),
+            onConflict: DoNothing<$MediaOwnerLinksTable, MediaOwnerLink>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'documentOwnerLinks':
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.documentOwnerLinks,
+            records.map((r) => DocumentOwnerLink.fromJson(r)).toList(),
+            onConflict: DoNothing<$DocumentOwnerLinksTable, DocumentOwnerLink>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
       case 'tripEquipment':
         await _applyTripEquipmentRecords(records);
         return;
@@ -9625,6 +9749,10 @@ class SyncDataSerializer {
         return plain(_db.equipmentShares, _db.equipmentShares.id);
       case 'mediaEquipment':
         return plain(_db.mediaEquipment, _db.mediaEquipment.id);
+      case 'mediaOwnerLinks':
+        return plain(_db.mediaOwnerLinks, _db.mediaOwnerLinks.id);
+      case 'documentOwnerLinks':
+        return plain(_db.documentOwnerLinks, _db.documentOwnerLinks.id);
       case 'tripEquipment':
         return plain(_db.tripEquipment, _db.tripEquipment.id);
       case 'tripHides':
@@ -10214,6 +10342,10 @@ class SyncDataSerializer {
         return _db.mediaTags;
       case 'mediaEquipment':
         return _db.mediaEquipment;
+      case 'mediaOwnerLinks':
+        return _db.mediaOwnerLinks;
+      case 'documentOwnerLinks':
+        return _db.documentOwnerLinks;
       case 'documentTags':
         return _db.documentTags;
       case 'diveCenterTags':
@@ -10635,8 +10767,9 @@ class SyncDataSerializer {
         // ON DELETE SET NULL does: an upgraded database adds media.trip_id
         // with no foreign key, so a photo the deleting peer never saw would
         // keep naming the trip, hidden from every profile and never swept.
-        await (_db.update(_db.media)..where((m) => m.tripId.equals(recordId)))
-            .write(const MediaCompanion(tripId: Value(null)));
+        await (_db.delete(
+          _db.mediaOwnerLinks,
+        )..where((l) => l.tripId.equals(recordId))).go();
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
       case 'liveaboardDetails':
@@ -10897,6 +11030,16 @@ class SyncDataSerializer {
       case 'mediaEquipment':
         await (_db.delete(
           _db.mediaEquipment,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaOwnerLinks':
+        await (_db.delete(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'documentOwnerLinks':
+        await (_db.delete(
+          _db.documentOwnerLinks,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripEquipment':
@@ -13057,6 +13200,69 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The records a photo or video belongs to (v433, issue #5272), gated on
+  /// the photo's clock like [_exportMediaEquipment]. A link made or removed
+  /// travels on its own pending mark, never by re-stamping the photo.
+  Future<List<Map<String, dynamic>>> _exportMediaOwnerLinks(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      // Ids only: a media row can carry a signature's image bytes.
+      final ids =
+          await (_db.selectOnly(_db.media)
+                ..addColumns([_db.media.id])
+                ..where(_db.media.hlc.isBiggerThanValue(hlcSince)))
+              .map((r) => r.read(_db.media.id)!)
+              .get()
+              .then((ids) => ids.toSet());
+      if (ids.isEmpty) return [];
+
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.mediaOwnerLinks,
+        )..where((t) => t.mediaId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.mediaOwnerLinks).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The records a document is filed under (v433, issue #5272), gated on
+  /// the document's clock; a shared library document's links stay off the
+  /// personal wire, as its tags do.
+  Future<List<Map<String, dynamic>>> _exportDocumentOwnerLinks(
+    String? hlcSince,
+  ) async {
+    final List<Map<String, dynamic>> rows;
+    if (hlcSince != null) {
+      final ids =
+          await (_db.selectOnly(_db.documents)
+                ..addColumns([_db.documents.id])
+                ..where(_db.documents.hlc.isBiggerThanValue(hlcSince)))
+              .map((r) => r.read(_db.documents.id)!)
+              .get()
+              .then((ids) => ids.toSet());
+      if (ids.isEmpty) return [];
+      rows = await _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.documentOwnerLinks,
+        )..where((t) => t.documentId.isIn(chunk))).get(),
+      );
+    } else {
+      rows = [
+        for (final r in await _db.select(_db.documentOwnerLinks).get())
+          r.toJson(),
+      ];
+    }
+    return withoutLibraryDocumentRows(
+      'documentOwnerLinks',
+      rows,
+      await libraryDocumentIds(_db),
+    );
+  }
+
   /// Document tag links (v309, issue #1970), gated on the parent document's
   /// clock like [_exportEquipmentTags].
   Future<List<Map<String, dynamic>>> _exportDocumentTags(
@@ -13853,6 +14059,7 @@ class SyncDataSerializer {
       'defaultStartPressure': 200.0,
       'defaultTankPreset': 'al80',
       'applyDefaultTankToImports': false,
+      'suggestRegulatorFromLastDive': true,
       // Decompression settings
       'gfLow': 50,
       'gfHigh': 85,

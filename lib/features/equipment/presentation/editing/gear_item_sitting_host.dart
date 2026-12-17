@@ -213,7 +213,10 @@ void loadGearItemSitting(
   );
   // The photos, the older linked files and the check-ins' photos are
   // written with the container's readers, which outlive the page.
-  final writers = SittingMediaWriters.forEquipment(container.read);
+  final writers = SittingMediaWriters.forEquipment(
+    container.read,
+    equipmentId: session.stored.id,
+  );
   holdSittingMedia(session, writers, cardId: GearItemCardId.photos.name);
   holdLegacyFiles(session, writers);
   holdCheckIns(session, writers);

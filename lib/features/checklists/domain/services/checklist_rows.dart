@@ -55,14 +55,16 @@ typedef ChecklistTemplateRows = ({
 /// section match an existing item is skipped, so applying twice adds
 /// nothing; the match is looked up, not made, before that check, so a
 /// fully skipped apply makes no section. Due offsets resolve against
-/// [tripStart]'s calendar day. New sections and items take their ids from
+/// [tripStart]'s calendar day, and each item keeps its offset: with no
+/// [tripStart] (a trip with no dates, issue #5287) an item has no due date
+/// until the trip is dated. New sections and items take their ids from
 /// [newId] and follow the highest sort order already used; [now] stamps
 /// them.
 ChecklistTemplateRows checklistRowsFromTemplate({
   required List<ChecklistTemplateItem> templateItems,
   required List<ChecklistTemplateSection> templateSections,
   required String checklistId,
-  required DateTime tripStart,
+  required DateTime? tripStart,
   required List<TripChecklistItem> existingItems,
   required List<TripChecklistSection> existingSections,
   required String Function() newId,
@@ -112,9 +114,10 @@ ChecklistTemplateRows checklistRowsFromTemplate({
         title: item.title,
         sectionId: sectionId,
         notes: item.notes,
-        dueDate: offset == null
+        dueDate: offset == null || tripStart == null
             ? null
-            : DateTime(tripStart.year, tripStart.month, tripStart.day - offset),
+            : dueDateFromOffset(tripStart, offset),
+        dueOffsetDays: offset,
         sortOrder: sortOrder++,
         createdAt: now,
         updatedAt: now,
@@ -128,3 +131,8 @@ ChecklistTemplateRows checklistRowsFromTemplate({
     skipped: skipped,
   );
 }
+
+/// Pure. The calendar day [offsetDays] days before [tripStart]'s, the due
+/// date a template offset gives.
+DateTime dueDateFromOffset(DateTime tripStart, int offsetDays) =>
+    DateTime(tripStart.year, tripStart.month, tripStart.day - offsetDays);

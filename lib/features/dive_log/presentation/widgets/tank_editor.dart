@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -747,7 +748,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
               ),
       ),
       title: headerTitle ?? context.l10n.diveLog_tank_title(widget.tankNumber),
-      subtitle: gasMix.name,
+      subtitle: gasMix.localizedName(context.l10n),
       actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only
         // offered where the host records the cylinder as dive gear too.
@@ -1192,9 +1193,11 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   /// the active diver's dives: another diver's regulator was not theirs.
   /// Dropped once a newer spec choice than this preset came in while it
   /// loaded: a lookup for a preset the diver has since left must not land
-  /// on the tank they picked after it.
+  /// on the tank they picked after it. Skipped when the diver has turned
+  /// the suggestion off (issue #5569): they fill the field in themselves.
   void _prefillRegulatorFor(String presetName) {
     if (_regulatorIds.isNotEmpty) return;
+    if (!ref.read(settingsProvider).suggestRegulatorFromLastDive) return;
     final choice = _specChoice;
     // A convenience, not a requirement: a host without a database (widget
     // tests, previews) must not break preset selection.

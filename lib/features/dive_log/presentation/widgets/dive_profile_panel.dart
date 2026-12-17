@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -385,6 +386,7 @@ class _DiveProfilePanelContentState
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
               hasComputerStopInfo: analysis?.hasComputerStopInfo,
+              decoIsPlanned: analysis?.decoIsPlanned ?? true,
               recordedComputerMetrics: analysis?.recordedComputerMetrics,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
@@ -479,7 +481,7 @@ class _DiveProfilePanelContentState
     );
   }
 
-  /// The dive number, site, date, max depth and runtime above the chart.
+  /// The dive number, title, date, max depth and runtime above the chart.
   Widget _buildHeaderBar(BuildContext context, Dive dive) {
     final units = ref.watch(unitFormatterProvider);
     final textTheme = Theme.of(context).textTheme;
@@ -500,7 +502,9 @@ class _DiveProfilePanelContentState
           ],
           Expanded(
             child: Text(
-              dive.site?.name ?? context.l10n.diveLog_listPage_unknownSite,
+              // Its name, or its site without one, as its card names it
+              // (issue #5470).
+              diveTitle(context, dive),
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

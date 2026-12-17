@@ -412,7 +412,7 @@ void main() {
           .insert(
             const MediaCompanion(
               id: Value('pinned'),
-              diveId: Value('a'),
+              legacyDiveId: Value('a'),
               filePath: Value('pinned.jpg'),
               manualElapsedSeconds: Value(300),
               createdAt: Value(1),
@@ -424,7 +424,7 @@ void main() {
           .insert(
             const MediaCompanion(
               id: Value('unpinned'),
-              diveId: Value('a'),
+              legacyDiveId: Value('a'),
               filePath: Value('unpinned.jpg'),
               createdAt: Value(1),
               updatedAt: Value(1),
@@ -447,7 +447,7 @@ void main() {
           .insert(
             const MediaCompanion(
               id: Value('photo'),
-              diveId: Value('a'),
+              legacyDiveId: Value('a'),
               filePath: Value('photo.jpg'),
               createdAt: Value(1),
               updatedAt: Value(1),

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/database/database.dart';
@@ -14,7 +15,9 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/media/data/repositories/media_awaiting_owner.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/data/services/repair/media_repair_service.dart';
@@ -22,6 +25,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart'
     as domain;
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/photo_gps_point_selector.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
@@ -32,6 +36,7 @@ class MediaRepository {
   final _tagLinks = TagLinkRepository(TagScope.media);
   final _people = MediaPeopleRepository();
   final _gear = MediaGearRepository();
+  final _owners = MediaOwnerLinkRepository();
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(MediaRepository);
 
@@ -72,12 +77,17 @@ class MediaRepository {
           _db.media,
           _db.mediaEnrichment,
           _db.mediaSpecies,
+          _db.mediaOwnerLinks,
           _db.trips,
           _db.tripShares,
           _db.tripHides,
         ]),
       )
       .debounce(changeTickDebounce);
+
+  /// `media` linked to [ownerId] of [kind] (issue #5272).
+  Expression<bool> _ownedBy(MediaOwnerKind kind, String ownerId) =>
+      MediaOwnerLinkRepository.ownedBy(_db, kind, ownerId);
 
   /// Get all media for a dive, ordered by takenAt
   /// Includes enrichment data (depth, temperature) if available
@@ -88,18 +98,20 @@ class MediaRepository {
           _db.select(_db.media).join([
               leftOuterJoin(
                 _db.mediaEnrichment,
-                _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
+                enrichmentJoinOn(_db, diveId: diveId),
               ),
             ])
-            ..where(_db.media.diveId.equals(diveId))
+            ..where(_ownedBy(MediaOwnerKind.dive, diveId))
             ..orderBy([OrderingTerm.asc(_db.media.takenAt)]);
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media for dive: $diveId',
@@ -124,23 +136,22 @@ class MediaRepository {
     try {
       final query =
           _db.select(_db.media).join([
-              leftOuterJoin(
-                _db.mediaEnrichment,
-                _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-              ),
+              leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
             ])
             ..where(
-              _db.media.siteId.equals(siteId) &
+              _ownedBy(MediaOwnerKind.site, siteId) &
                   VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
             )
             ..orderBy([OrderingTerm.asc(_db.media.takenAt)]);
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media for site: $siteId',
@@ -177,7 +188,7 @@ class MediaRepository {
     final query = _db.selectOnly(_db.media)
       ..addColumns([count])
       ..where(
-        _db.media.siteId.equals(siteId) &
+        _ownedBy(MediaOwnerKind.site, siteId) &
             VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
       );
     final row = await query.getSingle();
@@ -200,13 +211,13 @@ class MediaRepository {
   ) async {
     try {
       final query = _db.select(_db.media)
-        ..where((t) => t.equipmentId.equals(equipmentId))
+        ..where((t) => _ownedBy(MediaOwnerKind.equipment, equipmentId))
         ..orderBy([
           (t) => OrderingTerm.asc(t.createdAt),
           (t) => OrderingTerm.asc(t.id),
         ]);
       final rows = await query.get();
-      return rows.map(mediaItemFromRow).toList();
+      return await withOwners(_db, [for (final r in rows) mediaItemFromRow(r)]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media for equipment: $equipmentId',
@@ -222,7 +233,7 @@ class MediaRepository {
     final count = _db.media.id.count();
     final query = _db.selectOnly(_db.media)
       ..addColumns([count])
-      ..where(_db.media.equipmentId.equals(equipmentId));
+      ..where(_ownedBy(MediaOwnerKind.equipment, equipmentId));
     final row = await query.getSingle();
     return row.read(count) ?? 0;
   }
@@ -232,10 +243,7 @@ class MediaRepository {
     final items = <domain.MediaItem>[];
     for (final chunk in seriesIdChunks(ids, size: 500)) {
       final rows = await (_db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.id.isIn(chunk))).get();
       for (final row in rows) {
         items.add(
@@ -246,7 +254,7 @@ class MediaRepository {
         );
       }
     }
-    return items;
+    return withOwners(_db, items);
   }
 
   /// Get single media item by ID
@@ -254,10 +262,7 @@ class MediaRepository {
   Future<domain.MediaItem?> getMediaById(String id) async {
     try {
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.id.equals(id));
 
       final row = await query.getSingleOrNull();
@@ -265,7 +270,10 @@ class MediaRepository {
 
       final mediaRow = row.readTable(_db.media);
       final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-      return mediaItemFromRow(mediaRow, enrichmentRow);
+      return await withOwnersOne(
+        _db,
+        mediaItemFromRow(mediaRow, enrichmentRow),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by id: $id',
@@ -295,31 +303,32 @@ class MediaRepository {
         mediaTypeToDbString(domain.MediaType.photo),
         mediaTypeToDbString(domain.MediaType.video),
       ];
-      Expression<bool> where =
-          _db.media.fileType.isIn(browsableTypes) &
-          _db.media.diveId.isNotNull();
-      if (diverId != null) {
-        where = where & _db.dives.diverId.equals(diverId);
-      }
+      // On a dive, and for a diver on one of that diver's dives.
+      final onDive = diverId == null
+          ? MediaOwnerLinkRepository.hasOwnerOfKind(_db, MediaOwnerKind.dive)
+          : MediaOwnerLinkRepository.ownedByQuery(
+              _db,
+              MediaOwnerKind.dive,
+              _db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.id])
+                ..where(_db.dives.diverId.equals(diverId)),
+            );
       final query =
           _db.select(_db.media).join([
-              leftOuterJoin(
-                _db.mediaEnrichment,
-                _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-              ),
-              if (diverId != null)
-                innerJoin(_db.dives, _db.dives.id.equalsExp(_db.media.diveId)),
+              leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
             ])
-            ..where(where)
+            ..where(_db.media.fileType.isIn(browsableTypes) & onDive)
             ..orderBy([OrderingTerm.desc(_db.media.takenAt)])
             ..limit(limit);
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get recent media',
@@ -373,72 +382,71 @@ class MediaRepository {
       final now = DateTime.now();
       final effectiveDeviceId = await _effectiveOriginDeviceId(item);
 
-      await _db
-          .into(_db.media)
-          .insert(
-            MediaCompanion(
-              id: Value(id),
-              diveId: Value(item.diveId),
-              siteId: Value(item.siteId),
-              equipmentId: Value(item.equipmentId),
-              diveCenterId: Value(item.diveCenterId),
-              observationId: Value(item.observationId),
-              tripId: Value(item.tripId),
-              filePath: Value(item.filePath ?? ''),
-              fileType: Value(mediaTypeToDbString(item.mediaType)),
-              platformAssetId: Value(item.platformAssetId),
-              originalFilename: Value(item.originalFilename),
-              latitude: Value(item.latitude),
-              longitude: Value(item.longitude),
-              takenAt: Value(item.takenAt.millisecondsSinceEpoch),
-              width: Value(item.width),
-              height: Value(item.height),
-              durationSeconds: Value(item.durationSeconds),
-              caption: Value(item.caption),
-              isFavorite: Value(item.isFavorite),
-              thumbnailGeneratedAt: Value(
-                item.thumbnailGeneratedAt?.millisecondsSinceEpoch,
+      // The row and its owners land together (issue #5272).
+      await _db.transaction(() async {
+        await _db
+            .into(_db.media)
+            .insert(
+              MediaCompanion(
+                id: Value(id),
+                observationId: Value(item.observationId),
+                filePath: Value(item.filePath ?? ''),
+                fileType: Value(mediaTypeToDbString(item.mediaType)),
+                platformAssetId: Value(item.platformAssetId),
+                originalFilename: Value(item.originalFilename),
+                latitude: Value(item.latitude),
+                longitude: Value(item.longitude),
+                takenAt: Value(item.takenAt.millisecondsSinceEpoch),
+                width: Value(item.width),
+                height: Value(item.height),
+                durationSeconds: Value(item.durationSeconds),
+                caption: Value(item.caption),
+                isFavorite: Value(item.isFavorite),
+                thumbnailGeneratedAt: Value(
+                  item.thumbnailGeneratedAt?.millisecondsSinceEpoch,
+                ),
+                lastVerifiedAt: Value(
+                  item.lastVerifiedAt?.millisecondsSinceEpoch,
+                ),
+                isOrphaned: Value(item.isOrphaned),
+                signerId: Value(item.signerId),
+                signerName: Value(item.signerName),
+                imageData: Value(item.imageData),
+                sourceType: Value(item.sourceType.name),
+                localPath: Value(item.localPath),
+                bookmarkRef: Value(item.bookmarkRef),
+                url: Value(item.url),
+                subscriptionId: Value(item.subscriptionId),
+                entryKey: Value(item.entryKey),
+                connectorAccountId: Value(item.connectorAccountId),
+                remoteAssetId: Value(item.remoteAssetId),
+                originDeviceId: Value(effectiveDeviceId),
+                cloudAssetId: Value(item.cloudAssetId),
+                contentHash: Value(item.contentHash),
+                contentSizeBytes: Value(item.contentSizeBytes),
+                remoteUploadedAt: Value(
+                  item.remoteUploadedAt?.millisecondsSinceEpoch,
+                ),
+                remoteThumbUploadedAt: Value(
+                  item.remoteThumbUploadedAt?.millisecondsSinceEpoch,
+                ),
+                compressedLevel: Value(item.compressedLevel),
+                compressedSizeBytes: Value(item.compressedSizeBytes),
+                remoteCompressedUploadedAt: Value(
+                  item.remoteCompressedUploadedAt?.millisecondsSinceEpoch,
+                ),
+                remoteStoreId: Value(item.remoteStoreId),
+                retainInLibrary: Value(item.retainInLibrary),
+                manualElapsedSeconds: Value(item.manualElapsedSeconds),
+                siteCategory: Value(item.siteCategory?.storageKey),
+                displaySize: Value(item.displaySizeOverride?.storageKey),
+                colorAdjustment: Value(item.colorAdjustment?.toJsonString()),
+                createdAt: Value(now.millisecondsSinceEpoch),
+                updatedAt: Value(now.millisecondsSinceEpoch),
               ),
-              lastVerifiedAt: Value(
-                item.lastVerifiedAt?.millisecondsSinceEpoch,
-              ),
-              isOrphaned: Value(item.isOrphaned),
-              signerId: Value(item.signerId),
-              signerName: Value(item.signerName),
-              imageData: Value(item.imageData),
-              sourceType: Value(item.sourceType.name),
-              localPath: Value(item.localPath),
-              bookmarkRef: Value(item.bookmarkRef),
-              url: Value(item.url),
-              subscriptionId: Value(item.subscriptionId),
-              entryKey: Value(item.entryKey),
-              connectorAccountId: Value(item.connectorAccountId),
-              remoteAssetId: Value(item.remoteAssetId),
-              originDeviceId: Value(effectiveDeviceId),
-              cloudAssetId: Value(item.cloudAssetId),
-              contentHash: Value(item.contentHash),
-              contentSizeBytes: Value(item.contentSizeBytes),
-              remoteUploadedAt: Value(
-                item.remoteUploadedAt?.millisecondsSinceEpoch,
-              ),
-              remoteThumbUploadedAt: Value(
-                item.remoteThumbUploadedAt?.millisecondsSinceEpoch,
-              ),
-              compressedLevel: Value(item.compressedLevel),
-              compressedSizeBytes: Value(item.compressedSizeBytes),
-              remoteCompressedUploadedAt: Value(
-                item.remoteCompressedUploadedAt?.millisecondsSinceEpoch,
-              ),
-              remoteStoreId: Value(item.remoteStoreId),
-              retainInLibrary: Value(item.retainInLibrary),
-              manualElapsedSeconds: Value(item.manualElapsedSeconds),
-              siteCategory: Value(item.siteCategory?.storageKey),
-              displaySize: Value(item.displaySizeOverride?.storageKey),
-              colorAdjustment: Value(item.colorAdjustment?.toJsonString()),
-              createdAt: Value(now.millisecondsSinceEpoch),
-              updatedAt: Value(now.millisecondsSinceEpoch),
-            ),
-          );
+            );
+        await _owners.addAll(id, item.owners);
+      });
 
       await _syncRepository.markRecordPending(
         entityType: 'media',
@@ -524,12 +532,9 @@ class MediaRepository {
       // concurrent stamp (media sync program spec 5.1).
       await _db.transaction(() async {
         await (_db.update(_db.media)..where((t) => t.id.equals(item.id))).write(
+          // Owners are link rows, written by their own writers
+          // (MediaOwnerLinkRepository), never from a caller's snapshot.
           MediaCompanion(
-            diveId: Value(item.diveId),
-            siteId: Value(item.siteId),
-            equipmentId: Value(item.equipmentId),
-            tripId: Value(item.tripId),
-            diveCenterId: Value(item.diveCenterId),
             filePath: Value(item.filePath ?? ''),
             fileType: Value(mediaTypeToDbString(item.mediaType)),
             platformAssetId: Value(item.platformAssetId),
@@ -642,21 +647,43 @@ class MediaRepository {
   /// Returns the ids actually deleted: [ids] less any row [keepIf] kept.
   Future<List<String>> deleteMultipleMedia(
     List<String> ids, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
+  }) => _deleteMultipleMedia(ids, keepIf: keepIf);
+
+  /// [deleteMultipleMedia] that spares every id [spared] returns, read
+  /// inside the same transaction: for a rule that needs its own queries,
+  /// such as the orphan sweep's [getSweepableOrphanIds].
+  Future<List<String>> deleteMultipleMediaSparing(
+    List<String> ids, {
+    required Future<Set<String>> Function() spared,
+  }) => _deleteMultipleMedia(ids, spared: spared);
+
+  Future<List<String>> _deleteMultipleMedia(
+    List<String> ids, {
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
+    Future<Set<String>> Function()? spared,
   }) async {
     if (ids.isEmpty) return const [];
     try {
       _log.info('Deleting ${ids.length} media items');
       final deleted = await _db.transaction(() async {
         var targets = ids;
-        if (keepIf != null) {
-          targets = [
-            for (final chunk in seriesIdChunks(ids))
-              for (final row in await (_db.select(
-                _db.media,
-              )..where((t) => t.id.isIn(chunk))).get())
-                if (!keepIf(row)) row.id,
-          ];
+        if (keepIf != null || spared != null) {
+          final spare = await spared?.call() ?? const <String>{};
+          targets = [];
+          for (final chunk in seriesIdChunks(ids)) {
+            final owners = await _owners.ownersOfMany(chunk);
+            for (final row in await (_db.select(
+              _db.media,
+            )..where((t) => t.id.isIn(chunk))).get()) {
+              if (spare.contains(row.id)) continue;
+              if (keepIf?.call(row, owners[row.id] ?? MediaOwners.none) ??
+                  false) {
+                continue;
+              }
+              targets.add(row.id);
+            }
+          }
           if (targets.isEmpty) return const <String>[];
         }
         // Before the parents: the enrichment rows would otherwise vanish on
@@ -674,8 +701,10 @@ class MediaRepository {
         }
         return targets;
       });
-      SyncEventBus.notifyLocalChange();
-      _log.info('Deleted ${ids.length} media items');
+      // What the transaction removed: a row [keepIf] or [spared] kept
+      // changed nothing.
+      if (deleted.isNotEmpty) SyncEventBus.notifyLocalChange();
+      _log.info('Deleted ${deleted.length} media items');
       return deleted;
     } catch (e, stackTrace) {
       _log.error(
@@ -840,10 +869,7 @@ class MediaRepository {
     }
     try {
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ]);
       if (sourceTypes != null) {
         query.where(
@@ -852,11 +878,13 @@ class MediaRepository {
       }
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by source types: '
@@ -878,19 +906,20 @@ class MediaRepository {
     String subscriptionId,
   ) async {
     try {
+      // One row per photo, with its first dive's enrichment, and the
+      // records it is on (issue #5272).
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.subscriptionId.equals(subscriptionId));
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media by subscription: $subscriptionId',
@@ -947,7 +976,9 @@ class MediaRepository {
           found.putIfAbsent(url, () => mediaItemFromRow(row, null));
         }
       }
-      return found;
+      // With the records each is on (issue #5272).
+      final owned = await withOwners(_db, found.values.toList());
+      return {for (final m in owned) m.url!: m};
     } catch (e, stackTrace) {
       _log.error(
         'Failed to find detached manifest entries',
@@ -1288,20 +1319,19 @@ class MediaRepository {
     try {
       final query =
           _db.select(_db.media).join([
-            leftOuterJoin(
-              _db.mediaEnrichment,
-              _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-            ),
+            leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
           ])..where(
             _db.media.isOrphaned.equals(true) &
                 _db.media.originDeviceId.equals(deviceId),
           );
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get orphaned media for device $deviceId',
@@ -1345,7 +1375,9 @@ class MediaRepository {
                       t.originDeviceId.equals(deviceId)),
             ))
             .get();
-    return [for (final row in rows) mediaItemFromRow(row, null)];
+    return withOwners(_db, [
+      for (final row in rows) mediaItemFromRow(row, null),
+    ]);
   }
 
   /// Gallery rows that record no origin device, with the asset id each was
@@ -1602,18 +1634,17 @@ class MediaRepository {
   Future<List<domain.MediaItem>> getOrphanedMedia() async {
     try {
       final query = _db.select(_db.media).join([
-        leftOuterJoin(
-          _db.mediaEnrichment,
-          _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
-        ),
+        leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
       ])..where(_db.media.isOrphaned.equals(true));
 
       final rows = await query.get();
-      return rows.map((row) {
-        final mediaRow = row.readTable(_db.media);
-        final enrichmentRow = row.readTableOrNull(_db.mediaEnrichment);
-        return mediaItemFromRow(mediaRow, enrichmentRow);
-      }).toList();
+      return await withOwners(_db, [
+        for (final row in rows)
+          mediaItemFromRow(
+            row.readTable(_db.media),
+            row.readTableOrNull(_db.mediaEnrichment),
+          ),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get orphaned media',
@@ -1680,7 +1711,11 @@ class MediaRepository {
       // then throw for that photo on every read.
       final query = _db.select(_db.mediaEnrichment)
         ..where((t) => t.mediaId.equals(mediaId))
-        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+        ..orderBy([
+          (t) => OrderingTerm.desc(t.createdAt),
+          // A tie goes the way the media reads break it.
+          (t) => OrderingTerm.desc(t.id),
+        ])
         ..limit(1);
 
       final row = await query.getSingleOrNull();
@@ -1699,7 +1734,9 @@ class MediaRepository {
   Future<void> saveEnrichment(domain.MediaEnrichment enrichment) async {
     try {
       _log.info('Saving enrichment for media: ${enrichment.mediaId}');
-      await _writeEnrichmentRow(enrichment);
+      // One transaction, so its look-up and insert cannot interleave with
+      // another save of the same photo, which left two rows (issue #5787).
+      await _db.transaction(() => _writeEnrichmentRow(enrichment));
       SyncEventBus.notifyLocalChange();
       _log.info('Saved enrichment for media: ${enrichment.mediaId}');
     } catch (e, stackTrace) {
@@ -1755,16 +1792,32 @@ class MediaRepository {
     final now = DateTime.now();
     final id = enrichment.id.isEmpty ? _uuid.v4() : enrichment.id;
 
-    // Check if enrichment already exists for this media
-    final existing = await (_db.select(
-      _db.mediaEnrichment,
-    )..where((t) => t.mediaId.equals(enrichment.mediaId))).getSingleOrNull();
+    // The row reads show for this dive. Else a row of a dive the photo has
+    // left, re-pointed here; a row of another dive it is still on stays
+    // that dive's (issue #5787). media_id is not unique: a photo synced
+    // from two devices may have two rows for one dive.
+    final rows =
+        await (_db.select(_db.mediaEnrichment)
+              ..where((t) => t.mediaId.equals(enrichment.mediaId))
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.createdAt),
+                (t) => OrderingTerm.desc(t.id),
+              ]))
+            .get();
+    final linkedDives = rows.isEmpty
+        ? const <String>{}
+        : (await MediaOwnerLinkRepository().ownersOf(
+            enrichment.mediaId,
+          )).idsOf(MediaOwnerKind.dive).toSet();
+    final existing =
+        rows.where((r) => r.diveId == enrichment.diveId).firstOrNull ??
+        rows.where((r) => !linkedDives.contains(r.diveId)).firstOrNull;
 
     if (existing != null) {
       // Update existing enrichment
       await (_db.update(
         _db.mediaEnrichment,
-      )..where((t) => t.mediaId.equals(enrichment.mediaId))).write(
+      )..where((t) => t.id.equals(existing.id))).write(
         MediaEnrichmentCompanion(
           // The dive is part of the value, not just a back-pointer: an
           // enrichment is the join product of this media and ONE dive's
@@ -1815,7 +1868,7 @@ class MediaRepository {
           .customSelect(
             '''
         SELECT COUNT(*) as count
-        FROM media
+        FROM media_owner_links
         WHERE dive_id = ?
         ''',
             variables: [Variable.withString(diveId)],
@@ -1836,11 +1889,11 @@ class MediaRepository {
   /// Gallery rows linked to [diveId], carrying only what gallery dedupe
   /// reads (see [galleryLinkFromRow]): no image data, no enrichment.
   Future<List<domain.MediaItem>> getGalleryLinksForDive(String diveId) =>
-      _getGalleryLinks(_db.media.diveId.equals(diveId), 'dive: $diveId');
+      _getGalleryLinks(_ownedBy(MediaOwnerKind.dive, diveId), 'dive: $diveId');
 
   /// Site counterpart of [getGalleryLinksForDive].
   Future<List<domain.MediaItem>> getGalleryLinksForSite(String siteId) =>
-      _getGalleryLinks(_db.media.siteId.equals(siteId), 'site: $siteId');
+      _getGalleryLinks(_ownedBy(MediaOwnerKind.site, siteId), 'site: $siteId');
 
   /// Gallery links of the rows kept with no dive, site or gear (issue
   /// #5122), for skipping picks already kept that way. A stray unlinked row
@@ -1860,7 +1913,9 @@ class MediaRepository {
         ..addColumns(galleryLinkColumns(m))
         ..where(scope & m.platformAssetId.isNotNull());
       final rows = await query.get();
-      return [for (final row in rows) galleryLinkFromRow(row, m)];
+      return await withOwners(_db, [
+        for (final row in rows) galleryLinkFromRow(row, m),
+      ]);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get gallery links for $scopeLabel',
@@ -1884,7 +1939,8 @@ class MediaRepository {
       final result = await _db
           .customSelect(
             'SELECT local_path FROM media '
-            'WHERE dive_id = ? AND local_path IS NOT NULL',
+            'WHERE ${MediaOwnerLinkRepository.ownedBySql(MediaOwnerKind.dive)} '
+            'AND local_path IS NOT NULL',
             variables: [Variable.withString(diveId)],
           )
           .get();
@@ -1906,7 +1962,8 @@ class MediaRepository {
       final result = await _db
           .customSelect(
             'SELECT local_path FROM media '
-            'WHERE site_id = ? AND local_path IS NOT NULL',
+            'WHERE ${MediaOwnerLinkRepository.ownedBySql(MediaOwnerKind.site)} '
+            'AND local_path IS NOT NULL',
             variables: [Variable.withString(siteId)],
           )
           .get();
@@ -1928,9 +1985,7 @@ class MediaRepository {
       final result = await _db
           .customSelect(
             'SELECT local_path FROM media '
-            'WHERE dive_id IS NULL AND site_id IS NULL '
-            'AND equipment_id IS NULL AND trip_id IS NULL '
-            'AND dive_center_id IS NULL '
+            'WHERE NOT ${MediaOwnerLinkRepository.hasAnyOwnerSql()} '
             'AND retain_in_library = 1 '
             'AND local_path IS NOT NULL',
           )
@@ -1946,6 +2001,33 @@ class MediaRepository {
     }
   }
 
+  /// The oldest live row kept with no place (`retain_in_library`, no owner)
+  /// that is the same picture as [platformAssetId] or [localPath], or null
+  /// (issue #5771). With neither identity there is nothing to match.
+  Future<String?> findUnplacedMatch({
+    String? platformAssetId,
+    String? localPath,
+  }) async {
+    final identities = <(String, String)>[
+      if (platformAssetId?.trim() case final v? when v.isNotEmpty)
+        ('platform_asset_id', v),
+      if (localPath?.trim() case final v? when v.isNotEmpty) ('local_path', v),
+    ];
+    if (identities.isEmpty) return null;
+    final same = identities.map((i) => '${i.$1} = ?').join(' OR ');
+    final row = await _db
+        .customSelect(
+          'SELECT id FROM media '
+          'WHERE ($same) '
+          'AND retain_in_library = 1 '
+          'AND NOT ${MediaOwnerLinkRepository.hasAnyOwnerSql()} '
+          'ORDER BY created_at, id LIMIT 1',
+          variables: [for (final i in identities) Variable.withString(i.$2)],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('id');
+  }
+
   /// Get GPS coordinates from media attached to a dive.
   ///
   /// Returns a list of (latitude, longitude, takenAt) tuples from photos
@@ -1959,7 +2041,7 @@ class MediaRepository {
             '''
         SELECT latitude, longitude, taken_at
         FROM media
-        WHERE dive_id = ?
+        WHERE ${MediaOwnerLinkRepository.ownedBySql(MediaOwnerKind.dive)}
         AND latitude IS NOT NULL
         AND longitude IS NOT NULL
         AND NOT (latitude = 0 AND longitude = 0)
@@ -2009,10 +2091,15 @@ class MediaRepository {
           i + 500 > diveIds.length ? diveIds.length : i + 500,
         );
         final m = _db.media;
+        final l = _db.mediaOwnerLinks;
         final d = _db.dives;
+        // Through the owner links: a photo on two dives is a sample of each.
         final query =
-            _db.select(m).join([innerJoin(d, d.id.equalsExp(m.diveId))])..where(
-              m.diveId.isIn(chunk) &
+            _db.select(m).join([
+              innerJoin(l, l.mediaId.equalsExp(m.id)),
+              innerJoin(d, d.id.equalsExp(l.diveId)),
+            ])..where(
+              l.diveId.isIn(chunk) &
                   m.latitude.isNotNull() &
                   m.longitude.isNotNull() &
                   m.takenAt.isNotNull() &
@@ -2021,7 +2108,7 @@ class MediaRepository {
         for (final row in await query.get()) {
           final media = row.readTable(m);
           final dive = row.readTable(d);
-          final diveId = media.diveId!;
+          final diveId = row.readTable(l).diveId!;
           entryByDive[diveId] = DateTime.fromMillisecondsSinceEpoch(
             dive.entryTime ?? dive.diveDateTime,
             isUtc: true,
@@ -2265,235 +2352,170 @@ class MediaRepository {
     return applied;
   }
 
-  /// A media row is linked to the logbook when it references a dive, a site
-  /// or a piece of equipment (orphan-prevention spec section 3). Single
-  /// definition shared by the deletion cascades, the unlink partitions, and
-  /// the orphan backlog sweep so the predicates cannot drift apart.
-  ///
-  /// The equipment arm is what keeps an attached invoice out of the orphan
-  /// sweep: it is linked to no dive and no site, so without it every gear
-  /// document would be swept as unreferenced (issue #1517).
-  ///
-  /// The trip arm keeps a photo on a trip itself (issue #1746).
-  /// The dive center arm does the same for a center's own photos (issue
-  /// #1744).
+  /// A media row is linked to the logbook when it has an owner link: a
+  /// dive, site, trip, piece of gear or dive center (orphan-prevention spec
+  /// section 3, issue #5272). Single definition shared by the deletion
+  /// cascades, the unlink partitions, and the orphan backlog sweep so the
+  /// predicates cannot drift apart.
   static Expression<bool> isLinkedToLogbook($MediaTable m) =>
-      m.diveId.isNotNull() |
-      m.siteId.isNotNull() |
-      m.equipmentId.isNotNull() |
-      m.tripId.isNotNull() |
-      m.diveCenterId.isNotNull();
+      CustomExpression<bool>(
+        'EXISTS (SELECT 1 FROM media_owner_links ol '
+        'WHERE ol.media_id = "${m.aliasedName}".id)',
+      );
 
-  /// Splits a dying dive's media (orphan-prevention spec 4.2): `doomed`
-  /// rows die with the dive (dive-only; full items because the blob-delete
-  /// intent needs contentHash/filename/type), `unlinkIds` survive as
-  /// site-linked rows with diveId nulled.
+  /// Whether the row is the cover a diver chose for a species (issue
+  /// #5771). A cover may be kept with no place, and is still uploaded so it
+  /// reaches the diver's other devices; a cleared cover names no media.
+  ///
+  /// A live cover only, as the gallery shows one: the photo still carries
+  /// the species' tag. A cover whose tag was removed stands for nothing and
+  /// is not uploaded.
+  ///
+  /// Not correlated: species_covers has no index on media_id, and SQLite
+  /// builds this set once rather than scanning the covers per media row.
+  static Expression<bool> isSpeciesCover($MediaTable m) =>
+      CustomExpression<bool>(
+        '"${m.aliasedName}".id IN (SELECT sc.media_id FROM species_covers sc '
+        'JOIN media_species ms ON ms.media_id = sc.media_id '
+        'AND ms.species_id = sc.species_id '
+        'WHERE sc.media_id IS NOT NULL)',
+      );
+
+  /// Splits the media of dying owners of [kind] (orphan-prevention spec
+  /// 4.2, issue #5272): `doomed` rows belong to nothing else and die with
+  /// them (full items because the blob-delete intent needs
+  /// contentHash/filename/type); `unlinkIds` survive on another record, or
+  /// kept in the library, and only lose their links to the dying owners.
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
-  partitionMediaForDiveDeletion(List<String> diveIds) async {
-    // Not a correctness guard - SQLite accepts the `IN ()` an empty list
-    // compiles to and matches nothing - but bulk callers legitimately hand
-    // over empty collections (e.g. consolidation's secondary-dive set), and
-    // there is no reason to make the database prove that nothing matches.
-    // Matches [unlinkMediaFromDeletedDives]'s guard below.
-    if (diveIds.isEmpty) {
+  partitionForOwnerDeletion(MediaOwnerKind kind, List<String> ownerIds) async {
+    // Not a correctness guard: bulk callers legitimately hand over empty
+    // collections, and there is no reason to make the database prove that
+    // nothing matches.
+    if (ownerIds.isEmpty) {
       return (doomed: const <domain.MediaItem>[], unlinkIds: const <String>[]);
     }
-    // Chunked: a bulk delete can pass more dives than SQLite binds in one
-    // statement (issue #1953). Deduplicated first, or a dive listed in two
-    // chunks would doom its media twice.
-    final rows = [
-      for (final chunk in seriesIdChunks(diveIds.toSet().toList()))
-        ...await (_db.select(
-          _db.media,
-        )..where((t) => t.diveId.isIn(chunk))).get(),
-    ];
+    final dying = ownerIds.toSet();
+    // Chunked: a bulk delete can pass more owners than SQLite binds in one
+    // statement (issue #1953). Deduplicated first, or a photo on two dying
+    // owners would be doomed twice.
+    final mediaIds = <String>{
+      for (final chunk in seriesIdChunks(dying.toList()))
+        for (final row
+            in await (_db.selectOnly(_db.mediaOwnerLinks)
+                  ..addColumns([_db.mediaOwnerLinks.mediaId])
+                  ..where(
+                    MediaOwnerLinkRepository.linkColumn(
+                      _db.mediaOwnerLinks,
+                      kind,
+                    ).isIn(chunk),
+                  ))
+                .get())
+          row.read(_db.mediaOwnerLinks.mediaId)!,
+    };
+    final owners = await _owners.ownersOfMany(mediaIds);
     final doomed = <domain.MediaItem>[];
     final unlinkIds = <String>[];
-    for (final row in rows) {
-      // Any surviving link keeps the row: a photo the site gallery still
-      // shows, or an invoice still filed against a piece of gear.
-      final keep =
-          row.retainInLibrary ||
-          row.siteId != null ||
-          row.equipmentId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null;
-      if (keep) {
-        unlinkIds.add(row.id);
-      } else {
-        doomed.add(mediaItemFromRow(row));
+    for (final chunk in seriesIdChunks(mediaIds.toList())) {
+      for (final row in await (_db.select(
+        _db.media,
+      )..where((t) => t.id.isIn(chunk))).get()) {
+        final rowOwners = owners[row.id] ?? MediaOwners.none;
+        // Any surviving link keeps the row: a photo the site gallery still
+        // shows, or an invoice still filed against another piece of gear.
+        final keep =
+            row.retainInLibrary ||
+            rowOwners.refs.any((r) => r.kind != kind || !dying.contains(r.id));
+        if (keep) {
+          unlinkIds.add(row.id);
+        } else {
+          doomed.add(mediaItemFromRow(row, null, rowOwners));
+        }
       }
     }
     return (doomed: doomed, unlinkIds: unlinkIds);
   }
 
-  /// Explicitly unlinks surviving media from deleted dives, with the HLC
-  /// stamp the old silent FK SET NULL never produced - so the unlink
-  /// propagates to other devices instead of diverging.
-  /// [diveIds] are the dives being deleted, and every write here is scoped
-  /// to them. [partitionMediaForDiveDeletion] chose [mediaIds] before the
-  /// caller did its other deletion work, so a row can be relinked to a
-  /// surviving dive in between; keyed on the media id alone this would
-  /// clear that new link and delete the enrichment the row gained with it.
+  /// Removes the links of [mediaIds] to the dying owners [ownerIds] of
+  /// [kind], tombstoned, so the unlink propagates to other devices instead
+  /// of a silent cascade diverging them. Keyed on the owners, so a row
+  /// relinked elsewhere since the partition keeps that new link.
+  Future<void> _unlinkFromDeletedOwners(
+    MediaOwnerKind kind,
+    List<String> mediaIds,
+    List<String> ownerIds,
+  ) async {
+    if (mediaIds.isEmpty || ownerIds.isEmpty) return;
+    await _db.transaction(() async {
+      for (final mediaId in mediaIds.toSet()) {
+        for (final ownerId in ownerIds.toSet()) {
+          await _owners.unlink(
+            mediaId,
+            MediaOwnerRef(kind, ownerId),
+            notify: false,
+          );
+        }
+      }
+    });
+    _db.notifyUpdates({TableUpdate.onTable(_db.media)});
+    SyncEventBus.notifyLocalChange();
+  }
+
+  /// [partitionForOwnerDeletion] for dying dives.
+  Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
+  partitionMediaForDiveDeletion(List<String> diveIds) =>
+      partitionForOwnerDeletion(MediaOwnerKind.dive, diveIds);
+
+  /// Unlinks surviving media from the deleted dives [diveIds], tombstoned.
+  /// The enrichment is dive-scoped (depth and elapsed time on THAT dive's
+  /// profile) and would cascade silently with the dive, so it is dropped
+  /// here with tombstones, or a peer re-adds it on its next publish (media
+  /// sync program spec 5.3).
   Future<void> unlinkMediaFromDeletedDives(
     List<String> mediaIds,
     List<String> diveIds,
   ) async {
     if (mediaIds.isEmpty || diveIds.isEmpty) return;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final dyingDives = diveIds.toSet();
     await _db.transaction(() async {
-      // The enrichment is dive-scoped (depth and elapsed time on THAT dive's
-      // profile) and its FK is NOT NULL with a cascade, so the dive rows
-      // about to be deleted would take it with them silently. Drop it here
-      // instead, with tombstones, or a peer re-adds it on its next publish
-      // (media sync program spec 5.3).
-      await _dropEnrichmentForDives(mediaIds, dyingDives);
-      // Each row's current dive is checked here rather than bound as a
-      // second `IN (...)` beside the media ids: a bulk delete can pass more
-      // dives than SQLite binds in one statement (issue #1953). The read
-      // and the write share the transaction, so a row relinked to a
-      // surviving dive in between is still left alone, and not marked as
-      // changed either.
-      final unlinked = <String>[];
-      for (final chunk in seriesIdChunks(mediaIds)) {
-        final stillLinked = [
-          for (final row in await (_db.select(
-            _db.media,
-          )..where((t) => t.id.isIn(chunk))).get())
-            if (dyingDives.contains(row.diveId)) row.id,
-        ];
-        if (stillLinked.isEmpty) continue;
-        await (_db.update(
-          _db.media,
-        )..where((t) => t.id.isIn(stillLinked))).write(
-          MediaCompanion(diveId: const Value(null), updatedAt: Value(now)),
-        );
-        unlinked.addAll(stillLinked);
-      }
-      for (final id in unlinked) {
-        await _syncRepository.markRecordPending(
-          entityType: 'media',
-          recordId: id,
-          localUpdatedAt: now,
-        );
-      }
+      await _dropEnrichmentForDives(mediaIds, diveIds.toSet());
+      await _unlinkFromDeletedOwners(MediaOwnerKind.dive, mediaIds, diveIds);
     });
-    SyncEventBus.notifyLocalChange();
   }
 
-  /// Splits a dying site's media: `doomed` rows die with the site
-  /// (site-only; full items because the blob-delete intent needs
-  /// contentHash/filename/type), `unlinkIds` survive as dive-linked rows
-  /// with siteId nulled. Site counterpart of [partitionMediaForDiveDeletion].
+  /// [partitionForOwnerDeletion] for dying sites.
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
-  partitionMediaForSiteDeletion(List<String> siteIds) async {
-    // Empty-guard mirrors [partitionMediaForDiveDeletion]: bulk callers
-    // legitimately hand over empty collections.
-    if (siteIds.isEmpty) {
-      return (doomed: const <domain.MediaItem>[], unlinkIds: const <String>[]);
-    }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.siteId.isIn(siteIds))).get();
-    final doomed = <domain.MediaItem>[];
-    final unlinkIds = <String>[];
-    for (final row in rows) {
-      final keep =
-          row.retainInLibrary ||
-          row.diveId != null ||
-          row.equipmentId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null;
-      if (keep) {
-        unlinkIds.add(row.id);
-      } else {
-        doomed.add(mediaItemFromRow(row));
-      }
-    }
-    return (doomed: doomed, unlinkIds: unlinkIds);
-  }
+  partitionMediaForSiteDeletion(List<String> siteIds) =>
+      partitionForOwnerDeletion(MediaOwnerKind.site, siteIds);
 
-  /// Explicitly unlinks surviving media from deleted sites, with the HLC
-  /// stamp the silent FK SET NULL never produced - so the unlink propagates
-  /// to other devices instead of diverging. Site counterpart of
-  /// [unlinkMediaFromDeletedDives].
-  ///
-  /// Leaves `retain_in_library` as it is: a row the diver kept (issue #5122)
-  /// stays out of the orphan sweep with no place, and any other leftover
-  /// stays sweepable, the same distinction [unlinkMediaFromDeletedDives]
-  /// draws.
-  Future<void> unlinkMediaFromDeletedSites(List<String> mediaIds) async {
-    if (mediaIds.isEmpty) return;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await _db.transaction(() async {
-      await (_db.update(_db.media)..where((t) => t.id.isIn(mediaIds))).write(
-        MediaCompanion(siteId: const Value(null), updatedAt: Value(now)),
-      );
-      for (final id in mediaIds) {
-        await _syncRepository.markRecordPending(
-          entityType: 'media',
-          recordId: id,
-          localUpdatedAt: now,
-        );
-      }
-    });
-    SyncEventBus.notifyLocalChange();
-  }
+  /// Unlinks surviving media from the deleted sites [siteIds], tombstoned.
+  /// Leaves `retain_in_library` as it is: a row the diver kept (issue
+  /// #5122) stays out of the orphan sweep with no place.
+  Future<void> unlinkMediaFromDeletedSites(
+    List<String> mediaIds,
+    List<String> siteIds,
+  ) => _unlinkFromDeletedOwners(MediaOwnerKind.site, mediaIds, siteIds);
 
-  /// Splits a dying item's media: `doomed` rows die with the equipment
-  /// (equipment-only; full items because the blob-delete intent needs
-  /// contentHash/filename/type), `unlinkIds` survive as dive- or site-linked
-  /// rows with equipmentId nulled. Equipment counterpart of
-  /// [partitionMediaForSiteDeletion] (issue #1517).
+  /// [partitionForOwnerDeletion] for dying gear (issue #1517).
   Future<({List<domain.MediaItem> doomed, List<String> unlinkIds})>
-  partitionMediaForEquipmentDeletion(List<String> equipmentIds) async {
-    // Empty-guard mirrors the dive and site partitions: bulk callers
-    // legitimately hand over empty collections.
-    if (equipmentIds.isEmpty) {
-      return (doomed: const <domain.MediaItem>[], unlinkIds: const <String>[]);
-    }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.equipmentId.isIn(equipmentIds))).get();
-    final doomed = <domain.MediaItem>[];
-    final unlinkIds = <String>[];
-    for (final row in rows) {
-      final keep =
-          row.retainInLibrary ||
-          row.diveId != null ||
-          row.siteId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null;
-      if (keep) {
-        unlinkIds.add(row.id);
-      } else {
-        doomed.add(mediaItemFromRow(row));
-      }
-    }
-    return (doomed: doomed, unlinkIds: unlinkIds);
-  }
+  partitionMediaForEquipmentDeletion(List<String> equipmentIds) =>
+      partitionForOwnerDeletion(MediaOwnerKind.equipment, equipmentIds);
 
-  /// Explicitly unlinks surviving media from deleted equipment, with the HLC
-  /// stamp the silent FK SET NULL never produced. Equipment counterpart of
-  /// [unlinkMediaFromDeletedSites].
-  ///
-  /// Routed through [_unlinkColumns], which already does exactly this work:
-  /// one transaction that clears the column, bumps updated_at and marks each
-  /// row sync-pending. The dive and site twins hand-roll the same block and
-  /// explain it as avoiding retain_in_library, but [_unlinkColumns] does not
-  /// touch that column, so there is nothing here to avoid.
-  ///
-  /// The check-in link goes too (issue #3355): the item's check-ins go with
-  /// it, so a surviving row backs up none of them.
-  Future<void> unlinkMediaFromDeletedEquipment(List<String> mediaIds) =>
-      _unlinkColumns(
-        mediaIds,
-        const MediaCompanion(
-          equipmentId: Value(null),
-          observationId: Value(null),
-        ),
-      );
+  /// Unlinks surviving media from the deleted gear [equipmentIds],
+  /// tombstoned. The check-in link goes too (issue #3355): the item's
+  /// check-ins go with it, so a surviving row backs up none of them.
+  Future<void> unlinkMediaFromDeletedEquipment(
+    List<String> mediaIds,
+    List<String> equipmentIds,
+  ) async {
+    await _unlinkFromDeletedOwners(
+      MediaOwnerKind.equipment,
+      mediaIds,
+      equipmentIds,
+    );
+    await _unlinkColumns(
+      mediaIds,
+      const MediaCompanion(observationId: Value(null)),
+    );
+  }
 
   /// Stage B of the repair apply (Media section Phase 3): commits every
   /// prepared write in one transaction with per-row HLC marking. Stage A
@@ -2618,30 +2640,26 @@ class MediaRepository {
     return moved;
   }
 
-  /// Whether another row on the same dive, site, gear or dive center as row
-  /// [mediaId] already links library asset [assetId].
+  /// Whether another row sharing a dive, site, gear item or dive center
+  /// with row [mediaId] already links library asset [assetId].
   Future<bool> _ownerAlreadyLinks(String mediaId, String assetId) async {
-    final row = await (_db.select(
-      _db.media,
-    )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
-    if (row == null) return false;
-    final owners = [
-      if (row.diveId case final id?) _db.media.diveId.equals(id),
-      if (row.siteId case final id?) _db.media.siteId.equals(id),
-      if (row.equipmentId case final id?) _db.media.equipmentId.equals(id),
-      if (row.diveCenterId case final id?) _db.media.diveCenterId.equals(id),
-    ];
-    if (owners.isEmpty) return false;
-    final twin =
-        await (_db.select(_db.media)
-              ..where(
-                (t) =>
-                    t.id.equals(mediaId).not() &
-                    t.platformAssetId.equals(assetId) &
-                    owners.reduce((a, b) => a | b),
-              )
-              ..limit(1))
-            .getSingleOrNull();
+    final twin = await _db
+        .customSelect(
+          'SELECT 1 FROM media m2 '
+          'JOIN media_owner_links l2 ON l2.media_id = m2.id '
+          'JOIN media_owner_links l1 ON l1.media_id = ? AND ('
+          'l1.dive_id = l2.dive_id OR l1.site_id = l2.site_id OR '
+          'l1.equipment_id = l2.equipment_id OR '
+          'l1.dive_center_id = l2.dive_center_id) '
+          'WHERE m2.id != ? AND m2.platform_asset_id = ? LIMIT 1',
+          variables: [
+            Variable.withString(mediaId),
+            Variable.withString(mediaId),
+            Variable.withString(assetId),
+          ],
+          readsFrom: {_db.media, _db.mediaOwnerLinks},
+        )
+        .getSingleOrNull();
     return twin != null;
   }
 
@@ -2766,86 +2784,60 @@ class MediaRepository {
     }
   }
 
-  /// Splits [mediaIds] by whether anything other than the dive still needs
-  /// the row, for the dive-unlink path.
+  /// Splits [mediaIds] by whether anything other than [owner] still needs
+  /// the row, for an unlink from [owner] (issue #5272).
   ///
-  /// `keptIds` rows survive a dive unlink with the link merely cleared, the
-  /// same carve-out the dive-deletion cascade makes: a dive-scoped action
-  /// must never destroy a site's only photo -- or a piece of gear's only
-  /// invoice -- as a side effect.
+  /// `keptIds` rows survive with only the link to [owner] removed: an
+  /// unlink scoped to one record must never destroy a photo another dive,
+  /// site, trip, piece of gear or center still shows as a side effect.
   Future<({List<String> deletable, List<String> keptIds})>
-  partitionForDiveUnlink(List<String> mediaIds) async {
+  partitionForOwnerUnlink(List<String> mediaIds, MediaOwnerRef owner) async {
     if (mediaIds.isEmpty) {
       return (deletable: const <String>[], keptIds: const <String>[]);
     }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.id.isIn(mediaIds))).get();
+    final owners = await _owners.ownersOfMany(mediaIds);
+    final existing = {
+      for (final chunk in seriesIdChunks(mediaIds.toSet().toList()))
+        for (final row
+            in await (_db.selectOnly(_db.media)
+                  ..addColumns([_db.media.id])
+                  ..where(_db.media.id.isIn(chunk)))
+                .get())
+          row.read(_db.media.id)!,
+    };
     final deletable = <String>[];
     final keptIds = <String>[];
-    for (final row in rows) {
-      if (row.siteId != null ||
-          row.equipmentId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null) {
-        keptIds.add(row.id);
-      } else {
-        deletable.add(row.id);
-      }
+    for (final id in mediaIds.toSet()) {
+      if (!existing.contains(id)) continue;
+      final others = (owners[id] ?? MediaOwners.none).removing(owner);
+      (others.isNotEmpty ? keptIds : deletable).add(id);
     }
     return (deletable: deletable, keptIds: keptIds);
   }
 
-  /// Mirror of [partitionForDiveUnlink] for the site-unlink path: rows a
-  /// dive or a piece of equipment still references survive with only the
-  /// site link cleared, the rest leave the library.
+  /// [partitionForOwnerUnlink] for dive [diveId].
   Future<({List<String> deletable, List<String> keptIds})>
-  partitionForSiteUnlink(List<String> mediaIds) async {
-    if (mediaIds.isEmpty) {
-      return (deletable: const <String>[], keptIds: const <String>[]);
-    }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.id.isIn(mediaIds))).get();
-    final deletable = <String>[];
-    final keptIds = <String>[];
-    for (final row in rows) {
-      if (row.diveId != null ||
-          row.equipmentId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null) {
-        keptIds.add(row.id);
-      } else {
-        deletable.add(row.id);
-      }
-    }
-    return (deletable: deletable, keptIds: keptIds);
-  }
+  partitionForDiveUnlink(List<String> mediaIds, String diveId) =>
+      partitionForOwnerUnlink(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.dive, diveId),
+      );
 
-  /// The equipment counterpart: rows a dive or site still references survive
-  /// with only the equipment link cleared, the rest leave the library.
+  /// [partitionForOwnerUnlink] for site [siteId].
   Future<({List<String> deletable, List<String> keptIds})>
-  partitionForEquipmentUnlink(List<String> mediaIds) async {
-    if (mediaIds.isEmpty) {
-      return (deletable: const <String>[], keptIds: const <String>[]);
-    }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.id.isIn(mediaIds))).get();
-    final deletable = <String>[];
-    final keptIds = <String>[];
-    for (final row in rows) {
-      if (row.diveId != null ||
-          row.siteId != null ||
-          row.tripId != null ||
-          row.diveCenterId != null) {
-        keptIds.add(row.id);
-      } else {
-        deletable.add(row.id);
-      }
-    }
-    return (deletable: deletable, keptIds: keptIds);
-  }
+  partitionForSiteUnlink(List<String> mediaIds, String siteId) =>
+      partitionForOwnerUnlink(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.site, siteId),
+      );
+
+  /// [partitionForOwnerUnlink] for the gear [equipmentId].
+  Future<({List<String> deletable, List<String> keptIds})>
+  partitionForEquipmentUnlink(List<String> mediaIds, String equipmentId) =>
+      partitionForOwnerUnlink(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.equipment, equipmentId),
+      );
 
   /// Of [mediaIds], those carrying metadata a user typed or set that no
   /// source file holds: a caption, the favorite flag, a species tag, a
@@ -2928,14 +2920,19 @@ class MediaRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       await _dropEnrichmentRows(mediaIds);
-      // A photo on a trip itself leaves the trip for the dive: a row is on a
+      // A move: every dive link goes for the new one (issue #5272), and a
+      // photo on a trip itself leaves the trip for the dive: a row is on a
       // dive or on a trip, never both (issue #1746).
+      for (final id in mediaIds) {
+        await _owners.replaceKind(
+          id,
+          MediaOwnerKind.dive,
+          newDiveId,
+          notify: false,
+        );
+      }
       await (_db.update(_db.media)..where((t) => t.id.isIn(mediaIds))).write(
-        MediaCompanion(
-          diveId: Value(newDiveId),
-          tripId: const Value(null),
-          updatedAt: Value(now),
-        ),
+        MediaCompanion(updatedAt: Value(now)),
       );
       for (final id in mediaIds) {
         await _syncRepository.markRecordPending(
@@ -2971,15 +2968,17 @@ class MediaRepository {
         for (final chunk in seriesIdChunks([...fromDiveById.keys])) {
           final rows =
               await (_db.selectOnly(_db.media)
-                    ..addColumns([_db.media.id, _db.media.diveId])
+                    ..addColumns([_db.media.id])
                     ..where(
                       _db.media.id.isIn(chunk) &
                           _db.media.manualElapsedSeconds.isNull(),
                     ))
                   .get();
-          for (final row in rows) {
-            final id = row.read(_db.media.id)!;
-            if (row.read(_db.media.diveId) == fromDiveById[id]) still.add(id);
+          final ids = [for (final row in rows) row.read(_db.media.id)!];
+          final owners = await _owners.ownersOfMany(ids);
+          for (final id in ids) {
+            final dive = owners[id]?.firstOf(MediaOwnerKind.dive);
+            if (dive == fromDiveById[id]) still.add(id);
           }
         }
         if (still.isNotEmpty) await _reassign(still, newDiveId);
@@ -3033,51 +3032,94 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Clears the dive link and keeps the row. Reached from
-  /// [MediaUnlinkService] for media a dive site still needs; media with no
-  /// other attachment is deleted outright instead.
+  /// Removes [mediaIds]' links to dive [diveId] and keeps the rows.
+  /// Reached from [MediaUnlinkService] for media another record still
+  /// needs; media with no other link is deleted outright instead.
   ///
-  /// Drops the enrichment as part of the same transaction: it was computed
+  /// Drops that dive's enrichment in the same transaction: it was computed
   /// against the dive being left, so keeping it would leave the photo
-  /// reporting that dive's depth and elapsed time from the site gallery.
-  Future<void> unlinkFromDive(List<String> mediaIds) => _unlinkColumns(
-    mediaIds,
-    const MediaCompanion(diveId: Value(null)),
-    dropEnrichment: true,
-  );
+  /// reporting that dive's depth and elapsed time elsewhere.
+  ///
+  /// [notify] false tells no one: a caller inside a sitting's write tells
+  /// sync once, after its commit.
+  Future<void> unlinkFromDive(
+    List<String> mediaIds,
+    String diveId, {
+    bool notify = true,
+  }) async {
+    if (mediaIds.isEmpty) return;
+    await _db.transaction(() async {
+      await _dropEnrichmentForDives(mediaIds, {diveId});
+      await _unlinkOwner(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.dive, diveId),
+        notify: notify,
+      );
+    });
+  }
 
-  /// Same mechanic for the site link, for media a dive still needs.
-  Future<void> unlinkFromSite(List<String> mediaIds) =>
-      _unlinkColumns(mediaIds, const MediaCompanion(siteId: Value(null)));
+  /// Same mechanic for a site, for media another record still needs.
+  Future<void> unlinkFromSite(List<String> mediaIds, String siteId) =>
+      _unlinkOwner(mediaIds, MediaOwnerRef(MediaOwnerKind.site, siteId));
 
-  /// Attaches the site link, same sync-safe shape.
+  /// Links [mediaIds] to [siteId] too (issue #5272).
   Future<void> linkMediaToSite(List<String> mediaIds, String siteId) =>
-      _unlinkColumns(mediaIds, MediaCompanion(siteId: Value(siteId)));
+      _owners.linkAll(mediaIds, MediaOwnerRef(MediaOwnerKind.site, siteId));
 
-  /// Same mechanic for the equipment link, for media a dive or site still
+  /// Same mechanic for a piece of gear, for media another record still
   /// needs. The check-in link goes with it: a photo off its item backs up
   /// none of that item's check-ins (issue #3355).
-  Future<void> unlinkFromEquipment(List<String> mediaIds) => _unlinkColumns(
-    mediaIds,
-    const MediaCompanion(equipmentId: Value(null), observationId: Value(null)),
-  );
+  Future<void> unlinkFromEquipment(
+    List<String> mediaIds,
+    String equipmentId,
+  ) async {
+    await _unlinkOwner(
+      mediaIds,
+      MediaOwnerRef(MediaOwnerKind.equipment, equipmentId),
+    );
+    await _unlinkColumns(
+      mediaIds,
+      const MediaCompanion(observationId: Value(null)),
+    );
+  }
 
-  /// Same mechanic for a dive center's own photos (issue #1744), for media
-  /// a dive, site or piece of gear still needs, and for a delete of the
-  /// center that keeps such rows.
-  Future<void> unlinkFromDiveCenter(List<String> mediaIds) =>
-      _unlinkColumns(mediaIds, const MediaCompanion(diveCenterId: Value(null)));
+  /// Same mechanic for a dive center's own photos (issue #1744).
+  Future<void> unlinkFromDiveCenter(List<String> mediaIds, String centerId) =>
+      _unlinkOwner(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.diveCenter, centerId),
+      );
 
-  /// Attaches the dive center link, same sync-safe shape.
+  /// Links [mediaIds] to dive center [centerId] too.
   Future<void> linkMediaToDiveCenter(List<String> mediaIds, String centerId) =>
-      _unlinkColumns(mediaIds, MediaCompanion(diveCenterId: Value(centerId)));
+      _owners.linkAll(
+        mediaIds,
+        MediaOwnerRef(MediaOwnerKind.diveCenter, centerId),
+      );
 
-  /// Attaches the equipment link, same sync-safe shape.
+  /// Links [mediaIds] to the gear [equipmentId] too.
   Future<void> linkMediaToEquipment(
     List<String> mediaIds,
     String equipmentId,
-  ) =>
-      _unlinkColumns(mediaIds, MediaCompanion(equipmentId: Value(equipmentId)));
+  ) => _owners.linkAll(
+    mediaIds,
+    MediaOwnerRef(MediaOwnerKind.equipment, equipmentId),
+  );
+
+  Future<void> _unlinkOwner(
+    List<String> mediaIds,
+    MediaOwnerRef owner, {
+    bool notify = true,
+  }) async {
+    if (mediaIds.isEmpty) return;
+    await _db.transaction(() async {
+      for (final id in mediaIds.toSet()) {
+        await _owners.unlink(id, owner, notify: false);
+      }
+    });
+    _db.notifyUpdates({TableUpdate.onTable(_db.media)});
+    if (notify) SyncEventBus.notifyLocalChange();
+  }
 
   Future<void> _unlinkColumns(
     List<String> mediaIds,
@@ -3105,8 +3147,9 @@ class MediaRepository {
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
   /// row with no dive and no site has no business in the library, unless
   /// the diver kept it there with no place (`retain_in_library`, issue
-  /// #5122). The age guard only exists so an insert racing this query is
-  /// never caught mid-flight.
+  /// #5122), or a sync is still to bring the owner an older peer named for
+  /// it ([mediaAwaitingOwner], issue #5719). The age guard only exists so
+  /// an insert racing this query is never caught mid-flight.
   Future<List<String>> getSweepableOrphanIds({
     required DateTime olderThan,
   }) async {
@@ -3121,7 +3164,12 @@ class MediaRepository {
             ),
       );
     final rows = await query.get();
-    return rows.map((r) => r.read(id)!).toList();
+    if (rows.isEmpty) return const [];
+    final awaiting = await mediaAwaitingOwner(_db);
+    return [
+      for (final r in rows)
+        if (!awaiting.contains(r.read(id)!)) r.read(id)!,
+    ];
   }
 
   /// Every row with a content hash, grouped by hash, with the facts that
@@ -3293,8 +3341,9 @@ class MediaRepository {
 
   /// Backfill candidates (design spec section 9): device-resident photos
   /// not yet confirmed in the media store, newest first so recent dives
-  /// gain protection soonest. Scoped to rows linked to a dive or site so
-  /// orphaned rows are never uploaded (orphan-prevention spec section 4.1).
+  /// gain protection soonest. Scoped to rows linked to a dive or site, or
+  /// chosen as a species cover, so orphaned rows are never uploaded
+  /// (orphan-prevention spec section 4.1).
   ///
   /// With [storeId], stamps made in another store do not count as copied.
   /// Unless [takesOver] (this device's store is the one the library
@@ -3316,6 +3365,28 @@ class MediaRepository {
     return rows.map((r) => r.read(id)!).toList();
   }
 
+  /// Whether [mediaId] is one a backfill would upload now: eligible, in
+  /// reach and not copied to [storeId] yet, by the same rule and with the
+  /// same [storeId] and [takesOver] as [getBackfillCandidateIds] (issue
+  /// #5771). For a caller that just made a row eligible and queues it
+  /// itself rather than waiting for the next backfill.
+  Future<bool> isUploadCandidate(
+    String mediaId, {
+    String? storeId,
+    bool takesOver = true,
+  }) async {
+    final id = _db.media.id;
+    final query = _db.selectOnly(_db.media)
+      ..addColumns([id])
+      ..where(
+        _db.media.id.equals(mediaId) &
+            _uploadEligible(await _syncRepository.getDeviceId()) &
+            _inReach(storeId, takesOver: takesOver) &
+            _uploadDone(storeId).not(),
+      );
+    return (await query.getSingleOrNull()) != null;
+  }
+
   /// How many of the rows the media store would ever hold are copied there
   /// (issue #3482): the same rule as [getBackfillCandidateIds], so what is
   /// left to copy is exactly what a backfill would upload.
@@ -3335,13 +3406,14 @@ class MediaRepository {
     return (copied: row.read(copied) ?? 0, total: row.read(total) ?? 0);
   }
 
-  /// How many logbook photos and videos only [storeId] holds (issue #3482):
-  /// cloud-backed rows whose stamps were made there or name no store. A
-  /// device that moves its copies to another store can no longer open them.
+  /// How many logbook photos and videos, and species covers, only [storeId]
+  /// holds (issues #3482, #5771): cloud-backed rows whose stamps were made
+  /// there or name no store. A device that moves its copies to another store
+  /// can no longer open them.
   Future<int> countHeldOnlyInStore(String storeId) async {
     final held = countAll(
       filter:
-          isLinkedToLogbook(_db.media) &
+          _keptInCloudCopies &
           _db.media.sourceType.equals('mediaStore') &
           (_db.media.remoteStoreId.isNull() |
               _db.media.remoteStoreId.equals(storeId)),
@@ -3352,15 +3424,27 @@ class MediaRepository {
     return row.read(held) ?? 0;
   }
 
+  /// The rows cloud copies are for, whoever uploads them: on a record of
+  /// the logbook, or a photo that is the live cover of a species (issue
+  /// #5771). A cover kept with no place is uploaded only as a photo: a
+  /// species is never worth a whole video's upload. Shared by
+  /// [_uploadEligible] and [countHeldOnlyInStore], so what is uploaded is
+  /// what a store switch warns about.
+  Expression<bool> get _keptInCloudCopies =>
+      isLinkedToLogbook(_db.media) |
+      (isSpeciesCover(_db.media) & _db.media.fileType.equals('photo'));
+
   /// Rows the media store holds a copy of once uploaded: linked to the
-  /// logbook, and this device's own (or from before origin tracking).
+  /// logbook or a photo that is the cover of a species (the one row kept
+  /// with no place that is uploaded, issue #5771), and this device's own
+  /// (or from before origin tracking).
   ///
   /// A row another device imported is that device's to upload: this one
   /// cannot read its path, so enqueueing it only manufactures a "source
   /// unavailable" failure. Rows from before origin tracking carry no id and
   /// keep today's verdict.
   Expression<bool> _uploadEligible(String thisDevice) =>
-      isLinkedToLogbook(_db.media) &
+      _keptInCloudCopies &
       (_db.media.originDeviceId.isNull() |
           _db.media.originDeviceId.equals(thisDevice)) &
       // Photos from any uploadable source.
@@ -3385,21 +3469,33 @@ class MediaRepository {
   /// video branch a local video could never be uploaded after the fact and
   /// would show a permanent not-backed-up badge.
   ///
-  /// Connector videos are thumb-only (no original in the store by design),
-  /// so the thumb stamp completes them. They never get remoteUploadedAt:
-  /// judging them by it would re-enqueue them on every backfill forever.
+  /// Connector videos and connector rows of any non-Lightroom account
+  /// (Immich, even a removed one) are thumb-only, so the thumb stamp
+  /// completes them. They never get remoteUploadedAt: judging them by it
+  /// would re-enqueue them on every backfill. SQL twin of isThumbOnlyMedia.
   ///
   /// With [storeId], only stamps made in that store, or naming no store,
   /// count: the same view as stampsInStore.
   Expression<bool> _uploadDone(String? storeId) {
+    final m = _db.media;
+    final accounts = _db.connectedAccounts;
+    final lightroomAccounts = _db.selectOnly(accounts)
+      ..addColumns([accounts.id])
+      ..where(accounts.kind.equals(AccountKind.adobeLightroom.name));
+    // isNotNull first: NOT IN on a NULL id is NULL, not false, and a NULL
+    // here would drop legacy rows (no account id) from both branches below.
+    final thumbOnly =
+        m.sourceType.equals('serviceConnector') &
+        (m.fileType.equals('video') |
+            (m.connectorAccountId.isNotNull() &
+                m.connectorAccountId.isNotInQuery(lightroomAccounts)));
     final stamped =
-        ((_db.media.fileType.equals('photo') |
-                _db.media.sourceType.isIn(['platformGallery', 'localFile'])) &
-            (_db.media.remoteUploadedAt.isNotNull() |
-                _db.media.remoteCompressedUploadedAt.isNotNull())) |
-        (_db.media.fileType.equals('video') &
-            _db.media.sourceType.equals('serviceConnector') &
-            _db.media.remoteThumbUploadedAt.isNotNull());
+        (thumbOnly.not() &
+            (m.fileType.equals('photo') |
+                m.sourceType.isIn(['platformGallery', 'localFile'])) &
+            (m.remoteUploadedAt.isNotNull() |
+                m.remoteCompressedUploadedAt.isNotNull())) |
+        (thumbOnly & m.remoteThumbUploadedAt.isNotNull());
     if (storeId == null) return stamped;
     return stamped &
         (_db.media.remoteStoreId.isNull() |

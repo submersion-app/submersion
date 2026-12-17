@@ -1,12 +1,13 @@
-import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
-import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// What an unlink actually did, so the caller can report it.
 ///
@@ -146,17 +147,22 @@ class MediaUnlinkService {
   final Future<void> Function(List<String> ids)? deleteMediaHeld;
   final Future<void> Function()? drainDeletes;
 
-  Future<UnlinkOutcome> unlinkFromDive(List<String> mediaIds) async {
+  /// Removes [mediaIds] from dive [diveId] (issue #5272: a photo can be on
+  /// several records, and only this one's link goes).
+  Future<UnlinkOutcome> unlinkFromDive(
+    List<String> mediaIds, {
+    required String diveId,
+  }) async {
     if (mediaIds.isEmpty) {
       return const UnlinkOutcome(deleted: 0, keptLinked: 0);
     }
-    final split = await repository.partitionForDiveUnlink(mediaIds);
+    final split = await repository.partitionForDiveUnlink(mediaIds, diveId);
 
     // Kept first: it is the non-destructive half, so if the delete throws,
     // the site's media has already been correctly detached rather than left
     // pointing at a dive the user meant to leave.
     if (split.keptIds.isNotEmpty) {
-      await repository.unlinkFromDive(split.keptIds);
+      await repository.unlinkFromDive(split.keptIds, diveId);
     }
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
@@ -176,9 +182,12 @@ class MediaUnlinkService {
   /// Scoped to the rows this unlink would DELETE, not everything selected: a
   /// site-linked row survives, so its caption and favorite survive with it,
   /// and warning about them would be false.
-  Future<Set<String>> idsWithUserMetadataAtRisk(List<String> mediaIds) async {
+  Future<Set<String>> idsWithUserMetadataAtRisk(
+    List<String> mediaIds, {
+    required String diveId,
+  }) async {
     if (mediaIds.isEmpty) return {};
-    final split = await repository.partitionForDiveUnlink(mediaIds);
+    final split = await repository.partitionForDiveUnlink(mediaIds, diveId);
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }
@@ -186,13 +195,16 @@ class MediaUnlinkService {
   /// The site-scoped twin of [unlinkFromDive]: rows a dive still references
   /// keep their row with the site link cleared, everything else leaves the
   /// library through the same destructive path.
-  Future<SiteUnlinkOutcome> unlinkFromSite(List<String> mediaIds) async {
+  Future<SiteUnlinkOutcome> unlinkFromSite(
+    List<String> mediaIds, {
+    required String siteId,
+  }) async {
     if (mediaIds.isEmpty) {
       return const SiteUnlinkOutcome(deleted: 0, keptLinked: 0);
     }
-    final split = await repository.partitionForSiteUnlink(mediaIds);
+    final split = await repository.partitionForSiteUnlink(mediaIds, siteId);
     if (split.keptIds.isNotEmpty) {
-      await repository.unlinkFromSite(split.keptIds);
+      await repository.unlinkFromSite(split.keptIds, siteId);
     }
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
@@ -207,12 +219,31 @@ class MediaUnlinkService {
   /// The trip twin of [unlinkFromSite] (issue #1746): rows a dive, site or
   /// gear item still links keep their row with the trip cleared, the rest
   /// leave the library through the same destructive path.
-  Future<void> unlinkFromTrip(List<String> mediaIds) async {
+  Future<void> unlinkFromTrip(
+    List<String> mediaIds, {
+    required String tripId,
+  }) async {
     if (mediaIds.isEmpty) return;
-    final db = DatabaseService.instance.database;
-    final split = await partitionForTripUnlink(db, mediaIds);
+    final owner = MediaOwnerRef(MediaOwnerKind.trip, tripId);
+    final linked = await repository.partitionForOwnerUnlink(mediaIds, owner);
+    // A photo the diver kept in the library (issue #5122) stays too, with
+    // no place, as the trip unlink always kept it.
+    final retained = {
+      for (final item in await repository.getMediaByIds(linked.deletable))
+        if (item.retainInLibrary) item.id,
+    };
+    final split = (
+      keptIds: [...linked.keptIds, ...retained],
+      deletable: [
+        for (final id in linked.deletable)
+          if (!retained.contains(id)) id,
+      ],
+    );
     if (split.keptIds.isNotEmpty) {
-      await unlinkMediaFromTrip(db, SyncRepository(), split.keptIds);
+      final links = MediaOwnerLinkRepository();
+      for (final id in split.keptIds) {
+        await links.unlink(id, owner);
+      }
     }
     if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
     await _clearCovers(mediaIds);
@@ -222,21 +253,60 @@ class MediaUnlinkService {
   /// [mediaIds] leaves its home on the trip, a dive photo its dive
   /// ([unlinkFromDive]) and a photo on the trip itself the trip
   /// ([unlinkFromTrip]).
-  Future<void> unlinkFromTripPhotos(List<String> mediaIds) async {
+  ///
+  /// A dive photo leaves each of the trip's dives (its side trips'
+  /// included) it is on, never a dive of another trip.
+  Future<void> unlinkFromTripPhotos(
+    List<String> mediaIds, {
+    required String tripId,
+  }) async {
     if (mediaIds.isEmpty) return;
-    final rows = [
-      for (final id in mediaIds) ?await repository.getMediaById(id),
+    final tripDiveIds = await _tripDiveIds(tripId);
+    for (final (diveId, ids) in await _tripPhotoDives(mediaIds, tripDiveIds)) {
+      await unlinkFromDive(ids, diveId: diveId);
+    }
+    final onTrip = await _onTripItself(mediaIds, tripId);
+    if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip, tripId: tripId);
+  }
+
+  /// The dives of [tripId] and of its side trips (issue #3658).
+  Future<Set<String>> _tripDiveIds(String tripId) async {
+    final rows = await DatabaseService.instance.database
+        .customSelect(
+          'SELECT id FROM dives WHERE trip_id = ? OR trip_id IN '
+          '(SELECT id FROM trips WHERE parent_trip_id = ?)',
+          variables: [Variable.withString(tripId), Variable.withString(tripId)],
+        )
+        .get();
+    return {for (final r in rows) r.read<String>('id')};
+  }
+
+  /// [mediaIds] grouped by each of [tripDiveIds] they are on.
+  Future<List<(String, List<String>)>> _tripPhotoDives(
+    List<String> mediaIds,
+    Set<String> tripDiveIds,
+  ) async {
+    final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
+    final byDive = <String, List<String>>{};
+    for (final id in mediaIds) {
+      for (final dive in owners[id]?.idsOf(MediaOwnerKind.dive) ?? const []) {
+        if (tripDiveIds.contains(dive)) (byDive[dive] ??= []).add(id);
+      }
+    }
+    return [for (final e in byDive.entries) (e.key, e.value)];
+  }
+
+  /// Of [mediaIds], those on trip [tripId] itself.
+  Future<List<String>> _onTripItself(
+    List<String> mediaIds,
+    String tripId,
+  ) async {
+    final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
+    final owner = MediaOwnerRef(MediaOwnerKind.trip, tripId);
+    return [
+      for (final id in mediaIds)
+        if (owners[id]?.has(owner) ?? false) id,
     ];
-    final onTrip = [
-      for (final r in rows)
-        if (r.diveId == null && r.tripId != null) r.id,
-    ];
-    final onDive = [
-      for (final r in rows)
-        if (r.diveId != null) r.id,
-    ];
-    if (onDive.isNotEmpty) await unlinkFromDive(onDive);
-    if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip);
   }
 
   /// [idsWithUserMetadataAtRisk] for the trip viewer's Unlink
@@ -244,28 +314,21 @@ class MediaUnlinkService {
   /// or a trip photo the trip unlink would delete, with details saved only
   /// in Submersion.
   Future<Set<String>> idsWithUserMetadataAtRiskForTripPhotos(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    required String tripId,
+  }) async {
     if (mediaIds.isEmpty) return {};
-    final rows = [
-      for (final id in mediaIds) ?await repository.getMediaById(id),
-    ];
-    final onDive = [
-      for (final r in rows)
-        if (r.diveId != null) r.id,
-    ];
-    final onTrip = [
-      for (final r in rows)
-        if (r.diveId == null && r.tripId != null) r.id,
-    ];
+    final tripDiveIds = await _tripDiveIds(tripId);
+    // A photo is at risk when it is on nothing outside this trip.
+    final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
     final deletable = [
-      if (onDive.isNotEmpty)
-        ...(await repository.partitionForDiveUnlink(onDive)).deletable,
-      if (onTrip.isNotEmpty)
-        ...(await partitionForTripUnlink(
-          DatabaseService.instance.database,
-          onTrip,
-        )).deletable,
+      for (final id in mediaIds)
+        if ((owners[id] ?? MediaOwners.none).refs.every(
+          (r) =>
+              (r.kind == MediaOwnerKind.dive && tripDiveIds.contains(r.id)) ||
+              (r.kind == MediaOwnerKind.trip && r.id == tripId),
+        ))
+          id,
     ];
     if (deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(deletable);
@@ -279,7 +342,7 @@ class MediaUnlinkService {
   /// With [centerId], a row another center has taken since is left alone.
   Future<DiveCenterUnlinkOutcome> unlinkFromDiveCenter(
     List<String> mediaIds, {
-    String? centerId,
+    required String centerId,
   }) async {
     if (mediaIds.isEmpty) {
       return const DiveCenterUnlinkOutcome(deleted: 0, keptLinked: 0);
@@ -287,7 +350,7 @@ class MediaUnlinkService {
     final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
         .partitionForDiveCenterUnlink(mediaIds, centerId: centerId);
     if (split.keptIds.isNotEmpty) {
-      await repository.unlinkFromDiveCenter(split.keptIds);
+      await repository.unlinkFromDiveCenter(split.keptIds, centerId);
     }
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
@@ -335,13 +398,19 @@ class MediaUnlinkService {
   /// The Media screen's Gear tab Remove: [unlinkFromEquipment] as one
   /// labelled entry in History (issue #4527), written in one transaction so
   /// a delete that fails leaves no photo half removed.
-  Future<EquipmentUnlinkOutcome> removeGearPhotos(List<String> mediaIds) async {
+  Future<EquipmentUnlinkOutcome> removeGearPhotos(
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) async {
     if (mediaIds.isEmpty) {
       return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
     }
     final db = DatabaseService.instance.databaseOrNull;
-    Future<EquipmentUnlinkOutcome> work() =>
-        _unlinkFromEquipment(mediaIds, deleteMediaHeld ?? deleteMedia);
+    Future<EquipmentUnlinkOutcome> work() => _unlinkFromEquipment(
+      mediaIds,
+      equipmentId,
+      deleteMediaHeld ?? deleteMedia,
+    );
     final outcome = await ChangeLogScope.bulk(
       db,
       label: ChangeLogLabels.removeGearPhotos,
@@ -365,19 +434,40 @@ class MediaUnlinkService {
   /// The equipment twin of [unlinkFromSite]: rows a dive or site still
   /// references keep their row with the equipment link cleared, everything
   /// else leaves the library through the same destructive path.
-  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(List<String> mediaIds) =>
-      _unlinkFromEquipment(mediaIds, deleteMedia);
+  ///
+  /// With no [equipmentId] (the Gear gallery, a check-in's photos), each
+  /// photo leaves every gear item it is on.
+  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) => _unlinkFromEquipment(mediaIds, equipmentId, deleteMedia);
 
   Future<EquipmentUnlinkOutcome> _unlinkFromEquipment(
     List<String> mediaIds,
+    String? equipmentId,
     Future<void> Function(List<String> ids) delete,
   ) async {
     if (mediaIds.isEmpty) {
       return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
     }
-    final split = await repository.partitionForEquipmentUnlink(mediaIds);
-    if (split.keptIds.isNotEmpty) {
-      await repository.unlinkFromEquipment(split.keptIds);
+    final owners = await MediaOwnerLinkRepository().ownersOfMany(mediaIds);
+    List<String> gearOf(String id) => equipmentId != null
+        ? [equipmentId]
+        : (owners[id] ?? MediaOwners.none).idsOf(MediaOwnerKind.equipment);
+    final keptIds = <String>[];
+    final deletable = <String>[];
+    for (final id in mediaIds.toSet()) {
+      var rest = owners[id] ?? MediaOwners.none;
+      for (final gear in gearOf(id)) {
+        rest = rest.removing(MediaOwnerRef(MediaOwnerKind.equipment, gear));
+      }
+      (rest.isNotEmpty ? keptIds : deletable).add(id);
+    }
+    final split = (deletable: deletable, keptIds: keptIds);
+    for (final id in split.keptIds) {
+      for (final gear in gearOf(id)) {
+        await repository.unlinkFromEquipment([id], gear);
+      }
     }
     if (split.deletable.isNotEmpty) {
       await delete(split.deletable);
@@ -393,10 +483,11 @@ class MediaUnlinkService {
   /// [idsWithUserMetadataAtRisk] for the site path: only rows the site
   /// unlink would delete can lose the details saved only in Submersion.
   Future<Set<String>> idsWithUserMetadataAtRiskForSite(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    required String siteId,
+  }) async {
     if (mediaIds.isEmpty) return {};
-    final split = await repository.partitionForSiteUnlink(mediaIds);
+    final split = await repository.partitionForSiteUnlink(mediaIds, siteId);
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }
@@ -405,11 +496,12 @@ class MediaUnlinkService {
   /// only rows the center unlink would delete can lose the details saved
   /// only in Submersion.
   Future<Set<String>> idsWithUserMetadataAtRiskForDiveCenter(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    required String centerId,
+  }) async {
     if (mediaIds.isEmpty) return {};
     final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
-        .partitionForDiveCenterUnlink(mediaIds);
+        .partitionForDiveCenterUnlink(mediaIds, centerId: centerId);
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }

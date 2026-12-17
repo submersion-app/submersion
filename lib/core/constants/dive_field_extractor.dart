@@ -1,11 +1,15 @@
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_participant_names.dart';
+import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Extension providing raw value extraction from [Dive] and [DiveSummary]
 /// entities for each [DiveField].
@@ -23,6 +27,9 @@ extension DiveFieldExtractor on DiveField {
   /// (`diveTypeLabel` in `dive_log/presentation/formatters/`) so the column
   /// honors the active locale (issue #643). Omitting it keeps the English slug
   /// capitalization, which is what locale-independent consumers want.
+  /// [l10n] names [DiveField.primaryGas] and [DiveField.diluentGas] in the
+  /// app language (issue #5744); on-screen callers pass it, and without it
+  /// a gas keeps its English [GasMix.name].
   /// [gasModel] selects the equation of state behind the RMV and gas consumed
   /// values and is ignored for every other field. Defaults to [GasModel.real]
   /// to match the AppSettings default (issue #828).
@@ -30,7 +37,13 @@ extension DiveFieldExtractor on DiveField {
     Dive dive, {
     GasModel gasModel = GasModel.real,
     String Function(String id)? diveTypeLabel,
+    AppLocalizations? l10n,
   }) {
+    String? gasName(GasMix? mix) => mix == null
+        ? null
+        : l10n == null
+        ? mix.name
+        : mix.localizedName(l10n);
     switch (this) {
       case DiveField.diveNumber:
         return dive.diveNumber;
@@ -84,6 +97,13 @@ extension DiveFieldExtractor on DiveField {
         return dive.cloudCover?.displayName;
       case DiveField.precipitation:
         return dive.precipitation?.displayName;
+      case DiveField.weatherConditions:
+        return dive.weatherConditions.isEmpty
+            ? null
+            : [
+                for (final c in WeatherCondition.values)
+                  if (dive.weatherConditions.contains(c)) c.displayName,
+              ].join(', ');
       case DiveField.humidity:
         return dive.humidity;
       case DiveField.weatherDescription:
@@ -93,9 +113,9 @@ extension DiveFieldExtractor on DiveField {
       // The gas columns read the first breathing cylinder: a suit inflation
       // bottle listed first is not the gas the dive was on (issue #4243).
       case DiveField.primaryGas:
-        return dive.breathingTanks.firstOrNull?.gasMix.name;
+        return gasName(dive.breathingTanks.firstOrNull?.gasMix);
       case DiveField.diluentGas:
-        return dive.diluentGas?.name;
+        return gasName(dive.diluentGas);
       case DiveField.tankCount:
         return dive.tanks.length;
       case DiveField.startPressure:
@@ -168,6 +188,8 @@ extension DiveFieldExtractor on DiveField {
         return dive.scrubber?.type;
       case DiveField.scrubberDuration:
         return dive.scrubber?.ratedMinutes;
+      case DiveField.exposureProtection:
+        return dive.effectiveExposureProtection?.displayName;
       case DiveField.notes:
         return dive.notes.isNotEmpty ? markdownToPlainText(dive.notes) : null;
       case DiveField.tags:

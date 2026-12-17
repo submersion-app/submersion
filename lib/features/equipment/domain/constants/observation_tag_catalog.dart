@@ -38,6 +38,7 @@ List<ObservationTag> observationTagsFor(EquipmentType type) {
     EquipmentType.baselayer ||
     EquipmentType.rashGuard ||
     EquipmentType.vest ||
+    EquipmentType.shorts ||
     EquipmentType.hood ||
     EquipmentType.gloves ||
     EquipmentType.boots ||

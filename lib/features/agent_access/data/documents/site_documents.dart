@@ -22,6 +22,8 @@ Map<String, Object?> siteDocument(DiveSite s) => {
   'difficulty': s.difficulty?.name,
   'water_type': s.waterType?.name,
   'country': s.country,
+  // Derived from `country` on write (issue #4426); read only.
+  'country_code': s.countryCode,
   'region': s.region,
   'city': s.city,
   'island': s.island,

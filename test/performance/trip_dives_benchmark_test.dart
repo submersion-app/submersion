@@ -216,10 +216,12 @@ Future<void> _createTrip(AppDatabase db, String tripId, int diveCount) async {
         TripsCompanion.insert(
           id: tripId,
           name: 'Bench',
-          startDate: start.millisecondsSinceEpoch,
-          endDate: start
-              .add(Duration(days: diveCount ~/ 4 + 1))
-              .millisecondsSinceEpoch,
+          startDate: Value(start.millisecondsSinceEpoch),
+          endDate: Value(
+            start
+                .add(Duration(days: diveCount ~/ 4 + 1))
+                .millisecondsSinceEpoch,
+          ),
           createdAt: now,
           updatedAt: now,
         ),

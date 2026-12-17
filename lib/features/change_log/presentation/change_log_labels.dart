@@ -67,6 +67,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.libraryReplaced => l.changeLog_label_libraryReplaced,
       ChangeLogLabels.libraryRestored => l.changeLog_label_libraryRestored,
       ChangeLogLabels.reparse => l.changeLog_label_reparse,
+      ChangeLogLabels.resync => l.changeLog_label_resync,
       ChangeLogLabels.splitDive => l.changeLog_label_splitDive,
       ChangeLogLabels.gearTransfer => l.changeLog_label_gearTransfer,
       ChangeLogLabels.mediaRepair => l.changeLog_label_mediaRepair,
@@ -75,6 +76,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.gearFileConversion =>
         l.changeLog_label_gearFileConversion,
       ChangeLogLabels.galleryBackfill => l.changeLog_label_galleryBackfill,
+      ChangeLogLabels.connectorPoll => l.changeLog_label_connectorPoll,
       ChangeLogLabels.mediaCleanup => l.changeLog_label_mediaCleanup,
       ChangeLogLabels.accountMigration => l.changeLog_label_accountMigration,
       ChangeLogLabels.tableEditor => l.changeLog_label_tableEditor,
@@ -87,6 +89,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.moveMedia => l.changeLog_label_moveMedia,
       ChangeLogLabels.unlinkMedia => l.changeLog_label_unlinkMedia,
       ChangeLogLabels.removeGearPhotos => l.changeLog_label_removeGearPhotos,
+      ChangeLogLabels.visibilityReRate => l.changeLog_label_visibilityReRate,
       _ => label,
     };
 
@@ -182,6 +185,7 @@ String _photoChangeName(AppLocalizations l, String id) => switch (id) {
   photoDetailsCardId => l.media_editCard_details,
   photoTagsCardId => l.media_info_tags,
   photoGearCardId => l.media_info_gear,
+  photoOwnersCardId => l.media_info_attachedTo,
   photoFileCardId => l.media_info_fileSection,
   photoUnlinkCardId => l.media_editCard_unlink,
   _ => id,

@@ -114,10 +114,8 @@ void main() {
     late Trip inProgressTrip;
     late Trip pastTrip;
 
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      prefs = await SharedPreferences.getInstance();
-
+    /// The three trips, dated from [clock]'s today.
+    void makeTrips() {
       final now = clock.now();
       upcomingTrip = Trip(
         id: 'trip-upcoming',
@@ -143,6 +141,12 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
+    }
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      makeTrips();
     });
 
     List<Override> baseOverrides(
@@ -333,20 +337,26 @@ void main() {
       testWidgets('${mode.name}: upcoming rows carry the stripe, past rows '
           'do not', (tester) async {
         await setMobileSize(tester);
-        final trips = [
-          TripWithStats(trip: upcomingTrip),
-          TripWithStats(trip: inProgressTrip),
-          TripWithStats(trip: pastTrip),
-        ];
+        // A fixed today: from the real one, a range that crosses into the
+        // next year carries the year and, in the test font's square glyphs,
+        // overflows the compact row's 400px on some days and not others.
+        await withClock(Clock.fixed(DateTime(2026, 10, 9, 12)), () async {
+          makeTrips();
+          final trips = [
+            TripWithStats(trip: upcomingTrip),
+            TripWithStats(trip: inProgressTrip),
+            TripWithStats(trip: pastTrip),
+          ];
 
-        await tester.pumpWidget(
-          _buildTestWidget(overrides: baseOverrides(trips, mode: mode)),
-        );
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(
+            _buildTestWidget(overrides: baseOverrides(trips, mode: mode)),
+          );
+          await tester.pumpAndSettle();
 
-        expect(stripeInRowOf('Cozumel'), findsOneWidget);
-        expect(stripeInRowOf('Bonaire'), findsOneWidget);
-        expect(stripeInRowOf('Truk Lagoon'), findsNothing);
+          expect(stripeInRowOf('Cozumel'), findsOneWidget);
+          expect(stripeInRowOf('Bonaire'), findsOneWidget);
+          expect(stripeInRowOf('Truk Lagoon'), findsNothing);
+        });
       });
     }
 

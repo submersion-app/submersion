@@ -33,6 +33,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/dashboard_gri
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_row.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -159,6 +160,7 @@ class DashboardPage extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -213,11 +215,13 @@ class DashboardPage extends ConsumerWidget {
                       child: SpeciesBatchProgressCard(margin: _cardMargin),
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
+                      // Keep home-indicator clearance inside the scrolling
+                      // content without shortening the viewport.
+                      padding: EdgeInsets.fromLTRB(
                         Spacing.s12,
                         0,
                         Spacing.s12,
-                        Spacing.s12,
+                        Spacing.s12 + MediaQuery.paddingOf(context).bottom,
                       ),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
@@ -233,13 +237,17 @@ class DashboardPage extends ConsumerWidget {
                                   rows.isEmpty ||
                                   rows.first.panels.first !=
                                       HomePanelType.keyNumbers,
+                              // A row like the others, so it closes up
+                              // under its buttons (issue #5818).
                               leading: noDives
-                                  ? SizedBox(
-                                      height: homeRowHeight(
+                                  ? HomePanelRow(
+                                      flexes: const [1],
+                                      gap: 0,
+                                      maxHeight: homeRowHeight(
                                         HomePanelHeight.medium,
                                         context,
                                       ),
-                                      child: const FirstDivePanel(),
+                                      children: const [FirstDivePanel()],
                                     )
                                   : null,
                             ),

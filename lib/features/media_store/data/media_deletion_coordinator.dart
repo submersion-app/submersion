@@ -1,4 +1,5 @@
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -70,6 +71,14 @@ class MediaDeletionCoordinator {
     undoable: holdRemoteDelete,
   );
 
+  /// [deleteMultipleMedia] for ids chosen earlier (the orphan sweep): every
+  /// id [spared] returns, read inside the delete's own transaction (see
+  /// [MediaRepository.deleteMultipleMediaSparing]), survives.
+  Future<void> deleteMultipleMediaSparing(
+    List<String> ids, {
+    required Future<Set<String>> Function() spared,
+  }) => _delete(ids, const <String, MediaItem>{}, spared: spared);
+
   /// Lets the worker take the intents a held delete queued.
   Future<void> drainHeldDeletes() => _kick('held media delete');
 
@@ -90,7 +99,7 @@ class MediaDeletionCoordinator {
   /// the rows back first turns them into no-ops (issue #2718).
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) => _delete(
     [for (final item in items) item.id],
@@ -142,11 +151,13 @@ class MediaDeletionCoordinator {
 
   /// [known] short-circuits the per-id read for callers that already hold
   /// the row; ids absent from it are read back as before. [undoable] is
-  /// handed to the cache purge.
+  /// handed to the cache purge. A caller passes [keepIf] or [spared], not
+  /// both.
   Future<void> _delete(
     List<String> ids,
     Map<String, MediaItem> known, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
+    Future<Set<String>> Function()? spared,
     bool kick = true,
     bool undoable = false,
   }) async {
@@ -174,13 +185,20 @@ class MediaDeletionCoordinator {
       }
     }
     var purged = doomed;
-    if (keepIf != null) {
-      // Only what the transaction removed: a row [keepIf] kept is still in
-      // the library, and keeps its cached copies.
-      final deleted = (await _mediaRepository.deleteMultipleMedia(
-        ids,
-        keepIf: keepIf,
-      )).toSet();
+    if (keepIf != null || spared != null) {
+      // Only what the transaction removed: a row [keepIf] or [spared] kept
+      // is still in the library, and keeps its cached copies.
+      final deleted =
+          (spared == null
+                  ? await _mediaRepository.deleteMultipleMedia(
+                      ids,
+                      keepIf: keepIf,
+                    )
+                  : await _mediaRepository.deleteMultipleMediaSparing(
+                      ids,
+                      spared: spared,
+                    ))
+              .toSet();
       purged = [
         for (final item in doomed)
           if (deleted.contains(item.id)) item,

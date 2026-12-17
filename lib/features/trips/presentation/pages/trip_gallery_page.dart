@@ -79,7 +79,8 @@ class TripGalleryPage extends ConsumerWidget {
                 session,
               ),
             ),
-          if (session != null)
+          // Photos are found by the trip's dates (issue #5287).
+          if (session != null && session.working.hasDates)
             IconButton(
               icon: const Icon(Icons.photo_camera),
               tooltip: context.l10n.trips_gallery_tooltip_scan,

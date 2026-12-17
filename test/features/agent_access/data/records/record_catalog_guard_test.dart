@@ -24,9 +24,12 @@ const _linkTables = {
   'dive_diver_roles',
   'dive_equipment',
   'dive_tags',
+  'document_owner_links',
   'document_tags',
   'equipment_tags',
   'media_equipment',
+  // Issue #5272: read as a media item's owners[].
+  'media_owner_links',
   'media_people',
   'media_species',
   'media_tags',

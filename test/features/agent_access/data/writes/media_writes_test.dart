@@ -13,6 +13,7 @@ import 'package:submersion/features/media_store/data/media_transfer_queue_reposi
 import '../../../../helpers/test_database.dart';
 import '../records/record_harness.dart';
 import 'child_write_harness.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 /// A photo's edits, as the media viewer makes them: its moment on the dive,
 /// the dive it is on, who and what is in it, its colour, and its delete.
@@ -29,7 +30,7 @@ void main() {
           takenAt: const Value(kSeedTime),
           createdAt: kSeedTime,
           updatedAt: kSeedTime,
-          diveId: Value(dive),
+          legacyDiveId: Value(dive),
         ),
       );
 
@@ -206,8 +207,11 @@ void main() {
       [for (final l in linked) (l.mediaId, l.equipmentId)],
       [('m1', 'e1')],
     );
-    final media = await db.select(db.media).get();
-    expect(media.single.equipmentId, isNull, reason: 'not a gear photo');
+    expect(
+      await mediaOwner(db, 'm1', 'equipment_id'),
+      isNull,
+      reason: 'not a gear photo',
+    );
 
     await h.run([
       {
@@ -361,7 +365,7 @@ void main() {
             takenAt: const Value(kSeedTime),
             createdAt: kSeedTime,
             updatedAt: kSeedTime,
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
           ),
         );
 

@@ -457,7 +457,7 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                       child: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _currencyController,
                         builder: (context, value, _) {
-                          final symbol = currencySymbol(value.text);
+                          final symbol = moneySymbol(value.text);
                           return TextFormField(
                             key: const Key('service-record-cost'),
                             controller: _costController,

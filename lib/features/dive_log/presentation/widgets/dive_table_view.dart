@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -84,6 +85,7 @@ class DiveTableView extends ConsumerWidget {
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
         surfaceIntervals: intervals,
+        l10n: context.l10n,
       ),
       config: config.toEntityConfig(),
       units: units,

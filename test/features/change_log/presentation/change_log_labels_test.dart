@@ -252,6 +252,13 @@ void main() {
       );
     });
 
+    test('a photo sitting names the records it is attached to (#5272)', () {
+      expect(
+        changeLogStoredLabel(l, 'record_edit:media:owners'),
+        'Edited photo: Attached to',
+      );
+    });
+
     test('a photo sitting names its file', () {
       expect(
         changeLogStoredLabel(l, 'record_edit:media:file'),

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
@@ -13,21 +14,23 @@ import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
-/// The photo a diver chose to stand for a site, a dive or a trip (issue
-/// #2023), kept in the record's own `cover_media_id` column.
+/// The photo or video a diver chose to stand for a site, a dive or a trip
+/// (issue #2023), kept in the record's own `cover_media_id` column.
 ///
 /// The column is a soft reference with no foreign key. One rule per owner
-/// says which photos may stand for it, and both the writer and every reader
-/// apply it, so what is saved is what is shown:
+/// says which photos and videos may stand for it, and both the writer and
+/// every reader apply it, so what is saved is what is shown:
 ///
-/// - a site: a photo attached to the site, or a photo of a dive at it;
-/// - a dive: one of its own photos;
-/// - a trip: a photo on the trip itself, or a photo of one of its dives,
-///   counting its valid side trips as the trip pages do (issue #3658).
+/// - a site: one attached to the site, or one of a dive at it;
+/// - a dive: one of its own;
+/// - a trip: one on the trip itself, or one of its dives, counting its
+///   valid side trips as the trip pages do (issue #3658).
 ///
-/// Only photos qualify, never a video or a document. A cover that no longer
-/// passes (its row gone, its dive moved to another site or trip) reads as
-/// no cover; nothing is written on read, so it comes back if the dive does.
+/// Photos and videos qualify (a video stands for the record through its
+/// poster frame: most dive media is video, issue #5767), never a document
+/// or a signature. A cover that no longer passes (its row gone, its dive
+/// moved to another site or trip) reads as no cover; nothing is written on
+/// read, so it comes back if the dive does.
 ///
 /// A reader that names a viewer (a profile) also gets only what the site
 /// and trip pages show that profile: on a trip, its own dives' photos, and
@@ -44,6 +47,15 @@ class CoverPhotoRepository {
 
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
+  /// A photo or a video, as SQL over the media row `m`: everything but a
+  /// document or a signature. Named by what it leaves out, so a photo stored
+  /// under a legacy file_type spelling, which [parseMediaType] reads as a
+  /// photo, still qualifies. The spellings are constants, inlined as
+  /// literals because the rule's parameters are numbered.
+  static final _browsable =
+      'm.file_type NOT IN '
+      "(${kNonBrowsableFileTypes.map((type) => "'$type'").join(', ')})";
+
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or
   /// a column of the owner row. The trip rule names it more than once.
@@ -54,14 +66,19 @@ class CoverPhotoRepository {
         ? ''
         : ' AND ${VisibilityFilter.tripMediaVisibleSql('m', viewer)}';
     final ownDives = viewer == null ? '' : ' AND d.diver_id = $viewer';
-    return "m.file_type = 'photo' AND ${switch (owner) {
+    return "$_browsable AND ${switch (owner) {
       // Every diver's dives at a site, as Site Details shows them.
-      CoverOwner.site => '((m.site_id = $ownerId$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
-      CoverOwner.dive => 'm.dive_id = $ownerId',
-      CoverOwner.trip => '((m.trip_id IN (SELECT $ownerId UNION ALL '
-          '${sideTripIdsSql(ownerId)})$visible) OR m.dive_id IN '
-          '(SELECT d.id FROM dives d WHERE '
+      // Through the owner links (issue #5272).
+      CoverOwner.site => '((${mediaOwnedBySql('m', 'site_id', ownerId)}$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id '
+          'AND d.site_id = $ownerId))',
+      CoverOwner.dive => mediaOwnedBySql('m', 'dive_id', ownerId),
+      CoverOwner.trip => '((EXISTS (SELECT 1 FROM media_owner_links cl WHERE cl.media_id = '
+          'm.id AND cl.trip_id IN (SELECT $ownerId UNION ALL '
+          '${sideTripIdsSql(ownerId)}))$visible) OR EXISTS '
+          '(SELECT 1 FROM media_owner_links cl JOIN dives d '
+          'ON d.id = cl.dive_id WHERE cl.media_id = m.id AND '
           '${tripDivesScopeSql('d', ownerId)}$ownDives))',
     }}";
   }
@@ -73,6 +90,8 @@ class CoverPhotoRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          // The records each photo is on (issue #5272).
+          _db.mediaOwnerLinks,
           _db.dives,
           _db.diveSites,
           _db.trips,
@@ -82,8 +101,8 @@ class CoverPhotoRepository {
       )
       .debounce(MediaRepository.changeTickDebounce);
 
-  /// The photo [mediaId] when it may stand for [ownerId], else null (also
-  /// for a null id). With [viewerId], as that profile sees it.
+  /// The photo or video [mediaId] when it may stand for [ownerId], else
+  /// null (also for a null id). With [viewerId], as that profile sees it.
   Future<MediaItem?> coverFor(
     CoverOwner owner,
     String ownerId,
@@ -100,7 +119,7 @@ class CoverPhotoRepository {
             Variable(ownerId),
             if (viewerId != null) Variable(viewerId),
           ],
-          readsFrom: {_db.media, _db.dives, _db.trips},
+          readsFrom: {_db.media, _db.mediaOwnerLinks, _db.dives, _db.trips},
         )
         .get();
     if (rows.isEmpty) return null;
@@ -110,7 +129,7 @@ class CoverPhotoRepository {
     return row == null ? null : mediaItemFromRow(row);
   }
 
-  /// Every photo that may stand for [ownerId], newest first. With
+  /// Every photo and video that may stand for [ownerId], newest first. With
   /// [viewerId], only those that profile sees.
   Future<List<MediaItem>> candidates(
     CoverOwner owner,
@@ -131,7 +150,12 @@ class CoverPhotoRepository {
                   Variable(ownerId),
                   if (viewerId != null) Variable(viewerId),
                 ],
-                readsFrom: {_db.media, _db.dives, _db.trips},
+                readsFrom: {
+                  _db.media,
+                  _db.mediaOwnerLinks,
+                  _db.dives,
+                  _db.trips,
+                },
               )
               .get())
         row.read<String>('id'),
@@ -165,7 +189,13 @@ class CoverPhotoRepository {
           'FROM ${owner.table} o JOIN media m ON m.id = o.cover_media_id '
           'WHERE $rule',
           variables: [if (viewerId != null) Variable(viewerId)],
-          readsFrom: {_db.media, _db.dives, _db.diveSites, _db.trips},
+          readsFrom: {
+            _db.media,
+            _db.mediaOwnerLinks,
+            _db.dives,
+            _db.diveSites,
+            _db.trips,
+          },
         )
         .get();
     return {

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/domain/services/trip_gallery_groups.dart';
 
@@ -129,6 +130,18 @@ void main() {
       ],
     );
     expect(groups.map(describe), ['4-12:a,b']);
+  });
+
+  // Issue #5272: a photo can be on a dive off the trip and one on it.
+  test('a photo first on a dive off the trip shows under its trip dive', () {
+    final both = item('both', DateTime.utc(2026, 4, 12, 14, 10)).copyWith(
+      owners: const MediaOwners([
+        MediaOwnerRef(MediaOwnerKind.dive, 'elsewhere'),
+        MediaOwnerRef(MediaOwnerKind.dive, 'd2'),
+      ]),
+    );
+    final groups = buildTripGalleryGroups(dives: [dive1, dive2], items: [both]);
+    expect(groups.map(describe), ['d2:both']);
   });
 
   test('an empty trip is no groups', () {

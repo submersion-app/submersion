@@ -169,7 +169,8 @@ final homeTripChecklistProvider =
           ]..sort((a, b) {
             final aRunning = a.containsDate(now);
             if (aRunning != b.containsDate(now)) return aRunning ? -1 : 1;
-            return a.startDate.compareTo(b.startDate);
+            // Both dated: only a trip with dates is running or ahead.
+            return a.startDate!.compareTo(b.startDate!);
           });
       if (ranked.isEmpty) return null;
 

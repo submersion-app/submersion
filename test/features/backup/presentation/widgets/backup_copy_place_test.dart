@@ -89,13 +89,14 @@ void main() {
 
     test('a kind that holds no backups has no place', () {
       expect(place(AccountKind.adobeLightroom), isNull);
+      expect(place(AccountKind.immich), isNull);
     });
 
     test('every locale words every place', () {
       for (final locale in AppLocalizations.supportedLocales) {
         final localized = lookupAppLocalizations(locale);
         for (final kind in AccountKind.values) {
-          if (kind == AccountKind.adobeLightroom) continue;
+          if (kind.isMediaConnector) continue;
           final text = backupCopyPlaceText(
             localized,
             kind,

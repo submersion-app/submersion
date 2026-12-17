@@ -27,6 +27,8 @@ class SpeciesGalleryRepository {
         db.mediaIdentifications,
         db.mediaSpecies,
         db.media,
+        // The records each photo is on (issue #5272).
+        db.mediaOwnerLinks,
         db.mediaIdentificationCrops,
         db.trips,
         db.tripShares,
@@ -97,11 +99,10 @@ class SpeciesGalleryRepository {
       JOIN media_species ms
         ON ms.media_id = sc.media_id AND ms.species_id = sc.species_id
       JOIN media m ON m.id = sc.media_id
-      LEFT JOIN dives d ON d.id = m.dive_id
       WHERE sc.diver_id = ?
         AND sc.identification_id IS NULL
         AND sc.media_id IS NOT NULL
-        AND (m.dive_id IS NULL OR d.diver_id = ?)
+        AND $_onNoDiveOrDivers
         AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}
     ''',
           variables: [
@@ -127,7 +128,7 @@ class SpeciesGalleryRepository {
   }) async {
     final diverClause = diverId == null
         ? ''
-        : 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+        : 'AND $_onNoDiveOrDivers '
               'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}';
     final speciesClause = speciesId == null
         ? ''
@@ -173,8 +174,7 @@ class SpeciesGalleryRepository {
         JOIN media_species ms
           ON ms.media_id = mi.media_id
          AND ms.species_id = mi.decided_species_id
-        LEFT JOIN dives d ON d.id = m.dive_id
-        WHERE mi.decision = 'accepted'
+          WHERE mi.decision = 'accepted'
           AND mi.decided_species_id IS NOT NULL
           $diverClause $speciesClause $confirmedClause $lifeListClause $coverClause
       )
@@ -221,3 +221,11 @@ class SpeciesGalleryRepository {
     );
   }
 }
+
+/// The media row `m` is on no dive, or on a dive of the diver bound to the
+/// `?` (issue #5272: a photo names its dives in owner links).
+const _onNoDiveOrDivers =
+    '(NOT EXISTS (SELECT 1 FROM media_owner_links dl WHERE dl.media_id = m.id '
+    'AND dl.dive_id IS NOT NULL) OR EXISTS (SELECT 1 FROM media_owner_links dl '
+    'JOIN dives dd ON dd.id = dl.dive_id WHERE dl.media_id = m.id '
+    'AND dd.diver_id = ?))';

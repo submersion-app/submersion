@@ -144,7 +144,7 @@ void main() {
     final tick = repository.watchDepthChanges().first;
     final db = DatabaseService.instance.database;
     await (db.update(db.media)..where((m) => m.id.equals('p1'))).write(
-      const MediaCompanion(diveId: Value('d2')),
+      const MediaCompanion(legacyDiveId: Value('d2')),
     );
     await expectLater(tick, completes);
   });

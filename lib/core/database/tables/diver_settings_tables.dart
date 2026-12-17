@@ -162,6 +162,11 @@ class DiverSettings extends Table {
       text().nullable().withDefault(const Constant('al80'))();
   BoolColumn get applyDefaultTankToImports =>
       boolean().withDefault(const Constant(false))();
+
+  /// Whether choosing a cylinder size in the tank editor fills in the
+  /// regulator last used with it (v434, issue #5569). On by default.
+  BoolColumn get suggestRegulatorFromLastDive =>
+      boolean().withDefault(const Constant(true))();
   // Decompression settings
   // The app's default (AppSettings, GF 50/85, the Medium preset). Every
   // insert names its values; this is the fallback for one that does not.

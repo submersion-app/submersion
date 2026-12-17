@@ -12,6 +12,8 @@ import 'package:submersion/features/media/presentation/widgets/media_viewer_tool
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/marine_life_id_off.dart';
 import '../../../../helpers/test_database.dart';
@@ -65,7 +67,14 @@ void main() {
     );
     holdViewerUnlink(
       photoController(tester).session!,
-      viewerUnlinkWriters(scope, container.read),
+      viewerUnlinkWriters(
+        scope,
+        container.read,
+        ownerId: viewerUnlinkOwnerId(
+          scope,
+          photoController(tester).session!.stored.item,
+        ),
+      ),
     );
     await settleViewer(tester);
   }
@@ -76,14 +85,15 @@ void main() {
   }
 
   Future<List<String?>> labels(WidgetTester tester) async {
-    await tester.runAsync(() => ChangeLogRepository().settleAll());
-    final rows = (await tester.runAsync(
+    await databaseCall(tester, () => ChangeLogRepository().settleAll());
+    final rows = await databaseCall(
+      tester,
       () => db
           .customSelect(
             'SELECT label FROM change_log_operations WHERE label IS NOT NULL',
           )
           .get(),
-    ))!;
+    );
     return [for (final r in rows) r.read<String?>('label')];
   }
 
@@ -94,7 +104,7 @@ void main() {
     await hold(tester, ViewerUnlinkScope.dive);
 
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNotNull,
       reason: 'held until Save',
     );
@@ -102,7 +112,7 @@ void main() {
 
     expect(coordinator.deleted, ['p2']);
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNull,
     );
     expect(coordinator.drains, 1, reason: 'the held remote delete is let go');
@@ -117,7 +127,8 @@ void main() {
     await save(tester);
 
     expect(coordinator.deleted, isEmpty, reason: 'the site still uses it');
-    final kept = (await tester.runAsync(
+    final kept = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('ps'),
     ))!;
     expect(kept.diveId, isNull);
@@ -130,7 +141,8 @@ void main() {
     await hold(tester, ViewerUnlinkScope.dive);
     await save(tester);
 
-    final kept = (await tester.runAsync(
+    final kept = (await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('ps'),
     ))!;
     expect(kept.manualElapsedSeconds, 42);
@@ -142,19 +154,21 @@ void main() {
   ) async {
     await openUnlocked(tester);
     await hold(tester, ViewerUnlinkScope.dive);
-    await tester.runAsync(() async {
+    await databaseCall(tester, () async {
       await insertTestDive(
         id: 'd2',
         at: DateTime(2024, 1, 11, 9),
         siteId: 's1',
         diverId: 'me',
       );
-      await db.customStatement(
-        "UPDATE media SET dive_id = 'd2' WHERE id = 'p2'",
+      await MediaOwnerLinkRepository().replaceKind(
+        'p2',
+        MediaOwnerKind.dive,
+        'd2',
       );
     });
     await settleViewer(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
 
     await save(tester);
 
@@ -164,10 +178,10 @@ void main() {
     );
     expect(coordinator.deleted, isEmpty);
     expect(
-      await tester.runAsync(() => MediaRepository().getMediaById('p2')),
+      await databaseCall(tester, () => MediaRepository().getMediaById('p2')),
       isNotNull,
     );
-    expect(await tester.runAsync(() => eventCount(db)), mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
     expect(
       viewerUnlinkHeld(photoController(tester).session),
       isTrue,

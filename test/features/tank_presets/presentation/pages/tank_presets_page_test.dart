@@ -23,6 +23,12 @@ void main() {
     testWidgets('renders built-in presets with imperial volume and pressure', (
       tester,
     ) async {
+      // Tall enough that the list builds every preset it checks below the
+      // default-cylinder switches.
+      tester.view.physicalSize = const Size(1000, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
       final builtInPresets = TankPresets.all
           .map((p) => TankPresetEntity.fromBuiltIn(p))
           .toList();
@@ -486,7 +492,25 @@ void main() {
       );
 
       expect(find.text('My Tank'), findsOneWidget);
-      expect(find.byType(Switch), findsOneWidget); // applyToImports only
+      // Only the two default-cylinder switches: applyToImports and the
+      // regulator suggestion (#5569).
+      expect(find.byType(Switch), findsNWidgets(2));
+    });
+
+    // Issue #5569: the tank editor's regulator suggestion can be turned off.
+    testWidgets('the suggest-regulator switch reflects and sets the setting', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final toggle = find.byKey(const Key('suggest-regulator-switch'));
+
+      expect(find.text('Suggest regulator from last dive'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(mockSettings.state.suggestRegulatorFromLastDive, isFalse);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     });
 
     testWidgets('switching a preset off hides it and on shows it again', (

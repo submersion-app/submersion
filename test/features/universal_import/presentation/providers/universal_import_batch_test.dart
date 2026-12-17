@@ -572,6 +572,78 @@ void main() {
       },
     );
 
+    // A navigation console's files are a route, not dive logs (issue
+    // #5586): the wizard hands them to the route review as a whole, the
+    // way the rest of the app takes them.
+    final consoleDat = List<int>.filled(36 * 4, 0);
+
+    test(
+      'a console bundle ZIP stays whole and is handed off as a route',
+      () async {
+        final zipPath = p.join(tmp.path, '013.zip');
+        await File(zipPath).writeAsBytes(
+          buildZip({
+            '013.DAT': consoleDat,
+            '013.LOC': List<int>.filled(16, 1),
+            '__MACOSX/._013.DAT': [0],
+          }),
+        );
+
+        await notifier.loadFilesFromPaths([zipPath]);
+
+        final state = notifier.state;
+        expect(state.files.single.name, '013.zip');
+        expect(state.detectionResult?.format, ImportFormat.navTrack);
+        expect(state.currentStep, ImportWizardStep.fileSelection);
+        expect(state.fileBytes, isNotNull);
+      },
+    );
+
+    test('a console recording is handed off as a route', () async {
+      final datPath = p.join(tmp.path, '013.DAT');
+      await File(datPath).writeAsBytes(consoleDat);
+
+      await notifier.loadFilesFromPaths([datPath]);
+
+      expect(notifier.state.detectionResult?.format, ImportFormat.navTrack);
+      expect(notifier.state.currentStep, ImportWizardStep.fileSelection);
+    });
+
+    test(
+      'a zip of dive logs that holds a console recording still expands',
+      () async {
+        final zipPath = p.join(tmp.path, 'logs.zip');
+        await File(zipPath).writeAsBytes(
+          buildZip({
+            'x_1.zxu': zxuBytes('20240612093000'),
+            'y_2.zxu': zxuBytes('20240613100000'),
+            '013.DAT': consoleDat,
+          }),
+        );
+
+        await notifier.loadFilesFromPaths([zipPath]);
+
+        // Someone's archive, not a route: its dive logs are imported, and a
+        // recording without its other files is left out like any stray file.
+        final files = notifier.state.files;
+        expect(files, hasLength(2));
+        expect(
+          files.every((f) => f.detection.format == ImportFormat.danDl7),
+          isTrue,
+        );
+      },
+    );
+
+    test('loadFileFromBytes keeps a shared console bundle whole', () async {
+      final bytes = buildZip({'013.DAT': consoleDat});
+
+      final detection = await notifier.loadFileFromBytes(bytes, '013.zip');
+
+      expect(detection.format, ImportFormat.navTrack);
+      expect(notifier.state.fileName, '013.zip');
+      expect(notifier.state.fileBytes, bytes);
+    });
+
     test('a zip with nothing importable reports an error', () async {
       final bytes = buildZip({
         'readme.txt': [65, 66],

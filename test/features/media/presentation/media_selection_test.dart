@@ -147,12 +147,16 @@ class _RecordingMediaRepo implements MediaRepository {
   }
 
   @override
-  Future<void> unlinkFromDive(List<String> mediaIds) async {
+  Future<void> unlinkFromDive(
+    List<String> mediaIds,
+    String diveId, {
+    bool notify = true,
+  }) async {
     unlinkedFromDive.addAll(mediaIds);
   }
 
   @override
-  Future<void> unlinkFromSite(List<String> mediaIds) async {
+  Future<void> unlinkFromSite(List<String> mediaIds, String siteId) async {
     unlinkedFromSite.addAll(mediaIds);
   }
 

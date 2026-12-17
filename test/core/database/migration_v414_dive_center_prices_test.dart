@@ -33,7 +33,8 @@ void main() {
   test('v414 is in the migration ladder and keeps the floor', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(414));
     expect(AppDatabase.migrationVersions, contains(414));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(414));
+    // v414 itself does not move the floor; later rungs (v433) may raise it.
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(414));
   });
 
   test('a fresh database has the price table, its columns and keys', () async {

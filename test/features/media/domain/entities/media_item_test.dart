@@ -259,6 +259,26 @@ void main() {
       expect(item.shareFilename, 'dive_photo.jpg');
     });
 
+    // A photo service names the file (Immich's originalFileName): a name
+    // with folders in it must never place a share file outside its own
+    // folder.
+    test('shareFilename keeps only the last part of a name with folders', () {
+      for (final (name, expected) in [
+        ('../../evil.mov', 'evil.mov'),
+        (r'..\..\evil.mov', 'evil.mov'),
+        ('/abs/path/clip.mp4', 'clip.mp4'),
+        ('..', 'dive_photo.jpg'),
+        ('.', 'dive_photo.jpg'),
+        ('trips/', 'dive_photo.jpg'),
+      ]) {
+        expect(
+          baseItem.copyWith(originalFilename: name).shareFilename,
+          expected,
+          reason: name,
+        );
+      }
+    });
+
     test('shareFilename fallback uses a video extension for videos', () {
       final item = baseItem.copyWith(
         mediaType: MediaType.video,

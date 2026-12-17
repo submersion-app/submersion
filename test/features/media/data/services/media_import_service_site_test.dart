@@ -178,4 +178,28 @@ void main() {
 
     expect(prepared.single.item.platformAssetId, 'a1');
   });
+
+  // Issue #5272: a photo the diver already has is linked, not copied.
+  test(
+    'a photo already in the library is linked and counted, not created',
+    () async {
+      final linking = MediaImportService(
+        mediaRepository: mockMediaRepository,
+        enrichmentService: mockEnrichmentService,
+        onMediaCreated: createdIds.add,
+        linkExisting: (item) async =>
+            item.platformAssetId == 'a1' ? 'existing-a1' : null,
+      );
+
+      final result = await linking.importPhotosForSite(
+        selectedAssets: [_testAsset('a1'), _testAsset('a2')],
+        siteId: 'site-1',
+      );
+
+      expect(result.linkedExisting, 1);
+      expect(result.imported.map((m) => m.id), ['saved-a2']);
+      expect(createdIds, ['saved-a2']);
+      expect(result.totalAttempted, 2);
+    },
+  );
 }

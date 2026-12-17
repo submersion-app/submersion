@@ -23,9 +23,14 @@ class _Platform implements LocalMediaPlatform {
   _Platform({this.fails = false});
   final bool fails;
   final List<String> released = [];
+  final List<bool> mayMount = [];
 
   @override
-  Future<ResolvedBookmark> resolveBookmark(Uint8List blob) async {
+  Future<ResolvedBookmark> resolveBookmark(
+    Uint8List blob, {
+    bool mayMount = true,
+  }) async {
+    this.mayMount.add(mayMount);
     if (fails) throw StateError('stale bookmark');
     return const ResolvedBookmark(
       bookmarkRef: 'lease-1',
@@ -176,6 +181,81 @@ void main() {
     });
   });
 
+  // Issue #5546: reads nobody asked for (a grid tile's colour track, a
+  // species scan carrying on) must not mount the share a bookmark points at.
+  // Playing or sharing a video still may.
+  group('mounting a share', () {
+    ProviderContainer container(_Platform platform) {
+      final c = ProviderContainer(
+        overrides: [
+          localBookmarkStorageProvider.overrideWithValue(
+            _Storage(Uint8List.fromList([1, 2, 3])),
+          ),
+          localMediaPlatformProvider.overrideWithValue(platform),
+          videoBookmarksApplyProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('a lease the diver asked for may mount it', () async {
+      final platform = _Platform();
+      final lease = await container(platform).read(videoFileLeaseProvider)(
+        bookmarkRef: 'bm-1',
+      );
+      await lease!.release();
+      expect(platform.mayMount, [true]);
+    });
+
+    test('access the diver asked for may mount it', () async {
+      final platform = _Platform();
+      await container(platform).read(videoFileAccessProvider)(
+        bookmarkRef: 'bm-1',
+        read: reader,
+      );
+      expect(platform.mayMount, [true]);
+    });
+
+    test('a background lease never mounts it', () async {
+      final platform = _Platform();
+      final lease = await container(
+        platform,
+      ).read(backgroundVideoFileLeaseProvider)(bookmarkRef: 'bm-1');
+      expect(lease!.path, '/scoped/dive.mp4');
+      await lease.release();
+      expect(platform.mayMount, [false]);
+      expect(platform.released, ['lease-1']);
+    });
+
+    test(
+      'background access never mounts it, and releases after the read',
+      () async {
+        final platform = _Platform();
+        await container(platform).read(backgroundVideoFileAccessProvider)(
+          path: '/plain/dive.mp4',
+          bookmarkRef: 'bm-1',
+          read: reader,
+        );
+        expect(platform.mayMount, [false]);
+        expect(read, ['/scoped/dive.mp4']);
+        expect(platform.released, ['lease-1']);
+      },
+    );
+
+    test('a background bookmark that will not resolve unmounted falls back '
+        'to the plain path', () async {
+      final platform = _Platform(fails: true);
+      await container(platform).read(backgroundVideoFileAccessProvider)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+        read: reader,
+      );
+      expect(platform.mayMount, [false]);
+      expect(read, ['/plain/dive.mp4']);
+    });
+  });
+
   group('leaseWithin (issue #5492)', () {
     test('a lease in time is handed over', () async {
       final lease = await leaseWithin(
@@ -308,13 +388,15 @@ class _RecordingStorage implements LocalBookmarkStorage {
 
 class _StalePlatform implements LocalMediaPlatform {
   @override
-  Future<ResolvedBookmark> resolveBookmark(Uint8List blob) async =>
-      ResolvedBookmark(
-        bookmarkRef: 'lease-1',
-        filePath: '/scoped/dive.mp4',
-        stale: true,
-        refreshedBookmark: Uint8List.fromList([9, 9]),
-      );
+  Future<ResolvedBookmark> resolveBookmark(
+    Uint8List blob, {
+    bool mayMount = true,
+  }) async => ResolvedBookmark(
+    bookmarkRef: 'lease-1',
+    filePath: '/scoped/dive.mp4',
+    stale: true,
+    refreshedBookmark: Uint8List.fromList([9, 9]),
+  );
 
   @override
   Future<void> releaseBookmark(String bookmarkRef) async {}

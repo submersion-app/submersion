@@ -132,6 +132,34 @@ void _assemblyViewTests() {
       updatedAt: DateTime(2026),
     );
 
+    testWidgets('a retired assembly holds no part still in service (#5745)', (
+      tester,
+    ) async {
+      // Tanks taken out of a retired twin set and dived as sidemount.
+      const twin = EquipmentItem(
+        id: 'twin',
+        name: 'Steel twin',
+        type: EquipmentType.tank,
+        status: EquipmentStatus.retired,
+      );
+      await pumpList(
+        tester,
+        items: [
+          twin,
+          item('left', 'Sidemount left', EquipmentType.tank),
+          item('right', 'Sidemount right', EquipmentType.tank),
+        ],
+        edges: [edge('twin', 'left'), edge('twin', 'right')],
+      );
+      expect(
+        rowNames(tester),
+        containsAll(['Steel twin', 'Sidemount left', 'Sidemount right']),
+      );
+      expect(find.byTooltip('Show parts'), findsNothing);
+      expect(find.textContaining('Part of'), findsNothing);
+      expect(find.text('2 components'), findsNothing);
+    });
+
     testWidgets('assemblies start folded and their parts leave their type', (
       tester,
     ) async {

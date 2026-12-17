@@ -18,6 +18,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
@@ -31,6 +32,8 @@ import 'package:submersion/features/media/domain/entities/media_person_tag.dart'
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/domain/services/media_repair_types.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owner_edits.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
@@ -366,7 +369,11 @@ void main() {
       buddyId: 'b2',
       repository: buddies,
     );
-    await db.customStatement("UPDATE media SET dive_id = 'd2' WHERE id = 'p1'");
+    await MediaOwnerLinkRepository().replaceKind(
+      'p1',
+      MediaOwnerKind.dive,
+      'd2',
+    );
 
     await expectLater(
       serviceWith().save(
@@ -397,7 +404,8 @@ void main() {
       final session = await sitting('a1');
       session.set(photoSiteCategoryField, SiteAttachmentCategory.siteMap);
       await db.customStatement(
-        "UPDATE media SET site_id = NULL WHERE id = 'a1'",
+        "DELETE FROM media_owner_links WHERE media_id = 'a1' "
+        'AND site_id IS NOT NULL',
       );
 
       await expectLater(
@@ -433,10 +441,12 @@ void main() {
     ]);
     final session = await sitting('g1');
     session.set(photoColorField, const ColorAdjustment(warmth: 0.3));
-    await db.customStatement('UPDATE media SET equipment_id = ? WHERE id = ?', [
-      bcd.id,
+    // Moved: off the regulator, onto the BCD (issue #5272).
+    await MediaOwnerLinkRepository().replaceKind(
       'g1',
-    ]);
+      MediaOwnerKind.equipment,
+      bcd.id,
+    );
 
     await expectLater(
       serviceWith().save(
@@ -470,7 +480,8 @@ void main() {
     final session = await sitting('cp1');
     session.set(photoColorField, const ColorAdjustment(warmth: 0.3));
     await db.customStatement(
-      "UPDATE media SET dive_center_id = 'c2' WHERE id = 'cp1'",
+      "UPDATE media_owner_links SET dive_center_id = 'c2', "
+      "id = 'cp1:diveCenter:c2' WHERE media_id = 'cp1'",
     );
 
     await expectLater(
@@ -592,6 +603,84 @@ void main() {
         if (op['label'] != null) op['label'],
     ];
     expect(labelled, ['record_edit:media:gear']);
+  });
+
+  // Issue #5272: the records a photo is attached to, held until Save.
+  test('owner links held: written at Save; a link made elsewhere meanwhile '
+      'is kept; the label names them', () async {
+    await insertTestSite('s2', 'Steinwand');
+    await insertTestSite('s3', 'Schwarzindien');
+    final links = MediaOwnerLinkRepository();
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    final session = await sitting('p1');
+    expect(session.stored.item.owners.idsOf(MediaOwnerKind.dive), ['d1']);
+    session.set(
+      photoOwnersField,
+      MediaOwnerEdits.none.adding(
+        const MediaOwnerRef(MediaOwnerKind.site, 's2'),
+      ),
+    );
+    await links.link('p1', const MediaOwnerRef(MediaOwnerKind.site, 's3'));
+
+    await save(session);
+
+    final owners = await links.ownersOf('p1');
+    expect(owners.idsOf(MediaOwnerKind.dive), ['d1']);
+    expect(owners.idsOf(MediaOwnerKind.site).toSet(), {'s2', 's3'});
+    final labelled = [
+      for (final op in await operations())
+        if (op['label'] != null) op['label'],
+    ];
+    expect(labelled, ['record_edit:media:owners']);
+  });
+
+  test('taking a photo off a dive is History of the dive it left', () async {
+    await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11), diverId: 'me');
+    await MediaOwnerLinkRepository().link(
+      'p1',
+      const MediaOwnerRef(MediaOwnerKind.dive, 'd2'),
+    );
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    final session = await sitting('p1');
+    session.set(
+      photoOwnersField,
+      MediaOwnerEdits.none.removing(
+        const MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+      ),
+    );
+
+    await save(session);
+    await changeLog.settleAll();
+
+    final roots = await db
+        .customSelect(
+          'SELECT root_table, root_id FROM change_log_operations '
+          'WHERE label IS NOT NULL',
+        )
+        .get();
+    expect(roots.map((r) => (r.data['root_table'], r.data['root_id'])), [
+      ('dives', 'd1'),
+    ]);
+  });
+
+  test('an owner removed in the sitting is taken off at Save', () async {
+    await insertTestSite('s2', 'Steinwand');
+    final links = MediaOwnerLinkRepository();
+    await links.link('p1', const MediaOwnerRef(MediaOwnerKind.site, 's2'));
+    final session = await sitting('p1');
+    session.set(
+      photoOwnersField,
+      MediaOwnerEdits.none.removing(
+        const MediaOwnerRef(MediaOwnerKind.site, 's2'),
+      ),
+    );
+
+    await save(session);
+
+    expect((await links.ownersOf('p1')).idsOf(MediaOwnerKind.site), isEmpty);
+    expect((await links.ownersOf('p1')).idsOf(MediaOwnerKind.dive), ['d1']);
   });
 
   test('saving a sitting with no gear edits writes no link', () async {

@@ -51,7 +51,12 @@ void main() {
     title: name ?? 'File $ref',
     subtitle: '',
     tripRef: ref,
-    sourceTrip: (name: name ?? 'File $ref', start: start, end: end),
+    sourceTrip: (
+      name: name ?? 'File $ref',
+      start: start,
+      end: end,
+      undated: false,
+    ),
     target: targetKey == null ? null : target(targetKey),
   );
 

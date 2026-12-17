@@ -50,10 +50,12 @@ Future<void> pumpPictures(
   Widget child, {
   MediaSourceData? resolverData,
   List<Override> extra = const [],
+  Locale? locale,
 }) async {
   final base = await getBaseOverrides();
   await tester.pumpWidget(
     testApp(
+      locale: locale,
       overrides: [
         ...base,
         mediaResolverOverride(resolverData: resolverData),

@@ -36,6 +36,19 @@ void main() {
       );
     });
 
+    test('unchanged text with no code stored reads one from the text', () {
+      // An imported site stored "BQ" without its code; re-saving it as it is
+      // fills the code rather than keeping the gap.
+      expect(
+        reconcileCountryCode(
+          country: 'BQ',
+          code: null,
+          before: (country: 'BQ', code: null),
+        ),
+        'BQ',
+      );
+    });
+
     test('cleared text clears the code', () {
       expect(
         reconcileCountryCode(

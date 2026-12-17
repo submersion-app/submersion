@@ -43,6 +43,12 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_annotationsJson,
     FieldKind.opaque,
   ),
+  // A plan's overhead (cave) settings (issue #5534): a JSON object, compared
+  // as a whole.
+  'overheadJson': ConflictField(
+    (l) => l.settings_conflict_field_overheadJson,
+    FieldKind.opaque,
+  ),
   'allergies': ConflictField(
     (l) => l.settings_conflict_field_allergies,
     FieldKind.longText,

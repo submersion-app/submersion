@@ -66,5 +66,6 @@ class PhotoViewerPage extends ConsumerWidget {
     mediaList: mediaList,
     initialMediaId: initialMediaId,
     unlinkScope: ViewerUnlinkScope.dive,
+    unlinkOwnerId: diveId,
   );
 }

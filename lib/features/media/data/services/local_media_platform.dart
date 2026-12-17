@@ -79,7 +79,15 @@ class LocalMediaPlatform {
   /// bookmark blob and returns a [ResolvedBookmark] containing the session
   /// ref + the resolved file path. Callers MUST invoke [releaseBookmark]
   /// when done.
-  Future<ResolvedBookmark> resolveBookmark(Uint8List blob) async {
+  ///
+  /// [mayMount] false resolves without mounting the volume the file is on
+  /// (macOS): a bookmark to a file on an unmounted network share then fails
+  /// rather than mounting the share. For reads the diver did not ask for
+  /// (issue #5546); opening a video they chose may mount it.
+  Future<ResolvedBookmark> resolveBookmark(
+    Uint8List blob, {
+    bool mayMount = true,
+  }) async {
     if (!HostPlatform.isIOS && !HostPlatform.isMacOS) {
       throw UnsupportedError(
         'resolveBookmark is only supported on iOS / macOS',
@@ -88,7 +96,7 @@ class LocalMediaPlatform {
     // coverage:ignore-start
     final r = await _channel.invokeMapMethod<String, dynamic>(
       'resolveBookmark',
-      {'bookmarkBlob': blob},
+      {'bookmarkBlob': blob, 'mayMount': mayMount},
     );
     if (r == null) throw StateError('resolveBookmark returned null');
     return ResolvedBookmark(

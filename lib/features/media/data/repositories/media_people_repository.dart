@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -236,15 +237,7 @@ class MediaPeopleRepository {
               _db.mediaPeople.mediaId.equalsExp(m.id),
               useColumns: false,
             ),
-            leftOuterJoin(
-              _db.mediaEnrichment,
-              _db.mediaEnrichment.mediaId.equalsExp(m.id),
-            ),
-            leftOuterJoin(
-              _db.dives,
-              _db.dives.id.equalsExp(m.diveId),
-              useColumns: false,
-            ),
+            leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
           ])
           ..where(
             _db.mediaPeople.buddyId.equals(buddyId) & _diverScope(diverId),
@@ -316,7 +309,7 @@ class MediaPeopleRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+    return MediaOwnerLinkRepository.onNoDiveOrDiversDive(_db, diverId) &
         VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 

@@ -336,7 +336,7 @@ class DiveHeroHeader extends ConsumerWidget {
                 units.formatTemperature(
                   waterTemp ?? dive.waterTemp ?? profileMinimumTemp,
                 ),
-                context.l10n.diveLog_detail_stat_minWaterTemp,
+                context.l10n.diveLog_detail_stat_minTemp,
               ),
             ],
           ),

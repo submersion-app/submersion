@@ -30,6 +30,8 @@ void main() {
         'Standard',
         'front.jpg',
         'back.jpg',
+        'Nitrox',
+        'Checklist',
       ]),
     );
   });

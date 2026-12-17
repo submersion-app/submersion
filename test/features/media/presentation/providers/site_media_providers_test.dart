@@ -19,7 +19,10 @@ class _RecordingUnlinkService implements MediaUnlinkService {
   final List<List<String>> siteUnlinks = [];
 
   @override
-  Future<SiteUnlinkOutcome> unlinkFromSite(List<String> mediaIds) async {
+  Future<SiteUnlinkOutcome> unlinkFromSite(
+    List<String> mediaIds, {
+    required String siteId,
+  }) async {
     siteUnlinks.add(List.of(mediaIds));
     return SiteUnlinkOutcome(deleted: mediaIds.length, keptLinked: 0);
   }

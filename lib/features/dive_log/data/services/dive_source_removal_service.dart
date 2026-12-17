@@ -5,17 +5,22 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
+import 'package:submersion/features/dive_log/data/services/source_departure_dive_start.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
 
 /// What a source removal did, for its Undo.
 class SourceRemoval {
@@ -24,6 +29,25 @@ class SourceRemoval {
   /// The removal's change log entry, which a revert undoes whole. Null with
   /// no database to log to.
   final String? operationId;
+}
+
+/// What a batch of source removals did (issue #4574).
+class SourceRemovals {
+  const SourceRemovals({
+    required this.operationId,
+    required this.removed,
+    required this.failed,
+  });
+
+  /// The batch's one change log entry, null when nothing was removed or
+  /// there is no database to log to.
+  final String? operationId;
+
+  /// The sources that were removed, with their dives.
+  final List<({String diveId, String sourceId})> removed;
+
+  /// How many removals threw and were skipped.
+  final int failed;
 }
 
 /// Removes one data source from a dive with everything it owns: its profile
@@ -37,6 +61,7 @@ class SourceRemoval {
 /// records the series edits a promotion makes, so one revert restores the
 /// dive whole. It always opens its own operation, even inside another scope.
 class DiveSourceRemovalService {
+  static const _log = LoggerService('DiveSourceRemovalService');
   final _sync = SyncRepository();
   final _profileSeries = ProfileSeriesRepository();
   final _tankSeries = TankPressureSeriesRepository();
@@ -88,6 +113,96 @@ class DiveSourceRemovalService {
       },
     );
     return SourceRemoval(operationId: operationId);
+  }
+
+  /// Removes every source of [removals] under one change log operation, so
+  /// one revert restores them all (issue #4574). [beforeEach] runs inside
+  /// that operation ahead of each removal (the redundant-source cleanup
+  /// carries a serial over there). A removal that throws is skipped and
+  /// counted in [SourceRemovals.failed]; the others stay.
+  Future<SourceRemovals> removeAll(
+    List<({String diveId, String sourceId})> removals, {
+    Future<void> Function(String diveId, String sourceId)? beforeEach,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    String? operationId;
+    final removed = <({String diveId, String sourceId})>[];
+    var failed = 0;
+    await ChangeLogScope.run(
+      DatabaseService.instance.databaseOrNull,
+      source: ChangeLogSource.manual,
+      label: ChangeLogLabels.removeSource,
+      body: () async {
+        operationId = ChangeLogScope.currentOperationId;
+        for (var i = 0; i < removals.length; i++) {
+          onProgress?.call(i, removals.length);
+          final r = removals[i];
+          try {
+            await _db.transaction(() async {
+              await beforeEach?.call(r.diveId, r.sourceId);
+              await _remove(diveId: r.diveId, sourceId: r.sourceId);
+            });
+            removed.add(r);
+          } catch (error, stackTrace) {
+            failed++;
+            _log.warning(
+              'Could not remove source ${r.sourceId} of dive ${r.diveId}',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }
+        }
+        onProgress?.call(removals.length, removals.length);
+      },
+    );
+    return SourceRemovals(
+      operationId: removed.isEmpty ? null : operationId,
+      removed: removed,
+      failed: failed,
+    );
+  }
+
+  /// Whether removing [sourceId] would take any profile series, pressure
+  /// series, tank, event or gas switch of [diveId] with it, by the very
+  /// rules the removal deletes by ([SourceOwnership]). The redundant-source
+  /// cleanup removes only a source for which this is false (issue #4574).
+  Future<bool> takesRows({
+    required String diveId,
+    required String sourceId,
+  }) async {
+    final source = await (_db.select(
+      _db.diveDataSources,
+    )..where((t) => t.id.equals(sourceId))).getSingleOrNull();
+    if (source == null) return false;
+    final ownership = SourceOwnership(source);
+    final profiles = await _profileSeries.getSeriesForDive(diveId);
+    if (profiles.any(
+      (s) =>
+          ownership.ownsProfile(s) ||
+          (source.computerId == null &&
+              s.computerId == null &&
+              s.sourceId == source.id),
+    )) {
+      return true;
+    }
+    final pressures = await _tankSeries.getSeriesForDive(diveId);
+    if (pressures.any(ownership.ownsPressure)) return true;
+    final tanks = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    if (tanks.any((t) => ownership.ownsTank(t) || ownership.sharesTank(t))) {
+      return true;
+    }
+    final events = await (_db.select(
+      _db.diveProfileEvents,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    if (events.any((r) => ownership.ownedByComputer(r.computerId))) {
+      return true;
+    }
+    final switches = await (_db.select(
+      _db.gasSwitches,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    return switches.any((r) => ownership.ownedByComputer(r.computerId));
   }
 
   Future<void> _remove({
@@ -315,15 +430,27 @@ class DiveSourceRemovalService {
           leavingProfileIds: leavingProfileIds,
           now: now,
         );
+      } else if (leavingProfiles.any((s) => s.isPrimary)) {
+        // A source that is not primary can still have live samples (each
+        // segment of a combined dive). The stored review graded them, and
+        // they are gone, as a promotion's own clear says for the primary.
+        await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
       }
       await (_db.update(
         _db.dives,
       )..where((t) => t.id.equals(diveId))).write(diveUpdate);
+      // A value the promotion refreshed from the next source is no longer
+      // the one the diver set, so its mark goes, as Split does (#4909).
+      await carryHandSetMarks(_db, diveId, [diveRow]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: diveId,
         localUpdatedAt: now,
       );
+      await repairStartAfterSourceLeft(_db, diveId);
+      // A promoted source that starts the dive on another day takes its
+      // trip along, as the dive editor's Save does.
+      await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);
     });
 
     SyncEventBus.notifyLocalChange();

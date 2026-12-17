@@ -568,8 +568,16 @@ class _SettlePass {
   }
 
   /// Walks [changeLogParents] from the event's record until a table has no
-  /// parent, or a row has none.
+  /// parent, or a row has none. A photo or video then goes on to its first
+  /// dive (issue #5272: it names its dives in owner links, not a column),
+  /// so its edits stay in that dive's History.
   Future<ChangeLogRoot> _rootOf(_Event event) async {
+    // A photo's dive link is about that dive, even once it is gone: its id
+    // names the dive (`<media>:dive:<dive>`, issue #5272).
+    if (event.table == 'media_owner_links') {
+      final dive = _diveLinkPattern.firstMatch(event.recordId)?.group(1);
+      if (dive != null) return (table: 'dives', id: dive);
+    }
     var table = event.table;
     var id = event.recordId;
     while (true) {
@@ -580,7 +588,24 @@ class _SettlePass {
       table = parent.rootTable;
       id = value;
     }
+    if (table == 'media') {
+      final dive = await _firstDiveOf(id);
+      if (dive != null) return (table: 'dives', id: dive);
+    }
     return (table: table, id: id);
+  }
+
+  static final _diveLinkPattern = RegExp(r':dive:(.+)$');
+
+  Future<String?> _firstDiveOf(String mediaId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT dive_id FROM media_owner_links WHERE media_id = ? '
+          'AND dive_id IS NOT NULL ORDER BY created_at, id LIMIT 1',
+          variables: [Variable.withString(mediaId)],
+        )
+        .getSingleOrNull();
+    return row?.readNullable<String>('dive_id');
   }
 
   Future<String?> _ownerOf(ChangeLogRoot root) async {

@@ -52,6 +52,8 @@ class SpeciesReviewRepository {
       _db.mediaSpecies,
       _db.mediaIdentifications,
       _db.media,
+      // The records each photo is on (issue #5272).
+      _db.mediaOwnerLinks,
       _db.species,
       _db.dives,
     ]),

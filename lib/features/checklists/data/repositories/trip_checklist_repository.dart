@@ -281,6 +281,7 @@ class TripChecklistRepository {
               sectionId: Value(item.sectionId),
               notes: Value(item.notes),
               dueDate: Value(item.dueDate?.millisecondsSinceEpoch),
+              dueOffsetDays: Value(item.dueOffsetDays),
               isDone: Value(item.equipmentId == null && item.isDone),
               completedAt: Value(
                 item.equipmentId == null
@@ -332,6 +333,7 @@ class TripChecklistRepository {
           sectionId: Value(item.sectionId),
           notes: Value(item.notes),
           dueDate: Value(item.dueDate?.millisecondsSinceEpoch),
+          dueOffsetDays: Value(item.dueOffsetDays),
           isDone: Value(item.equipmentId == null && item.isDone),
           completedAt: Value(
             item.equipmentId == null
@@ -603,6 +605,7 @@ class TripChecklistRepository {
                   sectionId: Value(item.sectionId),
                   notes: Value(item.notes),
                   dueDate: Value(item.dueDate?.millisecondsSinceEpoch),
+                  dueOffsetDays: Value(item.dueOffsetDays),
                   isDone: const Value(false),
                   sortOrder: Value(item.sortOrder),
                   createdAt: Value(now),
@@ -656,7 +659,7 @@ class TripChecklistRepository {
   /// #4527).
   Future<domain.ChecklistTemplate> saveAsTemplate({
     required String checklistId,
-    required DateTime tripStartDate,
+    required DateTime? tripStartDate,
     required String name,
     String? diverId,
     ChecklistRows? rows,
@@ -688,9 +691,11 @@ class TripChecklistRepository {
             );
       }
       final templateItems = items.map((item) {
-        int? offset;
+        // An item keeps its own offset where no date says otherwise: its
+        // trip has no dates (issue #5287), or it has no due date yet.
+        int? offset = item.dueOffsetDays;
         final due = item.dueDate;
-        if (due != null) {
+        if (due != null && tripStartDate != null) {
           // Date-only difference so results are stable across DST
           // transitions: two DateTimes at local midnight always differ by
           // a whole number of calendar days.
@@ -826,6 +831,7 @@ class TripChecklistRepository {
         dueDate: row.dueDate == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row.dueDate!),
+        dueOffsetDays: row.dueOffsetDays,
         isDone: row.isDone,
         completedAt: row.completedAt == null
             ? null

@@ -8,6 +8,7 @@ import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_text.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/weekday_filter_selector.dart';
@@ -17,6 +18,8 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
+import 'package:submersion/features/insights/domain/time_of_day_bucket.dart';
+import 'package:submersion/features/insights/presentation/formatters/distribution_labels.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/query/presentation/query_label_lookup.dart';
@@ -87,6 +90,16 @@ class AppQueryLabels implements QueryLabels {
           'trimix' => _l10n.insights_focus_gas_trimix,
           _ => value,
         };
+      case 'query_dives_timeOfDay':
+        // The Time Patterns chart's own labels (issue #5623).
+        final bucket = byName(TimeOfDayBucket.values);
+        return bucket == null
+            ? value
+            : timeOfDayDistributionLabel(bucket.key, _l10n);
+      case 'query_dives_exposureProtection':
+        return byName(ExposureProtection.values)?.localizedName(_l10n) ?? value;
+      case 'query_dives_weatherConditions':
+        return byName(WeatherCondition.values)?.localizedName(_l10n) ?? value;
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null

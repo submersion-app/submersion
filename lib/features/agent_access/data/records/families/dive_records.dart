@@ -213,10 +213,16 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
 /// a trip itself follows its trip (issue #1746), and any other row on no
 /// dive is the library's, which every profile browses.
 QueryScope mediaScope(String diverId, String alias) {
-  final onDive = _viaDive(diverId, alias)!;
+  // A photo names its dives in owner links (issue #5272): it shows when it
+  // is on no dive, or on one of the diver's.
+  final onDive = _viaDive(diverId, 'mdl')!;
   return (
     sql:
-        '($alias.dive_id IS NULL OR ${onDive.sql}) '
+        '(NOT EXISTS (SELECT 1 FROM media_owner_links mdl '
+        'WHERE mdl.media_id = $alias.id AND mdl.dive_id IS NOT NULL) '
+        'OR EXISTS (SELECT 1 FROM media_owner_links mdl '
+        'WHERE mdl.media_id = $alias.id AND mdl.dive_id IS NOT NULL '
+        'AND ${onDive.sql})) '
         'AND ${VisibilityFilter.tripMediaVisibleSql(alias, '?')}',
     params: [...onDive.params, diverId],
   );

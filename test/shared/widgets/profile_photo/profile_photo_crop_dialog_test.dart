@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
+import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
 
 import '../../../helpers/test_app.dart';
 
@@ -32,6 +34,19 @@ Future<void> _settle(WidgetTester tester, {int rounds = 15}) async {
 }
 
 void main() {
+  group('profilePhotoThumbnailSize', () {
+    test('bounds a tall, narrow source on both axes', () {
+      // Bounding only the width would scale 100 x 100,000 UP to about
+      // 128 x 128,000 before the backing analysis reads it back.
+      expect(profilePhotoThumbnailSize(100, 100000), (width: 1, height: 128));
+      expect(profilePhotoThumbnailSize(4000, 3000), (width: 128, height: 96));
+    });
+
+    test('never upscales a small source', () {
+      expect(profilePhotoThumbnailSize(50, 40), (width: 50, height: 40));
+    });
+  });
+
   testWidgets('cancel returns null', (tester) async {
     Uint8List? result;
     var completed = false;
@@ -233,6 +248,155 @@ void main() {
     expect(centre.g, greaterThan(centre.b));
   });
 
+  /// Opens the dialog on [bytes] and returns a getter for its result.
+  Future<Uint8List? Function()> openDialog(
+    WidgetTester tester,
+    Uint8List bytes,
+    String name, {
+    ProfilePhotoCropMask mask = ProfilePhotoCropMask.circle,
+  }) async {
+    Uint8List? result;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () async {
+              result = await showProfilePhotoCropDialog(
+                context: context,
+                sourceBytes: bytes,
+                declaredName: name,
+                mask: mask,
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    return () => result;
+  }
+
+  testWidgets('a white transparent logo previews and saves on the dark '
+      'backing (#5153)', (tester) async {
+    // White strokes in the top half, transparent below: a club logo exported
+    // for dark backgrounds. The encoder used to put it on white, white on
+    // white, while the preview drew it over the dark dialog.
+    final source = img.Image(width: 400, height: 400, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 0));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 399,
+      y2: 199,
+      color: img.ColorRgba8(255, 255, 255, 255),
+    );
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(img.encodePng(source)),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, darkAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, lessThanOrEqualTo(40));
+    expect(bottom.g, lessThanOrEqualTo(40));
+    expect(bottom.b, lessThanOrEqualTo(40));
+  });
+
+  testWidgets('a grey+alpha logo saves on the backing it previewed', (
+    tester,
+  ) async {
+    // Raw interleaved grey+alpha bytes: white strokes on the top half, white
+    // at alpha 0 below. The JPEG encoder ignores a 2-channel image's alpha,
+    // so this stored solid white until the codec flattened it by hand.
+    final greyAlpha = Uint8List(400 * 400 * 2);
+    for (var i = 0; i < 400 * 400; i++) {
+      greyAlpha[i * 2] = 255;
+      greyAlpha[i * 2 + 1] = i < 400 * 200 ? 255 : 0;
+    }
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(
+        img.encodePng(
+          img.Image.fromBytes(
+            width: 400,
+            height: 400,
+            bytes: greyAlpha.buffer,
+            numChannels: 2,
+          ),
+        ),
+      ),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, darkAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, lessThanOrEqualTo(40));
+    expect(bottom.g, lessThanOrEqualTo(40));
+    expect(bottom.b, lessThanOrEqualTo(40));
+  });
+
+  testWidgets('a dark transparent logo previews and saves on white', (
+    tester,
+  ) async {
+    final source = img.Image(width: 400, height: 400, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(0, 0, 0, 0));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 399,
+      y2: 199,
+      color: img.ColorRgba8(12, 40, 90, 255),
+    );
+    final result = await openDialog(
+      tester,
+      Uint8List.fromList(img.encodePng(source)),
+      'logo.png',
+    );
+
+    final backing = tester.widget<ColoredBox>(
+      find.byKey(profilePhotoCropBackingKey),
+    );
+    expect(backing.color, lightAvatarBacking);
+
+    await tester.tap(find.text('Save'));
+    await _settle(tester, rounds: 30);
+
+    final out = img.decodeImage(result()!)!;
+    final bottom = out.getPixel(out.width ~/ 2, out.height - 8);
+    expect(bottom.r, greaterThanOrEqualTo(240));
+    expect(bottom.g, greaterThanOrEqualTo(240));
+    expect(bottom.b, greaterThanOrEqualTo(240));
+  });
+
+  testWidgets('an opaque photo previews with no backing', (tester) async {
+    await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.byKey(profilePhotoCropBackingKey), findsNothing);
+  });
+
   testWidgets('undecodable bytes report the reason instead of hanging', (
     tester,
   ) async {
@@ -270,5 +434,139 @@ void main() {
     );
     // Cancel remains the way out.
     expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  group('the crop mask (#5813)', () {
+    Finder viewport() => find.byKey(profilePhotoCropMaskKey);
+
+    /// The outline the viewport is clipped to, at the size it is drawn.
+    Path maskPath(WidgetTester tester) {
+      final clip = tester.widget<ClipPath>(viewport());
+      return clip.clipper!.getClip(tester.getSize(viewport()));
+    }
+
+    testWidgets('a circle hides the corners of the square', (tester) async {
+      await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      final side = tester.getSize(viewport()).width;
+      final path = maskPath(tester);
+      expect(path.contains(Offset(side / 2, side / 2)), isTrue);
+      expect(path.contains(Offset(side * 0.1, side * 0.1)), isFalse);
+    });
+
+    testWidgets('a rounded square shows what a rounded logo will show', (
+      tester,
+    ) async {
+      await openDialog(
+        tester,
+        _jpeg(800, 600),
+        'pick.jpg',
+        mask: const ProfilePhotoCropMask.roundedSquare(cornerFraction: 0.16),
+      );
+
+      final side = tester.getSize(viewport()).width;
+      final path = maskPath(tester);
+      // A tenth of the way in from each corner: hidden by a circle, but
+      // inside a square whose corners round over 16% of its side, as the
+      // logo field draws a dive centre logo.
+      expect(path.contains(Offset(side * 0.1, side * 0.1)), isTrue);
+      expect(path.contains(Offset(side * 0.9, side * 0.9)), isTrue);
+      // The very corner stays rounded off.
+      expect(path.contains(const Offset(1, 1)), isFalse);
+    });
+
+    testWidgets('the viewport stays square on a short, wide window', (
+      tester,
+    ) async {
+      // Sized from the whole body, the square took the body's height and the
+      // hint and Save button below it then squeezed it into a landscape
+      // rectangle: an oval rather than a circle, and a bottom strip that was
+      // saved without ever being shown.
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      final size = tester.getSize(viewport());
+      expect(size.width, size.height);
+      final hint = tester.getTopLeft(
+        find.text('Drag to reposition, pinch to zoom'),
+      );
+      expect(tester.getBottomLeft(viewport()).dy, lessThanOrEqualTo(hint.dy));
+    });
+  });
+
+  group('the crop square follows the window', () {
+    Finder viewport() => find.byKey(profilePhotoCropMaskKey);
+
+    double panX(WidgetTester tester) => tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!
+        .value
+        .getTranslation()
+        .x;
+
+    testWidgets('a window too short for a square draws none and saves '
+        'nothing', (tester) async {
+      tester.view.physicalSize = const Size(800, 150);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final result = await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      expect(viewport(), findsNothing);
+      await tester.tap(find.text('Save'), warnIfMissed: false);
+      await _settle(tester);
+      // No crop is computed from a zero-sized square, so the dialog stays.
+      expect(result(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a portrait photo covers the square and opens centred', (
+      tester,
+    ) async {
+      // A 1:3 photo is laid out one side wide and three tall, so it covers
+      // the square across and opens panned up by one side: the middle third.
+      final tall = img.Image(width: 300, height: 900);
+      img.fill(tall, color: img.ColorRgb8(30, 140, 90));
+      await openDialog(
+        tester,
+        Uint8List.fromList(img.encodeJpg(tall, quality: 90)),
+        'tall.jpg',
+      );
+      final side = tester.getSize(viewport()).width;
+      expect(tester.getSize(find.byType(RawImage)), Size(side, side * 3));
+      final pan = tester
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value
+          .getTranslation();
+      expect(pan.x, closeTo(0, 0.01));
+      expect(pan.y, closeTo(-side, 0.01));
+    });
+
+    testWidgets('resizing keeps the framed part of the photo', (tester) async {
+      // A 3:1 photo opens centred: the child is three sides wide and the
+      // view is panned left by one side.
+      final wide = img.Image(width: 900, height: 300);
+      img.fill(wide, color: img.ColorRgb8(30, 140, 90));
+      await openDialog(
+        tester,
+        Uint8List.fromList(img.encodeJpg(wide, quality: 90)),
+        'wide.jpg',
+      );
+      final before = tester.getSize(viewport()).width;
+      expect(panX(tester), closeTo(-before, 0.01));
+
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pump();
+      await tester.pump();
+
+      final after = tester.getSize(viewport()).width;
+      expect(after, isNot(closeTo(before, 1)));
+      // Still one side in, at the new side: the same middle third.
+      expect(panX(tester), closeTo(-after, 0.01));
+    });
   });
 }

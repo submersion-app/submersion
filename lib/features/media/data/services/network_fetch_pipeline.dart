@@ -16,6 +16,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
@@ -213,11 +215,6 @@ class NetworkFetchPipeline {
               subscriptionId: Value(entry == null ? null : subscriptionId),
               entryKey: Value(entry?.entryKey),
               url: Value(result?.url ?? media.uri.toString()),
-              diveId: Value(request.diveId),
-              siteId: Value(request.siteId),
-              equipmentId: Value(request.equipmentId),
-              tripId: Value(request.tripId),
-              diveCenterId: Value(request.diveCenterId),
               retainInLibrary: Value(request.unplaced),
               observationId: Value(request.observationId),
               latitude: Value(entry?.latitude ?? result?.lat),
@@ -246,7 +243,20 @@ class NetworkFetchPipeline {
               ),
             );
       }
-      // The link is part of the row from its first synced version.
+      // The owner link lands with the row (issue #5272).
+      await MediaOwnerLinkRepository(
+        db: _db,
+        syncRepository: _syncRepository,
+      ).addAll(
+        id,
+        MediaOwners.fromColumns(
+          diveId: request.diveId,
+          siteId: request.siteId,
+          equipmentId: request.equipmentId,
+          tripId: request.tripId,
+          diveCenterId: request.diveCenterId,
+        ),
+      );
       await _syncRepository.markRecordPending(
         entityType: 'media',
         recordId: id,

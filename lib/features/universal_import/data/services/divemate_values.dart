@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/universal_import/data/services/macdive_value_mapper.dart';
 
 /// What DiveMate's free-text visibility column said: a level, a distance,
 /// or text neither reads as.
@@ -191,10 +192,15 @@ abstract final class DiveMateValues {
       };
 
   /// The kind of suit a German name gives: `Trocki` is a drysuit, `Nass`,
-  /// `Neo` and `Shorty` wetsuits, `Lycra` a rash guard. Null when the name
-  /// says none of these, so the general name reader can try.
+  /// `Neo` and `Shorty` wetsuits, `Lycra` a rash guard, and shorts by the
+  /// MacDive reader's pattern (#5548). Null when the name says none of these,
+  /// so the general name reader can try.
   static EquipmentType? suitFromName(String name) {
     final lower = name.toLowerCase();
+    // Shorts first: "Neo Shorts" holds the `neo` of a wetsuit.
+    if (MacDiveValueMapper.shortsGarment.hasMatch(lower)) {
+      return EquipmentType.shorts;
+    }
     // Semi-dry first: `halbtrocken` contains `trocken` but is a wetsuit.
     if (lower.contains('halbtrocken') ||
         lower.contains('nass') ||

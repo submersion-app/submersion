@@ -9,6 +9,8 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+
 import '../../../helpers/test_database.dart';
 
 /// Media the diver kept in the library (`retain_in_library`, issue #5122)
@@ -115,7 +117,7 @@ void main() {
     expect(split.unlinkIds, [kept.id]);
     expect(split.doomed.map((m) => m.id), [plain.id]);
 
-    await repo.unlinkMediaFromDeletedSites(split.unlinkIds);
+    await repo.unlinkMediaFromDeletedSites(split.unlinkIds, ['s1']);
     await expectUnplaced(kept.id);
   });
 
@@ -128,7 +130,7 @@ void main() {
     expect(split.unlinkIds, [kept.id]);
     expect(split.doomed.map((m) => m.id), [plain.id]);
 
-    await repo.unlinkMediaFromDeletedEquipment(split.unlinkIds);
+    await repo.unlinkMediaFromDeletedEquipment(split.unlinkIds, ['e1']);
     await expectUnplaced(kept.id);
   });
 
@@ -150,8 +152,10 @@ void main() {
 
     expect(plan.doomed.map((m) => m.id), [plain.id]);
     final survivor = plan.survivors.singleWhere((s) => s.id == kept.id);
-    expect(survivor.diveId, 'd1');
-    expect(survivor.siteId, 's1');
+    expect(survivor.dyingOwners, [
+      const MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+      const MediaOwnerRef(MediaOwnerKind.site, 's1'),
+    ]);
   });
 
   test('mediaRowLivesOn keeps a kept row whose every parent dies', () async {
@@ -162,7 +166,11 @@ void main() {
     )..where((m) => m.id.equals(kept.id))).getSingle();
 
     expect(
-      mediaRowLivesOn(row, const DyingMediaParents(diveIds: {'d1'})),
+      mediaRowLivesOn(
+        row,
+        const MediaOwners([MediaOwnerRef(MediaOwnerKind.dive, 'd1')]),
+        const DyingMediaParents(diveIds: {'d1'}),
+      ),
       isTrue,
     );
   });

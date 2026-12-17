@@ -55,6 +55,9 @@ const Set<String> heldMediaChildEntities = {
   'mediaIdentificationRuns',
   'mediaIdentifications',
   'mediaIdentificationCrops',
+  // The records it is on (issue #5272): held with it, or a peer gets the
+  // links of a photo it does not have and the photo, later, with none.
+  'mediaOwnerLinks',
 };
 
 /// Whether a device that published [manifest] would delete media the hold
@@ -110,15 +113,22 @@ Future<Set<String>> heldMediaIdsForExport(
 }) async {
   if (!holding) return const {};
   final m = db.media;
+  final l = db.mediaOwnerLinks;
+  // By the owner links (issue #5272).
+  Expression<bool> has(GeneratedColumn<String> column) => existsQuery(
+    db.selectOnly(l)
+      ..addColumns([l.id])
+      ..where(l.mediaId.equalsExp(m.id) & column.isNotNull()),
+  );
   final rows =
       await (db.selectOnly(m)
             ..addColumns([m.id])
             ..where(
-              ((m.retainInLibrary.equals(true) | m.diveCenterId.isNotNull()) &
-                      m.diveId.isNull() &
-                      m.siteId.isNull() &
-                      m.equipmentId.isNull()) |
-                  (m.tripId.isNotNull() & m.diveId.isNull()),
+              ((m.retainInLibrary.equals(true) | has(l.diveCenterId)) &
+                      has(l.diveId).not() &
+                      has(l.siteId).not() &
+                      has(l.equipmentId).not()) |
+                  (has(l.tripId) & has(l.diveId).not()),
             ))
           .get();
   final ids = {for (final row in rows) row.read(m.id)!};
@@ -160,10 +170,35 @@ bool isHeldCandidateMediaRow(Map<String, dynamic> row) =>
     isTripMediaRow(row);
 
 /// The ids of the media rows in [data] the hold covers.
-Set<String> unplacedKeptMediaIn(SyncData data) => {
-  for (final row in data.media)
-    if (isHeldCandidateMediaRow(row)) ?row['id'] as String?,
-};
+///
+/// What each row is on comes from [ownerKeys] (see [mediaOwnerKeys]) when
+/// given, else from the link rows [data] carries (issue #5272).
+Set<String> unplacedKeptMediaIn(
+  SyncData data, {
+  Map<String, Map<String, String>>? ownerKeys,
+}) {
+  final owners = ownerKeys ?? _ownerKeysIn(data);
+  return {
+    for (final row in data.media)
+      if (isHeldCandidateMediaRow({...row, ...?owners[row['id']]}))
+        ?row['id'] as String?,
+  };
+}
+
+/// [mediaOwnerKeys] from the link rows of a payload.
+Map<String, Map<String, String>> _ownerKeysIn(SyncData data) {
+  const keys = ['diveId', 'siteId', 'tripId', 'equipmentId', 'diveCenterId'];
+  final out = <String, Map<String, String>>{};
+  for (final link in data.mediaOwnerLinks) {
+    final mediaId = link['mediaId'];
+    if (mediaId is! String) continue;
+    final owners = out.putIfAbsent(mediaId, () => {});
+    for (final key in keys) {
+      if (link[key] case final String id) owners.putIfAbsent(key, () => id);
+    }
+  }
+  return out;
+}
 
 /// Whether [row] of [entityKey] belongs to a media row in [held].
 bool isHeldMediaRow(
@@ -201,4 +236,40 @@ SyncData withoutHeldMedia(SyncData data, Set<String> held) {
     kept[entry.key] = remaining;
   }
   return changed ? SyncData.fromJson(kept) : data;
+}
+
+/// Each media row's first record of each kind, under the keys an export
+/// row used to carry them (`diveId`, `siteId`, `tripId`, `equipmentId`,
+/// `diveCenterId`), for the checks above (issue #5272: a row names its
+/// records in `media_owner_links`, never in its own columns). [mediaId]
+/// narrows it to one row.
+Future<Map<String, Map<String, String>>> mediaOwnerKeys(
+  AppDatabase db, {
+  String? mediaId,
+}) async {
+  const keys = {
+    'dive_id': 'diveId',
+    'site_id': 'siteId',
+    'trip_id': 'tripId',
+    'equipment_id': 'equipmentId',
+    'dive_center_id': 'diveCenterId',
+  };
+  final rows = await db
+      .customSelect(
+        'SELECT media_id, ${keys.keys.join(', ')} FROM media_owner_links '
+        '${mediaId == null ? '' : 'WHERE media_id = ? '}'
+        'ORDER BY created_at, id',
+        variables: [?mediaId == null ? null : Variable.withString(mediaId)],
+      )
+      .get();
+  final out = <String, Map<String, String>>{};
+  for (final r in rows) {
+    final owners = out.putIfAbsent(r.read<String>('media_id'), () => {});
+    for (final MapEntry(key: column, value: key) in keys.entries) {
+      if (r.readNullable<String>(column) case final id?) {
+        owners.putIfAbsent(key, () => id);
+      }
+    }
+  }
+  return out;
 }

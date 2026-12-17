@@ -4,6 +4,7 @@ import 'package:characters/characters.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/buddies/domain/certification_agency_match.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 
@@ -127,12 +128,13 @@ class Buddy extends Equatable {
     if (agency == null || agency == CertificationAgency.other.name) {
       return title;
     }
-    // A stored "Name on the card" often already spells out the agency in its
-    // own casing/spacing ("Padi Rescue Diver", "PADI - Rescue Diver"), so
-    // compare loosely to avoid appending the agency a second time.
-    String loose(String s) =>
-        s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-    if (loose(title).contains(loose(agencyName!))) {
+    final stored = certificationTitle;
+    // Hydration fills the title with the level name, else the agency name,
+    // when the card has no name of its own.
+    final derived =
+        stored == null ||
+        stored == (certificationLevel == null ? agencyName : _levelName);
+    if (certificationTitleNamesAgency(title, agencyName!, derived: derived)) {
       return title;
     }
     return '$title · $agencyName';

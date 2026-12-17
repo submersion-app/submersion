@@ -121,10 +121,11 @@ Future<StoredSeries> currentStoredSeries(ProviderContainer container) async {
         // holds for it now is what happened, such as its real start.
         plan: existing != null && dive.actual != null
             ? existing
-            : divePlanFromState(
+            : divePlanForStorage(
                 i == 0 && follow != null
                     ? _atOwnPressures(result.state, dive, follow)
                     : result.state,
+                container.read(planEngineConfigProvider),
                 existing: existing,
               ),
         name: dive.name,

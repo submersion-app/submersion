@@ -1,5 +1,20 @@
 part of 'reparse_service.dart';
 
+/// The indexes of [parsedTanks] that [record] says the diver removed from
+/// [computerId]'s reading (issue #5520). The re-parse and its review pair
+/// cylinders with the same set, so the review lists only what is written.
+Set<int> _removedIndexes(
+  RemovedCylinders record,
+  Iterable<TankData> parsedTanks, {
+  required String? computerId,
+}) => {
+  for (final tank in parsedTanks)
+    if (record.removed.any(
+      (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+    ))
+      tank.index,
+};
+
 /// The cylinder side of a re-parse that the diver's hand-set marks shape
 /// (issue #5057): the review's preview, the dive page's cylinder numbers
 /// and the pressures the samples fill. Kept beside the service so its main
@@ -31,6 +46,7 @@ extension _ReparseCylinders on ReparseService {
     if (resolved.isEmpty) return const [];
     final computerId = sourceRow.computerId;
     final sampled = _sampledTankIndices(parsed);
+    final removedRecord = await RemovedCylinders.read(db, diveId);
     // As the re-parse writes it (issue #5484): the stand-in already carries
     // the real gas, so a hand-set gas is compared with what will be written.
     final diveMode = DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode));
@@ -68,6 +84,12 @@ extension _ReparseCylinders on ReparseService {
         sourceId: sourceRow.id,
         computerId: computerId,
       ),
+      removedIndexes: _removedIndexes(
+        removedRecord,
+        parsedTanks,
+        computerId: computerId,
+      ),
+      sourceAccounted: removedRecord.isReconciled(sourceRow.id),
     );
     final backfill = _backfilledEndpoints(parsed);
     return [
@@ -149,6 +171,24 @@ extension _ReparseCylinders on ReparseService {
       start: needStart ? endpoints.start : null,
       end: needEnd ? endpoints.end : null,
     );
+  }
+
+  /// Every pressure series of [diveId], by id, with the cylinder it is on.
+  Future<Map<String, String>> _seriesTanksOf(String diveId) async {
+    final rows =
+        await (db.selectOnly(db.tankPressureSeries)
+              ..addColumns([
+                db.tankPressureSeries.id,
+                db.tankPressureSeries.tankId,
+              ])
+              ..where(db.tankPressureSeries.diveId.equals(diveId)))
+            .get();
+    return {
+      for (final row in rows)
+        row.read(db.tankPressureSeries.id)!: row.read(
+          db.tankPressureSeries.tankId,
+        )!,
+    };
   }
 }
 

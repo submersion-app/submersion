@@ -778,6 +778,29 @@ add(
     _twin_set(),
 )
 
+# Shorts (#5548): neoprene, tech or board shorts. The flared legs and the
+# crotch notch keep it from reading as a skirt or the vest at 20px, and the
+# waistband line, cut inside the single solid, reads as the band.
+add(
+    "shorts",
+    "Shorts",
+    "Shorts face-on: a waistband over two flared legs split at the crotch.",
+    g(
+        poly(
+            [
+                (4.6, 4.0),                            # left waist
+                (19.4, 4.0),                           # right waist
+                (21.2, 18.6),                          # right outer hem
+                (13.6, 19.6),                          # right inner hem
+                (12.0, 11.4),                          # crotch
+                (10.4, 19.6),                          # left inner hem
+                (2.8, 18.6),                           # left outer hem
+            ]
+        ),
+        rrect(5.2, 6.6, 13.6, 1.1, 0.5, solid=False),  # waistband
+    ),
+)
+
 # Private Use Area code points, assigned in declaration order and never
 # renumbered: they are baked into the committed font and into
 # lib/core/icons/submersion_icons.dart.

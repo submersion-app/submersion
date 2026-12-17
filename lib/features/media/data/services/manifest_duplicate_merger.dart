@@ -20,6 +20,8 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:uuid/uuid.dart';
 
 /// The id of the species tag a merge carries onto [twinId] (issue #5404).
@@ -440,10 +442,24 @@ class ManifestDuplicateMerger {
         manualElapsedSeconds: takeMoment
             ? missing.manualElapsedSeconds
             : twin.manualElapsedSeconds,
-        siteId: takeSite ? missing.siteId : twin.siteId,
-        equipmentId: takeGearItem ? missing.equipmentId : twin.equipmentId,
       ),
     );
+    // Owners are links, which updateMedia leaves alone (issue #5272).
+    final links = MediaOwnerLinkRepository();
+    if (takeSite) {
+      await links.link(
+        twin.id,
+        MediaOwnerRef(MediaOwnerKind.site, missing.siteId!),
+        notify: false,
+      );
+    }
+    if (takeGearItem) {
+      await links.link(
+        twin.id,
+        MediaOwnerRef(MediaOwnerKind.equipment, missing.equipmentId!),
+        notify: false,
+      );
+    }
   }
 
   /// The covers that name the missing row move to the twin: a species'

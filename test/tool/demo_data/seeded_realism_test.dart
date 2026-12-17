@@ -267,11 +267,13 @@ void main() {
 
     setUpAll(() async {
       photos = await rows(
-        'SELECT m.dive_id AS dive, m.original_filename AS file, '
+        // A photo names its dive in an owner link (issue #5272).
+        'SELECT l.dive_id AS dive, m.original_filename AS file, '
         'm.taken_at AS taken, d.dive_date_time AS start, d.runtime AS runtime, '
         'e.depth_meters AS depth, e.temperature_celsius AS temp, '
         'e.elapsed_seconds AS elapsed '
-        'FROM media m JOIN dives d ON d.id = m.dive_id '
+        'FROM media m JOIN media_owner_links l ON l.media_id = m.id '
+        'JOIN dives d ON d.id = l.dive_id '
         'JOIN media_enrichment e ON e.media_id = m.id',
       );
       diveById = {for (final d in ctx.plan.dives) ctx.diveId(d.number): d};

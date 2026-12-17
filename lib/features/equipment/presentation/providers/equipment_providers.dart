@@ -76,6 +76,9 @@ final retiredEquipmentProvider = FutureProvider<List<EquipmentItem>>((
   ref.invalidateSelfWhen(
     ref.read(equipmentShareRepositoryProvider).watchChanges(),
   );
+  // The items come with their attributes, and saveAttributes or a sync
+  // pull writes only equipment_attributes (#5796).
+  ref.invalidateSelfWhen(repository.watchAttributeChanges());
   return repository.getRetiredEquipment(diverId: validatedDiverId);
 });
 
@@ -247,6 +250,10 @@ final equipmentItemProvider = FutureProvider.family<EquipmentItem?, String>((
 ) async {
   final repository = ref.watch(equipmentRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchEquipmentChanges());
+  // The item comes with its attributes, and a logged firmware update, a
+  // cell slot, an install date or a sync pull writes only
+  // equipment_attributes (#5796).
+  ref.invalidateSelfWhen(repository.watchAttributeChanges());
   return repository.getEquipmentById(id);
 });
 
@@ -1063,7 +1070,11 @@ final tripServiceAlertsProvider = FutureProvider.family<List<DueClock>, String>(
       for (final item in packed)
         for (final s in statuses[item.id] ?? const <ServiceClockStatus>[])
           if (s.severity == ServiceClockSeverity.overdue ||
-              (s.dueDate != null && s.dueDate!.isBefore(trip.endDate)))
+              // Due before the trip ends; only overdue gear for a trip with
+              // no dates (issue #5287).
+              (s.dueDate != null &&
+                  trip.endDate != null &&
+                  s.dueDate!.isBefore(trip.endDate!)))
             (item: item, status: s),
     ];
     alerts.sort((a, b) {

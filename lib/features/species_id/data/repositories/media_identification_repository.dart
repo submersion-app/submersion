@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -585,7 +586,11 @@ class MediaIdentificationRepository {
     final variables = <Variable<Object>>[];
     if (!anyUndecided) where.add('i.suggestable = 1');
     if (diverId != null) {
-      where.add('(m.dive_id IS NULL OR d.diver_id = ?)');
+      where.add(
+        "(NOT ${mediaHasOwnerSql('m', 'dive_id')} OR EXISTS "
+        '(SELECT 1 FROM media_owner_links dl JOIN dives dd ON dd.id = '
+        'dl.dive_id WHERE dl.media_id = m.id AND dd.diver_id = ?))',
+      );
       // A photo on a trip itself shows where its trip does (issue #1746).
       where.add(VisibilityFilter.tripMediaVisibleSql('m', '?'));
       variables
@@ -604,7 +609,6 @@ class MediaIdentificationRepository {
             'SELECT DISTINCT i.media_id AS media_id '
             'FROM media_identifications i '
             'JOIN media m ON m.id = i.media_id '
-            'LEFT JOIN dives d ON d.id = m.dive_id '
             'WHERE ${clauses.join(' AND ')}',
             variables: [
               ...variables,

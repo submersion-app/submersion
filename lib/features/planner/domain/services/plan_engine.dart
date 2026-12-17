@@ -41,6 +41,13 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart'
     show kDefaultBatteryReserveFraction, kDefaultWalkSpeedMps;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/flown_segment_ends.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart'
+    show planDefaultCylinderLiters;
+import 'package:submersion/features/planner/domain/services/overhead/overhead_exit_times.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -539,6 +546,17 @@ class PlanEngineConfig extends Equatable {
     SegmentPhase.ascent || SegmentPhase.stop => sacDeco,
   };
 
+  /// The rate [leg] is breathed at: [sacForPhase], except on an [overhead]
+  /// plan, and for a leg the planner generated for one (a return from a
+  /// side passage or the exit). Every segment of an overhead plan is the
+  /// team swimming the cave, at the working rate even where the passage
+  /// rises or levels off shallower, as the team check charges it (issue
+  /// #5534).
+  double sacForLeg(ResolvedLeg leg, {bool overhead = false}) =>
+      overhead || isOverheadGeneratedSegment(leg.segment)
+      ? sacBottom
+      : sacForPhase(leg.phase);
+
   /// Surface liters a cylinder gives up over [minutes] at [ambientBar] on a
   /// [sac] rate, breathed in [mode] (issue #3972).
   ///
@@ -799,16 +817,122 @@ class PlanEngine {
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
   /// ppO2Deco, o2Narcotic, sacFactor, bestMixEndMeters) so every call site
   /// that constructs a `PlanEngine` picks those overrides up automatically.
-  PlanOutcome compute(domain.DivePlan inputPlan, {TissueState? startState}) {
+  ///
+  /// [clockStartSeconds] is the dive's runtime when the plan starts: zero for
+  /// a plan of a whole dive, the branch point's runtime for a Dive Lab
+  /// re-plan seeded with [startState] mid-dive. Held stops end on whole
+  /// minutes of that clock (#5187); every runtime in the outcome still counts
+  /// from the plan's own start.
+  PlanOutcome compute(
+    domain.DivePlan plan, {
+    TissueState? startState,
+    int clockStartSeconds = 0,
+  }) {
+    // An overhead plan's exit follows its way in: a caller that changed the
+    // segments (a contingency, a solver probe, an agent write) gets the exit
+    // of the dive it computes, not the one cached in the plan (issue #5534).
+    // The route is flown at the rates the engine flies with.
+    final resolved = config.resolvedFor(plan);
+    final route = overheadRouteFor(
+      plan,
+      descentRate: resolved.descentRate,
+      ascentRate: resolved.ascentRate,
+    );
+    if (route == null) {
+      return _computeOverhead(
+        withOverheadSegments(plan),
+        startState,
+        clockStartSeconds: clockStartSeconds,
+      );
+    }
+    var floor = 0.0;
+    if (route.endsWithClimb) {
+      // D25: the exit follows its passage to the surface unless the dive
+      // owes a stop. A first pass without the final climb finds the
+      // deepest stop the ascent needs from its foot; the climb then ends
+      // there and the engine flies the rest. The pass needs only the
+      // schedule, not the team check.
+      final probePlan = plan.copyWith(
+        segments: route.segmentsClimbingTo(double.infinity),
+      );
+      final probe = PlanEngine(config: resolved)._computeInternal(
+        probePlan,
+        startState: startState,
+        clockStartSeconds: clockStartSeconds,
+      );
+      floor =
+          firstAscentStopMeters(
+            probe,
+            probePlan,
+            descentRate: resolved.descentRate,
+            ascentRate: resolved.ascentRate,
+            gasSwitchStopSeconds: resolved.gasSwitchStopSeconds,
+          ) ??
+          0;
+    }
+    return _computeOverhead(
+      plan.copyWith(segments: route.segmentsClimbingTo(floor)),
+      startState,
+      route: route,
+      climbFloorMeters: floor,
+      clockStartSeconds: clockStartSeconds,
+    );
+  }
+
+  /// [inputPlan] computed, with the overhead calculation applied. [route]
+  /// is the overhead plan's route, to time its exit as flown.
+  PlanOutcome _computeOverhead(
+    domain.DivePlan inputPlan,
+    TissueState? startState, {
+    OverheadRoute? route,
+    double climbFloorMeters = 0,
+    int clockStartSeconds = 0,
+  }) {
     final resolvedConfig = config.resolvedFor(inputPlan);
-    return PlanEngine(
-      config: resolvedConfig,
-    )._computeInternal(inputPlan, startState: startState);
+    final outcome = PlanEngine(config: resolvedConfig)._computeInternal(
+      inputPlan,
+      startState: startState,
+      clockStartSeconds: clockStartSeconds,
+    );
+    // Not an overhead plan: nothing to add, and nothing to resolve for it on
+    // a path every solver probe takes.
+    if (route == null) return outcome;
+    final flownExit = flownExitEnds(
+      route: route,
+      segmentEnds: flownSegmentEnds(
+        inputPlan,
+        descentRate: resolvedConfig.descentRate,
+        ascentRate: resolvedConfig.ascentRate,
+        gasSwitchStopSeconds: resolvedConfig.gasSwitchStopSeconds,
+      ),
+      flown: inputPlan.segments,
+      schedule: outcome.schedule,
+    );
+    // An overhead plan's team turn and worst-case check (issue #5534).
+    return applyOverhead(
+      plan: const TankRoleResolver().apply(inputPlan),
+      outcome: outcome,
+      environment: environmentFor(inputPlan),
+      rule: resolvedConfig.turnPressureRuleFor(inputPlan),
+      customFraction: resolvedConfig.turnPressureFractionFor(inputPlan),
+      reserveBar: resolvedConfig.reservePressure,
+      problemSolvingMinutes: resolvedConfig.problemSolvingMinutes,
+      // The RMVs the rest of the plan uses, the diver's settings filling
+      // what the plan leaves open (#3552).
+      sacLitersPerMinute: resolvedConfig.sacBottom,
+      stressedSacLitersPerMinute: resolvedConfig.sacStressedFor(inputPlan),
+      descentRate: resolvedConfig.descentRate,
+      ascentRate: resolvedConfig.ascentRate,
+      flownExitEnds: flownExit,
+      // The exit's climb ends at the first stop the dive owes, as flown.
+      climbFloorMeters: climbFloorMeters,
+    );
   }
 
   PlanOutcome _computeInternal(
     domain.DivePlan inputPlan, {
     TissueState? startState,
+    int clockStartSeconds = 0,
   }) {
     // Cylinder roles are derived from the mixes and the segments that breathe
     // them rather than declared by the diver, so resolve them before any of
@@ -1006,7 +1130,7 @@ class PlanEngine {
                   state,
                   currentDepth: leg.endDepth,
                   gases: ascentPlan,
-                  runtimeSeconds: runtime,
+                  runtimeSeconds: clockStartSeconds + runtime,
                 )
                 .ttsSeconds
           : 0;
@@ -1042,7 +1166,7 @@ class PlanEngine {
             state,
             currentDepth: lastDepth,
             gases: ascentPlan,
-            runtimeSeconds: runtime,
+            runtimeSeconds: clockStartSeconds + runtime,
           )
         : const DecoSchedule(stops: [], ttsSeconds: 0);
     final stops = _mapStops(
@@ -1669,7 +1793,7 @@ class PlanEngine {
     if (start == null || fill == null) return null;
     if (used > fill) return -_pressureHolding(tank, used - fill)!;
     return pressureAfterConsuming(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       startPressureBar: start,
       litersConsumed: used,
       o2Percent: tank.gasMix.o2,
@@ -1683,7 +1807,7 @@ class PlanEngine {
   double? _pressureHolding(DiveTank tank, double liters) {
     if (liters <= 0) return null;
     return pressureHoldingVolume(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       litersRequired: liters,
       o2Percent: tank.gasMix.o2,
       hePercent: tank.gasMix.he,
@@ -1699,7 +1823,7 @@ class PlanEngine {
     DiveEnvironment environment,
   ) => config.cylinderLiters(
     _modeFor(plan, leg.segment),
-    sac: config.sacForPhase(leg.phase),
+    sac: config.sacForLeg(leg, overhead: overheadApplies(plan)),
     minutes: leg.durationSeconds / 60.0,
     ambientBar: environment.pressureAtDepth(leg.avgDepth),
   );
@@ -2082,7 +2206,7 @@ class PlanEngine {
     if (tank.startPressure == null) {
       return (bar: null, ascentBar: null, gap: PlanGasLimitGap.noStartPressure);
     }
-    final volume = tank.volume ?? 11.0;
+    final volume = tank.volume ?? planDefaultCylinderLiters;
     if (volume <= 0) {
       return (bar: null, ascentBar: null, gap: PlanGasLimitGap.noVolume);
     }
@@ -2702,7 +2826,7 @@ class PlanEngine {
     final tank = plan.tanks.where((t) => t.id == usage.tankId).firstOrNull;
     if (total == null || tank == null || draws == null) return null;
     final left = gasVolume(
-      tankSizeLiters: tank.volume ?? 11.0,
+      tankSizeLiters: tank.volume ?? planDefaultCylinderLiters,
       pressureBar: pressureBar,
       o2Percent: tank.gasMix.o2,
       hePercent: tank.gasMix.he,

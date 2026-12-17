@@ -341,6 +341,25 @@
       "kind": "number"
     }
   },
+  "shorts": {
+    "thickness_mm": {
+      "kind": "thickness"
+    },
+    "shorts_type": {
+      "kind": "choice",
+      "choices": [
+        "neoprene",
+        "tech",
+        "board"
+      ]
+    },
+    "buoyancy_kg": {
+      "kind": "number"
+    },
+    "dry_weight_kg": {
+      "kind": "number"
+    }
+  },
   "fins": {
     "heel_type": {
       "kind": "choice",

@@ -90,6 +90,7 @@ void main() {
         descriptorModel: anyNamed('descriptorModel'),
         libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
         addMissingTanks: anyNamed('addMissingTanks'),
+        targetDiveId: anyNamed('targetDiveId'),
       ),
     ).thenAnswer((_) async => 'dive-id');
   });
@@ -136,6 +137,7 @@ void main() {
                 descriptorModel: anyNamed('descriptorModel'),
                 libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
                 addMissingTanks: anyNamed('addMissingTanks'),
+                targetDiveId: anyNamed('targetDiveId'),
               ),
             ).captured.single
             as ComputerTissueSnapshot?;
@@ -827,6 +829,8 @@ void main() {
             descriptorModel: 42,
             libdivecomputerVersion: '0.8.0',
             addMissingTanks: true,
+            // Named, so a dive moved since it was matched is still found.
+            targetDiveId: 'existing-dive-42',
           ),
         ).called(1);
       },
@@ -898,6 +902,7 @@ void main() {
                   descriptorModel: anyNamed('descriptorModel'),
                   libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
                   addMissingTanks: anyNamed('addMissingTanks'),
+                  targetDiveId: anyNamed('targetDiveId'),
                 ),
               ).captured.single
               as List<GasSwitchData>;
@@ -967,6 +972,7 @@ void main() {
           descriptorModel: anyNamed('descriptorModel'),
           libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
           addMissingTanks: anyNamed('addMissingTanks'),
+          targetDiveId: anyNamed('targetDiveId'),
         ),
       ).captured;
 
