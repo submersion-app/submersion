@@ -495,4 +495,55 @@ void main() {
       expect(tester.getBottomLeft(viewport()).dy, lessThanOrEqualTo(hint.dy));
     });
   });
+
+  group('the crop square follows the window', () {
+    Finder viewport() => find.byKey(profilePhotoCropMaskKey);
+
+    double panX(WidgetTester tester) => tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!
+        .value
+        .getTranslation()
+        .x;
+
+    testWidgets('a window too short for a square draws none and saves '
+        'nothing', (tester) async {
+      tester.view.physicalSize = const Size(800, 150);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final result = await openDialog(tester, _jpeg(800, 600), 'pick.jpg');
+
+      expect(viewport(), findsNothing);
+      await tester.tap(find.text('Save'), warnIfMissed: false);
+      await _settle(tester);
+      // No crop is computed from a zero-sized square, so the dialog stays.
+      expect(result(), isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('resizing keeps the framed part of the photo', (tester) async {
+      // A 3:1 photo opens centred: the child is three sides wide and the
+      // view is panned left by one side.
+      final wide = img.Image(width: 900, height: 300);
+      img.fill(wide, color: img.ColorRgb8(30, 140, 90));
+      await openDialog(
+        tester,
+        Uint8List.fromList(img.encodeJpg(wide, quality: 90)),
+        'wide.jpg',
+      );
+      final before = tester.getSize(viewport()).width;
+      expect(panX(tester), closeTo(-before, 0.01));
+
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pump();
+      await tester.pump();
+
+      final after = tester.getSize(viewport()).width;
+      expect(after, isNot(closeTo(before, 1)));
+      // Still one side in, at the new side: the same middle third.
+      expect(panX(tester), closeTo(-after, 0.01));
+    });
+  });
 }

@@ -104,6 +104,10 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// screen was drawn with.
   ({Size viewport, Size childSize})? _layout;
 
+  /// The side the viewer's pan was last expressed at. Kept across a window
+  /// too short for any square, so the pan still rescales when room returns.
+  double? _panSide;
+
   @override
   void initState() {
     super.initState();
@@ -230,6 +234,34 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     });
   }
 
+  /// Scales the pan to a new square [side], so resizing the window keeps
+  /// the part of the photo the diver framed.
+  ///
+  /// The child is laid out at a size proportional to the side, but the
+  /// viewer's translation is in logical pixels: left alone, a larger square
+  /// would show a part nearer the photo's top-left corner. Zoom is a ratio of
+  /// the two and needs no change.
+  void _keepFramingAcrossResize(double side) {
+    final previous = _panSide;
+    _panSide = side;
+    if (previous == null || previous == side) return;
+    final ratio = side / previous;
+    // Deferred like the first centring: the controller notifies the viewer.
+    // Each pending resize scales by its own step, so several laid out before
+    // the next frame compose to the whole change.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final value = _controller.value.clone();
+      final translation = value.getTranslation();
+      value.setTranslationRaw(
+        translation.x * ratio,
+        translation.y * ratio,
+        translation.z,
+      );
+      _controller.value = value;
+    });
+  }
+
   Future<void> _save(ui.Image decoded) async {
     // Laid out before Save can be tapped, since both are in the same frame.
     final layout = _layout;
@@ -291,7 +323,15 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
   /// caller's mask.
   Widget _viewport(ui.Image decoded, Size space) {
     final side = space.shortestSide;
+    // A window too short for the hint and Save leaves no square at all. A
+    // zero side would make the cover scale zero and Save divide by it, so
+    // nothing is drawn or saved until there is room again.
+    if (side <= 0) {
+      _layout = null;
+      return const SizedBox.shrink();
+    }
     final viewport = Size.square(side);
+    _keepFramingAcrossResize(side);
     // Lay the child out at cover scale so the square viewport is always fully
     // covered. minScale 1.0 then makes a gap unrepresentable rather than
     // something to validate against.
