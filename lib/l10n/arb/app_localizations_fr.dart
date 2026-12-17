@@ -34639,7 +34639,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_category_gas_title => 'Consommation d\'air';
 
   @override
-  String get insights_category_geographic_subtitle => 'Pays et régions';
+  String get insights_category_geographic_subtitle =>
+      'Pays, régions et plans d\'eau';
 
   @override
   String get insights_category_geographic_title => 'Géographie';
@@ -35883,6 +35884,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Plongées par voyage';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'Aucune plongée sur un site avec un plan d\'eau';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Impossible de charger les données des plans d\'eau';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Plongées par plan d\'eau';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count plans d\'eau. En tête : $topName avec $topCount plongées';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Plans d\'eau';
 
   @override
   String get insights_listContent_selectedSuffix => ', sélectionné';
@@ -65115,6 +65139,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_siteTypes_name => 'Nom';
+
+  @override
+  String get query_sites_bodyOfWater => 'Plan d\'eau';
 
   @override
   String get query_sites_city => 'Ville';
