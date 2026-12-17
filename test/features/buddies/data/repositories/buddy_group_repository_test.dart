@@ -190,6 +190,34 @@ void main() {
     expect(map['b2'], {a.id});
   });
 
+  // A page can hold a group or a buddy a sync has since deleted, with no
+  // chip left to take it out; a save then goes through without it rather
+  // than failing on the foreign key every time.
+  test('adding to a group or a buddy that is gone is skipped', () async {
+    final a = await repository.createGroup(draft('A'));
+    await repository.deleteGroup(a.id);
+    await repository.addBuddyToGroup(a.id, 'b1');
+    await repository.setMembers(a.id, {'b1'});
+
+    final b = await repository.createGroup(draft('B'));
+    await repository.addBuddyToGroup(b.id, 'gone');
+    await repository.setMembers(b.id, {'b1', 'gone'});
+    final c = await repository.createGroup(
+      draft('C').copyWith(memberIds: ['b2', 'gone']),
+    );
+
+    final rows = await db
+        .customSelect('SELECT group_id, buddy_id FROM buddy_group_members')
+        .get();
+    expect(
+      {
+        for (final r in rows)
+          (r.read<String>('group_id'), r.read<String>('buddy_id')),
+      },
+      {(b.id, 'b1'), (c.id, 'b2')},
+    );
+  });
+
   // One read for a whole group, so a shop of hundreds is not a query each.
   test('memberNames lists a group\'s members by name in one read', () async {
     final a = await repository.createGroup(draft('A'));

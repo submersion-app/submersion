@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -240,16 +242,24 @@ class BuddyGroupRepository {
   }
 
   /// Makes [buddyIds] the group's members: adds the missing, removes (and
-  /// tombstones) the rest.
+  /// tombstones) the rest. A group or buddy that no longer exists (a sync
+  /// deleted it while a page held it) is skipped, so the save goes through.
   Future<void> setMembers(String groupId, Set<String> buddyIds) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    await _db.transaction(() => _applyMembers(groupId, buddyIds, now));
+    await _db.transaction(() async {
+      if (!await _groupExists(groupId)) return;
+      await _applyMembers(groupId, buddyIds, now);
+    });
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Adds [buddyId] to the group; nothing when either is gone, as for
+  /// [setMembers].
   Future<void> addBuddyToGroup(String groupId, String buddyId) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
+      if (!await _groupExists(groupId)) return;
+      if ((await _existingBuddyIds({buddyId})).isEmpty) return;
       if (await _memberRow(groupId, buddyId) != null) return;
       await _insertMember(groupId, buddyId, now);
     });
@@ -272,9 +282,33 @@ class BuddyGroupRepository {
     for (final r in stored) {
       if (!want.contains(r.buddyId)) await _deleteMember(r.id);
     }
-    for (final buddyId in want) {
-      if (!have.contains(buddyId)) await _insertMember(groupId, buddyId, now);
+    final adding = want.difference(have);
+    for (final buddyId in await _existingBuddyIds(adding)) {
+      await _insertMember(groupId, buddyId, now);
     }
+  }
+
+  Future<bool> _groupExists(String groupId) async =>
+      await (_db.select(
+        _db.buddyGroups,
+      )..where((t) => t.id.equals(groupId))).getSingleOrNull() !=
+      null;
+
+  /// Which of [ids] are buddies that still exist, in chunks well under
+  /// SQLite's bound-variable limit.
+  Future<Set<String>> _existingBuddyIds(Set<String> ids) async {
+    final list = ids.toList();
+    final found = <String>{};
+    for (var i = 0; i < list.length; i += 500) {
+      final chunk = list.sublist(i, min(i + 500, list.length));
+      final rows =
+          await (_db.selectOnly(_db.buddies)
+                ..addColumns([_db.buddies.id])
+                ..where(_db.buddies.id.isIn(chunk)))
+              .get();
+      found.addAll(rows.map((r) => r.read(_db.buddies.id)!));
+    }
+    return found;
   }
 
   Future<BuddyGroupMemberRow?> _memberRow(String groupId, String buddyId) =>
