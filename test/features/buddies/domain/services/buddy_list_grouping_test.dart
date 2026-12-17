@@ -178,4 +178,22 @@ void main() {
       'cy',
     ]);
   });
+
+  test("folding 'No group' leaves 'No tags' open", () {
+    final rows = build(
+      by: BuddyGroupBy.tag,
+      tags: {
+        'ana': [tag('t1', 'Instructor')],
+      },
+      folded: const {buddyNoGroupKey},
+    );
+    expect(rows.map(describe), [
+      '# Instructor (1)',
+      'ana',
+      '# No group (3)',
+      'fav',
+      'bo',
+      'cy',
+    ]);
+  });
 }

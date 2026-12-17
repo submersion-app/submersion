@@ -5034,11 +5034,6 @@ class SyncDataSerializer {
           _db.buddyGroups,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
-      case 'buddyGroupMembers':
-        final rows = await (_db.select(
-          _db.buddyGroupMembers,
-        )..where((t) => t.id.isIn(idList))).get();
-        return {for (final r in rows) r.id: r.toJson()};
       case 'trips':
         final rows = await (_db.select(
           _db.trips,

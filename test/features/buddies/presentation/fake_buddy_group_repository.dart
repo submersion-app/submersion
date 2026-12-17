@@ -95,7 +95,8 @@ class FakeBuddyGroupRepository implements BuddyGroupRepository {
 
   @override
   Future<void> updateGroup(BuddyGroup group) async {
-    final stored = _groups[group.id]!;
+    final stored = _groups[group.id];
+    if (stored == null) throw StateError('Buddy group ${group.id} is gone');
     _groups[group.id] = group.copyWith(memberIds: stored.memberIds);
     _changed();
   }

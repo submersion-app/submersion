@@ -291,8 +291,13 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   /// A held modifier turns a tap into an implicit entry -- the one path that
   /// still evaporates at zero checked, since touch has no gesture entry left.
   /// Shift extends from the anchor, falling back to the highlighted row.
-  void _handleRowTap(String id, List<BuddyWithDiveCount> buddies) {
-    // Grouped (issue #5814): a range follows the order on screen.
+  void _handleRowTap(
+    String id,
+    List<BuddyWithDiveCount> buddies, {
+    String? section,
+  }) {
+    // Grouped (issue #5814): a range follows the order on screen, inside
+    // the section of the row clicked.
     final orderedIds =
         (ref.read(buddyListViewModeProvider) == ListViewMode.table
             ? null
@@ -300,6 +305,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                 ref,
                 buddies,
                 filtered: ref.read(buddyQueryProvider) != null,
+                preferSection: section,
               )) ??
         buddies.map((b) => b.buddy.id).toList();
     if (SelectableListScope.isShiftPressed()) {
@@ -988,11 +994,12 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         ref.watch(buddyListViewModeProvider) != ListViewMode.table) {
       return BuddyGroupedList(
         sorted: buddies,
-        tileBuilder: (context, entry) =>
-            _buildTile(context, ref, entry, buddies),
+        tileBuilder: (context, entry, section) =>
+            _buildTile(context, ref, entry, buddies, section: section),
         currentBuddyId: currentId,
         onMove: move,
-        onActivate: (id) => _handleRowTap(id, buddies),
+        onActivate: (id, section) =>
+            _handleRowTap(id, buddies, section: section),
         onRefresh: refresh,
         controller: _scrollController,
         filtered: ref.watch(buddyQueryProvider) != null,
@@ -1018,14 +1025,17 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     );
   }
 
-  /// One buddy's row in the list's current view mode.
+  /// One buddy's row in the list's current view mode; [section] is the
+  /// grouped list's section the row sits in.
   Widget _buildTile(
     BuildContext context,
     WidgetRef ref,
     BuddyWithDiveCount buddyWithCount,
-    List<BuddyWithDiveCount> buddies,
-  ) {
+    List<BuddyWithDiveCount> buddies, {
+    String? section,
+  }) {
     final buddy = buddyWithCount.buddy;
+    void tap() => _handleRowTap(buddy.id, buddies, section: section);
     final highlightedId = ref.watch(highlightedBuddyIdProvider);
     final isHighlighted = highlightedId == buddy.id;
     final isSelected = widget.selectedId == buddy.id || isHighlighted;
@@ -1036,14 +1046,14 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         isSelected: isSelected,
         isChecked: isChecked,
         isSelectionMode: _isSelectionMode,
-        onTap: () => _handleRowTap(buddy.id, buddies),
+        onTap: tap,
       ),
       ListViewMode.compact => CompactBuddyListTile(
         entry: buddyWithCount,
         isSelectionMode: _isSelectionMode,
         isSelected: isChecked,
         isHighlighted: !_isSelectionMode && isHighlighted,
-        onTap: () => _handleRowTap(buddy.id, buddies),
+        onTap: tap,
       ),
       ListViewMode.dense || ListViewMode.table => DenseBuddyListTile(
         buddy: buddy,
@@ -1051,7 +1061,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         isChecked: isChecked,
         isHighlighted: !_isSelectionMode && isHighlighted,
         isSelectionMode: _isSelectionMode,
-        onTap: () => _handleRowTap(buddy.id, buddies),
+        onTap: tap,
       ),
     };
   }

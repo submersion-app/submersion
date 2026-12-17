@@ -158,20 +158,25 @@ class BuddyGroupRepository {
   }
 
   /// Saves [group]'s name, centre and notes. Members are left alone: see
-  /// [setMembers].
+  /// [setMembers]. Throws a [StateError] when the group no longer exists (a
+  /// sync deleted it), so an edit is never reported saved when it was not.
   Future<void> updateGroup(BuddyGroup group) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(
-        _db.buddyGroups,
-      )..where((t) => t.id.equals(group.id))).write(
-        BuddyGroupsCompanion(
-          name: Value(group.name.trim()),
-          diveCenterId: Value(group.diveCenterId),
-          notes: Value(group.notes.trim()),
-          updatedAt: Value(now),
-        ),
-      );
+      final updated =
+          await (_db.update(
+            _db.buddyGroups,
+          )..where((t) => t.id.equals(group.id))).write(
+            BuddyGroupsCompanion(
+              name: Value(group.name.trim()),
+              diveCenterId: Value(group.diveCenterId),
+              notes: Value(group.notes.trim()),
+              updatedAt: Value(now),
+            ),
+          );
+      if (updated == 0) {
+        throw StateError('Buddy group ${group.id} no longer exists');
+      }
       await _syncRepository.markRecordPending(
         entityType: 'buddyGroups',
         recordId: group.id,

@@ -227,4 +227,14 @@ void main() {
     expect(await tombstones('buddyGroupMembers'), hasLength(2));
     expect(await tombstones('buddyTags'), contains('l2'));
   });
+
+  test('updateGroup refuses a group that no longer exists', () async {
+    final g = await repository.createGroup(draft('Staff'));
+    await repository.deleteGroup(g.id);
+    await expectLater(
+      repository.updateGroup(g.copyWith(name: 'Crew')),
+      throwsStateError,
+    );
+    expect(await repository.getGroup(g.id), isNull);
+  });
 }

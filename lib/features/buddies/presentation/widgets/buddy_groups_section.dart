@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
@@ -169,10 +170,32 @@ class BuddyGroupsSection extends ConsumerWidget {
   ) async {
     final name = await showBuddyGroupNameDialog(context);
     if (name == null || !context.mounted) return;
+    final created = await createBuddyGroupOrTell(context, ref, name);
+    if (created == null || !context.mounted) return;
+    // What the sitting holds now: it may have changed while the dialog was up.
+    buddyGroupsList.set(session, [
+      ...buddyGroupsList.current(session) ?? held,
+      created,
+    ]);
+  }
+}
+
+final _log = LoggerService.forClass(BuddyGroupsSection);
+
+/// Makes a group named [name] for the active profile (issue #5814): the
+/// group, or null after telling the diver the write failed.
+Future<BuddyGroup?> createBuddyGroupOrTell(
+  BuildContext context,
+  WidgetRef ref,
+  String name,
+) async {
+  final failed = context.l10n.buddies_groups_saveFailed;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  try {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (diverId == null || !context.mounted) return;
+    if (diverId == null) throw StateError('No active diver');
     final now = DateTime.now().toUtc();
-    final created = await ref
+    return await ref
         .read(buddyGroupRepositoryProvider)
         .createGroup(
           BuddyGroup(
@@ -183,11 +206,13 @@ class BuddyGroupsSection extends ConsumerWidget {
             updatedAt: now,
           ),
         );
-    if (!context.mounted) return;
-    // What the sitting holds now: it may have changed while the dialog was up.
-    buddyGroupsList.set(session, [
-      ...buddyGroupsList.current(session) ?? held,
-      created,
-    ]);
+  } catch (e, stackTrace) {
+    _log.error(
+      'Failed to create buddy group',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    return null;
   }
 }

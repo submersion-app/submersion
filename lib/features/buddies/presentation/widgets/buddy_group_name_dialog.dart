@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Asks for a new buddy group's name (issue #5814). The trimmed name, or
@@ -38,6 +39,7 @@ class _BuddyGroupNameDialogState extends State<_BuddyGroupNameDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
+        maxLength: buddyGroupNameMaxLength,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: l10n.buddies_groups_name),
         onSubmitted: (value) => Navigator.of(context).pop(value),

@@ -52,4 +52,12 @@ void main() {
     });
     expect(name, isNull);
   });
+
+  testWidgets('the name stops at 100 characters', (tester) async {
+    final name = await open(tester, () async {
+      await tester.enterText(find.byType(TextField), 'a' * 150);
+      await tester.tap(find.text('Save'));
+    });
+    expect(name, hasLength(100));
+  });
 }

@@ -58,9 +58,9 @@ void main() {
           sorted: sorted,
           currentBuddyId: null,
           onMove: (_) {},
-          onActivate: (_) {},
+          onActivate: (_, _) {},
           onRefresh: () async {},
-          tileBuilder: (context, e) {
+          tileBuilder: (context, e, _) {
             built.add(e.buddy.id);
             return ListTile(title: Text('tile ${e.buddy.id}'));
           },
@@ -192,9 +192,9 @@ void main() {
               moves.add(id);
               current = id;
             }),
-            onActivate: (_) {},
+            onActivate: (_, _) {},
             onRefresh: () async {},
-            tileBuilder: (context, e) => ListTile(
+            tileBuilder: (context, e, _) => ListTile(
               title: Text('tile ${e.buddy.id}'),
               onTap: () => setState(() => current = e.buddy.id),
             ),

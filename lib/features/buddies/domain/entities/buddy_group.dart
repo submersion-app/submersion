@@ -2,6 +2,9 @@ import 'package:equatable/equatable.dart';
 
 const Object _undefined = Object();
 
+/// The longest a buddy group's name may be, wherever it is typed or written.
+const int buddyGroupNameMaxLength = 100;
+
 /// A named circle of buddies (issue #5814): a dive shop's staff, a club, a
 /// trip crew. Always owned by one profile, [diverId]. [diveCenterId] makes
 /// it that shop's people, whom the dive buddy picker lists first on a dive

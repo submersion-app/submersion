@@ -15,9 +15,6 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 
-/// The longest group name, the same limit agent writes keep.
-const int buddyGroupNameMaxLength = 100;
-
 /// Creates a buddy group, or edits the one with [groupId] (issue #5814):
 /// its name, the dive centre that makes it a shop's people, notes, and its
 /// members.

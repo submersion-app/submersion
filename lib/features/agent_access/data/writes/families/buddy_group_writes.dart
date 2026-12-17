@@ -22,7 +22,7 @@ class BuddyGroupWrites extends WritableEntry {
 
   @override
   final Map<String, FieldCodec> fields = const {
-    'name': FieldCodec.text(maxLength: 100, trim: true),
+    'name': FieldCodec.text(maxLength: buddyGroupNameMaxLength, trim: true),
     'notes': FieldCodec.text(allowBlank: true, trim: true),
     'dive_center_id': FieldCodec.reference('centers', nullable: true),
   };

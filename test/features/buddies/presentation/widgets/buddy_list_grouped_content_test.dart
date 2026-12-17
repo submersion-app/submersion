@@ -131,4 +131,31 @@ void main() {
     };
     expect(checked, {'Ana', 'Cy'});
   });
+
+  testWidgets('a range within a later section ignores the earlier one', (
+    tester,
+  ) async {
+    // Club holds Ana and Bo; Staff holds Ana and Zoe.
+    await pump(
+      tester,
+      buddies: const ['Ana', 'Bo', 'Zoe'],
+      membership: const {
+        'Ana': {'g1', 'g2'},
+        'Bo': {'g1'},
+        'Zoe': {'g2'},
+      },
+      highlighted: 'Ana',
+    );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tap(find.text('Zoe'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    final checked = {
+      for (final t in tester.widgetList<DenseBuddyListTile>(
+        find.byType(DenseBuddyListTile),
+      ))
+        if (t.isChecked) t.buddy.id,
+    };
+    expect(checked, {'Ana', 'Zoe'});
+  });
 }

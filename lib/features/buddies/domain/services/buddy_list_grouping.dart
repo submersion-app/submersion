@@ -7,9 +7,14 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 /// group, or by tag. Saved per diver in `diver_settings.buddy_list_group_by`.
 enum BuddyGroupBy { none, group, tag }
 
-/// The key of the section holding buddies with no group or no tag. Never a
-/// real group or tag id, which are never empty.
+/// The key of the section holding buddies in no group. Never a real group
+/// id, which is never empty.
 const String buddyNoGroupKey = '';
+
+/// The key of the section holding buddies with no tag: not
+/// [buddyNoGroupKey], so folding one leaves the other as it was (the folds
+/// are shared by both groupings). Never a real tag id.
+const String buddyNoTagKey = '\u0001';
 
 /// One row of the grouped Buddies list: a section header or a buddy.
 sealed class BuddyListRow {
@@ -131,14 +136,13 @@ List<BuddyListRow> buildGroupedBuddyRows({
 
   headers.sort((a, b) => compareTextForSort(a.label, b.label));
   if (none.isNotEmpty) {
+    final noneKey = groupBy == BuddyGroupBy.tag
+        ? buddyNoTagKey
+        : buddyNoGroupKey;
     headers.add(
-      BuddyListHeader(
-        key: buddyNoGroupKey,
-        label: noneLabel,
-        count: none.length,
-      ),
+      BuddyListHeader(key: noneKey, label: noneLabel, count: none.length),
     );
-    members[buddyNoGroupKey] = none;
+    members[noneKey] = none;
   }
 
   return [

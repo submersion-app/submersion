@@ -21,7 +21,9 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 /// A buddy in two groups appears under both. Each row's keyboard key is its
 /// section key plus the buddy id, so keys stay unique; taps, selection and
 /// the highlight still speak in buddy ids, through [tileBuilder], [onMove]
-/// and [onActivate], so a buddy shown twice is one buddy.
+/// and [onActivate], so a buddy shown twice is one buddy. [tileBuilder] and
+/// [onActivate] also get the row's section key, so a shift-click range can
+/// follow the section the diver clicked in.
 /// Room under the last row for the list's floating action button, as the
 /// flat buddy list leaves.
 const double _listEndPadding = 80;
@@ -44,13 +46,17 @@ class BuddyGroupedList extends ConsumerStatefulWidget {
 
   /// The buddies in the list's displayed order (favourites first).
   final List<BuddyWithDiveCount> sorted;
-  final Widget Function(BuildContext context, BuddyWithDiveCount entry)
+  final Widget Function(
+    BuildContext context,
+    BuddyWithDiveCount entry,
+    String section,
+  )
   tileBuilder;
 
   /// The highlighted or open buddy, whose first row the keyboard starts on.
   final String? currentBuddyId;
   final ValueChanged<String> onMove;
-  final ValueChanged<String> onActivate;
+  final void Function(String buddyId, String section) onActivate;
   final Future<void> Function() onRefresh;
   final ScrollController? controller;
 
@@ -65,6 +71,8 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
   String? _lastRowKey;
 
   static String _buddyIdOf(String rowKey) => rowKey.split('\u0000').last;
+
+  static String _sectionOf(String rowKey) => rowKey.split('\u0000').first;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +133,8 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
           _lastRowKey = key;
           widget.onMove(_buddyIdOf(key));
         },
-        onActivate: (key) => widget.onActivate(_buddyIdOf(key)),
+        onActivate: (key) =>
+            widget.onActivate(_buddyIdOf(key), _sectionOf(key)),
         child: ListView.builder(
           controller: widget.controller,
           padding: const EdgeInsets.only(bottom: _listEndPadding),
@@ -149,7 +158,11 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
                 navigationKey: e.rowKey,
                 child: Listener(
                   onPointerDown: (_) => _lastRowKey = e.rowKey,
-                  child: widget.tileBuilder(context, e.entry),
+                  child: widget.tileBuilder(
+                    context,
+                    e.entry,
+                    _sectionOf(e.rowKey),
+                  ),
                 ),
               ),
             };
@@ -212,21 +225,31 @@ bool _showsHint(
   return (rows: rows, hint: _showsHint(groupBy, groups, tags));
 }
 
-/// The buddy ids in the order the grouped list shows them, each once at
-/// its first showing row (folded rows left out); null when not grouped. A
-/// shift-click range follows this order, as the diver sees it.
+/// The buddy ids in the order the grouped list shows them, each once
+/// (folded rows left out); null when not grouped. A shift-click range
+/// follows this order, as the diver sees it. A buddy shown twice sits at
+/// its row in [preferSection], the section the diver clicked in, when it
+/// has one there, else at its first row: a range inside one section then
+/// stays inside it.
 List<String>? groupedVisibleOrder(
   WidgetRef ref,
   List<BuddyWithDiveCount> sorted, {
   bool filtered = false,
+  String? preferSection,
 }) {
   final grouped = _groupedRowsFor(ref, sorted, filtered: filtered);
   if (grouped == null) return null;
-  final seen = <String>{};
-  return [
-    for (final r in grouped.rows)
-      if (r is BuddyListEntry && seen.add(r.entry.buddy.id)) r.entry.buddy.id,
-  ];
+  final position = <String, int>{};
+  for (var i = 0; i < grouped.rows.length; i++) {
+    final row = grouped.rows[i];
+    if (row is! BuddyListEntry) continue;
+    final id = row.entry.buddy.id;
+    final preferred =
+        preferSection != null && row.rowKey.startsWith('$preferSection\u0000');
+    if (preferred || !position.containsKey(id)) position[id] = i;
+  }
+  return position.keys.toList()
+    ..sort((a, b) => position[a]!.compareTo(position[b]!));
 }
 
 /// Where [buddyId] sits in the grouped list built from [sorted], as the
